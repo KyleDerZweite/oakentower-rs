@@ -13,7 +13,7 @@ Combat is the priority. Remove this section once all tasks in the
 
 - **You** are the agent reading this file.
 - **We**, **us** and **maintainers** mean Kyle and the people maintaining oakentower-rs.
-- **User** means the person directing the agent. **Player** means someone playing Oaken Tower.
+- **User** means the person directing the agent. **Player** means someone playing OakenTower.
 - **Agent** means a coding agent working on this repository.
 
 For game and simulator terms, see the [glossary](docs/internals/00_glossary.md).

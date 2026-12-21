@@ -4,7 +4,7 @@
 
 <h1 align="center">oakentower-rs</h1>
 
-<p align="center">A Rust simulator for Oaken Tower combat and shop mechanics.</p>
+<p align="center">A Rust simulator for OakenTower combat and shop mechanics.</p>
 
 <p align="center">
   <a href="https://github.com/KyleDerZweite/oakentower-rs/issues/1"><strong>Roadmap</strong></a> ·
