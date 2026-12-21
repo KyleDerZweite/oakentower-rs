@@ -18,3 +18,6 @@ across star levels for review.
 - Standard item `damage`, `multicast`, `crit`, `shield`, `burn`, `heal`,
   `bleed`, `poison`, and `shock` scale by `x2`, `x4`, and `x8` at star levels
   `1`, `2`, and `3`.
+- Every themed pack (all packs except `neutral`) contains exactly `9` standard
+  `shop_pool` items; additional entries are `Cursed`, `Forged`, or `Special`
+  items.
