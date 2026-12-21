@@ -2,12 +2,12 @@
 
 Start with the [docs index](docs/README.md) and [development checks](docs/operations/00_development.md).
 
-Combat is the priority. The CLI benchmark is synthetic. Keep the README status
-aligned with runnable features. Track implementation work in the
-[roadmap](https://github.com/KyleDerZweite/oakentower-rs/issues/1).
-
 `GAME_VERSION` selects the catalog patch. Read item stats from the catalog.
-Keep patch numbers out of general documentation.
+
+## Roadmap
+
+Combat is the priority. Remove this section once all tasks in the
+[roadmap](https://github.com/KyleDerZweite/oakentower-rs/issues/1) are complete.
 
 ## Terminology
 
