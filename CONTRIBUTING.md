@@ -21,3 +21,5 @@ example of success. Discuss changes to public interfaces before implementing the
 
 Remove private data from logs and screenshots. Review all generated changes
 before submitting them. You are responsible for the complete diff.
+
+Each contributor must accept the [individual CLA](CLA.md) in a PR comment. Verify acceptance before merging.

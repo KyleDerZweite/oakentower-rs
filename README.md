@@ -11,3 +11,7 @@ This repository is a private scaffold. There is no runnable implementation yet.
 ## License
 
 [GNU AGPL v3](LICENSE) (AGPL-3.0-only).
+
+## Contributions
+
+Read the [individual CLA](CLA.md) and post the acceptance comment on your pull request.
