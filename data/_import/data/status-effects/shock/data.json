@@ -1,0 +1,5 @@
+{
+  "id": "shock",
+  "display_name": "Shock",
+  "description": "Deals Shock Damage every second. Shock decreases with each tick."
+}

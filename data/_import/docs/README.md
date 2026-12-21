@@ -15,6 +15,9 @@ Each directory name is a stable ID. Read its data.json independently of the spri
 | [Encounters](../data/encounters/README.md) | [Master Alderos](../data/encounters/alderos/data.json) | Day encounters and choices. |
 | [Packs](../data/packs/README.md) | [Fairy](../data/packs/fairy/data.json) | Item pack groupings. |
 | [UI icons](../data/ui/README.md) | [Gold](../data/ui/gold.webp) | Shared status, stat, and star-tier icons. |
+| [Status effects](../data/status-effects/README.md) | [Burn](../data/status-effects/burn/data.json) | Combat status effects and icons. |
+| [Tags](../data/tags/README.md) | [Artifact](../data/tags/artifact/data.json) | Item tag groupings derived from `data/items/`. |
+| [Rarities](../data/rarities/README.md) | [Legendary](../data/rarities/legendary/data.json) | Item rarity tiers derived from `data/items/`. |
 
 Candy rewards are named inline. [Leftover Package](../data/presents/leftover_package/data.json)
 uses live rarity pools.
@@ -23,4 +26,4 @@ Use `locale_key` to look up translated text in [locales](../data/locales/).
 German uses the original filename `ge.json`. [Build codes](../data/build-codes/README.md)
 are stored per day as `<day>.json`.
 
-[Glossary](internals/00_glossary.md) · [Working with records](operations/00_development.md) · [Reuse and licensing](../README.md#license)
+[Glossary](internals/00_glossary.md) · [Assumptions](internals/01_assumptions.md) · [Working with records](operations/00_development.md) · [Reuse and licensing](../README.md#license)

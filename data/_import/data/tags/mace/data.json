@@ -1,0 +1,20 @@
+{
+  "id": "mace",
+  "display_name": "Mace",
+  "item_count": 13,
+  "items": [
+    "arcane_mace",
+    "astral_hammer",
+    "bone_club",
+    "fire_mace",
+    "healers_oath",
+    "honing_steel",
+    "log",
+    "moonstone",
+    "morning_star",
+    "paladins_hammer",
+    "redemption",
+    "spikey_mace",
+    "wrench"
+  ]
+}

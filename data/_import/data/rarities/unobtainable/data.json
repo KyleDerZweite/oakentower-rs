@@ -1,0 +1,9 @@
+{
+  "id": "unobtainable",
+  "display_name": "Unobtainable",
+  "order": 7,
+  "item_count": 1,
+  "items": [
+    "toxins"
+  ]
+}

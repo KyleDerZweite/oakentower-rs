@@ -1,0 +1,14 @@
+{
+  "id": "orb",
+  "display_name": "Orb",
+  "item_count": 7,
+  "items": [
+    "arcane_orb",
+    "dark_orb",
+    "dragon_orb",
+    "elvish_orb",
+    "fairy_orb",
+    "fire_orb",
+    "frozen_orb"
+  ]
+}

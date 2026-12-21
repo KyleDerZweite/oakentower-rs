@@ -1,0 +1,12 @@
+{
+  "id": "card",
+  "display_name": "Card",
+  "item_count": 5,
+  "items": [
+    "ace_of_spades",
+    "jack_of_clubs",
+    "queen_of_hearts",
+    "six_of_clubs",
+    "two_of_diamonds"
+  ]
+}

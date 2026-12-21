@@ -1,8 +1,9 @@
 # Working with records
 
-Edit data.json directly. Run `python3 scripts/gallery.py` from the repository
-root after catalog changes. Review each updated gallery in `data/<collection>/README.md`.
-The four galleries use the existing sprites and need only Python 3.
+Edit data.json directly. Run `python3 scripts/sync_packs.py`,
+`python3 scripts/gallery.py`, and `python3 scripts/validate.py` from the
+repository root after catalog changes. Review each updated gallery in
+`data/<collection>/README.md`. All scripts need only Python 3.
 Use the directory ID to find related records, even when the display name changes.
 
 ```sh

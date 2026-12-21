@@ -1,0 +1,5 @@
+{
+  "id": "lifesteal",
+  "display_name": "Lifesteal",
+  "description": "Restores HP equal to 50% of physical damage dealt."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "warfare",
+  "display_name": "Warfare",
+  "item_count": 8,
+  "items": [
+    "arson_bomb",
+    "banana",
+    "bio_bomb",
+    "bomb_wagon",
+    "cannon",
+    "heavy_bomb",
+    "multitool",
+    "pan"
+  ]
+}

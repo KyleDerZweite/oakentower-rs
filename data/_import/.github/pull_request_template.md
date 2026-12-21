@@ -13,5 +13,5 @@
 
 ## Checks
 
-- [ ] The edited JSON parses and the diff contains only the intended correction.
-- [ ] I checked related stats or reward references where applicable.
+- [ ] `python3 scripts/validate.py` passes and the diff contains only the intended change.
+- [ ] Run `python3 scripts/sync_packs.py` and `python3 scripts/gallery.py` when catalog records change, or `python3 scripts/format_json.py` when `data/build-codes/` changes.

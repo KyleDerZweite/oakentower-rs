@@ -1,0 +1,21 @@
+{
+  "id": "bow",
+  "display_name": "Bow",
+  "item_count": 14,
+  "items": [
+    "amethyst_bow",
+    "bat_wing",
+    "coldshot",
+    "crescentshot",
+    "dragons_call",
+    "kings_bow",
+    "launcher",
+    "marrow",
+    "molten_bow",
+    "refined_bow",
+    "regular_bow",
+    "tempest",
+    "venomstrike",
+    "war_bow"
+  ]
+}

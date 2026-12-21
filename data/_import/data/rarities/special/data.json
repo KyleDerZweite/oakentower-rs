@@ -1,0 +1,25 @@
+{
+  "id": "special",
+  "display_name": "Special",
+  "order": 6,
+  "item_count": 17,
+  "items": [
+    "ace_of_spades",
+    "banana",
+    "enchanted_deck",
+    "goobert",
+    "home_brew",
+    "icicle",
+    "jack_of_clubs",
+    "jade",
+    "lucky_clover",
+    "mimic_rod",
+    "pan",
+    "pandoras_box",
+    "piggy_bank",
+    "queen_of_hearts",
+    "six_of_clubs",
+    "treasure_chest",
+    "two_of_diamonds"
+  ]
+}

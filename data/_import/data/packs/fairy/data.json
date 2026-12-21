@@ -1,17 +1,7 @@
 {
   "id": "fairy",
   "display_name": "Fairy",
-  "item_count": 9,
-  "items": [
-    "butterflies",
-    "fairy_orb",
-    "fairytale",
-    "frog_idol",
-    "harp",
-    "lily_pad_charm",
-    "opal_knife",
-    "rainbow_rod",
-    "wasps"
-  ],
-  "description": "The Fairy pack in Oaken Tower contains 9 items."
+  "item_count": 0,
+  "items": [],
+  "description": "The Fairy pack in Oaken Tower contains 0 items."
 }

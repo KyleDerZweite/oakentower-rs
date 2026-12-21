@@ -16,6 +16,15 @@ body:
         - potions
         - chest
         - presents
+        - slots
+        - candy
+        - packs
+        - perks
+        - encounters
+        - status-effects
+        - tags
+        - rarities
+        - ui
         - locales
         - build-codes
     validations:

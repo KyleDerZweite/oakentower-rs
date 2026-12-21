@@ -11,7 +11,15 @@
   <a href="data/potions/README.md">Potions</a> ·
   <a href="data/chest/README.md">Chests</a> ·
   <a href="data/presents/README.md">Presents</a> ·
-  <a href="data/locales/">Locales</a> ·
+  <a href="data/slots/README.md">Slots</a> ·
+  <a href="data/perks/README.md">Perks</a> ·
+  <a href="data/encounters/README.md">Encounters</a> ·
+  <a href="data/packs/README.md">Packs</a> ·
+  <a href="data/candy/README.md">Candy</a> ·
+  <a href="data/status-effects/README.md">Status effects</a> ·
+  <a href="data/tags/README.md">Tags</a> ·
+  <a href="data/rarities/README.md">Rarities</a> ·
+  <a href="data/locales/README.md">Locales</a> ·
   <a href="data/build-codes/README.md">Build codes</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="PATCH-NOTES.md">Patch notes</a>

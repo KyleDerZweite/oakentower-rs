@@ -1,0 +1,22 @@
+{
+  "id": "dagger",
+  "display_name": "Dagger",
+  "item_count": 15,
+  "items": [
+    "brass_knife",
+    "dragonbone",
+    "eclipse",
+    "glass_knife",
+    "hand_of_blood",
+    "hook",
+    "moon_knife",
+    "opal_knife",
+    "outdoor_knife",
+    "poison_dagger",
+    "ruby_knife",
+    "shardfang",
+    "sharpsteel",
+    "stake",
+    "talon"
+  ]
+}

@@ -1,9 +1,27 @@
 # Catalog glossary
 
-- **Patch** is the game release identified by GAME_VERSION. A correction to a record can describe the same patch.
-- **ID** is the stable directory name within a collection. **Locale key** identifies the game's translation entry and can differ from the ID.
-- **Star level** is the item's upgrade tier. Level 0 is the plain item. **Merge level** is the player level used to select a merge chest.
+- **Patch** is the game release identified by `GAME_VERSION`.
+- **ID** is the stable directory name within a collection.
+- **Locale key** is the game's translation entry key and can differ from the ID.
+- **Star level** (`star`) is an item's upgrade tier (`0` for plain, `1` to `3` for upgraded tiers).
+- **Merge level** is the player level used to select a merge chest.
+- **Cooldown** (`cd`) is an item's trigger interval in seconds.
+- **Damage** (`dmg`) is the base damage an item deals per trigger.
+- **Charges** is the maximum number of times an item can trigger per combat.
+- **Cost** (`gold`) is the shop price of an item, potion, or candy.
 - **Potion** covers all consumables in this catalog, including Essences and Vials.
-- **Pool** is the list a reward is drawn from. A conditional addition can join the pool before the draw. Order and duplicates can matter.
-- **Offers** counts the options shown. **Selections** counts how many the player can take.
-- **Candidates** lists possible chest contents before live modifiers. **Candidate IDs** are alternative identities for a single unresolved reward.
+- **Pack** is an item group that shares a shop-bias theme.
+- **Tag** is a type or trait label on an item (for example `Dagger`, `Artifact`, or `Fairy`).
+- **Rarity** is an item's tier (`Common`, `Rare`, `Epic`, `Legendary`, `Forged`, `Cursed`, `Special`, or `Unobtainable`).
+- **Slot** is a special tower slot modifier applied to the item placed inside it.
+- **Perk** is a starter or unlockable run modifier.
+- **Encounter** is a day-based event offering choices or shops.
+- **Candy** is a scaling consumable boost obtained through events or perks.
+- **Status effect** is a combat effect such as `Burn`, `Poison`, `Bleed`, `Shock`, or `Lifesteal`.
+- **Build code** is an exported build string grouped per day under `data/build-codes/`.
+- **Pool** is the list a reward is drawn from.
+- **Conditional addition** is a reward that can join a pool before the draw.
+- **Offers** is the number of options shown.
+- **Selections** is the number of options the player can take.
+- **Candidates** is the list of possible chest contents before live modifiers.
+- **Candidate IDs** are alternative identities for a single unresolved reward.

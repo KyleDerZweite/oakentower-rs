@@ -1,0 +1,21 @@
+{
+  "id": "magic",
+  "display_name": "Magic",
+  "item_count": 14,
+  "items": [
+    "crook",
+    "enchanted_deck",
+    "fluffehs_crook",
+    "icicle",
+    "mimic_rod",
+    "moonveil",
+    "mythic_rod",
+    "natures_call",
+    "petal_staff",
+    "rainbow_rod",
+    "recharge_rod",
+    "staff_of_zeus",
+    "wand",
+    "wicked_staff"
+  ]
+}
