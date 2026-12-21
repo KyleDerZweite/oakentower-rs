@@ -1,7 +1,7 @@
-# Plot
+# oakentower-rs
 
-This is a product template. Bootstrap starts with the brief and [README](README.md).
-The CI workflow skips setup and checks until a root `justfile` exists.
+See the [README](README.md) for scope and the first milestone.
 
-For a new product, replace this file with its purpose, non-obvious constraints
-and the most useful documentation link. Claude imports this file directly.
+Keep the core independent of the UI, game client and research tools. Pass randomness explicitly and test replay with a fixed seed. Use synthetic examples in tests.
+
+Document the first runnable check in the README when adding implementation code.
