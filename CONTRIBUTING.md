@@ -22,4 +22,21 @@ example of success. Discuss changes to public interfaces before implementing the
 Remove private data from logs and screenshots. Review all generated changes
 before submitting them. You are responsible for the complete diff.
 
-Each contributor must accept the [individual CLA](CLA.md) in a PR comment. Verify acceptance before merging.
+## Contributor labels
+
+Post the exact [CLA statement](CLA.md#acceptance) as a standalone comment on
+your first PR. This removes `cla:unaccepted` from that PR. Once it merges,
+the same account is recognized on other PRs in this repository. An unmerged
+PR cannot establish acceptance for another PR. Keep the comment intact.
+The check uses the GitHub account ID and the comment timestamp at merge.
+Editing or deleting the comment can invalidate the record.
+
+Trust is independent. The owner can add `github:username` to
+[the trust list](.github/VOUCHED.td) on main to switch open PRs from
+`vouch:unvouched` to `vouch:trusted`. Remove the entry to revoke trust.
+Review entries when usernames change. A merge never grants trust.
+
+Labels are advisory. Maintainers must verify acceptance before merging,
+including for co-authors, who are outside the automated PR author check.
+The owner is exempt and trusted. Bot accounts are skipped.
+Run **Contributor labels** manually to refresh all open PRs.

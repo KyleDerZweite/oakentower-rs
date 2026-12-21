@@ -10,4 +10,4 @@
 
 ## Contributor agreement
 
-<!-- Each contributor should post the acceptance comment from CLA.md before merge. -->
+<!-- First contribution? Post the exact statement from CLA.md as a separate PR comment. -->

@@ -1,0 +1,65 @@
+name: Contributor labels
+on:
+  pull_request_target:
+    types: [opened, reopened, closed]
+  issue_comment:
+    types: [created, edited, deleted]
+  push:
+    branches: [main]
+    paths: [.github/VOUCHED.td, .github/workflows/contributors.yml, CLA.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  labels:
+    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      # No checkout or execution of PR code. Read policy from the default branch.
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+        with:
+          script: |
+            const repo = context.repo;
+            const { issues, pulls, repos } = github.rest;
+            const list = (method, params) => github.paginate(method, { ...repo, per_page: 100, ...params });
+            const { data } = await repos.getContent({
+              ...repo, path: '.github/VOUCHED.td', ref: context.payload.repository.default_branch
+            });
+            const trusted = new Set(Buffer.from(data.content, 'base64').toString()
+              .split(/\r?\n/).map(line => line.trim().toLowerCase()));
+            const event = context.payload.pull_request || context.payload.issue;
+            const open = (await list(pulls.list, { state: 'open' }))
+              .filter(pr => !event || pr.user.id === event.user.id);
+            if (!open.length) return;
+            const statement = 'I agree to the ' + repo.owner + '/' + repo.repo + ' Individual CLA v3.0 for my current and future contributions to this repository.';
+            const signed = async pr => (await list(issues.listComments, { issue_number: pr.number }))
+              .some(c => c.user?.id === pr.user.id && c.body?.trim() === statement &&
+                (!pr.merged_at || Date.parse(c.updated_at) <= Date.parse(pr.merged_at)));
+            const accepted = new Set();
+            if (open.some(pr => pr.user.id !== context.payload.repository.owner.id && pr.user.type === 'User')) {
+              for (const pr of await list(pulls.list, { state: 'closed' })) {
+                if (pr.merged_at && !accepted.has(pr.user.id) &&
+                    open.some(o => o.user.id === pr.user.id) && await signed(pr)) accepted.add(pr.user.id);
+              }
+            }
+            for (const pr of open) {
+              if (pr.user.type !== 'User') continue;
+              const owner = pr.user.id === context.payload.repository.owner.id;
+              const vouched = owner || trusted.has('github:' + pr.user.login.toLowerCase());
+              const ok = owner || accepted.has(pr.user.id) || await signed(pr);
+              const target = { ...repo, issue_number: pr.number };
+              const current = new Set((await list(issues.listLabelsOnIssue, target)).map(l => l.name));
+              for (const [name, wanted] of Object.entries({
+                'cla:unaccepted': !ok, 'vouch:trusted': vouched, 'vouch:unvouched': !vouched
+              })) {
+                if (wanted && !current.has(name)) await issues.addLabels({ ...target, labels: [name] });
+                if (!wanted && current.has(name)) {
+                  try { await issues.removeLabel({ ...target, name }); }
+                  catch (e) { if (e.status !== 404) throw e; }
+                }
+              }
+            }

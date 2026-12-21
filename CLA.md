@@ -1,9 +1,9 @@
-# Individual Contributor License Agreement v2.0
+# Individual Contributor License Agreement v3.0
 
 **Repository** [KyleDerZweite/oakentower-rs](https://github.com/KyleDerZweite/oakentower-rs)
 
-This agreement applies only to my contributions in the pull request where
-I accept it, solely for the repository named above.
+This agreement covers my contributions in the pull request where I accept
+it and all my subsequent contributions to the repository named above.
 
 ## Ownership and permission to relicense
 
@@ -27,7 +27,9 @@ warranty to the extent permitted by law.
 
 ## Acceptance
 
-Each contributor must post the following comment from their own account
-on each pull request before merge.
+Post this exact sentence as a standalone PR comment from your GitHub account.
+Keep the comment intact as the record of your agreement.
 
-> I agree to the KyleDerZweite/oakentower-rs Individual CLA v2.0 for my contributions to this pull request.
+```text
+I agree to the KyleDerZweite/oakentower-rs Individual CLA v3.0 for my current and future contributions to this repository.
+```

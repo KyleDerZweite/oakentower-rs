@@ -17,4 +17,5 @@ Run `cargo test` to check shop rarity odds and scheduled Luck gains. These rules
 
 ## Contributions
 
-The maintainer may relicense accepted contributions. Read the [individual CLA](CLA.md) and post the acceptance comment on your pull request.
+The maintainer may relicense accepted contributions. See the [one-time CLA](CLA.md)
+and [contributor labels](CONTRIBUTING.md#contributor-labels).
