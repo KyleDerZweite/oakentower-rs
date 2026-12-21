@@ -1,0 +1,42 @@
+{
+  "id": "conjure_spear",
+  "display_name": "Conjure Spear",
+  "locale_key": "conjure_spear",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 45,
+      "damage": 0
+    },
+    "1": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 135,
+      "damage": 0
+    },
+    "2": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 270,
+      "damage": 0
+    },
+    "3": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 540,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain a plain copy of Spear below.",
+    "1": "On Trigger: Gain 2 plain copies of Spear below.",
+    "2": "On Trigger: Gain 3 plain copies of Spear below.",
+    "3": "On Trigger: Gain 6 plain copies of Spear below."
+  }
+}

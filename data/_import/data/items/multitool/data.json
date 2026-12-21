@@ -1,0 +1,38 @@
+{
+  "id": "multitool",
+  "display_name": "Multitool",
+  "locale_key": "multitool",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2,
+      "cost": 45,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 2,
+      "cost": 135,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 2,
+      "cost": 270,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 2,
+      "cost": 540,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Reduce current cooldown of your other Goblin items by 0.5s",
+    "1": "On Trigger: Reduce current cooldown of your other Goblin items by 1s",
+    "2": "On Trigger: Reduce current cooldown of your other Goblin items by 2s",
+    "3": "On Trigger: Trigger your other Goblin items."
+  }
+}

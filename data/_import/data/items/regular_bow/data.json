@@ -1,0 +1,40 @@
+{
+  "id": "regular_bow",
+  "display_name": "Regular Bow",
+  "locale_key": "regular_bow",
+  "rarity": "Common",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 15,
+      "damage": 8,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 45,
+      "damage": 16,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 90,
+      "damage": 32,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 180,
+      "damage": 64,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +3 damage.",
+    "3": "Start of Combat: If this is your only item, permanently gain +10 DMG and +3 Multicast."
+  }
+}

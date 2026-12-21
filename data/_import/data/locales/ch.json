@@ -1,0 +1,3349 @@
+{
+  "early_access": {
+    "early_access": "抢先体验 （Early Access）",
+    "thank_you": "非常感谢你支持 《橡木塔/Oaken Tower》。",
+    "message": "在抢先体验期间， 我们非常期待 看到关于bug、 平衡性以及玩法 方面的反馈。 欢迎加入我们的 Discord 社区， 随时分享你 的想法。",
+    "new_packs": "新卡包",
+    "leaderboard": "排行榜",
+    "reset": "重置",
+    "endless": "无尽模式",
+    "mode": "",
+    "20": "20+",
+    "perks": "新特权",
+    "new_content": "第一赛季新增内容",
+    "enjoy": "祝大家游戏愉快！"
+  },
+  "duos_info": {
+    "welcome_to_duos": "欢迎来到双人模式！",
+    "duos_supporter_message2": "你购买了支持者礼包，现已获得双人模式抢先体验资格！",
+    "beta": "测试版",
+    "tip1": "传送：你可以通 过传送门将物 品和药水传送给队友。传送 3 次后，传送费用会增加。",
+    "tip2": "窥视： 点击传送门即可查 看队友的高 塔和商店。",
+    "tip3": "先知：第 3、8、11 天将出现特殊 双人模式事件。",
+    "tip4": "战斗： 系统会随 机选择一座高塔 开始战斗， 随后会出现另一座高塔 继续未完成 的战斗。",
+    "tip5": "如果战斗出现不同步， 游戏将始终以 房主的结果为准。 如果发现任何问题， 请前往官方 Discord 提交反馈。"
+  },
+  "pack_info": {
+    "difficulty": "难度",
+    "playstyle": "玩法风格",
+    "moon": "重视多重施法 与持续伤害。",
+    "flame": "核心是燃烧 减益效果。施加的燃烧越多， 火焰物品就越强。",
+    "arcane": "施加多种 不同的减益效果， 奥术物品 会变得更强。",
+    "elven": "核心是中毒 减益效果。也有 高爆发伤害的 快节奏变体。",
+    "dark": "高爆发伤害。拥有许多 “战斗开始时”效果， 并且可以多次 发动这些效果。",
+    "frosty": "持续伤害与暴击。物品会随着 暴击次数的增加 而变强， 而且拥有 暴击比例加成。",
+    "dragon": "物品拥有暴击技能。还拥有 生命值比例加成 以及一种弓变体。",
+    "crystal": "核心是出血 减益效果。在战斗中 逐渐提升 DPS。",
+    "holy": "重视治疗。具有治疗 比例加成， 可以移除 减益效果。",
+    "storm": "核心是电击 减益效果。可以提升 电击伤害 还能强制发动 电击层数。",
+    "witch": "核心是药水。可以生成药水， 使用药水之后 物品会变得更强。",
+    "goblin": "伤害会在 战斗中递增。还有一个 炸弹变体， 并且可以 生成更多炸弹。",
+    "fairy": "妖精物品可以 叠加多种“类型”， 提升其属性。还有一个 法术书变体。",
+    "vampire": "核心是吸血。比对手存活更久 还能提升伤害。还有一个 恐惧变体。\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "属性",
+    "general": "常规",
+    "favourite_packs": "收藏礼包",
+    "items_earned_10_with": "达到 10 {icon} 时 携带的物品",
+    "longest_run": "最长局： ",
+    "10_trophy_speedrun": "10 {icon} 竞速记录：",
+    "damage_record": "非无尽模式 橡木记录：",
+    "ranked": "单人排位",
+    "winrate": "10 {icon} 胜率：",
+    "average_trophies": "平均奖杯数：",
+    "10_trophy_runs": "10 {icon} 局：",
+    "perfect_runs": "完美 10/10/10 局：",
+    "total_runs": "总局数： ",
+    "highest_rank": "最高段位："
+  },
+  "duos_seer": {
+    "seer": "先知",
+    "visions": "预见",
+    "you_recieved": "你获得了：",
+    "visions_1": "队友物品 +{stat} 伤害。",
+    "visions_2": "队友物品 -{stat} 秒冷却时间。",
+    "visions_3": "队友物品 +{stat}% 暴击率。",
+    "visions_4": "给予队友 {stat} 瓶随机普通药水。",
+    "visions_5": "队友 +{stat} 最大生命值。",
+    "visions_6": "队友 +{stat} 收入。",
+    "visions_7": "给予队友一个{item}。",
+    "visions_8": "给予队友 {stat} 个随机{rarity}物品。",
+    "visions_9": "给予队友 {stat} 次三倍宝箱奖励。",
+    "visions_10": "给予队友 {stat} 个圣杯。",
+    "visions_11": "队友 +{stat} 次免费刷新。",
+    "visions_12": "队友 +{stat} 幸运。",
+    "visions_13": "队友 +{stat} 次保底幸运刷新。",
+    "visions_14": "队友 +{stat} 经验值。",
+    "visions_15": "队友 +{stat} 金币。",
+    "visions_16": "队友 +{stat} 瓶变形药水。",
+    "visions_17": "给予队友一个随机 {stat} 星普通物品。",
+    "visions_18": "给予队友 {stat} 件随机礼物。",
+    "visions_19": "给予队 友其拥有的一个随 机物品的 {stat} 个普通复制品。",
+    "visions_20": "给予队友一个{item}。",
+    "visions_21": "给予队友 {stat} 瓶随机药剂。",
+    "visions_22": "给予队友 {stat} 块随机糖果。",
+    "visions_23": "给予队友 {stat}。"
+  },
+  "tutorial": {
+    "acknowledge": "明白",
+    "info1": "进入 商店。",
+    "info2": "这些是你 可以购买并放入 你的塔中的物品。",
+    "info3": "你可以 重掷物品， 或将它们 冻结到 下一回合。",
+    "info4": "训练 可以提供 经验值 用于升级。 你可以 右键直接购买 一个 完整等级。",
+    "info5": "等级会让商店 中出现更稀有的物品。 将鼠标悬停在此处查 看商店稀有度！",
+    "info6": "你的防御塔会 自动战斗！胜利会获得 1 个奖杯。",
+    "info7": "前期 损失的 生命值 更少。",
+    "info7_1": "第 1–2 天： -1",
+    "info7_2": "第 3-4 天： -2",
+    "info7_3": "第 5 天起： -3",
+    "info8": "3个相同的物品 可合成为1星物品。 获得2个1星物品可升 级为2星物品。",
+    "info9": "此外， 还有特殊方式可以获 得强大的3星物品……",
+    "info10": "祝你好运， 小橡树",
+    "info13": "提示 - 将鼠标悬停在 物品上并按住 Shift 可查看下一个星级。 使用滚轮查看 更高等级。"
+  },
+  "combat_log": {
+    "damage": "伤害: ",
+    "bleedDamage": "流血伤害: ",
+    "triggers": "触发次数: ",
+    "crits": "暴击: ",
+    "poison": "中毒: ",
+    "burn": "燃烧: ",
+    "shield": "护盾: ",
+    "bleed": "流血: ",
+    "heal": "治疗: ",
+    "shock": "电击: ",
+    "gold": "金币: ",
+    "income": "收入: ",
+    "maxhp": "最大生命值: ",
+    "shockDmg": "电击伤害: ",
+    "cleansed": "净化: ",
+    "generated": "生成: ",
+    "total_debuff": "减益总伤害"
+  },
+  "tower_skins": {
+    "oaken_tower": "橡木塔",
+    "runic_tower": "符文塔",
+    "marble_tower": "大理石塔",
+    "birch_tower": "白桦塔"
+  },
+  "player_titles": {
+    "oakling": "小橡灵",
+    "veteran": "老兵",
+    "developer": "开发者",
+    "alibi_games": "Alibi Games",
+    "playtester": "测试玩家",
+    "supporter": "支持者",
+    "season_1_bronze": "第1赛季 青铜",
+    "season_1_silver": "第1赛季 白银",
+    "season_1_gold": "第1赛季 黄金",
+    "season_1_emerald": "第1赛季 翡翠",
+    "season_1_diamond": "第1赛季 钻石",
+    "season_1_master": "第1赛季 大师",
+    "season_1_grandmaster": "第1赛季 宗师"
+  },
+  "lucky_rolls": {
+    "titles": "称号",
+    "roll1": "所有物品均在 打折。",
+    "roll2": "商店仅包含 你已拥有的 物品。",
+    "roll3": "商店仅包含 传奇物品。",
+    "roll4": "商店仅包含 宝珠。",
+    "roll5": "商店仅包含 一个 随机物品。",
+    "roll6": "3 个 随机物品 免费。",
+    "roll7": "商店仅包含 药水。",
+    "roll8": "商店包含 一把 锻造刀剑。",
+    "roll9": "商店仅包含 法术书。",
+    "roll10": "商店包含 一个 随机定制构筑。",
+    "roll11": "商店只会出现护符。",
+    "roll12": "你偶然发现 一个 宝藏库。",
+    "roll13": "商店包含 一瓶 镜像药剂。",
+    "roll14": "商店包含 一瓶 幻影酿造。",
+    "roll15": "商店包含 一件 受诅咒的物品。",
+    "roll16": "商店仅包含 精华。",
+    "roll17": "时空法师的 商店。",
+    "roll18": "商店包含一瓶 王冠锻造酿造。",
+    "roll19": "糖果店。",
+    "roll20": "你今年 表现不错。",
+    "roll21": "商店包含 一根 拟态钓竿。",
+    "roll22": "商店包含 一瓶 外观药水。",
+    "roll23": "充能商店。",
+    "roll24": "电击商店。",
+    "roll25": "卡门的商店。",
+    "roll27": "商店包 含一个星光 药水。",
+    "roll28": "龙之秘宝。",
+    "roll29": "物品获得 +1 多重施法。",
+    "roll30": "物品获得 +5 燃烧。",
+    "roll31": "物品获得 +5 中毒。",
+    "roll32": "物品获得 +25 治疗。",
+    "roll33": "物品拥有+2流血。",
+    "roll34": "商店中有潘 多拉魔盒",
+    "roll35": "扑克牌商店",
+    "roll100": "店主试图坑你。"
+  },
+  "ui": {
+    "timer": "启动计时器",
+    "loss_prevented": "已避免失败",
+    "maintenance": "Steam 每周二晚间（周三凌晨）约 00:00 至 00:30 UTC 进行服务器维护。在此期间，双人模式可能不稳定。",
+    "add_friend": "添加",
+    "fan_made": "粉丝制作",
+    "three_star_names": "替代三星名称。",
+    "three_star_names_tip": "为游戏中的部分三 星物品显示替代名称， 以致敬内容创作者和 长期社区成员。",
+    "bugphobia": "昆虫恐惧症",
+    "type_specific_buffs": "类型加成",
+    "temp": "临时",
+    "show_prices": "显示价格",
+    "max_reached": "已达上限",
+    "favourite": "收藏",
+    "recent": "最近",
+    "10_percent": "评分获取量 +20%",
+    "rating_rework": "评分系统重制",
+    "random_packs": "随机卡包：+20%",
+    "random_perks": "随机天赋：+20%",
+    "avg_enemy_bonus": "平均对手评分高于/低于你500：±20%",
+    "season_begins": "{stat}赛季开始！",
+    "rating_reset": "段位已重置。",
+    "rewards": "奖励：",
+    "claim": "领取",
+    "solo": "单人模式",
+    "searching": "正在搜索",
+    "find_partner": "寻找队友",
+    "need": "我需要",
+    "want": "你要吗？",
+    "emote": "标记",
+    "unavailable_in_duos": "无法在双人模式中使用",
+    "synced": "已与房主结果同步……",
+    "pass": "传送",
+    "waiting": "正在等待……",
+    "ready": "就绪",
+    "not_ready": "未就绪",
+    "host": "房主",
+    "text_field_input": "输入房间 ID",
+    "duos": "双人模式",
+    "invite": "邀请",
+    "create": "创建",
+    "join": "加入",
+    "left_lobby": "队友离开了房间……",
+    "disconnected": "队友已断开连接。 正在重试",
+    "reconnected": "队友已重新连接",
+    "randomize_names": "随机对手名称",
+    "log": "日志",
+    "deep_freeze": "深度冻结",
+    "deep_freeze2": "池中+2份",
+    "lucky_roll": "幸运重掷！",
+    "executed": "已处决！",
+    "keep_rerolling": "是否持续重掷直到获得幸运重掷？",
+    "season": "赛季",
+    "packs_tip1": "至少需要选 择8个卡包。",
+    "packs_tip2": "如果少于8个， 游戏会用随 机卡包补足 至至少8个。",
+    "packs_tip3": "你也可以选择 超过8个卡包来 获得更混乱 的游戏体验。",
+    "perks_tip1": "选择4个天 赋组合。",
+    "perks_tip2": "每局游戏会 随机分配 其中一个。",
+    "perks_tip3": "解锁所 有天赋后， 你可以选择完全 随机的天赋， 并获得 +10% 评分加成。",
+    "hdr": "HDR",
+    "credits": "制作人员",
+    "pixel_artist": "像素艺术家",
+    "vfx_artist": "特效艺术家",
+    "jack_gutmann": "动画。",
+    "riverbird": "物品、界面、背景。",
+    "alberto": "事件、技能图标。",
+    "developed_by": "独立开发者：",
+    "published_by": "发行方：",
+    "demo": "试玩版",
+    "titles": "称号",
+    "max": "最大",
+    "endless": "无尽模式",
+    "drag_item_here": "将物品拖到这里",
+    "top_filter": "排行榜",
+    "you_filter": "你",
+    "friends_filter": "好友",
+    "copy_code": "复制构筑代码",
+    "paste_code": "粘贴构筑代码",
+    "copied": "已复制！",
+    "fight_oak": "与橡木交战",
+    "most_common": "最常使用：",
+    "rating_change": "评分变化：",
+    "promoted": "已晋升！",
+    "demoted": "已降级。",
+    "demoted_to": "降级至：",
+    "avg_enemy_rating": "对手平均评分：",
+    "none_casual": "无（休闲）",
+    "none_endless": "无（无尽模式）",
+    "enter_shop": "进入商店",
+    "exit_shop": "离开商店",
+    "cursor_size": "光标大小",
+    "sort": "排序",
+    "types_this_game": "包含: ",
+    "missing_types": "缺少: ",
+    "luck_info": "获得 幸运重掷 的几率。",
+    "triple_reward": "三重宝箱奖励：",
+    "lvl1-2": "第 1-2 级",
+    "lvl3-4": "第 3-4 级",
+    "lvl5+": "5 级及以上",
+    "victory": "胜利",
+    "defeat": "失败",
+    "packs_ui": "礼包",
+    "perks_ui": "特权",
+    "sell": "出售",
+    "sells_for": "出售价格:",
+    "gold_coins": "金币",
+    "use": "使用",
+    "hide": "隐藏",
+    "show": "显示",
+    "for": "适用于： ",
+    "inventory": "背包",
+    "pouch": "口袋",
+    "player": "玩家",
+    "rating": "积分",
+    "rank": "排名",
+    "page": "页:",
+    "music": "音乐",
+    "sfx": "音效",
+    "general": "常规",
+    "other": "其它",
+    "gameplay": "游戏玩法",
+    "accessibility": "无障碍",
+    "colorblind": "色盲模式",
+    "colorblind0": "红色盲（原色盲）",
+    "colorblind1": "绿色盲（第二色盲）",
+    "colorblind2": "蓝色盲（第三色盲）",
+    "screenshake": "屏幕震动",
+    "lucky_roll_effect": "幸运重掷屏幕特效",
+    "video": "画面",
+    "back": "返回",
+    "bronze": "青铜",
+    "silver": "白银",
+    "gold": "黄金",
+    "emerald": "翡翠",
+    "diamond": "钻石",
+    "master": "大师",
+    "grandmaster": "宗师",
+    "game_by_bocary": "Bocary Studios 出品",
+    "published_by_alibi": "由 Alibi Games 发行",
+    "casual": "休闲模式",
+    "ranked": "排位模式",
+    "custom": "自定义",
+    "start": "开始",
+    "leaderboard": "排行榜",
+    "server": "服务器：",
+    "us_eu": "美服/欧服",
+    "hong_kong": "中国香港",
+    "fullscreen": "全屏",
+    "fps": "帧数",
+    "showRarityTip": "根据稀有度为商店价格着色。",
+    "showRarity": "显示稀有度",
+    "glow_strength": "稀有度光效强度",
+    "showTypes": "显示类型",
+    "enable_hotkeys": "启用快捷键",
+    "hotkeys_tip1": "[空格] 继续 | [F] 暂停",
+    "hotkeys_tip2": "[R] 刷新 | [CTRL] 整理",
+    "hotkeys_tip3": "[T] 训练 | [Shift + T] 快速训练",
+    "hotkeys_tip4": "[S + 鼠标右键] 快速贩卖物品和宝箱",
+    "hotkeys_tip5": "[S + 鼠标左键] 删掉物品栏中的药水",
+    "quick_use_potions": "快捷使用药水",
+    "quick_use_potions_tip": "右键点击药水， 将其用在上次使用过药水的物品上。",
+    "force_carmen": "在休闲模式中强制使用卡门",
+    "epilepsy_mode": "癫痫保护模式",
+    "epilepsy_mode_tip": "不显示所有投射物和视觉特效， 让癫痫患者可以顺利游玩游戏",
+    "level": "等级",
+    "perk": "天赋",
+    "day": "天数",
+    "continue": "继续",
+    "level_up": "升级",
+    "free": "免费",
+    "cheap": "便宜",
+    "increases_in": "将在…后涨价",
+    "lucky": "幸运",
+    "trophies": "奖杯",
+    "lives": "生命",
+    "fight": "战斗！",
+    "concede": "认输",
+    "auto": "自动",
+    "sure": "确定吗？",
+    "resume": "继续游戏",
+    "settings": "设置",
+    "to_menu": "回到主界面",
+    "end_run": "结束本局",
+    "collection": "收藏",
+    "history": "历史记录",
+    "match_history": "对局历史",
+    "quit": "退出",
+    "vsync": "垂直同步",
+    "custom_mode": "自定义模式",
+    "custom_mode_tip": "在休闲模式中启用自定义对战。 使用 CTRL+C 复制你的构筑，用 CTRL+V 粘贴好友的构筑， 即可在休闲模式中一决高下！",
+    "game_cursor": "游戏光标",
+    "items": "道具",
+    "perks": "特权",
+    "towers": "防御塔",
+    "leaders": "领袖",
+    "sigils": "印记",
+    "per_level": "每次升级",
+    "better_drop_chanes": "掉落几率提升",
+    "increased_max_hp": "最大生命值提升",
+    "income_plus_5": "+5 收入",
+    "income": "收入：",
+    "luck": "幸运： ",
+    "chest": "宝箱：",
+    "connection_lost": "失去连接",
+    "retry": "重试",
+    "status_code_403": "状态代码：403",
+    "freeze": "冻结",
+    "train": "升级",
+    "reroll": "刷新",
+    "all": "全部",
+    "clear": "清除"
+  },
+  "pouch_sorting": {
+    "pin": "固定生成物品",
+    "move_chests": "移动宝箱",
+    "split": "平均分配",
+    "move_potions": "移动药水",
+    "move_items": "移动物品"
+  },
+  "encounters": {
+    "available_in_full_version": "在完整版中可用。",
+    "unlockable_in_full_version": "可在完整版中解锁。",
+    "unlock": "解锁条件： ",
+    "perk0Name": "随机",
+    "perk0Text": "每局游戏获得 一个 随机特权。",
+    "perk0Unlock": "解锁所有 其他特权。",
+    "perk1Name": "节奏",
+    "perk1Text": "开局获得 +15 金币。",
+    "perk2Name": "灼烧",
+    "perk2Text": "开局获得 野火。第 3 天：获得 一个 燃烧槽位。",
+    "perk3Name": "毒性",
+    "perk3Text": "开局获得 精制长矛。第 4 天：获得 一个 中毒槽位。",
+    "perk4Name": "天选",
+    "perk4Text": "开局获得 一个 治疗槽位。被动： 你的治疗有概率暴击， 治疗量提升至 2 倍。",
+    "perk5Name": "幸运",
+    "perk5Text": "开局获得一个 随机 15 金币 物品。第 3 天和第 8 天：获得 +2% 幸运。",
+    "perk5Unlock": "获得 10 次 幸运重掷。",
+    "perk6Name": "龟甲",
+    "perk6Text": "开局获得 一个 护盾槽位。被动： 你的护盾有概率暴击， 护盾值提升至 2 倍。",
+    "perk6Unlock": "购买30个盾。",
+    "perk7Name": "强袭",
+    "perk7Text": "开局获得 银矛。第 8 天：获得 一个 多重施法槽位。",
+    "perk7Unlock": "拥有 一个 多重施法 达到 99 以上的 物品。",
+    "perk8Name": "黑暗",
+    "perk8Text": "开局获得 暮光之刃。第 7 天：获得一个 夜间槽位。",
+    "perk8Unlock": "使用完整黑暗构筑 获得第 10 个奖杯。",
+    "perk9Name": "糖分狂热",
+    "perk9Text": "开局获得 +5 金币。从第 4 天起， 每天获得 一块 糖果。",
+    "perk9Unlock": "累计获得 30 块 糖果。",
+    "perk10Name": "宝藏",
+    "perk10Text": "达到 第 5 级时：获得 一个 史诗宝箱。宝箱包含 4 个 物品，而不是 3 个。",
+    "perk10Unlock": "从史诗宝箱中 发现 50 件物品。",
+    "perk11Name": "力量",
+    "perk11Text": "开局获得 一个 伤害槽位 和 一个 暴击槽位。",
+    "perk11Unlock": "造成一次 10000 伤害的暴击。",
+    "perk12Name": "电能",
+    "perk12Text": "开局获得 + 5金币。 第3天： 获得一个电击槽位和 +5 电击伤害。",
+    "perk12Unlock": "获得 300 触电伤害。",
+    "perk13Name": "大法师",
+    "perk13Text": "开局获得 一本 随机普通法术书。第 3 天：获得一个 魔法槽位。",
+    "perk13Unlock": "在高塔中仅使 用法术或魔 法物品的情况下 获得第 10 个奖杯。",
+    "perk14Name": "集结",
+    "perk14Text": "开局获得 3次免费重掷。 你将拥有 3 个遭遇选项 而不是2个。",
+    "perk14Unlock": "尝试所有事件选项。",
+    "perk15Name": "诅咒",
+    "perk15Text": "开局获得 虚空尖刺。第 7 天：获得 一个 诅咒槽位。",
+    "perk15Unlock": "使用完整奥术构筑 获得第 10 个奖杯。",
+    "perk16Name": "存货",
+    "perk16Text": "开局获得 +5 金币。商店包含 8 个 物品（原为 7 个）。",
+    "perk16Unlock": "购买500个物品。",
+    "perk17Name": "精油",
+    "perk17Text": "第5天： 发现两种精 华中的一种。",
+    "perk17Unlock": "使用精华 3 为物品添加 新标签3次。",
+    "perk18Name": "近战",
+    "perk18Text": "开局获得 骨棒。第 3 天：获得 一个 近战槽位。",
+    "perk18Unlock": "使用 6 个近战物品 获得第 10 个奖杯， 累计 5 次。",
+    "perk19Name": "远程",
+    "perk19Text": "开局获得 普通弓。第 4 天：获得 一个 远程槽位。",
+    "perk19Unlock": "仅使用弓获得第 10 个奖杯。",
+    "perk20Name": "限时促销",
+    "perk20Text": "开局获得+5 金币。 第3、 8 和11 天的第一家商店 会打折。",
+    "perk20Unlock": "购买 50 件 打折物品。",
+    "perk21Name": "合成",
+    "perk21Text": "获得两个二星物品时， 会将它们合成为一个 三星物品。仅生效一次， 且仅在第7天及之后生效 （{used_unused}）。",
+    "perk21Unlock": "使用 三星物品 获得第 10 个奖杯， 累计 2 次。",
+    "used": "已触发",
+    "unused": "未触发",
+    "perk22Name": "成长",
+    "perk22Text": "开局获得一 个时间槽 。",
+    "perk22Unlock": "使用“时间补剂” 6 次。",
+    "perk23Name": "孤注一掷",
+    "perk23Text": "第 2 天： 获得 1 个随机史诗物品。 你的初始生命值降低 20%，并减少 15 金币。",
+    "perk23Unlock": "仅购买史诗 物品的情况下 获得 10 个奖杯。",
+    "perk24Name": "稀有发现",
+    "perk24Text": "第 3 天：发现 1 个 具有 +1 多重施法的 稀有物品。",
+    "perk24Unlock": "购买 100 个 稀有物品。",
+    "perk25Name": "量产",
+    "perk25Text": "第 3 天， 前 3 家商店只会 包含 7 个相同物品。",
+    "perk25Unlock": "在高塔中 有 3 个相同 物品的情况下 获得第 10 个奖杯。",
+    "perk26Name": "伏笔",
+    "perk26Text": "第 1 天：发现一件 将在第 6 天获得的 传奇物品。",
+    "perk26Unlock": "仅使用传奇物品 获得第 10 个奖杯。",
+    "perk27Name": "迈达斯的问候",
+    "perk27Text": "开局拥有 +8 金币。第 4 天：获得一个 迈达斯槽位。",
+    "perk27Unlock": "第 9 天， 从迈达斯国王处选择 “随机祝福”。",
+    "perk28Name": "风险生意",
+    "perk28Text": "第 2 天：获得 1 个 随机的 一星稀有物品。初始生命值 -20%， 金币 -15。",
+    "perk28Unlock": "只购买稀有物品， 获得第 10 个奖杯。",
+    "perk29Name": "一招鲜",
+    "perk29Text": "第 6 天 和第 9 天：发现一个 随机物品， 且属于你数量 最多的类型。",
+    "perk29Unlock": "仅购买单个 卡包内的物品， 获得第 10 个奖杯。",
+    "perk30Name": "点心",
+    "perk30Text": "开局拥有 +10 金币。第 5 天 和第 8 天：发现 1 瓶 普通药水。",
+    "perk30Unlock": "使用 10 瓶 普通药水。",
+    "perk31Name": "倒影",
+    "perk31Text": "获得你购买的 首个物品的 普通复制品。开局拥有 -20 金币。",
+    "perk31Unlock": "使用镜像药水 3 次。",
+    "perk999Name": "敬请期待",
+    "perk999Text": "敬请期待。",
+    "katya1Name": "收好我的长矛",
+    "katya1Text": "获得一支 +10 伤害 和 +5 随机类型的 精致长矛。",
+    "katya2Name": "柠檬与酸橙",
+    "katya2Text": "将柠檬与酸橙切成片， 换取金币。 将一把剑、 匕首或斧子拖动到 这里即可开始。",
+    "katya2Text2": "将鼠标悬停在水果上即可开始切片。",
+    "sirdrakk1Name": "龙之秘宝",
+    "sirdrakk1Text": "1天后： 发现一个宝藏库。",
+    "sirdrakk2Name": "尖爪",
+    "sirdrakk2Text": "给一件物品赋予 +80% 暴击率。",
+    "priest1Name": "治疗接触",
+    "priest1Text": "最大生命值提高 85%（{hp}），并获得 +10 金币。",
+    "priest2Name": "祝福",
+    "priest2Text": "获得 +300 最大生命值和 +10 收入。",
+    "blacksmith1Name": "重甲",
+    "blacksmith1Text": "每场战斗开始时， 获得相当于最大生命值 10% 的护盾。",
+    "blacksmith2Name": "升级！",
+    "blacksmith2Text": "使一把武器获得 +8 伤害和 30% 暴击率。",
+    "homebrewer1Name": "问问隐藏抽屉",
+    "homebrewer1Text": "获得 2 瓶随机药剂。",
+    "homebrewer2Name": "尝尝私酿",
+    "homebrewer2Text": "获得 1 瓶随机属性私酿。",
+    "pirate1Name": "钩住了",
+    "pirate1Text": "获得一个钩爪， 附带额外 30% 的暴击率。",
+    "pirate2Name": "掠夺",
+    "pirate2Text": "获得 一个 圣杯和 + 10 金币。",
+    "potionseller1Name": "普通存货",
+    "potionseller1Text": "获得 1 瓶随机武器增益效果药水。",
+    "potionseller2Name": "特殊存货",
+    "potionseller2Text": "获得 1 瓶珍贵药水 （可与商店中任意 物品交换）。",
+    "shieldbearer1Name": "带上我的盾",
+    "shieldbearer1Text": "获得一层生命守护，附带 +1 多重施法.",
+    "shieldbearer2Name": "护盾精通",
+    "shieldbearer2Text": "获得一个护盾，+1 多重施法并且 +10 护盾值。",
+    "traveller1Name": "免费刷新",
+    "traveller1Text": "获得 2 次免费刷新， 且之后每天 +2 免费刷新（可累积）。",
+    "traveller2Name": "旅行者存货",
+    "traveller2Text": "获得 4 瓶小云药剂（提供 +3 次免费刷新）。",
+    "warrior1Name": "磨刀霍霍",
+    "warrior1Text": "你的武器永久 +6 伤害。",
+    "warrior2Name": "战利品武器",
+    "warrior2Text": "获得 2 把随机普通武器。",
+    "elvenarcher1Name": "精灵眷顾",
+    "elvenarcher1Text": "获得一个炮击槽位 （远程物品获得 +2 个弹体， 每个造成 10 点伤害）。",
+    "elvenarcher2Name": "带上我的弓",
+    "elvenarcher2Text": "获得一把普通的精灵弓， 并且 +4 多重施法。",
+    "elder1Name": "即刻领悟",
+    "elder1Text": "获得 40 经验值。",
+    "elder2Name": "学以致用",
+    "elder2Text": "获得 16 经验值。 永久增益效果： 每天获得 +16 经验值。",
+    "enchanter1Name": "发现物品",
+    "enchanter1Text": "获得一个史诗宝箱。",
+    "enchanter2Name": "附魔加持",
+    "enchanter2Text": "升级一个普通或稀有物品。 （最高二星）。",
+    "backpack_girl1Name": "背包惊喜",
+    "backpack_girl1Text": "发现一件 来自《背包乱斗》 的物品（并将其 加入物品池）。",
+    "backpack_girl2Name": "打包课程",
+    "backpack_girl2Text": "你可以在拿起 物品时右键点击 为定向能力物品 转换方向。",
+    "mrspook1Name": "不给糖就捣蛋",
+    "mrspook1Text": "现在会在商店中刷新糖果。",
+    "mrspook2Name": "阴森交易",
+    "mrspook2Text": "获得 2 个随机巫师物品。",
+    "potionshop1Name": "顺手牵羊",
+    "potionshop1Name2": "顺手牵羊",
+    "potionshop1Text": "从奶奶的药剂中偷取1瓶药水。",
+    "potionshop2Name": "看看她卖的东西",
+    "potionshop2Text": "一个有 7 瓶药水的商店。",
+    "sage1Name": "神圣赐福",
+    "sage1Text": "获得 1 瓶修复血清和 1 个治疗真言，且 +1 多重施法。",
+    "sage2Name": "神圣接触",
+    "sage2Text": "获得 一个 活力槽位 （将治疗转化为 最大生命值）。",
+    "salesman1Name": "讨价还价",
+    "salesman1Text": "永久增益效果： 商店中的物品有 概率打折。",
+    "salesman2Name": "打折销售",
+    "salesman2Text": "获得 15 金币。 永久增益效果： 刷新花费的金币减少 1。",
+    "chronomancer1Name": "索取神器",
+    "chronomancer1Text": "获得一个冷却时间 -0.2 秒的时光吊坠。",
+    "chronomancer2Name": "索取药水",
+    "chronomancer2Text": "获得一瓶时间补剂 （永久使一件物品 的冷却时间减少 0.5 秒）。",
+    "cleric1Name": "生命涌动",
+    "cleric1Text": "获得 +2000 最大生命值，并恢复 2 条生命。",
+    "cleric2Name": "活力四射",
+    "cleric2Text": "获得 +2500 最大生命值。",
+    "carmen1Name": "幸运刷新",
+    "carmen1Text": "获得 + 15 % 幸运（提高获得 幸运重掷 的概率）。",
+    "carmen2Name": "水上漂",
+    "carmen2Text": "所有物品的冷 却时间减少0.3秒",
+    "celestia1Name": "特殊礼物",
+    "celestia1Text": "获得 15 金币和一瓶镜像灵药 （可生成一件物品 的普通复制品）。",
+    "celestia2Name": "愿望",
+    "celestia2Text": "两天内将一个二星物品 升级为三星 （第 11 天）。",
+    "vlado1Name": "诅咒物品",
+    "vlado1Text": "发现一个诅咒物品。",
+    "vlado2Name": "获得他的项链",
+    "vlado2Text": "获得一个一星夜羽 （战斗开始时的效果 额外触发两次）。",
+    "alderos1Name": "上升",
+    "alderos1Text": "升级一个史诗或以 下品质的物品 （最高2星）。",
+    "alderos2Name": "智慧",
+    "alderos2Text": "用随机槽位增益 填满你的高塔。",
+    "kingmidas1Name": "国王的馈赠",
+    "kingmidas1Text": "获得 一个 宝箱。（出售可获得 28 金币，并获得 +2 圣杯）",
+    "kingmidas2Name": "向国王致敬",
+    "kingmidas2Text": "支付国王 20 枚金币， 在 2 种随机祝福中选择一个。",
+    "midasBlessing1Name": "国王的祝福",
+    "midasBlessing1Text": "每天获得 一瓶 价值药水。",
+    "midasBlessing2Name": "布罗达祝福",
+    "midasBlessing2Text": "获得 一个 皇家掉落 （为商店中的一个物品 提供 3 个副本）。",
+    "midasBlessing3Name": "幸运祝福",
+    "midasBlessing3Text": "获得 +10 % 幸运和 3 次必定触发的 幸运重掷。",
+    "midasBlessing4Name": "重击祝福",
+    "midasBlessing4Text": "获得 一个 圣杯。 其出现概率大幅提高， 并且每天获得 等同于其出售价格的伤害。",
+    "midasBlessing5Name": "腐化祝福",
+    "midasBlessing5Text": "获得一个附带 500 燃烧效果的 末日之书。",
+    "midasBlessing6Name": "财富祝福",
+    "midasBlessing6Text": "获得 一个 宝箱。宝箱现在可以在 商店 中出现。",
+    "midasBlessing7Name": "回响祝福",
+    "midasBlessing7Text": "获得 一瓶 幻影酿剂（提供 +1 多重施法）。",
+    "midasBlessing8Name": "活力祝福",
+    "midasBlessing8Text": "立刻获得 +750 最大生命值， 之后每天开始时 获得同样效果。",
+    "midasBlessing9Name": "锋锐祝福",
+    "midasBlessing9Text": "使你的所有物品 获得 +20% 暴击率。",
+    "midasBlessing10Name": "商人祝福",
+    "midasBlessing10Text": "获得 2 个 迈达斯槽位 （提高物品的 出售价格）。",
+    "lyra1Name": "绝对零度",
+    "lyra1Text": "被动： 拖动冻结按钮 可冻结单个物品。 获得能力： 深度冻结 （提高出现概率）。",
+    "lyra2Name": "北方的祝福",
+    "lyra2Text": "获得一个冰冻宝珠， 并使一个物品变成寒冰物品。",
+    "nicholas1Name": "礼物！",
+    "nicholas1Text": "现在会在商店中刷新礼物。",
+    "nicholas2Name": "转动轮盘",
+    "nicholas2Text": "价格：8 金币。每转动一次增加 +3 金币。",
+    "miriel1Name": "天使赐福",
+    "miriel1Text": "恢复 2 条生命并获得 45 金币。",
+    "miriel2Name": "聆听召唤",
+    "miriel2Text": "恢复 2 条生命， 获得 16 经验值并获得史诗宝箱。",
+    "bishop1Name": "崇高",
+    "bishop1Text": "获得 +7000 最大生命值， 并使所有物品获得 +15 伤害。",
+    "bishop2Name": "赐福",
+    "bishop2Text": "获得 +6500 最大生命值和 3 次必定触发的 幸运重掷。",
+    "shadydealer1Name": "不用了",
+    "shadydealer1Text": "拒绝交易， 并从商人那里 偷取5金币。",
+    "shadydealer2Name": "听着，小子..",
+    "shadydealer2Text": "失去15点评分。 第23天： 获得+30点评分。",
+    "shady_dealer": "可疑商人",
+    "priest": "祭司",
+    "blacksmith": "铁匠",
+    "homebrewer": "私酿师",
+    "pirate": "海盗",
+    "potionseller": "药水商人",
+    "shieldbearer": "持盾者",
+    "traveller": "旅行者",
+    "warrior": "战士",
+    "elvenarcher": "精灵弓箭手",
+    "elder": "长者",
+    "enchanter": "附魔师",
+    "mrspook": "幽灵先生",
+    "potionshop": "老婆婆",
+    "sage": "智者",
+    "salesman": "商人",
+    "chronomancer": "时空法师",
+    "cleric": "牧师",
+    "carmen": "卡门",
+    "celestia": "塞莱斯提亚",
+    "vlado": "弗拉多伯爵",
+    "alderos": "阿尔德罗斯",
+    "kingmidas": "迈达斯国王",
+    "lyra": "莱拉",
+    "nicholas": "尼古拉斯",
+    "miriel": "米瑞尔",
+    "bishop": "主教",
+    "sirdrakk": "达克扎尔",
+    "katya": "卡佳",
+    "backpack_girl": "背包女孩"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "拒绝",
+    "shadydealer2Tip": "可疑交易",
+    "backpack_girl1Tip": "发现物品",
+    "backpack_girl2Tip": "旋转方向",
+    "katya1Tip": "获得长矛",
+    "katya2Tip": "柠檬与酸橙",
+    "sirdrakk1Tip": "龙之秘宝",
+    "sirdrakk2Tip": "将暴击率转移至物品",
+    "priest1Tip": "+85%最大生命",
+    "priest2Tip": "生命+收入",
+    "blacksmith1Tip": "获得护盾",
+    "blacksmith2Tip": "强化武器",
+    "homebrewer1Tip": "随机小瓶",
+    "homebrewer2Tip": "获得自酿",
+    "pirate1Tip": "获得钩子",
+    "pirate2Tip": "获得高脚杯",
+    "potionseller1Tip": "武器强化",
+    "potionseller2Tip": "价值药水",
+    "shieldbearer1Tip": "获得救生员",
+    "shieldbearer2Tip": "护盾多重施法",
+    "traveller1Tip": "免费重掷",
+    "traveller2Tip": "云瓶",
+    "warrior1Tip": "强化武器",
+    "warrior2Tip": "获得武器",
+    "elvenarcher1Tip": "炮击槽",
+    "elvenarcher2Tip": "获得弓",
+    "elder1Tip": "即时经验",
+    "elder2Tip": "成长经验",
+    "enchanter1Tip": "史诗物品",
+    "enchanter2Tip": "升级物品",
+    "potionshop1Tip": "偷取药水",
+    "potionshop2Tip": "药水商店",
+    "sage1Tip": "获得治疗",
+    "sage2Tip": "活力槽",
+    "salesman1Tip": "打折物品",
+    "salesman2Tip": "更便宜重掷",
+    "chronomancer1Tip": "时间护符",
+    "chronomancer2Tip": "时间药剂",
+    "cleric1Tip": "恢复生命",
+    "cleric2Tip": "最大生命",
+    "carmen1Tip": "提高幸运",
+    "carmen2Tip": "减少冷却",
+    "celestia1Tip": "复制物品",
+    "celestia2Tip": "升级物品",
+    "vlado1Tip": "诅咒物品",
+    "vlado2Tip": "获得夜羽",
+    "alderos1Tip": "升级史诗",
+    "alderos2Tip": "强化槽位",
+    "kingmidas1Tip": "获得宝藏",
+    "kingmidas2Tip": "随机祝福",
+    "lyra1Tip": "深度冻结",
+    "lyra2Tip": "冰霜礼物",
+    "miriel1Tip": "金币",
+    "miriel2Tip": "史诗物品",
+    "bishop1Tip": "强化物品",
+    "bishop2Tip": "幸运重掷"
+  },
+  "slot_buffs": {
+    "pandoraName": "潘多拉槽位",
+    "pandoraText1": "每日开始： 获得该物品的 一个普通复制品 （不包括潘 多拉魔盒）。",
+    "pandoraText2": "每日开始： 获得该物品的 {stat} 个普通复制品 （不包括潘 多拉魔盒）。",
+    "lifestealName": "吸血槽位",
+    "lifestealText": "该槽位提供吸血。",
+    "frogName": "青蛙槽位",
+    "frogText": "战斗开始时：提供特定 类型的增益。",
+    "bleedName": "出血槽位",
+    "bleedText": "该槽位提供 +{stat} 出血。",
+    "nightName": "夜间槽位",
+    "nightText": "该槽位提供： “战斗开始 时的效果触发 两次”。",
+    "burnName": "燃烧槽位",
+    "burnText": "该槽位提供 +{stat} 燃烧。（每 4 天 +2）",
+    "critName": "暴击率槽位",
+    "critText": "该槽位提供 +{stat}% 暴击率。",
+    "dmgName": "伤害槽位",
+    "dmgText": "该槽位提供 +{stat} 伤害。（每 3 天 +3）",
+    "healName": "治疗槽位",
+    "healText": "该槽位提供 +{stat} 治疗。（每 3 天 +5）",
+    "multicastName": "多重施法槽位",
+    "multicastText": "该槽位提供 +1 多重施法。",
+    "poisonName": "下毒槽位",
+    "poisonText": "该槽位提供 +{stat} 中毒。（每 4 天 +2）",
+    "shieldName": "护盾槽位",
+    "shieldText": "该槽位提供 +{stat} 护盾值。（每 3 天 +5）",
+    "shockName": "电击槽位",
+    "shockText": "该槽位提供 +{stat} 电击。",
+    "magicName": "魔法槽位",
+    "magicText": "此处的法 术和魔法物品 冷却时间减少 25%。",
+    "hexName": "诅咒槽位",
+    "hexText": "每天， 该槽位会永久 赋予 一个 随机减益效果。",
+    "meleeName": "近战槽位",
+    "meleeText": "此处的近战 物品 获得 +25% 伤害。",
+    "vitalityName": "活力槽位",
+    "vitalityText": "前 3 次触发： 此处的治疗也 会提升 最大生命值。",
+    "artilleryName": "远程槽位",
+    "artilleryText": "此处的远程物品 会发射 2 个额外弹体 （10 点伤害）。",
+    "midasSlotName": "迈达斯槽位",
+    "midasSlotText": "每天使该物 品的 出售价格 提高 25。",
+    "wildSlotName": "随机槽位",
+    "wildSlotText": "每天将此处的 物品 转变为 一个 随机物品。",
+    "timeSlotName": "时间槽",
+    "timeSlotText": "此槽位每天 永久减少 5% 冷却时间。"
+  },
+  "rarities": {
+    "common": "普通",
+    "rare": "稀有",
+    "epic": "史诗",
+    "legendary": "传说",
+    "cursed": "诅咒",
+    "forged": "锻造",
+    "special": "特殊"
+  },
+  "types": {
+    "fairy": "妖精",
+    "card": "卡牌",
+    "vampire": "血族",
+    "wind": "疾风",
+    "shard": "碎片",
+    "types": "类型",
+    "all": "全部",
+    "mixed": "混合",
+    "arcane": "奥术",
+    "crystal": "水晶",
+    "dark": "暗黑",
+    "elven": "精灵",
+    "flame": "火焰",
+    "frosty": "寒冰",
+    "holy": "神圣",
+    "moon": "月属性",
+    "neutral": "无属性",
+    "other": "其他",
+    "random": "随机",
+    "storm": "风暴",
+    "witch": "巫师",
+    "artifact": "人工制品",
+    "amulet": "护符",
+    "warfare": "战斗",
+    "axe": "斧",
+    "orb": "宝珠",
+    "bow": "弓",
+    "candy": "糖",
+    "dagger": "匕首",
+    "light": "光",
+    "mace": "钉锤",
+    "material": "材料",
+    "medium": "媒介",
+    "potion": "药水",
+    "vial": "小瓶",
+    "essence": "精华",
+    "lesser_potion": "次级药水",
+    "major_potion": "高级药水",
+    "present": "当前",
+    "relic": "遗物",
+    "shield": "盾",
+    "spear": "矛",
+    "spell": "魔法",
+    "sword": "剑",
+    "magic": "魔法",
+    "dragon": "龙",
+    "goblin": "哥布林",
+    "ring": "戒指"
+  },
+  "effects": {
+    "poison": "中毒： 每秒造成 X 点伤害。",
+    "crit": "暴击：有几率造成 2 倍伤害。",
+    "burn": "灼烧： 每 0.5 秒造成 X 点伤害 （逐渐衰减）。",
+    "shield": "护盾： 格挡 X 点伤害 （不抵 挡中毒伤害）。",
+    "bleed": "流血： 敌人在 被物 品命中 时， 会根据其流 血值额外承 受伤害。",
+    "heal": "治疗： 恢复生命值。",
+    "multicast": "多重施法： 物品额外多次触发。",
+    "shock": "电击： 每秒造成 *{dmg}* 点伤害 （逐渐衰减）。",
+    "charges": "充能： 该物品只 能触发X次。",
+    "startofday": "'每日开始时' 效果在背包 中也会生效。",
+    "lifesteal": "吸血：恢复等于 物理伤害50%的 生命值。",
+    "type": "类型： 圣洁、 精灵等卡 包标签。",
+    "other": "其他：名称与该物品 不同的物品。"
+  },
+  "effect_keywords": {
+    "poison": "中毒|下毒",
+    "crit": "暴击",
+    "burn": "灼烧|点燃|燃烧",
+    "shield": "护盾",
+    "bleed": "流血|出血",
+    "heal": "治疗",
+    "multicast": "多重施法",
+    "shock": "电击|触电",
+    "charges": "充能",
+    "startofday": "每日开始时|每天开始时",
+    "lifesteal": "吸血",
+    "type": "类型",
+    "ontrigger": "发动时：|触发时：",
+    "startofcombat": "战斗开始时：",
+    "oncrit": "暴击时：",
+    "other": "其他|另一个|另一张|另一把|另一|另两|另三"
+  },
+  "type_keywords": {
+    "fairy": "妖精",
+    "card": "卡牌",
+    "vampire": "血族",
+    "wind": "疾风",
+    "shard": "碎片",
+    "types": "类型",
+    "all": "全部",
+    "mixed": "混合",
+    "arcane": "奥术",
+    "crystal": "水晶",
+    "dark": "暗黑",
+    "elven": "精灵",
+    "flame": "火焰|火 焰",
+    "frosty": "寒冰",
+    "holy": "神圣",
+    "moon": "月属性",
+    "neutral": "无属性",
+    "other": "其他",
+    "random": "随机",
+    "storm": "风暴",
+    "witch": "巫师",
+    "artifact": "人工制品",
+    "amulet": "护符",
+    "warfare": "战斗",
+    "axe": "斧",
+    "orb": "宝珠",
+    "bow": "弓",
+    "candy": "糖",
+    "dagger": "匕首",
+    "light": "光",
+    "mace": "钉锤",
+    "material": "材料",
+    "medium": "媒介",
+    "potion": "药水",
+    "vial": "小瓶",
+    "essence": "精华",
+    "lesser_potion": "次级药水",
+    "major_potion": "高级药水",
+    "present": "当前",
+    "relic": "遗物",
+    "shield": "盾",
+    "spear": "矛",
+    "spell": "魔法",
+    "sword": "剑",
+    "magic": "魔法",
+    "dragon": "龙",
+    "goblin": "哥布林",
+    "ring": "戒指"
+  },
+  "item": {
+    "air_blast": {
+      "name": "气流冲击",
+      "texts": [
+        "发动时：获得 +2 额外伤害。",
+        "发动时：获得 +4 额外伤害。",
+        "发动时：获得 +8 额外伤害。",
+        "发动时：永久获得 +15 伤害。"
+      ]
+    },
+    "stake": {
+      "name": "木桩",
+      "texts": [
+        "",
+        "",
+        "吸血 2 次。",
+        "吸血 5 次。"
+      ]
+    },
+    "dread": {
+      "name": "恐惧",
+      "texts": [
+        "每发动 2 次时：永久获得 +1 伤害。",
+        "每发动 2 次时：永久获得 +2 伤害。",
+        "每发动 2 次时：你所有的恐惧 永久获得 +2 伤害。",
+        "发动时：你所有的恐惧 永久获得 +2 伤害。"
+      ]
+    },
+    "sanguine_blade": {
+      "name": "血红之刃",
+      "texts": [
+        "暴击时：额外吸血 1 次。",
+        "暴击时：额外吸血 2 次。",
+        "暴击时：额外吸血 3 次。",
+        "暴击时：额外吸血 5 次。"
+      ]
+    },
+    "blood_pact": {
+      "name": "鲜血契约",
+      "texts": [
+        "发动时：你的血族物品 永久 +1 伤害。",
+        "发动时：你的血族物品 永久 +2 伤害。",
+        "发动时：你的血族物品 永久 +4 伤害。",
+        "发动时：你的血族物品 永久 +10 伤害。"
+      ]
+    },
+    "red_rose": {
+      "name": "红玫瑰",
+      "texts": [
+        "被动：你的吸血 有 20% 转化为 永久最大生命值。",
+        "被动：你的吸血 有 30% 转化为 永久最大生命值。",
+        "被动：你的吸血 有 40% 转化为 永久最大生命值。",
+        "被动：你的吸血 有 80% 转化为 永久最大生命值。"
+      ]
+    },
+    "coffin": {
+      "name": "棺材",
+      "texts": [
+        "发动时：获得 1 点恐惧。",
+        "发动时：获得 2 点恐惧。",
+        "发动时：获得 3 点恐惧， 恐惧永久 +2 伤害。",
+        "发动时：获得 4 点恐惧， 发动恐惧， 并使其 永久 +5 伤害。"
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "弗拉多之镜",
+      "texts": [
+        "发动时：发动恐惧。",
+        "发动时：发动恐惧 2 次。",
+        "发动时：发动恐惧 3 次， 并使其 永久 +2 伤害。",
+        "发动时：发动恐惧 4 次， 并使其 永久 +10 伤害。"
+      ]
+    },
+    "hand_of_blood": {
+      "name": "血手",
+      "texts": [
+        "吸血时， 永久获得 +2 伤害。",
+        "吸血时， 永久获得 +4 伤害。",
+        "吸血时， 永久获得 +8 伤害。",
+        "吸血时， 永久获得 +12 伤害 和 +50 最大生命值。"
+      ]
+    },
+    "crimson_amulet": {
+      "name": "猩红护符",
+      "texts": [
+        "另一物品吸血时， 该物品发动。",
+        "另一物品吸血时， 该物品发动 2 次。",
+        "另一物品吸血时， 该物品发动 3 次。",
+        "另一物品吸血时， 该物品发动 4 次， 永久获得 +100 最大生命值。"
+      ]
+    },
+    "piggy_bank": {
+      "name": "存钱罐",
+      "texts": [
+        "发动时：该物品的 出售价格 永久提高 3。",
+        "发动时：该物品的 出售价格 永久提高 6。",
+        "发动时：该物品的 出售价格 永久提高 12。",
+        "发动时：该物品的 出售价格 永久提高 24。"
+      ]
+    },
+    "lucky_clover": {
+      "name": "幸运四叶草",
+      "texts": [
+        "发动时：永久获得 1 次 必定触发的 幸运重掷。",
+        "发动时：永久获得 2 次 必定触发的 幸运重掷。",
+        "发动时：永久获得 4 次 必定触发的 幸运重掷。",
+        "发动时：永久获得 8 次 必定触发的 幸运重掷。"
+      ]
+    },
+    "pan": {
+      "name": "平底锅",
+      "texts": [
+        "发动时：每有一个相邻的 普通物品， 永久获得 +4 伤害。",
+        "发动时：每有一个相邻的 普通物品， 永久获得 +8 伤害。",
+        "发动时：每有一个相邻的 普通物品， 永久获得 +16 伤害。",
+        "发动时：每有一个相邻的 普通物品， 永久获得 +32 伤害。"
+      ]
+    },
+    "goobert": {
+      "name": "黏黏",
+      "texts": [
+        "左侧的另一个 物品发动时， 该物品发动。",
+        "左侧的另一个 物品发动时， 该物品发动 2 次。",
+        "左侧的另一个 物品发动时， 该物品发动 3 次。",
+        "左侧的另一个 物品发动时， 该物品发动 4 次， 并永久获得 +2 护盾。"
+      ]
+    },
+    "banana": {
+      "name": "香蕉",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "童话",
+      "texts": [
+        "另一个法术 发动时， 该物品发动。",
+        "另一个法术 发动时， 该物品发动。 每隔一次发动， 获得 +1 额外治疗。",
+        "另一个法术 发动时， 该物品发动。 每隔一次发动， 获得 +2 额外治疗。",
+        "另一个法术 发动时， 该物品发动， 且永久获得 +2 治疗。"
+      ]
+    },
+    "butterflies": {
+      "name": "蝴蝶",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：获得 +2 额外多重施法。",
+        "战斗开始时：永久获得 +3 多重施法。"
+      ]
+    },
+    "opal_knife": {
+      "name": "蛋白石匕首",
+      "texts": [
+        "",
+        "",
+        "首次发动时：额外发动 1 次。",
+        "首次发动时：额外发动 4 次。"
+      ]
+    },
+    "harp": {
+      "name": "竖琴",
+      "texts": [
+        "发动时：至少有 2 个类型的 物品 +1 额外伤害。",
+        "发动时：至少有 2 个类型的 物品 +2 额外伤害。",
+        "发动时：至少有 2 个类型的 物品 +3 额外伤害。",
+        "发动时：至少有 2 个类型的 物品永久 +2 伤害。"
+      ]
+    },
+    "fairy_orb": {
+      "name": "妖精宝珠",
+      "texts": [
+        "发动时：为上方的 妖精物品 永久赋予一个 尚未拥有的 随机类型， 且冷却时间 -5%。",
+        "发动时：为上方的 妖精物品 永久赋予一个 尚未拥有的 随机类型， 且冷却时间 -10%。",
+        "发动时：为上方的 妖精物品 永久赋予一个 尚未拥有的 随机类型， 且冷却时间 -20%。",
+        "发动时：为上方的 妖精物品 永久赋予 所有标签， 且冷却时间 -25%。"
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "睡莲护符",
+      "texts": [
+        "发动时：发动上方的 另一个妖精物品。",
+        "发动时：发动上方的 另一个妖精物品 2 次。",
+        "发动时：发动上方的 另一个妖精物品 3 次， 而且永久 +10 治疗。",
+        "发动时：发动上方的 另一个妖精物品 4 次， 而且永久 +30 治疗。"
+      ]
+    },
+    "wasps": {
+      "name": "黄蜂",
+      "texts": [
+        "另一个法术 发动时， 永久获得 +2 伤害。",
+        "另一个法术 发动时， 永久获得 +4 伤害。",
+        "另一个法术 发动时， 永久获得 +8 伤害。",
+        "另一个法术 发动时， 永久获得 +8 伤害， 且该物品发动。"
+      ]
+    },
+    "rainbow_rod": {
+      "name": "彩虹法杖",
+      "texts": [
+        "战斗开始时：永久获得 2 个 新的随机类型。",
+        "战斗开始时：永久获得 2 个 新的随机类型， 并获得 特定类型的增益。",
+        "战斗开始时：永久获得 2 个 新的随机类型， 并获得 2 次 特定类型的增益。",
+        "发动时：永久获得 2 个 新的随机类型， 并获得 特定类型的增益。"
+      ]
+    },
+    "frog_idol": {
+      "name": "青蛙神像",
+      "texts": [
+        "发动时：为你的妖精物品 永久赋予 特定类型的增益。",
+        "发动时：为你的妖精物品 永久赋予 特定类型的增益 2 次。",
+        "发动时：为你的妖精物品 永久赋予 特定类型的增益 3 次。",
+        "发动时：为你的物品 永久赋予 特定类型的增益 5 次。"
+      ]
+    },
+    "enchanted_deck": {
+      "name": "附魔卡组",
+      "texts": [
+        "发动时：获得 1 张 随机卡牌， 你的卡牌 永久 +3 伤害。",
+        "发动时：获得 2 张 随机卡牌， 你的卡牌 永久 +6 伤害。",
+        "发动时：获得 3 张 随机卡牌， 你的卡牌 永久 +12 伤害。",
+        "发动时：获得 4 张 随机卡牌， 你的卡牌 永久 +25 伤害。"
+      ]
+    },
+    "ace_of_spades": {
+      "name": "黑桃 A",
+      "texts": [
+        "另一张卡牌 发动时， 该物品发动。",
+        "另一张卡牌 发动时， 该物品发动 2 次。",
+        "另一张卡牌 发动时， 该物品发动 3 次。",
+        "另一张卡牌 发动时， 该物品发动 3 次， 并永久获得 +1 伤害。"
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "方片 2",
+      "texts": [
+        "发动时：每有一张 不同的卡牌 获得 +1 额外护盾。",
+        "发动时：每有一张 不同的卡牌 获得 +2 额外护盾。",
+        "发动时：每有一张 不同的卡牌 获得 +4 额外护盾。",
+        "发动时：每有一张 不同的卡牌 永久获得 +2 护盾。"
+      ]
+    },
+    "six_of_clubs": {
+      "name": "梅花 6",
+      "texts": [
+        "发动时：发动其他 相邻卡牌。",
+        "发动时：发动其他 相邻卡牌 2 次。",
+        "发动时：发动其他 相邻卡牌 3 次。",
+        "发动时：发动其他卡牌 3 次， 而且使其 永久 +2 伤害。"
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "梅花 J",
+      "texts": [
+        "发动时：如果接触到 红桃 Q， 永久获得 +1 伤害。",
+        "发动时：如果接触到 红桃 Q， 永久获得 +2 伤害。",
+        "发动时：如果接触到 红桃 Q， 永久获得 +4 伤害。",
+        "发动时：如果接触到 红桃 Q， 永久获得 +5 伤害 和 +5 暴击率。"
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "红桃 Q",
+      "texts": [
+        "发动时：如果接触到 梅花 J， 永久获得 +2 治疗。",
+        "发动时：如果接触到 梅花 J， 永久获得 +4 治疗。",
+        "发动时：如果接触到 梅花 J， 永久获得 +8 治疗。",
+        "发动时：如果接触到 梅花 J， 永久获得 +8 治疗 和 +100 最大生命值。"
+      ]
+    },
+    "blue_shard": {
+      "name": "蓝色碎片",
+      "texts": [
+        "被传送时： 队友获得 +{stat} 次低价刷新， 该物品销毁。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "紫色碎片",
+      "texts": [
+        "被传送时： 队友 +{stat} 经验值， 该物品销毁。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "绿色碎片",
+      "texts": [
+        "被传送时： 队友 +{stat} 最大生命值， 该物品销毁。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "橙色碎片",
+      "texts": [
+        "被传送时： 队友 +{stat} 金币， 该物品销毁。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "暗黑碎片",
+      "texts": [
+        "被传送时： 队友物品 +{stat} 伤害， 该物品销毁。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "王者之盾",
+      "texts": [
+        "传送物品时： 永久获得 +4 护盾。",
+        "传送物品时： 永久获得 +8 护盾。",
+        "传送物品时： 永久获得 +16 护盾。",
+        "传送物品时： 永久获得 +16 护盾和 +16 治疗。"
+      ]
+    },
+    "king_s_blade": {
+      "name": "王者之刃",
+      "texts": [
+        "传送物品时： 永久获得 +2 伤害和 +2% 暴击率。",
+        "传送物品时： 永久获得 +4 伤害和 +4% 暴击率。",
+        "传送物品时： 永久获得 +8 伤害和 +8% 暴击率。",
+        "传送物品时： 永久获得相 当于该物品一半暴击率 数值的伤 害加成。"
+      ]
+    },
+    "glass_knife": {
+      "name": "玻璃匕首",
+      "texts": [
+        "获得时： 向队友 传送一个复 制品。",
+        "获得时： 向队友 传送一个复 制品，同时触发 2 次 “传送物品时” 效果。",
+        "获得时： 向队友 传送一个复 制品，同时触发 4 次 “传送物品时” 效果。",
+        "获得时： 向队友 传送一个复 制品。 发动时： 触发 “传送物品时” 效果。"
+      ]
+    },
+    "silver_ring": {
+      "name": "白银戒指",
+      "texts": [
+        "发动时： 获得 +1 次低价传送 +1 次低价刷新。",
+        "发动时： 获得 +2 次低价传送 +2 次低价刷新。",
+        "发动时： 获得 +1 次免费传送 +1 次免费刷新。",
+        "发动时： 获得 +2 次免费传送 +2 次免费刷新。"
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "银色阿克 塞尔之戒"
+    },
+    "king_s_bow": {
+      "name": "王者之弓",
+      "texts": [
+        "传送物品时： 该物品的冷 却时间永 久缩短 0.1 秒。",
+        "传送物品时： 该物品的冷 却时间永 久缩短 0.2 秒。",
+        "传送物品时： 该物品冷却 时间永 久缩短 0.5 秒， 且永久获得 +1 伤害。",
+        "传送物品时： 你所有的弓 永久获得 +1 伤害。"
+      ]
+    },
+    "shard_pouch": {
+      "name": "碎片袋",
+      "texts": [
+        "发动时： 获得 1 个随机碎片。",
+        "发动时： 获得 2 个随机碎片。",
+        "发动时： 获得 3 个随机碎片与 +1 低价传送。",
+        "发动时： 获得 4 个随机碎片与 +1 免费传送。"
+      ]
+    },
+    "whetstone": {
+      "name": "磨石",
+      "texts": [
+        "发动时：获得 1 层磨石。 传送物品时： 消耗 1 层， 使你的物 品永久获得 +5 伤害。",
+        "发动时：获得 2 层磨石。 传送物品时： 消耗 1 层， 使你的物 品永久获得 +5 伤害。",
+        "发动时：获得 3 层磨石。 传送物品时： 消耗 1 层， 使你的物 品永久获得 +5 伤害。",
+        "传送物品时：你的物品永久 +10 伤害。"
+      ]
+    },
+    "prismatic_shard": {
+      "name": "棱彩碎片",
+      "texts": [
+        "发动时： 永久升级 你在将来传 送的碎片。",
+        "发动时： 永久升级 你在将来传送 的碎片两次。",
+        "发动时： 永久升级 你在将来传送的 碎片三次。",
+        "发动时： 永久升级你 在将来传送 的碎片四次。"
+      ]
+    },
+    "flask_of_shards": {
+      "name": "碎片药瓶",
+      "texts": [
+        "永久升级将来的碎片，并获得3 个随机碎片。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "充能法杖",
+      "texts": [
+        "触发时： 使右侧物品获得 +1 额外充能。",
+        "触发时： 使右侧物品获得 +2 额外充能。",
+        "触发时： 使右侧物品永久获得 +1 最大充能。",
+        "右侧物品拥 有无限充能。"
+      ]
+    },
+    "warbow": {
+      "name": "战弓",
+      "texts": [
+        "战斗开始时： 每拥有一把不同的弓， 永久获得 +2 伤害。",
+        "战斗开始时： 每拥有一把不同的弓， 永久获得 +4 伤害。",
+        "战斗开始时： 每拥有一把不同的弓， 永久获得 +4 伤害和暴击率。",
+        "战斗开始时： 每拥有一把不同的弓， 永久获得 +8 伤害、暴击率和多重施法。"
+      ]
+    },
+    "launcher": {
+      "name": "发射器",
+      "texts": [
+        "发动时： 发动另一把随机弓。",
+        "发动时： 发动另两把随机弓。",
+        "发动时： 发动另三把随机弓， 并使其永久获得 +2 伤害。",
+        "发动时： 发动其他随机弓， 并使其永久获得 +10 伤害。"
+      ]
+    },
+    "heavy_bomb": {
+      "name": "重型炸弹",
+      "texts": [
+        "",
+        "",
+        "",
+        "发动时：永久获得 +150 伤害。"
+      ]
+    },
+    "bio_bomb": {
+      "name": "生化炸弹",
+      "texts": [
+        "",
+        "",
+        "",
+        "发动时：永久获得 +20 下毒。"
+      ]
+    },
+    "arson_bomb": {
+      "name": "纵火炸弹",
+      "texts": [
+        "",
+        "",
+        "",
+        "发动时： 永久获得 +20 燃烧伤害。"
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "锈蚀切刀",
+      "texts": [
+        "发动时： 获得 +3 额外伤害。",
+        "发动时： 获得 +6 额外伤害。",
+        "发动时： 获得 +12 额外伤害。",
+        "发动时： 永久获得 +6 伤害。"
+      ]
+    },
+    "honing_steel": {
+      "name": "磨刀钢",
+      "texts": [
+        "发动时： 你的物品 +1 额外伤害。",
+        "发动时： 你的物品 +2 额外伤害。",
+        "发动时： 你的物品 +4 额外伤害。",
+        "发动时： 你的物品永久 +2 伤害。"
+      ]
+    },
+    "bomb_wagon": {
+      "name": "炸弹货车",
+      "texts": [
+        "发动时： 获得 1 个随机炸弹， 并使你的炸弹获得 +1 额外充能。",
+        "发动时： 获得 2 个随机炸弹， 你的炸弹永久获得 +1 充能。",
+        "发动时： 获得 3 个随机炸弹， 你的炸弹永久获得 +2 充能。",
+        "发动时： 获得 5 个随机炸弹， 触发你的炸弹， 让它们永久获得 +3 充能。"
+      ]
+    },
+    "wrench": {
+      "name": "扳手",
+      "texts": [
+        "发动时： 位于其右侧的哥布林物品 +1 额外多重施法。",
+        "发动时： 位于其右侧的哥布林物品 +2 额外多重施法。",
+        "发动时： 位于其右侧的哥布林物品 +3 额外多重施法。",
+        "发动时： 位于其右侧的哥布林物品永久 +1 多重施法。"
+      ]
+    },
+    "cannon": {
+      "name": "大炮",
+      "texts": [
+        "将炸弹拖到这里， 可永久获得 +1 充能以及炸弹属性的 30%。",
+        "将炸弹拖到这里， 可永久获得 +2 充能以及炸弹属性的 50%。",
+        "将炸弹拖到这里， 可永久获得 +3 充能以及炸弹属性的 70%。",
+        "将炸弹拖到这里， 可永久获得 +4 充能以及炸弹属性的 100%。"
+      ]
+    },
+    "multitool": {
+      "name": "多面手工具",
+      "texts": [
+        "发动时： 将其他哥布林物品的 当前冷却时间缩短 0.5 秒。",
+        "发动时： 将其他哥布林物品的 当前冷却时间缩短 1 秒。",
+        "发动时： 将其他哥布林物品的 当前冷却时间缩短 2 秒。",
+        "发动时： 同时发动你其他的 哥布林物品。"
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "龙之呼唤",
+      "texts": [
+        "发动时：如果你的弓 并未重复， 则发动其他的弓 1 次。（此效果可暴击！）",
+        "发动时：如果你的弓 并未重复， 则发动其他的弓 2 次。（此效果可暴击！）",
+        "发动时：发动其他的弓 3 次。（此效果可暴击！）",
+        "发动时：发动其他的弓 4 次， 并使其永久获得 +4 伤害。（此效果可暴击！）"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "弑王者",
+      "texts": [
+        "发动时：每有 1 个龙物品，永久 +1 伤害。（此效果可暴击！）",
+        "发动时：每有 1 个龙物品，永久 +2 伤害。（此效果可暴击！）",
+        "发动时：每有 1 个龙物品，永久 +3 伤害。（此效果可暴击！）",
+        "战斗开始以及发动时：每有 1 个龙物品，永久 +4 伤害。（此效果可暴击！）"
+      ]
+    },
+    "talon": {
+      "name": "利爪",
+      "texts": [
+        "战斗开始时：给你的物品永久 +10% 暴击率。",
+        "战斗开始时：给你的物品永久 +20% 暴击率。",
+        "战斗开始时：给你的物品永久 +40% 暴击率。",
+        "战斗开始时：给你的物品永久 +100% 暴击率 和 +5 伤害。"
+      ]
+    },
+    "hoard": {
+      "name": "秘宝",
+      "texts": [
+        "发动时：获得 +2 金币和 +2 出售价格。 （可发动暴击效果！）",
+        "发动时：获得 +4 金币和 +4 出售价格。 （可发动暴击效果！）",
+        "发动时：获得 +8 金币和 +8 出售价格。 （可发动暴击效果！）",
+        "发动时：获得 +16 金币，+16 出售价格和 +2 收入。 （可发动暴击效果！）"
+      ]
+    },
+    "cinder_bow": {
+      "name": "飞龙之击",
+      "texts": [
+        "一个物品暴击时， 获得 +1 额外伤害。",
+        "一个物品暴击时， 获得 +2 额外伤害。",
+        "一个物品暴击时， 获得 +4 额外伤害。",
+        "一个物品暴击时， 永久获得 +6 伤害。"
+      ]
+    },
+    "dragonbone": {
+      "name": "龙骨",
+      "texts": [
+        "发动时：造成额外伤害， 数值等于暴击率。",
+        "发动时：造成额外伤害， 数值等于 2 倍暴击率。",
+        "发动时：造成额外伤害， 数值等于 3 倍暴击率。",
+        "发动时：造成额外伤害， 数值等于 5 倍暴击率。"
+      ]
+    },
+    "draconic_spear": {
+      "name": "执政官长矛",
+      "texts": [
+        "暴击时： 将此物品的暴击率永 久转移给右侧另一物品。",
+        "暴击时： 将此物品的 2 倍暴击率永久 转移给右侧另一物品。",
+        "暴击时： 将此物品的 3 倍暴击率永久 转移给右侧另一物品。",
+        "暴击时： 让右侧另一物品永 久增加此物品的 3 倍暴击率。"
+      ]
+    },
+    "marrow": {
+      "name": "奇异箭矢",
+      "texts": [
+        "战斗开始时： 每有 50% 暴击率， 获得 +1 额外多重施法。",
+        "战斗开始时： 每有 50% 暴击率， 获得 +2 额外多重施法。",
+        "战斗开始时： 每有 50% 暴击率， 获得 +3 额外多重施法和 +2 额外伤害。",
+        "战斗开始时： 每有 50% 暴击率， 永久获得 +3 多重施法和 +2 伤害。"
+      ]
+    },
+    "blue_present": {
+      "name": "蓝色礼物",
+      "texts": [
+        "包含一件 蓝色物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "leftover_package": {
+      "name": "剩余包裹",
+      "texts": [
+        "包含 随机物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "shiny_present": {
+      "name": "闪亮礼物",
+      "texts": [
+        "包含一件 闪亮物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "special_present": {
+      "name": "特别礼物",
+      "texts": [
+        "包含一件 特别物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "green_present": {
+      "name": "绿色礼物",
+      "texts": [
+        "包含一件 绿色物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "purple_present": {
+      "name": "紫色礼物",
+      "texts": [
+        "包含一件 紫色物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "red_present": {
+      "name": "红色礼物",
+      "texts": [
+        "包含一件 红色物品。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "fragile_present": {
+      "name": "易碎礼物",
+      "texts": [
+        "包含 随机药剂。",
+        "你不能把礼物 升到三倍（笑）。但我欣赏 你的谨慎。",
+        "这也太折腾了……",
+        "你想要什么"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "回合之戒",
+      "texts": [
+        "此物品的类型 始终与你 高塔中的物品 相同。",
+        "此物品的类型 始终与你 高塔中的物品 相同。每日开始时：永久获得 +5 伤害。",
+        "此物品的类型 始终与你 高塔中的物品 相同。每日开始时：永久获得 +10 伤害。",
+        "此物品的类型 始终与你 高塔中的物品 相同。每日开始时：永久获得 +20 伤害 和 +2 多重施法。"
+      ]
+    },
+    "pandoras_box": {
+      "name": "潘多拉魔盒",
+      "texts": [
+        "触发时： 在此获得 一个潘多拉槽位。 （复制一个物品）。",
+        "触发时： 在此获得 或升级潘多拉槽位。",
+        "触发时： 在此获得 或升级潘多拉槽位两次。",
+        "触发时： 在此获得 或升级潘多拉槽位三次。"
+      ]
+    },
+    "diamond_axe": {
+      "name": "钻石战斧",
+      "texts": [
+        "位于其下方的物品每触发 7 次，获得 +3 额外出血。",
+        "位于其下方的物品每触发 7 次，获得 +6 额外出血。",
+        "位于其下方的物品每触发 7 次，获得 +12 额外出血。",
+        "位于其下方的物品每触发 1 次，获得 +3 额外出血。"
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "冬日拥抱",
+      "texts": [
+        "暴击时，获得 +1 额外多重施法。",
+        "暴击时，获得 +2 额外多重施法。",
+        "暴击时，永久获得 +2 额外多重施法。",
+        "暴击时，永久获得 +2 额外多重施法和 +2 伤害。"
+      ]
+    },
+    "simple_curses": {
+      "name": "简单诅咒",
+      "texts": [
+        "触发时： 每拥有1 种不同减益， 获得1个随机 小型药水。",
+        "触发时： 每拥有1 种不同减益， 获得2个随机 小型药水。",
+        "触发时： 每拥有1 种不同减益， 获得1个随机 小瓶和2个随机 小型药水。",
+        "触发时： 每拥有1 种不同减益， 获得1个随 机药水。"
+      ]
+    },
+    "crook": {
+      "name": "曲柄手杖",
+      "texts": [
+        "每当该物品暴击时， 获得 1 瓶随机功能药剂。",
+        "每当该物品暴击时， 获得 2 瓶随机功能药剂。",
+        "每次暴击时， 获得 1 个随机小瓶和 2 瓶随机功能药剂。",
+        "每次暴击时， 获得 2 个随机药水。"
+      ]
+    },
+    "nightbloom": {
+      "name": "夜之花",
+      "texts": [
+        "每次使用药水时， 永久获得 +1 护盾。",
+        "每次使用药水时， 永久获得 +2 护盾。",
+        "每次使用药水时， 永久获得 +3 护盾和+1治疗。",
+        "每次使用药水时， 永久获得 +10 护盾和+10治疗。"
+      ]
+    },
+    "brew_today": {
+      "name": "今日特饮",
+      "texts": [
+        "发动时： 获得 1 个随机小瓶。",
+        "发动时： 获得 1 个随机小瓶。",
+        "发动时： 获得 2 个随机小瓶。",
+        "发动时： 获得 1 瓶随机药水。"
+      ]
+    },
+    "wicked_staff": {
+      "name": "邪恶法杖",
+      "texts": [
+        "每次对其使用药水时， 永久获得 +5 伤害。",
+        "每次对其使用药水时， 永久获得 +10 伤害。",
+        "每次对其使用药水时， 永久获得 +20 伤害。",
+        "每次对其使用药水时， 永久获得 +50 伤害。"
+      ]
+    },
+    "candle": {
+      "name": "蜡烛",
+      "texts": [
+        "发动时： 获得一层蜡。 药水会消耗蜡， 使其他巫师物 品获得 +2伤害。",
+        "发动时： 获得两层蜡。 药水会消耗蜡， 使其他巫师物 品获得 +4伤害。",
+        "发动时： 获得三层蜡。 药水会消耗蜡， 使其他巫师物 品获得 +8伤害。",
+        "药水使其他 巫师物品获得 +20伤害。"
+      ]
+    },
+    "potion_belt": {
+      "name": "药水腰带",
+      "texts": [
+        "每天开始时：获得 1 瓶随机药剂。",
+        "每天开始时：获得 2 瓶随机药剂。",
+        "每天开始时：获得 3 瓶随机药水。",
+        "每天开始时：获得 10 瓶随机药水。"
+      ]
+    },
+    "cauldron": {
+      "name": "坩埚",
+      "texts": [
+        "对此使用药水， 可叠加 1 层原料。 发动时： 消耗 1 层原料， 可获得 1 瓶随机药水。",
+        "对此使用药水， 可叠加 1 层原料。 发动时： 消耗 1 层原料， 可获得 2 瓶随机药水。",
+        "对此使用药水， 可叠加 1 层原料。 发动时： 消耗 1 层原料， 可获得 3 瓶随机药水。",
+        "发动时： 每有一个巫师物品， 获得 1 瓶随机药水。"
+      ]
+    },
+    "wand": {
+      "name": "魔杖",
+      "rarity": "传说",
+      "texts": [
+        "对其使用药水时，永久获得 +1 多重施法。",
+        "对其使用药水时，永久获得 +2 多重施法。",
+        "对其使用药水时，永久获得 +4 多重施法。",
+        "对其使用药水时，永久获得 +4 多重施法和 +15 伤害。"
+      ]
+    },
+    "lightning_to_go": {
+      "name": "便携闪电",
+      "rarity": "普通",
+      "texts": [
+        "",
+        "",
+        "施加触电 2 次。",
+        "施加触电 4 次。"
+      ]
+    },
+    "outdoor_knife": {
+      "name": "户外小刀",
+      "texts": [
+        "战斗开始时： 每有一个风暴物品， 获得 +3额外伤害。",
+        "战斗开始时： 每有一个风暴物品， 获得 +6额外伤害。",
+        "战斗开始时： 每有一个风暴物品， 获得 9额外伤害和 +6额外暴击率。",
+        "战斗开始时： 每有一个风暴物品， 永久获得 +15伤害和暴击率。"
+      ]
+    },
+    "morning_star": {
+      "name": "流星锤",
+      "rarity": "稀有",
+      "texts": [
+        "发动时： 永久增加 3 点电击伤害。",
+        "发动时： 永久增加 3 点电击伤害。",
+        "发动时： 永久增加 5 点电击伤害。",
+        "发动时： 永久增加 10 点电击伤害。"
+      ]
+    },
+    "storm_pike": {
+      "name": "风暴尖刺",
+      "rarity": "稀有",
+      "texts": [
+        "触发时：永久获得 +1 电击。",
+        "触发时：永久获得 +2 电击。",
+        "触发时：永久获得 +3 电击，并使电击伤害提高 +5。",
+        "触发时：永久获得 +4 电击，并使电击伤害提高 +20。"
+      ]
+    },
+    "storm_guard": {
+      "name": "风暴守护",
+      "rarity": "史诗",
+      "texts": [
+        "发动时： 永久提升电击伤害 +2。",
+        "发动时： 永久提升电击伤害 +4。",
+        "发动时： 永久提升电击伤害 +8。",
+        "发动时和战斗开始时： 永久提升电击伤害 +20。"
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "宙斯法杖",
+      "texts": [
+        "燃烧伤害的结 算速度提高25%。 电击触发2次。",
+        "燃烧伤害的结 算速度提高50%。 电击触发3次。",
+        "燃烧伤害的结 算速度提高75%。 电击额外触发4次。",
+        "燃烧伤害的结 算速度提高150%。 电击立即触发。"
+      ]
+    },
+    "tempest": {
+      "name": "风暴之力",
+      "rarity": "传说",
+      "texts": [
+        "发动时：触发敌方身上 1 层触电。",
+        "发动时：触发敌方身上 2 层触电。",
+        "发动时：触发敌方身上 3 层触电。",
+        "发动时：触发敌方身上 4 层触电。"
+      ]
+    },
+    "skybolt": {
+      "name": "天雷术",
+      "texts": [
+        "敌方身上的触电发动时， 该物品效果同时发动。 该物品无法获得电击。",
+        "敌方身上的触电发动时， 该物品效果同时发动 2 次。 该物品无法获得电击。",
+        "敌方身上的触电发动时， 该物品效果同时发动 3 次。",
+        "敌方身上的触电发动时， 该物品效果同时发动 6 次。"
+      ]
+    },
+    "arcane_mace": {
+      "name": "奥术钉锤",
+      "texts": [
+        "",
+        "",
+        "发动时： 永久获得一个 随机减益效果。",
+        "发动时： 永久获得 2 个随机减益效果。"
+      ]
+    },
+    "voidspike": {
+      "name": "虚空尖刺",
+      "texts": [
+        "施加一个减益效果时， 获得 +2 额外伤害。",
+        "施加一个减益效果时， 获得 +4 额外伤害。",
+        "施加一个减益效果时， 获得 +8 额外伤害。",
+        "施加一个减益效果时， 永久获得 +8 额外伤害。"
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "奥术切割者",
+      "texts": [
+        "",
+        "",
+        "发动时： 永久获得 2 个随机减益效果。",
+        "发动时： 永久获得 4 个随机减益效果。"
+      ]
+    },
+    "wild_magic": {
+      "name": "狂野魔法",
+      "texts": [
+        "战斗开始时： 将位于其右侧的物品 永久变化为一个随机普 通物品。",
+        "战斗开始时： 将位于其右侧的物品 永久变化为一个随机一 星物品。",
+        "战斗开始时： 将位于其右侧的物品 永久变化为一个随机二 星物品。",
+        "战斗开始时： 将位于其右侧的物品 久变化为一个随机三 星物品。"
+      ]
+    },
+    "runic_shield": {
+      "name": "符文护盾",
+      "texts": [
+        "",
+        "",
+        "发动时：获得 +1 随机减益效果。",
+        "发动时：每有一个 奥术物品，获得 +1 随机减益效果。"
+      ]
+    },
+    "arcane_orb": {
+      "name": "奥术宝珠",
+      "texts": [
+        "发动时： 位于其下方的奥术物品永久 +1 随机减益效果。",
+        "发动时： 位于其下方的奥术物品永久 +1 随机减益效果 2 次。",
+        "发动时： 位于其下方的奥术物品永久 +1 随机减益效果 4 次。",
+        "发动时： 位于其下方的奥术物品永久 +1 随机减益效果 6 次并发动该效果。"
+      ]
+    },
+    "void_stinger": {
+      "name": "虚空毒刺",
+      "texts": [
+        "施加一个减益效果时， 永久获得 +1 伤害。",
+        "施加一个减益效果时， 永久获得 +2 伤害。",
+        "施加一个减益效果时， 永久获得 +4 伤害。",
+        "施加一个减益效果时， 永久获得 +5 伤害和一个随机减益效果。"
+      ]
+    },
+    "soulsplitter": {
+      "name": "裂魂刃",
+      "texts": [
+        "战斗开始时： 每有一个不同的减益效果， 获得 +1 额外多重施法。",
+        "战斗开始时： 每有一个不同的减益效果， 获得 +2 额外多重施法。",
+        "战斗开始时： 每有一个不同的减益效果， 获得 +4 额外多重施法和 +5 额外伤害。",
+        "战斗开始时： 每有一个不同的减益效果， 永久获得 +4 多重施法和 +15 伤害。"
+      ]
+    },
+    "snowflakes": {
+      "name": "雪花",
+      "texts": [
+        "",
+        "",
+        "战斗开始时： 冷却时间永久减少 0.2 秒。",
+        "战斗开始时： 冷却时间永久减少 0.2 秒。还可施加出血两次。"
+      ]
+    },
+    "ruby_knife": {
+      "name": "红宝石匕首",
+      "texts": [
+        "",
+        "",
+        "第一次发动时： 永久获得 +3 出血。",
+        "第一次发动时： 永久获得 +6 出血。"
+      ]
+    },
+    "poison_dagger": {
+      "name": "毒匕首",
+      "texts": [
+        "",
+        "发动时： 获得 +1 额外下毒。",
+        "发动时： 永久获得 +1 下毒。",
+        "发动时： 永久获得 +3 下毒。该物品可施加减益效果 2 次。"
+      ]
+    },
+    "amethyst_bow": {
+      "name": "紫水晶之弓",
+      "texts": [
+        "",
+        "",
+        "发动时：有 10% 几率施加 +12 流血。",
+        "发动时：获得 +1 额外流血，并有 10% 几率施加 +12 流血。"
+      ]
+    },
+    "topaz_spear": {
+      "name": "黄玉长矛",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：施加 20 出血。",
+        "战斗开始时：施加 40 出血。"
+      ]
+    },
+    "amber": {
+      "name": "琥珀",
+      "texts": [
+        "发动时： 发动位于其左 侧的另一个晶 石物品。",
+        "发动时： 发动位于其左 侧的另一个晶 石物品 2 次。",
+        "发动时： 发动位于其左 侧的另一个晶 石物品 3 次。",
+        "发动时： 发动位于其左 侧的另一个晶 石物品 3 次并且该物品永久 +1 出血。"
+      ]
+    },
+    "emerald_sword": {
+      "name": "翡翠之剑",
+      "texts": [
+        "战斗开始时： 你的晶石物品 +1 额外出血。",
+        "战斗开始时： 你的晶石物品 +2 额外出血。",
+        "战斗开始时： 你的晶石物品 +4 额外出血。",
+        "战斗开始时： 你的晶石物品永久 +4 额外出血。"
+      ]
+    },
+    "shardfang": {
+      "name": "碎牙",
+      "texts": [
+        "另一物品施加出血时， 该物品一同发动。 该物品无法获得出血。",
+        "另一物品施加出血时， 该物品发动 2 次。该物品无法获得出血。",
+        "另一物品施加出血时， 该物品发动 3 次。",
+        "另一物品施加出血时， 额外施加 5 出血并且该物品发动 4 次。"
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "暮光锋刃",
+      "texts": [
+        "战斗开始时： 永久获得 +7 伤害。",
+        "战斗开始时： 永久获得 +14 伤害。",
+        "战斗开始时： 永久获得 +28 伤害。",
+        "战斗开始时： 永久获得 +100 伤害。"
+      ]
+    },
+    "dusk_shield": {
+      "name": "黄昏之盾",
+      "texts": [
+        "战斗开始时： 获得 100 护盾值。",
+        "战斗开始时： 获得 200 护盾值。",
+        "战斗开始时： 获得你最大生命值 20% 的护盾值。",
+        "战斗开始以及发动时： 获得你最大生命值 20% 的护盾值。"
+      ]
+    },
+    "trident": {
+      "name": "三叉戟",
+      "texts": [
+        "战斗开始时： 施加 5 出血。",
+        "战斗开始时： 施加 10 出血。",
+        "战斗开始时： 施加 20 出血。命中时发动两次出血。",
+        "战斗开始时： 施加 40 出血。命中时发动 4 次出血。"
+      ]
+    },
+    "eclipse": {
+      "name": "日月之蚀",
+      "texts": [
+        "战斗开始时： 每有一个暗黑物品，永久获得 +4 伤害。",
+        "战斗开始时： 每有一个暗黑物品，永久获得 +8 伤害。",
+        "战斗开始时： 每有一个暗黑物品，永久获得 +16 伤害。",
+        "战斗开始时： 你的暗黑物品永久 +30 伤害。"
+      ]
+    },
+    "executioner": {
+      "name": "刽子手",
+      "texts": [
+        "当敌人生命值降至 15% 或以下时， 立即处决。",
+        "当敌人生命值降至 20% 或以下时， 立即处决。",
+        "当敌人生命值降至 25% 或以下时， 立即处决。",
+        "当敌人生命值降至 40% 或以下时， 立即处决。"
+      ]
+    },
+    "decay": {
+      "name": "衰变",
+      "texts": [
+        "战斗开始时： 造成 300 伤害。",
+        "战斗开始时： 造成 600 伤害。",
+        "战斗开始时： 造成 1000 伤害并施加 100 中毒。",
+        "战斗开始时： 造成 2000 伤害并施加 200 中毒。"
+      ]
+    },
+    "cursed_necklace": {
+      "name": "暗影项链",
+      "texts": [
+        "发动时： 发动你的物品在战斗 开始时的效果。",
+        "发动时： 发动你的物品在战斗 开始时的效果 2 次。",
+        "发动时： 发动你的物品在战斗 开始时的效果 3 次。",
+        "发动时： 发动你的物品在战斗 开始时的效果 4 次。"
+      ]
+    },
+    "bat_wing": {
+      "name": "蝙蝠翅膀",
+      "texts": [
+        "战斗开始时： 永久获得 +3 多重施法。",
+        "战斗开始时： 永久获得 +6 多重施法。",
+        "战斗开始时： 永久获得 +12 多重施法并且获得 +25 伤害。",
+        "战斗开始时： 永久获得与该物品多重施法数 值相同的伤害加成。"
+      ]
+    },
+    "nightfall": {
+      "name": "夜幕",
+      "texts": [
+        "战斗开始时： 永久获得 +25 伤害和 +15% 暴击率。",
+        "战斗开始时： 永久获得 +50 伤害和 +30% 暴击率。",
+        "战斗开始时： 永久获得 +75 伤害和 +45% 暴击率。",
+        "战斗开始时： 永久获得 +150 伤害和 +1 多重施法。"
+      ]
+    },
+    "elven_shield": {
+      "name": "精灵之盾",
+      "texts": [
+        "",
+        "",
+        "每日开始时： 永久获得 +8中毒。",
+        "每日开始时： 永久获得 +20中毒。"
+      ]
+    },
+    "refined_spear": {
+      "name": "精致长矛",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：永久获得 +12 伤害。",
+        "战斗开始以及发动时：永久获得 +12 伤害。"
+      ]
+    },
+    "petal_staff": {
+      "name": "鲜花法杖",
+      "texts": [
+        "在前2次发动： 永久获得 +1 中毒。",
+        "在前2次发动： 永久获得 +2 中毒。",
+        "在前2次发动： 永久获得 +4 中毒。",
+        "发动时： 永久获得 +5 中毒， 并触发敌方的中毒伤害。"
+      ]
+    },
+    "venomstrike": {
+      "name": "毒液打击",
+      "texts": [
+        "",
+        "",
+        "对敌方施加的下毒效果生效后， 永久获得 +1 下毒。",
+        "对敌方施加的下毒效果生效后， 永久获得 +3 下毒。"
+      ]
+    },
+    "refined_bow": {
+      "name": "精致弓",
+      "texts": [
+        "每有一个其他精灵物品，该物品 +1 多重施法。",
+        "每有一个其他精灵物品，该物品 +2 多重施法。",
+        "每有一个其他精灵物品，该物品 +4 多重施法。",
+        "战斗开始时： 该物品可无限发动。"
+      ]
+    },
+    "elvish_orb": {
+      "name": "精灵宝珠",
+      "texts": [
+        "发动时： 位于其上方的 精灵物品永久 +1 多重施法。 该物品无法获得多重施法。",
+        "发动时： 位于其上方的 精灵物品永久 +2 多重施法。 该物品无法获得多重施法。",
+        "发动时： 位于其上方的 精灵物品永久 +4 多重施法。 该物品无法获得多重施法。",
+        "发动时： 位于其上方的 精灵物品永久 +5 多重施法并发动该物品。"
+      ]
+    },
+    "venom_ring": {
+      "name": "毒液指环",
+      "texts": [
+        "发动时： 每有一个毒性物品， 永久获得 +1 下毒。",
+        "发动时： 每有一个毒性物品， 永久获得 +2 下毒。",
+        "发动时： 永久获得 +16 下毒。",
+        "发动时： 永久获得 +20 中毒。 该效果会施加 中毒两次。"
+      ]
+    },
+    "wildfire": {
+      "name": "野火",
+      "texts": [
+        "",
+        "",
+        "发动时：永久获得 +1 点燃。",
+        "发动时：永久获得 +2 点燃。"
+      ]
+    },
+    "flare": {
+      "name": "烈焰",
+      "texts": [
+        "发动时：你的燃烧物品 +1 额外点燃。",
+        "发动时：你的燃烧物品 +2 额外点燃。",
+        "发动时：你的燃烧物品 +4 额外点燃。",
+        "发动时：你的燃烧物品永久 +2 点燃。"
+      ]
+    },
+    "molten_bow": {
+      "name": "熔岩弓",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：永久获得 +2 点燃。",
+        "发动时：永久获得 +1 点燃。"
+      ]
+    },
+    "fire_mace": {
+      "name": "火焰钉锤",
+      "texts": [
+        "",
+        "",
+        "发动时：永久获得 +3 点燃。",
+        "发动时：永久获得 +6 点燃。"
+      ]
+    },
+    "blazing_bull": {
+      "name": "炽焰牛",
+      "texts": [
+        "施加点燃时， 获得等于点燃数值的额 外护盾值。",
+        "施加点燃时， 获得点燃数值双倍的额 外护盾值。",
+        "施加点燃时， 再施加 5 点燃并获得点燃数值双倍的额 外护盾值。",
+        "施加点燃时， 永久获得点燃数值双倍的额 外护盾值。"
+      ]
+    },
+    "fire_orb": {
+      "name": "火焰宝珠",
+      "texts": [
+        "发动时： 位于其右侧的火焰物品永久 +1 点燃。",
+        "发动时： 位于其右侧的火焰物品永久 +2 点燃。",
+        "发动时： 位于其右侧的另一个火 焰物品永久 +2 点燃并发动该物品。",
+        "发动时： 位于其右侧的火焰物品永久 +4 点燃并发动该物品 2 次。"
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "火焰战斧",
+      "texts": [
+        "施加点燃时， 获得等于点燃数值的额外伤害。",
+        "施加点燃时， 获得点燃数值双倍的额外伤害。",
+        "施加点燃时， 永久获得等于点燃数值的伤害。",
+        "施加点燃时， 永久获得点燃数值双倍的伤害。"
+      ]
+    },
+    "doom_guide": {
+      "name": "末日之书",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：获得 +500 额外燃烧伤害。",
+        "战斗开始时：永久获得 +500 燃烧伤害。"
+      ]
+    },
+    "icy_axe": {
+      "name": "寒冰斧",
+      "texts": [
+        "",
+        "",
+        "第一次发动时：该物品额外发动 1 次。",
+        "第一次发动时：该物品额外发动 2 次。"
+      ]
+    },
+    "ice_spear": {
+      "name": "寒冰长矛",
+      "texts": [
+        "发动时：永久获得 +2% 暴击率。",
+        "发动时：永久获得 +4% 暴击率。",
+        "发动时：永久获得 +8% 暴击率和 +4 伤害。",
+        "发动时：永久获得 +16% 暴击率和 +8 伤害。"
+      ]
+    },
+    "coldshot": {
+      "name": "寒冰弓",
+      "texts": [
+        "另一个冰霜物品发动时， 该物品一同发动。",
+        "另一个冰霜物品发动时， 该物品发动 2 次。",
+        "另一个冰霜物品发动时， 该物品发动 4 次。",
+        "另一个冰霜物品发动时， 该物品发动 5 次并且 +5 额外伤害。"
+      ]
+    },
+    "glacier": {
+      "name": "冰川",
+      "texts": [
+        "每当一个冰霜物品发动时， 永久获得 +2% 暴击率。",
+        "每当一个冰霜物品发动时， 永久获得 +4% 暴击率。",
+        "每当一个冰霜物品发动时， 永久获得 +8% 暴击率和 +5 伤害。",
+        "每当一个冰霜物品发动时， 永久获得 +16% 暴击率和 +10 伤害。"
+      ]
+    },
+    "frozen_orb": {
+      "name": "冰冻宝珠",
+      "texts": [
+        "发动时： 同时发动你其他的冰霜物品。",
+        "发动时： 同时发动你其他的冰霜物品 2 次。",
+        "发动时： 同时发动你其他的冰霜物品 3 次。",
+        "发动时： 同时发动你其他的冰霜物品 4 次，且这些物品 +50% 额外暴击率。"
+      ]
+    },
+    "frostbound": {
+      "name": "霜冻束缚",
+      "texts": [
+        "每当一个物品暴击时， 永久获得 +2 伤害。",
+        "每当一个物品暴击时， 永久获得 +4 伤害。",
+        "每当一个物品暴击时， 永久获得 +8 伤害。",
+        "每当一个物品暴击时， 你所有物品永久 +8 伤害。"
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "蓝宝石项链",
+      "texts": [
+        "暴击伤害从 2 倍提高到 2.5 倍。",
+        "暴击伤害从 2 倍提高到 3 倍。",
+        "暴击伤害从 2 倍提高到 3.5 倍。",
+        "暴击伤害从 2 倍提高到 6 倍。"
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "圣骑士战锤",
+      "texts": [
+        "发动时： 若你身上的某个减益效果超过 25 层，清除 5 层。",
+        "发动时： 若你身上的某个减益效果超过 25 层，清除 10 层。",
+        "发动时： 所有减益效果清除 15 层。",
+        "发动时： 所有减益效果清除 20 层，并且永久获得 +5 治疗。"
+      ]
+    },
+    "divine_axe": {
+      "name": "神圣战斧",
+      "texts": [
+        "每发动 3 次时：每种减益效果清除 5 层。",
+        "每发动 3 次时：每种减益效果清除 10 层。",
+        "每发动 3 次时：每种减益效果清除 20 层。",
+        "发动时：每种减益效果清除 20 层。"
+      ]
+    },
+    "healing_word": {
+      "name": "治疗真言",
+      "texts": [
+        "发动时：获得 +3 额外治疗。",
+        "发动时：获得 +6 额外治疗。",
+        "发动时：获得 +12 额外治疗。",
+        "发动时：永久获得 +12 治疗。"
+      ]
+    },
+    "lightblade": {
+      "name": "光之剑",
+      "texts": [
+        "",
+        "",
+        "发动时：获得 +200 最大生命值。",
+        "发动时：获得 +400 最大生命值。"
+      ]
+    },
+    "healer_s_oath": {
+      "name": "医者誓言",
+      "texts": [
+        "另一物品施加治疗时， 该物品一同发动。",
+        "另一物品施加治疗时， 该物品发动 2 次。",
+        "另一物品施加治疗时， 获得 +2 额外治疗且该物品发动 3 次。",
+        "另一物品施加治疗时， 永久获得 +3 治疗且该物品发动 4 次。"
+      ]
+    },
+    "solaris": {
+      "name": "太阳神力",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：永久获得 +1 多重施法和 +10 治疗。",
+        "战斗开始时：永久获得 +2 多重施法和 +20 治疗。"
+      ]
+    },
+    "holy_sigil": {
+      "name": "神圣印记",
+      "texts": [
+        "发动时： 发动位于其左侧的另一个神圣物品。",
+        "发动时： 发动位于其左侧的另一个神圣物品 2 次。",
+        "发动时： 发动位于其左侧的另一个神圣物品 3 次。",
+        "发动时： 发动位于其左侧的神圣物品 4 次，并且该物品永久 +50 治疗。"
+      ]
+    },
+    "redemption": {
+      "name": "救赎",
+      "texts": [
+        "每当施加治疗时， 永久获得 +1 伤害和 +2 治疗。",
+        "每当施加治疗时， 永久获得 +2 伤害和 +4 治疗。",
+        "每当施加治疗时， 永久获得 +4 伤害和 +8 治疗。",
+        "每当施加治疗时， 永久获得 +4 伤害和 +8 治疗。然后发动该物品。"
+      ]
+    },
+    "protector": {
+      "name": "守护者",
+      "texts": [
+        "发动时： 你身上的减益效果清除 20%。",
+        "发动时： 你身上的减益效果清除 40%。",
+        "发动时： 你身上的减益效果清除 60%。",
+        "发动时： 你身上的减益效果清除 80%。"
+      ]
+    },
+    "moon_knife": {
+      "name": "月之刀",
+      "texts": [
+        "获得时：同时获得 +16 经验值。",
+        "获得时：同时获得 +24 经验值。",
+        "获得时：同时获得 +32 经验值。",
+        "获得时：同时升一级。发动时： 永久获得等同于 2 倍等级的伤害加成。"
+      ]
+    },
+    "silver_lance": {
+      "name": "银矛",
+      "texts": [
+        "",
+        "",
+        "发动时：造成 10 额外伤害。",
+        "发动时：造成 30 额外伤害。"
+      ]
+    },
+    "crescentshot": {
+      "name": "新月弓",
+      "texts": [
+        "",
+        "",
+        "发动时：获得 +1 额外伤害。",
+        "发动时：永久获得 +2 伤害。"
+      ]
+    },
+    "lunar_codex": {
+      "name": "月光典籍",
+      "texts": [
+        "升级时，永久获得 +1 多重施法。",
+        "升级时，永久获得 +2 多重施法。",
+        "升级时，永久获得 +4 多重施法。",
+        "升级时，永久获得 +4 多重施法和 +25 伤害。"
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "青金石",
+      "texts": [
+        "发动时： 你的其他月属性物品永久 +2 伤害。",
+        "发动时： 你的其他月属性物品永久 +4 伤害。",
+        "发动时： 你的其他月属性物品永久 +6 伤害。",
+        "发动时： 你的其他月属性物品永久 +6 伤害和 +3% 暴击率。"
+      ]
+    },
+    "high_blade": {
+      "name": "尊贵之刃",
+      "texts": [
+        "战斗开始时： 每有一个月属性物品，永久减少 0.2 秒冷却时间。",
+        "战斗开始时： 每有一个月属性物品，永久减少 0.4 秒冷却时间。",
+        "战斗开始时： 每有一个月属性物品，永久获得 +5 伤害。",
+        "战斗开始时： 每有一个月属性物品，永久获得 +10 伤害。"
+      ]
+    },
+    "moonstone": {
+      "name": "月亮石",
+      "texts": [
+        "",
+        "",
+        "战斗开始时： 每有一个月属性物品，永久获得 +2 伤害。",
+        "战斗开始时： 每有一个月属性物品，永久获得 +4 伤害。"
+      ]
+    },
+    "moonveil": {
+      "name": "月光帷幕",
+      "texts": [
+        "战斗开始时： 你的月属性物品 +1 额外多重施法。",
+        "战斗开始时： 你的月属性物品 +2 额外多重施法。",
+        "战斗开始时： 你的月属性物品 +4 额外多重施法。",
+        "战斗开始时： 你的月属性物品永久 +4 多重施法。"
+      ]
+    },
+    "bone_club": {
+      "name": "骨棒",
+      "texts": [
+        "",
+        "",
+        "发动时：永久获得 +3 伤害。",
+        "发动时：永久获得 +6 伤害。"
+      ]
+    },
+    "regular_bow": {
+      "name": "普通弓",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：获得 +3 伤害。",
+        "战斗开始时： 若你仅拥有该物品，永久获得 +10 伤害和 +3 多重施法。"
+      ]
+    },
+    "regular_goat": {
+      "name": "无敌之弓"
+    },
+    "sturdy_shield": {
+      "name": "坚实盾",
+      "texts": [
+        "",
+        "",
+        "战斗开始时： 永久获得 +10 护盾。",
+        "战斗开始以及发动时： 永久获得 +10 护盾。"
+      ]
+    },
+    "chopper": {
+      "name": "砍刀",
+      "texts": [
+        "战斗开始时：你的斧子永久 +4 伤害。",
+        "战斗开始时：你的斧子永久 +8 伤害。",
+        "战斗开始时：你的斧子永久 +16 伤害且 +10% 暴击率。",
+        "发动时：你的斧子永久 +16 伤害且 +10% 暴击率。"
+      ]
+    },
+    "novice_blade": {
+      "name": "新手剑",
+      "texts": [
+        "",
+        "",
+        "发动时：摧毁 40% 敌方护盾值。",
+        "发动时：摧毁 80% 敌方护盾值。"
+      ]
+    },
+    "spyglass": {
+      "name": "单筒望远镜",
+      "texts": [
+        "发动时：相邻物品永久 +5% 暴击率。",
+        "发动时：相邻物品永久 +10% 暴击率。",
+        "发动时：相邻物品永久 +20% 暴击率。",
+        "发动时：相邻物品永久 +40% 暴击率且 +10 伤害。"
+      ]
+    },
+    "sharpsteel": {
+      "name": "锐钢",
+      "texts": [
+        "该物品暴击时，永久获得 +1 伤害。",
+        "该物品暴击时，永久获得 +2 伤害。",
+        "该物品暴击时，永久获得 +4 伤害。",
+        "该物品暴击时，你的物品永久 +5 伤害。"
+      ]
+    },
+    "spikey_mace": {
+      "name": "荆棘钉锤",
+      "texts": [
+        "战斗开始时： 每有一柄钉锤，永久获得 +5 伤害。",
+        "战斗开始时： 每有一柄钉锤，永久获得 +10 伤害。",
+        "战斗开始时： 每有一柄钉锤，永久获得 +15 伤害和 3% 暴击率。",
+        "战斗开始时： 每有一柄钉锤，永久获得 +20 伤害和 +6% 暴击率。"
+      ]
+    },
+    "brass_knife": {
+      "name": "黄铜刀",
+      "texts": [
+        "发动时：获得 +5 金币， 之后此效果数值减少 1。",
+        "发动时：获得 +8 金币， 之后此效果数值减少 1。",
+        "发动时：获得 +12 金币和 +2 收入， 之后这些效果 数值全部减少 1。",
+        "发动时：获得 +15 金币和 +4 收入， 之后这些效果 数值全部减少 1。"
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "猎人之书",
+      "texts": [
+        "发动时：永久获得 +1 伤害。",
+        "发动时：永久获得 +2 伤害。",
+        "发动时：永久获得 +3 伤害和 +5% 暴击率。",
+        "发动时：永久获得 +6 伤害和 +10% 暴击率。"
+      ]
+    },
+    "sword_techniques": {
+      "name": "剑技",
+      "texts": [
+        "发动时：使下方的剑永久获得 +3 伤害和 +5% 暴击率。",
+        "发动时：使下方的剑永久获得 +6 伤害和 +10% 暴击率。",
+        "发动时：使下方的剑永久获得 +10 伤害和 +15% 暴击率。",
+        "发动时：使下方的剑永久获得 +15 伤害和 +15% 暴击率。"
+      ]
+    },
+    "how_to_grow": {
+      "name": "培育指南",
+      "texts": [
+        "发动时： 位于其右侧的精灵物品永久 +3 伤害。",
+        "发动时： 位于其右侧的精灵物品永久 +6 伤害。",
+        "发动时： 位于其右侧的精灵物品永久 +12 伤害。",
+        "发动时： 你所有的精灵物品永久 +12 伤害。"
+      ]
+    },
+    "modern_archery": {
+      "name": "现代弓术",
+      "texts": [
+        "发动时：位于其左侧的弓永久 +1 多重施法。",
+        "发动时：位于其左侧的弓永久 +2 多重施法。",
+        "发动时：你所有的弓永久 +3 多重施法。",
+        "发动时：你所有的弓永久 +6 多重施法且 +10 伤害。"
+      ]
+    },
+    "goblet": {
+      "name": "圣杯",
+      "texts": [
+        "每过一天，出售价格 +15。",
+        "每过一天，出售价格 +30。",
+        "每过一天，出售价格 +60，并且产出 +15 金币。",
+        "每过一天，出售价格 +120，并且产出 +30 金币。"
+      ]
+    },
+    "goblet_midas": {
+      "name": "迈达斯圣杯",
+      "texts": [
+        "每过一天，出售价格 +15。战斗开始时： 获得与出售价格数值相等的伤害。",
+        "每过一天，出售价格 +30。战斗开始时： 获得与出售价格数值相等的伤害。",
+        "每过一天，出售价格增加 +60。战斗开始时： 获得与出售价格数值相等的伤害。",
+        "每过一天，出售价格增加 +120 并获得 +30 金币。战斗开始时： 获得与出售价格数值相等的伤害。"
+      ]
+    },
+    "log": {
+      "name": "木棍",
+      "rarity": "普通",
+      "texts": [
+        "这只是一根木头。",
+        "这是一根相当粗的木头。",
+        "这是一根非常巨大的木头。",
+        "触发时： 造成1000点额外伤害。 被“木”到了。"
+      ]
+    },
+    "mace_study": {
+      "name": "钉锤专著",
+      "texts": [
+        "触发时： 使下方的钉锤获得 +1 额外多重施法。",
+        "触发时： 使下方的钉锤获得 +2 额外多重施法。",
+        "触发时： 使下方的钉锤获得 +4 额外多重施法， 并永久获得 +3 伤害。",
+        "触发时： 使你的所有钉锤获得 +4 多重施法， 并永久获得 +3 伤害。"
+      ]
+    },
+    "lifeguard": {
+      "name": "生命守护",
+      "texts": [
+        "发动时：移除 3 燃烧，2 中毒和 1 出血。",
+        "发动时：移除 6 燃烧，4 中毒和 2 出血。",
+        "发动时：每种减益效果移除 15 层。",
+        "发动时：每种减益效果移除 30 层。"
+      ]
+    },
+    "noble_spear": {
+      "name": "贵族长矛",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：永久获得 +50 伤害。",
+        "战斗开始以及发动时：永久获得 +50 伤害。"
+      ]
+    },
+    "hook": {
+      "name": "钩子",
+      "texts": [
+        "每当该物品暴击时，获得 +2 金币。",
+        "每当该物品暴击时，获得 +4 金币。",
+        "每当该物品暴击时，获得 +6 金币。",
+        "每当该物品暴击时，获得 2 个圣杯。"
+      ]
+    },
+    "tome_of_blades": {
+      "name": "刀剑之书",
+      "texts": [
+        "战斗开始时： 如果你拥有至少 3 把匕首，获得 +4 额外多重施法。",
+        "战斗开始时： 如果你拥有至少 3 把匕首，获得 +8 额外多重施法。",
+        "战斗开始时： 如果你拥有至少 3 把匕首，获得 +16 额外多重施法。",
+        "战斗开始时： 如果你拥有至少 3 把匕首，该物品可无限发动。"
+      ]
+    },
+    "bulwark": {
+      "name": "壁垒",
+      "texts": [
+        "发动时：永久获得 +1 护盾。",
+        "发动时：永久获得 +2 护盾。",
+        "发动时：永久获得 +4 护盾。",
+        "发动时：永久获得 +8 护盾。战斗开始时：发动该物品 3 次。"
+      ]
+    },
+    "nugget": {
+      "name": "黄铜盾",
+      "texts": [
+        "每发动 3 次时：获得 +2 金币。",
+        "每发动 3 次时：获得 +4 金币。",
+        "每发动 3 次时：获得 +4 金币和 +1 收入。",
+        "发动时：获得 +4 金币和 +1 收入。"
+      ]
+    },
+    "woodchopping": {
+      "name": "伐木斧",
+      "texts": [
+        "发动时： 每有一把不同的斧子， 你的斧子永久 +3 伤害。",
+        "发动时： 每有一把不同的斧子， 你的斧子永久 +6 伤害。",
+        "发动时： 每有一把不同的斧子， 你的斧子永久 +12 伤害。",
+        "发动时： 每有一把不同的斧子， 你的斧子永久 +24 伤害且 +5% 暴击率。"
+      ]
+    },
+    "conjure_spear": {
+      "name": "召唤长矛",
+      "texts": [
+        "发动时： 获得其右侧长矛的 1 个普通复制品。",
+        "发动时： 获得其右侧长矛的 1 个普通复制品。",
+        "发动时： 获得其右侧长矛的 1 个普通复制品。",
+        "发动时： 获得其右侧长矛的 3 个普通复制品。"
+      ]
+    },
+    "midas_diary": {
+      "name": "点石成金日记",
+      "texts": [
+        "当该物品或一把匕首发动时： 获得 +1 金币。",
+        "当该物品或一把匕首发动时： 获得 +2 金币。",
+        "当该物品或一把匕首发动时： 获得 +3 金币和 +1 收入。",
+        "当该物品或一把匕首发动时： 获得 +6 金币和 +2 收入。"
+      ]
+    },
+    "razorleaf": {
+      "name": "锋叶",
+      "texts": [
+        "另一个精灵物品发动时， 该物品当前冷却时间缩短 1 秒。",
+        "另一个精灵物品发动时， 该物品当前冷却时间缩短 2 秒。",
+        "另一个精灵物品发动时， 该物品发动并获得 +1 额外伤害。",
+        "另一个精灵物品发动时， 该物品发动并永久获得 +1 伤害。"
+      ]
+    },
+    "toxins": {
+      "name": "毒素秘典",
+      "texts": [
+        "发动时： 对敌方造成毒性伤害。",
+        "发动时： 对敌方造成毒性伤害 2 次。",
+        "发动时： 对敌方造成毒性伤害 3 次。",
+        "发动时： 对敌方造成毒性伤害 4 次。"
+      ]
+    },
+    "mythic_rod": {
+      "name": "神话之杖",
+      "texts": [
+        "发动时： 如果你仅拥有同一种物品， 永久获得 +5 伤害。",
+        "发动时： 如果你仅拥有同一种物品， 永久获得 +10 伤害。",
+        "发动时： 如果你仅拥有同一种物品， 永久获得 +15 伤害。",
+        "发动时： 永久获得 +30 伤害和 +5% 暴击率。"
+      ]
+    },
+    "mythic_bonk": {
+      "name": "粉碎之杖"
+    },
+    "time_pendant": {
+      "name": "时光吊坠",
+      "texts": [
+        "发动时： 位于其下方的物品当前冷却时间减少 1 秒。",
+        "发动时： 位于其下方的物品当前冷却时间减少 2 秒。",
+        "发动时： 位于其下方的物品当前冷却时间减少 4 秒。",
+        "发动时： 发动位于其下方的物品。"
+      ]
+    },
+    "treasure_chest": {
+      "name": "宝箱",
+      "texts": [
+        "售卖后：获得 2 个圣杯。",
+        "售卖后：获得 4 个圣杯。",
+        "售卖后：获得 8 个圣杯。",
+        "售卖后：获得 8 个圣杯，40 个金币和 40 收入。"
+      ]
+    },
+    "dream_catcher": {
+      "name": "捕梦网",
+      "texts": [
+        "触发时： 永久减少上方物品 5% 的冷却时间。",
+        "触发时： 永久减少上方物品 10% 的冷却时间。",
+        "触发时： 永久减少上方物品 15% 的冷却时间。",
+        "触发时： 永久将上方物品的 冷却时间设为 1 秒。"
+      ]
+    },
+    "wardbinder": {
+      "name": "盾墙",
+      "texts": [
+        "发动时： 发动相邻的盾牌。",
+        "发动时： 发动相邻的盾牌 2 次。",
+        "发动时： 发动相邻的盾牌 4 次。",
+        "发动时： 发动相邻的盾牌 6 次。"
+      ]
+    },
+    "nature_s_call": {
+      "name": "大自然的呼唤",
+      "texts": [
+        "触发时： 使下方的物品获得 +1 额外多重施法。",
+        "触发时： 使下方的物品获得 +2 额外多重施法。",
+        "触发时： 使下方的物品获得 +3 额外多重施法。",
+        "触发时： 使下方的物品永久获得 +4 多重施法。"
+      ]
+    },
+    "life_essence": {
+      "name": "龙之宝珠",
+      "texts": [
+        "发动时：永久获得 +50 最大生命值。（可发动暴击效果！）",
+        "发动时：永久获得 +100 最大生命值。（可发动暴击效果！）",
+        "发动时：永久获得 +200 最大生命值。（可发动暴击效果！）",
+        "发动时：永久获得 +400 最大生命值和 +8 金币。（可发动暴击效果！）"
+      ]
+    },
+    "nightquill": {
+      "name": "夜羽",
+      "texts": [
+        "额外发动 1 次“战斗开始时”效果。",
+        "额外发动 2 次“战斗开始时”效果。",
+        "额外发动 3 次“战斗开始时”效果。",
+        "额外发动 6 次“战斗开始时”效果。"
+      ]
+    },
+    "astral_hammer": {
+      "name": "星界之锤",
+      "texts": [
+        "战斗开始时： 如果你拥有至少 4 柄钉锤，冷却时间减少至 1 秒。",
+        "战斗开始时： 如果你拥有至少 4 柄钉锤，冷却时间减少至 0.5 秒。",
+        "战斗开始时： 每有一柄钉锤，冷却时间减少至 0.5 秒并 +3 伤害。",
+        "战斗开始时： 获得 +50 伤害且无限发动该物品。"
+      ]
+    },
+    "warhorn": {
+      "name": "战争号角",
+      "texts": [
+        "发动时： 相邻物品增加等于其暴击 率数值的额外伤害。",
+        "发动时： 相邻物品增加等于其暴击 率 2 倍数值的额外伤害。",
+        "发动时： 相邻物品增加等于其暴击 率 4 倍数值的额外伤害。",
+        "发动时： 你所有的物品增加等于其暴击率 6 倍数值的额外伤害。"
+      ]
+    },
+    "lost_fragment": {
+      "name": "失落碎片",
+      "texts": [
+        "发动时： 位于其上方的物品 +1 额外多重施法， 冷却时间增加 4 秒。",
+        "发动时： 位于其上方的物品 +1 额外多重施法， 冷却时间增加 2 秒。",
+        "发动时： 位于其上方的物品 +1 额外多重施法。",
+        "发动时： 位于其上方的物品永久 +1 多重施法。"
+      ]
+    },
+    "trigem": {
+      "name": "三重宝石",
+      "texts": [
+        "发动时： 如果你仅拥有同一种物品， 你的物品永久 +5 伤害。",
+        "发动时： 如果你仅拥有同一种物品， 你的物品永久 +10 伤害。",
+        "发动时： 如果你仅拥有同一种物品， 你的物品永久 +20 伤害。",
+        "发动时： 你的物品永久 +40 伤害且 +15% 暴击率。"
+      ]
+    },
+    "cobalt_spear": {
+      "name": "钴蓝长矛",
+      "texts": [
+        "将长矛拖到此处可将其吞噬， 并永久获得其伤害和暴击率。",
+        "将长矛拖到此处可将其吞噬， 并永久获得其双倍的伤害和暴击率。",
+        "将长矛拖到此处可将其吞噬， 并永久获得其 4 倍的伤害和暴击率。",
+        "将长矛拖到此处可将其吞噬， 并永久获得其 8 倍的伤害和暴击率。"
+      ]
+    },
+    "warrior_shield": {
+      "name": "战士盾",
+      "texts": [
+        "每当你获得护盾时， 造成 50 伤害。",
+        "每当你获得护盾时， 造成 100 伤害。",
+        "每当你获得护盾时， 额外获得 50 护盾值并造成 200 伤害。",
+        "每当你获得护盾时， 额外获得 200 护盾值并造成 400 伤害。"
+      ]
+    },
+    "anvil": {
+      "name": "铁砧",
+      "texts": [
+        "发动时： 每有一把刀剑，获得 +1 层铁。叠加至 20 层时： 获得一把随机锻造刀剑。",
+        "发动时： 每有一把刀剑，获得 +2 层铁。叠加至 20 层时： 获得一把随机锻造刀剑。",
+        "发动时： 每有一把刀剑，获得 +3 层铁。叠加至 20 层时： 获得一把随机锻造刀剑。",
+        "发动时： 获得一把随机锻造刀剑。"
+      ]
+    },
+    "cutlass": {
+      "name": "弯刀",
+      "texts": [
+        "在战斗中获得金币时， 永久获得该数值 2 倍的伤害。",
+        "在战斗中获得金币时， 永久获得该数值 4 倍的伤害。",
+        "在战斗中获得金币时， 永久获得该数值 4 倍的伤害和 +2 金币。",
+        "在战斗中获得金币时， 永久获得该数值 6 倍的伤害并和 +4 金币。"
+      ]
+    },
+    "astralis": {
+      "name": "星辉",
+      "rarity": "锻造",
+      "texts": [
+        "战斗开始时：为你的剑 +1 额外多重施法。",
+        "战斗开始时：为你的剑 +2 额外多重施法。",
+        "战斗开始时：为你的剑 +4 额外多重施法。",
+        "战斗开始时：为你的剑永久 +4 额外多重施法。"
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "千刃万锋",
+      "rarity": "锻造",
+      "texts": [
+        "另一把剑发动时， 该物品同时发动。",
+        "另一把剑发动时， 该物品同时发动 2 次。",
+        "另一把剑发动时， 该物品同时发动 4 次。",
+        "战斗开始时： 永久获得 +10 伤害并无限发动该物品。"
+      ]
+    },
+    "black_rose": {
+      "name": "黑玫瑰",
+      "rarity": "锻造",
+      "texts": [
+        "战斗开始时：为你的剑 +100% 额外暴击率并 +20 额外伤害。",
+        "战斗开始时：为你的剑 +200% 额外暴击率并 +40 额外伤害。",
+        "战斗开始时：为你的剑 +400% 额外暴击率并 +80 额外伤害。",
+        "战斗开始时：为你的剑永久 +400% 额外暴击率并 +80 额外伤害。"
+      ]
+    },
+    "harbinger": {
+      "name": "先驱者",
+      "rarity": "锻造",
+      "texts": [
+        "",
+        "",
+        "战斗开始时：发动该物品。",
+        "战斗开始时：发动该物品 2 次。"
+      ]
+    },
+    "molten_core": {
+      "name": "熔岩核心",
+      "rarity": "锻造",
+      "texts": [
+        "战斗开始时：为你的剑 +10 额外点燃。",
+        "战斗开始时：为你的剑 +20 额外点燃。",
+        "战斗开始时：为你的剑 +40 额外点燃。",
+        "战斗开始时：为你的剑永久 +40 额外点燃。"
+      ]
+    },
+    "home_brew": {
+      "name": "私酿",
+      "rarity": "特殊",
+      "texts": [
+        "拥有随机属性。",
+        "拥有随机属性。",
+        "拥有很多属性……",
+        "拥有多到数不清的属性……"
+      ]
+    },
+    "jade": {
+      "name": "翡翠",
+      "rarity": "特殊",
+      "texts": [
+        "发动时：为你的毒性物品永久 +1 下毒。",
+        "发动时：为你的毒性物品永久 +2 下毒。",
+        "发动时：为你的毒性物品永久 +4 下毒。",
+        "发动时：为你的物品永久 +8 下毒。"
+      ]
+    },
+    "brew_today_special": {
+      "name": "今日特饮",
+      "rarity": "特殊",
+      "texts": [
+        "触发时： 获得 1 瓶随机小瓶。",
+        "触发时： 获得 2 瓶随机小瓶。",
+        "触发时： 获得 2 瓶随机普通药水。",
+        "触发时： 获得 4 瓶随机药水。"
+      ]
+    },
+    "icicle": {
+      "name": "冰锥",
+      "rarity": "特殊",
+      "texts": [
+        "触发时： 冻结 1 个随机敌方物品， 持续 2 秒。",
+        "触发时： 冻结 2 个随机敌方物品， 持续 2 秒。",
+        "触发时： 冻结 3 个随机敌方物品， 持续 2 秒。",
+        "触发时： 冻结所有敌方物品， 持续 2 秒。"
+      ]
+    },
+    "mimic_rod": {
+      "name": "拟形法杖",
+      "rarity": "特殊",
+      "texts": [
+        "发动时：获得 1 个上方物品的普通复制品。",
+        "发动时：获得 2 个上方物品的普通复制品。",
+        "发动时：获得 3 个上方物品的普通复制品。",
+        "发动时：获得 4 个上方物品的普通复制品。"
+      ]
+    },
+    "cursed_garnet": {
+      "name": "受诅咒的石榴石",
+      "rarity": "诅咒",
+      "texts": [
+        "战斗开始时：获得 2 个随机暗黑物品。",
+        "战斗开始时：获得 4 个随机暗黑物品。",
+        "战斗开始时：获得 6 个随机暗黑物品。",
+        "战斗开始时：获得 6 个随机暗黑或诅咒物品。"
+      ]
+    },
+    "cursed_tiara": {
+      "name": "受诅咒的王冠",
+      "rarity": "诅咒",
+      "texts": [
+        "战斗开始时：获得 +5 额外多重施法。",
+        "战斗开始时：获得 +10 额外多重施法。",
+        "战斗开始时：获得 +15 额外多重施法。",
+        "战斗开始时：永久获得 15 多重施法。"
+      ]
+    },
+    "dark_orb": {
+      "name": "诅咒之球",
+      "rarity": "诅咒",
+      "texts": [
+        "战斗开始时： 发动你的暗黑物品。 （暗影项链除外）",
+        "战斗开始时： 发动你的暗黑物品 2 次。（暗影项链除外）",
+        "战斗开始时： 发动你的暗黑物品 3 次。（暗影项链除外）",
+        "战斗开始时： 发动你的暗黑物品 4 次。"
+      ]
+    },
+    "the_pyramid": {
+      "name": "诅咒神器",
+      "rarity": "诅咒",
+      "texts": [
+        "战斗开始时： 位于其右侧的物品可永久 施加随机减益效果。",
+        "战斗开始时： 位于其右侧的物品可永久施加  2 个随机减益效果。",
+        "战斗开始时： 位于其右侧的物品可永久施加  4 个随机减益效果。",
+        "战斗开始时： 位于其右侧的物品可永久施加  8 个随机减益效果。"
+      ]
+    },
+    "cursed_shield": {
+      "name": "受诅咒的护盾",
+      "rarity": "诅咒",
+      "texts": [
+        "战斗开始时： 永久获得 +4 多重施法。",
+        "战斗开始时： 永久获得 +8 多重施法。",
+        "战斗开始时： 永久获得 +16 多重施法和 +30 护盾值。",
+        "战斗开始时： 永久获得等同于 该物品多重施法 数值的护盾值。"
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "充能药水",
+      "texts": [
+        "使一个物品的最大充能永久+1。"
+      ]
+    },
+    "luck_potion": {
+      "name": "幸运药水",
+      "texts": [
+        "获得+3%幸运。"
+      ]
+    },
+    "starlight_potion": {
+      "name": "星光药水",
+      "texts": [
+        "将 1 个普通物品 升级为一星物品。"
+      ]
+    },
+    "luck_tonic": {
+      "name": "幸运药剂",
+      "texts": [
+        "获得+1%幸运。"
+      ]
+    },
+    "holy_water": {
+      "name": "圣水",
+      "texts": [
+        "获得+15000最大生命值。"
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "蓝莓爆发",
+      "texts": [
+        "使用可获得 {stat} 次低价重掷， 并强化你未来的糖果。"
+      ]
+    },
+    "candy_caramel": {
+      "name": "焦糖",
+      "texts": [
+        "对一个物品使用， 使其获得+{stat}治疗， 并提升你未来的糖果效果。"
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "樱桃咬",
+      "texts": [
+        "对一个物品使用， 使其获得+{stat}伤害， 并提升你未来的糖果效果。"
+      ]
+    },
+    "candy_liquorice": {
+      "name": "甘草",
+      "texts": [
+        "对一个物品使用， 使其获得+{stat}护盾， 并提升你未来的糖果效果。"
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "薄荷糖滴",
+      "texts": [
+        "使用可获得 +{stat} 最大生命值， 并强化你未 来的糖果。"
+      ]
+    },
+    "candy_sunburst": {
+      "name": "日耀糖",
+      "texts": [
+        "对一个物品使用， 使其获得+{stat}%暴击率， 并提升你未来的糖果效果。"
+      ]
+    },
+    "shock_vial": {
+      "name": "电击药剂",
+      "texts": [
+        "对物品使用后使其触电 +1。"
+      ]
+    },
+    "shock_potion": {
+      "name": "电击药水",
+      "texts": [
+        "对物品使用后使其触电 +3。"
+      ]
+    },
+    "thunder_potion": {
+      "name": "雷霆药水",
+      "texts": [
+        "使用后电击伤害永久增加 +20。"
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "小型生命药水",
+      "texts": [
+        "使用后获得 +30 最大生命值。"
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "小型暴击药水",
+      "texts": [
+        "对物品使用后使其暴击率 +3%。"
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "小型伤害药水",
+      "texts": [
+        "对物品使用后使其伤害 +1。"
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "小型治疗药水",
+      "texts": [
+        "对物品使用后使其治疗 +1。"
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "小型护盾药水",
+      "texts": [
+        "对物品使用后使其护盾值 +1。"
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "小型经验药水",
+      "texts": [
+        "使用后获得 +4 经验值。"
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "小型金币药水",
+      "texts": [
+        "使用后获得 +4 金币。"
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "小型云药水",
+      "texts": [
+        "使用后获得 +1 次更便宜的刷新机会。"
+      ]
+    },
+    "wrath_potion": {
+      "name": "狂怒药水",
+      "texts": [
+        "对物品使用，为其 +8 伤害。"
+      ]
+    },
+    "precision_flask": {
+      "name": "精准药瓶",
+      "texts": [
+        "对物品使用，为其 +25% 暴击率。"
+      ]
+    },
+    "mirror_elixir": {
+      "name": "镜像药剂",
+      "texts": [
+        "对一个物品使用后 获得一个它的 基础复制品。"
+      ]
+    },
+    "ink": {
+      "name": "墨水",
+      "texts": [
+        "对物品使用可 将其冷却时间设为100秒。 如果对空槽 位使用， 则移除其槽 位加成。"
+      ]
+    },
+    "time_tonic": {
+      "name": "时间补剂",
+      "texts": [
+        "对物品使用， 使其冷却时间减少 0.5s。"
+      ]
+    },
+    "flask_of_venom": {
+      "name": "毒液药瓶",
+      "texts": [
+        "对物品使用，为其 +2 下毒。"
+      ]
+    },
+    "fire_bottle": {
+      "name": "火焰瓶",
+      "texts": [
+        "对物品使用，为其 +2 点燃。"
+      ]
+    },
+    "blood_flask": {
+      "name": "鲜血药瓶",
+      "texts": [
+        "对物品使用，为其 +1 出血。"
+      ]
+    },
+    "crownforge_brew": {
+      "name": "王室佳酿",
+      "texts": [
+        "对一个二星物品使用， 将其升级为三星物品。"
+      ]
+    },
+    "royal_drops": {
+      "name": "皇家琼浆",
+      "texts": [
+        "对商店中的一个物品使用， 获得该物品的3个复制品。"
+      ]
+    },
+    "fury_potion": {
+      "name": "愤怒药水",
+      "texts": [
+        "对物品使用，为其 +3 伤害和 +5% 暴击率。"
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "现身药水",
+      "texts": [
+        "对物品使用， 可提高在商店中找到该 物品的几率。"
+      ]
+    },
+    "potion_of_experience": {
+      "name": "经验药水",
+      "texts": [
+        "使用后获得 +20 经验值。"
+      ]
+    },
+    "value_potion": {
+      "name": "等价药水",
+      "texts": [
+        "对商店中的物品使用， 可用此药水兑换该物品。"
+      ]
+    },
+    "excellence_flask": {
+      "name": "卓越药瓶",
+      "texts": [
+        "使用后获得 +10 收入。"
+      ]
+    },
+    "fortitude_potion": {
+      "name": "坚韧药水",
+      "texts": [
+        "使用后获得 +400 最大生命值。"
+      ]
+    },
+    "burn_vial": {
+      "name": "点燃药剂",
+      "texts": [
+        "对物品使用，为其 +1 点燃。"
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "小云药剂",
+      "texts": [
+        "使用后获得 3 次免费刷新。"
+      ]
+    },
+    "crit_vial": {
+      "name": "暴击药剂",
+      "texts": [
+        "对物品使用，为其 +10% 暴击率。"
+      ]
+    },
+    "damage_vial": {
+      "name": "伤害药剂",
+      "texts": [
+        "对物品使用，为其 +3 伤害。"
+      ]
+    },
+    "experience_vial": {
+      "name": "经验药剂",
+      "texts": [
+        "使用后获得 +12 经验值。"
+      ]
+    },
+    "gold_vial": {
+      "name": "金币药剂",
+      "texts": [
+        "使用后获得 +8 金币。"
+      ]
+    },
+    "health_vial": {
+      "name": "生命药剂",
+      "texts": [
+        "使用后获得 +150 最大生命值。"
+      ]
+    },
+    "heal_vial": {
+      "name": "治疗药剂",
+      "texts": [
+        "对物品使用，为其 +3 治疗。"
+      ]
+    },
+    "poison_vial": {
+      "name": "毒性药剂",
+      "texts": [
+        "对物品使用，为其 +1 下毒。"
+      ]
+    },
+    "shield_vial": {
+      "name": "护盾药剂",
+      "texts": [
+        "对物品使用，为其 +3 护盾值。"
+      ]
+    },
+    "time_vial": {
+      "name": "时间药剂",
+      "texts": [
+        "对物品使用， 使其冷却时间减少 0.2s。"
+      ]
+    },
+    "morph_vial": {
+      "name": "变形药剂",
+      "texts": [
+        "对物品使用， 将其变为同稀有 度的随机物品。 （星级保持不变）"
+      ]
+    },
+    "morph_potion": {
+      "name": "变形药水",
+      "texts": [
+        "对物品使用， 将其变为随机物品。 （星级保持不变）"
+      ]
+    },
+    "beetle_potion": {
+      "name": "甲虫药水",
+      "texts": [
+        "使用后获得 +20 金币。"
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "云瓶",
+      "texts": [
+        "使用后获得 8 次免费刷新。"
+      ]
+    },
+    "iron_potion": {
+      "name": "钢铁药水",
+      "texts": [
+        "对物品使用，为其 +8 护盾值。"
+      ]
+    },
+    "jungleblood": {
+      "name": "丛林之血",
+      "texts": [
+        "对物品使用，为其 +8 下毒。"
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "液态知识",
+      "texts": [
+        "使用后升一级。"
+      ]
+    },
+    "mending_serum": {
+      "name": "修复血清",
+      "texts": [
+        "对物品使用，为其 +8 治疗。"
+      ]
+    },
+    "phantom_brew": {
+      "name": "幻影陈酿",
+      "texts": [
+        "对物品使用，为其 +1 多重施法。"
+      ]
+    },
+    "arcane_essence": {
+      "name": "奥术精华",
+      "texts": [
+        "对物品使用， 为其增加奥术标签。"
+      ]
+    },
+    "crystal_essence": {
+      "name": "水晶精华",
+      "texts": [
+        "对物品使用， 为其增加水晶标签。"
+      ]
+    },
+    "elf_essence": {
+      "name": "精灵精华",
+      "texts": [
+        "对物品使用， 为其增加精灵标签。"
+      ]
+    },
+    "flame_essence": {
+      "name": "火焰精华",
+      "texts": [
+        "对物品使用， 为其增加火焰标签。"
+      ]
+    },
+    "frost_essence": {
+      "name": "寒冰精华",
+      "texts": [
+        "对物品使用， 为其增加寒冰标签。"
+      ]
+    },
+    "holy_essence": {
+      "name": "神圣精华",
+      "texts": [
+        "对物品使用， 为其增加神圣标签。"
+      ]
+    },
+    "moon_essence": {
+      "name": "月亮精华",
+      "texts": [
+        "对物品使用， 为其增加月属性标签。"
+      ]
+    },
+    "dark_essence": {
+      "name": "暗黑精华",
+      "texts": [
+        "对物品使用， 为其增加暗黑标签。"
+      ]
+    },
+    "witch_essence": {
+      "name": "巫师精华",
+      "texts": [
+        "对物品使用后使 其获得巫师标签。"
+      ]
+    },
+    "storm_essence": {
+      "name": "风暴精华",
+      "texts": [
+        "对物品使用后使 其获得风暴标签。"
+      ]
+    },
+    "rainbow_potion": {
+      "name": "彩虹药水",
+      "texts": [
+        "使用后获得 +1 次幸运刷新。"
+      ]
+    },
+    "dragon_essence": {
+      "name": "巨龙精华",
+      "texts": [
+        "对物品使用后使 其获得龙标签。"
+      ]
+    },
+    "fairy_essence": {
+      "name": "妖精精华",
+      "texts": [
+        "对物品使用后 赋予妖精标签。"
+      ]
+    },
+    "vampire_essence": {
+      "name": "血族精华",
+      "texts": [
+        "对物品使用后 赋予血族标签。"
+      ]
+    },
+    "goblin_essence": {
+      "name": "哥布林精华",
+      "texts": [
+        "对物品使用后使 其获得哥布林标签。"
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "宝库守卫药水",
+      "texts": [
+        "获得 +20 金币，+5 收入和 +8 经验值。"
+      ]
+    },
+    "gold_plating": {
+      "name": "镀金",
+      "texts": [
+        "对一个物品使用， 使其出售价格翻倍。"
+      ]
+    }
+  }
+}

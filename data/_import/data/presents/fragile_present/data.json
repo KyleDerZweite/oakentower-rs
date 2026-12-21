@@ -1,0 +1,23 @@
+{
+  "id": "fragile_present",
+  "display_name": "Fragile Present",
+  "locale_key": "fragile_present",
+  "price": 8,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains random Vials.",
+  "base_pool": [
+    { "kind": "potion", "id": "burn_vial" },
+    { "kind": "potion", "id": "cloud_in_a_vial" },
+    { "kind": "potion", "id": "crit_vial" },
+    { "kind": "potion", "id": "damage_vial" },
+    { "kind": "potion", "id": "experience_vial" },
+    { "kind": "potion", "id": "gold_vial" },
+    { "kind": "potion", "id": "health_vial" },
+    { "kind": "potion", "id": "poison_vial" },
+    { "kind": "potion", "id": "heal_vial" },
+    { "kind": "potion", "id": "shield_vial" },
+    { "kind": "potion", "id": "time_vial" },
+    { "kind": "potion", "id": "morph_vial" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "wicked_staff",
+  "display_name": "Wicked Staff",
+  "locale_key": "wicked_staff",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Magic"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.5,
+      "cost": 30,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 3.5,
+      "cost": 90,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 3.5,
+      "cost": 180,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 3.5,
+      "cost": 360,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "Permanently gain +5 damage when using a Potion on this.",
+    "1": "Permanently gain +10 damage when using a Potion on this.",
+    "2": "Permanently gain +20 damage when using a Potion on this.",
+    "3": "Permanently gain +50 damage when using a Potion on this."
+  }
+}

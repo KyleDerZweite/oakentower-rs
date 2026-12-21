@@ -1,0 +1,42 @@
+{
+  "id": "refined_bow",
+  "display_name": "Refined Bow",
+  "locale_key": "refined_bow",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 40,
+      "crit": 20,
+      "damage": 30
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 120,
+      "crit": 40,
+      "damage": 60
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 240,
+      "crit": 80,
+      "damage": 120
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 480,
+      "crit": 160,
+      "damage": 240
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Gain +1 bonus Multicast per other Elven item.",
+    "1": "Start of Combat: Gain +2 bonus Multicast per other Elven item.",
+    "2": "Start of Combat: Gain +4 bonus Multicast per other Elven item.",
+    "3": "Start of Combat: Trigger this infinitely."
+  }
+}

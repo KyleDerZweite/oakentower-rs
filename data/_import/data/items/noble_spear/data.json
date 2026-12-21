@@ -1,0 +1,36 @@
+{
+  "id": "noble_spear",
+  "display_name": "Noble Spear",
+  "locale_key": "noble_spear",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.7,
+      "cost": 25,
+      "damage": 50
+    },
+    "1": {
+      "cooldown": 3.7,
+      "cost": 75,
+      "damage": 100
+    },
+    "2": {
+      "cooldown": 3.7,
+      "cost": 150,
+      "damage": 200
+    },
+    "3": {
+      "cooldown": 3.7,
+      "cost": 300,
+      "damage": 400
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +50 damage.",
+    "3": "Start of Combat and On Trigger: Permanently gain +50 damage."
+  }
+}

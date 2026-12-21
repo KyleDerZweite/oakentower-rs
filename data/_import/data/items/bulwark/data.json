@@ -1,0 +1,42 @@
+{
+  "id": "bulwark",
+  "display_name": "Bulwark",
+  "locale_key": "bulwark",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Shield"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.5,
+      "cost": 30,
+      "damage": 0,
+      "shield": 20
+    },
+    "1": {
+      "cooldown": 3.5,
+      "cost": 90,
+      "damage": 0,
+      "shield": 40
+    },
+    "2": {
+      "cooldown": 3.5,
+      "cost": 180,
+      "damage": 0,
+      "shield": 80
+    },
+    "3": {
+      "cooldown": 3.5,
+      "cost": 360,
+      "damage": 0,
+      "shield": 160
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 Shield.",
+    "1": "On Trigger: Permanently gain +2 Shield.",
+    "2": "On Trigger: Permanently gain +4 Shield.",
+    "3": "On Trigger: Permanently gain +8 Shield. Start of Combat: Trigger this 3 times."
+  }
+}

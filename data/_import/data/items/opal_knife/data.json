@@ -1,0 +1,40 @@
+{
+  "id": "opal_knife",
+  "display_name": "Opal Knife",
+  "locale_key": "opal_knife",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger", "Fairy"],
+  "packs": ["Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 25,
+      "damage": 11,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 75,
+      "damage": 22,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 150,
+      "damage": 44,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 300,
+      "damage": 88,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "2": "On First Trigger: Trigger this an additional time.",
+    "3": "On First Trigger: Trigger this 4 additional times."
+  }
+}

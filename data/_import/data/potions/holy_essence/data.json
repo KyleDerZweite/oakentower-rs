@@ -1,0 +1,11 @@
+{
+  "id": "holy_essence",
+  "display_name": "Holy Essence",
+  "locale_key": "holy_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Holy"],
+  "ability": "Use on item to give it the Holy tag."
+}

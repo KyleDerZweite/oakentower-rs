@@ -1,0 +1,42 @@
+{
+  "id": "prismatic_shard",
+  "display_name": "Prismatic Shard",
+  "locale_key": "prismatic_shard",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Shard"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "charges": 6,
+      "cooldown": 11,
+      "cost": 55,
+      "damage": 0
+    },
+    "1": {
+      "charges": 6,
+      "cooldown": 11,
+      "cost": 165,
+      "damage": 0
+    },
+    "2": {
+      "charges": 6,
+      "cooldown": 11,
+      "cost": 330,
+      "damage": 0
+    },
+    "3": {
+      "charges": 6,
+      "cooldown": 11,
+      "cost": 660,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently upgrade future Shards you pass.",
+    "1": "On Trigger: Permanently upgrade future Shards you pass twice.",
+    "2": "On Trigger: Permanently upgrade future Shards you pass thrice.",
+    "3": "On Trigger: Permanently upgrade future Shards you pass 4 times."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "sword_techniques",
+  "display_name": "Sword Techniques",
+  "locale_key": "sword_techniques",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 6,
+      "cost": 30,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 6,
+      "cost": 90,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 6,
+      "cost": 180,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 6,
+      "cost": 360,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give Sword below +3 damage and +5% Crit chance permanently.",
+    "1": "On Trigger: Give Sword below +6 damage and +10% Crit chance permanently.",
+    "2": "On Trigger: Give Sword below +10 damage and +15% Crit chance permanently.",
+    "3": "On Trigger: Give all your Swords +20 damage and +20% Crit chance permanently."
+  }
+}

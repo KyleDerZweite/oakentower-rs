@@ -1,0 +1,42 @@
+{
+  "id": "bomb_wagon",
+  "display_name": "Bomb Wagon",
+  "locale_key": "bomb_wagon",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 3,
+      "cooldown": 8,
+      "cost": 45,
+      "damage": 0
+    },
+    "1": {
+      "charges": 3,
+      "cooldown": 8,
+      "cost": 135,
+      "damage": 0
+    },
+    "2": {
+      "charges": 3,
+      "cooldown": 8,
+      "cost": 270,
+      "damage": 0
+    },
+    "3": {
+      "charges": 3,
+      "cooldown": 8,
+      "cost": 540,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain a random bomb and give your bombs +1 bonus charge.",
+    "1": "On Trigger: Gain 2 random bombs and permanently give +1 Charge to your bombs.",
+    "2": "On Trigger: Gain 3 random bombs and permanently give +2 Charges to your bombs.",
+    "3": "On Trigger: Gain 5 random bombs, trigger your bombs and permanently give them +3 Charges."
+  }
+}

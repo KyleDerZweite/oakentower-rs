@@ -1,0 +1,38 @@
+{
+  "id": "simple_curses",
+  "display_name": "Simple Curses",
+  "locale_key": "simple_curses",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Witch", "Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 5,
+      "cost": 35,
+      "damage": 20
+    },
+    "1": {
+      "cooldown": 5,
+      "cost": 105,
+      "damage": 40
+    },
+    "2": {
+      "cooldown": 5,
+      "cost": 210,
+      "damage": 80
+    },
+    "3": {
+      "cooldown": 5,
+      "cost": 420,
+      "damage": 160
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain 1 random Lesser Potion per unique debuff this has.",
+    "1": "On Trigger: Gain 2 random Lesser Potion per unique debuff this has.",
+    "2": "On Trigger: Gain 1 random Vial and 2 random Lesser Potions per unique debuff this has.",
+    "3": "On Trigger: Gain 1 random Potion per unique debuff this has."
+  }
+}

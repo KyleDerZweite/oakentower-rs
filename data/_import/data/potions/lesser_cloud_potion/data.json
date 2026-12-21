@@ -1,0 +1,11 @@
+{
+  "id": "lesser_cloud_potion",
+  "display_name": "Lesser Cloud Potion",
+  "locale_key": "lesser_cloud_potion",
+  "consumable_class": "Lesser Potion",
+  "type": "Utility",
+  "cost": 5,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +1 cheaper reroll."
+}

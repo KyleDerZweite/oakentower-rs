@@ -1,0 +1,42 @@
+{
+  "id": "holy_sigil",
+  "display_name": "Holy Sigil",
+  "locale_key": "holy_sigil",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 40,
+      "damage": 0,
+      "heal": 40
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 120,
+      "damage": 0,
+      "heal": 80
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 240,
+      "damage": 0,
+      "heal": 160
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 480,
+      "damage": 0,
+      "heal": 320
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger another Holy item to the left.",
+    "1": "On Trigger: Trigger another Holy item to the left twice.",
+    "2": "On Trigger: Trigger another Holy item to the left thrice.",
+    "3": "On Trigger: Trigger Holy item to the left 4 times and permanently give it +50 Heal."
+  }
+}

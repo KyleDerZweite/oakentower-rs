@@ -1,0 +1,42 @@
+{
+  "id": "launcher",
+  "display_name": "Launcher",
+  "locale_key": "launcher",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 6.2,
+      "cost": 35,
+      "damage": 30,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 6.2,
+      "cost": 105,
+      "damage": 60,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 6.2,
+      "cost": 210,
+      "damage": 120,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 6.2,
+      "cost": 420,
+      "damage": 240,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger another random Bow.",
+    "1": "On Trigger: Trigger 2 other random Bows.",
+    "2": "On Trigger: Trigger 3 other random Bows and permanently give them +2 DMG.",
+    "3": "On Trigger: Trigger your other Bows and permanently give them +10 DMG."
+  }
+}

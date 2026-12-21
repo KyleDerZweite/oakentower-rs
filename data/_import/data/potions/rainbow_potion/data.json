@@ -1,0 +1,11 @@
+{
+  "id": "rainbow_potion",
+  "display_name": "Rainbow Potion",
+  "locale_key": "rainbow_potion",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 20,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain a guaranteed lucky reroll."
+}

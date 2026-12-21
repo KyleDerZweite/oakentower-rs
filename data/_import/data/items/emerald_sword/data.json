@@ -1,0 +1,42 @@
+{
+  "id": "emerald_sword",
+  "display_name": "Emerald Sword",
+  "locale_key": "emerald_sword",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 4,
+      "cooldown": 2.3,
+      "cost": 45,
+      "damage": 40
+    },
+    "1": {
+      "bleed": 8,
+      "cooldown": 2.3,
+      "cost": 135,
+      "damage": 80
+    },
+    "2": {
+      "bleed": 16,
+      "cooldown": 2.3,
+      "cost": 270,
+      "damage": 160
+    },
+    "3": {
+      "bleed": 32,
+      "cooldown": 2.3,
+      "cost": 540,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Give your Crystal items +1 bonus Bleed.",
+    "1": "Start of Combat: Give your Crystal items +2 bonus Bleed.",
+    "2": "Start of Combat: Give your Crystal items +4 bonus Bleed.",
+    "3": "Start of Combat: Permanently give your Crystal items +4 Bleed."
+  }
+}

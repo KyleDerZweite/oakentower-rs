@@ -1,0 +1,46 @@
+{
+  "id": "dragons_call",
+  "display_name": "Dragon's Call",
+  "locale_key": "dragon_s_edge",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 3,
+      "cooldown": 5.2,
+      "cost": 50,
+      "crit": 30,
+      "damage": 70
+    },
+    "1": {
+      "charges": 3,
+      "cooldown": 5.2,
+      "cost": 150,
+      "crit": 60,
+      "damage": 140
+    },
+    "2": {
+      "charges": 3,
+      "cooldown": 5.2,
+      "cost": 300,
+      "crit": 120,
+      "damage": 280
+    },
+    "3": {
+      "charges": 3,
+      "cooldown": 5.2,
+      "cost": 600,
+      "crit": 240,
+      "damage": 560
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: If you only have unique Bows, trigger your other Bows 1 time. (This effect can Crit!)",
+    "1": "On Trigger: If you only have unique Bows, trigger your other Bows 2 times. (This effect can Crit!)",
+    "2": "On Trigger: Trigger your other Bows 3 times. (This effect can Crit!)",
+    "3": "On Trigger: Trigger your other Bows 4 times and permanently give them +4 damage. (This effect can Crit!)"
+  }
+}

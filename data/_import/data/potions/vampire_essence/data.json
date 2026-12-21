@@ -1,0 +1,11 @@
+{
+  "id": "vampire_essence",
+  "display_name": "Vampire Essence",
+  "locale_key": "vampire_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": [],
+  "ability": "Use on item to give it the Vampire tag."
+}

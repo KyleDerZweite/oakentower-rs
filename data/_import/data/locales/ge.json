@@ -1,0 +1,3331 @@
+{
+  "early_access": {
+    "early_access": "Early Access",
+    "thank_you": "Vielen Dank für das Unterstützen von Oaken Tower.",
+    "message": "Während der Early-Access-Phase würden wir uns sehr über ein paar Kommentare zu Bugs, Balance und Gameplay freuen. Bitte zögere nicht, dich aktiv unserem Discord-Server anzuschließen und Feedback zu hinterlassen.",
+    "new_packs": "Neue Pakete",
+    "leaderboard": "Bestenliste",
+    "reset": "Zurücksetzung",
+    "endless": "Endlos",
+    "mode": "Modus",
+    "20": "Mehr als 20",
+    "perks": "Vorteile",
+    "new_content": "Neue Inhalte für Season 1",
+    "enjoy": "Viel Spaß damit!"
+  },
+  "duos_info": {
+    "welcome_to_duos": "Willkommen bei Duos!",
+    "duos_supporter_message2": "Da du das Unterstützer-Paket erworben hast, hast du dir frühen Zugang zu Duos verdient!",
+    "beta": "Beta",
+    "tip1": "Rüberreichen: Du kannst deinem Teamkameraden via Portal Gegenstände/Tränke überreichen. Nach 3x Rüberreichen erhöht sich der Preis.",
+    "tip2": "Rübersehen: Du kannst durch Klicken auf das Portal Turm/Laden deines Teamkameraden betrachten.",
+    "tip3": "Der Seher: An Tag 3, 8 und 11 kommt es zu speziellen Duos-Begegnungen.",
+    "tip4": "Kampf: Es beginnt ein zufälliger Turm. Danach übernimmt der andere Turm, um den Kampf fortzuführen.",
+    "tip5": "Im Falle eines desynchronisierten Kampfes wird das Spiel stets eine Synchronisierung mit dem Host-Ergebnis durchführen. Wir würden uns freuen, wenn du etwaige Bugs mithilfe des offiziellen Discord-Servers kommunizieren würdest."
+  },
+  "pack_info": {
+    "difficulty": "Schwierigkeit",
+    "playstyle": "Spielstil",
+    "moon": "Viel Mehrfacheinsatz und konstanter Schaden.",
+    "flame": "Interagiert mit der Schwächung Verbrennung. Flamme-Gegenstände werden stärker, je mehr Verbrennung du zufügst.",
+    "arcane": "Arkan-Gegenstände brillieren, wenn viele einzigartige Schwächungen zugefügt werden.",
+    "elven": "Interagiert mit der Schwächung Gift. Besitzt auch Tempo-Varianten mit hohem Burst-Schaden.",
+    "dark": "Hoher Burst-Schaden. Besitzt viele \"Kampfbeginn\"-Effekte und kann diese Effekte mehrmals auslösen.",
+    "frosty": "Konstanter Schaden und kritische Treffer. Gegenstände werden mit kritischen Treffern stärker und besitzen eine Krit-Skalierung.",
+    "dragon": "Gegenstände besitzen Fähigkeiten, die kritische Treffer verursachen können. Besitzt auch eine Gesundheitsskalierung und eine Bogen-Variante.",
+    "crystal": "Interagiert mit der Schwächung Blutung. Erhöht im Kampf den Schaden pro Sekunde.",
+    "holy": "Viel Heilung. Besitzt Heilungsskalierung und Schwächungsentfernung.",
+    "storm": "Interagiert mit der Schwächung Schock. Kann Schockschaden steigern und Schockstapelauslösung erzwingen.",
+    "witch": "Interagiert mit Tränken. Besitzt Trankgeneration und Gegenstände werden stärker, wenn Tränke benutzt werden.",
+    "goblin": "Kann im Kampf den Schaden steigern. Besitzt auch eine Bomben-Variante und kann mehr Bomben erzeugen.",
+    "fairy": "Staple auf Feen-Gegenständen mehrere \"Typen\", um ihre Werte zu erhöhen. Besitzt auch eine Zauberbuch-Variante.",
+    "vampire": "Interagiert mit Lebensraub. Überlebe deine Feinde und steigere deinen Schaden. Besitzt auch eine \"Schrecken\"-Variante.\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "Werte",
+    "general": "Allgemein",
+    "favourite_packs": "Favorisierte Pakete",
+    "items_earned_10_with": "Gegenstände erreichten 10 {icon} mit",
+    "longest_run": "Längster Durchlauf. ",
+    "10_trophy_speedrun": "10-{icon}-Speedrun-Rekord:",
+    "damage_record": "Nicht-endloser Oak-Rekord:",
+    "ranked": "Solo-Rangliste",
+    "winrate": "10-{icon}-Siegesrate:",
+    "average_trophies": "Durchschnittliche Trophäen:",
+    "10_trophy_runs": "10-{icon}-Durchläufe:",
+    "perfect_runs": "Perfekte 10/10/10 Durchläufe:",
+    "total_runs": "Durchläufe insgesamt: ",
+    "highest_rank": "Höchster Rang:"
+  },
+  "duos_seer": {
+    "seer": "Seher",
+    "visions": "Visionen",
+    "you_recieved": "Du bekamst:",
+    "visions_1": "Gewähre den Gegenständen deines Teamkameraden +{stat} Schaden.",
+    "visions_2": "Gewähre den Gegenständen deines Teamkameraden -{stat} Abklingzeit.",
+    "visions_3": "Gewähre den Gegenständen deines Teamkameraden +{stat} % kritische Trefferchance.",
+    "visions_4": "Gewähre deinem Teamkameraden {stat} zufällige Normale Tränke.",
+    "visions_5": "Gewähre deinem Teamkameraden +{stat} max. Gesundheit.",
+    "visions_6": "Gewähre deinem Teamkameraden +{stat} Einkommen.",
+    "visions_7": "Gewähre deinem Teamkameraden Folgendes: {item}.",
+    "visions_8": "Gewähre deinem Teamkameraden {stat} zufällige Gegenstände der Seltenheit {rarity}.",
+    "visions_9": "Gewähre deinem Teamkameraden {stat} Dreifachtruhenbelohnungen.",
+    "visions_10": "Gewähre deinem Teamkameraden {stat} Kelche.",
+    "visions_11": "Gewähre deinem Teamkameraden +{stat} kostenlose Neuwürfeln.",
+    "visions_12": "Gewähre deinem Teamkameraden +{stat} Glück.",
+    "visions_13": "Gewähre deinem Teamkameraden +{stat} garantierte Glückswürfe.",
+    "visions_14": "Gewähre deinem Teamkameraden +{stat} EP.",
+    "visions_15": "Gewähre deinem Teamkameraden +{stat} Gold.",
+    "visions_16": "Gewähre deinem Teamkameraden +{stat} Verwandlungstränke.",
+    "visions_17": "Gewähre deinem Teamkameraden einen zufälligen Gewöhnlichen {stat}-Stern(e)-Gegenstand.",
+    "visions_18": "Gewähre deinem Teamkameraden {stat} zufällige Geschenke.",
+    "visions_19": "Gewähre deinem Teamkameraden {stat} einfache Kopien eines zufälligen Gegenstands, den er besitzt.",
+    "visions_20": "Gewähre deinem Teamkameraden Folgendes: {item}.",
+    "visions_21": "Gewähre deinem Teamkameraden {stat} zufällige Phiolen.",
+    "visions_22": "Gewähre deinem Teamkameraden {stat} zufällige Süßigkeiten.",
+    "visions_23": "Gib deinem Teamkollegen: {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "Verstanden",
+    "info1": "Willkommen bei \"Oaken Tower\"! Betritt den Laden.",
+    "info2": "Dies sind die Gegenstände, die du kaufen und in deinem Turm platzieren kannst.",
+    "info3": "Du kannst Gegenstände neu würfeln oder sie für die nächste Runde einfrieren.",
+    "info4": "Das Training versorgt dich mit EP für einen Stufenaufstieg. Mit einem Rechtsklick kannst du eine ganze Stufe kaufen.",
+    "info5": "Höhere Stufen sorgen für seltenere Gegenstände im Laden. Bewege deinen Mauszeiger hierhin, um die Seltenheitsstufen des Ladens einzusehen!",
+    "info6": "Dein Turm kämpft ganz automatisch! Ein Sieg bringt dir 1 Trophäe ein.",
+    "info7": "Am Anfang eines Spiels verlierst du weniger Herzen.",
+    "info7_1": "Tag 1-2: -1",
+    "info7_2": "Tag 3-4: -2",
+    "info7_3": "Tag 5+: -3",
+    "info8": "Drei Exemplare eines Gegenstands werden zu einem 1-Stern-Gegenstand aufgewertet. Schaffst du es, zwei Exemplare eines 1-Stern-Gegenstands zu erhalten, werden sie zu einem 2-Sterne-Gegenstand aufgewertet.",
+    "info9": "Es gibt sogar besondere Techniken, mit denen man sie zu mächtigen 3-Sterne-Gegenständen aufwerten kann.",
+    "info10": "Viel Glück, Eichling!",
+    "info13": "TIPP - Halte Umschalt über einem Item, um die nächste Sternstufe zu sehen. Nutze das Mausrad, um weitere Stufen zu sehen."
+  },
+  "combat_log": {
+    "damage": "Schaden: ",
+    "bleedDamage": "Blutungsschaden: ",
+    "triggers": "Auslösungen: ",
+    "crits": "Kritische Treffer: ",
+    "poison": "Gift: ",
+    "burn": "Verbrennung: ",
+    "shield": "Schild: ",
+    "bleed": "Blutung: ",
+    "heal": "Heilung: ",
+    "shock": "Schock: ",
+    "gold": "Gold: ",
+    "income": "Einkommen: ",
+    "maxhp": "Max. LP: ",
+    "shockDmg": "Schockschaden: ",
+    "cleansed": "Gereinigt: ",
+    "generated": "Erzeugt: ",
+    "total_debuff": "Gesamter Debuff-Schaden"
+  },
+  "player_titles": {
+    "oakling": "Eichenling",
+    "veteran": "Veteran",
+    "developer": "Entwickler",
+    "alibi_games": "Alibi Games",
+    "playtester": "Playtester",
+    "supporter": "Unterstützer",
+    "season_1_bronze": "Saison 1 Bronze",
+    "season_1_silver": "Saison 1 Silber",
+    "season_1_gold": "Saison 1 Gold",
+    "season_1_emerald": "Saison 1 Smaragd",
+    "season_1_diamond": "Saison 1 Diamant",
+    "season_1_master": "Saison 1 Meister",
+    "season_1_grandmaster": "Saison 1 Großmeister"
+  },
+  "tower_skins": {
+    "oaken_tower": "Eichenturm",
+    "runic_tower": "Runenturm",
+    "marble_tower": "Marmorturm",
+    "birch_tower": "Birkenturm"
+  },
+  "lucky_rolls": {
+    "roll1": "Alle Gegenstände sind im Angebot.",
+    "roll2": "Der Laden enthält nur Gegenstände, die du bereits besitzt.",
+    "roll3": "Der Laden enthält nur Legendäre Gegenstände.",
+    "roll4": "Der Laden enthält nur Kugeln.",
+    "roll5": "Der Laden enthält nur einen zufälligen Gegenstand.",
+    "roll6": "3 zufällige Gegenstände sind kostenlos.",
+    "roll7": "Der Laden enthält nur Tränke.",
+    "roll8": "Der Laden enthält eine Geschmiedete Klinge.",
+    "roll9": "Der Laden enthält nur Zauberbücher.",
+    "roll10": "Der Laden enthält Gegenstände für eine zufällige zugeschnittene Spielweise.",
+    "roll11": "Der Shop enthält nur Amulette.",
+    "roll12": "Du stößt auf eine Schatzkammer.",
+    "roll13": "Der Laden enthält ein Spiegelelixier.",
+    "roll14": "Der Laden enthält ein Phantomgebräu.",
+    "roll15": "Der Laden enthält einen Verflucht-Gegenstand.",
+    "roll16": "Der Laden enthält nur Essenzen.",
+    "roll17": "Der Laden des Zeitmagiers.",
+    "roll18": "Der Laden enthält ein Kronschmiedegebräu.",
+    "roll19": "Süßes oder Saures.",
+    "roll20": "Du warst dieses Jahr sehr artig.",
+    "roll21": "Der Laden enthält einen Nachahmerstab.",
+    "roll22": "Der Laden enthält einen Trank der Begegnung.",
+    "roll23": "Ladungs-Shop.",
+    "roll24": "Elektro-Shop.",
+    "roll25": "Carmens Shop.",
+    "roll27": "Der Shop enthält einen Sternenlicht-Trank.",
+    "roll28": "Drachenhort.",
+    "roll29": "Gegenstände haben +1 Mehrfacheinsatz.",
+    "roll30": "Gegenstände haben +5 Verbrennung.",
+    "roll31": "Gegenstände haben +5 Gift.",
+    "roll32": "Gegenstände haben +25 Heilung.",
+    "roll33": "Items haben +2 Blutung.",
+    "roll34": "Der Shop enthält Pandoras Büchse",
+    "roll35": "Kartenladen",
+    "roll100": "Der Ladenbesitzer versucht, dich übers Ohr zu hauen."
+  },
+  "ui": {
+    "timer": "Timer starten",
+    "loss_prevented": "Niederlage Verhindert",
+    "maintenance": "Steam führt jeden Dienstagabend (Mittwochmorgen) von ca. 00:00 bis 00:30 Uhr UTC Serverwartungen durch. Duos kann in dieser Zeit instabil sein.",
+    "add_friend": "Hinzufügen",
+    "fan_made": "Von Fans erstellt",
+    "three_star_names": "Alternative 3-Sterne-Namen.",
+    "three_star_names_tip": "Zeigt alternative Namen für einige 3-Sterne-Gegenstände im Spiel an und würdigt damit Content-Creator und langjährige Community-Mitglieder.",
+    "bugphobia": "Insektenphobie",
+    "type_specific_buffs": "Typ-Boni",
+    "temp": "temp.",
+    "show_prices": "Preise anzeigen",
+    "max_reached": "Max. erreicht",
+    "favourite": "Favorit",
+    "recent": "Kürzlich",
+    "10_percent": "+20 % Wertung",
+    "rating_rework": "Überarbeitetes Wertungssystem",
+    "random_packs": "Zufällige Pakete: +20 %",
+    "random_perks": "Zufällige Perks: +20 %",
+    "avg_enemy_bonus": "Durchschnittliche Gegnerwertung ±500 zu deiner: ±20 %",
+    "season_begins": "Saison {stat} beginnt!",
+    "rating_reset": "Die Ränge wurden zurückgesetzt.",
+    "rewards": "Belohnungen:",
+    "claim": "Abholen",
+    "solo": "Solo",
+    "searching": "Suche …",
+    "find_partner": "Partner finden",
+    "need": "Brauch ich",
+    "want": "Willst du?",
+    "emote": "Anpingen",
+    "unavailable_in_duos": "In Duos nicht verfügbar",
+    "synced": "MIT HOST-ERGEBNIS SYNCHRONISIERT …",
+    "pass": "Rüberreichen",
+    "waiting": "Es wird gewartet …",
+    "ready": "Bereit",
+    "not_ready": "Nicht bereit",
+    "host": "Host",
+    "text_field_input": "Lobby-ID eingeben",
+    "duos": "Duos",
+    "invite": "Einladen",
+    "create": "Erstellen",
+    "join": "Beitreten",
+    "left_lobby": "Teamkamerad hat die Lobby verlassen …",
+    "disconnected": "Teamkamerad getrennt. Neuer Versuch",
+    "reconnected": "Teamkamerad wieder verbunden",
+    "randomize_names": "Gegnernamen zufällig wählen",
+    "log": "Log",
+    "deep_freeze": "Tiefkühlung",
+    "deep_freeze2": "+2 Kopien im Pool",
+    "lucky_roll": "Glückswurf!",
+    "executed": "HINRICHTET!",
+    "keep_rerolling": "Neu würfeln bis ein Glückswurf kommt?",
+    "season": "Saison",
+    "packs_tip1": "Mindestens 8 ausgewählte Pakete erforderlich.",
+    "packs_tip2": "Wenn du weniger als 8 wählst, füllt das Spiel mit zufälligen Paketen auf mindestens 8 auf.",
+    "packs_tip3": "Du kannst auch mehr als 8 Pakete wählen für ein chaotischeres Spiel.",
+    "perks_tip1": "Wähle ein Set aus 4 Perks.",
+    "perks_tip2": "Pro Spiel wird dir zufällig einer davon zugewiesen.",
+    "perks_tip3": "Nachdem du alle Perks freigeschaltet hast, kannst du einen vollständig zufälligen Perk wählen, der +10% Bonuswertung gewährt.",
+    "hdr": "HDR",
+    "credits": "Credits",
+    "pixel_artist": "Pixelkünstler",
+    "vfx_artist": "VFX-Künstler",
+    "jack_gutmann": "Animationen.",
+    "riverbird": "Items, UI, Hintergründe.",
+    "alberto": "Begegnungen, Skill-Icons.",
+    "developed_by": "Solo-Entwickler:",
+    "published_by": "Veröffentlicht von:",
+    "titles": "Titel",
+    "available_in_full_version": "In der Vollversion verfügbar.",
+    "unlockable_in_full_version": "In der Vollversion freischaltbar.",
+    "max": "max",
+    "endless": "Endlos-Modus",
+    "drag_item_here": "GEGENSTAND HIERHER ZIEHEN",
+    "top_filter": "Spitze",
+    "you_filter": "Du",
+    "friends_filter": "Freunde",
+    "copy_code": "Ausrüstungscode kopieren",
+    "paste_code": "Ausrüstungscode einfügen",
+    "copied": "Kopiert!",
+    "fight_oak": "Bekämpfe die Eiche",
+    "most_common": "Am häufigsten:",
+    "rating_change": "Bewertungsänderung: ",
+    "promoted": "Befördert!",
+    "demoted": "Abgestiegen.",
+    "avg_enemy_rating": "Durchschn. Bewertung des Gegners: ",
+    "none_casual": "Nichts (Entspannt)",
+    "none_endless": "Nichts (Endlos-Modus)",
+    "enter_shop": "Betritt den Laden",
+    "exit_shop": "Verlasse den Laden",
+    "cursor_size": "Zeigergröße",
+    "sort": "Sortieren",
+    "types_this_game": "Enthalten: ",
+    "missing_types": "Fehlend: ",
+    "luck_info": "Chance darauf, Glückswürfe zu erhalten.",
+    "triple_reward": "Dreifache Truhenbelohnung:",
+    "lvl1-2": "Stufe 1-2",
+    "lvl3-4": "Stufe 3-4",
+    "lvl5+": "Stufe 5+",
+    "victory": "SIEG",
+    "defeat": "NIEDERLAGE",
+    "packs_ui": "Pakete",
+    "perks_ui": "Vorteile",
+    "hide": "Verbergen",
+    "show": "Anzeigen",
+    "use": "Verwenden",
+    "sell": "Verkaufen",
+    "for": "Für: ",
+    "sells_for": "Wird verkauft für:",
+    "gold_coins": "Gold",
+    "inventory": "Inventar",
+    "pouch": "Beutel",
+    "player": "Spieler",
+    "rating": "Bewertung",
+    "rank": "Rang",
+    "page": "SEITE:",
+    "music": "MUSIK",
+    "sfx": "EFFEKTE",
+    "general": "Allgemein",
+    "video": "Video",
+    "back": "ZURÜCK",
+    "bronze": "Bronze",
+    "silver": "Silber",
+    "gold": "Gold",
+    "emerald": "Smaragd",
+    "diamond": "Diamant",
+    "master": "Meister",
+    "grandmaster": "Großmeister",
+    "game_by_bocary": "EIN SPIEL VON BOCARY STUDIOS",
+    "published_by_alibi": "HERAUSGEBRACHT VON ALIBI GAMES",
+    "casual": "Entspannt",
+    "ranked": "Rangliste",
+    "custom": "Angepasst",
+    "start": "START",
+    "leaderboard": "BESTENLISTE",
+    "server": "Server: ",
+    "us_eu": "US/EU",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Vollbildschirm",
+    "fps": "FPS",
+    "showRarityTip": "Färbt die Shoppreise entsprechend der Seltenheit ein.",
+    "showRarity": "Seltenheit anzeigen",
+    "glow_strength": "Stärke des Seltenheitsleuchtens",
+    "showTypes": "Typen anzeigen",
+    "enable_hotkeys": "Hotkeys erlauben",
+    "hotkeys_tip1": "[LEERTASTE] Fortfahren | [F] Einfrieren",
+    "hotkeys_tip2": "[R] Neu würfeln | [STRG] Sortieren",
+    "hotkeys_tip3": "[T] Trainieren | [UMSCHALT + T] Schnelltraining",
+    "hotkeys_tip4": "[S + RMT] Gegenstände und Truhen schnell verkaufen",
+    "hotkeys_tip5": "[S + LMT] Trank aus dem Inventar löschen",
+    "quick_use_potions": "Schnellverwendung von Tränken",
+    "quick_use_potions_tip": "Rechtsklicke Tränke, um sie auf den Gegenstand anzuwenden, auf den zuletzt ein Trank eingesetzt wurde.",
+    "force_carmen": "Zwinge Carmen in ein Entspannt-Spiel.",
+    "epilepsy_mode": "Epilepsie-Modus",
+    "epilepsy_mode_tip": "Macht alle Projektile und Effekte unsichtbar, um das Risiko von Epilepsieanfällen bei Spielern zu minimieren.",
+    "level": "Stufe:",
+    "perk": "Vorteil",
+    "day": "Tag",
+    "continue": "FORTFAHREN",
+    "level_up": "Stufenaufstieg",
+    "free": "Kostenlos",
+    "cheap": "Billig",
+    "increases_in": "Erhöhung in:",
+    "lucky": "Glückspilz",
+    "trophies": "Trophäen",
+    "lives": "Leben",
+    "fight": "KAMPF!",
+    "concede": "Aufgeben",
+    "auto": "Automatisch",
+    "sure": "Sicher?",
+    "resume": "Fortfahren",
+    "settings": "EINSTELLUNGEN",
+    "to_menu": "Zum Menü",
+    "end_run": "Durchlauf beenden?",
+    "collection": "SAMMLUNG",
+    "history": "VERLAUF",
+    "match_history": "Partieverlauf",
+    "quit": "VERLASSEN",
+    "other": "Andere",
+    "gameplay": "Gameplay",
+    "accessibility": "Barrierefreiheit",
+    "colorblind": "Farbenblindmodus",
+    "colorblind0": "Protanopie",
+    "colorblind1": "Deuteranopie",
+    "colorblind2": "Tritanopie",
+    "screenshake": "Bildschirmerschütterung",
+    "lucky_roll_effect": "Visueller Effekt für Glückswurf",
+    "vsync": "VSYNC",
+    "custom_mode": "Angepasst-Modus",
+    "custom_mode_tip": "Dies ermöglicht angepasste Partien im Modus \"Entspannt\". Kopiere deine Ausrüstung mit \"STRG + C\" und füge den Build deiner Freunde mit \"STRG + V\" ein, um in Entspannt gegen sie anzutreten!",
+    "game_cursor": "Mauszeiger",
+    "items": "GEGENSTÄNDE",
+    "perks": "VORTEILE",
+    "towers": "TÜRME",
+    "leaders": "ANFÜHRER",
+    "sigils": "SIEGEL",
+    "per_level": "Pro Stufe:",
+    "better_drop_chanes": "Bessere Beutechancen.",
+    "increased_max_hp": "Erhöht die max. LP.",
+    "income_plus_5": "+5 Einkommen.",
+    "income": "Einkommen: ",
+    "luck": "Glück: ",
+    "chest": "Truhe: ",
+    "connection_lost": "Verbindung verloren",
+    "retry": "Neu versuchen",
+    "status_code_403": "Statuscode: 403",
+    "freeze": "Einfrieren",
+    "train": "Trainieren",
+    "reroll": "Neu würfeln",
+    "all": "Alles",
+    "clear": "Entfernen"
+  },
+  "pouch_sorting": {
+    "pin": "Erzeugte Items anheften",
+    "move_chests": "Truhen verschieben",
+    "split": "Items aufteilen",
+    "move_potions": "Tränke verschieben",
+    "move_items": "Items verschieben"
+  },
+  "encounters": {
+    "unlock": "Zum Freischalten: ",
+    "perk0Name": "ZUFALL",
+    "perk0Text": "Erhalte in jedem Spiel einen zufälligen Vorteil.",
+    "perk0Unlock": "Schalte alle anderen Vorteile frei.",
+    "perk1Name": "TEMPO",
+    "perk1Text": "Starte mit +15 Gold.",
+    "perk2Name": "VERSENGEN",
+    "perk2Text": "Beginne das Spiel mit einem Lauffeuer. Tag 3: Erhalte einen Verbrennung-Platz.",
+    "perk3Name": "TOXISCH",
+    "perk3Text": "Beginne das Spiel mit einem Eleganten Speer. Tag 4: Erhalte einen Gift-Platz.",
+    "perk4Name": "AUSERWÄHLT",
+    "perk4Text": "Beginne das Spiel mit einem Heilung-Platz. Passiv: Deine Heileffekte können kritisch treffen und heilen dabei doppelt so viel.",
+    "perk5Name": "GLÜCKSPILZ",
+    "perk5Text": "Beginne das Spiel mit einem zufälligen Gegenstand im Wert von 15 Gold. Tag 3 und 8: Erhalte +2 % Glück.",
+    "perk5Unlock": "Erhalte 10 Glückswürfe.",
+    "perk6Name": "SCHILDKRÖTE",
+    "perk6Text": "Beginne das Spiel mit einem Schild-Platz. Passiv: Deine Schildeffekte können kritisch treffen und stellen dabei doppelt so viel Schild bereit.",
+    "perk6Unlock": "Kaufe 30 Schilde.",
+    "perk7Name": "ANGRIFF",
+    "perk7Text": "Beginne das Spiel mit einer Silberlanze. Tag 8: Erhalte einen Mehrfacheinsatz-Platz.",
+    "perk7Unlock": "Besitze einen Gegenstand mit 99+ Mehrfacheinsatz.",
+    "perk8Name": "DUNKELHEIT",
+    "perk8Text": "Beginne das Spiel mit einer Zwielichtsklinge. Tag 7: Erhalte einen Nacht-Platz.",
+    "perk8Unlock": "Verdiene dir die 10. Trophäe mit Gegenständen, die vollständig auf Dunkelheit ausgerichtet sind.",
+    "perk9Name": "ZUCKERRAUSCH",
+    "perk9Text": "Beginne das Spiel mit +5 Gold. Ab Tag 4 erhältst du jeden Tag eine Süßigkeit.",
+    "perk9Unlock": "Erhalte insgesamt 30 Bonbons.",
+    "perk10Name": "SCHATZ",
+    "perk10Text": "Beim Erreichen von Stufe 5: Erhalte eine Epische Truhe. Truhen enthalten 4 Gegenstände anstatt nur 3.",
+    "perk10Unlock": "Entdecke 50 Gegenstände aus epischen Truhen.",
+    "perk11Name": "MACHT",
+    "perk11Text": "Beginne das Spiel mit einem Schaden- und einem Kritisch-Platz.",
+    "perk11Unlock": "Lande einen kritischen Treffer, der 10.000 Schaden verursacht.",
+    "perk12Name": "ELEKTRISCH",
+    "perk12Text": "Starte mit +5 Gold. Tag 3: Erhalte einen Schock-Slot und +5 Schockschaden.",
+    "perk12Unlock": "Erhöhe deinen Schockschaden in einem Spiel auf insgesamt 300.",
+    "perk13Name": "ERZMAGIER",
+    "perk13Text": "Beginne das Spiel mit einem Gewöhnlichen Zauberbuch. Tag 3: Erhalte einen Magie-Platz.",
+    "perk13Unlock": "Verdiene dir die 10. Trophäe, indem du nur Zauber oder magische Items in deinem Turm hast.",
+    "perk14Name": "SAMMELRUNDE",
+    "perk14Text": "Starte mit 3 kostenlosen Würfen. Du hast 3 Begegnungsoptionen statt 2.",
+    "perk14Unlock": "Probiere jede einzelne Begegnungsoption aus.",
+    "perk15Name": "VERHEXT",
+    "perk15Text": "Beginne das Spiel mit einer Leerenspitze. Tag 7: Erhalte einen Hexerei-Platz.",
+    "perk15Unlock": "Verdiene dir die 10. Trophäe mit Gegenständen, die vollständig auf Arkan ausgerichtet sind.",
+    "perk16Name": "LAGER",
+    "perk16Text": "Beginne das Spiel mit +5 Gold. Der Laden enthält 8 Gegenstände anstatt nur 7.",
+    "perk16Unlock": "Kaufe 500 Gegenstände.",
+    "perk17Name": "ÄTHERISCHE ÖLE",
+    "perk17Text": "Tag 5: Entdecke eine von zwei Essenzen.",
+    "perk17Unlock": "Verwende eine Essenz 3, um einem Item 3 Mal ein neues Tag zu geben.",
+    "perk18Name": "NAHKAMPF",
+    "perk18Text": "Beginne das Spiel mit einer Knochenkeule. Tag 3: Erhalte einen Nahkampf-Platz.",
+    "perk18Unlock": "Verdiene dir die 10. Trophäe 5 Mal mit 6 Nahkampf-Items.",
+    "perk19Name": "ARTILLERIE",
+    "perk19Text": "Beginne das Spiel mit einem Normalen Bogen. Tag 4: Erhalte einen Artillerie-Platz.",
+    "perk19Unlock": "Verdiene dir die 10. Trophäe nur mit Bögen.",
+    "perk20Name": "BLITZVERKAUF",
+    "perk20Text": "Starte mit +5 Gold. Der erste Shop an Tag 3, 8 und 11 ist reduziert.",
+    "perk20Unlock": "Kaufe 50 Gegenstände, die im Angebot sind.",
+    "perk21Name": "VERSCHMELZUNG",
+    "perk21Text": "Erhältst du zwei Exemplare eines 2-Sterne-Gegenstands, werden sie zu einem 3-Sterne-Gegenstand kombiniert. Nur einmal möglich und erst ab Tag 7 ({used_unused}).",
+    "perk21Unlock": "Verdiene dir die 10. Trophäe 2 Mal mit einem 3-Sterne-Gegenstand.",
+    "used": "Verwendet",
+    "unused": "Nicht verwendet",
+    "perk22Name": "WACHSTUM",
+    "perk22Text": "Beginne mit einem Zeit-Platz.",
+    "perk22Unlock": "Verwende das Zeittonikum 6 Mal.",
+    "perk23Name": "SCHACHZUG",
+    "perk23Text": "Tag 2: Erhalte einen zufälligen epischen Gegenstand. Du beginnst mit -20% LP und -15 Gold.",
+    "perk23Unlock": "Verdiene dir 10 Trophäen und kaufe dabei ausschließlich Epische Gegenstände.",
+    "perk24Name": "SELTENDER FUND",
+    "perk24Text": "Tag 3: Entdecke einen Seltenen Gegenstand mit +1 Mehrfacheinsatz.",
+    "perk24Unlock": "Kaufe 100 Seltene Gegenstände",
+    "perk25Name": "MASSENPRODUKTION",
+    "perk25Text": "An Tag 3 enthalten die ersten 3 Läden nur 7 desselben Gegenstands.",
+    "perk25Unlock": "Verdiene dir die 10. Trophäe mit 3 Exemplaren desselben Gegenstands in deinem Turm.",
+    "perk26Name": "VORAHNUNG",
+    "perk26Text": "Tag 1: Entdecke einen Legendären Gegenstand, um ihn an Tag 6 zu erhalten.",
+    "perk26Unlock": "Verdiene dir die 10. Trophäe nur mit Legendären Gegenständen.",
+    "perk27Name": "GRUSS DES MIDAS",
+    "perk27Text": "Starte mit +8 Gold. Tag 4: Erhalte einen Midas-Platz.",
+    "perk27Unlock": "Wähle an Tag 9 bei König Midas „Zufälliger Segen“.",
+    "perk28Name": "RISKANTES GESCHÄFT",
+    "perk28Text": "Tag 2: Erhalte einen zufälligen 1-Stern-Gegenstand. Du startest mit -20 % LP und -15 Gold.",
+    "perk28Unlock": "Verdiene dir die 10. Trophäe, während du nur Seltene Gegenstände kaufst.",
+    "perk29Name": "ALLES AUF EINE KARTE",
+    "perk29Text": "Tag 6 und 9: Entdecke einen zufälligen Gegenstand deines am häufigsten in Besitz befindlichen Typs.",
+    "perk29Unlock": "Verdiene dir die 10. Trophäe, während du nur Gegenstände eines einzigen Pakets kaufst.",
+    "perk30Name": "ERFRISCHUNG",
+    "perk30Text": "Starte mit +10 Gold Tag 5 und 8: Entdecke einen Normalen Trank.",
+    "perk30Unlock": "Nutze 10 Normale Tränke.",
+    "perk31Name": "REFLEKTION",
+    "perk31Text": "Erhalte eine einfache Kopie des Gegenstands, den du kaufst. Du startest mit -20 Gold.",
+    "perk31Unlock": "Nutze 3 Mal Spiegelelixier.",
+    "perk999Name": "TBA",
+    "perk999Text": "TBA.",
+    "priest1Name": "Heilende Berührung",
+    "priest1Text": "Erhöhe deine max. LP um 85% ({hp}) und erhalte +10 Gold.",
+    "priest2Name": "Segen",
+    "priest2Text": "Erhalte +300 max. LP und +10 Einkommen.",
+    "katya1Name": "Nimm meinen Speer",
+    "katya1Text": "Erhalte einen Eleganten Speer mit +10 Schaden und +5 zufälligen Typen.",
+    "katya2Name": "Zitronen und Limonen",
+    "katya2Text": "Zerschneide Zitronen und Limonen, um dir Gold zu verdienen. Ziehe ein Schwert, einen Dolch oder eine Axt hierher, um zu beginnen.",
+    "katya2Text2": "Bewege den Zeiger über die Früchte, um sie zu zerschneiden.",
+    "sirdrakk1Name": "Drachenhort",
+    "sirdrakk1Text": "In 1 Tag: Finde eine Schatzkammer.",
+    "sirdrakk2Name": "Scharfe Klauen",
+    "sirdrakk2Text": "Gewähre einem Gegenstand +80 % kritische Trefferchance.",
+    "blacksmith1Name": "Schwere Rüstung",
+    "blacksmith1Text": "Beginne jeden Kampf mit einem Schild in Höhe von 10 % deiner max. LP.",
+    "blacksmith2Name": "Verbesserung!",
+    "blacksmith2Text": "Gewähre einer Waffe +8 Schaden und +30 % kritische Trefferchance.",
+    "homebrewer1Name": "Zufällige Phiolen",
+    "homebrewer1Text": "Erhalte 2 zufällige Phiolen.",
+    "homebrewer2Name": "Spezialgebräu",
+    "homebrewer2Text": "Erhalte ein Spezialgebräu mit zufälligen Werten.",
+    "pirate1Name": "Am Haken",
+    "pirate1Text": "Erhalte einen Haken mit 30 % zusätzlicher kritischer Trefferchance.",
+    "pirate2Name": "Plündern",
+    "pirate2Text": "Erhalte einen Kelch und +10 Gold.",
+    "potionseller1Name": "Normales Sortiment",
+    "potionseller1Text": "Erhalte einen zufälligen Waffenstärkungstrank.",
+    "potionseller2Name": "Spezielles Sortiment",
+    "potionseller2Text": "Erhalte einen Kostbarkeitstrank. (Kann im Laden gegen einen beliebigen Gegenstand eingetauscht werden.)",
+    "shieldbearer1Name": "Nimm meinen Schild",
+    "shieldbearer1Text": "Erhalte einen Lebensretter mit +1 Mehrfacheinsatz.",
+    "shieldbearer2Name": "Schildmeisterschaft",
+    "shieldbearer2Text": "Gewähre einem Schild +1 Mehrfacheinsatz und +10 Schild.",
+    "traveller1Name": "Kostenloses Würfeln",
+    "traveller1Text": "Du kannst 2 Mal kostenlos neu würfeln und erhältst jeden Tag +2 weitere kostenlose Würfe (sie können angesammelt werden).",
+    "traveller2Name": "Sortiment des Reisenden",
+    "traveller2Text": "Erhalte 4 Wolkenphiolen, die dich jeweils 3 Mal neu würfeln lassen.",
+    "warrior1Name": "Schleifen",
+    "warrior1Text": "Gewähre deinen Waffen dauerhaft +6 Schaden.",
+    "warrior2Name": "Waffenausbeute",
+    "warrior2Text": "Erhalte 2 zufällige Gewöhnliche Waffen.",
+    "elvenarcher1Name": "Gunst der Elfen",
+    "elvenarcher1Text": "Erhalte einen Artillerie-Platz, an dem Fernkampfgegenstände +2 Projektile erhalten, die 10 Schaden verursachen.",
+    "elvenarcher2Name": "Nimm meinen Bogen",
+    "elvenarcher2Text": "Erhalte einen Normalen Bogen mit \"Elfen\" und +4 Mehrfacheinsatz.",
+    "elder1Name": "Sofortiges Wissen",
+    "elder1Text": "Erhalte +40 EP.",
+    "elder2Name": "Praxiserfahrung",
+    "elder2Text": "Erhalte +16 EP. Dauerhafte Stärkung: Erhalte jeden Tag +16 EP.",
+    "enchanter1Name": "Gegenstandsentdeckung",
+    "enchanter1Text": "Erhalte eine Epische Truhe.",
+    "enchanter2Name": "Verzaubern",
+    "enchanter2Text": "Werte einen Gewöhnlichen oder Seltenen Gegenstand auf. (Max. 2-Sterne)",
+    "mrspook1Name": "Süßes oder Saures",
+    "mrspook1Text": "Süßigkeiten tauchen ab sofort im Laden auf.",
+    "mrspook2Name": "Gruselangebote",
+    "mrspook2Text": "Erhalte 2 zufällige Hexe-Gegenstände.",
+    "potionshop1Name": "Stehlen",
+    "potionshop1Name2": "Stehlen",
+    "potionshop1Text": "Stiehl 1 Trank aus Omas Sortiment.",
+    "potionshop2Name": "Ein Besuch auf dem Tränkemarkt",
+    "potionshop2Text": "Ein Laden, der 7 Tränke zum Verkauf anbietet.",
+    "sage1Name": "Heilige Gabe",
+    "sage1Text": "Erhalte ein Erholungsserum und ein Heilungswort mit +1 Mehrfacheinsatz.",
+    "sage2Name": "Heilige Berührung",
+    "sage2Text": "Erhalte einen Vitalität-Platz, der Heilung in max. LP umwandelt.",
+    "salesman1Name": "Vertrag aushandeln",
+    "salesman1Text": "Dauerhafte Stärkung: Gegenstände im Laden können jetzt im Angebot sein.",
+    "salesman2Name": "Rabattlizenz",
+    "salesman2Text": "Erhalte 15 Gold. Dauerhafte Stärkung: Verringere die Kosten des Neuwürfelns um 1 Gold.",
+    "chronomancer1Name": "Artefakt anfordern",
+    "chronomancer1Text": "Erhalte einen Zeitanhänger mit -0,2 Sek. Abklingzeit.",
+    "chronomancer2Name": "Trank anfordern",
+    "chronomancer2Text": "Erhalte ein Zeittonikum, das die Abklingzeit eines Gegenstands dauerhaft um 0,5 Sekunden verringern kann.",
+    "cleric1Name": "Lebensausbruch",
+    "cleric1Text": "Erhalte +2.000 max. LP und stelle 2 Leben wieder her.",
+    "cleric2Name": "Vitalität",
+    "cleric2Text": "Erhalte +2.500 max. LP.",
+    "carmen1Name": "Glückswürfe",
+    "carmen1Text": "Erhalte +15 % Glück, was eine Chance darauf gewährt, Glückswürfe zu erhalten.",
+    "carmen2Name": "Auf dem Wasser wandeln",
+    "carmen2Text": "Verringert die Abklingzeit aller deiner Gegenstände um 0,3 Sek.",
+    "celestia1Name": "Spezielle Gabe",
+    "celestia1Text": "Erhalte 15 Gold und ein Spiegelelixier, das eine einfache Kopie eines Gegenstands bereitstellt.",
+    "celestia2Name": "Wunsch",
+    "celestia2Text": "Werte einen 2-Sterne-Gegenstand in 2 Tagen auf einen 3-Sterne-Gegenstand auf (Tag 11).",
+    "vlado1Name": "Verflucht-Gegenstand",
+    "vlado1Text": "Entdecke einen Verflucht-Gegenstand.",
+    "vlado2Name": "Erhalte ein Amulett",
+    "vlado2Text": "Erhalte eine 1-Stern-Nachtfeder, die bewirkt, dass deine Kampfbeginn-Effekte 2 zusätzliche Male ausgelöst werden.",
+    "alderos1Name": "Aufstieg",
+    "alderos1Text": "Werte einen Gegenstand von Epischer oder niedriger Qualität auf (max. 2-Sterne).",
+    "alderos2Name": "Weisheit",
+    "alderos2Text": "Fülle deinen Turm mit zufälligen Platzstärkungen.",
+    "kingmidas1Name": "Geschenk des Königs",
+    "kingmidas1Text": "Erhalte eine Schatzkiste. (Kann für 28 Gold verkauft werden und gewährt +2 Kelche.)",
+    "kingmidas2Name": "Feiere den König",
+    "kingmidas2Text": "Zahle dem König 20 Gold und wähle dann einen von 2 zufälligen Segen aus.",
+    "midasBlessing1Name": "Segen des Königs",
+    "midasBlessing1Text": "Erhalte jeden Tag einen Kostbarkeitstrank.",
+    "midasBlessing2Name": "Brudas Segen",
+    "midasBlessing2Text": "Erhalte einen Königlicher Tropfen, der im Laden 3 Kopien eines Gegenstands gewährt.",
+    "midasBlessing3Name": "Glückssegen",
+    "midasBlessing3Text": "Erhalte +10 % Glück und 3 garantierte Glückswürfe.",
+    "midasBlessing4Name": "Hammersegen",
+    "midasBlessing4Text": "Erhalte einen Kelch. Sie tauchen nun häufiger auf und erhalten jeden Tag Schaden in Höhe ihres Verkaufswerts hinzu.",
+    "midasBlessing5Name": "Verdorbener Segen",
+    "midasBlessing5Text": "Erhalte einen Untergangsführer mit 500 Verbrennung.",
+    "midasBlessing6Name": "Wohlstandssegen",
+    "midasBlessing6Text": "Erhalte eine Schatzkiste. Sie können nun im Laden auftauchen.",
+    "midasBlessing7Name": "Wiederhallender Segen",
+    "midasBlessing7Text": "Erhalte ein Phantomgebräu, das +1 Mehrfacheinsatz gewährt.",
+    "midasBlessing8Name": "Vitalitätssegen",
+    "midasBlessing8Text": "Erhalte sofort +750 max. LP und dann erneut zu Beginn jedes Tages.",
+    "midasBlessing9Name": "Schärfesegen",
+    "midasBlessing9Text": "Gewähre all deinen Gegenständen +20 % kritische Trefferchance.",
+    "midasBlessing10Name": "Händlersegen",
+    "midasBlessing10Text": "Erhalte 2 Midas-Plätze, die den Verkaufswert von Gegenständen erhöhen.",
+    "lyra1Name": "Absoluter Nullpunkt",
+    "lyra1Text": "Passiv: Ziehe den Einfrieren-Button, um einzelne Items einzufrieren. Erhalte Fähigkeit: Tiefkühlung (erhöht die Erscheinungswahrscheinlichkeit).",
+    "lyra2Name": "Segen des Nordens",
+    "lyra2Text": "Gewähre einem Gegenstand \"Frostig\" und erhalte eine Frostkugel.",
+    "backpack_girl1Name": "Rucksacküberraschung",
+    "backpack_girl1Text": "Entdecke einen Rucksackkämpfe-Gegenstand (und füge ihn dem Gegenstandspool hinzu).",
+    "backpack_girl2Name": "Platzsparendes Packen",
+    "backpack_girl2Text": "Erlaubt dir das Durchrotieren der Richtungen von Gegenständen mit Richtungsfähigkeiten (via: Gegenstand halten [Linksklick] + Rechtsklick).",
+    "nicholas1Name": "Geschenke!",
+    "nicholas1Text": "Geschenke können nun im Laden auftauchen.",
+    "nicholas2Name": "Dreh am Rad",
+    "nicholas2Text": "Preis: 8 Gold. Erhöht sich mit jeder Drehung um +3 Gold.",
+    "miriel1Name": "Reicht Gold eurem Engel",
+    "miriel1Text": "Werde mit 2 Leben wiederbelebt und erhalte 45 Gold.",
+    "miriel2Name": "Folge dem Ruf",
+    "miriel2Text": "Werde mit 2 Leben wiederbelebt, gewinne 16 EP hinzu und erhalte eine Epische Truhe.",
+    "bishop1Name": "Hochgefühl",
+    "bishop1Text": "Erhalte +7000 max. LP und gewähre all deinen Gegenständen +15 Schaden.",
+    "bishop2Name": "Segnung",
+    "bishop2Text": "Erhalte +6500 max. LP und 3 garantierte Glückswürfe.",
+    "shadydealer1Name": "Nein danke",
+    "shadydealer1Text": "Lehne das Angebot ab und klaue dem Händler 5 Gold.",
+    "shadydealer2Name": "Hör zu, Kleiner..",
+    "shadydealer2Text": "Verliere 15 Wertungspunkte. Tag 23: Erhalte +30 Wertungspunkte.",
+    "shady_dealer": "Zwielichtiger Händler",
+    "priest": "Priester",
+    "blacksmith": "Schmied",
+    "homebrewer": "Braumeister",
+    "pirate": "Pirat",
+    "potionseller": "Trankhändler",
+    "shieldbearer": "Schildträger",
+    "traveller": "Reisender",
+    "warrior": "Krieger",
+    "elvenarcher": "Elfenbogenschütze",
+    "elder": "Ältester",
+    "enchanter": "Verzauberer",
+    "mrspook": "Herr Grusel",
+    "potionshop": "Tränkeladen",
+    "sage": "Weiser",
+    "salesman": "Verkäufer",
+    "chronomancer": "Zeitmagier",
+    "cleric": "Kleriker",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Graf Vlado",
+    "alderos": "Alderos",
+    "kingmidas": "König Midas",
+    "lyra": "Lyra",
+    "backpack_girl": "Rucksackmädchen",
+    "nicholas": "Nicholas",
+    "miriel": "Miriel",
+    "bishop": "Bischof",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Ablehnen",
+    "shadydealer2Tip": "Zwielichtiger Deal",
+    "priest1Tip": "+85 % max. LP",
+    "priest2Tip": "LP + Einkommen",
+    "sirdrakk1Tip": "Drachenhort",
+    "sirdrakk2Tip": "Kritische Trefferchance für 1 Gegenstand",
+    "katya1Tip": "Erhalte einen Speer",
+    "katya2Tip": "Zitronen und Limonen",
+    "backpack_girl1Tip": "Gegenstand entdecken",
+    "backpack_girl2Tip": "Richtungen rotieren",
+    "blacksmith1Tip": "Schild erhalten",
+    "blacksmith2Tip": "Waffe verstärken",
+    "homebrewer1Tip": "Zufällige Phiolen",
+    "homebrewer2Tip": "Gebräu erhalten",
+    "pirate1Tip": "Haken erhalten",
+    "pirate2Tip": "Kelch erhalten",
+    "potionseller1Tip": "Waffen-Buff",
+    "potionseller2Tip": "Werttrank",
+    "shieldbearer1Tip": "Rettungsschwimmer",
+    "shieldbearer2Tip": "Multicast Schild",
+    "traveller1Tip": "Gratis-Rerolls",
+    "traveller2Tip": "Wolkenphiolen",
+    "warrior1Tip": "Waffen buffen",
+    "warrior2Tip": "Waffenbeute",
+    "elvenarcher1Tip": "Artillerie-Slot",
+    "elvenarcher2Tip": "Bogen erhalten",
+    "elder1Tip": "Sofort XP",
+    "elder2Tip": "Skalierende XP",
+    "enchanter1Tip": "Episches Item",
+    "enchanter2Tip": "Item verbessern",
+    "potionshop1Tip": "Trank stehlen",
+    "potionshop2Tip": "Trankladen",
+    "sage1Tip": "Heilung erhalten",
+    "sage2Tip": "Vitalitäts-Slot",
+    "salesman1Tip": "Angebote",
+    "salesman2Tip": "Günstigere Rerolls",
+    "chronomancer1Tip": "Zeitamulett",
+    "chronomancer2Tip": "Zeittrank",
+    "cleric1Tip": "Leben wiederherstellen",
+    "cleric2Tip": "Max. LP",
+    "carmen1Tip": "Glück erhöhen",
+    "carmen2Tip": "Abklingzeit senken",
+    "celestia1Tip": "Item kopieren",
+    "celestia2Tip": "Item verbessern",
+    "vlado1Tip": "Verfluchtes Item",
+    "vlado2Tip": "Nightquill erhalten",
+    "alderos1Tip": "Episch verbessern",
+    "alderos2Tip": "Slot-Boni",
+    "kingmidas1Tip": "Schatz erhalten",
+    "kingmidas2Tip": "Zufälliger Segen",
+    "lyra1Tip": "Tiefkühlung",
+    "lyra2Tip": "Frostgeschenk",
+    "miriel1Tip": "Gold",
+    "miriel2Tip": "Episches Item",
+    "bishop1Tip": "Items buffen",
+    "bishop2Tip": "Glücks-Rerolls"
+  },
+  "slot_buffs": {
+    "pandoraName": "Pandoraplatz",
+    "pandoraText1": "Zu Tagesbeginn: Erhalte eine einfache Kopie dieses Items (außer Pandoras Büchse).",
+    "pandoraText2": "Zu Tagesbeginn: Erhalte {stat} einfache Kopien dieses Items (außer Pandoras Büchse).",
+    "lifestealName": "Lebensraub-Platz",
+    "lifestealText": "Dieser Platz gewährt Lebensraub.",
+    "frogName": "Frosch-Platz",
+    "frogText": "Kampfbeginn: Gewährt spezifische Stärkungen.",
+    "bleedName": "Blutung-Platz",
+    "bleedText": "Dieser Platz gewährt +{stat} Blutung.",
+    "nightName": "Nacht-Platz",
+    "nightText": "Dieser Platz gewährt: \"Kampfbeginn-Effekte werden doppelt ausgelöst\".",
+    "burnName": "Verbrennung-Platz",
+    "burnText": "Dieser Platz gewährt +{stat} Verbrennung (+2 alle 4 Tage).",
+    "critName": "Kritisch-Platz",
+    "critText": "Dieser Platz gewährt +{stat} % kritische Trefferchance.",
+    "dmgName": "Schaden-Platz",
+    "dmgText": "Dieser Platz gewährt +{stat} Schaden (+3 alle 3 Tage).",
+    "healName": "Heilung-Platz",
+    "healText": "Dieser Platz gewährt +{stat} Heilung (+5 alle 3 Tage).",
+    "multicastName": "Mehrfacheinsatz-Platz",
+    "multicastText": "Dieser Platz gewährt +1 Mehrfacheinsatz.",
+    "poisonName": "Gift-Platz",
+    "poisonText": "Dieser Platz gewährt +{stat} Gift (+2 alle 4 Tage).",
+    "shieldName": "Schild-Platz",
+    "shieldText": "Dieser Platz gewährt +{stat} Schild (+5 alle 3 Tage).",
+    "shockName": "Schock-Platz",
+    "shockText": "Dieser Platz gewährt +{stat} Schock.",
+    "magicName": "Magie-Platz",
+    "magicText": "Zauber und Magie- gegenstände an diesem Platz verfügen über um 25 % verringerte Abklingzeit.",
+    "hexName": "Hexerei-Platz",
+    "hexText": "Jeden Tag gewährt dieser Platz eine zufällige dauerhafte Schwächung.",
+    "meleeName": "Nahkampf-Platz",
+    "meleeText": "Nahkampf- gegenstände an diesem Platz verursachen +25 % Schaden.",
+    "vitalityName": "Vitalität-Platz",
+    "vitalityText": "Erste 3 Auslösungen: Heilung an diesem Platz gewährt ebenfalls max. LP.",
+    "artilleryName": "Artillerie-Platz",
+    "artilleryText": "Fernkampf- gegenstände an diesem Platz feuern 2 zusätzliche Bolzen ab (10 Schaden).",
+    "midasSlotName": "Midas-Platz",
+    "midasSlotText": "Erhöhe den Verkaufswert des Gegenstands an diesem Platz jeden Tag um 25.",
+    "wildSlotName": "Wildnis-Platz",
+    "wildSlotText": "Verwandle den Gegenstand an diesem Platz jeden Tag in einen zufälligen Gegenstand.",
+    "timeSlotName": "Zeit-Platz",
+    "timeSlotText": "Jeden Tag wird die Abklingzeit des Gegenstands an diesem Platz dauerhaft um 5 % verringert."
+  },
+  "rarities": {
+    "common": "Gewöhnlich",
+    "rare": "Selten",
+    "epic": "Episch",
+    "legendary": "Legendär",
+    "cursed": "Verflucht",
+    "forged": "Geschmiedet",
+    "special": "Speziell"
+  },
+  "types": {
+    "shard": "Splitter",
+    "types": "Typen",
+    "mixed": "Gemischt",
+    "all": "Alle",
+    "arcane": "Arkan",
+    "crystal": "Kristall",
+    "dark": "Dunkelheit",
+    "elven": "Elfen",
+    "flame": "Flamme",
+    "frosty": "Frostig",
+    "holy": "Heilig",
+    "moon": "Mond",
+    "neutral": "Neutral",
+    "other": "Andere",
+    "random": "Zufall",
+    "storm": "Sturm",
+    "witch": "Hexe",
+    "artifact": "Artefakt",
+    "amulet": "Amulett",
+    "warfare": "Kriegskunst",
+    "axe": "Axt",
+    "orb": "Kugel",
+    "bow": "Bogen",
+    "candy": "Süßigkeit",
+    "dagger": "Dolch",
+    "light": "Leicht",
+    "mace": "Streitkolben",
+    "material": "Material",
+    "medium": "Mittelschwer",
+    "potion": "Trank",
+    "vial": "Phiole",
+    "essence": "Essenz",
+    "lesser_potion": "Minderwertiger Trank",
+    "major_potion": "Hochwertiger Trank",
+    "present": "Geschenk",
+    "relic": "Relikt",
+    "shield": "Schild",
+    "spear": "Speer",
+    "spell": "Zauber",
+    "magic": "Magie",
+    "sword": "Schwert",
+    "dragon": "Drache",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Feen",
+    "card": "Karte",
+    "vampire": "Vampir",
+    "wind": "Wind"
+  },
+  "effects": {
+    "poison": "Gift: Verursacht X SDN pro Sekunde.",
+    "crit": "Kritischer Treffer: %-Chance auf doppelten SDN.",
+    "burn": "Verbrennung: Verursacht X SDN pro 0,5 Sekunden (zählt herunter).",
+    "shield": "Schild: Blockt X SDN (mit Ausnahme von Giftschaden).",
+    "bleed": "Blutung: Gegner erleiden zusätzlichen SDN als *Blutung*, wenn sie von Gegenständen getroffen werden.",
+    "heal": "Heilung: Stellt X LP wieder her.",
+    "multicast": "Mehrfacheinsatz: Der Gegenstand wird X Mal zusätzlich ausgelöst.",
+    "shock": "Schock: Verursacht *{dmg}* SDN pro Sekunde (zählt herunter).",
+    "charges": "Aufladungen: Der Gegenstand kann nur X Mal ausgelöst werden.",
+    "startofday": "Effekte zu Tagesbeginn wirken auch aus dem Inventar.",
+    "lifesteal": "Lebensraub: Stellt LP in Höhe von 50 % des physischen SDNs wieder her.",
+    "type": "Typ: Paket-Tags wie Heilig, Elfen usw.",
+    "other": "Andere: Gegenstände mit einem anderen Namen als dieser."
+  },
+  "effect_keywords": {
+    "poison": "Gift|Giftschaden",
+    "crit": "Kritischer Treffer|Kritischen Trefferchance|Kritische Trefferchance|Kritischem Treffer|Kritischen Treffer|Kritischem|Kritischen|Kritische|Kritisch",
+    "burn": "Verbrennung",
+    "shield": "Schild|Schilds|Schilde",
+    "bleed": "Blutung",
+    "heal": "Heilung",
+    "multicast": "Mehrfacheinsatz|Mehrfacheinsatzes",
+    "shock": "Schock|Schockschaden",
+    "charges": "Aufladungen|Aufladung",
+    "startofday": "Tagesbeginn",
+    "lifesteal": "Lebensraub|Lebensraubs",
+    "type": "Typ|Typspezifische|Typen",
+    "ontrigger": "Bei Auslösung|Beim Auslösen",
+    "startofcombat": "Kampfbeginn|Zu Kampfbeginn",
+    "oncrit": "Bei Kritischem Treffer",
+    "other": "Andere|Anderer|Anderen|Anderes|Anderem"
+  },
+  "type_keywords": {
+    "shard": "Splitter",
+    "types": "Typen",
+    "mixed": "Gemischt",
+    "all": "Alle",
+    "arcane": "Arkan",
+    "crystal": "Kristall",
+    "dark": "Dunkelheit",
+    "elven": "Elfen",
+    "flame": "Flamme",
+    "frosty": "Frostig",
+    "holy": "Heilig",
+    "moon": "Mond",
+    "neutral": "Neutral",
+    "other": "Andere",
+    "random": "Zufall",
+    "storm": "Sturm",
+    "witch": "Hexe",
+    "artifact": "Artefakt",
+    "amulet": "Amulett",
+    "warfare": "Kriegskunst",
+    "axe": "Axt|Äxten",
+    "orb": "Kugel",
+    "bow": "Bogen",
+    "candy": "Süßigkeit|Süßigkeiten",
+    "dagger": "Dolch|Dolche",
+    "light": "Leicht",
+    "mace": "Streitkolben",
+    "material": "Material",
+    "medium": "Mittelschwer",
+    "potion": "Trank|Tränke",
+    "vial": "Phiole|Phiolen",
+    "essence": "Essenz",
+    "lesser_potion": "Minderwertiger Trank|Minderwertigen Trank|Minderwertige Tränke",
+    "major_potion": "Hochwertiger Trank",
+    "present": "Geschenk|Geschenke",
+    "relic": "Relikt",
+    "shield": "Schild|Schilde",
+    "spear": "Speer|Speere|Speers",
+    "spell": "Zauber",
+    "magic": "Magie",
+    "sword": "Schwert|Schwertern",
+    "dragon": "Drache",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Feen",
+    "card": "Karte|Karten",
+    "vampire": "Vampir",
+    "wind": "Wind"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Luftexplosion",
+      "texts": [
+        "Bei Auslösung: Erhalte +2 Bonusschaden.",
+        "Bei Auslösung: Erhalte +4 Bonusschaden.",
+        "Bei Auslösung: Erhalte +8 Bonusschaden.",
+        "Bei Auslösung: Erhalte dauerhaft +15 Schaden."
+      ]
+    },
+    "stake": {
+      "name": "Pfahl",
+      "texts": [
+        "",
+        "",
+        "Dieser Gegenstand wirkt 2 Mal Lebensraub.",
+        "Dieser Gegenstand wirkt 5 Mal Lebensraub."
+      ]
+    },
+    "dread": {
+      "name": "Schrecken",
+      "texts": [
+        "Alle 2 Auslösungen: Erhalte dauerhaft +1 Schaden.",
+        "Alle 2 Auslösungen: Erhalte dauerhaft +2 Schaden.",
+        "Alle 2 Auslösungen: Gewähre all deinen Schrecken dauerhaft +2 Schaden.",
+        "Bei Auslösung: Gewähre all deinen Schrecken dauerhaft +2 Schaden."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Blutrote Klinge",
+      "texts": [
+        "Bei Kritischem Treffer: Lebensraub wird 1 Mal erneut gewirkt.",
+        "Bei Kritischem Treffer: Lebensraub wird 2 Mal erneut gewirkt.",
+        "Bei Kritischem Treffer: Lebensraub wird 3 Mal erneut gewirkt.",
+        "Bei Kritischem Treffer: Lebensraub wird 5 Mal erneut gewirkt."
+      ]
+    },
+    "blood_pact": {
+      "name": "Blutpakt",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Vampir-Gegenständen dauerhaft +1 Schaden.",
+        "Bei Auslösung: Gewähre deinen Vampir-Gegenständen dauerhaft +2 Schaden.",
+        "Bei Auslösung: Gewähre deinen Vampir-Gegenständen dauerhaft +4 Schaden.",
+        "Bei Auslösung: Gewähre deinen Vampir-Gegenständen dauerhaft +10 Schaden."
+      ]
+    },
+    "red_rose": {
+      "name": "Rote Rose",
+      "texts": [
+        "Passiv: 20 % deines Lebensraubs gewähren dauerhaft max. Gesundheit.",
+        "Passiv: 30 % deines Lebensraubs gewähren dauerhaft max. Gesundheit.",
+        "Passiv: 40 % deines Lebensraubs gewähren dauerhaft max. Gesundheit.",
+        "Passiv: 80 % deines Lebensraubs gewähren dauerhaft max. Gesundheit."
+      ]
+    },
+    "coffin": {
+      "name": "Sarg",
+      "texts": [
+        "Bei Auslösung: Erhalte einen Schrecken.",
+        "Bei Auslösung: Erhalte 2 Schrecken.",
+        "Bei Auslösung: Erhalte 3 Schrecken und gewähre deinen Schrecken dauerhaft +2 Schaden.",
+        "Bei Auslösung: Erhalte 4 Schrecken, löse deine Schrecken aus und gewähre ihnen dauerhaft +5 Schaden."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "Vlados Spiegel",
+      "texts": [
+        "Bei Auslösung: Löse deine Schrecken aus.",
+        "Bei Auslösung: Löse deine Schrecken 2 Mal aus.",
+        "Bei Auslösung: Löse deine Schrecken 3 Mal aus und gewähre ihnen dauerhaft +2 Schaden.",
+        "Bei Auslösung: Löse deine Schrecken 4 Mal aus und gewähre ihnen dauerhaft +10 Schaden."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Hand of Blood",
+      "texts": [
+        "Erhalte bei Lebensraub dauerhaft +2 Schaden.",
+        "Erhalte bei Lebensraub dauerhaft +4 Schaden.",
+        "Erhalte bei Lebensraub dauerhaft +8 Schaden.",
+        "Erhalte bei Lebensraub dauerhaft +12 Schaden und +50 max. Gesundheit."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Blutrotes Amulett",
+      "texts": [
+        "Wenn ein anderer Gegenstand Leben raubt, löse dies aus.",
+        "Wenn ein anderer Gegenstand Leben raubt, löse dies 2 Mal aus.",
+        "Wenn ein anderer Gegenstand Leben raubt, löse dies 3 Mal aus.",
+        "Wenn ein anderer Gegenstand Leben raubt, löse dies 4 Mal aus und erhalte dauerhaft +100 max. Gesundheit."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Sparschwein",
+      "texts": [
+        "Bei Auslösung: Erhöhe den Verkaufswert dieses Gegenstands dauerhaft um 3.",
+        "Bei Auslösung: Erhöhe den Verkaufswert dieses Gegenstands dauerhaft um 6.",
+        "Bei Auslösung: Erhöhe den Verkaufswert dieses Gegenstands dauerhaft um 12.",
+        "Bei Auslösung: Erhöhe den Verkaufswert dieses Gegenstands dauerhaft um 24."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Glückskleeblatt",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft einen garantierten Glückswurf.",
+        "Bei Auslösung: Erhalte dauerhaft 2 garantierte Glückswürfe.",
+        "Bei Auslösung: Erhalte dauerhaft 4 garantierte Glückswürfe.",
+        "Bei Auslösung: Erhalte dauerhaft 8 garantierte Glückswürfe."
+      ]
+    },
+    "pan": {
+      "name": "Pfanne",
+      "texts": [
+        "Bei Auslösung: Erhalte für jeden benachbarten Gewöhnlichen Gegenstand dauerhaft +4 Schaden.",
+        "Bei Auslösung: Erhalte für jeden benachbarten Gewöhnlichen Gegenstand dauerhaft +8 Schaden.",
+        "Bei Auslösung: Erhalte für jeden benachbarten Gewöhnlichen Gegenstand dauerhaft +16 Schaden.",
+        "Bei Auslösung: Erhalte für jeden benachbarten Gewöhnlichen Gegenstand dauerhaft +32 Schaden."
+      ]
+    },
+    "goobert": {
+      "name": "Glibbert",
+      "texts": [
+        "Löse dies aus, wenn ein anderer Gegenstand links von diesem ausgelöst wird.",
+        "Löse dies 2 Mal aus, wenn ein anderer Gegenstand links von diesem ausgelöst wird.",
+        "Löse dies 3 Mal aus, wenn ein anderer Gegenstand links von diesem ausgelöst wird.",
+        "Löse dies 4 Mal aus und erhalte dauerhaft +2 Schild, wenn ein anderer Gegenstand links von diesem ausgelöst wird."
+      ]
+    },
+    "banana": {
+      "name": "Banane",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Märchen",
+      "texts": [
+        "Löse diesen Gegenstand aus, wenn ein anderer Zauber ausgelöst wird.",
+        "Löse diesen Gegenstand aus, wenn ein anderer Zauber ausgelöst wird. Bei jeder zweiten Auslösung erhältst du +1 Bonusheilung.",
+        "Löse diesen Gegenstand aus, wenn ein anderer Zauber ausgelöst wird. Bei jeder zweiten Auslösung erhältst du +2 Bonusheilung.",
+        "Löse diesen Gegenstand aus und erhalte dauerhaft +2 Heilung, wenn ein anderer Zauber ausgelöst wird."
+      ]
+    },
+    "butterflies": {
+      "name": "Schmetterlinge",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte +2 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +3 Mehrfacheinsatz."
+      ]
+    },
+    "opal_knife": {
+      "name": "Opalmesser",
+      "texts": [
+        "",
+        "",
+        "Bei der ersten Auslösung: Löse dies 1 Mal erneut aus.",
+        "Bei der ersten Auslösung: Löse dies 4 Mal erneut aus."
+      ]
+    },
+    "harp": {
+      "name": "Harfe",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Gegenständen mit 2 oder mehr Typen +1 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen mit 2 oder mehr Typen +2 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen mit 2 oder mehr Typen +3 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen mit 2 oder mehr Typen dauerhaft +2 Bonusschaden."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Feenkugel",
+      "texts": [
+        "Bei Auslösung: Gewähre einem oberhalb befindlichen Feen-Gegenstand dauerhaft einen Zufallstyp, den es noch nicht besitzt, und -5 % Abklingzeit.",
+        "Bei Auslösung: Gewähre einem oberhalb befindlichen Feen-Gegenstand dauerhaft einen Zufallstyp, den es noch nicht besitzt, und -10 % Abklingzeit.",
+        "Bei Auslösung: Gewähre einem oberhalb befindlichen Feen-Gegenstand dauerhaft einen Zufallstyp, den es noch nicht besitzt, und -20 % Abklingzeit.",
+        "Bei Auslösung: Gewähre einem oberhalb befindlichen Feen-Gegenstand dauerhaft den Zusatz \"Alle\" und -25 % Abklingzeit."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Seerosenblattanhänger",
+      "texts": [
+        "Bei Auslösung: Löse einen anderen darüber befindlichen Feen-Gegenstand aus.",
+        "Bei Auslösung: Löse einen anderen darüber befindlichen Feen-Gegenstand 2 Mal aus.",
+        "Bei Auslösung: Löse einen anderen darüber befindlichen Feen-Gegenstand 3 Mal aus und gewähre ihm dauerhaft +10 Bonusheilung.",
+        "Bei Auslösung: Löse einen anderen darüber befindlichen Feen-Gegenstand 4 Mal aus und gewähre ihm dauerhaft +30 Bonusheilung."
+      ]
+    },
+    "wasps": {
+      "name": "Wespen",
+      "texts": [
+        "Erhalte dauerhaft +2 Schaden, wenn ein anderer Zauber ausgelöst wird.",
+        "Erhalte dauerhaft +4 Schaden, wenn ein anderer Zauber ausgelöst wird.",
+        "Erhalte dauerhaft +8 Schaden, wenn ein anderer Zauber ausgelöst wird.",
+        "Erhalte dauerhaft +8 Schaden und löse dies aus, wenn ein anderer Zauber ausgelöst wird."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Regenbogenstab",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft 2 neue Zufallstypen.",
+        "Kampfbeginn: Erhalte dauerhaft 2 neue Zufallstypen und Typspezifische Stärkungen.",
+        "Kampfbeginn: Erhalte dauerhaft 2 neue Zufallstypen und zweimal Typspezifische Stärkungen.",
+        "Bei Auslösung: Erhalte dauerhaft 2 neue Zufallstypen und Typspezifische Stärkungen."
+      ]
+    },
+    "frog_idol": {
+      "name": "Froschgötze",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Feen-Gegenständen dauerhaft Typspezifische Stärkungen.",
+        "Bei Auslösung: Gewähre deinen Feen-Gegenständen dauerhaft 2 Mal Typspezifische Stärkungen.",
+        "Bei Auslösung: Gewähre deinen Feen-Gegenständen dauerhaft 3 Mal Typspezifische Stärkungen.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft 5 Mal Typspezifische Stärkungen."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Verzauberte Karten",
+      "texts": [
+        "Bei Auslösung: Erhalte eine zufällige Karte und gewähre deinen Karten dauerhaft +3 Schaden.",
+        "Bei Auslösung: Erhalte 2 zufällige Karten und gewähre deinen Karten dauerhaft +6 Schaden.",
+        "Bei Auslösung: Erhalte 3 zufällige Karten und gewähre deinen Karten dauerhaft +12 Schaden.",
+        "Bei Auslösung: Erhalte 4 zufällige Karten und gewähre deinen Karten dauerhaft +25 Schaden."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "Pik-Ass",
+      "texts": [
+        "Löse diesen Gegenstand aus, wenn eine andere Karte ausgelöst wird.",
+        "Löse diesen Gegenstand 2 Mal aus, wenn eine andere Karte ausgelöst wird.",
+        "Löse diesen Gegenstand 3 Mal aus, wenn eine andere Karte ausgelöst wird.",
+        "Löse diesen Gegenstand 3 Mal aus und gewähre dauerhaft +1 Schaden, wenn eine andere Karte ausgelöst wird."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Karo 2",
+      "texts": [
+        "Bei Auslösung: Erhalte für jede einzigartige Karte +1 Bonusschild.",
+        "Bei Auslösung: Erhalte für jede einzigartige Karte +2 Bonusschild.",
+        "Bei Auslösung: Erhalte für jede einzigartige Karte +4 Bonusschild.",
+        "Bei Auslösung: Erhalte für jede einzigartige Karte dauerhaft +2 Bonusschild."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Kreuz 6",
+      "texts": [
+        "Bei Auslösung: Löse andere benachbarte Karten aus.",
+        "Bei Auslösung: Löse andere benachbarte Karten 2 Mal aus.",
+        "Bei Auslösung: Löse andere benachbarte Karten 3 Mal aus.",
+        "Bei Auslösung: Löse deine anderen Karten 3 Mal aus und gewähre ihnen dauerhaft +2 Schaden."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Kreuzbube",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +1 Schaden bei benachbarten Herzköniginnen.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schaden bei benachbarten Herzköniginnen.",
+        "Bei Auslösung: Erhalte dauerhaft +4 Schaden bei benachbarten Herzköniginnen.",
+        "Bei Auslösung: Erhalte dauerhaft +5 Schaden und +5 Kritische Trefferchance bei benachbarten Herzköniginnen."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Herzkönigin",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +2 Heilung bei benachbarten Kreuzbuben.",
+        "Bei Auslösung: Erhalte dauerhaft +4 Heilung bei benachbarten Kreuzbuben.",
+        "Bei Auslösung: Erhalte dauerhaft +8 Heilung bei benachbarten Kreuzbuben.",
+        "Bei Auslösung: Erhalte dauerhaft +8 Heilung und +100 max. Gesundheit bei benachbarten Kreuzbuben."
+      ]
+    },
+    "blue_shard": {
+      "name": "Blauer Splitter",
+      "texts": [
+        "Dies Rüberreichen: Gewähre deinem Teamkameraden +{stat} billige Neuwürfeln, und zerstöre dies.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Violetter Splitter",
+      "texts": [
+        "Dies Rüberreichen: Gewähre deinem Teamkameraden +{stat} EP, und zerstöre dies.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Grüner Splitter",
+      "texts": [
+        "Dies Rüberreichen: Gewähre deinem Teamkameraden +{stat} max. LP, und zerstöre dies.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Oranger Splitter",
+      "texts": [
+        "Dies Rüberreichen: Gewähre deinem Teamkameraden +{stat} Gold, und zerstöre dies.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Dunkler Splitter",
+      "texts": [
+        "Dies Rüberreichen: Gewähre den Gegenständen deines Teamkameraden +{stat} Schaden, und zerstöre dies.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "Schild des Königs",
+      "texts": [
+        "Beim Rüberreichen: Erhalte dauerhaft +4 Schild.",
+        "Beim Rüberreichen: Erhalte dauerhaft +8 Schild.",
+        "Beim Rüberreichen: Erhalte dauerhaft +16 Schild.",
+        "Beim Rüberreichen: Erhalte dauerhaft +16 Schild und +16 Heilung."
+      ]
+    },
+    "king_s_blade": {
+      "name": "Klinge des Königs",
+      "texts": [
+        "Beim Rüberreichen: Erhalte dauerhaft +2 Schaden und +2 % Kritische Trefferchance.",
+        "Beim Rüberreichen: Erhalte dauerhaft +4 Schaden und +4 % Kritische Trefferchance.",
+        "Beim Rüberreichen: Erhalte dauerhaft +8 Schaden und +8 % Kritische Trefferchance.",
+        "Beim Rüberreichen: Erhalte dauerhaft Schaden in Höhe der Hälfte der Kritischen Trefferchance dieses Gegenstands."
+      ]
+    },
+    "glass_knife": {
+      "name": "Glasmesser",
+      "texts": [
+        "Beim Erhalt: Reiche deinem Teamkameraden eine Kopie rüber.",
+        "Beim Erhalt: Reiche deinem Teamkameraden eine Kopie rüber und löse 2x 'Beim Rüberreichen'-Effekte aus.",
+        "Beim Erhalt: Reiche deinem Teamkameraden eine Kopie rüber und löse 4x 'Beim Rüberreichen'-Effekte aus.",
+        "Beim Erhalt: Reiche deinem Teamkameraden eine Kopie rüber. Bei Auslösung: Löse 'Beim Rüberreichen'-Effekte aus."
+      ]
+    },
+    "silver_ring": {
+      "name": "Silberring",
+      "texts": [
+        "Bei Auslösung: Erhalte +1 billiges Rüberreichen und +1 billiges Neuwürfeln.",
+        "Bei Auslösung: Erhalte +2 billige Rüberreichen und +2 billige Neuwürfeln.",
+        "Bei Auslösung: Erhalte +1 kostenloses Rüberreichen und +1 kostenloses Neuwürfeln.",
+        "Bei Auslösung: Erhalte +2 kostenlose Rüberreichen und +2 kostenlose Neuwürfeln."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "SilverAkcels Ring"
+    },
+    "king_s_bow": {
+      "name": "Bogen des Königs",
+      "texts": [
+        "Beim Rüberreichen: Verringere die Abklingzeit dieses Gegenstands dauerhaft um 0,1 Sekunden.",
+        "Beim Rüberreichen: Verringere die Abklingzeit dieses Gegenstands dauerhaft um 0,2 Sekunden.",
+        "Beim Rüberreichen: Verringere die Abklingzeit dieses Gegenstands dauerhaft um 0,5 Sekunden und erhalte +1 Schaden.",
+        "Beim Rüberreichen: Gewähre all deinen Bogen dauerhaft +1 Schaden."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Splitterbeutel",
+      "texts": [
+        "Bei Auslösung: Erhalte einen zufälligen Splitter.",
+        "Bei Auslösung: Erhalte 2 zufällige Splitter.",
+        "Bei Auslösung: Erhalte 3 zufällige Splitter und +1 billiges Rüberreichen.",
+        "Bei Auslösung: Erhalte 4 zufällige Splitter und +1 kostenloses Rüberreichen."
+      ]
+    },
+    "whetstone": {
+      "name": "Schleifstein",
+      "texts": [
+        "Bei Auslösung: Erhalte einen Stein-Stapel. Beim Rüberreichen: Verbrauche einen Stapel, um deinen Gegenständen dauerhaft +5 Schaden zu gewähren.",
+        "Bei Auslösung: Erhalte 2 Stein-Stapel. Beim Rüberreichen: Verbrauche einen Stapel, um deinen Gegenständen dauerhaft +5 Schaden zu gewähren.",
+        "Bei Auslösung: Erhalte 3 Stein-Stapel. Beim Rüberreichen: Verbrauche einen Stapel, um deinen Gegenständen dauerhaft +5 Schaden zu gewähren.",
+        "Beim Rüberreichen: Gewähre deinen Gegenständen dauerhaft +10 Schaden."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Prismatischer Splitter",
+      "texts": [
+        "Bei Auslösung: Verbessere dauerhaft deine zukünftigen Splitter, die du rüberreichst.",
+        "Bei Auslösung: Verbessere dauerhaft deine zukünftigen Splitter, die du rüberreichst, 2-mal.",
+        "Bei Auslösung: Verbessere dauerhaft deine zukünftigen Splitter, die du rüberreichst, 3-mal.",
+        "Bei Auslösung: Verbessere dauerhaft deine zukünftigen Splitter, die du rüberreichst, 4-mal."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Splitterfläschchen",
+      "texts": [
+        "Einsetzen, um dauerhaft zukünftige Splitter zu verbessern und 3 zufällige Splitter zu erhalten.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Aufladungsstab",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands +1 Bonus-Aufladung.",
+        "Bei Auslösung: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands +2 Bonus-Aufladungen.",
+        "Bei Auslösung: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +1 max. Aufladung.",
+        "Der Gegenstand auf der rechten Seite dieses Gegenstands verfügt über unendliche Aufladungen."
+      ]
+    },
+    "warbow": {
+      "name": "Kriegsbogen",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +2 Schaden pro einzigartigem Bogen.",
+        "Kampfbeginn: Erhalte dauerhaft +4 Schaden pro einzigartigem Bogen.",
+        "Kampfbeginn: Erhalte dauerhaft +4 Schaden und Kritische Trefferchance pro einzigartigem Bogen.",
+        "Kampfbeginn: Erhalte dauerhaft +8 Schaden, Kritische Trefferchance und Mehrfacheinsatz pro einzigartigem Bogen."
+      ]
+    },
+    "launcher": {
+      "name": "Werfer",
+      "texts": [
+        "Bei Auslösung: Löse einen anderen zufälligen Bogen aus.",
+        "Bei Auslösung: Löse 2 andere zufällige Bogen aus.",
+        "Bei Auslösung: Löse 3 andere zufällige Bogen aus und gewähre ihnen dauerhaft +2 SDN.",
+        "Bei Auslösung: Löse deine anderen Bogen aus und gewähre ihnen dauerhaft +10 SDN."
+      ]
+    },
+    "blue_present": {
+      "name": "Blaues Geschenk",
+      "texts": [
+        "Enthält etwas Blaues.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "leftover_package": {
+      "name": "Restepaket",
+      "texts": [
+        "Enthält zufällige Gegenstände.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "shiny_present": {
+      "name": "Glänzendes Geschenk",
+      "texts": [
+        "Enthält etwas Glänzendes.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "special_present": {
+      "name": "Spezielles Geschenk",
+      "texts": [
+        "Enthält etwas Spezielles.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "green_present": {
+      "name": "Grünes Geschenk",
+      "texts": [
+        "Enthält etwas Grünes.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "purple_present": {
+      "name": "Violettes Geschenk",
+      "texts": [
+        "Enthält etwas Violettes.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "red_present": {
+      "name": "Rotes Geschenk",
+      "texts": [
+        "Enthält etwas Rotes.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "fragile_present": {
+      "name": "Zerbrechliches Geschenk",
+      "texts": [
+        "Enthält zufällige Phiolen.",
+        "Du kannst Geschenke nicht aufwerten lol. Aber ich respektiere den Versuch.",
+        "Das wird langsam mühselig …",
+        "WAS WILLST DU?"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Zuggebundener Ring",
+      "texts": [
+        "Dieser Gegenstand besitzt stets dieselben Typen, wie die Gegenstände in deinem Turm.",
+        "Dieser Gegenstand besitzt stets dieselben Typen, wie die Gegenstände in deinem Turm. Zu Tagesbeginn: Erhalte dauerhaft +5 Schaden.",
+        "Dieser Gegenstand besitzt stets dieselben Typen, wie die Gegenstände in deinem Turm. Zu Tagesbeginn: Erhalte dauerhaft +10 Schaden.",
+        "Dieser Gegenstand besitzt stets dieselben Typen, wie die Gegenstände in deinem Turm. Zu Tagesbeginn: Erhalte dauerhaft +20 Schaden und +2 Mehrfacheinsatz."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Pandoras Büchse",
+      "texts": [
+        "Bei Auslösung: Erhalte hier Pandoras Slot. (Kopiert ein Item).",
+        "Bei Auslösung: Erhalte oder verbessere hier Pandoras Slot.",
+        "Bei Auslösung: Erhalte oder verbessere hier Pandoras Slot zweimal.",
+        "Bei Auslösung: Erhalte oder verbessere hier Pandoras Slot dreimal."
+      ]
+    },
+    "crook": {
+      "name": "Krummhaken",
+      "texts": [
+        "Bei Kritischem Treffer: Erhalte einen zufälligen Minderwertigen Trank.",
+        "Bei Kritischem Treffer: Erhalte 2 zufällige Minderwertige Tränke.",
+        "Bei Kritischem Treffer: Erhalte 1 zufällige Phiole und 2 zufällige Minderwertige Tränke.",
+        "Bei Kritischem Treffer: Erhalte 2 zufällige Tränke."
+      ]
+    },
+    "nightbloom": {
+      "name": "Nachtblüte",
+      "texts": [
+        "Erhalte dauerhaft +1 Schild, wenn du einen Trank verwendest.",
+        "Erhalte dauerhaft +2 Schild, wenn du einen Trank verwendest.",
+        "Erhalte dauerhaft +3 Schild und +1 Heilung, wenn du einen Trank verwendest.",
+        "Erhalte dauerhaft +10 Schild und +10 Heilung, wenn du einen Trank verwendest."
+      ]
+    },
+    "brew_today": {
+      "name": "Tägliche Brauerei",
+      "texts": [
+        "Bei Auslösung: Erhalte eine zufällige Phiole.",
+        "Bei Auslösung: Erhalte 2 zufällige Phiolen.",
+        "Bei Auslösung: Erhalte 2 zufällige Normale Tränke.",
+        "Bei Auslösung: Erhalte 4 zufällige Tränke."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Verderbter Stab",
+      "texts": [
+        "Erhalte jedes Mal dauerhaft +5 Schaden, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +10 Schaden, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +20 Schaden, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +50 Schaden, wenn du einen Trank auf diesen Gegenstand anwendest."
+      ]
+    },
+    "simple_curses": {
+      "name": "Einfache Flüche",
+      "texts": [
+        "Beim Auslösen: Erhalte 1 zufälligen Minderwertigen Trank pro einzigartigem Debuff.",
+        "Beim Auslösen: Erhalte 2 zufällige Minderwertige Tränke pro einzigartigem Debuff.",
+        "Beim Auslösen: Erhalte 1 zufällige Phiole und 2 zufällige Minderwertige Tränke pro einzigartigem Debuff.",
+        "Beim Auslösen: Erhalte 1 zufälligen Trank pro einzigartigem Debuff."
+      ]
+    },
+    "candle": {
+      "name": "Kerze",
+      "texts": [
+        "Bei Auslösung: Erhalte einen Wachs-Stapel. Tränke verbrauchen Wachs, um deinen anderen Hexe-Gegenständen +2 SDN zu gewähren.",
+        "Bei Auslösung: Erhalte 2 Wachs-Stapel. Tränke verbrauchen Wachs, um deinen anderen Hexe-Gegenständen +4 SDN zu gewähren.",
+        "Bei Auslösung: Erhalte 3 Wachs-Stapel. Tränke verbrauchen Wachs, um deinen anderen Hexe-Gegenständen +8 SDN zu gewähren.",
+        "Tränke gewähren deinen anderen Hexe-Gegenständen +20 SDN."
+      ]
+    },
+    "potion_belt": {
+      "name": "Tränkegürtel",
+      "texts": [
+        "Zu Tagesbeginn: Erhalte eine zufällige Phiole.",
+        "Zu Tagesbeginn: Erhalte 2 zufällige Phiolen.",
+        "Zu Tagesbeginn: Erhalte 3 zufällige Tränke.",
+        "Zu Tagesbeginn: Erhalte 10 zufällige Tränke."
+      ]
+    },
+    "cauldron": {
+      "name": "Kessel",
+      "texts": [
+        "Setze einen Trank auf diesen Gegenstand ein, um einen Zutatenstapel zu erhalten. Bei Auslösung: Gib einen Zutatenstapel aus, um einen zufälligen Trank zu erhalten.",
+        "Setze einen Trank auf diesen Gegenstand ein, um einen Zutatenstapel zu erhalten. Bei Auslösung: Gib einen Zutatenstapel aus, um 2 zufällige Tränke zu erhalten.",
+        "Setze einen Trank auf diesen Gegenstand ein, um einen Zutatenstapel zu erhalten. Bei Auslösung: Gib einen Zutatenstapel aus, um 3 zufällige Tränke zu erhalten.",
+        "Bei Auslösung: Erhalte pro Hexe-Gegenstand in deinem Besitz einen zufälligen Trank."
+      ]
+    },
+    "wand": {
+      "name": "Zauberstab",
+      "texts": [
+        "Erhalte jedes Mal dauerhaft +1 Mehrfacheinsatz, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +2 Mehrfacheinsatz, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +4 Mehrfacheinsatz, wenn du einen Trank auf diesen Gegenstand anwendest.",
+        "Erhalte jedes Mal dauerhaft +4 Mehrfacheinsatz und +15 Schaden, wenn du einen Trank auf diesen Gegenstand anwendest."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Blitz zum Mitnehmen",
+      "texts": [
+        "",
+        "",
+        "Dieser Gegenstand wendet Schock 2 Mal an.",
+        "Dieser Gegenstand wendet Schock 4 Mal an."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Outdoor-Messer",
+      "texts": [
+        "Kampfbeginn: Erhalte +3 Bonus-Schaden pro Sturm-Item.",
+        "Kampfbeginn: Erhalte +6 Bonus-Schaden pro Sturm-Item.",
+        "Kampfbeginn: Erhalte +9 Bonus-Schaden und +6 Bonus-Kritchance pro Sturm-Item.",
+        "Kampfbeginn: Erhalte dauerhaft +15 Schaden und Kritchance pro Sturm-Item."
+      ]
+    },
+    "morning_star": {
+      "name": "Morgenstern",
+      "texts": [
+        "Alle 2 Auslösungen: Erhöhe deinen Schockschaden dauerhaft um 2.",
+        "Alle 2 Auslösungen: Erhöhe deinen Schockschaden dauerhaft um 4.",
+        "Bei Auslösung: Erhöhe deinen Schockschaden dauerhaft um 4.",
+        "Bei Auslösung: Erhöhe deinen Schockschaden dauerhaft um 10."
+      ]
+    },
+    "storm_pike": {
+      "name": "Sturmspieß",
+      "texts": [
+        "Alle 3 Auslösungen: Erhalte dauerhaft +1 Schock.",
+        "Alle 3 Auslösungen: Erhalte dauerhaft +2 Schock.",
+        "Alle 3 Auslösungen: Erhalte dauerhaft +3 Schock.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schock."
+      ]
+    },
+    "storm_guard": {
+      "name": "Sturmwache",
+      "texts": [
+        "Bei Auslösung: Erhöhe den Schockschaden dauerhaft um +2.",
+        "Bei Auslösung: Erhöhe den Schockschaden dauerhaft um +4.",
+        "Bei Auslösung: Erhöhe den Schockschaden dauerhaft um +8.",
+        "Bei Auslösung und zu Kampfbeginn: Erhöhe den Schockschaden dauerhaft um +20."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Stab des Zeus",
+      "texts": [
+        "\"Verbrennung\" tickt 25 % schneller herunter. \"Schock\" wird zweimal ausgelöst.",
+        "\"Verbrennung\" tickt 50 % schneller herunter. \"Schock\" wird dreimal ausgelöst.",
+        "\"Verbrennung\" tickt 75 % schneller herunter. \"Schock\" wird 4 Male ausgelöst.",
+        "\"Verbrennung\" tickt 150 % schneller herunter. Schock wird sofort ausgelöst."
+      ]
+    },
+    "tempest": {
+      "name": "Unwetter",
+      "texts": [
+        "Bei Auslösung: Löst einen Schock-Stapel auf einem Gegner aus.",
+        "Bei Auslösung: Löst 2 Schock-Stapel auf einem Gegner aus.",
+        "Bei Auslösung: Löst 3 Schock-Stapel auf einem Gegner aus.",
+        "Bei Auslösung: Löst 4 Schock-Stapel auf einem Gegner aus."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Diamantaxt",
+      "texts": [
+        "Alle 7 Auslösungen des Gegenstands unter diesem: Erhalte +2 Bonus-Blutung und +2 Bonus-Schock.",
+        "Alle 7 Auslösungen des Gegenstands unter diesem: Erhalte +4 Bonus-Blutung und +4 Bonus-Schock.",
+        "Alle 7 Auslösungen des Gegenstands unter diesem: Erhalte +6 Bonus-Blutung und +6 Bonus-Schock.",
+        "Bei jeder Auslösung des Gegenstands unter diesem: Erhalte dauerhaft +1 Blutung und +1 Schock."
+      ]
+    },
+    "skybolt": {
+      "name": "Himmelsblitz",
+      "texts": [
+        "Wenn Schock auf einem Gegner ausgelöst wird, wird dieser Gegenstand ausgelöst. Dieser Gegenstand kann keinen Schock erhalten.",
+        "Wenn Schock auf einem Gegner ausgelöst wird, wird dieser Gegenstand 2 Mal ausgelöst. Dieser Gegenstand kann keinen Schock erhalten.",
+        "Wenn Schock auf einem Gegner ausgelöst wird, wird dieser Gegenstand 3 Mal ausgelöst.",
+        "Wenn Schock auf einem Gegner ausgelöst wird, wird dieser Gegenstand 6 Mal ausgelöst."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Arkan-Streitkolben",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft eine zufällige Schwächung.",
+        "Bei Auslösung: Erhalte dauerhaft 2 zufällige Schwächungen."
+      ]
+    },
+    "voidspike": {
+      "name": "Leerenspitze",
+      "texts": [
+        "Erhalte +2 Bonusschaden, wenn du eine Schwächung anwendest.",
+        "Erhalte +4 Bonusschaden, wenn du eine Schwächung anwendest.",
+        "Erhalte +8 Bonusschaden, wenn du eine Schwächung anwendest.",
+        "Erhalte dauerhaft +8 Schaden, wenn du eine Schwächung anwendest."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Arkan-Spalter",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft 2 zufällige Schwächungen.",
+        "Bei Auslösung: Erhalte dauerhaft 4 zufällige Schwächungen."
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Schwere Bombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +150 Schaden."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Bio-Bombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +20 Gift."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Brandstifterbombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +20 Verbrennung."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Rostiges Hackbeil",
+      "texts": [
+        "Bei Auslösung: Erhalte +3 Bonusschaden.",
+        "Bei Auslösung: Erhalte +6 Bonusschaden.",
+        "Bei Auslösung: Erhalte +12 Bonusschaden.",
+        "Bei Auslösung: Erhalte dauerhaft +6 Schaden."
+      ]
+    },
+    "honing_steel": {
+      "name": "Wetzstahl",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Gegenständen +1 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen +2 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen +4 Bonusschaden.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +2 Schaden."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Bombenwagen",
+      "texts": [
+        "Bei Auslösung: Erhalte eine zufällige Bombe und gewähre deinen Bomben +1 Bonus-Aufladung.",
+        "Bei Auslösung: Erhalte 2 zufällige Bomben und gewähre deinen Bomben dauerhaft +1 Aufladung.",
+        "Bei Auslösung: Erhalte 3 zufällige Bomben und gewähre deinen Bomben dauerhaft +2 Aufladungen.",
+        "Bei Auslösung: Erhalte 5 zufällige Bomben, löse deine Bomben aus und gewähre ihnen dauerhaft +3 Aufladungen."
+      ]
+    },
+    "wrench": {
+      "name": "Schraubenschlüssel",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Goblin-Gegenstand auf der rechten Seite dieses Gegenstands +1 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Goblin-Gegenstand auf der rechten Seite dieses Gegenstands +2 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Goblin-Gegenstand auf der rechten Seite dieses Gegenstands +3 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Goblin-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +1 Mehrfacheinsatz."
+      ]
+    },
+    "cannon": {
+      "name": "Kanone",
+      "texts": [
+        "Ziehe Bomben hierher, um dauerhaft +1 Aufladung und 30 % der Werte der Bomben zu erhalten.",
+        "Ziehe Bomben hierher, um dauerhaft +2 Aufladungen und 50 % der Werte der Bomben zu erhalten.",
+        "Ziehe Bomben hierher, um dauerhaft +3 Aufladungen und 70 % der Werte der Bomben zu erhalten.",
+        "Ziehe Bomben hierher, um dauerhaft +4 Aufladungen und 100 % der Werte der Bomben zu erhalten."
+      ]
+    },
+    "multitool": {
+      "name": "Multifunktionswerkzeug",
+      "texts": [
+        "Bei Auslösung: Verringere die aktuelle Abklingzeit deiner anderen Goblin-Gegenstände um 0,5 Sekunden.",
+        "Bei Auslösung: Verringere die aktuelle Abklingzeit deiner anderen Goblin-Gegenstände um 1 Sekunde.",
+        "Bei Auslösung: Verringere die aktuelle Abklingzeit deiner anderen Goblin-Gegenstände um 2 Sekunden.",
+        "Bei Auslösung: Löse deine anderen Goblin-Gegenstände aus."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Ruf des Drachen",
+      "texts": [
+        "Bei Auslösung: Sofern du nur über einzigartige Bogen verfügst, werden deine anderen Bogen 1 Mal ausgelöst. (Dieser Effekt kann Kritisch treffen!)",
+        "Bei Auslösung: Sofern du nur über einzigartige Bogen verfügst, werden deine anderen Bogen 2 Mal ausgelöst. (Dieser Effekt kann Kritisch treffen!)",
+        "Bei Auslösung: Löse deine anderen Bogen 3 Mal aus. (Dieser Effekt kann Kritisch treffen!)",
+        "Bei Auslösung: Löse deine anderen Bogen 4 Mal aus und gewähre ihnen dauerhaft +4 Schaden. (Dieser Effekt kann Kritisch treffen!)"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Königsmörder",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +1 Schaden für jeden Drache-Gegenstand. (Dieser Effekt kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schaden für jeden Drache-Gegenstand. (Dieser Effekt kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte dauerhaft +3 Schaden für jeden Drache-Gegenstand. (Dieser Effekt kann Kritisch treffen!)",
+        "Zu Kampfbeginn und bei Auslösung: Erhalte dauerhaft +4 Schaden für jeden Drache-Gegenstand. (Dieser Effekt kann Kritisch treffen!)"
+      ]
+    },
+    "talon": {
+      "name": "Kralle",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Gegenständen dauerhaft +10 % Kritische Trefferchance.",
+        "Kampfbeginn: Gewähre deinen Gegenständen dauerhaft +20 % Kritische Trefferchance.",
+        "Kampfbeginn: Gewähre deinen Gegenständen dauerhaft +40 % Kritische Trefferchance.",
+        "Kampfbeginn: Gewähre deinen Gegenständen dauerhaft +100 % Kritische Trefferchance und +5 Schaden."
+      ]
+    },
+    "hoard": {
+      "name": "Hort",
+      "texts": [
+        "Bei Auslösung: Erhalte +2 Gold und +2 Verkaufswert. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte +4 Gold und +4 Verkaufswert. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte +8 Gold und +8 Verkaufswert. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte +16 Gold, +16 Verkaufswert und +2 Einkommen. (Dies kann Kritisch treffen!)"
+      ]
+    },
+    "cinder_bow": {
+      "name": "Lindwurmschuss",
+      "texts": [
+        "Erhalte +1 Bonusschaden, wenn ein Gegenstand einen Kritischen Treffer landet.",
+        "Erhalte +2 Bonusschaden, wenn ein Gegenstand einen Kritischen Treffer landet.",
+        "Erhalte +4 Bonusschaden, wenn ein Gegenstand einen Kritischen Treffer landet.",
+        "Erhalte dauerhaft +6 Schaden, wenn ein Gegenstand einen Kritischen Treffer landet."
+      ]
+    },
+    "dragonbone": {
+      "name": "Drachenknochen",
+      "texts": [
+        "Bei Auslösung: Verursache Bonusschaden in Höhe deiner Kritischen Trefferchance.",
+        "Bei Auslösung: Verursache Bonusschaden in Höhe des doppelten Betrags deiner Kritischen Trefferchance.",
+        "Bei Auslösung: Verursache Bonusschaden in Höhe des dreifachen Betrags deiner Kritischen Trefferchance.",
+        "Bei Auslösung: Verursache Bonusschaden in Höhe des fünffachen Betrags deiner Kritischen Trefferchance."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Drakonischer Speer",
+      "texts": [
+        "Bei Kritischem Treffer: Übertrage die Kritische Trefferchance dieses Gegenstands dauerhaft auf einen anderen rechts befindlichen Gegenstand.",
+        "Bei Kritischem Treffer: Übertrage den doppelten Betrag der Kritischen Trefferchance dieses Gegenstands dauerhaft auf einen anderen rechts befindlichen Gegenstand.",
+        "Bei Kritischem Treffer: Übertrage den dreifachen Betrag der Kritischen Trefferchance dieses Gegenstands dauerhaft auf einen anderen rechts befindlichen Gegenstand.",
+        "Bei Kritischem Treffer: Gewähre einem anderen rechts befindlichen Gegenstand dauerhaft den dreifachen Betrag der Kritischen Trefferchance dieses Gegenstands."
+      ]
+    },
+    "marrow": {
+      "name": "Knochenpfeil",
+      "texts": [
+        "Kampfbeginn: Erhalte +1 Bonus-Mehrfacheinsatz pro 50 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte +2 Bonus-Mehrfacheinsatz pro 50 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte +2 Bonus-Mehrfacheinsatz und +2 Bonusschaden pro 50 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte dauerhaft +3 Mehrfacheinsatz und +2 Schaden pro 50 % Kritische Trefferchance."
+      ]
+    },
+    "wild_magic": {
+      "name": "Wilde Magie",
+      "texts": [
+        "Kampfbeginn: Verwandle den Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft in einen zufälligen einfachen Gegenstand.",
+        "Kampfbeginn: Verwandle den Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft in einen zufälligen 1-Stern-Gegenstand.",
+        "Kampfbeginn: Verwandle den Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft in einen zufälligen 2-Sterne-Gegenstand.",
+        "Kampfbeginn: Verwandle den Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft in einen zufälligen 3-Sterne-Gegenstand."
+      ]
+    },
+    "runic_shield": {
+      "name": "Runenschild",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte +1 zufällige Schwächung.",
+        "Bei Auslösung: Erhalte +1 zufällige Schwächung pro Arkan-Gegenstand."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Arkan-Kugel",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Arkan-Gegenstand unter diesem Gegenstand dauerhaft +1 zufällige Schwächung.",
+        "Bei Auslösung: Gewähre dem Arkan-Gegenstand unter diesem Gegenstand 2 Mal dauerhaft +1 zufällige Schwächung.",
+        "Bei Auslösung: Gewähre dem Arkan-Gegenstand unter diesem Gegenstand 4 Mal dauerhaft +1 zufällige Schwächung.",
+        "Bei Auslösung: Gewähre dem Arkan-Gegenstand unter diesem Gegenstand 6 Mal dauerhaft +1 zufällige Schwächung und löse ihn dann aus."
+      ]
+    },
+    "void_stinger": {
+      "name": "Leerenstachel",
+      "texts": [
+        "Erhalte dauerhaft +1 Schaden, wenn du eine Schwächung anwendest.",
+        "Erhalte dauerhaft +2 Schaden, wenn du eine Schwächung anwendest.",
+        "Erhalte dauerhaft +4 Schaden, wenn du eine Schwächung anwendest.",
+        "Erhalte dauerhaft +5 Schaden und eine zufällige Schwächung, wenn du eine Schwächung anwendest."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Seelenspalter",
+      "texts": [
+        "Kampfbeginn: Erhalte +1 Bonus-Mehrfacheinsatz pro einzigartiger Schwächung, über die dieser Gegenstand verfügt.",
+        "Kampfbeginn: Erhalte +2 Bonus-Mehrfacheinsatz pro einzigartiger Schwächung, über die dieser Gegenstand verfügt.",
+        "Kampfbeginn: Erhalte +4 Bonus-Mehrfacheinsatz und +5 Bonusschaden pro einzigartiger Schwächung, über die dieser Gegenstand verfügt.",
+        "Kampfbeginn: Erhalte dauerhaft +4 Mehrfacheinsatz und +15 SDN pro einzigartiger Schwächung, über die dieser Gegenstand verfügt."
+      ]
+    },
+    "snowflakes": {
+      "name": "Schneeflocken",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Verringere die Abklingzeit dauerhaft um 0,2 Sekunden.",
+        "Kampfbeginn: Verringere die Abklingzeit dauerhaft um 0,2 Sekunden. Dieser Gegenstand wendet Blutung 2 Mal an."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Rubinmesser",
+      "texts": [
+        "",
+        "",
+        "Bei der ersten Auslösung: Erhalte dauerhaft +3 Blutung.",
+        "Bei der ersten Auslösung: Erhalte dauerhaft +6 Blutung."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Giftdolch",
+      "texts": [
+        "",
+        "Bei Auslösung: Erhalte +1 Bonus-Gift.",
+        "Bei Auslösung: Erhalte dauerhaft +1 Gift.",
+        "Bei Auslösung: Erhalte dauerhaft +3 Gift. Dieser Gegenstand wendet Schwächungen 2 Mal an."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Amethystbogen",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Es besteht eine Chance von 10 %, +12 Blutung anzuwenden.",
+        "Bei Auslösung: Erhalte +1 Bonus-Blutung und es besteht eine Chance von 10 %, +12 Blutung anzuwenden."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Topasspeer",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Wende 20 Stapel Blutung an.",
+        "Kampfbeginn: Wende 40 Stapel Blutung an."
+      ]
+    },
+    "amber": {
+      "name": "Bernstein",
+      "texts": [
+        "Bei Auslösung: Löse einen anderen Kristall-Gegenstand auf der linken Seite dieses Gegenstands aus.",
+        "Bei Auslösung: Löse einen anderen Kristall-Gegenstand auf der linken Seite dieses Gegenstands 2 Mal aus.",
+        "Bei Auslösung: Löse einen anderen Kristall-Gegenstand auf der linken Seite dieses Gegenstands 3 Mal aus.",
+        "Bei Auslösung: Löse einen anderen Kristall-Gegenstand auf der linken Seite dieses Gegenstands 3 Mal aus und gewähre ihm dauerhaft +1 Blutung."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Smaragdschwert",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Kristall-Gegenständen +1 Bonus-Blutung.",
+        "Kampfbeginn: Gewähre deinen Kristall-Gegenständen +2 Bonus-Blutung.",
+        "Kampfbeginn: Gewähre deinen Kristall-Gegenständen +4 Bonus-Blutung.",
+        "Kampfbeginn: Gewähre deinen Kristall-Gegenständen dauerhaft +4 Blutung."
+      ]
+    },
+    "shardfang": {
+      "name": "Splitterfangzahn",
+      "texts": [
+        "Wenn ein anderer Gegenstand Blutung anwendet, wird dieser Gegenstand ausgelöst. Dieser Gegenstand kann keine Blutung erhalten.",
+        "Wenn ein anderer Gegenstand Blutung anwendet, wird dieser Gegenstand 2 Mal ausgelöst. Dieser Gegenstand kann keine Blutung erhalten.",
+        "Wenn ein anderer Gegenstand Blutung anwendet, wird dieser Gegenstand 3 Mal ausgelöst.",
+        "Wenn ein anderer Gegenstand Blutung anwendet, werden 5 zusätzliche Stapel angewendet und dieser Gegenstand wird 4 Mal ausgelöst."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Zwielichtsklinge",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +7 Schaden.",
+        "Kampfbeginn: Erhalte dauerhaft +14 Schaden.",
+        "Kampfbeginn: Erhalte dauerhaft +28 Schaden.",
+        "Kampfbeginn: Erhalte dauerhaft +100 Schaden."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Dämmerungsschild",
+      "texts": [
+        "Kampfbeginn: Erhalte 100 Schild.",
+        "Kampfbeginn: Erhalte 200 Schild.",
+        "Kampfbeginn: Erhalte Schild in Höhe von 20% deiner max. LP.",
+        "Zu Kampfbeginn und bei Auslösung: Erhalte Schild in Höhe von 20% deiner max. LP."
+      ]
+    },
+    "trident": {
+      "name": "Dreizack",
+      "texts": [
+        "Kampfbeginn: Wende 5 Stapel Blutung an.",
+        "Kampfbeginn: Wende 10 Stapel Blutung an.",
+        "Kampfbeginn: Wende 20 Stapel Blutung an. Dieser Gegenstand löst Blutung bei einem Treffer 2 Mal aus.",
+        "Kampfbeginn: Wende 40 Stapel Blutung an. Dieser Gegenstand löst Blutung bei einem Treffer 4 Mal aus."
+      ]
+    },
+    "eclipse": {
+      "name": "Finsternis",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +4 Schaden für jeden Dunkelheit-Gegenstand.",
+        "Kampfbeginn: Erhalte dauerhaft +8 Schaden für jeden Dunkelheit-Gegenstand.",
+        "Kampfbeginn: Erhalte dauerhaft +16 Schaden für jeden Dunkelheit-Gegenstand.",
+        "Kampfbeginn: Gewähre deinen Dunkelheit-Gegenständen dauerhaft +30 Schaden."
+      ]
+    },
+    "executioner": {
+      "name": "Henker",
+      "texts": [
+        "Wenn der Gegner 15 % LP oder weniger erreicht, wird er sofort hingerichtet.",
+        "Wenn der Gegner 20 % LP oder weniger erreicht, wird er sofort hingerichtet.",
+        "Wenn der Gegner 25 % LP oder weniger erreicht, wird er sofort hingerichtet.",
+        "Wenn der Gegner 40 % LP oder weniger erreicht, wird er sofort hingerichtet."
+      ]
+    },
+    "decay": {
+      "name": "Verfall",
+      "texts": [
+        "Kampfbeginn: Verursache 300 Schaden.",
+        "Kampfbeginn: Verursache 600 Schaden.",
+        "Kampfbeginn: Verursache 1000 Schaden und füge 100 Gift zu.",
+        "Kampfbeginn: Verursache 2000 Schaden und füge 200 Gift zu."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Dunkle Halskette",
+      "texts": [
+        "Bei Auslösung: Löse die Kampfbeginn-Effekte deiner Gegenstände aus.",
+        "Bei Auslösung: Löse die Kampfbeginn-Effekte deiner Gegenstände 2 Mal aus.",
+        "Bei Auslösung: Löse die Kampfbeginn-Effekte deiner Gegenstände 3 Mal aus.",
+        "Bei Auslösung: Löse die Kampfbeginn-Effekte deiner Gegenstände 4 Mal aus."
+      ]
+    },
+    "bat_wing": {
+      "name": "Fledermausflügel",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +3 Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +6 Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +12 Mehrfacheinsatz und +25 Schaden.",
+        "Kampfbeginn: Erhalte dauerhaft Schaden in Höhe des Mehrfacheinsatzes dieses Gegenstands."
+      ]
+    },
+    "nightfall": {
+      "name": "Nachteinbruch",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +25 SDN und +15 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte dauerhaft +50 SDN und +30 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte dauerhaft +75 SDN und +45 % Kritische Trefferchance.",
+        "Kampfbeginn: Erhalte dauerhaft +150 Schaden und +1 Mehrfacheinsatz."
+      ]
+    },
+    "elven_shield": {
+      "name": "Elfenschild",
+      "texts": [
+        "",
+        "",
+        "Zu Tagesbeginn: Erhalte dauerhaft +8 Gift.",
+        "Zu Tagesbeginn: Erhalte dauerhaft +20 Gift."
+      ]
+    },
+    "refined_spear": {
+      "name": "Eleganter Speer",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte dauerhaft +12 Schaden.",
+        "Zu Kampfbeginn und bei Auslösung: Erhalte dauerhaft +12 Schaden."
+      ]
+    },
+    "petal_staff": {
+      "name": "Blütenstab",
+      "texts": [
+        "Bei den ersten 2 Auslösungen: Erhalte dauerhaft +1 Gift.",
+        "Bei den ersten 2 Auslösungen: Erhalte dauerhaft +2 Gift.",
+        "Bei den ersten 2 Auslösungen: Erhalte dauerhaft +4 Gift.",
+        "Bei Auslösung: Erhalte dauerhaft +5 Gift und löse Giftschaden auf dem Gegner aus."
+      ]
+    },
+    "venomstrike": {
+      "name": "Giftangriff",
+      "texts": [
+        "",
+        "",
+        "Erhalte dauerhaft +1 Gift, wenn Gift auf einem Gegner ausgelöst wird.",
+        "Erhalte dauerhaft +3 Gift, wenn Gift auf einem Gegner ausgelöst wird."
+      ]
+    },
+    "refined_bow": {
+      "name": "Verfeinerter Bogen",
+      "texts": [
+        "Kampfbeginn: Erhalte +1 Bonus-Mehrfacheinsatz pro anderem Elfen-Gegenstand.",
+        "Kampfbeginn: Erhalte +2 Bonus-Mehrfacheinsatz pro anderem Elfen-Gegenstand.",
+        "Kampfbeginn: Erhalte +4 Bonus-Mehrfacheinsatz pro anderem Elfen-Gegenstand.",
+        "Kampfbeginn: Löse dies unbegrenzt aus."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Elfische Kugel",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand über diesem Gegenstand dauerhaft +1 Mehrfacheinsatz. Dieser Gegenstand kann keinen Mehrfacheinsatz erhalten.",
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand über diesem Gegenstand dauerhaft +2 Mehrfacheinsatz. Dieser Gegenstand kann keinen Mehrfacheinsatz erhalten.",
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand über diesem Gegenstand dauerhaft +4 Mehrfacheinsatz. Dieser Gegenstand kann keinen Mehrfacheinsatz erhalten.",
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand über diesem Gegenstand dauerhaft +5 Mehrfacheinsatz und löse ihn aus."
+      ]
+    },
+    "venom_ring": {
+      "name": "Giftring",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +1 Gift pro Gift-Gegenstand.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Gift pro Gift-Gegenstand.",
+        "Bei Auslösung: Erhalte dauerhaft +16 Gift.",
+        "Bei Auslösung: Erhalte dauerhaft +20 Gift. Wendet Gift zweimal an."
+      ]
+    },
+    "wildfire": {
+      "name": "Lauffeuer",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +1 Verbrennung.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Verbrennung."
+      ]
+    },
+    "flare": {
+      "name": "Leuchtfackel",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Verbrennung-Gegenständen +1 Bonus-Verbrennung.",
+        "Bei Auslösung: Gewähre deinen Verbrennung-Gegenständen +2 Bonus-Verbrennung.",
+        "Bei Auslösung: Gewähre deinen Verbrennung-Gegenständen +4 Bonus-Verbrennung.",
+        "Bei Auslösung: Gewähre deinen Verbrennung-Gegenständen dauerhaft +2 Verbrennung."
+      ]
+    },
+    "molten_bow": {
+      "name": "Geschmolzener Bogen",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte dauerhaft +2 Verbrennung.",
+        "Bei Auslösung: Erhalte dauerhaft +1 Verbrennung."
+      ]
+    },
+    "fire_mace": {
+      "name": "Feuerstreitkolben",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +3 Verbrennung.",
+        "Bei Auslösung: Erhalte dauerhaft +6 Verbrennung."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Lodernder Stier",
+      "texts": [
+        "Wenn du Verbrennung anwendest, erhältst du den gleichen Betrag als Bonus-Schild.",
+        "Wenn du Verbrennung anwendest, erhältst du den doppelten Betrag als Bonus-Schild.",
+        "Wenn du Verbrennung anwendest, wendest du 5 zusätzliche Stapel an und erhältst den doppelten Betrag als Bonus-Schild.",
+        "Wenn du Verbrennung anwendest, erhältst du den doppelten Betrag als dauerhaften Schild."
+      ]
+    },
+    "fire_orb": {
+      "name": "Feuerkugel",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Flamme-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +1 Verbrennung.",
+        "Bei Auslösung: Gewähre dem Flamme-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +2 Verbrennung.",
+        "Bei Auslösung: Gewähre dem anderen Flamme-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +2 Verbrennung und löse ihn aus.",
+        "Bei Auslösung: Gewähre dem Flamme-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +4 Verbrennung und löse ihn 2 Mal aus."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Feurige Kriegsaxt",
+      "texts": [
+        "Wenn du Verbrennung anwendest, erhältst du den gleichen Betrag als Bonusschaden.",
+        "Wenn du Verbrennung anwendest, erhältst du den doppelten Betrag als Bonusschaden.",
+        "Wenn du Verbrennung anwendest, erhältst du den gleichen Betrag als dauerhaften Schaden.",
+        "Wenn du Verbrennung anwendest, erhältst du den doppelten Betrag als dauerhaften Schaden."
+      ]
+    },
+    "doom_guide": {
+      "name": "Untergangsführer",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte +500 Bonus-Verbrennung.",
+        "Kampfbeginn: Erhalte dauerhaft +500 Verbrennung."
+      ]
+    },
+    "icy_axe": {
+      "name": "Eisige Axt",
+      "texts": [
+        "",
+        "",
+        "Bei der ersten Auslösung: Löse diesen Gegenstand ein weiteres Mal aus.",
+        "Bei der ersten Auslösung: Löse diesen Gegenstand 2 weitere Male aus."
+      ]
+    },
+    "ice_spear": {
+      "name": "Eisspeer",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +2 % Kritische Trefferchance.",
+        "Bei Auslösung: Erhalte dauerhaft +4 % Kritische Trefferchance.",
+        "Bei Auslösung: Erhalte dauerhaft +8 % Kritische Trefferchance und +4 Schaden.",
+        "Bei Auslösung: Erhalte dauerhaft +16 % Kritische Trefferchance und +8 Schaden."
+      ]
+    },
+    "coldshot": {
+      "name": "Frostschuss",
+      "texts": [
+        "Löse diesen Gegenstand aus, wenn ein anderer Frostig-Gegenstand ausgelöst wird.",
+        "Löse diesen Gegenstand 2 Mal aus, wenn ein anderer Frostig-Gegenstand ausgelöst wird.",
+        "Löse diesen Gegenstand 4 Mal aus, wenn ein anderer Frostig-Gegenstand ausgelöst wird.",
+        "Löse diesen Gegenstand 5 Mal aus und erhalte +5 Bonus-SDN, wenn ein anderer Frostig-Gegenstand ausgelöst wird."
+      ]
+    },
+    "glacier": {
+      "name": "Gletscher",
+      "texts": [
+        "Erhalte dauerhaft +2 % Kritische Trefferchance, wenn ein Frostig-Gegenstand ausgelöst wird.",
+        "Erhalte dauerhaft +4 % Kritische Trefferchance, wenn ein Frostig-Gegenstand ausgelöst wird.",
+        "Erhalte dauerhaft +8 % Kritische Trefferchance und +5 SDN, wenn ein Frostig-Gegenstand ausgelöst wird.",
+        "Erhalte dauerhaft +16 % Kritische Trefferchance und +10 SDN, wenn ein Frostig-Gegenstand ausgelöst wird."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Frostkugel",
+      "texts": [
+        "Bei Auslösung: Löse deine anderen Frostig-Gegenstände aus.",
+        "Bei Auslösung: Löse deine anderen Frostig-Gegenstände 2 Mal aus.",
+        "Bei Auslösung: Löse deine anderen Frostig-Gegenstände 3 Mal aus.",
+        "Bei Auslösung: Löse deine anderen Frostig-Gegenstände 4 Mal aus und gewähre ihnen +50 % Kritische Trefferchance als Bonus."
+      ]
+    },
+    "frostbound": {
+      "name": "Frostbindung",
+      "texts": [
+        "Erhalte dauerhaft +2 Schaden, wenn du einen Kritischen Treffer landest.",
+        "Erhalte dauerhaft +4 Schaden, wenn du einen Kritischen Treffer landest.",
+        "Erhalte dauerhaft +8 Schaden, wenn du einen Kritischen Treffer landest.",
+        "Gewähre all deinen Gegenständen dauerhaft +8 Schaden, wenn du einen Kritischen Treffer landest."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Saphiramulett",
+      "texts": [
+        "Erhöhe den Schadensmultiplikator deiner Kritischen Treffer von x2 auf x2.5.",
+        "Erhöhe den Schadensmultiplikator deiner Kritischen Treffer von x2 auf x3.",
+        "Erhöhe den Schadensmultiplikator deiner Kritischen Treffer von x2 auf x3.5.",
+        "Erhöhe den Schadensmultiplikator deiner Kritischen Treffer von x2 auf x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Umarmung des Winters",
+      "rarity": "Legendär",
+      "texts": [
+        "Erhalte +1 Bonus-Mehrfacheinsatz, wenn du einen Kritischen Treffer landest.",
+        "Erhalte +2 Bonus-Mehrfacheinsatz, wenn du einen Kritischen Treffer landest.",
+        "Erhalte dauerhaft +2 Mehrfacheinsatz, wenn du einen Kritischen Treffer landest.",
+        "Erhalte dauerhaft +2 Mehrfacheinsatz und +2 Schaden, wenn du einen Kritischen Treffer landest."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Hammer des Paladins",
+      "texts": [
+        "Bei Auslösung: Wenn du über mehr als 25 Stapel einer Schwächung verfügst, reinige 5 von ihnen.",
+        "Bei Auslösung: Wenn du über mehr als 25 Stapel einer Schwächung verfügst, reinige 10 von ihnen.",
+        "Bei Auslösung: Reinige 15 Stapel aller Schwächungen.",
+        "Bei Auslösung: Reinige 20 Stapel aller Schwächungen und erhalte dauerhaft +5 Heilung."
+      ]
+    },
+    "divine_axe": {
+      "name": "Heilige Axt",
+      "texts": [
+        "Alle 3 Auslösungen: Reinige 5 Stapel jeder Schwächung.",
+        "Alle 3 Auslösungen: Reinige 10 Stapel jeder Schwächung.",
+        "Alle 3 Auslösungen: Reinige 20 Stapel jeder Schwächung.",
+        "Bei Auslösung: Reinige 20 Stapel jeder Schwächung."
+      ]
+    },
+    "healing_word": {
+      "name": "Heilungswort",
+      "texts": [
+        "Bei Auslösung: Erhalte +3 Bonus-Heilung.",
+        "Bei Auslösung: Erhalte +6 Bonus-Heilung.",
+        "Bei Auslösung: Erhalte +12 Bonus-Heilung.",
+        "Bei Auslösung: Erhalte dauerhaft +12 Heilung."
+      ]
+    },
+    "lightblade": {
+      "name": "Lichtklinge",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte +200 max. Gesundheit.",
+        "Bei Auslösung: Erhalte +400 max. Gesundheit."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Schwur des Heilers",
+      "texts": [
+        "Wenn ein anderer Gegenstand eine Heilung durchführt, wird dieser Gegenstand ausgelöst.",
+        "Wenn ein anderer Gegenstand eine Heilung durchführt, wird dieser Gegenstand 2 Mal ausgelöst.",
+        "Wenn ein anderer Gegenstand eine Heilung durchführt, erhält dieser Gegenstand +2 Bonus-Heilung und wird 3 Mal ausgelöst.",
+        "Wenn ein anderer Gegenstand eine Heilung durchführt, erhält dieser Gegenstand dauerhaft +3 Heilung und wird 4 Mal ausgelöst."
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte dauerhaft +1 Mehrfacheinsatz und +10 Heilung.",
+        "Kampfbeginn: Erhalte dauerhaft +2 Mehrfacheinsatz und +20 Heilung."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Heiliges Siegel",
+      "texts": [
+        "Bei Auslösung: Löse einen anderen Heilig-Gegenstand auf der linken Seite dieses Gegenstands aus.",
+        "Bei Auslösung: Löse einen anderen Heilig-Gegenstand auf der linken Seite dieses Gegenstands 2 Mal aus.",
+        "Bei Auslösung: Löse einen anderen Heilig-Gegenstand auf der linken Seite dieses Gegenstands 3 Mal aus.",
+        "Bei Auslösung: Löse den Heilig-Gegenstand auf der linken Seite dieses Gegenstands 4 Mal aus und gewähre ihm dauerhaft +50 Heilung."
+      ]
+    },
+    "redemption": {
+      "name": "Erlösung",
+      "texts": [
+        "Erhalte dauerhaft +1 Schaden und +2 Heilung, wenn du eine Heilung durchführst.",
+        "Erhalte dauerhaft +2 Schaden und +4 Heilung, wenn du eine Heilung durchführst.",
+        "Erhalte dauerhaft +4 Schaden und +8 Heilung, wenn du eine Heilung durchführst.",
+        "Erhalte dauerhaft +4 Schaden und +8 Heilung, wenn du eine Heilung durchführst. Löse diesen Gegenstand im Anschluss aus."
+      ]
+    },
+    "protector": {
+      "name": "Beschützer",
+      "texts": [
+        "Bei Auslösung: Reinige 20 % all deiner Schwächungen.",
+        "Bei Auslösung: Reinige 40 % all deiner Schwächungen.",
+        "Bei Auslösung: Reinige 60 % all deiner Schwächungen.",
+        "Bei Auslösung: Reinige 80 % all deiner Schwächungen."
+      ]
+    },
+    "moon_knife": {
+      "name": "Mondmesser",
+      "texts": [
+        "Beim Erhalt: Erhalte zusätzlich +16 EP.",
+        "Beim Erhalt: Erhalte zusätzlich +24 EP.",
+        "Beim Erhalt: Erhalte zusätzlich +32 EP.",
+        "Beim Erhalt: Erhalte zusätzlich eine Stufe. Bei Auslösung: Erhalte dauerhaft SDN in Höhe des doppelten Betrags deiner Stufe."
+      ]
+    },
+    "silver_lance": {
+      "name": "Silberlanze",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Verursache 10 Bonusschaden.",
+        "Bei Auslösung: Verursache 30 Bonusschaden."
+      ]
+    },
+    "crescentshot": {
+      "name": "Halbmondschuss",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte +1 Bonusschaden.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schaden."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Mondkodex",
+      "texts": [
+        "Erhalte dauerhaft +1 Mehrfacheinsatz, wenn du deine Stufe erhöhst.",
+        "Erhalte dauerhaft +2 Mehrfacheinsatz, wenn du deine Stufe erhöhst.",
+        "Erhalte dauerhaft +4 Mehrfacheinsatz, wenn du deine Stufe erhöhst.",
+        "Erhalte dauerhaft +4 Mehrfacheinsatz und +25 Schaden, wenn du deine Stufe erhöhst."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lapislazuli",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen anderen Mond-Gegenständen dauerhaft +2 Schaden.",
+        "Bei Auslösung: Gewähre deinen anderen Mond-Gegenständen dauerhaft +4 Schaden.",
+        "Bei Auslösung: Gewähre deinen anderen Mond-Gegenständen dauerhaft +6 Schaden.",
+        "Bei Auslösung: Gewähre deinen anderen Mond-Gegenständen dauerhaft +6 Schaden und +3 % Kritische Trefferchance."
+      ]
+    },
+    "high_blade": {
+      "name": "Verehrte Klinge",
+      "texts": [
+        "Kampfbeginn: Verringere die Abklingzeit pro Mond-Gegenstand dauerhaft um 0,2 Sekunden.",
+        "Kampfbeginn: Verringere die Abklingzeit pro Mond-Gegenstand dauerhaft um 0,4 Sekunden.",
+        "Kampfbeginn: Erhalte pro Mond-Gegenstand dauerhaft +5 Schaden.",
+        "Kampfbeginn: Erhalte pro Mond-Gegenstand dauerhaft +10 Schaden."
+      ]
+    },
+    "moonstone": {
+      "name": "Mondstein",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte für jeden Mond-Gegenstand dauerhaft +2 Schaden.",
+        "Kampfbeginn: Erhalte für jeden Mond-Gegenstand dauerhaft +4 Schaden."
+      ]
+    },
+    "moonveil": {
+      "name": "Mondschleier",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Mond-Gegenständen +1 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Mond-Gegenständen +2 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Mond-Gegenständen +4 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Mond-Gegenständen dauerhaft +4 Mehrfacheinsatz."
+      ]
+    },
+    "bone_club": {
+      "name": "Knochenkeule",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Erhalte dauerhaft +3 Schaden.",
+        "Bei Auslösung: Erhalte dauerhaft +6 Schaden."
+      ]
+    },
+    "regular_bow": {
+      "name": "Normaler Bogen",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte +3 Schaden.",
+        "Kampfbeginn: Falls dies dein einziger Gegenstand ist, erhält er dauerhaft +10 SDN und +3 Mehrfacheinsatz."
+      ]
+    },
+    "regular_goat": {
+      "name": "Normales GOAT"
+    },
+    "sturdy_shield": {
+      "name": "Stabiler Schild",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte dauerhaft +10 Schild.",
+        "Zu Kampfbeginn und bei Auslösung: Erhalte dauerhaft +10 Schild."
+      ]
+    },
+    "chopper": {
+      "name": "Hackbeil",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Äxten dauerhaft +4 Schaden.",
+        "Kampfbeginn: Gewähre deinen Äxten dauerhaft +8 Schaden.",
+        "Kampfbeginn: Gewähre deinen Äxten dauerhaft +16 Schaden und +10 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre deinen Äxten dauerhaft +16 Schaden und +10 % Kritische Trefferchance."
+      ]
+    },
+    "novice_blade": {
+      "name": "Novizenklinge",
+      "texts": [
+        "",
+        "",
+        "Bei Auslösung: Zerstöre 40 % des gegnerischen Schilds.",
+        "Bei Auslösung: Zerstöre 80 % des gegnerischen Schilds."
+      ]
+    },
+    "spyglass": {
+      "name": "Fernglas",
+      "texts": [
+        "Bei Auslösung: Gewähre benachbarten Gegenständen dauerhaft +5 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre benachbarten Gegenständen dauerhaft +10 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre benachbarten Gegenständen dauerhaft +20 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre benachbarten Gegenständen dauerhaft +40 % Kritische Trefferchance und +10 Schaden."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Scharfstahl",
+      "texts": [
+        "Erhalte dauerhaft +1 Schaden, wenn dieser Gegenstand einen Kritischen Treffer landet.",
+        "Erhalte dauerhaft +2 Schaden, wenn dieser Gegenstand einen Kritischen Treffer landet.",
+        "Erhalte dauerhaft +4 Schaden, wenn dieser Gegenstand einen Kritischen Treffer landet.",
+        "Gewähre deinen Gegenständen dauerhaft +5 Schaden, wenn dieser Gegenstand einen Kritischen Treffer landet."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Stachelstreitkolben",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +5 Schaden pro Streitkolben.",
+        "Kampfbeginn: Erhalte dauerhaft +10 Schaden pro Streitkolben.",
+        "Kampfbeginn: Erhalte dauerhaft +15 Schaden und +3 % Kritische Trefferchance pro Streitkolben.",
+        "Kampfbeginn: Erhalte dauerhaft +20 Schaden und +6 % Kritische Trefferchance pro Streitkolben."
+      ]
+    },
+    "brass_knife": {
+      "name": "Messingmesser",
+      "texts": [
+        "Bei Auslösung: Erhalte +5 Gold und verringere diesen Betrag im Anschluss um 1.",
+        "Bei Auslösung: Erhalte +8 Gold und verringere diesen Betrag im Anschluss um 1.",
+        "Bei Auslösung: Erhalte +12 Gold und +2 Einkommen. Verringere diese Beträge im Anschluss um 1.",
+        "Bei Auslösung: Erhalte +15 Gold und +4 Einkommen. Verringere diese Beträge im Anschluss um 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Foliant des Jägers",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +1 Schaden.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schaden.",
+        "Bei Auslösung: Erhalte dauerhaft +3 Schaden und +5 % Kritische Trefferchance.",
+        "Bei Auslösung: Erhalte dauerhaft +6 Schaden und +10 % Kritische Trefferchance."
+      ]
+    },
+    "sword_techniques": {
+      "name": "Schwerttechniken",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Schwert unter diesem Gegenstand dauerhaft +3 Schaden und +5 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre dem Schwert unter diesem Gegenstand dauerhaft +6 Schaden und +10 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre dem Schwert unter diesem Gegenstand dauerhaft +10 Schaden und +15 % Kritische Trefferchance.",
+        "Bei Auslösung: Gewähre all deinen Schwertern dauerhaft +20 Schaden und +20 % Kritische Trefferchance."
+      ]
+    },
+    "how_to_grow": {
+      "name": "Über das Wachstum",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +3 Schaden.",
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +6 Schaden.",
+        "Bei Auslösung: Gewähre dem Elfen-Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft +12 Schaden.",
+        "Bei Auslösung: Gewähre all deinen Elfen-Gegenständen dauerhaft +12 Schaden."
+      ]
+    },
+    "modern_archery": {
+      "name": "Die moderne Bogenschießkunst",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Bogen auf der linken Seite dieses Gegenstands dauerhaft +1 Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Bogen auf der linken Seite dieses Gegenstands dauerhaft +2 Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre all deinen Bogen dauerhaft +3 Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre all deinen Bogen dauerhaft +6 Mehrfacheinsatz und +10 Schaden."
+      ]
+    },
+    "goblet": {
+      "name": "Kelch",
+      "texts": [
+        "Zu Tagesbeginn: Erhöhe den Verkaufswert dieses Gegenstands um +15.",
+        "Zu Tagesbeginn: Erhöhe den Verkaufswert dieses Gegenstands um +30.",
+        "Zu Tagesbeginn: Erhöhe den Verkaufswert dieses Gegenstands um +60 und generiere +15 Gold.",
+        "Zu Tagesbeginn: Erhöhe den Verkaufswert dieses Gegenstands um +120 und generiere +30 Gold."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Kelch des Midas",
+      "texts": [
+        "Erhöhe den Verkaufswert dieses Gegenstands zu Beginn jedes Tages um +15. Kampfbeginn: Erhalte Schaden in Höhe des Verkaufswerts dieses Gegenstands.",
+        "Erhöhe den Verkaufswert dieses Gegenstands zu Beginn jedes Tages um +30. Kampfbeginn: Erhalte Schaden in Höhe des Verkaufswerts dieses Gegenstands.",
+        "Erhöhe den Verkaufswert dieses Gegenstands zu Beginn jedes Tages um +60. Kampfbeginn: Erhalte Schaden in Höhe des Verkaufswerts dieses Gegenstands.",
+        "Erhöhe den Verkaufswert dieses Gegenstands zu Beginn jedes Tages um +120 und generiere +30 Gold. Kampfbeginn: Erhalte SDN in Höhe des Verkaufswerts dieses Gegenstands."
+      ]
+    },
+    "log": {
+      "name": "Holzstamm",
+      "rarity": "Gewöhnlich",
+      "texts": [
+        "Bloß ein einfacher Holzstamm.",
+        "Ein ziemlich dicker Holzstamm.",
+        "Ein echt MASSIVER Holzstamm.",
+        "Bei Auslösung: Verursache 1.000 Bonusschaden. Ein echter Wink mit dem Holzstamm."
+      ]
+    },
+    "mace_study": {
+      "name": "Streitkolbenabhandlung",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Streitkolben unter diesem Gegenstand +1 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Streitkolben unter diesem Gegenstand +2 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Streitkolben unter diesem Gegenstand +4 Bonus-Mehrfacheinsatz und dauerhaft +3 SDN.",
+        "Bei Auslösung: Gewähre all deinen Streitkolben dauerhaft +4 Mehrfacheinsatz und +3 SDN."
+      ]
+    },
+    "lifeguard": {
+      "name": "Lebensretter",
+      "texts": [
+        "Bei Auslösung: Reinige 2 Stapel jeder Schwächung.",
+        "Bei Auslösung: Reinige 5 Stapel jeder Schwächung.",
+        "Bei Auslösung: Reinige 10 Stapel jeder Schwächung.",
+        "Bei Auslösung: Reinige 30 Stapel jeder Schwächung."
+      ]
+    },
+    "noble_spear": {
+      "name": "Edler Speer",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Erhalte dauerhaft +50 Schaden.",
+        "Zu Kampfbeginn und bei Auslösung: Erhalte dauerhaft +50 Schaden."
+      ]
+    },
+    "hook": {
+      "name": "Haken",
+      "texts": [
+        "Wenn dieser Gegenstand einen Kritischen Treffer landet, erhältst du +2 Gold.",
+        "Wenn dieser Gegenstand einen Kritischen Treffer landet, erhältst du +4 Gold.",
+        "Wenn dieser Gegenstand einen Kritischen Treffer landet, erhältst du +6 Gold.",
+        "Wenn dieser Gegenstand einen Kritischen Treffer landet, erhältst du 2 Kelche."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Foliant der Klingen",
+      "texts": [
+        "Kampfbeginn: Erhalte +4 Bonus-Mehrfacheinsatz, solange du über mindestens 3 Dolche verfügst.",
+        "Kampfbeginn: Erhalte +8 Bonus-Mehrfacheinsatz, solange du über mindestens 3 Dolche verfügst.",
+        "Kampfbeginn: Erhalte +16 Bonus-Mehrfacheinsatz, solange du über mindestens 3 Dolche verfügst.",
+        "Kampfbeginn: Löse diesen Gegenstand unbegrenzt aus, solange du über mindestens 3 Dolche verfügst."
+      ]
+    },
+    "bulwark": {
+      "name": "Bollwerk",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +1 Schild.",
+        "Bei Auslösung: Erhalte dauerhaft +2 Schild.",
+        "Bei Auslösung: Erhalte dauerhaft +4 Schild.",
+        "Bei Auslösung: Erhalte dauerhaft +8 Schild. Kampfbeginn: Löse diesen Gegenstand 3 Mal aus."
+      ]
+    },
+    "nugget": {
+      "name": "Messingschild",
+      "texts": [
+        "Alle 3 Auslösungen: Erhalte +2 Gold.",
+        "Alle 3 Auslösungen: Erhalte +4 Gold.",
+        "Alle 3 Auslösungen: Erhalte +4 Gold und +1 Einkommen.",
+        "Bei Auslösung: Erhalte +4 Gold und +1 Einkommen."
+      ]
+    },
+    "woodchopping": {
+      "name": "Holzfällerkunst",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Äxten dauerhaft +3 Schaden pro einzigartiger Axt.",
+        "Bei Auslösung: Gewähre deinen Äxten dauerhaft +6 Schaden pro einzigartiger Axt.",
+        "Bei Auslösung: Gewähre deinen Äxten dauerhaft +12 Schaden pro einzigartiger Axt.",
+        "Bei Auslösung: Gewähre deinen Äxten dauerhaft +24 Schaden und +5 % Kritische Trefferchance pro einzigartiger Axt."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Speerbeschwörung",
+      "texts": [
+        "Bei Auslösung: Erhalte eine einfache Kopie des Speers, der sich unter diesem Gegenstand befindet.",
+        "Bei Auslösung: Erhalte 2 einfache Kopien des Speers, der sich unter diesem Gegenstand befindet.",
+        "Bei Auslösung: Erhalte 3 einfache Kopien des Speers, der sich unter diesem Gegenstand befindet.",
+        "Bei Auslösung: Erhalte 6 einfache Kopien des Speers, der sich unter diesem Gegenstand befindet."
+      ]
+    },
+    "midas_diary": {
+      "name": "Tagebuch des Midas",
+      "texts": [
+        "Wenn dieser Gegenstand oder ein Dolch ausgelöst wird: Erhalte +1 Gold.",
+        "Wenn dieser Gegenstand oder ein Dolch ausgelöst wird: Erhalte +2 Gold.",
+        "Wenn dieser Gegenstand oder ein Dolch ausgelöst wird: Erhalte +3 Gold und +1 Einkommen.",
+        "Wenn dieser Gegenstand oder ein Dolch ausgelöst wird: Erhalte +6 Gold und +2 Einkommen."
+      ]
+    },
+    "toxins": {
+      "name": "Gifte",
+      "texts": [
+        "Bei Auslösung: Löse Giftschaden auf dem Gegner aus.",
+        "Bei Auslösung: Löse Giftschaden auf dem Gegner 2 Mal aus.",
+        "Bei Auslösung: Löse Giftschaden am Gegner dreimal aus.",
+        "Bei Auslösung: Löse Giftschaden am Gegner 4 Mal aus."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Mystischer Stab",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +5 SDN, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Erhalte dauerhaft +10 SDN, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Erhalte dauerhaft +15 SDN, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Erhalte dauerhaft +30 SDN und +5 % Kritische Trefferchance."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Mystischer Hammer"
+    },
+    "time_pendant": {
+      "name": "Zeitanhänger",
+      "texts": [
+        "Bei Auslösung: Entferne 1 Sekunde der aktuellen Abklingzeit des Gegenstands unter diesem Gegenstand.",
+        "Bei Auslösung: Entferne 2 Sekunden der aktuellen Abklingzeit des Gegenstands unter diesem Gegenstand.",
+        "Bei Auslösung: Entferne 4 Sekunden der aktuellen Abklingzeit des Gegenstands unter diesem Gegenstand.",
+        "Bei Auslösung: Löse den Gegenstand unter diesem Gegenstand aus."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Schatzkiste",
+      "texts": [
+        "Beim Verkauf: Erhalte 2 Kelche.",
+        "Beim Verkauf: Erhalte 4 Kelche.",
+        "Beim Verkauf: Erhalte 8 Kelche.",
+        "Beim Verkauf: Erhalte 8 Kelche, +40 Gold und +40 Einkommen."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Traumfänger",
+      "texts": [
+        "Bei Auslösung: Verringere die Abklingzeit des Gegenstands darüber dauerhaft um 5 %.",
+        "Bei Auslösung: Verringere die Abklingzeit des Gegenstands darüber dauerhaft um 10 %.",
+        "Bei Auslösung: Verringere die Abklingzeit des Gegenstands darüber dauerhaft um 15 %.",
+        "Bei Auslösung: Setze die Abklingzeit des Gegenstands darüber dauerhaft auf 1 Sek."
+      ]
+    },
+    "wardbinder": {
+      "name": "Schutzbinder",
+      "texts": [
+        "Bei Auslösung: Löse benachbarte Schilde aus.",
+        "Bei Auslösung: Löse benachbarte Schilde 2 Mal aus.",
+        "Bei Auslösung: Löse benachbarte Schilde 4 Mal aus.",
+        "Bei Auslösung: Löse all deine Schilde 6 Mal aus."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Ruf der Natur",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Gegenstand unter diesem Gegenstand +1 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Gegenstand unter diesem Gegenstand +2 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Gegenstand unter diesem Gegenstand +3 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Gegenstand unter diesem Gegenstand dauerhaft +4 Mehrfacheinsatz."
+      ]
+    },
+    "life_essence": {
+      "name": "Drachenkugel",
+      "texts": [
+        "Bei Auslösung: Erhalte dauerhaft +50 max. Gesundheit. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte dauerhaft +100 max. Gesundheit. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte dauerhaft +200 max. Gesundheit. (Dies kann Kritisch treffen!)",
+        "Bei Auslösung: Erhalte dauerhaft +400 max. Gesundheit und +8 Gold. (Beides kann Kritisch treffen!)"
+      ]
+    },
+    "nightquill": {
+      "name": "Nachtfeder",
+      "texts": [
+        "Deine Kampfbeginn-Effekte werden ein weiteres Mal ausgelöst.",
+        "Deine Kampfbeginn-Effekte werden 2 weitere Male ausgelöst.",
+        "Deine Kampfbeginn-Effekte werden 3 weitere Male ausgelöst.",
+        "Deine Kampfbeginn-Effekte werden 6 weitere Male ausgelöst."
+      ]
+    },
+    "astral_hammer": {
+      "name": "Astralhammer",
+      "texts": [
+        "Kampfbeginn: Verringere die Abklingzeit dieses Gegenstands auf 1 Sekunde, solange du über mindestens 4 Streitkolben verfügst.",
+        "Kampfbeginn: Verringere die Abklingzeit dieses Gegenstands auf 0,5 Sekunden, solange du über mindestens 4 Streitkolben verfügst.",
+        "Kampfbeginn: Verringere die Abklingzeit dieses Gegenstands auf 0,5 Sekunden und erhalte +3 Schaden pro Streitkolben.",
+        "Kampfbeginn: Erhalte +50 Schaden und dieser Gegenstand kann unbegrenzt ausgelöst werden."
+      ]
+    },
+    "warhorn": {
+      "name": "Kriegshorn",
+      "texts": [
+        "Bei Auslösung: Gewähre benachbarten Gegenständen Bonusschaden in Höhe ihrer Kritischen Trefferchance.",
+        "Bei Auslösung: Gewähre benachbarten Gegenständen Bonusschaden in Höhe des doppelten Betrags ihrer Kritischen Trefferchance.",
+        "Bei Auslösung: Gewähre benachbarten Gegenständen Bonusschaden in Höhe des vierfachen Betrags ihrer Kritischen Trefferchance.",
+        "Bei Auslösung: Gewähre all deinen Gegenständen Bonusschaden in Höhe des sechsfachen Betrags ihrer Kritischen Trefferchance."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Verlorenes Fragment",
+      "texts": [
+        "Bei Auslösung: Gewähre dem Gegenstand über diesem Gegenstand +1 Bonus-Mehrfacheinsatz und erhöhe die Abklingzeit dieses Gegenstands um 4 Sekunden.",
+        "Bei Auslösung: Gewähre dem Gegenstand über diesem Gegenstand +1 Bonus-Mehrfacheinsatz und erhöhe die Abklingzeit dieses Gegenstands um 2 Sekunden.",
+        "Bei Auslösung: Gewähre dem Gegenstand über diesem Gegenstand +1 Bonus-Mehrfacheinsatz.",
+        "Bei Auslösung: Gewähre dem Gegenstand über diesem Gegenstand dauerhaft +1 Mehrfacheinsatz."
+      ]
+    },
+    "trigem": {
+      "name": "Dreistein",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +5 Schaden, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +10 Schaden, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +20 Schaden, solange du nur über einzigartige Gegenstandstypen verfügst.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +40 Schaden und +15 % Kritische Trefferchance."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Kobaltspeer",
+      "texts": [
+        "Ziehe Speere hierher, um sie zu verbrauchen und dauerhaft ihren Schaden sowie ihre Kritische Trefferchance zu erhalten.",
+        "Ziehe Speere hierher, um sie zu verbrauchen und dauerhaft den doppelten Betrag ihres Schadens sowie ihrer Kritischen Trefferchance zu erhalten.",
+        "Ziehe Speere hierher, um sie zu verbrauchen und dauerhaft den vierfachen Betrag ihres Schadens sowie ihrer Kritischen Trefferchance zu erhalten.",
+        "Ziehe Speere hierher, um sie zu verbrauchen und dauerhaft den achtfachen Betrag ihres Schadens sowie ihrer Kritischen Trefferchance zu erhalten."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Kriegerschild",
+      "texts": [
+        "Verursache jedes Mal 50 Schaden, wenn du Schild erhältst.",
+        "Verursache jedes Mal 100 Schaden, wenn du Schild erhältst.",
+        "Verursache jedes Mal 200 Schaden und erhalte zusätzliche 50 Schild, wenn du Schild erhältst.",
+        "Verursache jedes Mal 400 Schaden und erhalte zusätzliche 200 Schild, wenn du Schild erhältst."
+      ]
+    },
+    "anvil": {
+      "name": "Amboss",
+      "texts": [
+        "Bei Auslösung: Erhalte +1 Eisenstapel pro Schwert. Bei 20 Stapeln: Erhalte eine zufällige Geschmiedete Klinge.",
+        "Bei Auslösung: Erhalte +2 Eisenstapel pro Schwert. Bei 20 Stapeln: Erhalte eine zufällige Geschmiedete Klinge.",
+        "Bei Auslösung: Erhalte +3 Eisenstapel pro Schwert. Bei 20 Stapeln: Erhalte eine zufällige Geschmiedete Klinge.",
+        "Bei Auslösung: Erhalte eine zufällige Geschmiedete Klinge."
+      ]
+    },
+    "cutlass": {
+      "name": "Entersäbel",
+      "texts": [
+        "Wenn du während eines Kampfes Gold erhältst, erhalte den doppelten Betrag als dauerhaften Schaden.",
+        "Wenn du während eines Kampfes Gold erhältst, erhalte den vierfachen Betrag als dauerhaften Schaden.",
+        "Wenn du während eines Kampfes Gold erhältst, erhalte den vierfachen Betrag als dauerhaften Schaden und +2 Gold.",
+        "Wenn du während eines Kampfes Gold erhältst, erhalte den sechsfachen Betrag als dauerhaften Schaden und +4 Gold."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "Geschmiedet",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Schwertern +1 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Schwertern +2 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Schwertern +4 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Gewähre deinen Schwertern dauerhaft +4 Mehrfacheinsatz."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "Tausend Schnitte",
+      "rarity": "Geschmiedet",
+      "texts": [
+        "Löse diesen Gegenstand aus, wenn ein anderes Schwert ausgelöst wird.",
+        "Löse diesen Gegenstand 2 Mal aus, wenn ein anderes Schwert ausgelöst wird.",
+        "Löse diesen Gegenstand 4 Mal aus, wenn ein anderes Schwert ausgelöst wird.",
+        "Kampfbeginn: Erhalte dauerhaft +10 Schaden und dieser Gegenstand kann unbegrenzt ausgelöst werden."
+      ]
+    },
+    "black_rose": {
+      "name": "Schwarze Rose",
+      "rarity": "Geschmiedet",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Schwertern +100 % Kritische Trefferchance als Bonus und +20 Bonusschaden.",
+        "Kampfbeginn: Gewähre deinen Schwertern +200 % Kritische Trefferchance als Bonus und +40 Bonusschaden.",
+        "Kampfbeginn: Gewähre deinen Schwertern +400 % Kritische Trefferchance als Bonus und +80 Bonusschaden.",
+        "Kampfbeginn: Gewähre deinen Schwertern dauerhaft +400 % Kritische Trefferchance und +80 Schaden."
+      ]
+    },
+    "harbinger": {
+      "name": "Herold",
+      "rarity": "Geschmiedet",
+      "texts": [
+        "",
+        "",
+        "Kampfbeginn: Löse diesen Gegenstand aus.",
+        "Kampfbeginn: Löse diesen Gegenstand 2 Mal aus."
+      ]
+    },
+    "molten_core": {
+      "name": "Geschmolzener Kern",
+      "rarity": "Geschmiedet",
+      "texts": [
+        "Kampfbeginn: Gewähre deinen Schwertern +10 Bonus-Verbrennung.",
+        "Kampfbeginn: Gewähre deinen Schwertern +20 Bonus-Verbrennung.",
+        "Kampfbeginn: Gewähre deinen Schwertern +40 Bonus-Verbrennung.",
+        "Kampfbeginn: Gewähre deinen Schwertern dauerhaft +40 Verbrennung."
+      ]
+    },
+    "home_brew": {
+      "name": "Spezialgebräu",
+      "rarity": "Speziell",
+      "texts": [
+        "Verfügt über zufällige Werte.",
+        "Verfügt über zufällige Werte.",
+        "Dieser Gegenstand verfügt über sehr viele Werte …",
+        "Dieser Gegenstand verfügt über eine gewaltige Menge an Werten …"
+      ]
+    },
+    "jade": {
+      "name": "Jade",
+      "rarity": "Speziell",
+      "texts": [
+        "Bei Auslösung: Gewähre deinen Gift-Gegenständen dauerhaft +1 Gift.",
+        "Bei Auslösung: Gewähre deinen Gift-Gegenständen dauerhaft +2 Gift.",
+        "Bei Auslösung: Gewähre deinen Gift-Gegenständen dauerhaft +4 Gift.",
+        "Bei Auslösung: Gewähre deinen Gegenständen dauerhaft +8 Gift."
+      ]
+    },
+    "icicle": {
+      "name": "Eiszapfen",
+      "rarity": "Speziell",
+      "texts": [
+        "Bei Auslösung: Friere einen zufälligen gegnerischen Gegenstand für 2 Sekunden ein.",
+        "Bei Auslösung: Friere 2 zufällige gegnerische Gegenstände für 2 Sekunden ein.",
+        "Bei Auslösung: Friere 3 zufällige gegnerische Gegenstände für 2 Sekunden ein.",
+        "Bei Auslösung: Friere alle gegnerischen Gegenstände für 2 Sekunden ein."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Nachahmerstab",
+      "rarity": "Speziell",
+      "texts": [
+        "Bei Auslösung: Erhalte eine einfache Kopie des Gegenstands, der sich oberhalb dieses Gegenstands befindet.",
+        "Bei Auslösung: Erhalte 2 einfache Kopien des Gegenstands, der sich oberhalb dieses Gegenstands befindet.",
+        "Bei Auslösung: Erhalte 3 einfache Kopien des Gegenstands, der sich oberhalb dieses Gegenstands befindet.",
+        "Bei Auslösung: Erhalte 4 einfache Kopien des Gegenstands, der sich oberhalb dieses Gegenstands befindet."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Verfluchter Granat",
+      "rarity": "Verflucht",
+      "texts": [
+        "Kampfbeginn: Erhalte 2 zufällige Dunkelheit-Gegenstände.",
+        "Kampfbeginn: Erhalte 4 zufällige Dunkelheit-Gegenstände.",
+        "Kampfbeginn: Erhalte 6 zufällige Dunkelheit-Gegenstände.",
+        "Kampfbeginn: Erhalte 6 zufällige Dunkelheit- oder Verflucht-Gegenstände."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Verfluchtes Diadem",
+      "rarity": "Verflucht",
+      "texts": [
+        "Kampfbeginn: Erhalte +5 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte +10 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte +15 Bonus-Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +15 Mehrfacheinsatz."
+      ]
+    },
+    "dark_orb": {
+      "name": "Dunkle Kugel",
+      "rarity": "verflucht",
+      "texts": [
+        "Kampfbeginn: Löse deine Dunkelheit-Gegenstände aus. (Mit Ausnahme von \"Dunkle Halskette\".)",
+        "Kampfbeginn: Löse deine Dunkelheit-Gegenstände 2 Mal aus. (Mit Ausnahme von \"Dunkle Halskette\".)",
+        "Kampfbeginn: Löse deine Dunkelheit-Gegenstände 3 Mal aus. (Mit Ausnahme von \"Dunkle Halskette\".)",
+        "Kampfbeginn: Löse deine Dunkelheit-Gegenstände 4 Mal aus."
+      ]
+    },
+    "the_pyramid": {
+      "name": "Verfluchtes Artefakt",
+      "rarity": "Verflucht",
+      "texts": [
+        "Kampfbeginn: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft eine zufällige Schwächung.",
+        "Kampfbeginn: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft 2 zufällige Schwächungen.",
+        "Kampfbeginn: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft 4 zufällige Schwächungen.",
+        "Kampfbeginn: Gewähre dem Gegenstand auf der rechten Seite dieses Gegenstands dauerhaft 8 zufällige Schwächungen."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Verfluchter Schild",
+      "rarity": "Verflucht",
+      "texts": [
+        "Kampfbeginn: Erhalte dauerhaft +4 Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +8 Mehrfacheinsatz.",
+        "Kampfbeginn: Erhalte dauerhaft +16 Mehrfacheinsatz und +30 Schild.",
+        "Kampfbeginn: Erhalte dauerhaft Schild in Höhe des Mehrfacheinsatzes dieses Gegenstands."
+      ]
+    },
+    "razorleaf": {
+      "name": "Klingenblatt",
+      "texts": [
+        "Wenn ein anderer Elfen-Gegenstand ausgelöst wird, verringere die aktuelle Abklingzeit dieses Gegenstands um 1 Sekunde.",
+        "Wenn ein anderer Elfen-Gegenstand ausgelöst wird, verringere die aktuelle Abklingzeit dieses Gegenstands um 2 Sekunden.",
+        "Wenn ein anderer Elfen-Gegenstand ausgelöst wird, löse diesen aus und erhalte +1 Bonusschaden.",
+        "Wenn ein anderer Elfen-Gegenstand ausgelöst wird, löse diesen aus und erhalte dauerhaft +1 Schaden."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Ladungsgefäß",
+      "texts": [
+        "Gewährt einem Gegenstand dauerhaft +1 maximale Aufladung."
+      ]
+    },
+    "luck_potion": {
+      "name": "Glückselixier",
+      "texts": [
+        "Erhalte +3 % Glück."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Sternenlicht-Trank",
+      "texts": [
+        "Verbessere einen gewöhnlichen Gegenstand zu einem 1-Stern-Gegenstand."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Glückstonikum",
+      "texts": [
+        "Erhalte +1 % Glück."
+      ]
+    },
+    "holy_water": {
+      "name": "Weihwasser",
+      "texts": [
+        "Erhalte +15000 maximale LP."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Blaubeer-Explosion",
+      "texts": [
+        "Benutzen, um {stat} günstige Würfe zu erhalten und deine zukünftigen Süßigkeiten zu verbessern."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Karamell",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +{stat} Heilung zu gewähren und zukünftige Süßigkeiten zu verbessern."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Kirschhappen",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +{stat} Schaden zu gewähren und zukünftige Süßigkeiten zu verbessern."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Lakritz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +{stat} Schild zu gewähren und zukünftige Süßigkeiten zu verbessern."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Minztropfen",
+      "texts": [
+        "Benutzen, um +{stat} maximale LP zu erhalten und deine zukünftigen Süßigkeiten zu verbessern."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Sonnenknall",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +{stat} Kritische Trefferchance zu gewähren und zukünftige Süßigkeiten zu verbessern."
+      ]
+    },
+    "shock_vial": {
+      "name": "Schockphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Schock zu gewähren."
+      ]
+    },
+    "shock_potion": {
+      "name": "Schocktrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +3 Schock zu gewähren."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Donnertrank",
+      "texts": [
+        "Verwenden, um den Schockschaden dauerhaft um +20 zu erhöhen."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Zorntrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +8 Schaden zu gewähren."
+      ]
+    },
+    "precision_flask": {
+      "name": "Genauigkeitsfläschchen",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +25 % Kritische Trefferchance zu gewähren."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Spiegelelixier",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um eine einfache Kopie des Gegenstands zu erhalten."
+      ]
+    },
+    "ink": {
+      "name": "Tinte",
+      "texts": [
+        "Verwende es auf ein Item, um seine Abklingzeit auf 100 Sekunden zu setzen. Wird es auf einen leeren Slot angewendet, wird dessen Slot-Bonus entfernt."
+      ]
+    },
+    "time_tonic": {
+      "name": "Zeittonikum",
+      "texts": [
+        "Verwende es auf einem Item, um seine Abklingzeit um 0.5s zu reduzieren."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Giftfläschchen",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +2 Gift zu gewähren."
+      ]
+    },
+    "fire_bottle": {
+      "name": "Feuerflasche",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +2 Verbrennung zu gewähren."
+      ]
+    },
+    "blood_flask": {
+      "name": "Blutfläschchen",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Blutung zu gewähren."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Kronschmiedegebräu",
+      "texts": [
+        "Setze dies auf einen 2-Sterne-Gegenstand ein, um ihn zu einem 3-Sterne-Gegenstand aufzuwerten."
+      ]
+    },
+    "royal_drops": {
+      "name": "Königlicher Tropfen",
+      "texts": [
+        "Setze dies auf einen Gegenstand im Laden ein, um 3 Kopien des ausgewählten Gegenstands zu erhalten."
+      ]
+    },
+    "fury_potion": {
+      "name": "Wetzöl",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +4 Schaden und +15 % Kritische Trefferchance zu gewähren."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Trank der Begegnung",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um die Chance darauf zu erhöhen, ihn im Laden vorzufinden."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Erfahrungstrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +20 EP zu erhalten."
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Minderwertiger Gesundheitstrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +30 max. LP zu erhalten."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Minderwertiger Trank der kritischen Treffer",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +3 % Kritische Trefferchance zu gewähren."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Minderwertiger Schadenstrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Schaden zu gewähren."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Minderwertiger Heiltrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Heilung zu gewähren."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Drachen-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz „Drache“ zu gewähren."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Feen-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Feen\" zu gewähren."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Vampir-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Vampir\" zu gewähren."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Goblin-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz „Goblin“ zu gewähren."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Minderwertiger Schildtrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Schild zu gewähren."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Minderwertiger Erfahrungstrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +4 EP zu erhalten."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Minderwertiger Goldtrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +4 Gold zu erhalten."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Minderwertiger Wolkentrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +1 billigeres Neuwürfeln zu erhalten."
+      ]
+    },
+    "value_potion": {
+      "name": "Kostbarkeitstrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand im Laden ein, um diesen Trank gegen den ausgewählten Gegenstand einzutauschen."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Fläschchen der Exzellenz",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +10 Einkommen zu erhalten."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Standhaftigkeitstrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +400 max. LP zu erhalten."
+      ]
+    },
+    "burn_vial": {
+      "name": "Verbrennungsphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Verbrennung zu gewähren."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Wolkenphiole",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +3 kostenlose Neuwürfeln zu erhalten."
+      ]
+    },
+    "crit_vial": {
+      "name": "Phiole des kritischen Treffers",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +10 % Kritische Trefferchance zu gewähren."
+      ]
+    },
+    "damage_vial": {
+      "name": "Schadensphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +3 Schaden zu gewähren."
+      ]
+    },
+    "experience_vial": {
+      "name": "Erfahrungsphiole",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +12 EP zu erhalten."
+      ]
+    },
+    "gold_vial": {
+      "name": "Goldphiole",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +8 Gold zu erhalten."
+      ]
+    },
+    "health_vial": {
+      "name": "Gesundheitsphiole",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +150 max. LP zu erhalten."
+      ]
+    },
+    "heal_vial": {
+      "name": "Heilungsphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +3 Heilung zu gewähren."
+      ]
+    },
+    "poison_vial": {
+      "name": "Giftphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Gift zu gewähren."
+      ]
+    },
+    "shield_vial": {
+      "name": "Schildphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +3 Schild zu gewähren."
+      ]
+    },
+    "time_vial": {
+      "name": "Zeitphiole",
+      "texts": [
+        "Verwende es auf einem Item, um seine Abklingzeit um 0.2s zu reduzieren."
+      ]
+    },
+    "morph_vial": {
+      "name": "Verwandlungsphiole",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesen in einen zufälligen Gegenstand der gleichen Seltenheit zu verwandeln. (Seine Sternstufe wird dabei beibehalten.)"
+      ]
+    },
+    "morph_potion": {
+      "name": "Verwandlungstrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesen in einen zufälligen Gegenstand zu verwandeln. (Seine Sternstufe wird dabei beibehalten.)"
+      ]
+    },
+    "beetle_potion": {
+      "name": "Käfertrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +20 Gold zu erhalten."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Wolkenflasche",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +8 kostenlose Neuwürfeln zu erhalten."
+      ]
+    },
+    "iron_potion": {
+      "name": "Eisentrank",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +8 Schild zu gewähren."
+      ]
+    },
+    "jungleblood": {
+      "name": "Dschungelblut",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +8 Gift zu gewähren."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Flüssiges Wissen",
+      "texts": [
+        "Setze diesen Gegenstand ein, um eine Stufe hinzuzugewinnen."
+      ]
+    },
+    "mending_serum": {
+      "name": "Erholungsserum",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +8 Heilung zu gewähren."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Phantomgebräu",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem +1 Mehrfacheinsatz zu gewähren."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Arkan-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Arkan\" zu gewähren."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Kristall-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Kristall\" zu gewähren."
+      ]
+    },
+    "elf_essence": {
+      "name": "Elfische Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Elfen\" zu gewähren."
+      ]
+    },
+    "flame_essence": {
+      "name": "Flamme-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Flamme\" zu gewähren."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Trank des Gewölbehüters",
+      "texts": [
+        "Erhalte +20 Gold, +5 Einkommen und +8 EP."
+      ]
+    },
+    "gold_plating": {
+      "name": "Goldbeschichtung",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um seinen Verkaufswert zu verdoppeln."
+      ]
+    },
+    "frost_essence": {
+      "name": "Frostessenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Frostig\" zu gewähren."
+      ]
+    },
+    "holy_essence": {
+      "name": "Heilige Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Heilig\" zu gewähren."
+      ]
+    },
+    "moon_essence": {
+      "name": "Mond-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Mond\" zu gewähren."
+      ]
+    },
+    "witch_essence": {
+      "name": "Hexe-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Hexe\" zu gewähren."
+      ]
+    },
+    "storm_essence": {
+      "name": "Sturm-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Sturm\" zu gewähren."
+      ]
+    },
+    "dark_essence": {
+      "name": "Dunkelheit-Essenz",
+      "texts": [
+        "Setze dies auf einen Gegenstand ein, um diesem den Zusatz \"Dunkelheit\" zu gewähren."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Regenbogentrank",
+      "texts": [
+        "Setze diesen Gegenstand ein, um +1 Glückswurf zu erhalten."
+      ]
+    }
+  }
+}

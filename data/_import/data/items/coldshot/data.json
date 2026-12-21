@@ -1,0 +1,42 @@
+{
+  "id": "coldshot",
+  "display_name": "Coldshot",
+  "locale_key": "coldshot",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Frosty"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 30,
+      "crit": 50,
+      "damage": 8
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 90,
+      "crit": 100,
+      "damage": 16
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 180,
+      "crit": 200,
+      "damage": 32
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 360,
+      "crit": 400,
+      "damage": 64
+    }
+  },
+  "abilities": {
+    "0": "When another Frosty item triggers, trigger this.",
+    "1": "When another Frosty item triggers, trigger this twice.",
+    "2": "When another Frosty item triggers, trigger this 4 times.",
+    "3": "When another Frosty item triggers, trigger this 5 times and gain +5 bonus DMG."
+  }
+}

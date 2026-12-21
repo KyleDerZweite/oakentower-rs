@@ -1,0 +1,11 @@
+{
+  "id": "vaultkeeper_potion",
+  "display_name": "Vaultkeeper Potion",
+  "locale_key": "vaultkeeper_potion",
+  "consumable_class": "Special Potion",
+  "type": "Utility",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Dragon"],
+  "ability": "Gain +20 Gold, +10 Income and +8 XP."
+}

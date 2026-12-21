@@ -1,0 +1,38 @@
+{
+  "id": "black_rose",
+  "display_name": "Black Rose",
+  "locale_key": "black_rose",
+  "rarity": "Forged",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Dark"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 40,
+      "damage": 150
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 120,
+      "damage": 300
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 240,
+      "damage": 600
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 480,
+      "damage": 1200
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Give your Swords +100% bonus Crit chance and +20 bonus damage.",
+    "1": "Start of Combat: Give your Swords +200% bonus Crit chance and +40 bonus damage.",
+    "2": "Start of Combat: Give your Swords +400% bonus Crit chance and +80 bonus damage.",
+    "3": "Start of Combat: Permanently give your Swords +400% Crit chance and +80 damage."
+  }
+}

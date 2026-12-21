@@ -1,0 +1,38 @@
+{
+  "id": "lost_fragment",
+  "display_name": "Lost Fragment",
+  "locale_key": "lost_fragment",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4,
+      "cost": 60,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 4,
+      "cost": 180,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 4,
+      "cost": 360,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 4,
+      "cost": 720,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give item above +1 bonus Multicast and increase this item's cooldown by 4s.",
+    "1": "On Trigger: Give item above +1 bonus Multicast and increase this item's cooldown by 2s.",
+    "2": "On Trigger: Give item above +1 bonus Multicast.",
+    "3": "On Trigger: Permanently give item above +1 Multicast."
+  }
+}

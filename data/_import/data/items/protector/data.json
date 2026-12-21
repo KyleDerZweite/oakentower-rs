@@ -1,0 +1,46 @@
+{
+  "id": "protector",
+  "display_name": "Protector",
+  "locale_key": "protector",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Shield"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 50,
+      "damage": 0,
+      "heal": 20,
+      "shield": 30
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 150,
+      "damage": 0,
+      "heal": 40,
+      "shield": 60
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 300,
+      "damage": 0,
+      "heal": 80,
+      "shield": 120
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 600,
+      "damage": 0,
+      "heal": 160,
+      "shield": 240
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Cleanse 20% of your debuffs.",
+    "1": "On Trigger: Cleanse 40% of your debuffs.",
+    "2": "On Trigger: Cleanse 60% of your debuffs.",
+    "3": "On Trigger: Cleanse 80% of your debuffs."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "lifeguard",
+  "display_name": "Lifeguard",
+  "locale_key": "lifeguard",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Shield"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 30,
+      "damage": 0,
+      "shield": 25
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 90,
+      "damage": 0,
+      "shield": 50
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 180,
+      "damage": 0,
+      "shield": 100
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 360,
+      "damage": 0,
+      "shield": 200
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Cleanse 2 of each debuff.",
+    "1": "On Trigger: Cleanse 5 of each debuff.",
+    "2": "On Trigger: Cleanse 10 of each debuff.",
+    "3": "On Trigger: Cleanse 30 of each debuff."
+  }
+}

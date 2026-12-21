@@ -1,0 +1,38 @@
+{
+  "id": "midas_goblet",
+  "display_name": "Midas' Goblet",
+  "locale_key": "goblet_midas",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "encounter",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.3,
+      "cost": 20,
+      "damage": 1
+    },
+    "1": {
+      "cooldown": 2.3,
+      "cost": 60,
+      "damage": 2
+    },
+    "2": {
+      "cooldown": 2.3,
+      "cost": 120,
+      "damage": 4
+    },
+    "3": {
+      "cooldown": 2.3,
+      "cost": 240,
+      "damage": 8
+    }
+  },
+  "abilities": {
+    "0": "Each day, increase sell value by +15. Start of Combat: Gain damage equal to sell value.",
+    "1": "Each day, increase sell value by +30. Start of Combat: Gain damage equal to sell value.",
+    "2": "Each day, increase sell value by +60 and gain +15 Gold. Start of Combat: Gain damage equal to sell value.",
+    "3": "Each day, increase sell value by +120 and gain +30 Gold. Start of Combat: Gain damage equal to sell value."
+  }
+}

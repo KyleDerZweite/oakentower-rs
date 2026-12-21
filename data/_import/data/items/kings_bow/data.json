@@ -1,0 +1,42 @@
+{
+  "id": "kings_bow",
+  "display_name": "King's Bow",
+  "locale_key": "king_s_bow",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.2,
+      "cost": 30,
+      "damage": 12,
+      "multicast": 5
+    },
+    "1": {
+      "cooldown": 4.2,
+      "cost": 90,
+      "damage": 24,
+      "multicast": 10
+    },
+    "2": {
+      "cooldown": 4.2,
+      "cost": 180,
+      "damage": 48,
+      "multicast": 20
+    },
+    "3": {
+      "cooldown": 4.2,
+      "cost": 360,
+      "damage": 96,
+      "multicast": 40
+    }
+  },
+  "abilities": {
+    "0": "When you pass: Permanently reduce this item's cooldown by 0.1s.",
+    "1": "When you pass: Permanently reduce this item's cooldown by 0.2s.",
+    "2": "When you pass: Permanently reduce this item's cooldown by 0.5s and gain +1 damage.",
+    "3": "When you pass: Permanently give all your Bows +1 damage."
+  }
+}

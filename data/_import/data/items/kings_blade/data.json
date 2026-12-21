@@ -1,0 +1,38 @@
+{
+  "id": "kings_blade",
+  "display_name": "King's Blade",
+  "locale_key": "king_s_blade",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.1,
+      "cost": 25,
+      "damage": 20
+    },
+    "1": {
+      "cooldown": 3.1,
+      "cost": 75,
+      "damage": 40
+    },
+    "2": {
+      "cooldown": 3.1,
+      "cost": 150,
+      "damage": 80
+    },
+    "3": {
+      "cooldown": 3.1,
+      "cost": 300,
+      "damage": 160
+    }
+  },
+  "abilities": {
+    "0": "When you pass: Permanently gain +2 damage and +2% Crit chance.",
+    "1": "When you pass: Permanently gain +4 damage and +4% Crit chance.",
+    "2": "When you pass: Permanently gain +8 damage and +8% Crit chance.",
+    "3": "When you pass: Permanently gain damage equal to half this items' Crit chance."
+  }
+}

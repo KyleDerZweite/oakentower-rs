@@ -1,0 +1,11 @@
+{
+  "id": "liquid_knowledge",
+  "display_name": "Liquid Knowledge",
+  "locale_key": "liquid_knowledge",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 40,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Gain a level."
+}

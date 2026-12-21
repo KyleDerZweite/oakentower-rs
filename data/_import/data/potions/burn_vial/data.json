@@ -1,0 +1,11 @@
+{
+  "id": "burn_vial",
+  "display_name": "Burn Vial",
+  "locale_key": "burn_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +1 Burn."
+}

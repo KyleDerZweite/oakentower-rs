@@ -1,0 +1,26 @@
+{
+  "id": "green_shard",
+  "display_name": "Green Shard",
+  "locale_key": "green_shard",
+  "rarity": "Rare",
+  "tags": ["Shard"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cost": 7
+    },
+    "1": {
+      "cost": 21
+    },
+    "2": {
+      "cost": 42
+    },
+    "3": {
+      "cost": 84
+    }
+  },
+  "abilities": {
+    "0": "When Passed: Give your teammate +{stat} Max HP and destroy this."
+  }
+}

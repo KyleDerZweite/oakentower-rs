@@ -1,0 +1,11 @@
+{
+  "id": "damage_vial",
+  "display_name": "Damage Vial",
+  "locale_key": "damage_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 8,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +3 damage."
+}

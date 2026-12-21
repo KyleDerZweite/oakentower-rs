@@ -1,0 +1,42 @@
+{
+  "id": "a_thousand_cuts",
+  "display_name": "A Thousand Cuts",
+  "locale_key": "a_thousand_cuts",
+  "rarity": "Forged",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Neutral"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "cooldown": 1.4,
+      "cost": 40,
+      "crit": 50,
+      "damage": 35
+    },
+    "1": {
+      "cooldown": 1.4,
+      "cost": 120,
+      "crit": 100,
+      "damage": 70
+    },
+    "2": {
+      "cooldown": 1.4,
+      "cost": 240,
+      "crit": 200,
+      "damage": 140
+    },
+    "3": {
+      "cooldown": 1.4,
+      "cost": 480,
+      "crit": 400,
+      "damage": 280
+    }
+  },
+  "abilities": {
+    "0": "When another Sword triggers, trigger this.",
+    "1": "When another Sword triggers, trigger this twice.",
+    "2": "When another Sword triggers, trigger this 4 times.",
+    "3": "Start of Combat: Permanently gain +10 damage and trigger this infinitely."
+  }
+}

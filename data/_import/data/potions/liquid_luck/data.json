@@ -1,0 +1,11 @@
+{
+  "id": "liquid_luck",
+  "display_name": "Liquid Luck",
+  "locale_key": "luck_potion",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 25,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Gain +3% Luck."
+}

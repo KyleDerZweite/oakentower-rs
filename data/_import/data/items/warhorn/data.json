@@ -1,0 +1,38 @@
+{
+  "id": "warhorn",
+  "display_name": "Warhorn",
+  "locale_key": "warhorn",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 10,
+      "cost": 55,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 10,
+      "cost": 165,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 10,
+      "cost": 330,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 10,
+      "cost": 660,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give adjacent items bonus damage equal to their Crit chance.",
+    "1": "On Trigger: Give adjacent items bonus damage equal to twice their Crit chance.",
+    "2": "On Trigger: Give adjacent items bonus damage equal to 4 times their Crit chance.",
+    "3": "On Trigger: Give all your items bonus damage equal to 6 times their Crit chance."
+  }
+}

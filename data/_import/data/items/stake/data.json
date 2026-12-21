@@ -1,0 +1,37 @@
+{
+  "id": "stake",
+  "display_name": "Stake",
+  "locale_key": "stake",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger", "Vampire"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "intrinsic_lifesteal": true,
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 15,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 45,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 90,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 180,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "2": "This Lifesteals 2 times.",
+    "3": "This Lifesteals 5 times."
+  }
+}

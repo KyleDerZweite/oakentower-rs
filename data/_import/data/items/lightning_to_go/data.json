@@ -1,0 +1,40 @@
+{
+  "id": "lightning_to_go",
+  "display_name": "Lightning To-Go",
+  "locale_key": "lightning_to_go",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.3,
+      "cost": 20,
+      "damage": 0,
+      "shock": 2
+    },
+    "1": {
+      "cooldown": 3.3,
+      "cost": 60,
+      "damage": 0,
+      "shock": 4
+    },
+    "2": {
+      "cooldown": 3.3,
+      "cost": 120,
+      "damage": 0,
+      "shock": 8
+    },
+    "3": {
+      "cooldown": 3.3,
+      "cost": 240,
+      "damage": 0,
+      "shock": 16
+    }
+  },
+  "abilities": {
+    "2": "This applies Shock twice.",
+    "3": "This applies Shock 4 times."
+  }
+}

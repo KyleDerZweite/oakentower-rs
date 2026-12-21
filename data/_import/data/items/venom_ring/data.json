@@ -1,0 +1,42 @@
+{
+  "id": "venom_ring",
+  "display_name": "Venom Ring",
+  "locale_key": "venom_ring",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Ring"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.8,
+      "cost": 45,
+      "damage": 0,
+      "poison": 25
+    },
+    "1": {
+      "cooldown": 4.8,
+      "cost": 135,
+      "damage": 0,
+      "poison": 50
+    },
+    "2": {
+      "cooldown": 4.8,
+      "cost": 270,
+      "damage": 0,
+      "poison": 100
+    },
+    "3": {
+      "cooldown": 4.8,
+      "cost": 540,
+      "damage": 0,
+      "poison": 200
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 Poison per Poison item.",
+    "1": "On Trigger: Permanently gain +2 Poison per Poison item.",
+    "2": "On Trigger: Permanently gain +16 Poison.",
+    "3": "On Trigger: Permanently gain +20 Poison. This applies Poison twice."
+  }
+}

@@ -1,0 +1,2 @@
+data/locales/*.json -text -diff
+data/build-codes/*.json -text -diff

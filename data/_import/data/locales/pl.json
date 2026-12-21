@@ -1,0 +1,3331 @@
+{
+  "early_access": {
+    "early_access": "Wczesny dostęp",
+    "thank_you": "Bardzo dziękujemy za wspieranie Oaken Tower.",
+    "message": "Na tym etapie chętnie poznamy twoje wrażenia na temat błędów, wyważenia i rozgrywki. Zapraszamy do dołączenia do kanału w Discord, aby podzielić się swoimi uwagami.",
+    "new_packs": "Nowe pakiety",
+    "leaderboard": "Ranking",
+    "reset": "Reset",
+    "endless": "Tryb bez końca",
+    "mode": "",
+    "20": "Ponad 20",
+    "perks": "atutów",
+    "new_content": "Nowa zawartość dla 1. sezonu",
+    "enjoy": "Naciesz się nowościami!"
+  },
+  "duos_info": {
+    "welcome_to_duos": "Witaj w duetach!",
+    "duos_supporter_message2": "Zakup pakietu wsparcia zapewnia Ci wcześniejszy dostęp do duetów!",
+    "beta": "Wersja beta",
+    "tip1": "Przekazywanie: Portal pozwala przekazywać przedmioty i mikstury członkowi swojej drużyny. Po trzecim przekazaniu koszt wzrasta.",
+    "tip2": "Podglądanie: Kliknij portal, aby podejrzeć wieżę i sklep członka drużyny.",
+    "tip3": "Wyrocznia: W dniach 3., 8. i 11. będzie można wziąć udział w specjalnym wydarzeniu dla duetów.",
+    "tip4": "Walka: Walkę rozpoczyna losowo wybrana wieża. Gdy zostanie zniszczona, na jej miejsce wkracza druga i kontynuuje starcie.",
+    "tip5": "W razie desynchronizacji starcia wynik zostanie uzgodniony z wynikiem gospodarza. Prosimy zgłaszać błędy na oficjalnym serwerze Discorda."
+  },
+  "pack_info": {
+    "difficulty": "Poziom trudności",
+    "playstyle": "Styl rozgrywki",
+    "moon": "Wiele powtarzania i podtrzymywanych obrażeń.",
+    "flame": "Interakcja z osłabieniem: oparzenia. Przedmioty płomienia stają się tym silniejsze, im więcej oparzeń wywołasz.",
+    "arcane": "Tajemne przedmioty rozwijają się przy wywołaniu wielu wyjątkowych osłabień.",
+    "elven": "Interakcja z osłabieniem: trucizna. Ma też warianty tempa z wysokimi obrażeniami wybuchowymi.",
+    "dark": "Wysokie obrażenia wybuchowe. Ma wiele efektów \"Na początku walki\" i może je wywołać wielokrotnie.",
+    "frosty": "Podtrzymywane obrażenia i trafienia krytyczne. Przedmioty stają się silniejsze przy kolejnych trafieniach krytycznych i skalują się z nimi.",
+    "dragon": "Przedmioty mają zdolności, które mogą wzmacniać trafienia krytyczne. Dodatkowo: wzmocnienie zdrowia i wariant łuku.",
+    "crystal": "Interakcja z osłabieniem: krwawienie. Zwiększa obrażenia na sekundę w czasie walki.",
+    "holy": "Dużo leczenia. Wzmacnia leczenie i usuwanie osłabienie.",
+    "storm": "Interakcja z osłabieniem: porażenie. Może wzmacniać obrażenia od porażenia i aktywować ładunki porażenia.",
+    "witch": "Interakcja z miksturami. Tworzenie mikstur. Przedmioty są silniejsze przy korzystaniu z mikstur.",
+    "goblin": "Wzmacnia obrażenia w czasie walki. Ma też wariant bomby i może tworzyć więcej bomb.",
+    "fairy": "Nałóż wiele \"rodzajów\" na przedmioty wróżki, by zwiększyć ich statystyki. Ma też wariant księgi czarów.",
+    "vampire": "Interakcja z wyssaniem życia. Wytrwaj dłużej niż przeciwnicy i zwiększ obrażenia. Ma też wariant grozy.\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "Statystyki",
+    "general": "Ogólne",
+    "favourite_packs": "Ulubione pakiety",
+    "items_earned_10_with": "Przedmioty, z którymi zdobyto 10 {icon}",
+    "longest_run": "Najdłuższa rozgrywka: ",
+    "10_trophy_speedrun": "Rekord szybkości 10 {icon}:",
+    "damage_record": "Rekord bez trybu bez końca:",
+    "ranked": "Ranking solo",
+    "winrate": "Proporcja zwycięstw 10 {icon}:",
+    "average_trophies": "Średnia trofeów:",
+    "10_trophy_runs": "Rozgrywki, w których zdobyto 10 {icon}:",
+    "perfect_runs": "Idealne rozgrywki 10/10/10:",
+    "total_runs": "Łączna liczba rozgrywek: ",
+    "highest_rank": "Najwyższa ranga:"
+  },
+  "duos_seer": {
+    "seer": "Wyrocznia",
+    "visions": "Wizje",
+    "you_recieved": "Otrzymujesz:",
+    "visions_1": "Przedmioty członka drużyny zyskują +{stat} do obrażeń.",
+    "visions_2": "Przedmioty członka drużyny zyskują -{stat} sek. czasu odnowienia.",
+    "visions_3": "Przedmioty członka drużyny zyskują +{stat}% do szansy na trafienie krytyczne.",
+    "visions_4": "Członek drużyny zyskuje losowe zwykłe mikstury ({stat}).",
+    "visions_5": "Członek drużyny zyskuje +{stat} do maksymalnego zdrowia.",
+    "visions_6": "Członek drużyny zyskuje +{stat} do przychodu.",
+    "visions_7": "Członek drużyny zyskuje przedmiot: {item}.",
+    "visions_8": "Członek drużyny zyskuje losowe przedmioty ({stat}) o poz. rzadkości „{rarity}”.",
+    "visions_9": "Członek drużyny zyskuje potrójne nagrody ze skrzyni ({stat}).",
+    "visions_10": "Członek drużyny zyskuje czary ({stat}).",
+    "visions_11": "Członek drużyny zyskuje darmowe losowania (+{stat}).",
+    "visions_12": "Członek drużyny zyskuje +{stat} do szczęścia.",
+    "visions_13": "Członek drużyny zyskuje gwarantowane szczęśliwe losowania (+{stat}).",
+    "visions_14": "Członek drużyny zyskuje +{stat} PD.",
+    "visions_15": "Członek drużyny zyskuje +{stat} złota.",
+    "visions_16": "Członek drużyny zyskuje mikstury przemiany (+{stat}).",
+    "visions_17": "Członek drużyny zyskuje losowy pospolity przedmiot; liczba gwiazdek: {stat}.",
+    "visions_18": "Członek drużyny zyskuje losowe prezenty ({stat}).",
+    "visions_19": "Członek drużyny zyskuje niezmodyfikowane kopie losowego posiadanego przedmiotu ({stat}).",
+    "visions_20": "Członek drużyny zyskuje przedmiot: {item}.",
+    "visions_21": "Członek drużyny zyskuje losowe fiolki ({stat}).",
+    "visions_22": "Członek drużyny zyskuje losowe cukierki ({stat}).",
+    "visions_23": "Daj swojemu sojusznikowi: {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "Jasne",
+    "info1": "Witamy w Oaken Tower! Wejdź do sklepu.",
+    "info2": "Oto przedmioty, które możesz kupić i umieścić w swojej wieży.",
+    "info3": "Możesz wylosować przedmioty ponownie albo zamrozić je na kolejną rundę.",
+    "info4": "Ćwiczenie zapewni ci PD potrzebne do awansu. Możesz kliknąć PPM, aby zakupić nowy poziom.",
+    "info5": "Poziomy zapewniają rzadsze przedmioty w sklepie. Najedź kursorem tutaj, aby zobaczyć rzadkości w sklepie!",
+    "info6": "Twoja wieża walczy automatycznie! Wygrana przynosi 1 trofeum.",
+    "info7": "We wczesnej fazie gry tracisz mniej serc.",
+    "info7_1": "Dzień 1. i 2.: -1",
+    "info7_2": "Dzień 3. i 4.: -2",
+    "info7_3": "Dzień 5+: -3",
+    "info8": "Trzy sztuki tego samego przedmiotu zmienią się w przedmiot z 1 gwiazdką. Pozyskanie dwóch przedmiotów z 1 gwiazdką zmieni je w przedmiot z 2 gwiazdkami.",
+    "info9": "Istnieją też specjalne sposoby na pozyskanie potężnego 3-gwiazdkowego ulepszenia przedmiotów…",
+    "info10": "Powodzenia, dębianinie",
+    "info13": "WSKAZÓWKA - Przytrzymaj Shift na przedmiocie, aby zobaczyć kolejny poziom gwiazdek. Użyj kółka myszy, aby zobaczyć więcej poziomów."
+  },
+  "combat_log": {
+    "damage": "Obrażenia: ",
+    "bleedDamage": "Obrażenia od krwawienia: ",
+    "triggers": "Aktywacje: ",
+    "crits": "Krytyki: ",
+    "poison": "Trucizna: ",
+    "burn": "Poparzenie: ",
+    "shield": "Tarcza: ",
+    "bleed": "Krwawienie: ",
+    "heal": "Leczenie: ",
+    "shock": "Porażenie: ",
+    "gold": "Złoto: ",
+    "income": "Dochód: ",
+    "maxhp": "Maks. HP: ",
+    "shockDmg": "Obrażenia od Porażenia: ",
+    "cleansed": "Oczyszczono: ",
+    "generated": "Wygenerowano: ",
+    "total_debuff": "Łączne obrażenia debuffów"
+  },
+  "player_titles": {
+    "oakling": "Dęboludek",
+    "veteran": "Weteran",
+    "developer": "Deweloper",
+    "alibi_games": "Alibi Games",
+    "playtester": "Tester",
+    "supporter": "Wspierający",
+    "season_1_bronze": "Sezon 1 Brąz",
+    "season_1_silver": "Sezon 1 Srebro",
+    "season_1_gold": "Sezon 1 Złoto",
+    "season_1_emerald": "Sezon 1 Szmaragd",
+    "season_1_diamond": "Sezon 1 Diament",
+    "season_1_master": "Sezon 1 Mistrz",
+    "season_1_grandmaster": "Sezon 1 Arcymistrz"
+  },
+  "tower_skins": {
+    "oaken_tower": "Dębowa wieża",
+    "runic_tower": "Runiczna wieża",
+    "marble_tower": "Marmurowa wieża",
+    "birch_tower": "Brzozowa wieża"
+  },
+  "lucky_rolls": {
+    "roll1": "Wszystkie przedmioty są w sprzedaży.",
+    "roll2": "Sklep oferuje tylko przedmioty, które posiadasz.",
+    "roll3": "Sklep oferuje tylko legendarne przedmioty.",
+    "roll4": "Sklep oferuje tylko kule.",
+    "roll5": "Sklep oferuje tylko 1 losowy przedmiot.",
+    "roll6": "3 losowe przedmioty są za darmo.",
+    "roll7": "Sklep oferuje tylko mikstury.",
+    "roll8": "Sklep oferuje wykute ostrze.",
+    "roll9": "Sklep oferuje tylko księgi zaklęć.",
+    "roll10": "Sklep oferuje losową, dopasowaną konfigurację.",
+    "roll11": "Sklep zawiera tylko amulety.",
+    "roll12": "Trafiasz na skarbiec.",
+    "roll13": "Sklep oferuje eliksir lustra.",
+    "roll14": "Sklep oferuje widmowy wywar.",
+    "roll15": "Sklep oferuje przeklęty przedmiot.",
+    "roll16": "Sklep oferuje tylko esencje.",
+    "roll17": "Sklep chronomanty.",
+    "roll18": "Sklep oferuje wywar z królewskiej kuźni.",
+    "roll19": "Cukierek albo psikus.",
+    "roll20": "W tym roku zasługujesz na prezent.",
+    "roll21": "Sklep oferuje rózgę naśladowcy.",
+    "roll22": "Sklep oferuje miksturę pozorów.",
+    "roll23": "Sklep z ładunkami.",
+    "roll24": "Sklep elektryczny.",
+    "roll25": "Sklep Carmen.",
+    "roll27": "Sklep zawiera Miksturę gwiezdnego blasku.",
+    "roll28": "Skrytka smoka.",
+    "roll29": "Przedmioty mają +1 do powtarzania.",
+    "roll30": "Przedmioty mają +5 do oparzeń.",
+    "roll31": "Przedmioty mają +5 do trucizny.",
+    "roll32": "Przedmioty mają +25 do leczenia.",
+    "roll33": "Przedmioty mają +2 do krwawienia.",
+    "roll34": "Sklep zawiera Puszkę Pandory",
+    "roll35": "Sklep z kartami do gry",
+    "roll100": "Sklepikarz próbuje cię oszukać."
+  },
+  "ui": {
+    "timer": "Uruchom licznik czasu",
+    "loss_prevented": "Uniknięto porażki",
+    "maintenance": "Steam przeprowadza konserwację serwerów w każdy wtorek w nocy (środa rano) w godz. ok. 00:00–00:30 UTC. W tym czasie tryb Duety może działać niestabilnie.",
+    "add_friend": "Dodaj",
+    "fan_made": "Stworzone przez fanów",
+    "three_star_names": "Alternatywne nazwy 3-gwiazdkowe.",
+    "three_star_names_tip": "Wyświetla alternatywne nazwy kilku 3-gwiazdkowych przedmiotów w grze, honorując twórców treści i długoletnich członków społeczności.",
+    "bugphobia": "Entomofobia",
+    "type_specific_buffs": "Premie typu",
+    "temp": "tym.",
+    "show_prices": "pokaż ceny",
+    "max_reached": "osiągnięto maksimum",
+    "favourite": "Ulubione",
+    "recent": "Ostatnie",
+    "10_percent": "+20% do rankingu",
+    "rating_rework": "Przebudowa rankingu",
+    "random_packs": "Losowe pakiety: +20%",
+    "random_perks": "Losowe perki: +20%",
+    "avg_enemy_bonus": "Średni ranking przeciwników ±500 od twojego: ±20%",
+    "season_begins": "Rozpoczyna się sezon {stat}!",
+    "rating_reset": "Rangi zostały zresetowane.",
+    "rewards": "Nagrody:",
+    "claim": "Odbierz",
+    "solo": "Gra solo",
+    "searching": "Wyszukiwanie",
+    "find_partner": "Znajdź partnera",
+    "need": "Potrzebuję",
+    "want": "Chcesz?",
+    "emote": "Sygnał",
+    "unavailable_in_duos": "Niedostępne w duetach",
+    "synced": "WYNIK SYNCHRONIZACJI Z GOSPODARZEM…",
+    "pass": "Przekaż",
+    "waiting": "Oczekiwanie…",
+    "ready": "Gotowe",
+    "not_ready": "Niegotowe",
+    "host": "Gospodarz",
+    "text_field_input": "Wprowadź identyfikator poczekalni",
+    "duos": "Duety",
+    "invite": "Zaproś",
+    "create": "Stwórz",
+    "join": "Dołącz",
+    "left_lobby": "Członek drużyny opuścił poczekalnię…",
+    "disconnected": "Członek drużyny rozłączony. Ponawianie",
+    "reconnected": "Członek drużyny połączony ponownie",
+    "randomize_names": "Losowe nazwy przeciwników",
+    "log": "Log",
+    "deep_freeze": "Głębokie zamrożenie",
+    "deep_freeze2": "+2 kopie do puli",
+    "lucky_roll": "Szczęśliwy Rzut!",
+    "executed": "STRACONY!",
+    "keep_rerolling": "Przerzucać aż trafi się szczęśliwy rzut?",
+    "season": "Sezon",
+    "packs_tip1": "Wymagane jest co najmniej 8 wybranych pakietów.",
+    "packs_tip2": "Jeśli wybierzesz mniej niż 8, gra uzupełni je losowymi pakietami do minimum 8.",
+    "packs_tip3": "Możesz też wybrać więcej niż 8 pakietów, aby uzyskać bardziej szaloną rozgrywkę.",
+    "perks_tip1": "Wybierz zestaw 4 perków.",
+    "perks_tip2": "W każdej grze otrzymasz losowo jeden z nich.",
+    "perks_tip3": "Po odblokowaniu wszystkich perków możesz wybrać całkowicie losowy perk, który daje +10% premii do oceny.",
+    "hdr": "HDR",
+    "credits": "Twórcy",
+    "pixel_artist": "Artysta pixelowy",
+    "vfx_artist": "Artysta VFX",
+    "jack_gutmann": "Animacje.",
+    "riverbird": "Przedmioty, UI, tła.",
+    "alberto": "Spotkania, ikony umiejętności.",
+    "developed_by": "Twórca solo:",
+    "published_by": "Wydawca:",
+    "titles": "Tytuły",
+    "available_in_full_version": "Dostępne w pełnej wersji.",
+    "unlockable_in_full_version": "Do odblokowania w pełnej wersji.",
+    "max": "max",
+    "endless": "Tryb bez końca",
+    "drag_item_here": "PRZECIĄGNIJ PRZEDMIOT TUTAJ",
+    "top_filter": "Szczyt",
+    "you_filter": "Ty",
+    "friends_filter": "Znajomi",
+    "copy_code": "Skopiuj kod konfiguracji",
+    "paste_code": "Wklej kod konfiguracji",
+    "copied": "Skopiowano!",
+    "fight_oak": "Walcz z dębem",
+    "most_common": "Najczęściej:",
+    "rating_change": "Zmiana klasyfikacji: ",
+    "promoted": "Awans!",
+    "demoted": "Spadek.",
+    "avg_enemy_rating": "Śr. Klasyfikacja wroga: ",
+    "none_casual": "Brak (towarzyska)",
+    "none_endless": "Brak (tryb bez końca)",
+    "enter_shop": "Wejdź do sklepu",
+    "exit_shop": "Wyjdź ze sklepu",
+    "cursor_size": "Rozmiar kursora",
+    "sort": "sortuj",
+    "types_this_game": "Zawarte: ",
+    "missing_types": "Brakujące: ",
+    "luck_info": "Szansa na zdobycie szczęśliwych losowań.",
+    "triple_reward": "Nagroda potrójnej skrzyni:",
+    "lvl1-2": "Poziom 1-2",
+    "lvl3-4": "Poziom 3-4",
+    "lvl5+": "Poziom 5+",
+    "victory": "ZWYCIĘSTWO",
+    "defeat": "PORAŻKA",
+    "packs_ui": "Pakiety",
+    "perks_ui": "Atuty",
+    "hide": "Ukryj",
+    "show": "Pokaż",
+    "use": "Użyj",
+    "sell": "Sprzedaj",
+    "for": "Za: ",
+    "sells_for": "Sprzedaje za:",
+    "gold_coins": "Złoto",
+    "inventory": "Ekwipunek",
+    "pouch": "Sakwa",
+    "player": "Gracz",
+    "rating": "Klasyfikacja",
+    "rank": "Ranga",
+    "page": "STRONA:",
+    "music": "MUZYKA",
+    "sfx": "EFEKTY DŹWIĘKOWE",
+    "general": "Ogólne",
+    "video": "Grafika",
+    "back": "WSTECZ",
+    "bronze": "Brąz",
+    "silver": "Srebro",
+    "gold": "Złoto",
+    "emerald": "Szmaragd",
+    "diamond": "Diament",
+    "master": "Mistrz",
+    "grandmaster": "Arcymistrz",
+    "game_by_bocary": "GRA AUTORSTWA BOCARY STUDIOS",
+    "published_by_alibi": "OPUBLIKOWANA PRZEZ ALIBI GAMES",
+    "casual": "Towarzyska",
+    "ranked": "Rankingowa",
+    "custom": "Niestandardowa",
+    "start": "START",
+    "leaderboard": "RANKING",
+    "server": "Serwer: ",
+    "us_eu": "US/EU",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Pełny ekran",
+    "fps": "Klatki na sekundę",
+    "showRarityTip": "Koloruje ceny w sklepie zgodnie z rzadkością.",
+    "showRarity": "Pokaż rzadkość",
+    "glow_strength": "Siła poświaty rzadkości",
+    "showTypes": "Pokaż typy",
+    "enable_hotkeys": "Włącz skróty klawiszowe",
+    "hotkeys_tip1": "[SPACJA] kontynuuj | [F] Zamroź",
+    "hotkeys_tip2": "[R] wylosuj | [CTRL] sortuj",
+    "hotkeys_tip3": "[T] ćwicz | [SHIFT + T] szybkie ćwiczenie",
+    "hotkeys_tip4": "[S+PPM] szybka sprzedaż przedmiotów i skrzyń",
+    "hotkeys_tip5": "[S+LPM] Usuń miksturę z ekwipunku",
+    "quick_use_potions": "Szybkie użycie mikstur",
+    "quick_use_potions_tip": "Kliknij mikstury PPM, aby użyć ich na ostatnim potraktowanym nimi przedmiocie.",
+    "force_carmen": "Wymuś Carmen w towarzyskiej grze",
+    "epilepsy_mode": "Tryb dla osób z epilepsją",
+    "epilepsy_mode_tip": "Sprawia, że pociski i efekty wizualne stają się niewidzialne, aby gra stała się przyjazna osobom z epilepsją",
+    "level": "Poziom:",
+    "perk": "Atut",
+    "day": "Dzień",
+    "continue": "KONTYNUUJ",
+    "level_up": "Awans",
+    "free": "Gratis",
+    "cheap": "Tanie",
+    "increases_in": "Zwiększy się za",
+    "lucky": "Szczęśliwe",
+    "trophies": "Trofea",
+    "lives": "Życia",
+    "fight": "WALCZ!",
+    "concede": "Ustąp",
+    "auto": "auto",
+    "sure": "Na pewno?",
+    "resume": "Wznów",
+    "settings": "USTAWIENIA",
+    "to_menu": "Do menu",
+    "end_run": "Zakończyć próbę?",
+    "collection": "KOLEKCJA",
+    "history": "HISTORIA",
+    "match_history": "Historia starć",
+    "quit": "WYJDŹ",
+    "other": "Inne",
+    "gameplay": "Rozgrywka",
+    "accessibility": "Dostępność",
+    "colorblind": "Tryb dla daltonistów",
+    "colorblind0": "Protanopia",
+    "colorblind1": "Deuteranopia",
+    "colorblind2": "Tritanopia",
+    "screenshake": "Trzęsienie ekranu",
+    "lucky_roll_effect": "Efekt ekranu szczęśliwego przerzutu",
+    "vsync": "SYNCHRONIZACJA PIONOWA",
+    "custom_mode": "Tryb niestandardowy",
+    "custom_mode_tip": "Pozwala toczyć niestandardowe mecze w trybie towarzyskim. Skopiuj swoją konfigurację przy użyciu CTRL+C i wklej konfigurację znajomych za pomocą CTRL+V, aby walczyć z nimi w trybie towarzyskim!",
+    "game_cursor": "Kursor gry",
+    "items": "PRZEDMIOTY",
+    "perks": "ATUTY",
+    "towers": "WIEŻE",
+    "leaders": "PRZYWÓDCY",
+    "sigils": "PIECZĘCIE",
+    "per_level": "Korzyści z awansu:",
+    "better_drop_chanes": "Szansa na lepsze przedmioty.",
+    "increased_max_hp": "Zwiększenie maksymalnego zdrowia.",
+    "income_plus_5": "+5 do przychodu.",
+    "income": "Przychód: ",
+    "luck": "Szczęście: ",
+    "chest": "Skrzynia: ",
+    "connection_lost": "Połączenie zerwane",
+    "retry": "Spróbuj ponownie",
+    "status_code_403": "Kod statusu: 403",
+    "freeze": "Zamroź",
+    "train": "Ćwicz",
+    "reroll": "Wylosuj",
+    "all": "wszystko",
+    "clear": "wyczyść"
+  },
+  "pouch_sorting": {
+    "pin": "Przypnij przedmioty",
+    "move_chests": "Przenieś skrzynie",
+    "split": "Podziel równo",
+    "move_potions": "Przenieś mikstury",
+    "move_items": "Przenieś przedmioty"
+  },
+  "encounters": {
+    "unlock": "Do odblokowania: ",
+    "perk0Name": "LOSOWO",
+    "perk0Text": "Zyskujesz losowy atut w każdej grze.",
+    "perk0Unlock": "Odblokuj wszystkie inne atuty.",
+    "perk1Name": "TEMPO",
+    "perk1Text": "Rozpocznij z +15 złota.",
+    "perk2Name": "SKWAR",
+    "perk2Text": "Zaczynasz z dzikim ogniem. Dzień 3.: Zyskujesz pole oparzeń.",
+    "perk3Name": "TOKSYCZNIE",
+    "perk3Text": "Zaczynasz z udoskonaloną włócznią. Dzień 4.: Zyskujesz pole trucizny.",
+    "perk4Name": "WYBRANIEC",
+    "perk4Text": "Zaczynasz z polem leczenia. Umiejętność bierna: Leczenie może osiągnąć wartość krytyczną, co podwoi jego wartość.",
+    "perk5Name": "SZCZĘŚLIWE",
+    "perk5Text": "Zaczynasz z losowym przedmiotem za 15 szt. złota. Dzień 3. i 8.: Zyskujesz +2% do szczęścia.",
+    "perk5Unlock": "Zdobądź 10 szczęśliwych przerzutów.",
+    "perk6Name": "ŻÓŁW",
+    "perk6Text": "Zaczynasz z polem tarczy. Umiejętność bierna: Tarcza może osiągnąć wartość krytyczną, co podwoi jej wartość.",
+    "perk6Unlock": "Kup 30 tarcz.",
+    "perk7Name": "UDERZENIE",
+    "perk7Text": "Zaczynasz ze srebrną lancą. Dzień 8.: Zyskujesz pole powtarzania.",
+    "perk7Unlock": "Zdobywasz przedmiot z powtarzaniem powyżej 99 razy.",
+    "perk8Name": "MROK",
+    "perk8Text": "Zaczynasz z ostrzem zmierzchu. Dzień 7.: Zyskujesz pole nocy.",
+    "perk8Unlock": "Zdobądź 10. trofeum, używając tylko mrocznych przedmiotów.",
+    "perk9Name": "COŚ SŁODKIEGO",
+    "perk9Text": "Zacznij z +5 do złota. Od 4. dnia będziesz otrzymywać jakiś cukierek.",
+    "perk9Unlock": "Zdobądź łącznie 30 cukierków.",
+    "perk10Name": "SKARB",
+    "perk10Text": "Gdy osiągniesz 5. poziom: Zyskujesz epicką skrzynię. W skrzyni znajdziesz 4 przedmioty, a nie 3.",
+    "perk10Unlock": "Odkryj 50 przedmiotów z epickich skrzyń.",
+    "perk11Name": "SIŁA",
+    "perk11Text": "Zaczynasz z polem obrażeń i polem trafień krytycznych.",
+    "perk11Unlock": "Zaliczysz trafienie krytyczne, które zada 10 000 obrażeń.",
+    "perk12Name": "ELEKTRYCZNOŚĆ",
+    "perk12Text": "Rozpocznij z +5 złota. Dzień 3: Zyskaj slot Porażenia i +5 obrażeń od Porażenia.",
+    "perk12Unlock": "Zwiększ swoje obrażenia od porażenia do łącznie 300 w jednej grze.",
+    "perk13Name": "ARCYMAG",
+    "perk13Text": "Zacznij z losową, pospolitą księgą czarów. Dzień 3.: Zyskujesz pole magii.",
+    "perk13Unlock": "Zdobądź 10. trofeum, mając w swojej wieży tylko zaklęcia lub przedmioty magiczne.",
+    "perk14Name": "ZGROMADZENIE",
+    "perk14Text": "Rozpocznij z 3 darmowymi przerzutami. Będziesz mieć 3 opcje spotkań zamiast 2.",
+    "perk14Unlock": "Wypróbuj wszystkie opcje spotkania.",
+    "perk15Name": "KLĄTWA",
+    "perk15Text": "Zaczynasz z kolcem otchłani. Dzień 7.: Zyskujesz pole klątwy.",
+    "perk15Unlock": "Zdobądź 10. trofeum, używając tylko tajemnych przedmiotów.",
+    "perk16Name": "SKŁAD",
+    "perk16Text": "Zacznij z +5 do złota. W sklepie znajdziesz 8 przedmiotów, a nie 7.",
+    "perk16Unlock": "Kup 500 przedmiotów.",
+    "perk17Name": "OLEJKI ETERYCZNE",
+    "perk17Text": "Dzień 5: Odkryj jedną z dwóch Esencji.",
+    "perk17Unlock": "Użyj Esencji 3, aby nadać przedmiotowi nowy tag 3 razy.",
+    "perk18Name": "WALKA WRĘCZ",
+    "perk18Text": "Zaczynasz z maczugą z kości. Dzień 3.: Zyskujesz pole walki wręcz.",
+    "perk18Unlock": "Pięciokrotnie zdobądź 10. trofeum z 6 przedmiotami do walki wręcz.",
+    "perk19Name": "ARTYLERIA",
+    "perk19Text": "Zaczynasz ze zwykłym łukiem. Dzień 4.: Zyskujesz pole artylerii.",
+    "perk19Unlock": "Zdobądź 10. trofeum, używając tylko łuków.",
+    "perk20Name": "BŁYSKAWICZNA WYPRZEDAŻ",
+    "perk20Text": "Rozpocznij z +5 sztukami złota. Pierwszy sklep w dniach 3, 8 i 11 będzie objęty promocją.",
+    "perk20Unlock": "Kup 50 przedmiotów dostępnych w sprzedaży.",
+    "perk21Name": "FUZJA",
+    "perk21Text": "Pozyskanie dwóch przedmiotów z 2 gwiazdkami połączy je w przedmiot z 3 gwiazdkami. Działa tylko raz, poczynając od 7. dnia ({used_unused}).",
+    "perk21Unlock": "Dwukrotnie zdobądź 10. trofeum używając przedmiotu z 3 gwiazdkami",
+    "used": "wykorzystano",
+    "unused": "nie wykorzystano",
+    "perk22Name": "ROZWÓJ",
+    "perk22Text": "Zaczynasz z polem czasu.",
+    "perk22Unlock": "Użyj Toniku czasu 6 razy.",
+    "perk23Name": "MANEWR",
+    "perk23Text": "Dzień 2.: Zyskujesz losowy epicki przedmiot. Zaczynasz z -20% do zdrowia i -15 do złota.",
+    "perk23Unlock": "Zdobądź 10 trofeów, kupując jedynie epickie przedmioty.",
+    "perk24Name": "RZADKIE ZNALEZISKO",
+    "perk24Text": "Dzień 3.: Odkrywasz rzadki przedmiot z +1 do powtarzania.",
+    "perk24Unlock": "Kup 100 rzadkich przedmiotów.",
+    "perk25Name": "MASOWA PRODUKCJA",
+    "perk25Text": "3. dnia w pierwszych 3 sklepach będzie tylko 7 sztuk danego przedmiotu.",
+    "perk25Unlock": "Zdobądź 10. trofeum z 3 takimi samymi przedmiotami w swojej wieży.",
+    "perk26Name": "ZAPOWIEDŹ",
+    "perk26Text": "Dzień 1.: Odkrywasz legendarny przedmiot do zdobycia 6. dnia.",
+    "perk26Unlock": "Zdobądź 10. trofeum tylko z legendarnymi przedmiotami.",
+    "perk27Name": "POZDROWIENIA OD MIDASA",
+    "perk27Text": "Zaczynasz z +8 do złota. Dzień 4.: Zyskujesz pole Midasa.",
+    "perk27Unlock": "9. dnia wybierz „Losowe błogosławieństwo” u króla Midasa.",
+    "perk28Name": "RYZYKOWNY INTERES",
+    "perk28Text": "Dzień 2.: Zyskujesz losowy rzadki, 1-gwiazdkowy przedmiot. Zaczynasz z -20% do zdrowia i -15 do złota.",
+    "perk28Unlock": "Zdobądź 10. trofeum, kupując wyłącznie rzadkie przedmioty.",
+    "perk29Name": "JEDNA SZTUCZKA",
+    "perk29Text": "Dzień 6. i 9.: Odkrywasz losowy przedmiot z rodzaju, którego posiadasz najwięcej.",
+    "perk29Unlock": "Zdobądź 10. trofeum, kupując wyłącznie przedmioty z jednego pakietu.",
+    "perk30Name": "POSIŁKI",
+    "perk30Text": "Zaczynasz z +10 do złota. Dzień 5. i 8.: Odkrywasz zwykłą miksturę.",
+    "perk30Unlock": "Użyj 10 zwykłych mikstur.",
+    "perk31Name": "ODBICIE",
+    "perk31Text": "Zyskujesz czystą kopię pierwszego kupionego przedmiotu. Zaczynasz z -20% do złota.",
+    "perk31Unlock": "Użyj eliksiru lustra trzykrotnie.",
+    "perk999Name": "DO OGŁOSZENIA PÓŹNIEJ",
+    "perk999Text": "Do ogłoszenia później.",
+    "katya1Name": "Zabierz moją włócznię",
+    "katya1Text": "Zdobywasz udoskonaloną włócznię z +10 do obrażeń i +5 do losowych rodzajów.",
+    "katya2Name": "Cytryny i limonki",
+    "katya2Text": "Krój cytryny i limonki, by zdobyć złoto. Przeciągnij miecz, sztylet lub topór tutaj, aby rozpocząć.",
+    "katya2Text2": "Najeżdżaj kursorem na owoce, by je pokroić.",
+    "sirdrakk1Name": "Skrytka smoka",
+    "sirdrakk1Text": "Za 1 dzień: Znajdujesz skrzynię ze skarbami.",
+    "sirdrakk2Name": "Ostre szpony",
+    "sirdrakk2Text": "Przedmiot otrzymuje +80% do szansy na trafienie krytyczne.",
+    "priest1Name": "Leczniczy dotyk",
+    "priest1Text": "Zwiększasz swoje maksymalne zdrowie o 85% ({hp}) i zyskujesz +10 do złota.",
+    "priest2Name": "Błogosławieństwo",
+    "priest2Text": "Zyskujesz +300 do maksymalnego zdrowia i +10 do przychodu.",
+    "blacksmith1Name": "Ciężka zbroja",
+    "blacksmith1Text": "Zaczynasz każdą walkę z 10% maksymalnego zdrowia jako tarczą.",
+    "blacksmith2Name": "Ulepszenie!",
+    "blacksmith2Text": "Jedna z twoich broni otrzyma +8 do obrażeń i 30% do szansy na trafienie krytyczne.",
+    "homebrewer1Name": "Losowe fiolki",
+    "homebrewer1Text": "Zyskujesz 2 losowe fiolki.",
+    "homebrewer2Name": "Domowy wywar",
+    "homebrewer2Text": "Zyskujesz domowy wywar z losowymi statystykami.",
+    "pirate1Name": "Haczyk",
+    "pirate1Text": "Zyskujesz hak z 30% szans na trafienie krytyczne.",
+    "pirate2Name": "Grabież",
+    "pirate2Text": "Zyskujesz czarę i +10 do złota.",
+    "potionseller1Name": "Zwykły towar",
+    "potionseller1Text": "Zyskujesz losową miksturę wzmacniającą broń.",
+    "potionseller2Name": "Specjalny towar",
+    "potionseller2Text": "Zyskujesz cenną miksturę (można ją wymienić w sklepie na dowolny przedmiot).",
+    "shieldbearer1Name": "Zabierz moją tarczę",
+    "shieldbearer1Text": "Zyskujesz jakiegoś ratownika z +1 do powtarzania.",
+    "shieldbearer2Name": "Mistrzostwo tarczy",
+    "shieldbearer2Text": "Jedna z tarcz otrzymuje +1 do powtarzania i +10 do osłony.",
+    "traveller1Name": "Darmowe losowania",
+    "traveller1Text": "Zyskujesz 2 darmowe losowania i +2 darmowe losowania każdego dnia (mogą się kumulować).",
+    "traveller2Name": "Towar dla podróżnika",
+    "traveller2Text": "Zyskujesz 4 chmury w fiolce (każda zapewnia +3 darmowe losowania).",
+    "warrior1Name": "Wyostrzenie",
+    "warrior1Text": "Zapewnij swojej broni +6 do obrażeń na stałe.",
+    "warrior2Name": "Łup broni",
+    "warrior2Text": "Zyskujesz 2 losowe pospolite bronie.",
+    "elvenarcher1Name": "Elfia łaska",
+    "elvenarcher1Text": "Zyskujesz pole artylerii (przedmiot zasięgowy zyskuje +2 pociski, które zadają 10 pkt. obrażeń).",
+    "elvenarcher2Name": "Weź mój łuk",
+    "elvenarcher2Text": "Zyskujesz zwykły łuk ze znacznikiem „elfi” i +4 do powtarzania.",
+    "elder1Name": "Natychmiastowa wiedza",
+    "elder1Text": "Zyskujesz 40 PD.",
+    "elder2Name": "Nauka w praktyce",
+    "elder2Text": "Zyskujesz 16 PD. Trwałe wzmocnienie: Zyskujesz +16 do PD każdego dnia.",
+    "enchanter1Name": "Odkryj przedmiot",
+    "enchanter1Text": "Zyskujesz epicką skrzynię.",
+    "enchanter2Name": "Urok",
+    "enchanter2Text": "Ulepsz pospolity lub rzadki przedmiot. (Maksymalnie 2-gwiazdki).",
+    "mrspook1Name": "Cukierek albo psikus",
+    "mrspook1Text": "W sklepie pojawią się cukierki.",
+    "mrspook2Name": "Przerażająca okazja",
+    "mrspook2Text": "Zyskujesz 2 losowe przedmioty wiedźmy.",
+    "potionshop1Name": "Kraść",
+    "potionshop1Name2": "Kraść",
+    "potionshop1Text": "Ukradnij 1 miksturę z asortymentu Babci.",
+    "potionshop2Name": "Zajrzyj na targ z miksturami",
+    "potionshop2Text": "Sklep, w którym znajdziesz 7 mikstur.",
+    "sage1Name": "Święty dar",
+    "sage1Text": "Zyskujesz serum naprawcze i lecznicze słowo z +1 do powtarzania.",
+    "sage2Name": "Święty dotyk",
+    "sage2Text": "Zyskujesz pole witalności (zmienia leczenie w maksymalne zdrowie).",
+    "salesman1Name": "Umowa",
+    "salesman1Text": "Trwałe wzmocnienie: Przedmioty ze sklepu mogą być dostępne w sprzedaży.",
+    "salesman2Name": "Licencja na zniżki",
+    "salesman2Text": "Zyskujesz 15 szt. złota. Trwałe wzmocnienie: Zmniejsz koszt losowania o 1 szt. złota.",
+    "chronomancer1Name": "Prośba o artefakt",
+    "chronomancer1Text": "Zyskujesz naszyjnik czasu z -0,2 s czasu odnowienia.",
+    "chronomancer2Name": "Prośba o miksturę",
+    "chronomancer2Text": "Zyskujesz tonik czasu (skraca czas odnowienia przedmiotu o 0,5 s na stałe).",
+    "cleric1Name": "Przypływ sił witalnych",
+    "cleric1Text": "Zyskujesz +2000 do maksymalnego zdrowia i odzyskujesz 2 życia.",
+    "cleric2Name": "Witalność",
+    "cleric2Text": "Zyskujesz +2500 do maksymalnego zdrowia.",
+    "carmen1Name": "Szczęśliwe losowania",
+    "carmen1Text": "Zyskujesz +15% do szczęścia (szansy na szczęśliwe losowania).",
+    "carmen2Name": "Spacer po wodzie",
+    "carmen2Text": "Skraca czas odnowienia wszystkich twoich przedmiotów o 0,3 s.",
+    "celestia1Name": "Specjalny prezent",
+    "celestia1Text": "Zyskujesz 15 szt. złota i eliksir lustra (tworzy kopię danego przedmiotu).",
+    "celestia2Name": "Życzenie",
+    "celestia2Text": "Ulepsz 2-gwiazdkowy przedmiot do 3-gwiazdkowego w ciągu 2 dni (dzień 11.).",
+    "vlado1Name": "Przeklęty przedmiot",
+    "vlado1Text": "Odkrywasz przeklęty przedmiot.",
+    "vlado2Name": "Zyskujesz amulet",
+    "vlado2Text": "Zyskujesz 1-gwiazdkowe nocne pióro (efekty na początku walki aktywują się 2 dodatkowe razy).",
+    "alderos1Name": "Wyniesienie",
+    "alderos1Text": "Ulepsz epicki lub gorszy przedmiot (maks. 2 gwiazdki).",
+    "alderos2Name": "Mądrość",
+    "alderos2Text": "Wypełniasz swoją wieżę losowymi wzmocnieniami pól.",
+    "kingmidas1Name": "Królewski dar",
+    "kingmidas1Text": "Zyskujesz skrzynię ze skarbami. (Można ją sprzedać za 28 szt. złota i zyskać +2 czary)",
+    "kingmidas2Name": "Chwała królowi",
+    "kingmidas2Text": "Płacisz królowi 20 szt. złota, aby wybrać jedno z dwóch losowych błogosławieństw.",
+    "midasBlessing1Name": "Błogosławieństwo króla",
+    "midasBlessing1Text": "Zyskujesz cenną miksturę każdego dnia.",
+    "midasBlessing2Name": "Błogosławieństwo Brodasa",
+    "midasBlessing2Text": "Zyskujesz królewski zrzut (zapewnia 3 kopie jakiegoś przedmiotu ze sklepu).",
+    "midasBlessing3Name": "Szczęśliwe błogosławieństwo",
+    "midasBlessing3Text": "Zyskujesz +10% do szczęścia i 3 gwarantowane szczęśliwe losowania.",
+    "midasBlessing4Name": "Błogosławieństwo Bonkiem",
+    "midasBlessing4Text": "Zyskujesz czarę. Znacznie wzrastają szanse na to, że się pojawią i każdego dnia zyskają obrażenia równe ich wartości.",
+    "midasBlessing5Name": "Spaczone błogosławieństwo",
+    "midasBlessing5Text": "Zyskujesz przewodnik po zagładzie z 500 pkt. oparzeń.",
+    "midasBlessing6Name": "Błogosławieństwo losu",
+    "midasBlessing6Text": "Zyskujesz skrzynię ze skarbami. Teraz może pojawić się w sklepie.",
+    "midasBlessing7Name": "Błogosławieństwo echa",
+    "midasBlessing7Text": "Zyskujesz widmowy wywar (zapewnia +1 do powtarzania).",
+    "midasBlessing8Name": "Błogosławieństwo witalności",
+    "midasBlessing8Text": "Zyskujesz +750 do maksymalnego zdrowia teraz i na początku każdego dnia.",
+    "midasBlessing9Name": "Błogosławieństwo ostrości",
+    "midasBlessing9Text": "Wszystkie twoje przedmioty otrzymują +20% do szansy na trafienie krytyczne.",
+    "midasBlessing10Name": "Błogosławieństwo kupca",
+    "midasBlessing10Text": "Zyskujesz 2 pola Midasa (zwiększają wartość przedmiotu przy sprzedaży).",
+    "lyra1Name": "Zero absolutne",
+    "lyra1Text": "Pasywne: Przeciągnij przycisk zamrażania, aby zamrażać pojedyncze przedmioty. Zyskujesz zdolność: Głębokie zamrożenie (zwiększa szansę pojawienia się).",
+    "lyra2Name": "Błogosławieństwo z północy",
+    "lyra2Text": "Sprawiasz, że przedmiot staje się przedmiotem mrozu, i zyskujesz zamrożoną kulę.",
+    "nicholas1Name": "Prezenty!",
+    "nicholas1Text": "W sklepie pojawią się prezenty.",
+    "nicholas2Name": "Koło fortuny",
+    "nicholas2Text": "Cena: 8 szt. złota. Z każdym obrotem wzrasta o 3 szt. złota.",
+    "miriel1Name": "Grosza rzuć aniołowi",
+    "miriel1Text": "Powracasz do żywych z 2 życiami i zyskujesz 45 szt. złota.",
+    "miriel2Name": "Usłysz zew",
+    "miriel2Text": "Powracasz do żywych z 2 życiami oraz zyskujesz 16 PD i epicką skrzynię.",
+    "bishop1Name": "Wywyższenie",
+    "bishop1Text": "Zyskujesz +7000 do maksymalnego zdrowia, a wszystkie twoje przedmioty otrzymują +15 do obrażeń.",
+    "bishop2Name": "Benedykcja",
+    "bishop2Text": "Zyskujesz +6500 do maksymalnego zdrowia i 3 gwarantowane szczęśliwe losowania.",
+    "shadydealer1Name": "Nie, dzięki",
+    "shadydealer1Text": "Odrzuć ofertę i ukradnij sprzedawcy 5 złota.",
+    "shadydealer2Name": "Słuchaj, młody..",
+    "shadydealer2Text": "Stracisz 15 punktów rankingu. Dzień 23: zyskaj +30 punktów rankingu.",
+    "backpack_girl1Name": "Niespodzianka z plecaka",
+    "backpack_girl1Text": "Odkrywasz przedmiot z potyczki plecaków (i dodajesz go do zbioru przedmiotów).",
+    "backpack_girl2Name": "Lekcja pakowania",
+    "backpack_girl2Text": "Pozwala zmieniać kierunek przedmiotów ze zdolnościami kierunkowymi poprzez przytrzymanie przedmiotu i kliknięcie PPM.",
+    "shady_dealer": "Podejrzany handlarz",
+    "priest": "Kapłan",
+    "blacksmith": "Kowal",
+    "homebrewer": "Kucharz",
+    "pirate": "Pirat",
+    "potionseller": "Sprzedawca mikstur",
+    "shieldbearer": "Tarczownik",
+    "traveller": "Podróżnik",
+    "warrior": "Wojownik",
+    "elvenarcher": "Elfi łucznik",
+    "elder": "Starszy",
+    "enchanter": "Zaklinacz",
+    "mrspook": "Pan Straszak",
+    "potionshop": "Sklep z miksturami",
+    "sage": "Mędrzec",
+    "salesman": "Sprzedawca",
+    "chronomancer": "Chronomanta",
+    "cleric": "Duchowny",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Hrabia Vlado",
+    "alderos": "Alderos",
+    "kingmidas": "Król Midas",
+    "lyra": "Lyra",
+    "nicholas": "Nicholas",
+    "miriel": "Miriel",
+    "bishop": "Biskup",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya",
+    "backpack_girl": "Dziewczyna z plecakiem"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Odrzuć",
+    "shadydealer2Tip": "Podejrzana oferta",
+    "backpack_girl1Tip": "Odkryj przedmiot",
+    "backpack_girl2Tip": "Zmień kierunki",
+    "sirdrakk1Tip": "Skrytka smoka",
+    "sirdrakk2Tip": "Trafienia krytyczne przedmiotów",
+    "katya1Tip": "Zyskujesz włócznię",
+    "katya2Tip": "Cytryny i limonki",
+    "priest1Tip": "+85% HP",
+    "priest2Tip": "HP + dochód",
+    "blacksmith1Tip": "Zyskaj tarczę",
+    "blacksmith2Tip": "Wzmocnij broń",
+    "homebrewer1Tip": "Losowe fiolki",
+    "homebrewer2Tip": "Zyskaj miksturę",
+    "pirate1Tip": "Zyskaj hak",
+    "pirate2Tip": "Zyskaj kielich",
+    "potionseller1Tip": "Wzmocnienie broni",
+    "potionseller2Tip": "Mikstura wartości",
+    "shieldbearer1Tip": "Zyskaj ratownika",
+    "shieldbearer2Tip": "Multicast na tarczę",
+    "traveller1Tip": "Darmowe przerzuty",
+    "traveller2Tip": "Fiolki chmur",
+    "warrior1Tip": "Wzmocnij broń",
+    "warrior2Tip": "Zyskaj broń",
+    "elvenarcher1Tip": "Slot artylerii",
+    "elvenarcher2Tip": "Zyskaj łuk",
+    "elder1Tip": "Natychmiastowe XP",
+    "elder2Tip": "Rosnące XP",
+    "enchanter1Tip": "Epicki przedmiot",
+    "enchanter2Tip": "Ulepsz przedmiot",
+    "potionshop1Tip": "Ukradnij miksturę",
+    "potionshop2Tip": "Sklep z miksturami",
+    "sage1Tip": "Zyskaj leczenie",
+    "sage2Tip": "Slot żywotności",
+    "salesman1Tip": "Promocje",
+    "salesman2Tip": "Tańsze przerzuty",
+    "chronomancer1Tip": "Amulet czasu",
+    "chronomancer2Tip": "Tonik czasu",
+    "cleric1Tip": "Przywróć życia",
+    "cleric2Tip": "Max HP",
+    "carmen1Tip": "Zwiększ szczęście",
+    "carmen2Tip": "Skróć odnowienie",
+    "celestia1Tip": "Kopiuj przedmiot",
+    "celestia2Tip": "Ulepsz przedmiot",
+    "vlado1Tip": "Przeklęty przedmiot",
+    "vlado2Tip": "Zyskaj Nightquill",
+    "alderos1Tip": "Ulepsz epicki",
+    "alderos2Tip": "Wzmocnij sloty",
+    "kingmidas1Tip": "Zyskaj skarb",
+    "kingmidas2Tip": "Losowe błogosławieństwo",
+    "lyra1Tip": "Głębokie Zamrożenie",
+    "lyra2Tip": "Lodowy dar",
+    "miriel1Tip": "Złoto",
+    "miriel2Tip": "Epicki przedmiot",
+    "bishop1Tip": "Wzmocnij przedmioty",
+    "bishop2Tip": "Szczęśliwe przerzuty"
+  },
+  "slot_buffs": {
+    "pandoraName": "Slot Pandory",
+    "pandoraText1": "Na początku dnia: Zyskujesz zwykłą kopię tego przedmiotu (z wyjątkiem Puszki Pandory).",
+    "pandoraText2": "Na początku dnia: Zyskujesz {stat} zwykłych kopii tego przedmiotu (z wyjątkiem Puszki Pandory).",
+    "lifestealName": "Pole wyssania życia",
+    "lifestealText": "To pole zapewnia wyssanie życia.",
+    "frogName": "Pole żaby",
+    "frogText": "Na początku walki: Zapewnia wzmocnienia zależnie od rodzaju.",
+    "bleedName": "Pole krwawienia",
+    "bleedText": "To pole zapewnia +{stat} do krwawienia.",
+    "nightName": "Pole nocy",
+    "nightText": "To pole zapewnia: „Efekty z początku walki aktywują się dwukrotnie”.",
+    "burnName": "Pole oparzeń",
+    "burnText": "To pole zapewnia +{stat} do oparzeń (+2 co 4 dni).",
+    "critName": "Pole trafień krytycznych",
+    "critText": "To pole zapewnia +{stat}% do szansy na trafienie krytyczne.",
+    "dmgName": "Pole obrażeń",
+    "dmgText": "To pole zapewnia +{stat} do obrażeń (+3 co 3 dni).",
+    "healName": "Pole leczenia",
+    "healText": "To pole zapewnia +{stat} do leczenia (+5 co 3 dni).",
+    "multicastName": "Pole powtarzania",
+    "multicastText": "To pole zapewnia +1 do powtarzania.",
+    "poisonName": "Pole trucizny",
+    "poisonText": "To pole zapewnia +{stat} do trucizny (+2 co 4 dni).",
+    "shieldName": "Pole tarczy",
+    "shieldText": "To pole zapewnia +{stat} do tarczy (+5 co 3 dni).",
+    "shockName": "Pole porażenia",
+    "shockText": "To pole zapewnia +{stat} do porażenia.",
+    "magicName": "Pole magii",
+    "magicText": "Umieszczone tu zaklęcia i magiczne przedmioty mają o 25% krótszy czas odnowienia.",
+    "hexName": "Pole klątwy",
+    "hexText": "Każdego dnia to pole zapewnia losowe osłabienie na stałe.",
+    "meleeName": "Pole walki wręcz",
+    "meleeText": "Umieszczone tu przedmioty do walki wręcz zyskują +25% do obrażeń.",
+    "vitalityName": "Pole witalności",
+    "vitalityText": "Po pierwszych 3 aktywacjach: Leczenie na tym polu zapewnia też maksymalne zdrowie.",
+    "artilleryName": "Pole artylerii",
+    "artilleryText": "Przedmiot zasięgowy w tym miejscu wystrzeliwuje 2 dodatkowe pociski (10 pkt. obrażeń).",
+    "midasSlotName": "Pole Midasa",
+    "midasSlotText": "Każdego dnia wartość tego przedmiotu zwiększy się o 25.",
+    "wildSlotName": "Dzikie pole",
+    "wildSlotText": "Każdego dnia zawartość tego pola zmieni się w losowy inny przedmiot.",
+    "timeSlotName": "Pole czasu",
+    "timeSlotText": "Każdego dnia czas odnowienia przedmiotu zostanie skrócony o 5% na stałe."
+  },
+  "rarities": {
+    "common": "Pospolity",
+    "rare": "Rzadki",
+    "epic": "Epicki",
+    "legendary": "Legendarny",
+    "cursed": "Przeklęty",
+    "forged": "Wykuty",
+    "special": "Specjalny"
+  },
+  "types": {
+    "fairy": "Wróżka",
+    "card": "Karta",
+    "vampire": "Wampir",
+    "wind": "Wiatr",
+    "shard": "Odłamek",
+    "types": "Typy",
+    "mixed": "Mieszane",
+    "all": "Wszystkie",
+    "arcane": "Tajemne",
+    "crystal": "Kryształ",
+    "dark": "Mrok",
+    "elven": "Elfie",
+    "flame": "Ogień",
+    "frosty": "Mróz",
+    "holy": "Święte",
+    "moon": "Księżyc",
+    "neutral": "Neutralne",
+    "other": "Inne",
+    "random": "Losowe",
+    "storm": "Burza",
+    "witch": "Wiedźma",
+    "artifact": "Artefakt",
+    "amulet": "Amulet",
+    "warfare": "Walka",
+    "axe": "Topór",
+    "orb": "Kula",
+    "bow": "Łuk",
+    "candy": "Cukierek",
+    "dagger": "Sztylet",
+    "light": "Lekkie",
+    "mace": "Buława",
+    "material": "Materiał",
+    "medium": "Średnie",
+    "potion": "Mikstura",
+    "vial": "Fiolka",
+    "essence": "Esencja",
+    "lesser_potion": "Mniejsza",
+    "major_potion": "Większa",
+    "present": "Prezent",
+    "relic": "Relikt",
+    "shield": "Tarcza",
+    "spear": "Włócznia",
+    "spell": "Zaklęcie",
+    "magic": "Magia",
+    "sword": "Miecz",
+    "dragon": "Smok",
+    "goblin": "Goblin",
+    "ring": "Pierścień"
+  },
+  "effects": {
+    "poison": "Trucizna: Zadajesz X pkt. obrażeń na sekundę.",
+    "crit": "Trafienie krytyczne: % szans na dwukrotność obrażeń.",
+    "burn": "Oparzenia: Zadajesz X pkt. obrażeń na 0,5 s (wygasa).",
+    "shield": "Tarcza: Blokuje X pkt. obrażeń (nie licząc tych od trucizny).",
+    "bleed": "Krwawienie: Wrogowie otrzymują dodatkowe obrażenia od *krwawienia* po trafieniu ich przedmiotami.",
+    "heal": "Leczenie: Odzyskujesz X pkt. zdrowia.",
+    "multicast": "Powtarzanie: Przedmiot aktywuje się o X razy więcej.",
+    "shock": "Porażenie: Zadajesz *{dmg}* pkt. obrażeń na sekundę (wygasa).",
+    "charges": "Ładunki: Przedmiot może się aktywować tylko X razy.",
+    "startofday": "Efekty początku dnia działają również z ekwipunku.",
+    "lifesteal": "Wyssanie życia: Odzyskujesz zdrowie równe 50% obrażeń fizycznych.",
+    "type": "Typ: Tagi pakietów, takie jak Święty, Elfi itd.",
+    "other": "Inny: Przedmioty o innej nazwie niż ten."
+  },
+  "effect_keywords": {
+    "poison": "Trucizna|Trucizny|Truciznę",
+    "crit": "Trafienie krytyczne|Trafienia krytycznego|Trafieniu krytycznym|Trafienia krytyczne|Krytycznie|Trafieniu|Trafienie|Trafienia",
+    "burn": "Oparzenia|Oparzeń",
+    "shield": "Tarcza|Tarczy|Tarczę",
+    "bleed": "Krwawienie|Krwawienia",
+    "heal": "Leczenie|Leczenia|Leczeniu",
+    "multicast": "Powtarzanie|Powtarzania",
+    "shock": "Porażenie|Porażenia",
+    "charges": "Ładunki|Ładunków|Ładunek",
+    "startofday": "Początek dnia|początku dnia",
+    "lifesteal": "Wyssanie życia|Wyssania życia|Wyssaniu życia|Wyssie życie|Wysysa życie|Wyssanie|Wyssania|Wyssaniu",
+    "type": "Typ|Rodzajami|Rodzaje|Rodzaju|Rodzaj",
+    "ontrigger": "Po aktywacji|Przy aktywacji",
+    "startofcombat": "Na początku walki",
+    "oncrit": "Po Trafieniu krytycznym",
+    "other": "Inny|inny|Inne|inne|inna|innych|innym|innemu"
+  },
+  "type_keywords": {
+    "fairy": "Wróżka|Wróżki|Wróżek",
+    "card": "Karta|Kartę|Karty|Kart",
+    "vampire": "Wampir|Wampira",
+    "wind": "Wiatr",
+    "shard": "Odłamek|Odłamki",
+    "types": "Typy",
+    "mixed": "Mieszane",
+    "all": "Wszystkie",
+    "arcane": "Tajemne|Tajemny",
+    "crystal": "Kryształ|Kryształowy|Kryształowe",
+    "dark": "Mrok|Mroczny|Mroczne|Mrocznych|Mroku",
+    "elven": "Elfie|Elfi|Elficki",
+    "flame": "Ogień|Płomienia",
+    "frosty": "Mróz|Mrozu",
+    "holy": "Święte|Święty",
+    "moon": "Księżyc|Księżyca|Księżycowy",
+    "neutral": "Neutralne",
+    "other": "Inne",
+    "random": "Losowe",
+    "storm": "Burza|Burzowy|Burzy",
+    "witch": "Wiedźma|Wiedźmy",
+    "artifact": "Artefakt",
+    "amulet": "Amulet",
+    "warfare": "Walka",
+    "axe": "Topór|Topory",
+    "orb": "Kula",
+    "bow": "Łuk|Łuki",
+    "candy": "Cukierek|Cukierki",
+    "dagger": "Sztylet|Sztylety",
+    "light": "Lekkie",
+    "mace": "Buława|Buławę|Buławy",
+    "material": "Materiał",
+    "medium": "Średnie",
+    "potion": "Mikstura|Miksturę|Mikstury|Mikstur",
+    "vial": "Fiolka|Fiolkę|Fiolki",
+    "essence": "Esencja",
+    "lesser_potion": "Mniejsza|Mniejszą Miksturę|Mniejsze Mikstury",
+    "major_potion": "Większa",
+    "present": "Prezent|Prezentów",
+    "relic": "Relikt",
+    "shield": "Tarcza|Tarcze",
+    "spear": "Włócznia|Włóczni|Włócznie",
+    "spell": "Zaklęcie",
+    "magic": "Magia",
+    "sword": "Miecz|Miecze",
+    "dragon": "Smok|Smoka",
+    "goblin": "Goblin|Goblina",
+    "ring": "Pierścień"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Powietrzne uderzenie",
+      "texts": [
+        "Po aktywacji: Zyskujesz premię +2 do obrażeń.",
+        "Po aktywacji: Zyskujesz premię +4 do obrażeń.",
+        "Po aktywacji: Zyskujesz premię +8 do obrażeń.",
+        "Po aktywacji: Zyskujesz +15 do obrażeń na stałe."
+      ]
+    },
+    "stake": {
+      "name": "Kołek",
+      "texts": [
+        "",
+        "",
+        "Dwukrotnie Wysysa życie.",
+        "Pięciokrotnie Wysysa życie."
+      ]
+    },
+    "dread": {
+      "name": "Groza",
+      "texts": [
+        "Co 2 aktywacje: Zyskujesz +1 do obrażeń na stałe.",
+        "Co 2 aktywacje: Zyskujesz +2 do obrażeń na stałe.",
+        "Co 2 aktywacje: Wszystkie twoje grozy zyskują na stałe +2 do obrażeń.",
+        "Po aktywacji: Wszystkie twoje grozy zyskują na stałe +2 do obrażeń."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Krwawe ostrze",
+      "texts": [
+        "Po Trafieniu krytycznym: Wyssanie życia dodatkowo 1 raz.",
+        "Po Trafieniu krytycznym: Wyssanie życia dodatkowo 2 razy.",
+        "Po Trafieniu krytycznym: Wyssanie życia dodatkowo 3 razy.",
+        "Po Trafieniu krytycznym: Wyssanie życia dodatkowo 5 razy."
+      ]
+    },
+    "blood_pact": {
+      "name": "Pakt krwi",
+      "texts": [
+        "Po aktywacji: Twoje przedmioty Wampira zyskują +1 do obrażeń na stałe.",
+        "Po aktywacji: Twoje przedmioty Wampira zyskują +2 do obrażeń na stałe.",
+        "Po aktywacji: Twoje przedmioty Wampira zyskują +4 do obrażeń na stałe.",
+        "Po aktywacji: Twoje przedmioty Wampira zyskują +10 do obrażeń na stałe."
+      ]
+    },
+    "red_rose": {
+      "name": "Czerwona róża",
+      "texts": [
+        "Umiejętność bierna: 20% Wyssania życia na stałe do maksymalnego zdrowia.",
+        "Umiejętność bierna: 30% Wyssania życia na stałe do maksymalnego zdrowia.",
+        "Umiejętność bierna: 40% Wyssania życia na stałe do maksymalnego zdrowia.",
+        "Umiejętność bierna: 80% Wyssania życia na stałe do maksymalnego zdrowia."
+      ]
+    },
+    "coffin": {
+      "name": "Trumna",
+      "texts": [
+        "Po aktywacji: Zyskujesz grozę.",
+        "Po aktywacji: Zyskujesz 2 grozy.",
+        "Po aktywacji: Zyskujesz 3 grozy, a twoje grozy na stałe zyskują +2 do obrażeń.",
+        "Po aktywacji: Zyskujesz 4 grozy, aktywujesz grozy, a twoje grozy na stałe zyskują +5 do obrażeń."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "Lustro Vlado",
+      "texts": [
+        "Po aktywacji: Aktywujesz swoje grozy.",
+        "Po aktywacji: Aktywujesz swoje grozy dwukrotnie.",
+        "Po aktywacji: Aktywujesz swoje grozy trzykrotnie i zapewniasz im +2 do obrażeń na stałe.",
+        "Po aktywacji: Aktywujesz swoje grozy czterokrotnie i zapewniasz im +10 do obrażeń na stałe."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Krwawa dłoń",
+      "texts": [
+        "Przy Wyssaniu życia zyskujesz +2 do obrażeń na stałe.",
+        "Przy Wyssaniu życia zyskujesz +4 do obrażeń na stałe.",
+        "Przy Wyssaniu życia zyskujesz +8 do obrażeń na stałe.",
+        "Przy Wyssaniu życia zyskujesz na stałe +12 do obrażeń i +50 do maksymalnego zdrowia."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Karmazynowy amulet",
+      "texts": [
+        "Aktywujesz to, gdy inny przedmiot Wyssie życie.",
+        "Aktywujesz to dwukrotnie, gdy inny przedmiot Wyssie życie.",
+        "Aktywujesz to trzykrotnie, gdy inny przedmiot Wyssie życie.",
+        "Aktywujesz to czterokrotnie i zyskujesz +100 do maksymalnego zdrowia na stałe, gdy inny przedmiot Wyssie życie."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Świnka-skarbonka",
+      "texts": [
+        "Po aktywacji: Na stałe zwiększa wartość tego przedmiotu przy sprzedaży o 3.",
+        "Po aktywacji: Na stałe zwiększa wartość tego przedmiotu przy sprzedaży o 6.",
+        "Po aktywacji: Na stałe zwiększa wartość tego przedmiotu przy sprzedaży o 12.",
+        "Po aktywacji: Na stałe zwiększa wartość tego przedmiotu przy sprzedaży o 24."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Szczęśliwa koniczyna",
+      "texts": [
+        "Po aktywacji: Zyskujesz na stałe gwarantowane szczęśliwe losowanie.",
+        "Po aktywacji: Zyskujesz na stałe 2 gwarantowane szczęśliwe losowania.",
+        "Po aktywacji: Zyskujesz na stałe 4 gwarantowane szczęśliwe losowania.",
+        "Po aktywacji: Zyskujesz na stałe 8 gwarantowanych szczęśliwych losowań."
+      ]
+    },
+    "pan": {
+      "name": "Patelnia",
+      "texts": [
+        "Po aktywacji: Zyskujesz +4 do obrażeń na stałe za sąsiadujący pospolity przedmiot.",
+        "Po aktywacji: Zyskujesz +8 do obrażeń na stałe za sąsiadujący pospolity przedmiot.",
+        "Po aktywacji: Zyskujesz +16 do obrażeń na stałe za sąsiadujący pospolity przedmiot.",
+        "Po aktywacji: Zyskujesz +32 do obrażeń na stałe za sąsiadujący pospolity przedmiot."
+      ]
+    },
+    "goobert": {
+      "name": "Glutbert",
+      "texts": [
+        "Aktywujesz to, gdy aktywuje się inny przedmiot po lewej.",
+        "Aktywujesz to dwukrotnie, gdy aktywuje się inny przedmiot po lewej.",
+        "Aktywujesz to trzykrotnie, gdy aktywuje się inny przedmiot po lewej.",
+        "Aktywujesz to czterokrotnie i zyskujesz na stałe +2 do Tarczy, gdy aktywuje się inny przedmiot po lewej."
+      ]
+    },
+    "banana": {
+      "name": "Banan",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Bajka",
+      "texts": [
+        "Aktywujesz to, gdy aktywuje się inne Zaklęcie.",
+        "Aktywujesz to, gdy aktywuje się inne Zaklęcie. Co drugą aktywację zyskujesz +1 dodatkowego Leczenia.",
+        "Aktywujesz to, gdy aktywuje się inne Zaklęcie. Co drugą aktywację zyskujesz +2 dodatkowego Leczenia.",
+        "Aktywujesz to i zyskujesz +2 do Leczenia na stałe, gdy aktywuje się inne Zaklęcie."
+      ]
+    },
+    "butterflies": {
+      "name": "Motylki",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz premię +2 do Powtarzania.",
+        "Na początku walki: Zyskujesz +3 do Powtarzania na stałe."
+      ]
+    },
+    "opal_knife": {
+      "name": "Opalowy nóż",
+      "texts": [
+        "",
+        "",
+        "Po pierwszej aktywacji: Aktywujesz ten przedmiot dodatkowy raz.",
+        "Po pierwszej aktywacji: Aktywujesz ten przedmiot dodatkowo 4 razy."
+      ]
+    },
+    "harp": {
+      "name": "Harfa",
+      "texts": [
+        "Po aktywacji: Twoje przedmioty z 2 lub więcej Rodzajami zyskują premię +1 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty z 2 lub więcej Rodzajami zyskują premię +2 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty z 2 lub więcej Rodzajami zyskują premię +3 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty z 2 lub więcej Rodzajami zyskują +2 do obrażeń na stałe."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Kula wróżki",
+      "texts": [
+        "Po aktywacji: Przedmiot Wróżki powyżej na stałe otrzyma losowy Rodzaj, którego jeszcze nie posiada, oraz -5% do czasu odnowienia.",
+        "Po aktywacji: Przedmiot Wróżki powyżej na stałe otrzyma losowy Rodzaj, którego jeszcze nie posiada, oraz -10% do czasu odnowienia.",
+        "Po aktywacji: Przedmiot Wróżki powyżej na stałe otrzyma losowy Rodzaj, którego jeszcze nie posiada, oraz -20% do czasu odnowienia.",
+        "Po aktywacji: Przedmiot Wróżki powyżej na stałe otrzyma znacznik „Wszystkie” oraz -25% do czasu odnowienia."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Amulet lilii wodnej",
+      "texts": [
+        "Po aktywacji: Inny przedmiot Wróżki powyżej aktywuje się.",
+        "Po aktywacji: Inny przedmiot Wróżki powyżej aktywuje się dwukrotnie.",
+        "Po aktywacji: Inny przedmiot Wróżki powyżej aktywuje się trzykrotnie i otrzyma +10 do Leczenia na stałe.",
+        "Po aktywacji: Inny przedmiot Wróżki powyżej aktywuje się czterokrotnie i otrzyma +30 do Leczenia na stałe."
+      ]
+    },
+    "wasps": {
+      "name": "Osy",
+      "texts": [
+        "Zyskujesz +2 do obrażeń na stałe, gdy aktywuje się inne Zaklęcie.",
+        "Zyskujesz +4 do obrażeń na stałe, gdy aktywuje się inne Zaklęcie.",
+        "Zyskujesz +8 do obrażeń na stałe, gdy aktywuje się inne Zaklęcie.",
+        "Aktywujesz to i zyskujesz +8 do obrażeń na stałe, gdy aktywuje się inne Zaklęcie."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Rózga tęczy",
+      "texts": [
+        "Na początku walki: Zyskujesz 2 nowe losowe Rodzaje na stałe.",
+        "Na początku walki: Zyskujesz 2 nowe losowe Rodzaje na stałe oraz wzmocnienia zależne od Rodzaju.",
+        "Na początku walki: Zyskujesz 2 nowe losowe Rodzaje na stałe oraz dwukrotnie wzmocnienia zależne od Rodzaju.",
+        "Po aktywacji: Zyskujesz 2 nowe losowe Rodzaje na stałe oraz wzmocnienia zależne od Rodzaju."
+      ]
+    },
+    "frog_idol": {
+      "name": "Posążek żaby",
+      "texts": [
+        "Po aktywacji: Przedmioty Wróżki zyskują na stałe wzmocnienia zależne od Rodzaju.",
+        "Po aktywacji: Przedmioty Wróżki dwukrotnie zyskują na stałe wzmocnienia zależne od Rodzaju.",
+        "Po aktywacji: Przedmioty Wróżki trzykrotnie zyskują na stałe wzmocnienia zależne od Rodzaju.",
+        "Po aktywacji: Twoje przedmioty pięciokrotnie zyskują na stałe wzmocnienia zależne od Rodzaju."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Zaczarowana talia",
+      "texts": [
+        "Po aktywacji: Zyskujesz losową Kartę oraz +3 do obrażeń Kart na stałe.",
+        "Po aktywacji: Zyskujesz 2 losowe Karty oraz +6 do obrażeń Kart na stałe.",
+        "Po aktywacji: Zyskujesz 3 losowe Karty oraz +12 do obrażeń Kart na stałe.",
+        "Po aktywacji: Zyskujesz 4 losowe Karty oraz +25 do obrażeń Kart na stałe."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "As pik",
+      "texts": [
+        "Aktywujesz to, gdy aktywuje się inna Karta.",
+        "Aktywujesz to dwukrotnie, gdy aktywuje się inna Karta.",
+        "Aktywujesz to trzykrotnie, gdy aktywuje się inna Karta.",
+        "Aktywujesz to trzykrotnie i zyskujesz +1 do obrażeń na stałe, gdy aktywuje się inna Karta."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Dwójka karo",
+      "texts": [
+        "Po aktywacji: Zyskujesz premię +1 do Tarczy za każdą wyjątkową Kartę.",
+        "Po aktywacji: Zyskujesz premię +2 do Tarczy za każdą wyjątkową Kartę.",
+        "Po aktywacji: Zyskujesz premię +4 do Tarczy za każdą wyjątkową Kartę.",
+        "Po aktywacji: Zyskujesz +2 do Tarczy na stałe za każdą wyjątkową Kartę."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Szóstka trefl",
+      "texts": [
+        "Po aktywacji: Aktywujesz inne sąsiednie Karty.",
+        "Po aktywacji: Aktywujesz inne sąsiednie Karty dwukrotnie.",
+        "Po aktywacji: Aktywujesz inne sąsiednie Karty trzykrotnie.",
+        "Po aktywacji: Aktywujesz swoje inne Karty trzykrotnie i zapewniasz im +2 do obrażeń na stałe."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Walet trefl",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 do obrażeń na stałe, jeśli sąsiaduje z królową kier.",
+        "Po aktywacji: Zyskujesz +2 do obrażeń na stałe, jeśli sąsiaduje z królową kier.",
+        "Po aktywacji: Zyskujesz +4 do obrażeń na stałe, jeśli sąsiaduje z królową kier.",
+        "Po aktywacji: Zyskujesz na stałe +5 do obrażeń oraz +5 do szansy na Trafienie krytyczne, jeśli sąsiaduje z królową kier."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Królowa kier",
+      "texts": [
+        "Po aktywacji: Zyskujesz +2 do Leczenia na stałe, jeśli sąsiaduje z waletem trefl.",
+        "Po aktywacji: Zyskujesz +4 do Leczenia na stałe, jeśli sąsiaduje z waletem trefl.",
+        "Po aktywacji: Zyskujesz +8 do Leczenia na stałe, jeśli sąsiaduje z waletem trefl.",
+        "Po aktywacji: Zyskujesz na stałe +8 do Leczenia oraz +100 do maksymalnego zdrowia, jeśli sąsiaduje z waletem trefl."
+      ]
+    },
+    "blue_shard": {
+      "name": "Niebieski odłamek",
+      "texts": [
+        "Po przekazaniu: Członek drużyny zyskuje tanie losowania (+{stat}). Ten przedmiot zostaje zniszczony.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Fioletowy odłamek",
+      "texts": [
+        "Po przekazaniu: Członek drużyny zyskuje +{stat} PD. Ten przedmiot zostaje zniszczony.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Zielony odłamek",
+      "texts": [
+        "Po przekazaniu: Członek drużyny zyskuje +{stat} do maksymalnego zdrowia. Ten przedmiot zostaje zniszczony.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Pomarańczowy odłamek",
+      "texts": [
+        "Po przekazaniu: Członek drużyny zyskuje +{stat} złota. Ten przedmiot zostaje zniszczony.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Mroczny odłamek",
+      "texts": [
+        "Po przekazaniu: Przedmioty członka drużyny zyskują +{stat} do obrażeń. Ten przedmiot zostaje zniszczony.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "Królewska tarcza",
+      "texts": [
+        "Przy przekazywaniu przedmiotów: Zyskujesz +4 do Tarczy na stałe.",
+        "Przy przekazywaniu przedmiotów: Zyskujesz +8 do Tarczy na stałe.",
+        "Przy przekazywaniu przedmiotów: Zyskujesz +16 do Tarczy na stałe.",
+        "Przy przekazywaniu przedmiotów: Zyskujesz +16 do Tarczy i +16 do Leczenia na stałe."
+      ]
+    },
+    "king_s_blade": {
+      "name": "Królewskie ostrze",
+      "texts": [
+        "Przy przekazywaniu przedmiotów: Zyskujesz na stałe +2 do obrażeń i +2% do szansy na Trafienie krytyczne.",
+        "Przy przekazywaniu przedmiotów: Zyskujesz na stałe +4 do obrażeń i +4% do szansy na Trafienie krytyczne.",
+        "Przy przekazywaniu przedmiotów: Zyskujesz na stałe +8 do obrażeń i +8% do szansy na Trafienie krytyczne.",
+        "Przy przekazywaniu przedmiotów: Obrażenia tego przedmiotu na stałe zwiększają się o połowę wartości jego szansy na Trafienie krytyczne."
+      ]
+    },
+    "glass_knife": {
+      "name": "Szklany nóż",
+      "texts": [
+        "Po pozyskaniu: Członek drużyny zyskuje kopię tego przedmiotu.",
+        "Po pozyskaniu: Członek drużyny zyskuje kopię tego przedmiotu, a efekty „przy przekazywaniu przedmiotów” aktywują się dwukrotnie.",
+        "Po pozyskaniu: Członek drużyny zyskuje kopię tego przedmiotu, a efekty „przy przekazywaniu przedmiotów” aktywują się czterokrotnie.",
+        "Po pozyskaniu: Członek drużyny zyskuje kopię tego przedmiotu. Po aktywacji: Aktywują się efekty „przy przekazywaniu przedmiotów”."
+      ]
+    },
+    "silver_ring": {
+      "name": "Srebrny pierścień",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 tańsze przekazanie i +1 tańsze losowanie.",
+        "Po aktywacji: Zyskujesz +2 tańsze przekazania i +2 tańsze losowania.",
+        "Po aktywacji: Zyskujesz +1 darmowe przekazanie i +1 darmowe losowanie.",
+        "Po aktywacji: Zyskujesz +2 darmowe przekazania i +2 darmowe losowania."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "Pierścień SilverAkcela"
+    },
+    "king_s_bow": {
+      "name": "Królewski łuk",
+      "texts": [
+        "Przy przekazywaniu przedmiotów: Zmniejsza czas odnowienia tego przedmiotu o 0,1 sek. na stałe.",
+        "Przy przekazywaniu przedmiotów: Zmniejsza czas odnowienia tego przedmiotu o 0,2 sek. na stałe.",
+        "Przy przekazywaniu przedmiotów: Zmniejsza czas odnowienia tego przedmiotu o 0,5 sek. na stałe i zwiększa obrażenia o 1.",
+        "Przy przekazywaniu przedmiotów: Wszystkie twoje Łuki zyskują na stałe +1 do obrażeń."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Woreczek na odłamki",
+      "texts": [
+        "Po aktywacji: Zyskujesz losowy Odłamek.",
+        "Po aktywacji: Zyskujesz 2 losowe Odłamki.",
+        "Po aktywacji: Zyskujesz 3 losowe Odłamki i +1 tańsze przekazanie.",
+        "Po aktywacji: Zyskujesz 4 losowe Odłamki i +1 darmowe przekazanie."
+      ]
+    },
+    "whetstone": {
+      "name": "Osełka",
+      "texts": [
+        "Po aktywacji: Zyskujesz ładunek osełki. Przy przekazywaniu przedmiotów: Wydaj ładunek, a twoje przedmioty zyskają na stałe +5 do obrażeń.",
+        "Po aktywacji: Zyskujesz 2 ładunki osełki. Przy przekazywaniu przedmiotów: Wydaj ładunek, a twoje przedmioty zyskają na stałe +5 do obrażeń.",
+        "Po aktywacji: Zyskujesz 3 ładunki osełki. Przy przekazywaniu przedmiotów: Wydaj ładunek, a twoje przedmioty zyskają na stałe +5 do obrażeń.",
+        "Przy przekazywaniu przedmiotów: Twoje przedmioty zyskują +10 do obrażeń na stałe."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Pryzmatyczny odłamek",
+      "texts": [
+        "Po aktywacji: Na stałe ulepsza każdy Odłamek, który przekażesz.",
+        "Po aktywacji: Na stałe dwukrotnie ulepsza każdy Odłamek, który w przyszłości przekażesz.",
+        "Po aktywacji: Na stałe trzykrotnie ulepsza każdy Odłamek, który w przyszłości przekażesz.",
+        "Po aktywacji: Na stałe czterokrotnie ulepsza każdy Odłamek, który w przyszłości przekażesz."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Butelka odłamków",
+      "texts": [
+        "Użyj, aby na stałe ulepszyć wszystkie Odłamki, które w przyszłości przekażesz, i zyskać 3 losowe Odłamki.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Rózga doładowania",
+      "texts": [
+        "Po aktywacji: Przedmiot po prawej otrzymuje +1 dodatkowy Ładunek.",
+        "Po aktywacji: Przedmiot po prawej otrzymuje +2 dodatkowe Ładunki.",
+        "Po aktywacji: Przedmiot po prawej otrzymuje +1 do maks. liczby Ładunków na stałe.",
+        "Przedmiot po prawej ma nielimitowaną liczbę Ładunków."
+      ]
+    },
+    "warbow": {
+      "name": "Łuk wojenny",
+      "texts": [
+        "Na początku walki: Zyskujesz +2 do obrażeń za każdy wyjątkowy Łuk na stałe.",
+        "Na początku walki: Zyskujesz +4 do obrażeń za każdy wyjątkowy Łuk na stałe.",
+        "Na początku walki: Zyskujesz +4 do obrażeń i szansę na Trafienie krytyczne za każdy wyjątkowy Łuk na stałe.",
+        "Na początku walki: Zyskujesz +8 do obrażeń, Trafienia krytycznego i Powtarzania za każdy wyjątkowy Łuk na stałe."
+      ]
+    },
+    "launcher": {
+      "name": "Wyrzutnia",
+      "texts": [
+        "Po aktywacji: Aktywujesz inny losowy Łuk.",
+        "Po aktywacji: Aktywujesz 2 inne losowe Łuki.",
+        "Po aktywacji: Aktywujesz 3 inne losowe Łuki i zapewniasz im +2 do obrażeń na stałe.",
+        "Po aktywacji: Aktywujesz swoje inne Łuki i zapewniasz im +10 do obrażeń na stałe."
+      ]
+    },
+    "blue_present": {
+      "name": "Niebieski prezent",
+      "texts": [
+        "Zawiera coś niebieskiego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "leftover_package": {
+      "name": "Paczka z pozostałościami",
+      "texts": [
+        "Zawiera losowe przedmioty.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "shiny_present": {
+      "name": "Błyszczący prezent",
+      "texts": [
+        "Zawiera coś błyszczącego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "special_present": {
+      "name": "Specjalny prezent",
+      "texts": [
+        "Zawiera coś specjalnego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "green_present": {
+      "name": "Zielony prezent",
+      "texts": [
+        "Zawiera coś zielonego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "purple_present": {
+      "name": "Fioletowy prezent",
+      "texts": [
+        "Zawiera coś fioletowego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "red_present": {
+      "name": "Czerwony prezent",
+      "texts": [
+        "Zawiera coś czerwonego.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "fragile_present": {
+      "name": "Delikatny prezent",
+      "texts": [
+        "Zawiera losowe Fiolki.",
+        "Lol, nie da się potroić Prezentów. Ale szacunek za próbę.",
+        "To się robi nużące…",
+        "CZEGO CHCESZ"
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Ciężka bomba",
+      "texts": [
+        "",
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +150 do obrażeń na stałe."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Bomba biologiczna",
+      "texts": [
+        "",
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +20 do Trucizny na stałe."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Bomba podpalająca",
+      "texts": [
+        "",
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +20 do Oparzeń na stałe."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Zardzewiały tasak",
+      "texts": [
+        "Po aktywacji: Zyskujesz premię +3 do obrażeń.",
+        "Po aktywacji: Zyskujesz premię +6 do obrażeń.",
+        "Po aktywacji: Zyskujesz premię +12 do obrażeń.",
+        "Po aktywacji: Zyskujesz +6 do obrażeń na stałe."
+      ]
+    },
+    "honing_steel": {
+      "name": "Ostrzenie stali",
+      "texts": [
+        "Po aktywacji: Twoje przedmioty zyskują premię +1 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty zyskują premię +2 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty zyskują premię +4 do obrażeń.",
+        "Po aktywacji: Twoje przedmioty zyskują +2 do obrażeń na stałe."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Wagon z bombami",
+      "texts": [
+        "Po aktywacji: Zyskujesz losową bombę, a twoje bomby otrzymują +1 dodatkowy Ładunek.",
+        "Po aktywacji: Zyskujesz 2 losowe bomby oraz +1 Ładunek swoich bomb na stałe.",
+        "Po aktywacji: Zyskujesz 3 losowe bomby oraz +2 Ładunki swoich bomb na stałe.",
+        "Po aktywacji: Zyskujesz 5 losowych bomb, aktywujesz swoje bomby i zapewniasz im +3 Ładunki na stałe."
+      ]
+    },
+    "wrench": {
+      "name": "Klucz",
+      "texts": [
+        "Po aktywacji: Przedmiot Goblina po prawej otrzyma +1 premii do Powtarzania.",
+        "Po aktywacji: Przedmiot Goblina po prawej otrzyma +2 premii do Powtarzania.",
+        "Po aktywacji: Przedmiot Goblina po prawej otrzyma +3 premii do Powtarzania.",
+        "Po aktywacji: Przedmiot Goblina po prawej otrzyma +1 do Powtarzania na stałe."
+      ]
+    },
+    "cannon": {
+      "name": "Działo",
+      "texts": [
+        "Przeciągnij bomby tutaj, by na stałe zyskać +1 Ładunek oraz 30% do statystyk bomb.",
+        "Przeciągnij bomby tutaj, by na stałe zyskać +2 Ładunki oraz 50% do statystyk bomb.",
+        "Przeciągnij bomby tutaj, by na stałe zyskać +3 Ładunki oraz 70% do statystyk bomb.",
+        "Przeciągnij bomby tutaj, by na stałe zyskać +4 Ładunki oraz 100% do statystyk bomb."
+      ]
+    },
+    "multitool": {
+      "name": "Narzędzie uniwersalne",
+      "texts": [
+        "Po aktywacji: Zmniejsza obecny czas odnowienia innych przedmiotów Goblina o 0,5 sek.",
+        "Po aktywacji: Zmniejsza obecny czas odnowienia innych przedmiotów Goblina o 1 sek.",
+        "Po aktywacji: Zmniejsza obecny czas odnowienia innych przedmiotów Goblina o 2 sek.",
+        "Po aktywacji: Aktywujesz inne przedmioty Goblina."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Zew smoka",
+      "texts": [
+        "Po aktywacji: Jeśli masz tylko wyjątkowe Łuki, aktywujesz inne Łuki jednokrotnie. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Jeśli masz tylko wyjątkowe Łuki, aktywujesz inne Łuki dwukrotnie. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Aktywujesz inne Łuki trzykrotnie. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Aktywujesz inne Łuki czterokrotnie i zapewniasz im +4 do obrażeń na stałe. (Ten efekt może zadawać Trafienia krytyczne!)"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Królobójca",
+      "texts": [
+        "Po aktywacji: Na stałe zyskujesz +1 do obrażeń za każdy przedmiot Smoka. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Na stałe zyskujesz +2 do obrażeń za każdy przedmiot Smoka. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Na stałe zyskujesz +3 do obrażeń za każdy przedmiot Smoka. (Ten efekt może zadawać Trafienia krytyczne!)",
+        "Na początku walki i po aktywacji: Na stałe zyskujesz +4 do obrażeń za każdy przedmiot Smoka. (Ten efekt może zadawać Trafienia krytyczne!)"
+      ]
+    },
+    "talon": {
+      "name": "Talon",
+      "texts": [
+        "Na początku walki: Twoje przedmioty na stałe otrzymują +10% do szansy na Trafienie krytyczne.",
+        "Na początku walki: Twoje przedmioty na stałe otrzymują +20% do szansy na Trafienie krytyczne.",
+        "Na początku walki: Twoje przedmioty na stałe otrzymują +40% do szansy na Trafienie krytyczne.",
+        "Na początku walki: Twoje przedmioty na stałe otrzymują +100% do szansy na Trafienie krytyczne i +5 do obrażeń."
+      ]
+    },
+    "hoard": {
+      "name": "Skrytka",
+      "texts": [
+        "Po aktywacji: Zyskujesz +2 do złota i +2 do wartości przy sprzedaży. (Te efekty mogą zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Zyskujesz +4 do złota i +4 do wartości przy sprzedaży. (Te efekty mogą zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Zyskujesz +8 do złota i +8 do wartości przy sprzedaży. (Te efekty mogą zadawać Trafienia krytyczne!)",
+        "Po aktywacji: Zyskujesz +16 do złota, +16 do wartości przy sprzedaży i +2 do przychodu. (Te efekty mogą zadawać Trafienia krytyczne!)"
+      ]
+    },
+    "cinder_bow": {
+      "name": "Smoczy strzał",
+      "texts": [
+        "Przy każdym Trafieniu krytycznym z jakiegoś przedmiotu zyskujesz premię +1 do obrażeń.",
+        "Przy każdym Trafieniu krytycznym z jakiegoś przedmiotu zyskujesz premię +2 do obrażeń.",
+        "Przy każdym Trafieniu krytycznym z jakiegoś przedmiotu zyskujesz premię +4 do obrażeń.",
+        "Przy każdym Trafieniu krytycznym z jakiegoś przedmiotu zyskujesz +6 do obrażeń na stałe."
+      ]
+    },
+    "dragonbone": {
+      "name": "Smocza kość",
+      "texts": [
+        "Po aktywacji: Zadajesz dodatkowe obrażenia o wartości szansy na Trafienie krytyczne.",
+        "Po aktywacji: Zadajesz dodatkowe obrażenia o wartości dwukrotności szansy na Trafienie krytyczne.",
+        "Po aktywacji: Zadajesz dodatkowe obrażenia o wartości trzykrotności szansy na Trafienie krytyczne.",
+        "Po aktywacji: Zadajesz dodatkowe obrażenia o wartości pięciokrotności szansy na Trafienie krytyczne."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Smocza włócznia",
+      "texts": [
+        "Po Trafieniu krytycznym: Na stałe przenosi szansę na Trafienie krytyczne z tego przedmiotu na inny przedmiot po prawej.",
+        "Po Trafieniu krytycznym: Na stałe przenosi dwukrotność szansy na Trafienie krytyczne z tego przedmiotu na inny przedmiot po prawej.",
+        "Po Trafieniu krytycznym: Na stałe przenosi trzykrotność szansy na Trafienie krytyczne z tego przedmiotu na inny przedmiot po prawej.",
+        "Po Trafieniu krytycznym: Na stałe oddaje trzykrotność szansy na Trafienie krytyczne tego przedmiotu innemu przedmiotowi po prawej."
+      ]
+    },
+    "marrow": {
+      "name": "Strzała szpiku",
+      "texts": [
+        "Na początku walki: Zyskujesz premię +1 do Powtarzania za każde 50% szansy na Trafienie krytyczne.",
+        "Na początku walki: Zyskujesz premię +2 do Powtarzania za każde 50% szansy na Trafienie krytyczne.",
+        "Na początku walki: Zyskujesz premię +2 do Powtarzania oraz premię +2 do obrażeń za każde 50% szansy na Trafienie krytyczne.",
+        "Na początku walki: Na stałe zyskujesz +3 do Powtarzania oraz +2 do obrażeń za każde 50% do szansy na Trafienie krytyczne."
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Pierścień z Turnbound",
+      "texts": [
+        "Ten przedmiot zawsze ma takie same Rodzaje jak przedmioty w twojej wieży.",
+        "Ten przedmiot zawsze ma takie same Rodzaje jak przedmioty w twojej wieży. Na początku dnia: Zyskujesz +5 do obrażeń na stałe.",
+        "Ten przedmiot zawsze ma takie same Rodzaje jak przedmioty w twojej wieży. Na początku dnia: Zyskujesz +10 do obrażeń na stałe.",
+        "Ten przedmiot zawsze ma takie same Rodzaje jak przedmioty w twojej wieży. Na początku dnia: Zyskujesz +20 do obrażeń i +2 do Powtarzania na stałe."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Puszka Pandory",
+      "texts": [
+        "Przy aktywacji: Zyskujesz tutaj Slot Pandory. (Kopiuje przedmiot).",
+        "Przy aktywacji: Zyskujesz lub ulepszasz tutaj Slot Pandory.",
+        "Przy aktywacji: Zyskujesz lub ulepszasz tutaj Slot Pandory dwukrotnie.",
+        "Przy aktywacji: Zyskujesz lub ulepszasz tutaj Slot Pandory trzykrotnie."
+      ]
+    },
+    "crook": {
+      "name": "Pastorał",
+      "texts": [
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz losową Mniejszą Miksturę.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz 2 losowe Mniejsze Mikstury.",
+        "Za każdym razem, gdy to trafi Krytycznie, zyskujesz 1 losową Fiolkę i 2 losowe Mniejsze Mikstury.",
+        "Za każdym razem, gdy to trafi Krytycznie, zyskujesz 2 losowe Mikstury."
+      ]
+    },
+    "nightbloom": {
+      "name": "Nocny rozkwit",
+      "texts": [
+        "Za każdym razem, gdy używasz Mikstury, na stałe zyskujesz +1 do Tarczy.",
+        "Za każdym razem, gdy używasz Mikstury, na stałe zyskujesz +2 do Tarczy.",
+        "Za każdym razem, gdy używasz Mikstury, na stałe zyskujesz +3 do Tarczy i +1 do Leczenia.",
+        "Za każdym razem, gdy używasz Mikstury, na stałe zyskujesz +10 do Tarczy i +10 do Leczenia."
+      ]
+    },
+    "brew_today": {
+      "name": "Dzisiejszy wywar",
+      "texts": [
+        "Po aktywacji: Zyskujesz losową Fiolkę.",
+        "Po aktywacji: Zyskujesz 2 losowe Fiolki.",
+        "Po aktywacji: Zyskujesz 2 losowe zwykłe Mikstury.",
+        "Po aktywacji: Zyskujesz 4 losowe Mikstury."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Złowieszcza laska",
+      "texts": [
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, na stałe zyskujesz +5 do obrażeń.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, zyskujesz +10 do obrażeń na stałe.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, na stałe zyskujesz +20 do obrażeń.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, na stałe zyskujesz +50 do obrażeń."
+      ]
+    },
+    "simple_curses": {
+      "name": "Proste klątwy",
+      "texts": [
+        "Przy aktywacji: zyskujesz 1 losową Mniejszą Miksturę za każdy unikalny debuff.",
+        "Przy aktywacji: zyskujesz 2 losowe Mniejsze Mikstury za każdy unikalny debuff.",
+        "Przy aktywacji: zyskujesz 1 losową Fiolkę i 2 losowe Mniejsze Mikstury za każdy unikalny debuff.",
+        "Przy aktywacji: zyskujesz 1 losową Miksturę za każdy unikalny debuff."
+      ]
+    },
+    "candle": {
+      "name": "Świeczka",
+      "texts": [
+        "Po aktywacji: Zyskujesz ładunek wosku. Mikstury zużywają wosk, aby zapewnić twoim innym przedmiotom Wiedźmy +2 do obrażeń.",
+        "Po aktywacji: Zyskujesz 2 ładunki wosku. Mikstury zużywają wosk, aby zapewnić twoim innym przedmiotom Wiedźmy +4 do obrażeń.",
+        "Po aktywacji: Zyskujesz 3 ładunki wosku. Mikstury zużywają wosk, aby zapewnić twoim innym przedmiotom Wiedźmy +8 do obrażeń.",
+        "Mikstury zapewniają twoim innym przedmiotom Wiedźmy +20 do obrażeń."
+      ]
+    },
+    "potion_belt": {
+      "name": "Pas na mikstury",
+      "texts": [
+        "Na początku dnia: Zyskujesz losową Fiolkę.",
+        "Na początku dnia: Zyskujesz 2 losowe Fiolki.",
+        "Na początku dnia: Zyskujesz 3 losowe Mikstury.",
+        "Na początku dnia: Zyskujesz 10 losowych Mikstur."
+      ]
+    },
+    "cauldron": {
+      "name": "Kocioł",
+      "texts": [
+        "Użyj Mikstury wobec tego przedmiotu, by zyskać ładunek składników. Po aktywacji: Zużyj ładunek składników, by zyskać losową Miksturę.",
+        "Użyj Mikstury wobec tego przedmiotu, by zyskać ładunek składników. Po aktywacji: Zużyj ładunek składników, by zyskać 2 losowe Mikstury.",
+        "Użyj Mikstury wobec tego przedmiotu, by zyskać ładunek składników. Po aktywacji: Zużyj ładunek składników, by zyskać 3 losowe Mikstury.",
+        "Po aktywacji: Zyskaj losową Miksturę za każdy przedmiot Wiedźmy."
+      ]
+    },
+    "wand": {
+      "name": "Różdżka",
+      "texts": [
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, zyskujesz +1 do Powtarzania na stałe.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, zyskujesz +2 do Powtarzania na stałe.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, zyskujesz +4 do Powtarzania na stałe.",
+        "Za każdym razem, gdy użyjesz Mikstury wobec tego przedmiotu, zyskujesz +4 do Powtarzania i +15 do obrażeń na stałe."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Błyskawica na wynos",
+      "texts": [
+        "",
+        "",
+        "Powoduje dwukrotne Porażenie.",
+        "Powoduje czterokrotne Porażenie."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Nóż terenowy",
+      "texts": [
+        "Na początku walki: zyskaj +3 dodatkowych obrażeń za każdy Burzowy przedmiot.",
+        "Na początku walki: zyskaj +6 dodatkowych obrażeń za każdy Burzowy przedmiot.",
+        "Na początku walki: zyskaj +9 dodatkowych obrażeń i +6 dodatkowej szansy na Trafienie krytyczne za każdy Burzowy przedmiot.",
+        "Na początku walki: zyskaj trwale +15 obrażeń i szansy na Trafienie krytyczne za każdy Burzowy przedmiot."
+      ]
+    },
+    "morning_star": {
+      "name": "Morgensztern",
+      "texts": [
+        "Co 2 aktywacje: Zwiększasz obrażenia od Porażenia o 2 na stałe.",
+        "Co 2 aktywacje: Zwiększasz obrażenia od Porażenia o 4 na stałe.",
+        "Po aktywacji: Zwiększasz obrażenia od Porażenia o 4 na stałe.",
+        "Po aktywacji: Zwiększasz obrażenia od Porażenia o 10 na stałe."
+      ]
+    },
+    "storm_pike": {
+      "name": "Pika burzy",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 do Porażenia na stałe.",
+        "Po aktywacji: Zyskujesz +2 do Porażenia na stałe.",
+        "Po aktywacji: Na stałe zyskujesz +3 do Porażenia i zwiększasz obrażenia od Porażenia o 5.",
+        "Po aktywacji: Na stałe zyskujesz +4 do Porażenia i zwiększasz obrażenia od Porażenia o 20."
+      ]
+    },
+    "storm_guard": {
+      "name": "Osłona burzy",
+      "texts": [
+        "Po aktywacji: Zyskujesz +2 do obrażeń do Porażenia na stałe.",
+        "Po aktywacji: Zyskujesz +4 do obrażeń do Porażenia na stałe.",
+        "Po aktywacji: Zyskujesz +8 do obrażeń do Porażenia na stałe.",
+        "Po aktywacji i na początku walki: Zyskujesz +20 do obrażeń do Porażenia na stałe."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Kostur Zeusa",
+      "texts": [
+        "Oparzenia wygasają o 25% szybciej. Porażenie aktywuje się dwukrotnie.",
+        "Oparzenia wygasają o 50% szybciej. Porażenie aktywuje się trzykrotnie.",
+        "Oparzenia wygasają o 75% szybciej. Porażenie aktywuje się czterokrotnie.",
+        "Oparzenia wygasają o 150% szybciej. Porażenie aktywuje się natychmiast."
+      ]
+    },
+    "tempest": {
+      "name": "Nawałnica",
+      "texts": [
+        "Po aktywacji: Aktywujesz ładunek Porażenia u wroga.",
+        "Po aktywacji: Aktywujesz 2 ładunki Porażenia u wroga.",
+        "Po aktywacji: Aktywujesz 3 ładunki Porażenia u wroga.",
+        "Po aktywacji: Aktywujesz 4 ładunki Porażenia u wroga."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Diamentowy topór",
+      "texts": [
+        "Co 7 aktywacji poniższego przedmiotu zyskujesz premię +2 do Krwawienia i +2 do Porażenia.",
+        "Co 7 aktywacji poniższego przedmiotu zyskujesz premię +4 do Krwawienia i +4 do Porażenia.",
+        "Co 7 aktywacji poniższego przedmiotu zyskujesz premię +6 do Krwawienia i +6 do Porażenia.",
+        "Po każdej aktywacji poniższego przedmiotu: Zyskujesz +1 do Krwawienia i Porażenia na stałe."
+      ]
+    },
+    "skybolt": {
+      "name": "Podniebny bełt",
+      "texts": [
+        "Aktywujesz to, gdy wroga dotknie Porażenie. Nie może zyskać Porażenia.",
+        "Aktywujesz to dwukrotnie, gdy wroga dotknie Porażenie. Nie może zyskać Porażenia.",
+        "Aktywujesz to trzykrotnie, gdy wroga dotknie Porażenie.",
+        "Aktywujesz to sześciokrotnie, gdy wroga dotknie Porażenie."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Tajemna buława",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz losowe osłabienie na stałe.",
+        "Po aktywacji: Zyskujesz 2 losowe osłabienia na stałe."
+      ]
+    },
+    "voidspike": {
+      "name": "Kolec otchłani",
+      "texts": [
+        "Gdy wywołasz osłabienie, zyskujesz premię +2 do obrażeń.",
+        "Gdy wywołasz osłabienie, zyskujesz premię +4 do obrażeń.",
+        "Gdy wywołasz osłabienie, zyskujesz premię +8 do obrażeń.",
+        "Gdy zastosujesz osłabienie, zyskujesz +8 pkt. dodatkowych obrażeń na stałe."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Tajemny tasak",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz 2 losowe osłabienia na stałe.",
+        "Po aktywacji: Zyskujesz 4 losowe osłabienia na stałe."
+      ]
+    },
+    "wild_magic": {
+      "name": "Dzika magia",
+      "texts": [
+        "Na początku walki: Zmieniasz przedmiot po prawej w losowy, pusty przedmiot na stałe.",
+        "Na początku walki: Zmieniasz przedmiot po prawej w losowy 1-gwiazdkowy przedmiot na stałe.",
+        "Na początku walki: Zmieniasz przedmiot po prawej w losowy 2-gwiazdkowy przedmiot na stałe.",
+        "Na początku walki: Zmieniasz przedmiot po prawej w losowy 3-gwiazdkowy przedmiot na stałe."
+      ]
+    },
+    "runic_shield": {
+      "name": "Tarcza runiczna",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +1 losowe osłabienie.",
+        "Po aktywacji: Zyskujesz +1 losowe osłabienie za każdy Tajemny przedmiot."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Tajemna kula",
+      "texts": [
+        "Po aktywacji: Poniższy Tajemny przedmiot otrzyma +1 losowe osłabienie na stałe.",
+        "Po aktywacji: Poniższy Tajemny przedmiot dwukrotnie otrzyma +1 losowe osłabienie na stałe.",
+        "Po aktywacji: Poniższy Tajemny przedmiot czterokrotnie otrzyma +1 losowe osłabienie na stałe.",
+        "Po aktywacji: Poniższy Tajemny przedmiot sześciokrotnie otrzyma +1 losowe osłabienie na stałe i zostanie aktywowany."
+      ]
+    },
+    "void_stinger": {
+      "name": "Żądło otchłani",
+      "texts": [
+        "Gdy zastosujesz osłabienie, zyskujesz +1 do obrażeń na stałe.",
+        "Gdy zastosujesz osłabienie, zyskujesz +2 do obrażeń na stałe.",
+        "Gdy zastosujesz osłabienie, zyskujesz +4 do obrażeń na stałe.",
+        "Gdy zastosujesz osłabienie, zyskujesz +5 do obrażeń na stałe i losowe osłabienie."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Rozdzielacz dusz",
+      "texts": [
+        "Na początku walki: Zyskujesz premię +1 do Powtarzania za każde wyjątkowe osłabienie tego przedmiotu.",
+        "Na początku walki: Zyskujesz premię +2 do Powtarzania za każde wyjątkowe osłabienie tego przedmiotu.",
+        "Na początku walki: Zyskujesz premię +4 do Powtarzania i +5 do obrażeń za każde wyjątkowe osłabienie tego przedmiotu.",
+        "Na początku walki: Na stałe zyskujesz +4 do Powtarzania i +15 do obrażeń za każde wyjątkowe osłabienie tego przedmiotu."
+      ]
+    },
+    "snowflakes": {
+      "name": "Płatki śniegu",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zmniejsza czas odnowienia o 0,2 s na stałe.",
+        "Na początku walki: Zmniejsza czas odnowienia o 0,2 s na stałe. Powoduje dwukrotne Krwawienie."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Rubinowy nóż",
+      "texts": [
+        "",
+        "",
+        "Po pierwszej aktywacji: Zyskujesz +3 do Krwawienia na stałe.",
+        "Po pierwszej aktywacji: Zyskujesz +6 do Krwawienia na stałe."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Zatruty sztylet",
+      "texts": [
+        "",
+        "Po aktywacji: Zyskujesz premię +1 do Trucizny.",
+        "Po aktywacji: Zyskujesz +1 do Trucizny na stałe.",
+        "Po aktywacji: Zyskujesz +3 do Trucizny na stałe. Dwukrotnie wywołuje osłabienie."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Ametystowy łuk",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: 10% szans na wywołanie +12 do Krwawienia.",
+        "Po aktywacji: Zyskujesz premię +1 do Krwawienia i 10% szans na wywołanie +12 do Krwawienia."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Topazowa włócznia",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Wywołujesz 20 pkt. Krwawienia.",
+        "Na początku walki: Wywołujesz 40 pkt. Krwawienia."
+      ]
+    },
+    "amber": {
+      "name": "Bursztyn",
+      "texts": [
+        "Po aktywacji: Aktywujesz inny Kryształowy przedmiot po lewej.",
+        "Po aktywacji: Dwukrotnie aktywujesz inny Kryształowy przedmiot po lewej.",
+        "Po aktywacji: Trzykrotnie aktywujesz inny Kryształowy przedmiot po lewej.",
+        "Po aktywacji: Trzykrotnie aktywujesz inny Kryształowy przedmiot po lewej i zapewniasz mu +1 do Krwawienia na stałe."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Szmaragdowy miecz",
+      "texts": [
+        "Na początku walki: Twoje Kryształowe przedmioty otrzymują premię +1 do Krwawienia.",
+        "Na początku walki: Twoje Kryształowe przedmioty otrzymują premię +2 do Krwawienia.",
+        "Na początku walki: Twoje Kryształowe przedmioty otrzymują premię +4 do Krwawienia.",
+        "Na początku walki: Twoje Kryształowe przedmioty otrzymują +4 do Krwawienia na stałe."
+      ]
+    },
+    "shardfang": {
+      "name": "Odłamek kła",
+      "texts": [
+        "Aktywujesz to, gdy inny przedmiot wywoła Krwawienie. Nie może zyskać Krwawienia.",
+        "Aktywujesz to dwukrotnie, gdy inny przedmiot wywoła Krwawienie. Nie może zyskać Krwawienia.",
+        "Aktywujesz to trzykrotnie, gdy inny przedmiot wywoła Krwawienie.",
+        "Aktywujesz to czterokrotnie i wywołasz 5 dodatkowych punktów, gdy inny przedmiot wywoła Krwawienie."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Ostrze zmierzchu",
+      "texts": [
+        "Na początku walki: Zyskujesz +7 do obrażeń na stałe.",
+        "Na początku walki: Zyskujesz +14 do obrażeń na stałe.",
+        "Na początku walki: Zyskujesz +28 do obrażeń na stałe.",
+        "Na początku walki: Zyskujesz +100 do obrażeń na stałe."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Tarcza zmierzchu",
+      "texts": [
+        "Na początku walki: 100 pkt. Tarczy.",
+        "Na początku walki: 200 pkt. Tarczy.",
+        "Na początku walki: Tarcza równa się 20% maksymalnego zdrowia.",
+        "Na początku starcia i po aktywacji: Tarcza równa się 20% maksymalnego zdrowia."
+      ]
+    },
+    "trident": {
+      "name": "Trójząb",
+      "texts": [
+        "Na początku walki: Wywołujesz 5 pkt. Krwawienia.",
+        "Na początku walki: Wywołujesz 10 pkt. Krwawienia.",
+        "Na początku walki: Wywołujesz 20 pkt. Krwawienia. Wywołuje dwukrotne Krwawienie po trafieniu.",
+        "Na początku walki: Wywołujesz 40 pkt. Krwawienia. Wywołuje czterokrotne Krwawienie po trafieniu."
+      ]
+    },
+    "eclipse": {
+      "name": "Zaćmienie",
+      "texts": [
+        "Na początku walki: Zyskujesz +4 do obrażeń za każdy Mroczny przedmiot na stałe.",
+        "Na początku walki: Zyskujesz +8 do obrażeń za każdy Mroczny przedmiot na stałe.",
+        "Na początku walki: Zyskujesz +16 do obrażeń za każdy Mroczny przedmiot na stałe.",
+        "Na początku walki: Twoje Mroczne przedmioty otrzymują +30 do obrażeń na stałe."
+      ]
+    },
+    "executioner": {
+      "name": "Kat",
+      "texts": [
+        "Gdy wróg ma 15% HP lub mniej, zostaje natychmiast stracony.",
+        "Gdy wróg ma 20% HP lub mniej, zostaje natychmiast stracony.",
+        "Gdy wróg ma 25% HP lub mniej, zostaje natychmiast stracony.",
+        "Gdy wróg ma 40% HP lub mniej, zostaje natychmiast stracony."
+      ]
+    },
+    "decay": {
+      "name": "Rozkład",
+      "texts": [
+        "Na początku walki: zadaj 300 obrażeń.",
+        "Na początku walki: zadaj 600 obrażeń.",
+        "Na początku walki: zadaj 1000 obrażeń i nałóż 100 Trucizny.",
+        "Na początku walki: zadaj 2000 obrażeń i nałóż 200 Trucizny."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Mroczny naszyjnik",
+      "texts": [
+        "Po aktywacji: Aktywujesz efekty początku walki swoich przedmiotów.",
+        "Po aktywacji: Aktywujesz efekty początku walki swoich przedmiotów dwukrotnie.",
+        "Po aktywacji: Aktywujesz efekty początku walki swoich przedmiotów trzykrotnie.",
+        "Po aktywacji: Aktywujesz efekty początku walki swoich przedmiotów czterokrotnie."
+      ]
+    },
+    "bat_wing": {
+      "name": "Skrzydło nietoperza",
+      "texts": [
+        "Na początku walki: Zyskujesz +3 do Powtarzania na stałe.",
+        "Na początku walki: Zyskujesz +6 do Powtarzania na stałe.",
+        "Na początku walki: Zyskujesz +12 do Powtarzania i +25 do obrażeń na stałe.",
+        "Na początku walki: Na stałe zyskujesz premię do obrażeń równą współczynnikowi Powtarzania tego przedmiotu."
+      ]
+    },
+    "nightfall": {
+      "name": "Zmrok",
+      "texts": [
+        "Na początku walki: Zyskujesz +25 do obrażeń i +15% do szansy na Trafienie krytyczne na stałe.",
+        "Na początku walki: Zyskujesz +50 do obrażeń i +30% do szansy na Trafienie krytyczne na stałe.",
+        "Na początku walki: Zyskujesz +75 do obrażeń i +45% do szansy na Trafienie krytyczne na stałe.",
+        "Na początku walki: Na stałe zyskujesz +150 do obrażeń i +1 do Powtarzania."
+      ]
+    },
+    "elven_shield": {
+      "name": "Elfia tarcza",
+      "texts": [
+        "",
+        "",
+        "Na początku dnia: zyskaj trwale +8 Trucizny.",
+        "Na początku dnia: zyskaj trwale +20 Trucizny."
+      ]
+    },
+    "refined_spear": {
+      "name": "Dopracowana włócznia",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +12 do obrażeń na stałe.",
+        "Na początku starcia i po aktywacji: Zyskujesz +12 do obrażeń na stałe."
+      ]
+    },
+    "petal_staff": {
+      "name": "Płatkowy kostur",
+      "texts": [
+        "Po pierwszych 2 aktywacjach: Zyskujesz +1 do Trucizny na stałe.",
+        "Po pierwszych 2 aktywacjach: Zyskujesz +2 do Trucizny na stałe.",
+        "Po pierwszych 2 aktywacjach: Zyskujesz +4 do Trucizny na stałe.",
+        "Po aktywacji: Zyskujesz +5 do Trucizny na stałe i wywołujesz obrażenia od Trucizny u przeciwnika."
+      ]
+    },
+    "venomstrike": {
+      "name": "Uderzenie jadem",
+      "texts": [
+        "",
+        "",
+        "Gdy u wroga aktywuje się Trucizna, zyskujesz +1 do Trucizny na stałe.",
+        "Gdy u wroga aktywuje się Trucizna, zyskujesz +3 do Trucizny na stałe."
+      ]
+    },
+    "refined_bow": {
+      "name": "Dopracowany łuk",
+      "texts": [
+        "Na początku walki: Zyskujesz premię +1 do Powtarzania za każdy inny Elfi przedmiot.",
+        "Na początku walki: Zyskujesz premię +2 do Powtarzania za każdy inny Elfi przedmiot.",
+        "Na początku walki: Zyskujesz premię +4 do Powtarzania za każdy inny Elfi przedmiot.",
+        "Na początku walki: Aktywujesz to na zawsze."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Elficka kula",
+      "texts": [
+        "Po aktywacji: Powyższy Elfi przedmiot otrzymuje +1 do Powtarzania na stałe. Ten przedmiot nie może otrzymać Powtarzania.",
+        "Po aktywacji: Powyższy Elfi przedmiot otrzymuje +2 do Powtarzania na stałe. Ten przedmiot nie może otrzymać Powtarzania.",
+        "Po aktywacji: Powyższy Elfi przedmiot otrzymuje +4 do Powtarzania na stałe. Ten przedmiot nie może otrzymać Powtarzania.",
+        "Po aktywacji: Powyższy Elfi przedmiot otrzymuje +5 do Powtarzania na stałe i zostaje aktywowany."
+      ]
+    },
+    "venom_ring": {
+      "name": "Jadowity pierścień",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 do Trucizny za każdy przedmiot Trucizny na stałe.",
+        "Po aktywacji: Zyskujesz +2 do Trucizny za każdy przedmiot Trucizny na stałe.",
+        "Po aktywacji: Zyskujesz +16 do Trucizny na stałe.",
+        "Po aktywacji: Na stałe zyskujesz +20 do Trucizny. Nakłada Truciznę dwukrotnie."
+      ]
+    },
+    "wildfire": {
+      "name": "Dziki ogień",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +1 do Oparzeń na stałe.",
+        "Po aktywacji: Zyskujesz +2 do Oparzeń na stałe."
+      ]
+    },
+    "flare": {
+      "name": "Flara",
+      "texts": [
+        "Po aktywacji: Twoje przedmioty Oparzeń otrzymują premię +1 do Oparzeń.",
+        "Po aktywacji: Twoje przedmioty Oparzeń otrzymują premię +2 do Oparzeń.",
+        "Po aktywacji: Twoje przedmioty Oparzeń otrzymują premię +4 do Oparzeń.",
+        "Po aktywacji: Twoje przedmioty Oparzeń otrzymują +2 do Oparzeń na stałe."
+      ]
+    },
+    "molten_bow": {
+      "name": "Stopiony łuk",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +2 do Oparzeń na stałe.",
+        "Po aktywacji: Zyskujesz +1 do Oparzeń na stałe."
+      ]
+    },
+    "fire_mace": {
+      "name": "Ognista buława",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +3 do Oparzeń na stałe.",
+        "Po aktywacji: Zyskujesz +6 do Oparzeń na stałe."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Płomienny byk",
+      "texts": [
+        "Gdy wywołasz Oparzenia, zyskujesz premię do Tarczy w wysokości ich równowartości.",
+        "Gdy wywołasz Oparzenia, zyskujesz premię do Tarczy w wysokości ich dwukrotności.",
+        "Gdy wywołasz Oparzenia, wywołujesz 5 dodatkowych punktów i zyskujesz premię do Tarczy w wysokości ich dwukrotności.",
+        "Gdy wywołasz Oparzenia, zyskujesz Tarczę w wysokości ich dwukrotności na stałe."
+      ]
+    },
+    "fire_orb": {
+      "name": "Kula ognia",
+      "texts": [
+        "Po aktywacji: Przedmiot Płomienia po prawej otrzymuje +1 do Oparzeń na stałe.",
+        "Po aktywacji: Przedmiot Płomienia po prawej otrzymuje +2 do Oparzeń na stałe.",
+        "Po aktywacji: Inny przedmiot Płomienia po prawej otrzymuje +2 do Oparzeń na stałe i zostaje aktywowany.",
+        "Po aktywacji: Na stałe dodaj przedmiotowi Płomienia po prawej +4 do Oparzeń i aktywuj go dwukrotnie."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Płomienny topór wojenny",
+      "texts": [
+        "Gdy wywołasz Oparzenia, zyskujesz premię do obrażeń w wysokości ich równowartości.",
+        "Gdy wywołasz Oparzenia, zyskujesz premię do obrażeń w wysokości ich dwukrotności.",
+        "Gdy wywołasz Oparzenia, zyskujesz tyle samo obrażeń na stałe.",
+        "Gdy wywołasz Oparzenia, zyskujesz dwukrotność dodatkowych obrażeń na stałe."
+      ]
+    },
+    "doom_guide": {
+      "name": "Przewodnik po zagładzie",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz premię +500 do Oparzeń.",
+        "Na początku walki: Zyskujesz +500 do Oparzeń na stałe."
+      ]
+    },
+    "icy_axe": {
+      "name": "Lodowy topór",
+      "texts": [
+        "",
+        "",
+        "Po pierwszej aktywacji: Aktywujesz ten przedmiot jeszcze raz.",
+        "Po pierwszej aktywacji: Aktywujesz ten przedmiot jeszcze 2 razy."
+      ]
+    },
+    "ice_spear": {
+      "name": "Lodowa włócznia",
+      "texts": [
+        "Po aktywacji: Zyskujesz +2% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Zyskujesz +4% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Zyskujesz +8% do szansy na Trafienie krytyczne i +4 do obrażeń na stałe.",
+        "Po aktywacji: Zyskujesz +16% do szansy na Trafienie krytyczne i +8 do obrażeń na stałe."
+      ]
+    },
+    "coldshot": {
+      "name": "Zimny strzał",
+      "texts": [
+        "Aktywujesz to, gdy aktywuje się inny przedmiot Mrozu.",
+        "Aktywujesz to dwukrotnie, gdy aktywuje się inny przedmiot Mrozu.",
+        "Aktywujesz to czterokrotnie, gdy aktywuje się inny przedmiot Mrozu.",
+        "Gdy aktywuje się inny przedmiot Mrozu, aktywujesz to pięciokrotnie i zyskujesz premię +5 do obrażeń."
+      ]
+    },
+    "glacier": {
+      "name": "Lodowiec",
+      "texts": [
+        "Po każdej aktywacji przedmiotu Mrozu zyskujesz +2% do szansy na Trafienie krytyczne na stałe.",
+        "Po każdej aktywacji przedmiotu Mrozu zyskujesz +4% do szansy na Trafienie krytyczne na stałe.",
+        "Po każdej aktywacji przedmiotu Mrozu zyskujesz +8% do szansy na Trafienie krytyczne i +5 do obrażeń na stałe.",
+        "Po każdej aktywacji przedmiotu Mrozu zyskujesz +16% do szansy na Trafienie krytyczne i +10 do obrażeń na stałe."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Zamrożona kula",
+      "texts": [
+        "Po aktywacji: Aktywujesz inne przedmioty Mrozu.",
+        "Po aktywacji: Aktywujesz inne przedmioty Mrozu dwukrotnie.",
+        "Po aktywacji: Aktywujesz inne przedmioty Mrozu trzykrotnie.",
+        "Po aktywacji: Czterokrotnie aktywujesz inne przedmioty Mrozu i zapewniasz im premię +50% do szansy na Trafienie krytyczne."
+      ]
+    },
+    "frostbound": {
+      "name": "Okowy mrozu",
+      "texts": [
+        "Przy każdym Trafieniu krytycznym jakiegoś przedmiotu zyskujesz +2 do obrażeń na stałe.",
+        "Przy każdym Trafieniu krytycznym jakiegoś przedmiotu zyskujesz +4 do obrażeń na stałe.",
+        "Przy każdym Trafieniu krytycznym jakiegoś przedmiotu zyskujesz +8 do obrażeń na stałe.",
+        "Przy każdym Trafieniu krytycznym jakiegoś przedmiotu wszystkie twoje przedmioty otrzymują +8 do obrażeń na stałe."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Szafirowy amulet",
+      "texts": [
+        "Zwiększasz mnożnik obrażeń przy Trafieniu krytycznym z x2 na x2.5.",
+        "Zwiększasz mnożnik obrażeń przy Trafieniu krytycznym z x2 na x3.",
+        "Zwiększasz mnożnik obrażeń przy Trafieniu krytycznym z x2 na x3.5.",
+        "Zwiększasz mnożnik obrażeń przy Trafieniu krytycznym z x2 na x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Uścisk zimy",
+      "rarity": "legendarny przedmiot",
+      "texts": [
+        "Gdy zaliczysz Trafienie krytyczne, zyskujesz premię +1 do Powtarzania.",
+        "Gdy zaliczysz Trafienie krytyczne, zyskujesz premię +2 do Powtarzania.",
+        "Gdy zaliczysz Trafienie krytyczne, zyskujesz +2 do Powtarzania na stałe.",
+        "Gdy zaliczysz Trafienie krytyczne, zyskujesz +2 do Powtarzania i +2 do obrażeń na stałe."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Młot paladyna",
+      "texts": [
+        "Po aktywacji: Jeśli masz ponad 25 pkt. osłabienia, usuwasz 5 z nich.",
+        "Po aktywacji: Jeśli masz ponad 25 pkt. osłabienia, usuwasz 10 z nich.",
+        "Po aktywacji: Usuwasz 15 pkt. ze wszystkich osłabień.",
+        "Po aktywacji: Usuwasz 20 pkt. ze wszystkich osłabień i zyskujesz +5 do Leczenia na stałe."
+      ]
+    },
+    "divine_axe": {
+      "name": "Boski topór",
+      "texts": [
+        "Co 3 aktywacje: Usuwasz 5 pkt. z każdego osłabienia.",
+        "Co 3 aktywacje: Usuwasz 10 pkt. z każdego osłabienia.",
+        "Co 3 aktywacje: Usuwasz 20 pkt. z każdego osłabienia.",
+        "Po aktywacji: Usuwasz 20 pkt. z każdego osłabienia."
+      ]
+    },
+    "healing_word": {
+      "name": "Lecznicze słowo",
+      "texts": [
+        "Po aktywacji: Zyskujesz premię +3 do Leczenia.",
+        "Po aktywacji: Zyskujesz premię +6 do Leczenia.",
+        "Po aktywacji: Zyskujesz premię +12 do Leczenia.",
+        "Po aktywacji: Zyskujesz +12 do Leczenia na stałe."
+      ]
+    },
+    "lightblade": {
+      "name": "Świetliste ostrze",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +200 do maksymalnego zdrowia.",
+        "Po aktywacji: Zyskujesz +400 do maksymalnego zdrowia."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Przysięga uzdrowiciela",
+      "texts": [
+        "Aktywujesz to, gdy inny przedmiot wykona Leczenie.",
+        "Aktywujesz to dwukrotnie, gdy inny przedmiot wykona Leczenie.",
+        "Gdy inny przedmiot wykona Leczenie, zyskujesz premię +2 do Leczenia i aktywujesz to trzykrotnie.",
+        "Aktywujesz to czterokrotnie i zyskujesz +3 do Leczenia na stałe, gdy inny przedmiot wykona Leczenie."
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +1 do Powtarzania i +10 do Leczenia na stałe.",
+        "Na początku walki: Zyskujesz +2 do Powtarzania i +20 do Leczenia na stałe."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Święta pieczęć",
+      "texts": [
+        "Po aktywacji: Aktywujesz inny Święty przedmiot po lewej.",
+        "Po aktywacji: Aktywujesz inny Święty przedmiot po lewej dwukrotnie.",
+        "Po aktywacji: Aktywujesz inny Święty przedmiot po lewej trzykrotnie.",
+        "Po aktywacji: Czterokrotnie aktywujesz Święty przedmiot po lewej i dajesz mu +50 do Leczenia na stałe."
+      ]
+    },
+    "redemption": {
+      "name": "Odkupienie",
+      "texts": [
+        "Przy każdym Leczeniu zyskujesz +1 do obrażeń i +2 do Leczenia na stałe.",
+        "Przy każdym Leczeniu zyskujesz +2 do obrażeń i +4 do Leczenia na stałe.",
+        "Przy każdym Leczeniu zyskujesz +4 do obrażeń i +8 do Leczenia na stałe.",
+        "Przy każdym Leczeniu zyskujesz +4 do obrażeń i +8 do Leczenia na stałe. Następnie aktywujesz to."
+      ]
+    },
+    "protector": {
+      "name": "Obrońca",
+      "texts": [
+        "Po aktywacji: Usuwasz 20% swoich osłabień.",
+        "Po aktywacji: Usuwasz 40% swoich osłabień.",
+        "Po aktywacji: Usuwasz 60% swoich osłabień.",
+        "Po aktywacji: Usuwasz 80% swoich osłabień."
+      ]
+    },
+    "moon_knife": {
+      "name": "Nóż księżyca",
+      "texts": [
+        "Po pozyskaniu: Zyskujesz również +16 PD.",
+        "Po pozyskaniu: Zyskujesz również +24 PD.",
+        "Po pozyskaniu: Zyskujesz również +32 PD.",
+        "Po pozyskaniu: Zyskujesz również kolejny poziom. Po aktywacji: Zyskujesz obrażenia równe dwukrotności swojego poziomu na stałe."
+      ]
+    },
+    "silver_lance": {
+      "name": "Srebrna lanca",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zadajesz 10 pkt. dodatkowych obrażeń.",
+        "Po aktywacji: Zadajesz 30 pkt. dodatkowych obrażeń."
+      ]
+    },
+    "crescentshot": {
+      "name": "Strzał półksiężyca",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz premię +1 do obrażeń.",
+        "Po aktywacji: Zyskujesz +2 do obrażeń na stałe."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Księżycowy kodeks",
+      "texts": [
+        "Gdy awansujesz, zyskujesz +1 do Powtarzania na stałe.",
+        "Gdy awansujesz, zyskujesz +2 do Powtarzania na stałe.",
+        "Gdy awansujesz, zyskujesz +4 do Powtarzania na stałe.",
+        "Gdy awansujesz, zyskujesz +4 do Powtarzania i +25 obrażeń na stałe."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lazuryt",
+      "texts": [
+        "Po aktywacji: Inne twoje przedmioty Księżyca otrzymują +2 do obrażeń na stałe.",
+        "Po aktywacji: Inne twoje przedmioty Księżyca otrzymują +4 do obrażeń na stałe.",
+        "Po aktywacji: Inne twoje przedmioty Księżyca otrzymują +6 do obrażeń na stałe.",
+        "Po aktywacji: Inne twoje przedmioty Księżyca otrzymują +6 do obrażeń i +3% do szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "high_blade": {
+      "name": "Wysokie ostrze",
+      "texts": [
+        "Na początku walki: Zmniejsza czas odnowienia o 0,2 s za każdy przedmiot Księżyca na stałe.",
+        "Na początku walki: Zmniejsza czas odnowienia o 0,4 s za każdy przedmiot Księżyca na stałe.",
+        "Na początku walki: Zyskujesz +5 do obrażeń za każdy przedmiot Księżyca na stałe.",
+        "Na początku walki: Zyskujesz +10 do obrażeń za każdy przedmiot Księżyca na stałe."
+      ]
+    },
+    "moonstone": {
+      "name": "Kamień księżyca",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +2 do obrażeń za każdy przedmiot Księżyca na stałe.",
+        "Na początku walki: Zyskujesz +4 do obrażeń za każdy przedmiot Księżyca na stałe."
+      ]
+    },
+    "moonveil": {
+      "name": "Całun księżyca",
+      "texts": [
+        "Na początku walki: Twoje przedmioty Księżyca otrzymują premię +1 do Powtarzania.",
+        "Na początku walki: Twoje przedmioty Księżyca otrzymują premię +2 do Powtarzania.",
+        "Na początku walki: Twoje przedmioty Księżyca otrzymują premię +4 do Powtarzania.",
+        "Na początku walki: Twoje przedmioty Księżyca otrzymują +4 do Powtarzania na stałe."
+      ]
+    },
+    "bone_club": {
+      "name": "Maczuga z kości",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Zyskujesz +3 do obrażeń na stałe.",
+        "Po aktywacji: Zyskujesz +6 do obrażeń na stałe."
+      ]
+    },
+    "regular_bow": {
+      "name": "Zwykły łuk",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +3 do obrażeń na stałe.",
+        "Na początku walki: Jeśli to twój jedyny przedmiot, zyskujesz +10 do obrażeń i +3 do Powtarzania na stałe."
+      ]
+    },
+    "regular_goat": {
+      "name": "Najlepszy w historii"
+    },
+    "sturdy_shield": {
+      "name": "Twarda tarcza",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +10 do Tarczy na stałe.",
+        "Na początku starcia i po aktywacji: Zyskujesz +10 do Tarczy na stałe."
+      ]
+    },
+    "chopper": {
+      "name": "Siekiera",
+      "texts": [
+        "Na początku walki: Twoje Topory otrzymują +4 do obrażeń na stałe.",
+        "Na początku walki: Twoje Topory otrzymują +8 do obrażeń na stałe.",
+        "Na początku walki: Twoje Topory otrzymują +16 do obrażeń i +10% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Twoje Topory otrzymują +16 do obrażeń i +10% do szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "novice_blade": {
+      "name": "Ostrze nowicjusza",
+      "texts": [
+        "",
+        "",
+        "Po aktywacji: Niszczysz 40% Tarczy przeciwnika.",
+        "Po aktywacji: Niszczysz 80% Tarczy przeciwnika."
+      ]
+    },
+    "spyglass": {
+      "name": "Luneta",
+      "texts": [
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują +5% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują +10% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują +20% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują +40% do szansy na Trafienie krytyczne i +10 do obrażeń na stałe."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Ostra stal",
+      "texts": [
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +1 do obrażeń na stałe.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +2 do obrażeń na stałe.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +4 do obrażeń na stałe.",
+        "Gdy zaliczy Trafienie krytyczne, zapewniasz swoim przedmiotom +5 do obrażeń na stałe."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Kolczasta buława",
+      "texts": [
+        "Na początku walki: Zyskujesz +5 do obrażeń za każdą Buławę na stałe.",
+        "Na początku walki: Zyskujesz +10 do obrażeń za każdą Buławę na stałe.",
+        "Na początku walki: Zyskujesz +15 do obrażeń i 3% do szansy na Trafienie krytyczne za każdą Buławę na stałe.",
+        "Na początku walki: Zyskujesz +20 do obrażeń i 6% do szansy na Trafienie krytyczne za każdą Buławę na stałe."
+      ]
+    },
+    "brass_knife": {
+      "name": "Mosiężny nóż",
+      "texts": [
+        "Po aktywacji: Zyskujesz +5 do złota i zmniejszasz tę liczbę o 1.",
+        "Po aktywacji: Zyskujesz +8 do złota i zmniejszasz tę liczbę o 1.",
+        "Po aktywacji: Zyskujesz +12 do złota i +2 do przychodu, a potem zmniejszasz te liczby o 1.",
+        "Po aktywacji: Zyskujesz +15 do złota i +4 do przychodu, a potem zmniejszasz te liczby o 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Księga łowcy",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 do obrażeń na stałe.",
+        "Po aktywacji: Zyskujesz +2 do obrażeń na stałe.",
+        "Po aktywacji: Zyskujesz +3 do obrażeń i 5% szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Zyskujesz +6 do obrażeń i 10% szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "sword_techniques": {
+      "name": "Techniki fechtunku mieczem",
+      "texts": [
+        "Po aktywacji: Poniższy Miecz otrzymuje +3 do obrażeń i +5% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Poniższy Miecz otrzymuje +6 do obrażeń i +10% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Poniższy Miecz otrzymuje +10 do obrażeń i +15% do szansy na Trafienie krytyczne na stałe.",
+        "Po aktywacji: Wszystkie twoje Miecze otrzymują +20 do obrażeń i +20% do szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "how_to_grow": {
+      "name": "Jak się rozwijać",
+      "texts": [
+        "Po aktywacji: Elfi przedmiot po prawej otrzyma +3 do obrażeń na stałe.",
+        "Po aktywacji: Elfi przedmiot po prawej otrzyma +6 do obrażeń na stałe.",
+        "Po aktywacji: Elfi przedmiot po prawej otrzyma +12 do obrażeń na stałe.",
+        "Po aktywacji: Wszystkie twoje Elfie przedmioty otrzymują +12 do obrażeń na stałe."
+      ]
+    },
+    "modern_archery": {
+      "name": "Nowoczesne łucznictwo",
+      "texts": [
+        "Po aktywacji: Łuk po lewej zyskuje +1 do Powtarzania na stałe.",
+        "Po aktywacji: Łuk po lewej zyskuje +2 do Powtarzania na stałe.",
+        "Po aktywacji: Wszystkie twoje Łuki na stałe otrzymują +3 do Powtarzania.",
+        "Po aktywacji: Wszystkie twoje Łuki otrzymują +6 do Powtarzania i +10 do obrażeń na stałe."
+      ]
+    },
+    "goblet": {
+      "name": "Czara",
+      "texts": [
+        "Na początku dnia: Zwiększasz wartość przy sprzedaży o 15.",
+        "Na początku dnia: Zwiększasz wartość przy sprzedaży o 30.",
+        "Na początku dnia: Zwiększasz wartość przy sprzedaży o 60 i tworzysz 15 szt. złota.",
+        "Na początku dnia: Zwiększasz wartość przy sprzedaży o 120 i tworzysz 30 szt. złota."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Czara Midasa",
+      "texts": [
+        "Każdego dnia zwiększasz wartość przy sprzedaży o 15. Na początku walki: Zyskujesz premię do obrażeń równą wartości przedmiotu przy sprzedaży.",
+        "Każdego dnia zwiększasz wartość przy sprzedaży o 30. Na początku walki: Zyskujesz premię do obrażeń równą wartości przedmiotu przy sprzedaży.",
+        "Każdego dnia zwiększasz wartość przy sprzedaży o 60 i zyskujesz 15 szt. złota. Na początku walki: Zyskujesz premię do obrażeń równą wartości przedmiotu przy sprzedaży.",
+        "Każdego dnia zwiększasz wartość przy sprzedaży o 120 i zyskujesz 30 szt. złota. Na początku walki: Zyskujesz premię do obrażeń równą wartości przedmiotu przy sprzedaży."
+      ]
+    },
+    "log": {
+      "name": "Kłoda",
+      "rarity": "Pospolity przedmiot",
+      "texts": [
+        "To zwykła kłoda.",
+        "Dosyć gruba.",
+        "To naprawdę POTĘŻNA KŁODA.",
+        "Po aktywacji: Zadajesz 1000 pkt. dodatkowych obrażeń. Oberwiesz kłodą, synu."
+      ]
+    },
+    "mace_study": {
+      "name": "Badania buław",
+      "texts": [
+        "Po aktywacji: Poniższa Buława otrzymuje premię +1 do Powtarzania.",
+        "Po aktywacji: Poniższa Buława otrzymuje premię +2 do Powtarzania.",
+        "Po aktywacji: Poniższa Buława otrzymuje premię +4 do Powtarzania i +3 do obrażeń na stałe.",
+        "Po aktywacji: Wszystkie twoje Buławy otrzymują +4 do Powtarzania i +3 do obrażeń na stałe."
+      ]
+    },
+    "lifeguard": {
+      "name": "Ratownik",
+      "texts": [
+        "Po aktywacji: Usuwasz 2 pkt. z każdego osłabienia.",
+        "Po aktywacji: Usuwasz 5 pkt. z każdego osłabienia.",
+        "Po aktywacji: Usuwasz 10 pkt. z każdego osłabienia.",
+        "Po aktywacji: Usuwasz 30 pkt. z każdego osłabienia."
+      ]
+    },
+    "noble_spear": {
+      "name": "Szlachetna włócznia",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Zyskujesz +50 do obrażeń na stałe.",
+        "Na początku starcia i po aktywacji: Zyskujesz +50 do obrażeń na stałe."
+      ]
+    },
+    "hook": {
+      "name": "Hak",
+      "texts": [
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +2 do złota.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +4 do złota.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz +6 do złota.",
+        "Gdy zaliczy Trafienie krytyczne, zyskujesz 2 czary."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Księga ostrzy",
+      "texts": [
+        "Na początku walki: Jeśli posiadasz co najmniej 3 Sztylety, zyskujesz premię +4 do Powtarzania.",
+        "Na początku walki: Jeśli posiadasz co najmniej 3 Sztylety, zyskujesz premię +8 do Powtarzania.",
+        "Na początku walki: Jeśli posiadasz co najmniej 3 Sztylety, zyskujesz premię +16 do Powtarzania.",
+        "Na początku walki: Jeśli posiadasz co najmniej 3 Sztylety, aktywujesz ten przedmiot na zawsze."
+      ]
+    },
+    "bulwark": {
+      "name": "Bastion",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 do Tarczy na stałe.",
+        "Po aktywacji: Zyskujesz +2 do Tarczy na stałe.",
+        "Po aktywacji: Zyskujesz +4 do Tarczy na stałe.",
+        "Po aktywacji: Zyskujesz +8 do Tarczy na stałe. Na początku walki: Aktywujesz ten przedmiot trzykrotnie."
+      ]
+    },
+    "nugget": {
+      "name": "Mosiężna tarcza",
+      "texts": [
+        "Co 3 aktywacje: Zyskujesz +2 do złota.",
+        "Co 3 aktywacje: Zyskujesz +4 do złota.",
+        "Co 3 aktywacje: Zyskujesz +4 do złota i +1 do przychodu.",
+        "Po aktywacji: Zyskujesz +4 do złota i +1 do przychodu."
+      ]
+    },
+    "woodchopping": {
+      "name": "Rąbanie drewna",
+      "texts": [
+        "Po aktywacji: Wszystkie twoje Topory otrzymują +3 do obrażeń za każdy wyjątkowy Topór na stałe.",
+        "Po aktywacji: Wszystkie twoje Topory otrzymują +6 do obrażeń za każdy wyjątkowy Topór na stałe.",
+        "Po aktywacji: Wszystkie twoje Topory otrzymują +12 do obrażeń za każdy wyjątkowy Topór na stałe.",
+        "Po aktywacji: Wszystkie twoje Topory otrzymują +24 do obrażeń i +5% do szansy na Trafienie krytyczne za każdy wyjątkowy Topór na stałe."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Przywołanie włóczni",
+      "texts": [
+        "Po aktywacji: Zyskujesz czystą kopię poniższej Włóczni.",
+        "Po aktywacji: Zyskujesz 2 czyste kopie poniższej Włóczni.",
+        "Po aktywacji: Zyskujesz 3 czyste kopie poniższej Włóczni.",
+        "Po aktywacji: Zyskujesz 6 czystych kopii poniższej Włóczni."
+      ]
+    },
+    "midas_diary": {
+      "name": "Pamiętnik Midasa",
+      "texts": [
+        "Gdy ten przedmiot lub Sztylet się aktywują: Zyskujesz +1 do złota.",
+        "Gdy ten przedmiot lub Sztylet się aktywują: Zyskujesz +2 do złota.",
+        "Gdy ten przedmiot lub Sztylet się aktywują: Zyskujesz +3 do złota i +1 do przychodu.",
+        "Gdy ten przedmiot lub Sztylet się aktywują: Zyskujesz +6 do złota i +2 do przychodu."
+      ]
+    },
+    "toxins": {
+      "name": "Toksyny",
+      "texts": [
+        "Po aktywacji: Wywołujesz obrażenia od Trucizny u przeciwnika.",
+        "Po aktywacji: Dwukrotnie wywołujesz obrażenia od Trucizny u przeciwnika.",
+        "Po aktywacji: Aktywuj obrażenia od Trucizny na wrogu trzykrotnie.",
+        "Po aktywacji: Aktywuj obrażenia od Trucizny na wrogu 4 razy."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Mityczna rózga",
+      "texts": [
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotu, zyskujesz +5 do obrażeń na stałe.",
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotu, zyskujesz +10 do obrażeń na stałe.",
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotu, zyskujesz +15 do obrażeń na stałe.",
+        "Po aktywacji: Zyskujesz +30 do obrażeń i +5% do szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Rózga Bonka"
+    },
+    "time_pendant": {
+      "name": "Naszyjnik czasu",
+      "texts": [
+        "Po aktywacji: Aktualny czas odnowienia poniższego przedmiotu zostaje skrócony o 1 s.",
+        "Po aktywacji: Aktualny czas odnowienia poniższego przedmiotu zostaje skrócony o 2 s.",
+        "Po aktywacji: Aktualny czas odnowienia poniższego przedmiotu zostaje skrócony o 4 s.",
+        "Po aktywacji: Aktywujesz poniższy przedmiot."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Skrzynia ze skarbami",
+      "texts": [
+        "Po sprzedaży: Zyskujesz 2 czary.",
+        "Po sprzedaży: Zyskujesz 4 czary.",
+        "Po sprzedaży: Zyskujesz 8 czar.",
+        "Po sprzedaży: Zyskujesz 8 czar, 40 szt. złota i +40 do przychodu."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Łapacz snów",
+      "texts": [
+        "Po aktywacji: trwale skraca czas odnowienia przedmiotu powyżej o 5%.",
+        "Po aktywacji: trwale skraca czas odnowienia przedmiotu powyżej o 10%.",
+        "Po aktywacji: trwale skraca czas odnowienia przedmiotu powyżej o 15%.",
+        "Po aktywacji: trwale ustawia czas odnowienia przedmiotu powyżej na 1 s."
+      ]
+    },
+    "wardbinder": {
+      "name": "Spoiwo totemów",
+      "texts": [
+        "Po aktywacji: Aktywujesz sąsiednie Tarcze.",
+        "Po aktywacji: Aktywujesz sąsiednie Tarcze dwukrotnie.",
+        "Po aktywacji: Aktywujesz sąsiednie Tarcze czterokrotnie.",
+        "Po aktywacji: Aktywujesz wszystkie Tarcze sześciokrotnie."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Zew natury",
+      "texts": [
+        "Po aktywacji: Poniższy przedmiot otrzymuje premię +1 do Powtarzania.",
+        "Po aktywacji: Poniższy przedmiot otrzymuje premię +2 do Powtarzania.",
+        "Po aktywacji: Poniższy przedmiot otrzymuje premię +3 do Powtarzania.",
+        "Po aktywacji: Poniższy przedmiot otrzymuje +4 do Powtarzania na stałe."
+      ]
+    },
+    "life_essence": {
+      "name": "Smocza kula",
+      "texts": [
+        "Po aktywacji: Zyskujesz +50 do maksymalnego zdrowia na stałe (możliwe Trafienie krytyczne!).",
+        "Po aktywacji: Zyskujesz +100 do maksymalnego zdrowia na stałe (możliwe Trafienie krytyczne!).",
+        "Po aktywacji: Zyskujesz +200 do maksymalnego zdrowia na stałe (możliwe Trafienie krytyczne!).",
+        "Po aktywacji: Zyskujesz +400 do maksymalnego zdrowia i +8 do złota na stałe (możliwe Trafienie krytyczne!)."
+      ]
+    },
+    "nightquill": {
+      "name": "Nocne pióro",
+      "texts": [
+        "Twoje efekty z początku walki aktywują się o 1 raz więcej.",
+        "Twoje efekty z początku walki aktywują się o 2 razy więcej.",
+        "Twoje efekty z początku walki aktywują się o 3 razy więcej.",
+        "Twoje efekty z początku walki aktywują się o 6 razy więcej."
+      ]
+    },
+    "astral_hammer": {
+      "name": "Gwiezdny młot",
+      "texts": [
+        "Na początku walki: Jeśli posiadasz co najmniej 4 Buławy, skracasz czas odnowienia do 1 s.",
+        "Na początku walki: Jeśli posiadasz co najmniej 4 Buławy, skracasz czas odnowienia do 0,5 s.",
+        "Na początku walki: Skracasz czas odnowienia do 0,5 s i zyskujesz +3 do obrażeń za każdą Buławę.",
+        "Na początku walki: Zyskujesz +50 do obrażeń i aktywujesz to na zawsze."
+      ]
+    },
+    "warhorn": {
+      "name": "Róg wojenny",
+      "texts": [
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują premię do obrażeń równą ich szansie na Trafienie krytyczne.",
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują premię do obrażeń równą dwukrotności ich szansy na Trafienie krytyczne.",
+        "Po aktywacji: Sąsiadujące przedmioty otrzymują premię do obrażeń równą czterokrotności ich szansy na Trafienie krytyczne.",
+        "Po aktywacji: Wszystkie twoje przedmioty otrzymują premię do obrażeń równą sześciokrotności ich szansy na Trafienie krytyczne."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Zagubiony fragment",
+      "texts": [
+        "Po aktywacji: Powyższy przedmiot otrzymuje premię +1 do Powtarzania, a czas odnowienia tego przedmiotu wydłuża się o 4 s.",
+        "Po aktywacji: Powyższy przedmiot otrzymuje premię +1 do Powtarzania, a czas odnowienia tego przedmiotu wydłuża się o 2 s.",
+        "Po aktywacji: Powyższy przedmiot otrzymuje premię +1 do Powtarzania.",
+        "Po aktywacji: Powyższy przedmiot otrzymuje +1 do Powtarzania na stałe."
+      ]
+    },
+    "trigem": {
+      "name": "Potrójny klejnot",
+      "texts": [
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotów, twoje przedmioty otrzymują +5 do obrażeń na stałe.",
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotów, twoje przedmioty otrzymują +10 do obrażeń na stałe.",
+        "Po aktywacji: Jeśli posiadasz tylko wyjątkowe Rodzaje przedmiotów, twoje przedmioty otrzymują +20 do obrażeń na stałe.",
+        "Po aktywacji: Twoje przedmioty otrzymują +40 do obrażeń i +15% do szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Kobaltowa włócznia",
+      "texts": [
+        "Przesuń Włócznie tutaj, aby je zużyć oraz pozyskać wartość ich obrażeń i szansy na Trafienie krytyczne na stałe.",
+        "Przesuń Włócznie tutaj, aby je zużyć oraz pozyskać dwukrotność ich obrażeń i szansy na Trafienie krytyczne na stałe.",
+        "Przesuń Włócznie tutaj, aby je zużyć oraz pozyskać czterokrotność ich obrażeń i szansy na Trafienie krytyczne na stałe.",
+        "Przesuń Włócznie tutaj, aby je zużyć oraz pozyskać ośmiokrotność ich obrażeń i szansy na Trafienie krytyczne na stałe."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Tarcza wojownika",
+      "texts": [
+        "Za każdym razem, gdy zyskasz Tarczę, zadajesz 50 pkt. obrażeń.",
+        "Za każdym razem, gdy zyskasz Tarczę, zadajesz 100 pkt. obrażeń.",
+        "Za każdym razem, gdy zyskasz Tarczę, zyskujesz dodatkowe 50 pkt. i zadajesz 200 pkt. obrażeń.",
+        "Za każdym razem, gdy zyskasz Tarczę, zyskujesz dodatkowe 200 pkt. i zadajesz 400 pkt. obrażeń."
+      ]
+    },
+    "anvil": {
+      "name": "Kowadło",
+      "texts": [
+        "Po aktywacji: Zyskujesz +1 ładunek żelaza za każdy Miecz. Przy 20 ładunkach: Zyskujesz losowe wykute ostrze.",
+        "Po aktywacji: Zyskujesz +2 ładunki żelaza za każdy Miecz. Przy 20 ładunkach: Zyskujesz losowe wykute ostrze.",
+        "Po aktywacji: Zyskujesz +3 ładunki żelaza za każdy Miecz. Przy 20 ładunkach: Zyskujesz losowe wykute ostrze.",
+        "Po aktywacji: Zyskujesz losowe wykute ostrze."
+      ]
+    },
+    "cutlass": {
+      "name": "Kordelas",
+      "texts": [
+        "Gdy zdobędziesz złoto podczas walki, otrzymasz premię do obrażeń w wysokości jego dwukrotności na stałe.",
+        "Gdy zdobędziesz złoto podczas walki, otrzymasz premię do obrażeń w wysokości jego czterokrotności na stałe.",
+        "Gdy zdobędziesz złoto podczas walki, na stałe otrzymasz premię do obrażeń w wysokości jego czterokrotności i +2 do złota.",
+        "Gdy zdobędziesz złoto podczas walki, na stałe otrzymasz premię do obrażeń w wysokości jego sześciokrotności i +4 do złota."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "przedmiot z kuźni",
+      "texts": [
+        "Na początku walki: Twoje Miecze otrzymują premię +1 do Powtarzania.",
+        "Na początku walki: Twoje Miecze otrzymują premię +2 do Powtarzania.",
+        "Na początku walki: Twoje Miecze otrzymują premię +4 do Powtarzania.",
+        "Na początku walki: Twoje Miecze otrzymują +4 do Powtarzania na stałe."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "Tysiąc cięć",
+      "rarity": "przedmiot z kuźni",
+      "texts": [
+        "Aktywujesz to, gdy aktywuje się inny Miecz.",
+        "Aktywujesz to dwukrotnie, gdy aktywuje się inny Miecz.",
+        "Aktywujesz to czterokrotnie, gdy aktywuje się inny Miecz.",
+        "Na początku walki: Zyskujesz +10 do obrażeń na stałe i aktywujesz to na zawsze."
+      ]
+    },
+    "black_rose": {
+      "name": "Czarna róża",
+      "rarity": "przedmiot z kuźni",
+      "texts": [
+        "Na początku walki: Twoje Miecze otrzymują premię +100% do szansy na Trafienie krytyczne i +20 do obrażeń.",
+        "Na początku walki: Twoje Miecze otrzymują premię +200% do szansy na Trafienie krytyczne i +40 do obrażeń.",
+        "Na początku walki: Twoje Miecze otrzymują premię +400% do szansy na Trafienie krytyczne i +80 do obrażeń.",
+        "Na początku walki: Twoje Miecze otrzymują +400% do szansy na Trafienie krytyczne i +80 do obrażeń na stałe."
+      ]
+    },
+    "harbinger": {
+      "name": "Zwiastun",
+      "rarity": "przedmiot z kuźni",
+      "texts": [
+        "",
+        "",
+        "Na początku walki: Aktywujesz to.",
+        "Na początku walki: Aktywujesz to dwukrotnie."
+      ]
+    },
+    "molten_core": {
+      "name": "Stopiony rdzeń",
+      "rarity": "przedmiot z kuźni",
+      "texts": [
+        "Na początku walki: Twoje Miecze otrzymują premię +10 do Oparzeń.",
+        "Na początku walki: Twoje Miecze otrzymują premię +20 do Oparzeń.",
+        "Na początku walki: Twoje Miecze otrzymują premię +40 do Oparzeń.",
+        "Na początku walki: Twoje Miecze otrzymują +40 do Oparzeń na stałe."
+      ]
+    },
+    "home_brew": {
+      "name": "Domowy wywar",
+      "rarity": "przedmiot specjalny",
+      "texts": [
+        "Ma losowe statystyki.",
+        "Ma losowe statystyki.",
+        "Ten przedmiot ma wiele statystyk…",
+        "Ten przedmiot ma całe mnóstwo statystyk…"
+      ]
+    },
+    "jade": {
+      "name": "Jadeit",
+      "rarity": "przedmiot specjalny",
+      "texts": [
+        "Po aktywacji: Twoje przedmioty Trucizny zyskują +1 do Trucizny na stałe.",
+        "Po aktywacji: Twoje przedmioty Trucizny zyskują +2 do Trucizny na stałe.",
+        "Po aktywacji: Twoje przedmioty Trucizny zyskują +4 do Trucizny na stałe.",
+        "Po aktywacji: Twoje przedmioty zyskują +8 do Trucizny na stałe."
+      ]
+    },
+    "icicle": {
+      "name": "Sopel",
+      "rarity": "przedmiot specjalny",
+      "texts": [
+        "Po aktywacji: Zamrażasz losowy przedmiot wroga na 2 s.",
+        "Po aktywacji: Zamrażasz 2 losowe przedmioty wroga na 2 s.",
+        "Po aktywacji: Zamrażasz 3 losowe przedmioty wroga na 2 s.",
+        "Po aktywacji: Zamrażasz wszystkie przedmioty wroga na 2 s."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Rózga naśladowcy",
+      "rarity": "przedmiot specjalny",
+      "texts": [
+        "Po aktywacji: Zyskujesz czystą kopię powyższego przedmiotu.",
+        "Po aktywacji: Zyskujesz 2 czyste kopie powyższego przedmiotu.",
+        "Po aktywacji: Zyskujesz 3 czyste kopie powyższego przedmiotu.",
+        "Po aktywacji: Zyskujesz 4 czyste kopie powyższego przedmiotu."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Przeklęty granat",
+      "rarity": "przeklęty przedmiot",
+      "texts": [
+        "Na początku walki: Zyskujesz 2 losowe Mroczne przedmioty.",
+        "Na początku walki: Zyskujesz 4 losowe Mroczne przedmioty.",
+        "Na początku walki: Zyskujesz 6 losowych Mrocznych przedmiotów.",
+        "Na początku walki: Zyskujesz 6 losowych Mrocznych lub przeklętych przedmiotów."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Przeklęta tiara",
+      "rarity": "przeklęty przedmiot",
+      "texts": [
+        "Na początku walki: Zyskujesz premię +5 do Powtarzania.",
+        "Na początku walki: Zyskujesz premię +10 do Powtarzania.",
+        "Na początku walki: Zyskujesz premię +15 do Powtarzania.",
+        "Na początku walki: Zyskujesz +15 do Powtarzania na stałe."
+      ]
+    },
+    "dark_orb": {
+      "name": "Mroczna Kula",
+      "rarity": "przeklęty",
+      "texts": [
+        "Na początku walki: Aktywujesz swoje Mroczne przedmioty (z wyjątkiem mrocznego naszyjnika).",
+        "Na początku walki: Aktywujesz swoje Mroczne przedmioty dwukrotnie (z wyjątkiem mrocznego naszyjnika).",
+        "Na początku walki: Aktywujesz swoje Mroczne przedmioty trzykrotnie (z wyjątkiem mrocznego naszyjnika).",
+        "Na początku walki: Aktywuj swoje Mroczne przedmioty 4 razy."
+      ]
+    },
+    "the_pyramid": {
+      "name": "Przeklęty artefakt",
+      "rarity": "przeklęty przedmiot",
+      "texts": [
+        "Na początku walki: Przedmiot po prawej otrzymuje losowe osłabienie na stałe.",
+        "Na początku walki: Przedmiot po prawej otrzymuje 2 losowe osłabienia na stałe.",
+        "Na początku walki: Przedmiot po prawej otrzymuje 4 losowe osłabienia na stałe.",
+        "Na początku walki: Przedmiot po prawej otrzymuje 8 losowych osłabień na stałe."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Przeklęta tarcza",
+      "rarity": "przeklęty przedmiot",
+      "texts": [
+        "Na początku walki: Zyskujesz +4 do Powtarzania na stałe.",
+        "Na początku walki: Zyskujesz +8 do Powtarzania na stałe.",
+        "Na początku walki: Na stałe zyskujesz +16 do Powtarzania i +30 do Tarczy.",
+        "Na początku walki: Na stałe zyskujesz Tarczę równą współczynnikowi Powtarzania tego przedmiotu."
+      ]
+    },
+    "razorleaf": {
+      "name": "Ostrzolist",
+      "texts": [
+        "Gdy inny Elficki przedmiot się aktywuje, skraca aktualny czas odnowienia tego przedmiotu o 1 s.",
+        "Gdy inny Elficki przedmiot się aktywuje, skraca aktualny czas odnowienia tego przedmiotu o 2 s.",
+        "Gdy inny Elficki przedmiot się aktywuje, aktywuje ten przedmiot i daje +1 do bonusowych obrażeń.",
+        "Gdy inny Elficki przedmiot się aktywuje, aktywuje ten przedmiot i na stałe daje +1 do obrażeń."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Słoik ładunków",
+      "texts": [
+        "Na stałe zwiększa maksymalną liczbę Ładunków przedmiotu o +1."
+      ]
+    },
+    "luck_potion": {
+      "name": "Płyn szczęścia",
+      "texts": [
+        "Zyskujesz +3% szczęścia."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Mikstura światła gwiazd",
+      "texts": [
+        "Ulepsz pusty przedmiot do 1-gwiazdkowego."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Tonik szczęścia",
+      "texts": [
+        "Zyskujesz +1% szczęścia."
+      ]
+    },
+    "holy_water": {
+      "name": "Święcona woda",
+      "texts": [
+        "Zyskujesz +15000 maks. HP."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Jagodowy wybuch",
+      "texts": [
+        "Użyj, aby zyskać {stat} tańszych przerzutów i ulepszyć przyszłe Cukierki."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Karmelek",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zwiększyć jego Leczenie o +{stat} i zyskać lepsze Cukierki w przyszłości."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Wiśniowy kąsek",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zwiększyć jego obrażenia o +{stat} i zyskać lepsze Cukierki w przyszłości."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Lukrecja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zwiększyć jego Tarczę o +{stat} i zyskać lepsze Cukierki w przyszłości."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Miętowa kropla",
+      "texts": [
+        "Użyj, aby zyskać +{stat} maks. HP i ulepszyć przyszłe Cukierki."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Wychodzące słońce",
+      "texts": [
+        "Użyj go wobec jakiegoś przedmiotu, aby zwiększyć jego szansę na Trafienie krytyczne o +{stat}% i zyskać lepsze Cukierki w przyszłości."
+      ]
+    },
+    "shock_vial": {
+      "name": "Fiolka porażenia",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Porażenia."
+      ]
+    },
+    "shock_potion": {
+      "name": "Mikstura porażenia",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +3 do Porażenia."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Mikstura gromu",
+      "texts": [
+        "Użyj jej, aby zyskać +20 do obrażeń od Porażenia na stałe."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Mikstura furii",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +8 do obrażeń."
+      ]
+    },
+    "precision_flask": {
+      "name": "Manierka precyzji",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +25% do szansy na Trafienie krytyczne."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Smocza esencja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Smoka”."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Esencja wróżki",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Wróżek”."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Esencja wampira",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Wampira”."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Esencja goblina",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Goblina”."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Mikstura strażnika skarbca",
+      "texts": [
+        "Zyskujesz +20 do złota, +10 do przychodu oraz +8 do PD."
+      ]
+    },
+    "gold_plating": {
+      "name": "Złote powłoki",
+      "texts": [
+        "Użyj wobec przedmiotu, by podwoić jego wartość przy sprzedaży."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Eliksir lustra",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zyskać jego czystą kopię."
+      ]
+    },
+    "ink": {
+      "name": "Atrament",
+      "texts": [
+        "Użyj na przedmiocie, aby ustawić jego czas odnowienia na 100 sekund. Jeśli użyte na pustym slocie, usuwa jego bonus slota."
+      ]
+    },
+    "time_tonic": {
+      "name": "Tonik czasu",
+      "texts": [
+        "Użyj na przedmiocie, aby skrócić jego czas odnowienia o 0,5 s."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Manierka z jadem",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +2 do Trucizny."
+      ]
+    },
+    "fire_bottle": {
+      "name": "Ognista butla",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +2 do Oparzenia."
+      ]
+    },
+    "blood_flask": {
+      "name": "Manierka z krwią",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Krwawienia."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Wywar z królewskiej kuźni",
+      "texts": [
+        "Użyj go wobec 2-gwiazdkowego przedmiotu, aby ulepszyć go do 3 gwiazdek."
+      ]
+    },
+    "royal_drops": {
+      "name": "Królewskie krople",
+      "texts": [
+        "Użyj ich wobec przedmiotu w sklepie, aby zyskać jego 3 kopie."
+      ]
+    },
+    "fury_potion": {
+      "name": "Olejek ostrości",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zapewnić mu +4 do obrażeń i +15% do Trafienia krytycznego."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Mikstura wyglądu",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zwiększyć szansę na to, że pojawi się w sklepie."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Mikstura doświadczenia",
+      "texts": [
+        "Użyj jej, aby zyskać +20 PD."
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Mniejsza mikstura zdrowia",
+      "texts": [
+        "Użyj jej, aby zyskać +30 do maksymalnego zdrowia."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Mniejsza mikstura trafienia krytycznego",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +3% do szansy na Trafienie krytyczne."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Mniejsza mikstura obrażeń",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do obrażeń."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Mniejsza mikstura leczenia",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Leczenia."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Mniejsza mikstura tarczy",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Tarczy."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Mniejsza mikstura PD",
+      "texts": [
+        "Użyj jej, aby zyskać +4 PD."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Mniejsza mikstura złota",
+      "texts": [
+        "Użyj jej, aby zyskać +4 do złota."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Mniejsza mikstura chmury",
+      "texts": [
+        "Użyj jej, aby zyskać o 1 tańsze losowanie."
+      ]
+    },
+    "value_potion": {
+      "name": "Mikstura wartości",
+      "texts": [
+        "Użyj jej wobec przedmiotu w sklepie, aby wymienić na niego tę Miksturę."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Manierka doskonałości",
+      "texts": [
+        "Użyj jej, aby zyskać +10 do przychodu."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Mikstura hartu",
+      "texts": [
+        "Użyj jej, aby zyskać +400 do maksymalnego zdrowia."
+      ]
+    },
+    "burn_vial": {
+      "name": "Fiolka oparzeń",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Oparzenia."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Chmura w fiolce",
+      "texts": [
+        "Użyj jej, aby zyskać 3 darmowe losowania."
+      ]
+    },
+    "crit_vial": {
+      "name": "Fiolka trafienia krytycznego",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +10% do szansy na Trafienie krytyczne."
+      ]
+    },
+    "damage_vial": {
+      "name": "Fiolka obrażeń",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +3 do obrażeń."
+      ]
+    },
+    "experience_vial": {
+      "name": "Fiolka doświadczenia",
+      "texts": [
+        "Użyj jej, aby zyskać +12 PD."
+      ]
+    },
+    "gold_vial": {
+      "name": "Fiolka złota",
+      "texts": [
+        "Użyj jej, aby zyskać +8 do złota."
+      ]
+    },
+    "health_vial": {
+      "name": "Fiolka zdrowia",
+      "texts": [
+        "Użyj jej, aby zyskać +150 do maksymalnego zdrowia."
+      ]
+    },
+    "heal_vial": {
+      "name": "Fiolka leczenia",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +3 do Leczenia."
+      ]
+    },
+    "poison_vial": {
+      "name": "Fiolka trucizny",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +1 do Trucizny."
+      ]
+    },
+    "shield_vial": {
+      "name": "Fiolka tarczy",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +3 do Tarczy."
+      ]
+    },
+    "time_vial": {
+      "name": "Fiolka czasu",
+      "texts": [
+        "Użyj na przedmiocie, aby skrócić jego czas odnowienia o 0,2 s."
+      ]
+    },
+    "morph_vial": {
+      "name": "Fiolka transformacji",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby transformować go w losowy przedmiot o tym samym stopniu rzadkości (zachowując liczbę gwiazdek)."
+      ]
+    },
+    "morph_potion": {
+      "name": "Mikstura transformacji",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby transformować go w losowy przedmiot (zachowując liczbę gwiazdek)."
+      ]
+    },
+    "beetle_potion": {
+      "name": "Mikstura chrabąszcza",
+      "texts": [
+        "Użyj jej, aby zyskać +20 do złota."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Chmura w butli",
+      "texts": [
+        "Użyj jej, aby zyskać 8 darmowych losowań."
+      ]
+    },
+    "iron_potion": {
+      "name": "Mikstura żelaza",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +8 do Tarczy."
+      ]
+    },
+    "jungleblood": {
+      "name": "Krew dżungli",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu +8 do Trucizny."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Wiedza w płynie",
+      "texts": [
+        "Użyj jej, aby awansować o poziom."
+      ]
+    },
+    "mending_serum": {
+      "name": "Serum naprawcze",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zapewnić mu +8 do Leczenia."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Upiorny wywar",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zapewnić mu +1 do Powtarzania."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Tajemna esencja",
+      "texts": [
+        "Użyj go wobec przedmiotu, aby zapewnić mu znacznik „Tajemny przedmiot”."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Kryształowa esencja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „Kryształowy przedmiot”."
+      ]
+    },
+    "elf_essence": {
+      "name": "Elfia esencja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „Elfi przedmiot”."
+      ]
+    },
+    "flame_essence": {
+      "name": "Esencja płomieni",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Płomienia”."
+      ]
+    },
+    "frost_essence": {
+      "name": "Esencja mrozu",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Mrozu”."
+      ]
+    },
+    "holy_essence": {
+      "name": "Święta esencja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „Święty przedmiot”."
+      ]
+    },
+    "moon_essence": {
+      "name": "Esencja księżyca",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „Księżycowy przedmiot”."
+      ]
+    },
+    "witch_essence": {
+      "name": "Esencja wiedźmy",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Wiedźmy”."
+      ]
+    },
+    "storm_essence": {
+      "name": "Esencja burzy",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Burzy”."
+      ]
+    },
+    "dark_essence": {
+      "name": "Mroczna esencja",
+      "texts": [
+        "Użyj jej wobec przedmiotu, aby zapewnić mu znacznik „przedmiot Mroku”."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Mikstura tęczy",
+      "texts": [
+        "Użyj jej, aby zyskać +1 szczęśliwe losowanie."
+      ]
+    }
+  }
+}

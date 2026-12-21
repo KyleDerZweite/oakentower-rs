@@ -1,0 +1,42 @@
+{
+  "id": "air_blast",
+  "display_name": "Air Blast",
+  "locale_key": "air_blast",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell", "Wind"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 1.5,
+      "cost": 45,
+      "damage": 30,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 1.5,
+      "cost": 135,
+      "damage": 60,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 1.5,
+      "cost": 270,
+      "damage": 120,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 1.5,
+      "cost": 540,
+      "damage": 240,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +2 Bonus Damage.",
+    "1": "On Trigger: Gain +4 Bonus Damage.",
+    "2": "On Trigger: Gain +8 Bonus Damage.",
+    "3": "On Trigger: Permanently gain +15 Damage."
+  }
+}

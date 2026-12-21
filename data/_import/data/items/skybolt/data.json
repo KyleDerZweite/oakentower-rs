@@ -1,0 +1,38 @@
+{
+  "id": "skybolt",
+  "display_name": "Skybolt",
+  "locale_key": "skybolt",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spear"],
+  "packs": ["Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 40,
+      "damage": 50
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 120,
+      "damage": 100
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 240,
+      "damage": 200
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 480,
+      "damage": 400
+    }
+  },
+  "abilities": {
+    "0": "When Shock triggers on enemy, trigger this. This can't gain Shock.",
+    "1": "When Shock triggers on enemy, trigger this twice. This can't gain Shock.",
+    "2": "When Shock triggers on enemy, trigger this thrice.",
+    "3": "When Shock triggers on enemy, trigger this 6 times."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "goblet",
+  "display_name": "Goblet",
+  "locale_key": "goblet",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.3,
+      "cost": 20,
+      "damage": 1
+    },
+    "1": {
+      "cooldown": 2.3,
+      "cost": 60,
+      "damage": 2
+    },
+    "2": {
+      "cooldown": 2.3,
+      "cost": 120,
+      "damage": 4
+    },
+    "3": {
+      "cooldown": 2.3,
+      "cost": 240,
+      "damage": 8
+    }
+  },
+  "abilities": {
+    "0": "Start of Day: Increase sell value by +15.",
+    "1": "Start of Day: Increase sell value by +30.",
+    "2": "Start of Day: Increase sell value by +60 and generate +15 Gold.",
+    "3": "Start of Day: Increase sell value by +120 and generate +30 Gold."
+  }
+}

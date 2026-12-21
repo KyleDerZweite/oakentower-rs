@@ -1,0 +1,38 @@
+{
+  "id": "home_brew",
+  "display_name": "Home-Brew",
+  "locale_key": "home_brew",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Potion"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 5,
+      "cost": 30,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 5,
+      "cost": 90,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 5,
+      "cost": 180,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 5,
+      "cost": 360,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "Has randomized stats.",
+    "1": "Has randomized stats.",
+    "2": "This has many stats...",
+    "3": "This has tons and tons of stats..."
+  }
+}

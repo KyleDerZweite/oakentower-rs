@@ -1,0 +1,40 @@
+{
+  "id": "novice_blade",
+  "display_name": "Novice Blade",
+  "locale_key": "novice_blade",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.6,
+      "cost": 15,
+      "crit": 30,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.6,
+      "cost": 45,
+      "crit": 60,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.6,
+      "cost": 90,
+      "crit": 120,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.6,
+      "cost": 180,
+      "crit": 240,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Destroy 40% of enemy Shield.",
+    "3": "On Trigger: Destroy 80% of enemy Shield."
+  }
+}

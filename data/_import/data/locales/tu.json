@@ -1,0 +1,3346 @@
+{
+    "early_access": {
+        "early_access": "Erken Erişim",
+        "thank_you": "Oaken Tower'ı desteklediğin için çok teşekkürler.",
+        "message": "Erken erişim sürecinde hatalar, denge ve oynanış hakkındaki görüşlerini memnuniyetle karşılıyoruz; geri bildirimlerini paylaşmak için aktif Discord sunucumuza katılmanı öneririz.",
+        "new_packs": "YENİ PAKETLER",
+        "leaderboard": "LİDERLİK TABLOSU",
+        "reset": "SIFIRLA",
+        "endless": "SONSUZ",
+        "mode": "MOD",
+        "20": "20+",
+        "perks": "YETENEKLER",
+        "new_content": "SEZON 1 İÇİN YENİ İÇERİK",
+        "enjoy": "Umarım keyif alırsın! -Tek Kişilik Geliştirici, Bocary"
+    },
+    "duos_info": {
+        "welcome_to_duos": "Düolara Hoş Geldin!",
+        "duos_supporter_message2": "Destekçi paketini satın alan bir oyuncu olarak Düolara erken erişim hakkı kazandın!",
+        "beta": "Beta",
+        "tip1": "Paslama: Portal aracılığıyla takım arkadaşına eşya ve iksir geçirebilirsin. 3 paslamadan sonra fiyat artar.",
+        "tip2": "Gözetleme: Takım arkadaşının kulesine ve dükkânına göz atmak için portala tıklayabilirsin.",
+        "tip3": "Kâhin: 3, 8 ve 11. günlerde özel bir düo karşılaşması belirir.",
+        "tip4": "Savaş: Rastgele bir kule başlar, ardından diğer kule savaşa devam etmek üzere devreye girer.",
+        "tip5": "Savaş senkronizasyon hatası durumunda oyun her zaman ev sahibinin sonucuna göre senkronize olur. Lütfen hataları resmi Discord'da bildir."
+    },
+    "pack_info": {
+        "difficulty": "Zorluk",
+        "playstyle": "Oynanış Tarzı",
+        "moon": "Bol çoklu tetik ve sürekli hasar içerir.",
+        "flame": "Yanma zayıflatma etkisi üzerine kuruludur. Alev eşyaları uyguladığın Yanma arttıkça güçlenir.",
+        "arcane": "Ezoterik eşyalar birçok farklı zayıflatma etkisi uygulandığında gelişir.",
+        "elven": "Zehir zayıflatma etkisi üzerine kuruludur. Ayrıca yüksek patlama hasarlı tempo varyantları da vardır.",
+        "dark": "Yüksek patlama hasarı sunar. Birçok \"Savaş Başında\" etkisine sahiptir ve bunları birden çok kez tetikleyebilir.",
+        "frosty": "Sürekli hasar ve kritik vuruşlara dayanır. Eşyalar daha çok kritikle güçlenir ve kritik ölçeklemesine sahiptir.",
+        "dragon": "Eşyaların kritik vurabilen yetenekleri vardır. Ayrıca can ölçeklemesi ve bir yay varyantı bulunur.",
+        "crystal": "Kanama zayıflatma etkisi üzerine kuruludur. Savaş sırasında DPS'i artırır.",
+        "holy": "Bol iyileştirme sunar. İyileştirme ölçeklemesi ve zayıflatma etkisi kaldırma yeteneği vardır.",
+        "storm": "Şok zayıflatma etkisi üzerine kuruludur. Şok hasarını ölçekleyebilir ve şok yığınlarını zorla tetikleyebilir.",
+        "witch": "İksirler üzerine kuruludur. İksir üretimi vardır ve iksir kullanıldıkça eşyalar güçlenir.",
+        "goblin": "Savaş içinde hasar artışı sağlar. Ayrıca bir bomba varyantı vardır ve daha fazla bomba üretebilir.",
+        "fairy": "Peri eşyalarına birden çok \"tip\" yığarak istatistiklerini ölçekle. Ayrıca bir Büyü Kitabı varyantı vardır.",
+        "vampire": "Can Çalma üzerine kuruludur. Rakiplerine dayan ve hasarını ölçekle. Ayrıca bir \"Dehşet\" varyantı vardır."
+    },
+    "player_stats": {
+        "stats": "İstatistikler",
+        "general": "Genel",
+        "favourite_packs": "Favori Paketler",
+        "items_earned_10_with": "10 {icon} Eşyasına Ulaşılan",
+        "longest_run": "En Uzun Koşu: ",
+        "10_trophy_speedrun": "10 {icon} Hız Koşusu Rekoru:",
+        "damage_record": "Sonsuz Olmayan Oak Rekoru:",
+        "ranked": "Dereceli Solo",
+        "winrate": "10 {icon} Kazanma Oranı:",
+        "average_trophies": "Ortalama Kupa:",
+        "10_trophy_runs": "10 {icon} Koşuları:",
+        "perfect_runs": "Mükemmel 10/10/10 koşuları:",
+        "total_runs": "Toplam Koşu: ",
+        "highest_rank": "En Yüksek Rütbe:"
+    },
+    "duos_seer": {
+        "seer": "Kâhin",
+        "visions": "Kehanetler",
+        "you_recieved": "Aldıkların:",
+        "visions_1": "Takım arkadaşının eşyalarına +{stat} Hasar ver.",
+        "visions_2": "Takım arkadaşının eşyalarına -{stat}sn Bekleme Süresi ver.",
+        "visions_3": "Takım arkadaşının eşyalarına +{stat}% Kritik Şansı ver.",
+        "visions_4": "Takım arkadaşına {stat} rastgele Normal İksir ver.",
+        "visions_5": "Takım arkadaşına +{stat} Maksimum Can ver.",
+        "visions_6": "Takım arkadaşına +{stat} Gelir ver.",
+        "visions_7": "Takım arkadaşına bir {item} ver.",
+        "visions_8": "Takım arkadaşına {stat} rastgele {rarity} Eşya ver.",
+        "visions_9": "Takım arkadaşına {stat} üçlü sandık ödülü ver.",
+        "visions_10": "Takım arkadaşına {stat} Kadeh ver.",
+        "visions_11": "Takım arkadaşına +{stat} ücretsiz Yeniden Çevirme ver.",
+        "visions_12": "Takım arkadaşına +{stat} Şans ver.",
+        "visions_13": "Takım arkadaşına +{stat} garanti Şanslı Yeniden Çevirme ver.",
+        "visions_14": "Takım arkadaşına +{stat} XP ver.",
+        "visions_15": "Takım arkadaşına +{stat} Altın ver.",
+        "visions_16": "Takım arkadaşına +{stat} Dönüşüm İksiri ver.",
+        "visions_17": "Takım arkadaşına rastgele {stat} Yıldızlı bir Ortak Eşya ver.",
+        "visions_18": "Takım arkadaşına {stat} rastgele Hediye ver.",
+        "visions_19": "Takım arkadaşına sahip olduğu rastgele bir eşyanın {stat} sade kopyasını ver.",
+        "visions_20": "Takım arkadaşına bir {item} ver.",
+        "visions_21": "Takım arkadaşına {stat} rastgele Flakon ver.",
+        "visions_22": "Takım arkadaşına {stat} rastgele Şeker parçası ver.",
+        "visions_23": "Takım arkadaşına bir {stat} ver."
+    },
+    "tutorial": {
+        "acknowledge": "Anladım",
+        "info1": "Oaken Tower'a hoş geldin! Dükkâna gir.",
+        "info2": "Bunlar satın alıp kulene yerleştirebileceğin eşyalar.",
+        "info3": "Eşyaları yeniden çevirebilir ya da bir sonraki tur için dondurabilirsin.",
+        "info4": "Eğitim, seviye atlaman için XP verir. Tam bir seviyeyi satın almak için sağ tıklayabilirsin.",
+        "info5": "Seviyeler dükkânda daha nadir eşyalar sunar. Dükkân nadirliklerini görmek için üzerine gel!",
+        "info6": "Kulen otomatik olarak savaşır! Bir galibiyet 1 Kupa kazandırır.",
+        "info7": "Oyunun erken evrelerinde daha az can kaybedersin.",
+        "info7_1": "Gün 1-2: -1",
+        "info7_2": "Gün 3-4: -2",
+        "info7_3": "Gün 5+: -3",
+        "info8": "Aynı eşyadan üç tanesi 1 Yıldızlı bir eşyaya yükselir. İki 1 Yıldızlı eşya elde etmek onları 2 Yıldızlı bir eşyaya yükseltir.",
+        "info9": "Ayrıca eşyaların güçlü 3 Yıldızlı yükseltmesini elde etmenin özel yolları da vardır...",
+        "info10": "Bol şans, Oakling",
+        "info13": "YARARLI İPUCU - Bir sonraki yıldız seviyelerini görmek için eşyaların üzerinde fare tekerleğini kullanabilirsin."
+    },
+    "combat_log": {
+        "damage": "Hasar: ",
+        "bleedDamage": "Kanama HSR: ",
+        "triggers": "Tetiklemeler: ",
+        "crits": "Kritikler: ",
+        "poison": "Zehir: ",
+        "burn": "Yanma: ",
+        "shield": "Kalkan: ",
+        "bleed": "Kanama: ",
+        "heal": "İyileştirme: ",
+        "shock": "Şok: ",
+        "gold": "Altın: ",
+        "income": "Gelir: ",
+        "maxhp": "Maks. Can: ",
+        "shockDmg": "Şok Hasarı: ",
+        "cleansed": "Arındırılan: ",
+        "generated": "Üretilen: ",
+        "total_debuff": "Toplam Zayıflatma Hasarı"
+    },
+    "player_titles": {
+        "oakling": "Oakling",
+        "veteran": "Kıdemli",
+        "developer": "Geliştirici",
+        "alibi_games": "ALIBI",
+        "playtester": "Oyun Testçisi",
+        "supporter": "Destekçi",
+        "season_1_bronze": "Sezon 1 Bronz",
+        "season_1_silver": "Sezon 1 Gümüş",
+        "season_1_gold": "Sezon 1 Altın",
+        "season_1_emerald": "Sezon 1 Zümrüt",
+        "season_1_diamond": "Sezon 1 Elmas",
+        "season_1_master": "Sezon 1 Usta",
+        "season_1_grandmaster": "Sezon 1 Büyük Usta"
+    },
+    "tower_skins": {
+        "oaken_tower": "Meşe Kule",
+        "runic_tower": "Rünik Kule",
+        "marble_tower": "Mermer Kule",
+        "birch_tower": "Huş Kule"
+    },
+    "lucky_rolls": {
+        "roll1": "Tüm eşyalar indirimde.",
+        "roll2": "Dükkân sadece sahip olduğun eşyaları içeriyor.",
+        "roll3": "Dükkân sadece efsanevi eşyalar içeriyor.",
+        "roll4": "Dükkân sadece küreler içeriyor.",
+        "roll5": "Dükkân sadece rastgele tek bir eşya içeriyor.",
+        "roll6": "3 rastgele eşya ücretsiz.",
+        "roll7": "Dükkân sadece iksirler içeriyor.",
+        "roll8": "Dükkânda bir Dövme Kılıç var.",
+        "roll9": "Dükkân sadece büyü kitapları içeriyor.",
+        "roll10": "Dükkânda rastgele özel bir yapı var.",
+        "roll11": "Dükkân sadece Tılsımlar içeriyor.",
+        "roll12": "Bir define kasasına rastladın.",
+        "roll13": "Dükkânda bir Ayna İksiri var.",
+        "roll14": "Dükkânda bir Hayalet İksiri var.",
+        "roll15": "Dükkânda lanetli bir eşya var.",
+        "roll16": "Dükkân sadece özler içeriyor.",
+        "roll17": "Zaman Büyücüsünün dükkânı.",
+        "roll18": "Dükkânda bir Taçdöven İksiri var.",
+        "roll19": "Şeker mi şaka mı.",
+        "roll20": "Bu yıl uslu durdun.",
+        "roll21": "Dükkânda bir Taklit Asa var.",
+        "roll22": "Dükkânda bir Görünüm İksiri var.",
+        "roll23": "Şarjlı Dükkân.",
+        "roll24": "Elektrikli Dükkân.",
+        "roll25": "Carmen'in Dükkânı.",
+        "roll26": "Dükkânda 1 Yıldızlı eşyalar var.",
+        "roll27": "Dükkânda bir Yıldız Işığı İksiri var.",
+        "roll28": "Ejderha Hazinesi.",
+        "roll29": "Eşyalar +1 Çoklu Tetik'e sahip.",
+        "roll30": "Eşyalar +5 Yanma'ya sahip.",
+        "roll31": "Eşyalar +5 Zehir'e sahip.",
+        "roll32": "Eşyalar +25 İyileştirme'ye sahip.",
+        "roll33": "Eşyalar +2 Kanama'ya sahip.",
+        "roll34": "Dükkânda Pandora'nın Kutusu var",
+        "roll35": "Kart Dükkânı",
+        "roll100": "Dükkân sahibi seni dolandırmaya çalışıyor."
+    },
+    "ui": {
+        "timer": "Zamanlayıcıyı başlat",
+        "loss_prevented": "Yenilgi Önlendi",
+        "maintenance": "Steam her salı gecesi (çarşamba sabahı) yaklaşık 00:00 - 00:30 UTC saatleri arasında sunucu bakımı yapar. Bu süre zarfında Düolar kararsız olabilir.",
+        "add_friend": "Ekle",
+        "fan_made": "Hayran Yapımı",
+        "three_star_names": "Alternatif 3 Yıldızlı isimleri.",
+        "three_star_names_tip": "Oyundaki bazı 3 Yıldızlı eşyalar için, içerik üreticilerini ve uzun süredir topluluğun parçası olan üyeleri onurlandıran alternatif isimler gösterir.",
+        "bugphobia": "Böcek Fobisi",
+        "type_specific_buffs": "Tipe Özel Güçlendirmeler",
+        "temp": "geçici",
+        "show_prices": "fiyatları göster",
+        "max_reached": "maksimuma ulaşıldı",
+        "favourite": "Favoriler",
+        "recent": "Son Kullanılanlar",
+        "10_percent": "+20% DERECE",
+        "rating_rework": "Derece Yeniden Düzenlemesi",
+        "random_packs": "Rastgele paketler: +20%",
+        "random_perks": "Rastgele yetenekler: +20%",
+        "avg_enemy_bonus": "Senden 500 üstü/altı ort. düşman derecesi: +/- %20",
+        "season_begins": "Sezon {stat} başlıyor!",
+        "rating_reset": "Rütbeler sıfırlandı.",
+        "rewards": "Ödüller:",
+        "claim": "Al",
+        "left_lobby": "Takım arkadaşı lobiden ayrıldı...",
+        "disconnected": "Takım arkadaşının bağlantısı kesildi. Yeniden deneniyor",
+        "reconnected": "Takım arkadaşı yeniden bağlandı",
+        "solo": "Solo",
+        "searching": "Aranıyor",
+        "find_partner": "Eş Bul",
+        "need": "İhtiyaç",
+        "want": "İster misin?",
+        "emote": "Sinyal",
+        "unavailable_in_duos": "Düolarda Kullanılamaz",
+        "synced": "EV SAHİBİ SONUCUYLA SENKRONİZE EDİLDİ...",
+        "pass": "Paslat",
+        "waiting": "Bekleniyor...",
+        "ready": "Hazır",
+        "not_ready": "Hazır Değil",
+        "host": "Ev Sahibi",
+        "text_field_input": "Lobi ID'sini gir",
+        "duos": "Düolar",
+        "invite": "Davet Et",
+        "create": "Oluştur",
+        "join": "Katıl",
+        "randomize_names": "Rakip İsimlerini Rastgeleleştir",
+        "log": "Kayıt",
+        "deep_freeze": "Derin Dondurma",
+        "deep_freeze2": "Havuza +1 kopya ekler.",
+        "lucky_roll": "Şanslı Çevirme!",
+        "executed": "İNFAZ EDİLDİ!",
+        "keep_rerolling": "Şanslı Olana Kadar Çevir?",
+        "season": "Sezon",
+        "credits": "Emek Verenler",
+        "pixel_artist": "Piksel Sanatçısı",
+        "vfx_artist": "VFX Sanatçısı",
+        "jack_gutmann": "Animasyonlar.",
+        "riverbird": "Eşyalar, Arayüz, Arka Planlar.",
+        "alberto": "Karşılaşmalar, Yetenek İkonları.",
+        "developed_by": "Tek Kişilik Geliştirici:",
+        "published_by": "Yayıncı:",
+        "packs_tip1": "En az 8 paket seçilmesi gerekir.",
+        "packs_tip2": "8'den az seçersen, oyun senin için rastgele paketlerle en az 8'e tamamlar.",
+        "packs_tip3": "Daha çılgın bir oyun için 8'den fazla paket de seçebilirsin.",
+        "perks_tip1": "4 yeteneklik bir set seç.",
+        "perks_tip2": "Her oyunda bunlardan rastgele biri sana atanır.",
+        "perks_tip3": "Tüm yetenekleri açtıktan sonra tamamen rastgele yetenek seçebilirsin; bu +%10 bonus derece sağlar.",
+        "hdr": "HDR",
+        "demo": "-DEMO-",
+        "titles": "Unvanlar",
+        "max": "maks",
+        "endless": "Sonsuz Mod",
+        "drag_item_here": "EŞYAYI BURAYA SÜRÜKLE",
+        "top_filter": "En İyi",
+        "you_filter": "Sen",
+        "friends_filter": "Arkadaşlar",
+        "copy_code": "Yapı Kodunu Kopyala",
+        "paste_code": "Yapı Kodunu Yapıştır",
+        "copied": "Kopyalandı!",
+        "fight_oak": "Oak ile Savaş",
+        "most_common": "En Yaygın:",
+        "rating_change": "Derece Değişimi: ",
+        "promoted": "Terfi Ettin!",
+        "demoted": "Rütben Düştü.",
+        "avg_enemy_rating": "Ort. Düşman Derecesi: ",
+        "none_casual": "Yok (Gündelik)",
+        "none_endless": "Yok (Sonsuz)",
+        "enter_shop": "Dükkâna Gir",
+        "exit_shop": "Dükkândan Çık",
+        "cursor_size": "İmleç Boyutu",
+        "sort": "sırala",
+        "ctrl": "(ctrl)",
+        "types_this_game": "Dahil: ",
+        "missing_types": "Eksik: ",
+        "luck_info": "Şanslı Yeniden Çevirme alma ihtimali.",
+        "triple_reward": "Üçlü sandık ödülü:",
+        "lvl1-2": "Seviye 1-2",
+        "lvl3-4": "Seviye 3-4",
+        "lvl5+": "Seviye 5+",
+        "victory": "ZAFER",
+        "defeat": "YENİLGİ",
+        "packs_ui": "Paketler",
+        "perks_ui": "Yetenekler",
+        "hide": "Gizle",
+        "show": "Göster",
+        "use": "Kullan",
+        "sell": "Sat",
+        "for": "Karşılığı:",
+        "sells_for": "Satış Fiyatı: ",
+        "gold_coins": "Altın",
+        "inventory": "Envanter",
+        "pouch": "Kese",
+        "player": "Oyuncu",
+        "rating": "Derece",
+        "rank": "Rütbe",
+        "page": "SAYFA:",
+        "music": "MÜZİK",
+        "sfx": "SES EFEKTİ",
+        "general": "Genel",
+        "video": "Video",
+        "back": "Geri",
+        "bronze": "Bronz",
+        "silver": "Gümüş",
+        "gold": "Altın",
+        "emerald": "Zümrüt",
+        "diamond": "Elmas",
+        "master": "Usta",
+        "grandmaster": "Büyük Usta",
+        "game_by_bocary": "BOCARY STUDIOS'TAN BİR OYUN",
+        "published_by_alibi": "ALIBI GAMES TARAFINDAN YAYINLANDI",
+        "casual": "Gündelik",
+        "ranked": "Dereceli",
+        "custom": "Özel",
+        "start": "BAŞLA",
+        "leaderboard": "Liderlik Tablosu",
+        "server": "Sunucu: ",
+        "us_eu": "ABD/AVRUPA",
+        "hong_kong": "HONG KONG",
+        "fullscreen": "Tam Ekran",
+        "fps": "FPS",
+        "showRarityTip": "Bu, dükkân fiyatlarını nadirlik rengine göre boyar.",
+        "showRarity": "Nadirliği Göster",
+        "glow_strength": "Nadirlik Parlama Gücü",
+        "showTypes": "Tipleri Göster",
+        "enable_hotkeys": "Kısayol Tuşlarını Etkinleştir",
+        "hotkeys_tip1": "[SPACE] devam et | [F] dondur",
+        "hotkeys_tip2": "[R] yeniden çevir | [CTRL] sırala",
+        "hotkeys_tip3": "[T] eğit | [SHIFT + T] hızlı eğit",
+        "hotkeys_tip4": "[S+SAĞ TIK] eşyaları ve sandıkları hızlı sat",
+        "hotkeys_tip5": "[S+SOL TIK] Envanterden iksiri sil",
+        "quick_use_potions": "İksirleri Hızlı Kullan",
+        "quick_use_potions_tip": "İksirleri son iksirlenen eşyada kullanmak için sağ tıkla.",
+        "force_carmen": "Gündelik Modda Carmen'i Zorla",
+        "epilepsy_mode": "Epilepsi Modu",
+        "epilepsy_mode_tip": "Oyunu epilepsi dostu yapmak için tüm mermileri ve görsel efektleri görünmez kılar",
+        "level": "Seviye:",
+        "perk": "Yetenek",
+        "day": "Gün",
+        "continue": "Devam Et",
+        "level_up": "Seviye Atlama",
+        "free": "Ücretsiz",
+        "cheap": "Ucuz",
+        "increases_in": "Şurada artar",
+        "lucky": "Şanslı",
+        "trophies": "Kupalar",
+        "lives": "Canlar",
+        "fight": "SAVAŞ!",
+        "concede": "Pes Et",
+        "auto": "otomatik",
+        "sure": "Emin misin?",
+        "resume": "Devam Et",
+        "settings": "Ayarlar",
+        "to_menu": "Menüye Dön",
+        "end_run": "Koşuyu Bitir?",
+        "collection": "Koleksiyon",
+        "history": "Geçmiş",
+        "match_history": "Maç Geçmişi",
+        "quit": "Çık",
+        "other": "Diğer",
+        "gameplay": "Oynanış",
+        "accessibility": "Erişilebilirlik",
+        "colorblind": "Renk Körlüğü Modu",
+        "colorblind0": "Protanopi",
+        "colorblind1": "Döytanopi",
+        "colorblind2": "Tritanopi",
+        "screenshake": "Ekran Sarsıntısı",
+        "lucky_roll_effect": "Şanslı Çevirme Ekran Efekti",
+        "vsync": "VSYNC",
+        "custom_mode": "Özel Mod",
+        "custom_mode_tip": "Bu, gündelik modda özel maçları etkinleştirir. Yapını CTRL+C ile kopyalayıp arkadaşının yapısını CTRL+V ile yapıştırarak onlarla Gündelik modda savaşabilirsin!",
+        "game_cursor": "Oyun İmleci",
+        "items": "Eşyalar",
+        "perks": "Yetenekler",
+        "towers": "Kuleler",
+        "leaders": "Liderler",
+        "sigils": "Mühürler",
+        "per_level": "Seviye Başına:",
+        "better_drop_chanes": "Daha iyi düşme şansı.",
+        "increased_max_hp": "Artan maksimum can.",
+        "income_plus_5": "+5 Gelir.",
+        "income": "Gelir: ",
+        "luck": "Şans: ",
+        "chest": "Sandık: ",
+        "connection_lost": "Bağlantı Kesildi",
+        "retry": "Tekrar Dene",
+        "status_code_403": "Durum Kodu: 403",
+        "freeze": "Dondur",
+        "train": "Eğit",
+        "reroll": "Yeniden Çevir",
+        "all": "tümü",
+        "clear": "temizle"
+    },
+    "pouch_sorting": {
+        "pin": "Üretilen eşyaları kesekiye sabitle.",
+        "move_chests": "Tüm sandıkları taşı.",
+        "split": "Eşyaları eşit şekilde böl.",
+        "move_potions": "İksirleri taşı.",
+        "move_items": "Eşyaları taşı."
+    },
+    "encounters": {
+        "available_in_full_version": "Tam sürümde mevcuttur.",
+        "unlockable_in_full_version": "Tam sürümde açılabilir.",
+        "unlock": "Açmak İçin: ",
+        "perk0Name": "RASTGELE",
+        "perk0Text": "Her oyunda rastgele bir yetenek kazan. Bu, dereceli modda biraz ekstra derece sağlar.",
+        "perk0Unlock": "Diğer tüm yetenekleri aç.",
+        "perk1Name": "TEMPO",
+        "perk1Text": "+15 Altın ile başla.",
+        "perk2Name": "KAVURMA",
+        "perk2Text": "Bir Yaban Ateşi ile başla. Gün 3: Bir Yanma Yuvası kazan.",
+        "perk3Name": "TOKSİK",
+        "perk3Text": "Bir Rafine Mızrak ile başla. Gün 4: Bir Zehir Yuvası kazan.",
+        "perk4Name": "SEÇİLMİŞ",
+        "perk4Text": "Bir İyileştirme Yuvası ile başla. Pasif: İyileştirmen 2 kat iyileştirme için kritik vurabilir.",
+        "perk5Name": "ŞANSLI",
+        "perk5Text": "Rastgele 15 altınlık bir eşya ile başla. Gün 3 ve 8: +%2 Şans kazan.",
+        "perk5Unlock": "10 Şanslı Yeniden Çevirme elde et.",
+        "perk6Name": "KAPLUMBAĞA",
+        "perk6Text": "Bir Kalkan Yuvası ile başla. Pasif: Kalkanlaman 2 kat kalkan için kritik vurabilir.",
+        "perk6Unlock": "30 Kalkan satın al.",
+        "perk7Name": "VURUŞ",
+        "perk7Text": "Bir Gümüş Mızrak ile başla. Gün 8: Bir Çoklu Tetik Yuvası kazan.",
+        "perk7Unlock": "99+ çoklu tetiğe sahip bir eşyaya sahip ol.",
+        "perk8Name": "KARANLIK",
+        "perk8Text": "Bir Alacakaranlık Kenarı ile başla. Gün 7: Bir Gece Yuvası kazan.",
+        "perk8Unlock": "10. Kupayı tamamen Karanlık bir yapıyla kazan.",
+        "perk9Name": "ŞEKER HÜCUMU",
+        "perk9Text": "+5 Altın ile başla. Gün 4'ten itibaren her gün bir şeker parçası kazan.",
+        "perk9Unlock": "Toplamda 30 şeker elde et.",
+        "perk10Name": "HAZİNE",
+        "perk10Text": "Seviye 5'e ulaşınca: Bir Destansı Sandık kazan. Sandıklar 3 yerine 4 eşya içerir.",
+        "perk10Unlock": "Destansı sandıklardan 50 eşya keşfet.",
+        "perk11Name": "GÜÇ",
+        "perk11Text": "Bir Hasar Yuvası ve bir Kritik Yuvası ile başla.",
+        "perk11Unlock": "10.000 Hasarlık bir kritik vuruş yap.",
+        "perk12Name": "ELEKTRİKLİ",
+        "perk12Text": "+5 Altın ile başla. Gün 3: Bir Şok Yuvası ve +5 Şok Hasarı kazan.",
+        "perk12Unlock": "Bir oyunda toplam şok hasarını 300'e çıkar.",
+        "perk13Name": "BAŞBÜYÜCÜ",
+        "perk13Text": "Rastgele ortak bir Büyü Kitabı ile başla. Gün 3: Bir Büyü Yuvası kazan.",
+        "perk13Unlock": "Kulende sadece Büyü veya Büyülü eşyalarla 10. Kupayı kazan.",
+        "perk14Name": "TOPLAYICILIK",
+        "perk14Text": "3 ücretsiz yeniden çevirme ile başla. 2 yerine 3 karşılaşma seçeneğin olur.",
+        "perk14Unlock": "Her karşılaşmayla konuş.",
+        "perk15Name": "LANET",
+        "perk15Text": "Bir Boşluk Dikeni ile başla. Gün 7: Bir Lanet Yuvası kazan.",
+        "perk15Unlock": "10. Kupayı tamamen Ezoterik bir yapıyla kazan.",
+        "perk16Name": "STOK",
+        "perk16Text": "+5 Altın ile başla. Dükkân 7 yerine 8 eşya içerir.",
+        "perk16Unlock": "500 eşya satın al.",
+        "perk17Name": "TEMEL YAĞLAR",
+        "perk17Text": "Gün 5: İki özden birini keşfet.",
+        "perk17Unlock": "Bir eşyaya yeni tip vermek için bir Özü 3 kez kullan.",
+        "perk18Name": "YAKIN DÖVÜŞ",
+        "perk18Text": "Bir Kemik Topuz ile başla. Gün 3: Bir Yakın Dövüş Yuvası kazan.",
+        "perk18Unlock": "10. Kupayı 6 Yakın Dövüş eşyasıyla 5 kez kazan.",
+        "perk19Name": "TOPÇU",
+        "perk19Text": "Normal bir Yay ile başla. Gün 4: Bir Topçu Yuvası kazan.",
+        "perk19Unlock": "10. Kupayı sadece yaylarla kazan.",
+        "perk20Name": "FLAŞ İNDİRİM",
+        "perk20Text": "+5 Altın ile başla. Gün 3, 8 ve 11'deki ilk dükkân indirimli olur.",
+        "perk20Unlock": "İndirimde 50 eşya satın al.",
+        "perk21Name": "BİRLEŞTİRME",
+        "perk21Text": "İki 2 Yıldızlı eşya elde etmek onları 3 Yıldızlı bir eşyaya birleştirir. Sadece bir kez ve gün 7 sonrasında çalışır ({used_unused}).",
+        "perk21Unlock": "10. Kupayı 3 yıldızlı bir eşyayla 2 kez kazan.",
+        "used": "kullanıldı",
+        "unused": "kullanılmadı",
+        "perk22Name": "BÜYÜME",
+        "perk22Text": "Bir Zaman Yuvası ile başla.",
+        "perk22Unlock": "Zaman İksirini 6 kez kullan.",
+        "perk23Name": "KUMAR",
+        "perk23Text": "Gün 2: Rastgele Destansı bir eşya kazan. -%20 Can ve -15 Altın ile başlarsın.",
+        "perk23Unlock": "Sadece Destansı eşyalar satın alarak 10 kupa kazan.",
+        "perk24Name": "NADİR BULUNTU",
+        "perk24Text": "Gün 3: +1 Çoklu Tetikli Nadir bir eşya keşfet.",
+        "perk24Unlock": "100 Nadir eşya satın al.",
+        "perk25Name": "SERİ ÜRETİM",
+        "perk25Text": "Gün 3'te ilk 3 dükkân sadece aynı eşyadan 7 tane içerir.",
+        "perk25Unlock": "10. kupayı kulende aynı eşyadan 3 tane ile kazan.",
+        "perk26Name": "ÖN SEZİ",
+        "perk26Text": "Gün 1: Gün 6'da kazanılacak Efsanevi bir eşyayı keşfet.",
+        "perk26Unlock": "10. kupayı sadece Efsanevi eşyalarla kazan.",
+        "perk27Name": "MİDAS'IN LÜTFU",
+        "perk27Text": "+8 Altın ile başla. Gün 4: Bir Midas Yuvası kazan.",
+        "perk27Unlock": "Gün 9'da Kral Midas'tan \"Rastgele Nimet\"i seç.",
+        "perk28Name": "RİSKLİ İŞ",
+        "perk28Text": "Gün 2: Rastgele, 1 Yıldızlı Nadir bir eşya kazan. -%20 Can ve -15 Altın ile başlarsın.",
+        "perk28Unlock": "Sadece Nadir eşyalar satın alarak 10. Kupayı kazan.",
+        "perk29Name": "TEK NUMARA",
+        "perk29Text": "Gün 6 ve 9: En çok sahip olduğun tipten rastgele bir eşya keşfet.",
+        "perk29Unlock": "10. Kupayı sadece tek bir paketten eşyalar satın alarak kazan.",
+        "perk30Name": "İKRAM",
+        "perk30Text": "+10 Altın ile başla. Gün 5 ve 8: Normal bir İksir keşfet.",
+        "perk30Unlock": "10 Normal İksir kullan.",
+        "perk31Name": "YANSIMA",
+        "perk31Text": "Satın aldığın ilk eşyanın sade bir kopyasını kazan. -20 Altın ile başlarsın.",
+        "perk31Unlock": "Ayna İksirini 3 kez kullan.",
+        "perk999Name": "YAKINDA",
+        "perk999Text": "Yakında.",
+        "priest1Name": "İyileştirici Dokunuş",
+        "priest1Text": "Maksimum Canını %85 ({hp}) artır ve +10 Altın kazan.",
+        "priest2Name": "Kutsama",
+        "priest2Text": "+300 Maksimum Can ve +10 Gelir kazan.",
+        "katya1Name": "Mızrağımı Al",
+        "katya1Text": "+10 hasarlı ve +5 rastgele tipli bir Rafine Mızrak kazan.",
+        "katya2Name": "Limonlar ve Misketler",
+        "katya2Text": "Altın kazanmak için Limon ve Misket dilimle. Başlamak için buraya bir Kılıç, Hançer veya Balta sürükle.",
+        "katya2Text2": "Dilimlemek için meyvelerin üzerine gel.",
+        "blacksmith1Name": "Ağır Zırh",
+        "blacksmith1Text": "Her savaşa Maksimum Canının %10'u kadar Kalkanla başla.",
+        "blacksmith2Name": "Yükselt!",
+        "blacksmith2Text": "Bir eşyaya +8 hasar ve %30 kritik şansı ver.",
+        "homebrewer1Name": "Rastgele Flakonlar",
+        "homebrewer1Text": "2 rastgele flakon kazan.",
+        "homebrewer2Name": "Ev Yapımı",
+        "homebrewer2Text": "Rastgele istatistiklere sahip bir Ev Yapımı İksir kazan.",
+        "pirate1Name": "Kancalı",
+        "pirate1Text": "%30 ekstra kritik şanslı bir Kanca kazan.",
+        "pirate2Name": "Yağma",
+        "pirate2Text": "Bir Kadeh ve +10 Altın kazan.",
+        "potionseller1Name": "Normal Stok",
+        "potionseller1Text": "Rastgele bir silah güçlendirme iksiri al.",
+        "potionseller2Name": "Özel Stok",
+        "potionseller2Text": "Bir değer iksiri kazan. (dükkândaki herhangi bir eşyayla takas edilebilir).",
+        "shieldbearer1Name": "Kalkanımı al",
+        "shieldbearer1Text": "+1 çoklu tetikli bir Can Muhafızı kazan.",
+        "shieldbearer2Name": "Kalkan Ustalığı",
+        "shieldbearer2Text": "Bir kalkana +1 çoklu tetik ve +10 kalkan ver.",
+        "traveller1Name": "Ücretsiz Çevirmeler",
+        "traveller1Text": "2 ücretsiz yeniden çevirme kazan ve her gün +2 ücretsiz yeniden çevirme kazan (birikebilir).",
+        "traveller2Name": "Gezginin Stoku",
+        "traveller2Text": "4x Flakondaki Bulut kazan (+3 ücretsiz yeniden çevirme verir).",
+        "warrior1Name": "Biletme",
+        "warrior1Text": "Silahlarına kalıcı olarak +6 hasar ver.",
+        "warrior2Name": "Silah Yağması",
+        "warrior2Text": "2 rastgele ortak silah kazan.",
+        "elvenarcher1Name": "Elf Lütfu",
+        "elvenarcher1Text": "Bir Topçu Yuvası kazan (Menzilli eşya 10 hasar veren +2 mermi kazanır).",
+        "elvenarcher2Name": "Yayımı al",
+        "elvenarcher2Text": "Elf tipli ve +4 çoklu tetikli Normal bir Yay kazan.",
+        "elder1Name": "Anlık Bilgi",
+        "elder1Text": "40 XP kazan.",
+        "elder2Name": "Yaparak Öğrenmek",
+        "elder2Text": "16 XP kazan. Kalıcı Güçlendirme: Her gün +16 XP kazan.",
+        "enchanter1Name": "Eşya Keşfet",
+        "enchanter1Text": "Destansı bir sandık kazan.",
+        "enchanter2Name": "Büyüle",
+        "enchanter2Text": "15 altına ortak veya nadir bir eşyayı yükselt (maks. 2 yıldız).",
+        "mrspook1Name": "Şeker mi Şaka mı",
+        "mrspook1Text": "Artık dükkânda şeker belirecek.",
+        "mrspook2Name": "Korkutucu Pazarlık",
+        "mrspook2Text": "2 rastgele Cadı eşyası kazan.",
+        "potionshop1Name": "Çal",
+        "potionshop1Name2": "Çal",
+        "potionshop1Text": "Büyükanne'nin çeşitlerinden 1 iksir çal.",
+        "potionshop2Name": "Çeşitlerine bak",
+        "potionshop2Text": "7 iksir içeren bir dükkân.",
+        "sage1Name": "Kutsal Armağan",
+        "sage1Text": "Bir Onarım Serumu ve +1 çoklu tetikli bir İyileştirici Söz kazan.",
+        "sage2Name": "Kutsal Dokunuş",
+        "sage2Text": "Bir Canlılık Yuvası kazan (İyileştirmeyi Maksimum Cana çevirir).",
+        "salesman1Name": "Pazarlık Anlaşması",
+        "salesman1Text": "Kalıcı Güçlendirme: Dükkândaki eşyalar indirimde olabilir.",
+        "salesman2Name": "İndirim Lisansı",
+        "salesman2Text": "15 altın kazan. Kalıcı Güçlendirme: Yeniden çevirme maliyetini 1 altın azalt.",
+        "chronomancer1Name": "Kalıntı İste",
+        "chronomancer1Text": "-0,2 sn Bekleme Süresine sahip bir Zaman Kolyesi kazan.",
+        "chronomancer2Name": "İksir İste",
+        "chronomancer2Text": "Bir Zaman İksiri kazan (bir eşyanın bekleme süresini kalıcı olarak 0,5 saniye azaltır).",
+        "cleric1Name": "Can Dalgası",
+        "cleric1Text": "+2000 Maksimum Can kazan ve 2 can hakkı geri kazan.",
+        "cleric2Name": "Canlılık",
+        "cleric2Text": "+2500 Maksimum Can kazan.",
+        "sirdrakk1Name": "Ejderha Hazinesi",
+        "sirdrakk1Text": "Yarın: Ejderha Hazinesini bul.",
+        "sirdrakk2Name": "Keskin Pençeler",
+        "sirdrakk2Text": "Bir eşyaya +%80 Kritik Şansı ver.",
+        "carmen1Name": "Şanslı Çevirmeler",
+        "carmen1Text": "+%15 Şans kazan (şanslı yeniden çevirme alma ihtimali).",
+        "carmen2Name": "Su Üstünde Yürü",
+        "carmen2Text": "Tüm eşyalarının bekleme süresini 0,3 saniye azalt.",
+        "celestia1Name": "Özel Hediye",
+        "celestia1Text": "15 altın ve bir Ayna İksiri kazan (bir eşyanın sade bir kopyasını verir).",
+        "celestia2Name": "Dilek",
+        "celestia2Text": "2 gün içinde (gün 11) 2 Yıldızlı bir eşyayı 3 Yıldızlı bir eşyaya yükselt.",
+        "vlado1Name": "Lanetli Eşya",
+        "vlado1Text": "Lanetli bir Eşya keşfet.",
+        "vlado2Name": "Tılsım Kazan",
+        "vlado2Text": "1 Yıldızlı bir Gecetüyü kazan (Savaş Başında etkilerin 2 ekstra kez tetiklenir).",
+        "alderos1Name": "Yükseliş",
+        "alderos1Text": "25 altına Destansı veya altı bir eşyayı yükselt (maks. 2 yıldız).",
+        "alderos2Name": "Bilgelik",
+        "alderos2Text": "Kuleni rastgele yuva güçlendirmeleriyle doldur.",
+        "kingmidas1Name": "Kralın Armağanı",
+        "kingmidas1Text": "Bir Hazine Sandığı kazan. (28 altına satılır ve +2 Kadeh verir)",
+        "kingmidas2Name": "Kralı Selamla",
+        "kingmidas2Text": "2 rastgele nimet arasından seçim yapmak için krala 20 altın öde.",
+        "midasBlessing1Name": "Kralın Nimeti",
+        "midasBlessing1Text": "Her gün bir değer iksiri kazan.",
+        "midasBlessing2Name": "Brodas'ın Nimeti",
+        "midasBlessing2Text": "Bir Kraliyet Damlaları kazan (dükkândaki bir eşyanın 3 kopyasını verir).",
+        "midasBlessing3Name": "Şanslı Nimet",
+        "midasBlessing3Text": "+%10 şans ve 3 garanti şanslı yeniden çevirme kazan.",
+        "midasBlessing4Name": "Bonk Nimeti",
+        "midasBlessing4Text": "Bir Kadeh kazan. Bunlar artık daha sık belirir ve her gün satış değerleri kadar hasar kazanır.",
+        "midasBlessing5Name": "Yozlaşmış Nimet",
+        "midasBlessing5Text": "500 yanmalı bir Kıyamet Rehberi kazan.",
+        "midasBlessing6Name": "Talih Nimeti",
+        "midasBlessing6Text": "Bir Hazine Sandığı kazan. Artık dükkânda belirebilirler.",
+        "midasBlessing7Name": "Yankı Nimeti",
+        "midasBlessing7Text": "Bir Hayalet İksiri kazan (+1 çoklu tetik verir).",
+        "midasBlessing8Name": "Canlılık Nimeti",
+        "midasBlessing8Text": "Şimdi ve her günün başında +750 Maksimum Can kazan.",
+        "midasBlessing9Name": "Keskinlik Nimeti",
+        "midasBlessing9Text": "Tüm eşyalarına +%20 kritik şansı ver.",
+        "midasBlessing10Name": "Tüccar Nimeti",
+        "midasBlessing10Text": "2 Midas Yuvası kazan (eşyaların satış değerini artırır).",
+        "lyra1Name": "Derin Dondurma",
+        "lyra1Text": "Yetenek Kazan: Derin Dondurma. Tek tek eşyaları dondurmak için sürükle. Yeniden çevirmelerde kalırlar ve belirme ihtimalleri artar.",
+        "lyra2Name": "Kuzey Nimeti",
+        "lyra2Text": "Bir eşyayı Buzlu yap ve Donmuş bir Küre kazan.",
+        "nicholas1Name": "Hediyeler!",
+        "nicholas1Text": "Dükkânda hediyeler belirecek.",
+        "nicholas2Name": "Çarkı Çevir",
+        "nicholas2Text": "Fiyat: 8 altın. Her çevirmede +3 altın artar.",
+        "miriel1Name": "Meleğine bir bozukluk at",
+        "miriel1Text": "2 can hakkıyla canlan ve 45 Altın kazan.",
+        "miriel2Name": "Çağrıya kulak ver",
+        "miriel2Text": "2 can hakkıyla canlan, 16 XP kazan ve Destansı bir sandık kazan.",
+        "bishop1Name": "Yüceltme",
+        "bishop1Text": "+7000 Maksimum Can kazan ve tüm eşyalarına +15 hasar ver.",
+        "bishop2Name": "Bereket Duası",
+        "bishop2Text": "+6500 Maksimum Can kazan ve 3 garanti şanslı yeniden çevirme kazan.",
+        "shadydealer1Name": "Hayır Teşekkürler",
+        "shadydealer1Text": "Teklifi reddet ve tüccardan 5 altın yankesicilik yap.",
+        "shadydealer2Name": "Dinle, evlat..",
+        "shadydealer2Text": "{stat1} derece puanı kaybet. Gün 23: +{stat2} derece puanı kazan.",
+        "backpack_girl1Name": "Sırt Çantası Sürprizi",
+        "backpack_girl1Text": "Backpack Battles'tan bir eşya keşfet (ve eşya havuzuna ekle).",
+        "backpack_girl2Name": "Paketleme Dersi",
+        "backpack_girl2Text": "Yönlü yeteneklere sahip eşyaları döndürmene izin verir. (eşyayı tutarken sağ tıkla).",
+        "priest": "Rahip",
+        "blacksmith": "Demirci",
+        "homebrewer": "Ev Yapımcısı",
+        "pirate": "Korsan",
+        "potionseller": "İksir Satıcısı",
+        "shieldbearer": "Kalkan Taşıyıcı",
+        "traveller": "Gezgin",
+        "warrior": "Savaşçı",
+        "elvenarcher": "Elf Okçu",
+        "elder": "Yaşlı",
+        "enchanter": "Büyücü",
+        "mrspook": "Bay Hortlak",
+        "potionshop": "Büyükanne",
+        "sage": "Bilge",
+        "salesman": "Satıcı",
+        "chronomancer": "Zaman Büyücüsü",
+        "cleric": "Rahibe",
+        "carmen": "Carmen",
+        "celestia": "Celestia",
+        "vlado": "Kont Vlado",
+        "alderos": "Usta Alderos",
+        "kingmidas": "Kral Midas",
+        "lyra": "Lyra",
+        "nicholas": "Nicholas",
+        "miriel": "Miriel",
+        "bishop": "Piskopos",
+        "shady_dealer": "Şaibeli Tüccar",
+        "sirdrakk": "Drakk'Zar",
+        "katya": "Katya",
+        "backpack_girl": "Sırt Çantalı Kız"
+    },
+    "encounter_tips": {
+        "shadydealer1Tip": "Reddet",
+        "shadydealer2Tip": "Şaibeli Anlaşma",
+        "priest1Tip": "+%85 Maks. Can",
+        "priest2Tip": "Can + Gelir",
+        "katya1Tip": "Mızrak Kazan",
+        "katya2Tip": "Limonlar ve Misketler",
+        "blacksmith1Tip": "Kalkanlama Kazan",
+        "blacksmith2Tip": "Hasar Güçlendirmesi",
+        "homebrewer1Tip": "Rastgele Flakonlar",
+        "homebrewer2Tip": "Ev Yapımı İksir Kazan",
+        "pirate1Tip": "Kanca Kazan",
+        "pirate2Tip": "Kadeh Kazan",
+        "potionseller1Tip": "Silah Güçlendirme İksiri",
+        "potionseller2Tip": "Değer İksiri",
+        "shieldbearer1Tip": "Can Muhafızı Kazan",
+        "shieldbearer2Tip": "Çoklu Tetikten Kalkana",
+        "traveller1Tip": "Ücretsiz Çevirmeler",
+        "traveller2Tip": "Bulut Flakonları",
+        "warrior1Tip": "Silahlara Hasar",
+        "warrior2Tip": "Silah Yağması",
+        "elvenarcher1Tip": "Topçu Yuvası",
+        "elvenarcher2Tip": "Yay Kazan",
+        "elder1Tip": "Anlık XP",
+        "elder2Tip": "Ölçekli XP",
+        "enchanter1Tip": "Destansı Keşfet",
+        "enchanter2Tip": "Nadir Eşyayı Yükselt",
+        "potionshop1Tip": "İksir Çal",
+        "potionshop2Tip": "İksir Dükkânı",
+        "sage1Tip": "İyileştirme Kazan",
+        "sage2Tip": "Canlılık Yuvası",
+        "salesman1Tip": "İndirimli Eşyalar",
+        "salesman2Tip": "Ucuz Yeniden Çevirme",
+        "chronomancer1Tip": "Zaman Kolyesi",
+        "chronomancer2Tip": "Zaman İksiri",
+        "cleric1Tip": "Can Haklarını Geri Kazan",
+        "cleric2Tip": "Maksimum Can",
+        "sirdrakk1Tip": "Ejderha Hazinesi",
+        "sirdrakk2Tip": "Kritikten Eşyaya",
+        "carmen1Tip": "Şansı Artır",
+        "carmen2Tip": "Bekleme Sürelerini Azalt",
+        "celestia1Tip": "Eşya Kopyala",
+        "celestia2Tip": "2 Yıldızlı Eşyayı Yükselt",
+        "vlado1Tip": "Lanetli Eşya",
+        "vlado2Tip": "Gecetüyü Kazan",
+        "alderos1Tip": "Destansı ve Altını Yükselt",
+        "alderos2Tip": "Yuva Güçlendirmeleri",
+        "kingmidas1Tip": "Hazine Kazan",
+        "kingmidas2Tip": "Rastgele Nimet",
+        "lyra1Tip": "Derin Dondurma",
+        "lyra2Tip": "Buzlu Hediye",
+        "miriel1Tip": "Altın",
+        "miriel2Tip": "Destansı Eşya",
+        "bishop1Tip": "Eşyaları Güçlendir",
+        "bishop2Tip": "Şanslı Yeniden Çevirme",
+        "backpack_girl1Tip": "Eşya Keşfet",
+        "backpack_girl2Tip": "Yönleri Döndür"
+    },
+    "slot_buffs": {
+        "pandoraName": "Pandora'nın Yuvası",
+        "pandoraText1": "Gün Başında: Bu eşyanın sade bir kopyasını kazan (Pandora'nın Kutusu hariç).",
+        "pandoraText2": "Gün Başında: Bu eşyanın {stat} sade kopyasını kazan (Pandora'nın Kutusu hariç).",
+        "lifestealName": "Can Çalma Yuvası",
+        "lifestealText": "Bu yuva Can Çalma sağlar.",
+        "frogName": "Kurbağa Yuvası",
+        "frogText": "Savaş Başında: Bu eşyaya tipe özel güçlendirmeler ver.",
+        "bleedName": "Kanama Yuvası",
+        "bleedText": "Bu yuva +{stat} Kanama sağlar.",
+        "nightName": "Gece Yuvası",
+        "nightText": "Savaş Başında etkileri burada iki kez tetiklenir.",
+        "burnName": "Yanma Yuvası",
+        "burnText": "Bu yuva +{stat} Yanma sağlar. (Her 4 günde +2)",
+        "critName": "Kritik Yuvası",
+        "critText": "Bu yuva +{stat}% kritik şansı sağlar.",
+        "dmgName": "Hasar Yuvası",
+        "dmgText": "Bu yuva +{stat} hasar sağlar. (Her 3 günde +3)",
+        "healName": "İyileştirme Yuvası",
+        "healText": "Bu yuva +{stat} İyileştirme sağlar. (Her 3 günde +5)",
+        "multicastName": "Çoklu Tetik Yuvası",
+        "multicastText": "Bu yuva +1 Çoklu Tetik sağlar.",
+        "poisonName": "Zehir Yuvası",
+        "poisonText": "Bu yuva +{stat} Zehir sağlar. (Her 4 günde +2)",
+        "shieldName": "Kalkan Yuvası",
+        "shieldText": "Bu yuva +{stat} Kalkan sağlar. (Her 3 günde +5)",
+        "shockName": "Şok Yuvası",
+        "shockText": "Bu yuva +{stat} Şok sağlar.",
+        "magicName": "Büyü Yuvası",
+        "magicText": "Buradaki büyüler ve büyülü eşyaların bekleme süresi %25 azalır.",
+        "hexName": "Lanet Yuvası",
+        "hexText": "Her gün bu yuva kalıcı olarak rastgele bir zayıflatma etkisi sağlar.",
+        "meleeName": "Yakın Dövüş Yuvası",
+        "meleeText": "Buradaki yakın dövüş eşyası +%25 hasara sahiptir.",
+        "vitalityName": "Canlılık Yuvası",
+        "vitalityText": "İlk 3 tetiklemede: Buradaki iyileştirme aynı zamanda Maksimum Can da verir.",
+        "artilleryName": "Topçu Yuvası",
+        "artilleryText": "Buradaki menzilli eşya 2 ekstra mermi ateşler (10 hasar).",
+        "midasSlotName": "Midas Yuvası",
+        "midasSlotText": "Her gün bu eşyanın satış değerini 25 artır.",
+        "wildSlotName": "Vahşi Yuva",
+        "wildSlotText": "Her gün buradaki eşyayı rastgele bir eşyaya dönüştür.",
+        "timeSlotName": "Zaman Yuvası",
+        "timeSlotText": "Her gün eşyanın bekleme süresini kalıcı olarak %5 azalt."
+    },
+    "rarities": {
+        "common": "Ortak",
+        "rare": "Nadir",
+        "epic": "Destansı",
+        "legendary": "Efsanevi",
+        "cursed": "Lanetli",
+        "forged": "Dövme",
+        "special": "Özel"
+    },
+    "types": {
+        "shard": "Şard",
+        "types": "Tipler",
+        "mixed": "Karışık",
+        "all": "Tümü",
+        "arcane": "Ezoterik",
+        "crystal": "Kristal",
+        "dark": "Karanlık",
+        "elven": "Elf",
+        "flame": "Alev",
+        "frosty": "Buzlu",
+        "holy": "Kutsal",
+        "moon": "Ay",
+        "neutral": "Nötr",
+        "other": "Diğer",
+        "random": "Rastgele",
+        "storm": "Fırtına",
+        "witch": "Cadı",
+        "artifact": "Kalıntı",
+        "amulet": "Tılsım",
+        "warfare": "Savaş Aleti",
+        "axe": "Balta",
+        "orb": "Küre",
+        "bow": "Yay",
+        "candy": "Şeker",
+        "dagger": "Hançer",
+        "light": "Işık",
+        "mace": "Topuz",
+        "material": "Malzeme",
+        "medium": "Orta",
+        "potion": "İksir",
+        "vial": "Flakon",
+        "essence": "Öz",
+        "lesser_potion": "Küçük İksir",
+        "major_potion": "Büyük İksir",
+        "present": "Hediye",
+        "relic": "Kalıntı Eser",
+        "shield": "Kalkan",
+        "spear": "Mızrak",
+        "spell": "Büyü",
+        "magic": "Büyülü",
+        "sword": "Kılıç",
+        "dragon": "Ejderha",
+        "goblin": "Goblin",
+        "ring": "Yüzük",
+        "fairy": "Peri",
+        "card": "Kart",
+        "vampire": "Vampir",
+        "wind": "Rüzgâr"
+    },
+    "effects": {
+        "poison": "Zehir: Saniyede X Hasar verir.",
+        "crit": "Kritik: %X ihtimalle 2 kat hasar.",
+        "burn": "Yanma: Her 0,5 saniyede X Hasar verir (azalarak biter).",
+        "shield": "Kalkan: X Hasarı engeller (zehir hariç).",
+        "bleed": "Kanama: Düşmanlar eşyalarla vurulduğunda *kanama* kadar ekstra hasar alır.",
+        "heal": "İyileştirme: X Can geri kazandırır.",
+        "multicast": "Çoklu Tetik: Eşya X kez daha tetiklenir.",
+        "shock": "Şok: Saniyede *{dmg}* Hasar verir (azalarak biter).",
+        "charges": "Şarj: Eşya sadece X kez tetiklenebilir.",
+        "startofday": "Gün Başında etkileri envanterden de çalışır.",
+        "lifesteal": "Can Çalma: Fiziksel hasarın %50'si kadar Can geri kazandırır.",
+        "type": "Tip: Kutsal, Elf gibi Paket etiketleri.",
+        "other": "Diğer: Bundan farklı isme sahip eşyalar."
+    },
+    "effect_keywords": {
+        "poison": "Zehir|Zehiri",
+        "crit": "Kritik|Kritiklerinin|Kritiklerini",
+        "burn": "Yanma",
+        "shield": "Kalkan|Kalkanlarını|Kalkanının|Kalkanları|Kalkanlan",
+        "bleed": "Kanama|Kanamayı",
+        "heal": "İyileştirme",
+        "multicast": "Çoklu Tetik",
+        "shock": "Şok|Şoku",
+        "charges": "Şarj|Şarjı",
+        "startofday": "Gün Başında",
+        "lifesteal": "Can Çalma|Can Çalman",
+        "type": "Tip|Tiplerine|Tiplere|Tipe",
+        "ontrigger": "Tetiklendiğinde",
+        "startofcombat": "Savaş Başında",
+        "oncrit": "Kritik Vuruşta",
+        "other": "Diğer|diğer|Başka|başka"
+    },
+    "type_keywords": {
+        "shard": "Şard|Şardları",
+        "types": "Tipler",
+        "mixed": "Karışık",
+        "all": "Tümü",
+        "arcane": "Ezoterik",
+        "crystal": "Kristal",
+        "dark": "Karanlık",
+        "elven": "Elf",
+        "flame": "Alev",
+        "frosty": "Buzlu",
+        "holy": "Kutsal",
+        "moon": "Ay",
+        "neutral": "Nötr",
+        "other": "Diğer",
+        "random": "Rastgele",
+        "storm": "Fırtına",
+        "witch": "Cadı",
+        "artifact": "Kalıntı",
+        "amulet": "Tılsım",
+        "warfare": "Savaş Aleti",
+        "axe": "Balta|Baltalarına",
+        "orb": "Küre",
+        "bow": "Yay|Yaylarına|Yayı|Yaylarını|Yaylara|Yaya",
+        "candy": "Şeker|Şekerini",
+        "dagger": "Hançer|Hançerin",
+        "light": "Işık",
+        "mace": "Topuz|Topuza|Topuzlarına|Topuzun",
+        "material": "Malzeme",
+        "medium": "Orta",
+        "potion": "İksir|İksirler|İksiri",
+        "vial": "Flakon|Flakonlar",
+        "essence": "Öz",
+        "lesser_potion": "Küçük İksir",
+        "major_potion": "Büyük İksir",
+        "present": "Hediye|Hediyeleri",
+        "relic": "Kalıntı Eser",
+        "shield": "Kalkan|Kalkanları|Kalkanlarını",
+        "spear": "Mızrak|Mızrağın|Mızrakları",
+        "spell": "Büyü",
+        "magic": "Büyülü",
+        "sword": "Kılıç|Kılıca|Kılıçlarına",
+        "dragon": "Ejderha",
+        "goblin": "Goblin",
+        "ring": "Yüzük",
+        "fairy": "Peri",
+        "card": "Kart|Kartlarına|Kartları|Kartlarını",
+        "vampire": "Vampir",
+        "wind": "Rüzgâr"
+    },
+    "item": {
+        "air_blast": {
+            "name": "Hava Patlaması",
+            "texts": [
+                "Tetiklendiğinde: +2 ekstra hasar kazan.",
+                "Tetiklendiğinde: +4 ekstra hasar kazan.",
+                "Tetiklendiğinde: +8 ekstra hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +15 hasar kazan."
+            ]
+        },
+        "stake": {
+            "name": "Kazık",
+            "texts": [
+                "",
+                "",
+                "Bu, 2 kez Can Çalma uygular.",
+                "Bu, 5 kez Can Çalma uygular."
+            ]
+        },
+        "dread": {
+            "name": "Dehşet",
+            "texts": [
+                "Her 2 Tetiklemede: Kalıcı olarak +1 hasar kazan.",
+                "Her 2 Tetiklemede: Kalıcı olarak +2 hasar kazan.",
+                "Her 2 Tetiklemede: Tüm Dreadlarına kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: Tüm Dreadlarına kalıcı olarak +2 hasar ver."
+            ]
+        },
+        "sanguine_blade": {
+            "name": "Kan Kılıcı",
+            "texts": [
+                "Kritik Vuruşta: 1 kez daha Can Çalma uygula.",
+                "Kritik Vuruşta: 2 kez daha Can Çalma uygula.",
+                "Kritik Vuruşta: 3 kez daha Can Çalma uygula.",
+                "Kritik Vuruşta: 5 kez daha Can Çalma uygula."
+            ]
+        },
+        "blood_pact": {
+            "name": "Kan Paktı",
+            "texts": [
+                "Tetiklendiğinde: Vampir eşyalarına kalıcı olarak +1 hasar ver.",
+                "Tetiklendiğinde: Vampir eşyalarına kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: Vampir eşyalarına kalıcı olarak +4 hasar ver.",
+                "Tetiklendiğinde: Vampir eşyalarına kalıcı olarak +10 hasar ver."
+            ]
+        },
+        "red_rose": {
+            "name": "Kızıl Gül",
+            "texts": [
+                "Can Çalman, kalıcı olarak %20'sini Maksimum Can'a çevirir.",
+                "Can Çalman, kalıcı olarak %30'unu Maksimum Can'a çevirir.",
+                "Can Çalman, kalıcı olarak %40'ını Maksimum Can'a çevirir.",
+                "Can Çalman, kalıcı olarak %80'ini Maksimum Can'a çevirir."
+            ]
+        },
+        "coffin": {
+            "name": "Tabut",
+            "texts": [
+                "Tetiklendiğinde: Bir Dread kazan.",
+                "Tetiklendiğinde: 2 Dreads kazan.",
+                "Tetiklendiğinde: 3 Dread kazan ve Dreadlarına kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: 4 Dread kazan, Dreadlarını tetikle ve onlara kalıcı olarak +5 hasar ver."
+            ]
+        },
+        "vlado_s_mirror": {
+            "name": "Vlado'nun Aynası",
+            "texts": [
+                "Tetiklendiğinde: Dreadlarını tetikle.",
+                "Tetiklendiğinde: Dreadlarını iki kez tetikle.",
+                "Tetiklendiğinde: Dreadlarını 3 kez tetikle ve onlara kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: Dreadlarını 4 kez tetikle ve onlara kalıcı olarak +10 hasar ver."
+            ]
+        },
+        "hand_of_blood": {
+            "name": "Kan Eli",
+            "texts": [
+                "Can Çalma uyguladığında, kalıcı olarak +2 hasar kazan.",
+                "Can Çalma uyguladığında, kalıcı olarak +4 hasar kazan.",
+                "Can Çalma uyguladığında, kalıcı olarak +8 hasar kazan.",
+                "Can Çalma uyguladığında, kalıcı olarak +12 hasar ve +50 maksimum can kazan."
+            ]
+        },
+        "crimson_amulet": {
+            "name": "Kızıl Tılsım",
+            "texts": [
+                "Başka bir eşya Can Çalma uyguladığında, bunu tetikle.",
+                "Başka bir eşya Can Çalma uyguladığında, bunu iki kez tetikle.",
+                "Başka bir eşya Can Çalma uyguladığında, bunu 3 kez tetikle.",
+                "Başka bir eşya Can Çalma uyguladığında, bunu 4 kez tetikle ve kalıcı olarak +100 maksimum can kazan."
+            ]
+        },
+        "piggy_bank": {
+            "name": "Kumbara",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak bu eşyanın satış değerini 3 artır.",
+                "Tetiklendiğinde: Kalıcı olarak bu eşyanın satış değerini 6 artır.",
+                "Tetiklendiğinde: Kalıcı olarak bu eşyanın satış değerini 12 artır.",
+                "Tetiklendiğinde: Kalıcı olarak bu eşyanın satış değerini 24 artır."
+            ]
+        },
+        "lucky_clover": {
+            "name": "Uğurlu Yonca",
+            "texts": [
+                "Tetiklendiğinde: Garanti bir Şanslı Yeniden Çevirme kazan.",
+                "Tetiklendiğinde: 2 guaranteed Lucky Rerolls kazan.",
+                "Tetiklendiğinde: 4 guaranteed Lucky Rerolls kazan.",
+                "Tetiklendiğinde: 8 guaranteed Lucky Rerolls kazan."
+            ]
+        },
+        "pan": {
+            "name": "Tava",
+            "texts": [
+                "Tetiklendiğinde: Bitişikteki her Ortak eşya için kalıcı olarak +4 hasar kazan.",
+                "Tetiklendiğinde: Bitişikteki her Ortak eşya için kalıcı olarak +8 hasar kazan.",
+                "Tetiklendiğinde: Bitişikteki her Ortak eşya için kalıcı olarak +16 hasar kazan.",
+                "Tetiklendiğinde: Bitişikteki her Ortak eşya için kalıcı olarak +32 hasar kazan."
+            ]
+        },
+        "goobert": {
+            "name": "Goobert",
+            "texts": [
+                "Soldaki başka bir eşya tetiklendiğinde, bunu tetikle.",
+                "Soldaki başka bir eşya tetiklendiğinde, bunu iki kez tetikle.",
+                "Soldaki başka bir eşya tetiklendiğinde, bunu üç kez tetikle.",
+                "Soldaki başka bir eşya tetiklendiğinde, bunu 4 kez tetikle ve kalıcı olarak +2 Kalkan kazan."
+            ]
+        },
+        "banana": {
+            "name": "Muz",
+            "texts": [
+                "",
+                "",
+                "",
+                ""
+            ]
+        },
+        "fairytale": {
+            "name": "Masal",
+            "texts": [
+                "Başka bir Büyü tetiklendiğinde, bunu tetikle.",
+                "Başka bir Büyü tetiklendiğinde, bunu tetikle. Her iki tetiklenmede bir +1 Ekstra İyileştirme kazan.",
+                "Başka bir Büyü tetiklendiğinde, bunu tetikle. Her iki tetiklenmede bir +2 Ekstra İyileştirme kazan.",
+                "Başka bir Büyü tetiklendiğinde, bunu tetikle ve kalıcı olarak +2 İyileştirme kazan."
+            ]
+        },
+        "butterflies": {
+            "name": "Kelebekler",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: +2 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +3 Çoklu Tetik kazan."
+            ]
+        },
+        "opal_knife": {
+            "name": "Opal Bıçak",
+            "texts": [
+                "",
+                "",
+                "İlk Tetiklemede: Bunu 1 kez daha tetikle.",
+                "İlk Tetiklemede: Bunu 4 kez daha tetikle."
+            ]
+        },
+        "harp": {
+            "name": "Arp",
+            "texts": [
+                "Tetiklendiğinde: 2 veya daha fazla Tipe sahip eşyalarına +1 ekstra hasar ver.",
+                "Tetiklendiğinde: 2 veya daha fazla Tipe sahip eşyalarına +2 ekstra hasar ver.",
+                "Tetiklendiğinde: 2 veya daha fazla Tipe sahip eşyalarına +3 ekstra hasar ver.",
+                "Tetiklendiğinde: 2 veya daha fazla Tipe sahip eşyalarına kalıcı olarak +2 hasar ver."
+            ]
+        },
+        "fairy_orb": {
+            "name": "Peri Küresi",
+            "texts": [
+                "Tetiklendiğinde: Üstteki Peri eşyasına kalıcı olarak henüz sahip olmadığı rastgele bir Tip ve -%5 bekleme süresi ver.",
+                "Tetiklendiğinde: Üstteki Peri eşyasına kalıcı olarak henüz sahip olmadığı rastgele bir Tip ve -%10 bekleme süresi ver.",
+                "Tetiklendiğinde: Üstteki Peri eşyasına kalıcı olarak henüz sahip olmadığı rastgele bir Tip ve -%20 bekleme süresi ver.",
+                "Tetiklendiğinde: Üstteki Peri eşyasına kalıcı olarak Tüm Etiketi ve -%25 bekleme süresi ver."
+            ]
+        },
+        "lily_pad_charm": {
+            "name": "Nilüfer Tılsımı",
+            "texts": [
+                "Tetiklendiğinde: Üstteki başka bir Peri eşyasını tetikle.",
+                "Tetiklendiğinde: Üstteki başka bir Peri eşyasını iki kez tetikle.",
+                "Tetiklendiğinde: Üstteki başka bir Peri eşyasını üç kez tetikle ve ona kalıcı olarak +10 İyileştirme ver.",
+                "Tetiklendiğinde: Üstteki başka bir Peri eşyasını 4 kez tetikle ve ona kalıcı olarak +30 İyileştirme ver."
+            ]
+        },
+        "wasps": {
+            "name": "Eşek Arıları",
+            "texts": [
+                "Başka bir Büyü tetiklendiğinde, kalıcı olarak +2 hasar kazan.",
+                "Başka bir Büyü tetiklendiğinde, kalıcı olarak +4 hasar kazan.",
+                "Başka bir Büyü tetiklendiğinde, kalıcı olarak +8 hasar kazan.",
+                "Başka bir Büyü tetiklendiğinde, kalıcı olarak +8 hasar kazan ve bunu tetikle."
+            ]
+        },
+        "rainbow_rod": {
+            "name": "Gökkuşağı Asası",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak 2 yeni rastgele Tip kazan.",
+                "Savaş Başında: Kalıcı olarak 2 yeni rastgele Tip kazan ve Tipe özel güçlendirmeler kazan.",
+                "Savaş Başında: Kalıcı olarak 2 yeni rastgele Tip kazan ve Tipe özel güçlendirmeleri iki kez kazan.",
+                "Tetiklendiğinde: Kalıcı olarak 2 yeni rastgele Tip kazan ve Tipe özel güçlendirmeler kazan."
+            ]
+        },
+        "frog_idol": {
+            "name": "Kurbağa Putu",
+            "texts": [
+                "Tetiklendiğinde: Peri eşyalarına kalıcı olarak* Tipe özel güçlendirmeler ver.",
+                "Tetiklendiğinde: Peri eşyalarına kalıcı olarak* Tipe özel güçlendirmeleri iki kez ver.",
+                "Tetiklendiğinde: Peri eşyalarına kalıcı olarak* Tipe özel güçlendirmeleri üç kez ver.",
+                "Tetiklendiğinde: Eşyalarına kalıcı olarak* Tipe özel güçlendirmeleri 5 kez ver."
+            ]
+        },
+        "enchanted_deck": {
+            "name": "Büyülü Deste",
+            "texts": [
+                "Tetiklendiğinde: Rastgele bir Kart kazan ve Kartlarına kalıcı olarak +3 hasar ver.",
+                "Tetiklendiğinde: 2 rastgele Kart kazan ve Kartlarına kalıcı olarak +6 hasar ver.",
+                "Tetiklendiğinde: 3 rastgele Kart kazan ve Kartlarına kalıcı olarak +12 hasar ver.",
+                "Tetiklendiğinde: 4 rastgele Kart kazan ve Kartlarına kalıcı olarak +25 hasar ver."
+            ]
+        },
+        "ace_of_spades": {
+            "name": "Maça Ası",
+            "texts": [
+                "Başka bir Kart tetiklendiğinde, bunu tetikle.",
+                "Başka bir Kart tetiklendiğinde, bunu iki kez tetikle.",
+                "Başka bir Kart tetiklendiğinde, bunu üç kez tetikle.",
+                "Başka bir Kart tetiklendiğinde, bunu üç kez tetikle ve kalıcı olarak +1 hasar kazan."
+            ]
+        },
+        "two_of_diamonds": {
+            "name": "Karo İkilisi",
+            "texts": [
+                "Tetiklendiğinde: Sahip olduğun her benzersiz Kart için +1 ekstra Kalkan kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz Kart için +2 ekstra Kalkan kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz Kart için +4 ekstra Kalkan kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz Kart için kalıcı olarak +2 Kalkan kazan."
+            ]
+        },
+        "six_of_clubs": {
+            "name": "Sinek Altılısı",
+            "texts": [
+                "Tetiklendiğinde: Diğer bitişik Kartları tetikle.",
+                "Tetiklendiğinde: Diğer bitişik Kartları iki kez tetikle.",
+                "Tetiklendiğinde: Diğer bitişik Kartları üç kez tetikle.",
+                "Tetiklendiğinde: Diğer Kartlarını üç kez tetikle ve onlara kalıcı olarak +2 hasar ver."
+            ]
+        },
+        "jack_of_clubs": {
+            "name": "Sinek Valesi",
+            "texts": [
+                "Tetiklendiğinde: Queen of Hearts'a değiyorsa kalıcı olarak +1 Hasar kazan.",
+                "Tetiklendiğinde: Queen of Hearts'a değiyorsa kalıcı olarak +2 Hasar kazan.",
+                "Tetiklendiğinde: Queen of Hearts'a değiyorsa kalıcı olarak +4 Hasar kazan.",
+                "Tetiklendiğinde: Queen of Hearts'a değiyorsa kalıcı olarak +5 Hasar ve +5 Kritik Şansı kazan."
+            ]
+        },
+        "queen_of_hearts": {
+            "name": "Kupa Kızı",
+            "texts": [
+                "Tetiklendiğinde: Jack of Clubs'a değiyorsa kalıcı olarak +2 İyileştirme kazan.",
+                "Tetiklendiğinde: Jack of Clubs'a değiyorsa kalıcı olarak +4 İyileştirme kazan.",
+                "Tetiklendiğinde: Jack of Clubs'a değiyorsa kalıcı olarak +8 İyileştirme kazan.",
+                "Tetiklendiğinde: Jack of Clubs'a değiyorsa kalıcı olarak +8 İyileştirme ve +100 Maksimum Can kazan."
+            ]
+        },
+        "blue_shard": {
+            "name": "Mavi Şard",
+            "texts": [
+                "Paslandığında: Takım arkadaşına +{stat} ucuz yeniden çevirme ver ve bunu yok et.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "purple_shard": {
+            "name": "Mor Şard",
+            "texts": [
+                "Paslandığında: Takım arkadaşına +{stat} XP ver ve bunu yok et.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "green_shard": {
+            "name": "Yeşil Şard",
+            "texts": [
+                "Paslandığında: Takım arkadaşına +{stat} Maksimum Can ver ve bunu yok et.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "orange_shard": {
+            "name": "Turuncu Şard",
+            "texts": [
+                "Paslandığında: Takım arkadaşına +{stat} Altın ver ve bunu yok et.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "dark_shard": {
+            "name": "Karanlık Şard",
+            "texts": [
+                "Paslandığında: Takım arkadaşının eşyalarına +{stat} hasar ver ve bunu yok et.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "king_s_shield": {
+            "name": "Kralın Kalkanı",
+            "texts": [
+                "Paslarken: Kalıcı olarak +4 Kalkan kazan.",
+                "Paslarken: Kalıcı olarak +8 Kalkan kazan.",
+                "Paslarken: Kalıcı olarak +16 Kalkan kazan.",
+                "Paslarken: Kalıcı olarak +16 Kalkan ve +16 İyileştirme kazan."
+            ]
+        },
+        "king_s_blade": {
+            "name": "Kralın Kılıcı",
+            "texts": [
+                "Paslarken: Kalıcı olarak +2 hasar ve +%2 Kritik şansı kazan.",
+                "Paslarken: Kalıcı olarak +4 hasar ve +%4 Kritik şansı kazan.",
+                "Paslarken: Kalıcı olarak +8 hasar ve +%8 Kritik şansı kazan.",
+                "Paslarken: Bu eşyanın Kritik şansının yarısı kadar kalıcı olarak hasar kazan."
+            ]
+        },
+        "glass_knife": {
+            "name": "Cam Bıçak",
+            "texts": [
+                "Elde Edildiğinde: Takım arkadaşına bir kopyasını paslat.",
+                "Elde Edildiğinde: Takım arkadaşına bir kopyasını paslat ve 'paslarken' etkilerini iki kez tetikle.",
+                "Elde Edildiğinde: Takım arkadaşına bir kopyasını paslat ve 'paslarken' etkilerini 4 kez tetikle.",
+                "Elde Edildiğinde: Takım arkadaşına bir kopyasını paslat. Tetiklendiğinde: 'paslarken' etkilerini tetikle."
+            ]
+        },
+        "silver_ring": {
+            "name": "Gümüş Yüzük",
+            "texts": [
+                "Tetiklendiğinde: +1 ucuz paslama ve +1 ucuz yeniden çevirme kazan.",
+                "Tetiklendiğinde: +2 ucuz paslama ve +2 ucuz yeniden çevirme kazan.",
+                "Tetiklendiğinde: +1 ücretsiz paslama ve +1 ücretsiz yeniden çevirme kazan.",
+                "Tetiklendiğinde: +2 ücretsiz paslama ve +2 ücretsiz yeniden çevirme kazan."
+            ]
+        },
+        "silver_akcel_ring": {
+            "name": "SilverAkcel's Ring"
+        },
+        "king_s_bow": {
+            "name": "Kralın Yayı",
+            "texts": [
+                "Paslarken: Bu eşyanın bekleme süresini kalıcı olarak 0,1 saniye azalt.",
+                "Paslarken: Bu eşyanın bekleme süresini kalıcı olarak 0,2 saniye azalt.",
+                "Paslarken: Bu eşyanın bekleme süresini kalıcı olarak 0,5 saniye azalt ve +1 hasar kazan.",
+                "Paslarken: Tüm Yaylarına kalıcı olarak +1 hasar ver."
+            ]
+        },
+        "shard_pouch": {
+            "name": "Şard Kesesi",
+            "texts": [
+                "Tetiklendiğinde: Rastgele bir Şard kazan.",
+                "Tetiklendiğinde: 2 rastgele Şard kazan.",
+                "Tetiklendiğinde: 3 rastgele Şard ve +1 ucuz paslama kazan.",
+                "Tetiklendiğinde: 4 rastgele Şard ve +1 ücretsiz paslama kazan."
+            ]
+        },
+        "whetstone": {
+            "name": "Bileği Taşı",
+            "texts": [
+                "Tetiklendiğinde: Bir taş yığını kazan. Paslarken: Bir yığını harcayarak eşyalarına kalıcı olarak +5 hasar ver.",
+                "Tetiklendiğinde: 2 taş yığını kazan. Paslarken: Bir yığını harcayarak eşyalarına kalıcı olarak +5 hasar ver.",
+                "Tetiklendiğinde: 3 taş yığını kazan. Paslarken: Bir yığını harcayarak eşyalarına kalıcı olarak +5 hasar ver.",
+                "Paslarken: Eşyalarına kalıcı olarak +10 hasar ver."
+            ]
+        },
+        "prismatic_shard": {
+            "name": "Prizmatik Şard",
+            "texts": [
+                "Tetiklendiğinde: Bundan sonra paslayacağın Şardları kalıcı olarak yükselt.",
+                "Tetiklendiğinde: Bundan sonra paslayacağın Şardları kalıcı olarak iki kez yükselt.",
+                "Tetiklendiğinde: Bundan sonra paslayacağın Şardları kalıcı olarak üç kez yükselt.",
+                "Tetiklendiğinde: Bundan sonra paslayacağın Şardları kalıcı olarak 4 kez yükselt."
+            ]
+        },
+        "flask_of_shards": {
+            "name": "Şard Şişesi",
+            "texts": [
+                "Kullanıldığında bundan sonraki Şardları kalıcı olarak yükseltir ve 3 rastgele Şard kazandırır.",
+                "",
+                "",
+                ""
+            ]
+        },
+        "recharge_rod": {
+            "name": "Şarj Asası",
+            "texts": [
+                "Tetiklendiğinde: Sağdaki eşyaya +1 Ekstra Şarj ver.",
+                "Tetiklendiğinde: Sağdaki eşyaya +2 Ekstra Şarj ver.",
+                "Tetiklendiğinde: Sağdaki eşyaya kalıcı olarak +1 Maksimum Şarj ver.",
+                "Sağdaki eşyanın sınırsız Şarjı vardır."
+            ]
+        },
+        "warbow": {
+            "name": "Savaş Yayı",
+            "texts": [
+                "Savaş Başında: Sahip olduğun her benzersiz Yay için kalıcı olarak +2 Hasar kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz Yay için kalıcı olarak +4 Hasar kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz Yay için kalıcı olarak +4 Hasar ve Kritik Şansı kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz Yay için kalıcı olarak +8 Hasar, Kritik ve Çoklu Tetik kazan."
+            ]
+        },
+        "launcher": {
+            "name": "Fırlatıcı",
+            "texts": [
+                "Tetiklendiğinde: Başka rastgele bir Yayı tetikle.",
+                "Tetiklendiğinde: Başka 2 rastgele Yayı tetikle.",
+                "Tetiklendiğinde: Başka 3 rastgele Yayı tetikle ve onlara kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: Diğer Yaylarını tetikle ve onlara kalıcı olarak +10 hasar ver."
+            ]
+        },
+        "heavy_bomb": {
+            "name": "Ağır Bomba",
+            "texts": [
+                "",
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +150 hasar kazan."
+            ]
+        },
+        "bio_bomb": {
+            "name": "Biyo Bomba",
+            "texts": [
+                "",
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +20 Zehir kazan."
+            ]
+        },
+        "arson_bomb": {
+            "name": "Kundak Bombası",
+            "texts": [
+                "",
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +20 Yanma kazan."
+            ]
+        },
+        "rusty_cleaver": {
+            "name": "Paslı Satır",
+            "texts": [
+                "Tetiklendiğinde: +3 ekstra hasar kazan.",
+                "Tetiklendiğinde: +6 ekstra hasar kazan.",
+                "Tetiklendiğinde: +12 ekstra hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +6 hasar kazan."
+            ]
+        },
+        "honing_steel": {
+            "name": "Bileme Çeliği",
+            "texts": [
+                "Tetiklendiğinde: Eşyalarına +1 ekstra hasar ver.",
+                "Tetiklendiğinde: Eşyalarına +2 ekstra hasar ver.",
+                "Tetiklendiğinde: Eşyalarına +4 ekstra hasar ver.",
+                "Tetiklendiğinde: Eşyalarına kalıcı olarak +2 hasar ver."
+            ]
+        },
+        "bomb_wagon": {
+            "name": "Bomba Arabası",
+            "texts": [
+                "Tetiklendiğinde: Rastgele bir bomba kazan ve bombalarına +1 Ekstra Şarj ver.",
+                "Tetiklendiğinde: 2 rastgele bomba kazan ve bombalarına kalıcı olarak +1 Şarj ver.",
+                "Tetiklendiğinde: 3 rastgele bomba kazan ve bombalarına kalıcı olarak +2 Şarj ver.",
+                "Tetiklendiğinde: 5 rastgele bomba kazan, bombalarını tetikle ve onlara kalıcı olarak +3 Şarj ver."
+            ]
+        },
+        "wrench": {
+            "name": "İngiliz Anahtarı",
+            "texts": [
+                "Tetiklendiğinde: Sağdaki Goblin eşyasına +1 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Sağdaki Goblin eşyasına +2 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Sağdaki Goblin eşyasına +3 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Sağdaki Goblin eşyasına kalıcı olarak +1 Çoklu Tetik ver."
+            ]
+        },
+        "cannon": {
+            "name": "Top",
+            "texts": [
+                "Bombaları tüketmek için buraya sürükle; kalıcı olarak +1 Şarj ve bomba istatistiklerinin %30'unu kazan.",
+                "Bombaları tüketmek için buraya sürükle; kalıcı olarak +2 Şarj ve bomba istatistiklerinin %50'sini kazan.",
+                "Bombaları tüketmek için buraya sürükle; kalıcı olarak +3 Şarj ve bomba istatistiklerinin %70'ini kazan.",
+                "Bombaları tüketmek için buraya sürükle; kalıcı olarak +4 Şarj ve bomba istatistiklerinin %100'ünü kazan."
+            ]
+        },
+        "multitool": {
+            "name": "Çok Amaçlı Alet",
+            "texts": [
+                "Tetiklendiğinde: Diğer Goblin eşyalarının mevcut bekleme süresini 0,5 saniye azalt.",
+                "Tetiklendiğinde: Diğer Goblin eşyalarının mevcut bekleme süresini 1 saniye azalt.",
+                "Tetiklendiğinde: Diğer Goblin eşyalarının mevcut bekleme süresini 2 saniye azalt.",
+                "Tetiklendiğinde: Diğer Goblin eşyalarını tetikle."
+            ]
+        },
+        "dragon_s_edge": {
+            "name": "Ejderha Çağrısı",
+            "texts": [
+                "Tetiklendiğinde: Sadece benzersiz Yaylara sahipsen diğer Yaylarını 1 kez tetikle. (Bu etki Kritik vurabilir!)",
+                "Tetiklendiğinde: Sadece benzersiz Yaylara sahipsen diğer Yaylarını 2 kez tetikle. (Bu etki Kritik vurabilir!)",
+                "Tetiklendiğinde: Diğer Yaylarını 3 kez tetikle. (Bu etki Kritik vurabilir!)",
+                "Tetiklendiğinde: Diğer Yaylarını 4 kez tetikle ve onlara kalıcı olarak +4 hasar ver. (Bu etki Kritik vurabilir!)"
+            ]
+        },
+        "dragon_slayer": {
+            "name": "Kral Katili",
+            "texts": [
+                "Tetiklendiğinde: Her Ejderha eşyası için kalıcı olarak +1 hasar kazan. (Bu etki Kritik vurabilir!)",
+                "Tetiklendiğinde: Her Ejderha eşyası için kalıcı olarak +2 hasar kazan. (Bu etki Kritik vurabilir!)",
+                "Tetiklendiğinde: Her Ejderha eşyası için kalıcı olarak +3 hasar kazan. (Bu etki Kritik vurabilir!)",
+                "Savaş Başında ve Tetiklendiğinde: Her Ejderha eşyası için kalıcı olarak +4 hasar kazan. (Bu etki Kritik vurabilir!)"
+            ]
+        },
+        "talon": {
+            "name": "Pençe",
+            "texts": [
+                "Savaş Başında: Eşyalarına kalıcı olarak +%10 Kritik şansı ver.",
+                "Savaş Başında: Eşyalarına kalıcı olarak +%20 Kritik şansı ver.",
+                "Savaş Başında: Eşyalarına kalıcı olarak +%40 Kritik şansı ver.",
+                "Savaş Başında: Eşyalarına kalıcı olarak +%100 Kritik şansı ve +5 hasar ver."
+            ]
+        },
+        "hoard": {
+            "name": "Hazine",
+            "texts": [
+                "Tetiklendiğinde: +2 Altın ve +2 satış değeri kazan. (Bunlar Kritik vurabilir!)",
+                "Tetiklendiğinde: +4 Altın ve +4 satış değeri kazan. (Bunlar Kritik vurabilir!)",
+                "Tetiklendiğinde: +8 Altın ve +8 satış değeri kazan. (Bunlar Kritik vurabilir!)",
+                "Tetiklendiğinde: +16 Altın, +16 satış değeri ve +2 Gelir kazan. (Bunlar Kritik vurabilir!)"
+            ]
+        },
+        "cinder_bow": {
+            "name": "Ejder Oku",
+            "texts": [
+                "Bir eşya Kritik vurduğunda, +1 ekstra hasar kazan.",
+                "Bir eşya Kritik vurduğunda, +2 ekstra hasar kazan.",
+                "Bir eşya Kritik vurduğunda, +4 ekstra hasar kazan.",
+                "Bir eşya Kritik vurduğunda, kalıcı olarak +6 hasar kazan."
+            ]
+        },
+        "dragonbone": {
+            "name": "Ejderha Kemiği",
+            "texts": [
+                "Tetiklendiğinde: Kritik şansına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Kritik şansının 2 katına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Kritik şansının 3 katına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Kritik şansının 5 katına eşit ekstra hasar ver."
+            ]
+        },
+        "draconic_spear": {
+            "name": "Ejderha Mızrağı",
+            "texts": [
+                "Kritik Vuruşta: Bu eşyanın Kritik şansını kalıcı olarak sağdaki başka bir eşyaya aktar.",
+                "Kritik Vuruşta: Bu eşyanın Kritik şansının 2 katını kalıcı olarak sağdaki başka bir eşyaya aktar.",
+                "Kritik Vuruşta: Bu eşyanın Kritik şansının 3 katını kalıcı olarak sağdaki başka bir eşyaya aktar.",
+                "Kritik Vuruşta: Bu eşyanın Kritik şansının 3 katını kalıcı olarak sağdaki başka bir eşyaya ver."
+            ]
+        },
+        "marrow": {
+            "name": "M'Ok",
+            "texts": [
+                "Savaş Başında: Her %50 Kritik şansı için +1 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Her %50 Kritik şansı için +2 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Her %50 Kritik şansı için +2 ekstra Çoklu Tetik ve +2 ekstra hasar kazan.",
+                "Savaş Başında: Her %50 Kritik şansı için kalıcı olarak +3 Çoklu Tetik ve +2 hasar kazan."
+            ]
+        },
+        "blue_present": {
+            "name": "Mavi Hediye",
+            "texts": [
+                "Mavi bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "leftover_package": {
+            "name": "Artık Paket",
+            "texts": [
+                "Rastgele eşyalar içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "shiny_present": {
+            "name": "Parlak Hediye",
+            "texts": [
+                "Parlak bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "special_present": {
+            "name": "Özel Hediye",
+            "texts": [
+                "Özel bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "green_present": {
+            "name": "Yeşil Hediye",
+            "texts": [
+                "Yeşil bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "purple_present": {
+            "name": "Mor Hediye",
+            "texts": [
+                "Mor bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "red_present": {
+            "name": "Kırmızı Hediye",
+            "texts": [
+                "Kırmızı bir şey içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "fragile_present": {
+            "name": "Kırılgan Hediye",
+            "texts": [
+                "Rastgele Flakonlar içerir.",
+                "Hediyeleri üçlemeyle lol. Ama kontrol ettiğin için saygı duyuyorum.",
+                "Bu iş sıkıcılaşmaya başladı...",
+                "NE İSTİYORSUN"
+            ]
+        },
+        "turnbound_ring": {
+            "name": "Devir Yüzüğü",
+            "texts": [
+                "Bu eşya her zaman kulendeki eşyalarla aynı Tiplere sahiptir.",
+                "Bu eşya her zaman kulendeki eşyalarla aynı Tiplere sahiptir. Gün Başında: Kalıcı olarak +5 hasar kazan.",
+                "Bu eşya her zaman kulendeki eşyalarla aynı Tiplere sahiptir. Gün Başında: Kalıcı olarak +10 hasar kazan.",
+                "Bu eşya her zaman kulendeki eşyalarla aynı Tiplere sahiptir. Gün Başında: Kalıcı olarak +20 hasar ve +2 Çoklu Tetik kazan."
+            ]
+        },
+        "pandoras_box": {
+            "name": "Pandora'nın Kutusu",
+            "texts": [
+                "Tetiklendiğinde: Burada Pandora'nın Yuvasını kazan (her gün bir eşyayı kopyalar).",
+                "Tetiklendiğinde: Burada Pandora'nın Yuvasını kazan ya da yükselt.",
+                "Tetiklendiğinde: Burada Pandora'nın Yuvasını iki kez kazan ya da yükselt.",
+                "Tetiklendiğinde: Burada Pandora'nın Yuvasını üç kez kazan ya da yükselt."
+            ]
+        },
+        "crook": {
+            "name": "Çoban Değneği",
+            "texts": [
+                "Kritik Vuruşta: Rastgele bir Küçük İksir kazan.",
+                "Kritik Vuruşta: 2 rastgele Küçük İksir kazan.",
+                "Kritik Vuruşta: 1 rastgele Flakon ve 2 rastgele Küçük İksir kazan.",
+                "Kritik Vuruşta: 2 rastgele İksir kazan."
+            ]
+        },
+        "fluffehs_crook": {
+            "name": "Fluffeh's Crook"
+        },
+        "nightbloom": {
+            "name": "Gece Çiçeği",
+            "texts": [
+                "Bir İksir kullandığında kalıcı olarak +1 Kalkan kazan.",
+                "Bir İksir kullandığında kalıcı olarak +2 Kalkan kazan.",
+                "Bir İksir kullandığında kalıcı olarak +3 Kalkan ve +1 İyileştirme kazan.",
+                "Bir İksir kullandığında kalıcı olarak +10 Kalkan ve +10 İyileştirme kazan."
+            ]
+        },
+        "brew_today": {
+            "name": "Günün Kaynatması",
+            "texts": [
+                "Tetiklendiğinde: Rastgele bir Flakon kazan.",
+                "Tetiklendiğinde: 2 rastgele Flakon kazan.",
+                "Tetiklendiğinde: 2 rastgele Normal İksir kazan.",
+                "Tetiklendiğinde: 4 rastgele İksir kazan."
+            ]
+        },
+        "wicked_staff": {
+            "name": "Kötücül Asa",
+            "texts": [
+                "Buna bir İksir kullanıldığında kalıcı olarak +5 hasar kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +10 hasar kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +20 hasar kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +50 hasar kazan."
+            ]
+        },
+        "simple_curses": {
+            "name": "Basit Lanetler",
+            "texts": [
+                "Tetiklendiğinde: Sahip olduğun her benzersiz zayıflatma etkisi için 1 rastgele Küçük İksir kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz zayıflatma etkisi için 2 rastgele Küçük İksir kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz zayıflatma etkisi için 1 rastgele Flakon ve 2 rastgele Küçük İksir kazan.",
+                "Tetiklendiğinde: Sahip olduğun her benzersiz zayıflatma etkisi için 1 rastgele İksir kazan."
+            ]
+        },
+        "candle": {
+            "name": "Mum",
+            "texts": [
+                "Tetiklendiğinde: Bir Balmumu yığını kazan. İksirler, diğer Cadı eşyalarına +2 Hasar vermek için Balmumu harcar.",
+                "Tetiklendiğinde: 2 Balmumu yığını kazan. İksirler, diğer Cadı eşyalarına +4 Hasar vermek için Balmumu harcar.",
+                "Tetiklendiğinde: 3 Balmumu yığını kazan. İksirler, diğer Cadı eşyalarına +8 Hasar vermek için Balmumu harcar.",
+                "İksirler diğer Cadı eşyalarına +20 Hasar verir."
+            ]
+        },
+        "potion_belt": {
+            "name": "İksir Kemeri",
+            "texts": [
+                "Gün Başında: Rastgele bir Flakon kazan.",
+                "Gün Başında: 2 rastgele Flakon kazan.",
+                "Gün Başında: 3 rastgele İksir kazan.",
+                "Gün Başında: 10 rastgele İksir kazan."
+            ]
+        },
+        "cauldron": {
+            "name": "Kazan",
+            "texts": [
+                "Buna İksir kullanarak bir malzeme yığını kazan. Tetiklendiğinde: Bir malzeme yığını harcayarak 1 rastgele İksir kazan.",
+                "Buna İksir kullanarak bir malzeme yığını kazan. Tetiklendiğinde: Bir malzeme yığını harcayarak 2 rastgele İksir kazan.",
+                "Buna İksir kullanarak bir malzeme yığını kazan. Tetiklendiğinde: Bir malzeme yığını harcayarak 3 rastgele İksir kazan.",
+                "Tetiklendiğinde: Her Cadı eşyası için rastgele bir İksir kazan."
+            ]
+        },
+        "wand": {
+            "name": "Sihirli Değnek",
+            "texts": [
+                "Buna bir İksir kullanıldığında kalıcı olarak +1 Çoklu Tetik kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +2 Çoklu Tetik kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +4 Çoklu Tetik kazan.",
+                "Buna bir İksir kullanıldığında kalıcı olarak +4 Çoklu Tetik ve +15 hasar kazan."
+            ]
+        },
+        "lightning_to_go": {
+            "name": "Paket Şimşek",
+            "texts": [
+                "",
+                "",
+                "Bu, Şoku iki kez uygular.",
+                "Bu, Şoku 4 kez uygular."
+            ]
+        },
+        "outdoor_knife": {
+            "name": "Kamp Bıçağı",
+            "texts": [
+                "Savaş Başında: +3 ekstra hasar kazan (her Fırtına eşya başına).",
+                "Savaş Başında: +6 ekstra hasar kazan (her Fırtına eşya başına).",
+                "Savaş Başında: Her Fırtına eşyası için +9 ekstra hasar ve +6 ekstra Kritik şansı kazan.",
+                "Savaş Başında: Her Fırtına eşyası için kalıcı olarak +15 hasar ve Kritik şansı kazan."
+            ]
+        },
+        "morning_star": {
+            "name": "Şafak Yıldızı",
+            "texts": [
+                "Her 2 Tetiklemede: Şok hasarını kalıcı olarak 2 artır.",
+                "Her 2 Tetiklemede: Şok hasarını kalıcı olarak 4 artır.",
+                "Tetiklendiğinde: Şok hasarını kalıcı olarak 4 artır.",
+                "Tetiklendiğinde: Şok hasarını kalıcı olarak 10 artır."
+            ]
+        },
+        "storm_pike": {
+            "name": "Fırtına Mızrağı",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +1 Şok kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +2 Şok kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +3 Şok kazan ve Şok hasarını +5 artır.",
+                "Tetiklendiğinde: Kalıcı olarak +4 Şok kazan ve Şok hasarını +20 artır."
+            ]
+        },
+        "storm_guard": {
+            "name": "Fırtına Muhafızı",
+            "texts": [
+                "Tetiklendiğinde: Şok hasarını kalıcı olarak +2 artır.",
+                "Tetiklendiğinde: Şok hasarını kalıcı olarak +4 artır.",
+                "Tetiklendiğinde: Şok hasarını kalıcı olarak +8 artır.",
+                "Tetiklendiğinde ve Savaş Başında: Şok hasarını kalıcı olarak +20 artır."
+            ]
+        },
+        "staff_of_zeus": {
+            "name": "Zeus'un Asası",
+            "texts": [
+                "Yanma %25 daha hızlı tetiklenir. Şok iki kez tetiklenir.",
+                "Yanma %50 daha hızlı tetiklenir. Şok üç kez tetiklenir.",
+                "Yanma %75 daha hızlı tetiklenir. Şok 4 kez tetiklenir.",
+                "Yanma %150 daha hızlı tetiklenir. Şok anında tetiklenir."
+            ]
+        },
+        "tempest": {
+            "name": "Kasırga",
+            "texts": [
+                "Tetiklendiğinde: Düşmana bir Şok yığını tetikle.",
+                "Tetiklendiğinde: Düşmana 2 Şok yığını tetikle.",
+                "Tetiklendiğinde: Düşmana 3 Şok yığını tetikle.",
+                "Tetiklendiğinde: Düşmana 4 Şok yığını tetikle."
+            ]
+        },
+        "diamond_axe": {
+            "name": "Elmas Balta",
+            "texts": [
+                "Alttaki eşya her 7 tetiklemesinde: +2 ekstra Kanama ve +2 ekstra Şok kazan.",
+                "Alttaki eşya her 7 tetiklemesinde: +4 ekstra Kanama ve +4 ekstra Şok kazan.",
+                "Alttaki eşya her 7 tetiklemesinde: +6 ekstra Kanama ve +6 ekstra Şok kazan.",
+                "Alttaki eşya her tetiklendiğinde: Kalıcı olarak +1 Kanama ve Şok kazan."
+            ]
+        },
+        "skybolt": {
+            "name": "Gök Yıldırımı",
+            "texts": [
+                "Düşmanda Şok tetiklendiğinde, bunu tetikle. Bu, Şok kazanamaz.",
+                "Düşmanda Şok tetiklendiğinde, bunu iki kez tetikle. Bu, Şok kazanamaz.",
+                "Düşmanda Şok tetiklendiğinde, bunu üç kez tetikle.",
+                "Düşmanda Şok tetiklendiğinde, bunu 6 kez tetikle."
+            ]
+        },
+        "arcane_mace": {
+            "name": "Ezoterik Topuz",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak rastgele bir zayıflatma etkisi kazan.",
+                "Tetiklendiğinde: Kalıcı olarak 2 rastgele zayıflatma etkisi kazan."
+            ]
+        },
+        "voidspike": {
+            "name": "Boşluk Dikeni",
+            "texts": [
+                "Bir zayıflatma etkisi uyguladığında, +2 ekstra hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, +4 ekstra hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, +8 ekstra hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, kalıcı olarak +8 hasar kazan."
+            ]
+        },
+        "arcane_cleaver": {
+            "name": "Ezoterik Satır",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak 2 rastgele zayıflatma etkisi kazan.",
+                "Tetiklendiğinde: Kalıcı olarak 4 rastgele zayıflatma etkisi kazan."
+            ]
+        },
+        "wild_magic": {
+            "name": "Vahşi Büyü",
+            "texts": [
+                "Savaş Başında: Sağdaki eşyayı kalıcı olarak rastgele sade bir eşyaya dönüştür.",
+                "Savaş Başında: Sağdaki eşyayı kalıcı olarak rastgele 1 Yıldızlı bir eşyaya dönüştür.",
+                "Savaş Başında: Sağdaki eşyayı kalıcı olarak rastgele 2 Yıldızlı bir eşyaya dönüştür.",
+                "Savaş Başında: Sağdaki eşyayı kalıcı olarak rastgele 3 Yıldızlı bir eşyaya dönüştür."
+            ]
+        },
+        "runic_shield": {
+            "name": "Rün Kalkanı",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +1 rastgele zayıflatma etkisi kazan.",
+                "Tetiklendiğinde: Her Ezoterik eşya için kalıcı olarak +1 rastgele zayıflatma etkisi kazan."
+            ]
+        },
+        "arcane_orb": {
+            "name": "Ezoterik Küre",
+            "texts": [
+                "Tetiklendiğinde: Alttaki Ezoterik eşyaya kalıcı olarak 1 rastgele zayıflatma etkisi ver.",
+                "Tetiklendiğinde: Alttaki Ezoterik eşyaya kalıcı olarak 1 rastgele zayıflatma etkisini iki kez ver.",
+                "Tetiklendiğinde: Alttaki Ezoterik eşyaya kalıcı olarak 1 rastgele zayıflatma etkisini 4 kez ver.",
+                "Tetiklendiğinde: Alttaki Ezoterik eşyaya kalıcı olarak 1 rastgele zayıflatma etkisini 6 kez ver ve onu tetikle."
+            ]
+        },
+        "void_stinger": {
+            "name": "Boşluk İğnesi",
+            "texts": [
+                "Bir zayıflatma etkisi uyguladığında, kalıcı olarak +1 hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, kalıcı olarak +2 hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, kalıcı olarak +4 hasar kazan.",
+                "Bir zayıflatma etkisi uyguladığında, kalıcı olarak +5 hasar ve rastgele bir zayıflatma etkisi kazan."
+            ]
+        },
+        "soulsplitter": {
+            "name": "Ruh Yarıcı",
+            "texts": [
+                "Savaş Başında: Sahip olduğun her benzersiz zayıflatma etkisi için +1 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz zayıflatma etkisi için +2 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz zayıflatma etkisi için +4 ekstra Çoklu Tetik ve +5 ekstra hasar kazan.",
+                "Savaş Başında: Sahip olduğun her benzersiz zayıflatma etkisi için kalıcı olarak +4 Çoklu Tetik ve +15 Hasar kazan."
+            ]
+        },
+        "snowflakes": {
+            "name": "Kar Taneleri",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Bekleme süresini kalıcı olarak 0,2 saniye azalt.",
+                "Savaş Başında: Bekleme süresini kalıcı olarak 0,2 saniye azalt. Bu, Kanamayı iki kez uygular."
+            ]
+        },
+        "ruby_knife": {
+            "name": "Yakut Bıçak",
+            "texts": [
+                "",
+                "",
+                "İlk Tetiklemede: Kalıcı olarak +3 Kanama kazan.",
+                "İlk Tetiklemede: Kalıcı olarak +6 Kanama kazan."
+            ]
+        },
+        "poison_dagger": {
+            "name": "Zehirli Hançer",
+            "texts": [
+                "",
+                "Tetiklendiğinde: +1 ekstra Zehir kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +1 Zehir kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +3 Zehir kazan. Bu eşya zayıflatma etkilerini 2 kez uygular."
+            ]
+        },
+        "amethyst_bow": {
+            "name": "Ametist Yay",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: %10 ihtimalle +12 Kanama uygula.",
+                "Tetiklendiğinde: +1 ekstra Kanama kazan ve %10 ihtimalle +12 Kanama uygula."
+            ]
+        },
+        "topaz_spear": {
+            "name": "Topaz Mızrak",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: 20 Kanama uygula.",
+                "Savaş Başında: 40 Kanama uygula."
+            ]
+        },
+        "amber": {
+            "name": "Kehribar",
+            "texts": [
+                "Tetiklendiğinde: Bunun solundaki diğer Kristal eşyayı tetikle.",
+                "Tetiklendiğinde: Bunun solundaki diğer Kristal eşyayı iki kez tetikle.",
+                "Tetiklendiğinde: Bunun solundaki diğer Kristal eşyayı üç kez tetikle.",
+                "Tetiklendiğinde: Soldaki diğer Kristal eşyayı üç kez tetikle ve ona kalıcı olarak +1 Kanama ver."
+            ]
+        },
+        "emerald_sword": {
+            "name": "Zümrüt Kılıç",
+            "texts": [
+                "Savaş Başında: Kristal eşyalarına +1 ekstra Kanama ver.",
+                "Savaş Başında: Kristal eşyalarına +2 ekstra Kanama ver.",
+                "Savaş Başında: Kristal eşyalarına +4 ekstra Kanama ver.",
+                "Savaş Başında: Kristal eşyalarına kalıcı olarak +4 Kanama ver."
+            ]
+        },
+        "shardfang": {
+            "name": "Kristal Diş",
+            "texts": [
+                "Başka bir eşya Kanama uyguladığında, bunu tetikle. Bu, Kanama alamaz.",
+                "Başka bir eşya Kanama uyguladığında, bunu iki kez tetikle. Bu, Kanama alamaz.",
+                "Başka bir eşya Kanama uyguladığında, bunu üç kez tetikle.",
+                "Başka bir eşya Kanama uyguladığında, 5 ekstra uygula ve bunu 4 kez tetikle."
+            ]
+        },
+        "twilight_s_edge": {
+            "name": "Alacakaranlık Kenarı",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak +7 hasar kazan.",
+                "Savaş Başında: Kalıcı olarak +14 hasar kazan.",
+                "Savaş Başında: Kalıcı olarak +28 hasar kazan.",
+                "Savaş Başında: Kalıcı olarak +100 hasar kazan."
+            ]
+        },
+        "dusk_shield": {
+            "name": "Akşam Kalkanı",
+            "texts": [
+                "Savaş Başında: 100 Kalkanlan.",
+                "Savaş Başında: 200 Kalkanlan.",
+                "Savaş Başında: Maksimum canının %20'si kadar Kalkanlan.",
+                "Savaş Başında ve Tetiklendiğinde: Maksimum canının %20'si kadar Kalkanlan."
+            ]
+        },
+        "trident": {
+            "name": "Üç Dişli Mızrak",
+            "texts": [
+                "Savaş Başında: 5 Kanama uygula.",
+                "Savaş Başında: 10 Kanama uygula.",
+                "Savaş Başında: 20 Kanama uygula. Bu, vuruşta Kanama hasarını iki kez tetikler.",
+                "Savaş Başında: 40 Kanama uygula. Bu, vuruşta Kanama hasarını 4 kez tetikler."
+            ]
+        },
+        "eclipse": {
+            "name": "Tutulma",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak +4 hasar kazan (her Karanlık eşya başına).",
+                "Savaş Başında: Kalıcı olarak +8 hasar kazan (her Karanlık eşya başına).",
+                "Savaş Başında: Kalıcı olarak +16 hasar kazan (her Karanlık eşya başına).",
+                "Savaş Başında: Karanlık eşyalarına kalıcı olarak +30 hasar ver."
+            ]
+        },
+        "executioner": {
+            "name": "Cellat",
+            "texts": [
+                "Düşman canı %15 veya altına düştüğünde, onu anında infaz et.",
+                "Düşman canı %20 veya altına düştüğünde, onu anında infaz et.",
+                "Düşman canı %25 veya altına düştüğünde, onu anında infaz et.",
+                "Düşman canı %40 veya altına düştüğünde, onu anında infaz et."
+            ]
+        },
+        "dexecutioner": {
+            "name": "Dexecutioner"
+        },
+        "decay": {
+            "name": "Çürüme",
+            "texts": [
+                "Savaş Başında: 300 hasar ver.",
+                "Savaş Başında: 600 hasar ver.",
+                "Savaş Başında: 1000 hasar ver ve 100 Zehir uygula.",
+                "Savaş Başında: 2000 hasar ver ve 200 Zehir uygula."
+            ]
+        },
+        "cursed_necklace": {
+            "name": "Karanlık Kolye",
+            "texts": [
+                "Tetiklendiğinde: Eşyalarının Savaş Başında etkilerini tetikle.",
+                "Tetiklendiğinde: Eşyalarının Savaş Başında etkilerini iki kez tetikle.",
+                "Tetiklendiğinde: Eşyalarının Savaş Başında etkilerini üç kez tetikle.",
+                "Tetiklendiğinde: Eşyalarının Savaş Başında etkilerini 4 kez tetikle."
+            ]
+        },
+        "bat_wing": {
+            "name": "Yarasa Kanadı",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak +3 Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +6 Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +12 Çoklu Tetik ve +25 hasar kazan.",
+                "Savaş Başında: Bu eşyanın Çoklu Tetiğine eşit kalıcı olarak hasar kazan."
+            ]
+        },
+        "nightfall": {
+            "name": "Gece Çöküşü",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak +25 Hasar ve +%15 Kritik şansı kazan.",
+                "Savaş Başında: Kalıcı olarak +50 Hasar ve +%30 Kritik şansı kazan.",
+                "Savaş Başında: Kalıcı olarak +75 Hasar ve +%45 Kritik şansı kazan.",
+                "Savaş Başında: Kalıcı olarak +150 Hasar ve +1 Çoklu Tetik kazan."
+            ]
+        },
+        "elven_shield": {
+            "name": "Elf Kalkanı",
+            "texts": [
+                "",
+                "",
+                "Gün Başında: Kalıcı olarak +8 Zehir kazan.",
+                "Gün Başında: Kalıcı olarak +20 Zehir kazan."
+            ]
+        },
+        "refined_spear": {
+            "name": "Rafine Mızrak",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +12 hasar kazan.",
+                "Savaş Başında ve Tetiklendiğinde: Kalıcı olarak +12 hasar kazan."
+            ]
+        },
+        "petal_staff": {
+            "name": "Taçyaprak Asası",
+            "texts": [
+                "İlk 2 Tetiklemede: Kalıcı olarak +1 Zehir kazan.",
+                "İlk 2 Tetiklemede: Kalıcı olarak +2 Zehir kazan.",
+                "İlk 2 Tetiklemede: Kalıcı olarak +4 Zehir kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +5 Zehir kazan ve düşmanda Zehir hasarını tetikle."
+            ]
+        },
+        "venomstrike": {
+            "name": "Zehir Darbesi",
+            "texts": [
+                "",
+                "",
+                "Düşmanda Zehir tetiklendiğinde, kalıcı olarak +1 Zehir kazan.",
+                "Düşmanda Zehir tetiklendiğinde, kalıcı olarak +3 Zehir kazan."
+            ]
+        },
+        "refined_bow": {
+            "name": "Rafine Yay",
+            "texts": [
+                "Savaş Başında: Diğer her Elf eşyası için +1 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Diğer her Elf eşyası için +2 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Diğer her Elf eşyası için +4 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Bunu sonsuz kez tetikle."
+            ]
+        },
+        "elvish_orb": {
+            "name": "Elf Küresi",
+            "texts": [
+                "Tetiklendiğinde: Üstteki Elf eşyasına kalıcı olarak +1 Çoklu Tetik ver. Bu, Çoklu Tetik alamaz.",
+                "Tetiklendiğinde: Üstteki Elf eşyasına kalıcı olarak +2 Çoklu Tetik ver. Bu, Çoklu Tetik alamaz.",
+                "Tetiklendiğinde: Üstteki Elf eşyasına kalıcı olarak +4 Çoklu Tetik ver. Bu, Çoklu Tetik alamaz.",
+                "Tetiklendiğinde: Üstteki Elf eşyasına kalıcı olarak +5 Çoklu Tetik ver ve onu tetikle."
+            ]
+        },
+        "venom_ring": {
+            "name": "Zehir Yüzüğü",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +1 Zehir kazan (her Zehir eşya başına).",
+                "Tetiklendiğinde: Kalıcı olarak +2 Zehir kazan (her Zehir eşya başına).",
+                "Tetiklendiğinde: Kalıcı olarak +16 Zehir kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +20 Zehir kazan. Bu, Zehiri iki kez uygular."
+            ]
+        },
+        "wildfire": {
+            "name": "Yaban Ateşi",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +1 Yanma kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +2 Yanma kazan."
+            ]
+        },
+        "flare": {
+            "name": "Parlama",
+            "texts": [
+                "Tetiklendiğinde: Yanma eşyalarına +1 ekstra Yanma ver.",
+                "Tetiklendiğinde: Yanma eşyalarına +2 ekstra Yanma ver.",
+                "Tetiklendiğinde: Yanma eşyalarına +4 ekstra Yanma ver.",
+                "Tetiklendiğinde: Yanma eşyalarına kalıcı olarak +2 Yanma ver."
+            ]
+        },
+        "molten_bow": {
+            "name": "Erimiş Yay",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +2 Yanma kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +1 Yanma kazan."
+            ]
+        },
+        "fire_mace": {
+            "name": "Ateş Topuzu",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +3 Yanma kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +6 Yanma kazan."
+            ]
+        },
+        "blazing_bull": {
+            "name": "Alevli Boğa",
+            "texts": [
+                "Yanma uyguladığında, o kadar ekstra Kalkan kazan.",
+                "Yanma uyguladığında, bunun iki katı kadar ekstra Kalkan kazan.",
+                "Yanma uyguladığında, 5 ekstra uygula ve iki katı kadar ekstra Kalkan kazan.",
+                "Yanma uyguladığında, kalıcı olarak iki katı kadar Kalkan kazan."
+            ]
+        },
+        "fire_orb": {
+            "name": "Ateş Küresi",
+            "texts": [
+                "Tetiklendiğinde: Sağdaki Alev eşyasına kalıcı olarak +1 Yanma ver.",
+                "Tetiklendiğinde: Sağdaki Alev eşyasına kalıcı olarak +2 Yanma ver.",
+                "Tetiklendiğinde: Sağdaki başka bir Alev eşyasına kalıcı olarak +2 Yanma ver ve onu tetikle.",
+                "Tetiklendiğinde: Sağdaki Alev eşyasına kalıcı olarak +4 Yanma ver ve onu iki kez tetikle."
+            ]
+        },
+        "flamy_war_axe": {
+            "name": "Ateşli Savaş Baltası",
+            "texts": [
+                "Yanma uyguladığında, o kadar ekstra hasar kazan.",
+                "Yanma uyguladığında, bunun iki katı kadar ekstra hasar kazan.",
+                "Yanma uyguladığında, kalıcı olarak o kadar hasar kazan.",
+                "Yanma uyguladığında, kalıcı olarak iki katı kadar hasar kazan."
+            ]
+        },
+        "doom_guide": {
+            "name": "Kıyamet Rehberi",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: +500 ekstra Yanma kazan.",
+                "Savaş Başında: Kalıcı olarak +500 Yanma kazan."
+            ]
+        },
+        "icy_axe": {
+            "name": "Buzlu Balta",
+            "texts": [
+                "",
+                "",
+                "İlk Tetiklemede: Bunu 1 kez daha tetikle.",
+                "İlk Tetiklemede: Bunu 2 kez daha tetikle."
+            ]
+        },
+        "ice_spear": {
+            "name": "Buz Mızrağı",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +%2 Kritik şansı kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +%4 Kritik şansı kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +%8 Kritik şansı ve +4 hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +%16 Kritik şansı ve +8 hasar kazan."
+            ]
+        },
+        "coldshot": {
+            "name": "Soğuk Atış",
+            "texts": [
+                "Başka bir Buzlu eşya tetiklendiğinde, bunu tetikle.",
+                "Başka bir Buzlu eşya tetiklendiğinde, bunu iki kez tetikle.",
+                "Başka bir Buzlu eşya tetiklendiğinde, bunu 4 kez tetikle.",
+                "Başka bir Buzlu eşya tetiklendiğinde, bunu 5 kez tetikle ve +5 ekstra Hasar kazan."
+            ]
+        },
+        "glacier": {
+            "name": "Buzul",
+            "texts": [
+                "Bir Buzlu eşya tetiklendiğinde, kalıcı olarak +%2 Kritik şansı kazan.",
+                "Bir Buzlu eşya tetiklendiğinde, kalıcı olarak +%4 Kritik şansı kazan.",
+                "Bir Buzlu eşya tetiklendiğinde, kalıcı olarak +%8 Kritik ve +5 Hasar kazan.",
+                "Bir Buzlu eşya tetiklendiğinde, kalıcı olarak +%16 Kritik ve +10 Hasar kazan."
+            ]
+        },
+        "frozen_orb": {
+            "name": "Donmuş Küre",
+            "texts": [
+                "Tetiklendiğinde: Diğer Buzlu eşyalarını tetikle.",
+                "Tetiklendiğinde: Diğer Buzlu eşyalarını iki kez tetikle.",
+                "Tetiklendiğinde: Diğer Buzlu eşyalarını üç kez tetikle.",
+                "Tetiklendiğinde: Diğer Buzlu eşyalarını 4 kez tetikle ve onlara +%50 ekstra Kritik şansı ver."
+            ]
+        },
+        "frostbound": {
+            "name": "Buz Bağı",
+            "texts": [
+                "Kritik vurduğunda, kalıcı olarak +2 hasar kazan.",
+                "Kritik vurduğunda, kalıcı olarak +4 hasar kazan.",
+                "Kritik vurduğunda, kalıcı olarak +8 hasar kazan.",
+                "Kritik vurduğunda, tüm eşyalarına kalıcı olarak +8 hasar ver."
+            ]
+        },
+        "sapphire_amulet": {
+            "name": "Donmuş Çene",
+            "texts": [
+                "Kritik vuruş etkisini x2'den x2,5'e çıkarır.",
+                "Kritik vuruş etkisini x2'den x3'e çıkarır.",
+                "Kritik vuruş etkisini x2'den x3,5'e çıkarır.",
+                "Kritik vuruş etkisini x2'den x6'ya çıkarır."
+            ]
+        },
+        "winter_s_embrace": {
+            "name": "Kışın Kucağı",
+            "rarity": "legendary",
+            "texts": [
+                "Kritik vurduğunda, +1 ekstra Çoklu Tetik kazan.",
+                "Kritik vurduğunda, +2 ekstra Çoklu Tetik kazan.",
+                "Kritik vurduğunda, kalıcı olarak +2 Çoklu Tetik kazan.",
+                "Kritik vurduğunda, kalıcı olarak +2 Çoklu Tetik ve +2 hasar kazan."
+            ]
+        },
+        "paladin_s_hammer": {
+            "name": "Paladin'in Çekici",
+            "texts": [
+                "Tetiklendiğinde: 25 veya daha fazla bir zayıflatma etkin varsa, 5'ini arındır.",
+                "Tetiklendiğinde: 25 veya daha fazla bir zayıflatma etkin varsa, 10'unu arındır.",
+                "Tetiklendiğinde: Tüm zayıflatma etkilerinden 15'er birim arındır.",
+                "Tetiklendiğinde: Tüm zayıflatma etkilerinden 20'şer birim arındır ve kalıcı olarak +5 İyileştirme kazan."
+            ]
+        },
+        "divine_axe": {
+            "name": "Kutsal Balta",
+            "texts": [
+                "Her 3 Tetiklemede: Her zayıflatma etkisinden 5'er birim arındır.",
+                "Her 3 Tetiklemede: Her zayıflatma etkisinden 10'ar birim arındır.",
+                "Her 3 Tetiklemede: Her zayıflatma etkisinden 20'şer birim arındır.",
+                "Tetiklendiğinde: Her zayıflatma etkisinden 20 birim arındır."
+            ]
+        },
+        "healing_word": {
+            "name": "İyileştirici Söz",
+            "texts": [
+                "Tetiklendiğinde: +3 ekstra İyileştirme kazan.",
+                "Tetiklendiğinde: +6 ekstra İyileştirme kazan.",
+                "Tetiklendiğinde: +12 ekstra İyileştirme kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +12 İyileştirme kazan."
+            ]
+        },
+        "lightblade": {
+            "name": "Işık Kılıcı",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: +200 maksimum can kazan.",
+                "Tetiklendiğinde: +400 maksimum can kazan."
+            ]
+        },
+        "healer_s_oath": {
+            "name": "Şifacının Yemini",
+            "texts": [
+                "Başka bir eşya İyileştirme yaptığında, bunu tetikle.",
+                "Başka bir eşya İyileştirme yaptığında, bunu iki kez tetikle.",
+                "Başka bir eşya İyileştirme yaptığında, +2 ekstra İyileştirme kazan ve bunu üç kez tetikle.",
+                "Başka bir eşya İyileştirme yaptığında, kalıcı olarak +3 İyileştirme kazan ve bunu 4 kez tetikle."
+            ]
+        },
+        "solaris": {
+            "name": "Solaris",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +1 Çoklu Tetik ve +10 İyileştirme kazan.",
+                "Savaş Başında: Kalıcı olarak +2 Çoklu Tetik ve +20 İyileştirme kazan."
+            ]
+        },
+        "holy_sigil": {
+            "name": "Kutsal Mühür",
+            "texts": [
+                "Tetiklendiğinde: Soldaki başka bir Kutsal eşyayı tetikle.",
+                "Tetiklendiğinde: Soldaki başka bir Kutsal eşyayı iki kez tetikle.",
+                "Tetiklendiğinde: Soldaki başka bir Kutsal eşyayı üç kez tetikle.",
+                "Tetiklendiğinde: Soldaki Kutsal eşyayı 4 kez tetikle ve ona kalıcı olarak +50 İyileştirme ver."
+            ]
+        },
+        "redemption": {
+            "name": "Kefaret",
+            "texts": [
+                "İyileştirme yaptığında, kalıcı olarak +1 hasar ve +2 İyileştirme kazan.",
+                "İyileştirme yaptığında, kalıcı olarak +2 hasar ve +4 İyileştirme kazan.",
+                "İyileştirme yaptığında, kalıcı olarak +4 hasar ve +8 İyileştirme kazan.",
+                "İyileştirme yaptığında, kalıcı olarak +4 hasar ve +8 İyileştirme kazan. Ardından bunu tetikle."
+            ]
+        },
+        "protector": {
+            "name": "Koruyucu",
+            "texts": [
+                "Tetiklendiğinde: Zayıflatma etkilerinin %20'sini arındır.",
+                "Tetiklendiğinde: Zayıflatma etkilerinin %40'ını arındır.",
+                "Tetiklendiğinde: Zayıflatma etkilerinin %60'ını arındır.",
+                "Tetiklendiğinde: Zayıflatma etkilerinin %80'ini arındır."
+            ]
+        },
+        "moon_knife": {
+            "name": "Ay Bıçağı",
+            "texts": [
+                "Elde Edildiğinde: Ayrıca +16 XP kazan.",
+                "Elde Edildiğinde: Ayrıca +24 XP kazan.",
+                "Elde Edildiğinde: Ayrıca +32 XP kazan.",
+                "Elde Edildiğinde: Ayrıca bir seviye kazan. Tetiklendiğinde: Seviyenin 2 katına eşit kalıcı olarak Hasar kazan."
+            ]
+        },
+        "silver_lance": {
+            "name": "Gümüş Mızrak",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: 10 ekstra hasar ver.",
+                "Tetiklendiğinde: 30 ekstra hasar ver."
+            ]
+        },
+        "crescentshot": {
+            "name": "Hilal Atışı",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: +1 ekstra hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +2 hasar kazan."
+            ]
+        },
+        "lunar_codex": {
+            "name": "Ay Kitabesi",
+            "texts": [
+                "Seviye atladığında, kalıcı olarak +1 Çoklu Tetik kazan.",
+                "Seviye atladığında, kalıcı olarak +2 Çoklu Tetik kazan.",
+                "Seviye atladığında, kalıcı olarak +4 Çoklu Tetik kazan.",
+                "Seviye atladığında, kalıcı olarak +4 Çoklu Tetik ve +25 hasar kazan."
+            ]
+        },
+        "lapis_lazuli": {
+            "name": "Lapis Lazuli",
+            "texts": [
+                "Tetiklendiğinde: Diğer Ay eşyalarına kalıcı olarak +2 hasar ver.",
+                "Tetiklendiğinde: Diğer Ay eşyalarına kalıcı olarak +4 hasar ver.",
+                "Tetiklendiğinde: Diğer Ay eşyalarına kalıcı olarak +6 hasar ver.",
+                "Tetiklendiğinde: Diğer Ay eşyalarına kalıcı olarak +6 hasar ve +%3 Kritik ver."
+            ]
+        },
+        "high_blade": {
+            "name": "Yüce Kılıç",
+            "texts": [
+                "Savaş Başında: Her Ay eşyası için bekleme süresini kalıcı olarak 0,2 saniye azalt.",
+                "Savaş Başında: Her Ay eşyası için bekleme süresini kalıcı olarak 0,4 saniye azalt.",
+                "Savaş Başında: Her Ay eşyası için kalıcı olarak +5 hasar kazan.",
+                "Savaş Başında: Her Ay eşyası için kalıcı olarak +10 hasar kazan."
+            ]
+        },
+        "moonstone": {
+            "name": "Ay Taşı",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +2 hasar kazan (her Ay eşya başına).",
+                "Savaş Başında: Kalıcı olarak +4 hasar kazan (her Ay eşya başına)."
+            ]
+        },
+        "moonveil": {
+            "name": "Ay Peçesi",
+            "texts": [
+                "Savaş Başında: Ay eşyalarına +1 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Ay eşyalarına +2 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Ay eşyalarına +4 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Ay eşyalarına kalıcı olarak +4 Çoklu Tetik ver."
+            ]
+        },
+        "bone_club": {
+            "name": "Kemik Topuz",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Kalıcı olarak +3 hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +6 hasar kazan."
+            ]
+        },
+        "regular_bow": {
+            "name": "Normal Yay",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +3 hasar kazan.",
+                "Savaş Başında: Bu, sahip olduğun tek eşyaysa kalıcı olarak +10 Hasar ve +3 Çoklu Tetik kazan."
+            ]
+        },
+        "regular_goat": {
+            "name": "Normal Keçi"
+        },
+        "sturdy_shield": {
+            "name": "Sağlam Kalkan",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +10 Kalkan kazan.",
+                "Savaş Başında ve Tetiklendiğinde: Kalıcı olarak +10 Kalkan kazan."
+            ]
+        },
+        "chopper": {
+            "name": "Doğrayıcı",
+            "texts": [
+                "Savaş Başında: Baltalarına kalıcı olarak +4 hasar ver.",
+                "Savaş Başında: Baltalarına kalıcı olarak +8 hasar ver.",
+                "Savaş Başında: Baltalarına kalıcı olarak +16 hasar ve +%10 Kritik ver.",
+                "Tetiklendiğinde: Baltalarına kalıcı olarak +16 hasar ve +%10 Kritik ver."
+            ]
+        },
+        "novice_blade": {
+            "name": "Acemi Kılıcı",
+            "texts": [
+                "",
+                "",
+                "Tetiklendiğinde: Düşman Kalkanının %40'ını yok et.",
+                "Tetiklendiğinde: Düşman Kalkanının %80'ini yok et."
+            ]
+        },
+        "spyglass": {
+            "name": "Dürbün",
+            "texts": [
+                "Tetiklendiğinde: Bitişik eşyalara kalıcı olarak +%5 Kritik şansı ver.",
+                "Tetiklendiğinde: Bitişik eşyalara kalıcı olarak +%10 Kritik şansı ver.",
+                "Tetiklendiğinde: Bitişik eşyalara kalıcı olarak +%20 Kritik şansı ver.",
+                "Tetiklendiğinde: Bitişik eşyalara kalıcı olarak +%40 Kritik ve +10 hasar ver."
+            ]
+        },
+        "sharpsteel": {
+            "name": "Keskin Çelik",
+            "texts": [
+                "Kritik Vuruşta: Kalıcı olarak +1 hasar kazan.",
+                "Kritik Vuruşta: Kalıcı olarak +2 hasar kazan.",
+                "Kritik Vuruşta: Kalıcı olarak +4 hasar kazan.",
+                "Kritik Vuruşta: Eşyalarına kalıcı olarak +5 hasar ver."
+            ]
+        },
+        "spikey_mace": {
+            "name": "Dikenli Topuz",
+            "texts": [
+                "Savaş Başında: Her Topuz için kalıcı olarak +5 hasar kazan.",
+                "Savaş Başında: Her Topuz için kalıcı olarak +10 hasar kazan.",
+                "Savaş Başında: Her Topuz için kalıcı olarak +15 hasar ve %3 Kritik kazan.",
+                "Savaş Başında: Her Topuz için kalıcı olarak +20 hasar ve +%6 Kritik kazan."
+            ]
+        },
+        "brass_knife": {
+            "name": "Pirinç Bıçak",
+            "texts": [
+                "Tetiklendiğinde: +5 altın kazan ve bu miktarı 1 azalt.",
+                "Tetiklendiğinde: +8 altın kazan ve bu miktarı 1 azalt.",
+                "Tetiklendiğinde: +12 altın ve +2 gelir kazan, ardından bu değerleri 1 azalt.",
+                "Tetiklendiğinde: +15 altın ve +4 gelir kazan, ardından bu değerleri 1 azalt."
+            ]
+        },
+        "hunter_s_tome": {
+            "name": "Avcının Kitabı",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +1 hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +2 hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +3 hasar ve +%5 Kritik kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +6 hasar ve +%10 Kritik kazan."
+            ]
+        },
+        "sword_techniques": {
+            "name": "Kılıç Teknikleri",
+            "texts": [
+                "Tetiklendiğinde: Alttaki Kılıca kalıcı olarak +3 hasar ve +%5 Kritik şansı ver.",
+                "Tetiklendiğinde: Alttaki Kılıca kalıcı olarak +6 hasar ve +%10 Kritik şansı ver.",
+                "Tetiklendiğinde: Alttaki Kılıca kalıcı olarak +10 hasar ve +%15 Kritik şansı ver.",
+                "Tetiklendiğinde: Tüm Kılıçlarına kalıcı olarak +20 hasar ve +%20 Kritik şansı ver."
+            ]
+        },
+        "how_to_grow": {
+            "name": "Nasıl Yetiştirilir",
+            "texts": [
+                "Tetiklendiğinde: Sağdaki Elf eşyasına kalıcı olarak +3 hasar ver.",
+                "Tetiklendiğinde: Sağdaki Elf eşyasına kalıcı olarak +6 hasar ver.",
+                "Tetiklendiğinde: Sağdaki Elf eşyasına kalıcı olarak +12 hasar ver.",
+                "Tetiklendiğinde: Tüm Elf eşyalarına kalıcı olarak +12 hasar ver."
+            ]
+        },
+        "modern_archery": {
+            "name": "Modern Okçuluk",
+            "texts": [
+                "Tetiklendiğinde: Soldaki Yaya kalıcı olarak +1 Çoklu Tetik ver.",
+                "Tetiklendiğinde: Soldaki Yaya kalıcı olarak +2 Çoklu Tetik ver.",
+                "Tetiklendiğinde: Tüm Yaylarına kalıcı olarak +3 Çoklu Tetik ver.",
+                "Tetiklendiğinde: Tüm Yaylarına kalıcı olarak +6 Çoklu Tetik ve +10 hasar ver."
+            ]
+        },
+        "goblet": {
+            "name": "Kadeh",
+            "texts": [
+                "Gün Başında: Satış değerini +15 artır.",
+                "Gün Başında: Satış değerini +30 artır.",
+                "Gün Başında: Satış değerini +60 artır ve +15 Altın üret.",
+                "Gün Başında: Satış değerini +120 artır ve +30 Altın üret."
+            ]
+        },
+        "goblet_midas": {
+            "name": "Midas'ın Kadehi",
+            "texts": [
+                "Her gün, satış değerini +15 artır. Savaş Başında: Satış değerine eşit hasar kazan.",
+                "Her gün, satış değerini +30 artır. Savaş Başında: Satış değerine eşit hasar kazan.",
+                "Her gün, satış değerini +60 artır ve +15 Altın kazan. Savaş Başında: Satış değerine eşit hasar kazan.",
+                "Her gün, satış değerini +120 artır ve +30 Altın kazan. Savaş Başında: Satış değerine eşit hasar kazan."
+            ]
+        },
+        "log": {
+            "name": "Kütük",
+            "rarity": "Common",
+            "texts": [
+                "Sadece bir kütük.",
+                "Oldukça gösterişli bir kütük.",
+                "Ciddi anlamda DEV BİR KÜTÜK.",
+                "Tetiklendiğinde: 1000 ekstra hasar ver. Loglandın evlat."
+            ]
+        },
+        "mace_study": {
+            "name": "Topuz Çalışması",
+            "texts": [
+                "Tetiklendiğinde: Alttaki Topuza +1 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Alttaki Topuza +2 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Alttaki Topuza +3 kalıcı hasar ve +4 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Tüm Topuzlarına kalıcı olarak +4 Çoklu Tetik ve +3 Hasar ver."
+            ]
+        },
+        "lifeguard": {
+            "name": "Can Muhafızı",
+            "texts": [
+                "Tetiklendiğinde: Her zayıflatma etkisinden 2'şer birim arındır.",
+                "Tetiklendiğinde: Her zayıflatma etkisinden 5'er birim arındır.",
+                "Tetiklendiğinde: Her zayıflatma etkisinden 10'ar birim arındır.",
+                "Tetiklendiğinde: Her zayıflatma etkisinden 30'ar birim arındır."
+            ]
+        },
+        "noble_spear": {
+            "name": "Asil Mızrak",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Kalıcı olarak +50 hasar kazan.",
+                "Savaş Başında ve Tetiklendiğinde: Kalıcı olarak +50 hasar kazan."
+            ]
+        },
+        "hook": {
+            "name": "Kanca",
+            "texts": [
+                "Kritik Vuruşta: +2 altın kazan.",
+                "Kritik Vuruşta: +4 altın kazan.",
+                "Kritik Vuruşta: +6 altın kazan.",
+                "Kritik Vuruşta: 2 Kadeh kazan."
+            ]
+        },
+        "tome_of_blades": {
+            "name": "Kılıçlar Kitabı",
+            "texts": [
+                "Savaş Başında: En az 3 Hançerin varsa, +4 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: En az 3 Hançerin varsa, +8 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: En az 3 Hançerin varsa, +16 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: En az 3 Hançerin varsa, bunu sonsuz kez tetikle."
+            ]
+        },
+        "bulwark": {
+            "name": "Siper",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +1 Kalkan kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +2 Kalkan kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +4 Kalkan kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +8 Kalkan kazan. Savaş Başında: Bunu 3 kez tetikle."
+            ]
+        },
+        "nugget": {
+            "name": "Pirinç Kalkan",
+            "texts": [
+                "Her 3 Tetiklemede: +2 altın kazan.",
+                "Her 3 Tetiklemede: +4 altın kazan.",
+                "Her 3 Tetiklemede: +4 altın ve +1 gelir kazan.",
+                "Tetiklendiğinde: +4 altın ve +1 gelir kazan."
+            ]
+        },
+        "woodchopping": {
+            "name": "Odun Kesme",
+            "texts": [
+                "Tetiklendiğinde: Baltalarına, sahip olduğun her benzersiz Balta için kalıcı olarak +3 hasar ver.",
+                "Tetiklendiğinde: Baltalarına, sahip olduğun her benzersiz Balta için kalıcı olarak +6 hasar ver.",
+                "Tetiklendiğinde: Baltalarına, sahip olduğun her benzersiz Balta için kalıcı olarak +12 hasar ver.",
+                "Tetiklendiğinde: Baltalarına, sahip olduğun her benzersiz Balta için kalıcı olarak +24 hasar ve +%5 Kritik ver."
+            ]
+        },
+        "conjure_spear": {
+            "name": "Mızrak Çağırma",
+            "texts": [
+                "Tetiklendiğinde: Alttaki Mızrağın sade bir kopyasını kazan.",
+                "Tetiklendiğinde: Alttaki Mızrağın sade 2 kopyasını kazan.",
+                "Tetiklendiğinde: Alttaki Mızrağın sade 3 kopyasını kazan.",
+                "Tetiklendiğinde: Alttaki Mızrağın sade 6 kopyasını kazan."
+            ]
+        },
+        "midas_diary": {
+            "name": "Midas'ın Günlüğü",
+            "texts": [
+                "Bu ya da bir Hançer tetiklendiğinde: +1 altın kazan.",
+                "Bu ya da bir Hançer tetiklendiğinde: +2 altın kazan.",
+                "Bu ya da bir Hançer tetiklendiğinde: +3 altın ve +1 gelir kazan.",
+                "Bu ya da bir Hançer tetiklendiğinde: +6 altın ve +2 gelir kazan."
+            ]
+        },
+        "razorleaf": {
+            "name": "Jilet Yaprak",
+            "texts": [
+                "Başka bir Elf eşyası tetiklendiğinde, bu eşyanın mevcut bekleme süresinden 1 saniye düş.",
+                "Başka bir Elf eşyası tetiklendiğinde, bu eşyanın mevcut bekleme süresinden 2 saniye düş.",
+                "Başka bir Elf eşyası tetiklendiğinde, bunu tetikle ve +1 ekstra hasar kazan.",
+                "Başka bir Elf eşyası tetiklendiğinde, bunu tetikle ve kalıcı olarak +1 hasar kazan."
+            ]
+        },
+        "toxins": {
+            "name": "Toksinler",
+            "texts": [
+                "Tetiklendiğinde: Düşmanda Zehir hasarını tetikle.",
+                "Tetiklendiğinde: Düşmanda Zehir hasarını iki kez tetikle.",
+                "Tetiklendiğinde: Düşmanda Zehir hasarını üç kez tetikle.",
+                "Tetiklendiğinde: Düşmanda Zehir hasarını 4 kez tetikle."
+            ]
+        },
+        "mythic_rod": {
+            "name": "Efsanevi Asa",
+            "texts": [
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen kalıcı olarak +5 Hasar kazan.",
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen kalıcı olarak +10 Hasar kazan.",
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen kalıcı olarak +15 Hasar kazan.",
+                "Tetiklendiğinde: Kalıcı olarak +30 Hasar ve +%5 Kritik kazan."
+            ]
+        },
+        "mythic_bonk": {
+            "name": "Michuu's Rod"
+        },
+        "time_pendant": {
+            "name": "Zaman Kolyesi",
+            "texts": [
+                "Tetiklendiğinde: Alttaki eşyanın mevcut bekleme süresinden 1 saniye düş.",
+                "Tetiklendiğinde: Alttaki eşyanın mevcut bekleme süresinden 2 saniye düş.",
+                "Tetiklendiğinde: Alttaki eşyanın mevcut bekleme süresinden 4 saniye düş.",
+                "Tetiklendiğinde: Alttaki eşyayı tetikle."
+            ]
+        },
+        "treasure_chest": {
+            "name": "Hazine Sandığı",
+            "texts": [
+                "Satıldığında: 2 Kadeh kazan.",
+                "Satıldığında: 4 Kadeh kazan.",
+                "Satıldığında: 8 Kadeh kazan.",
+                "Satıldığında: 8 Kadeh, 40 altın ve 40 gelir kazan."
+            ]
+        },
+        "dream_catcher": {
+            "name": "Düş Kapanı",
+            "texts": [
+                "Tetiklendiğinde: Üstteki eşyanın bekleme süresini kalıcı olarak %5 azalt.",
+                "Tetiklendiğinde: Üstteki eşyanın bekleme süresini kalıcı olarak %10 azalt.",
+                "Tetiklendiğinde: Üstteki eşyanın bekleme süresini kalıcı olarak %15 azalt.",
+                "Tetiklendiğinde: Üstteki eşyanın bekleme süresini kalıcı olarak 1 saniyeye sabitle."
+            ]
+        },
+        "wardbinder": {
+            "name": "Koruma Bağı",
+            "texts": [
+                "Tetiklendiğinde: Bitişikteki Kalkanları tetikle.",
+                "Tetiklendiğinde: Bitişikteki Kalkanları iki kez tetikle.",
+                "Tetiklendiğinde: Bitişikteki Kalkanları 4 kez tetikle.",
+                "Tetiklendiğinde: Tüm Kalkanlarını 6 kez tetikle."
+            ]
+        },
+        "nature_s_call": {
+            "name": "Doğanın Çağrısı",
+            "texts": [
+                "Tetiklendiğinde: Alttaki eşyaya +1 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Alttaki eşyaya +2 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Alttaki eşyaya +3 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Alttaki eşyaya kalıcı olarak +4 Çoklu Tetik ver."
+            ]
+        },
+        "life_essence": {
+            "name": "Ejderha Küresi",
+            "texts": [
+                "Tetiklendiğinde: Kalıcı olarak +50 maksimum can kazan (bu Kritik vurabilir!).",
+                "Tetiklendiğinde: Kalıcı olarak +100 maksimum can kazan (bu Kritik vurabilir!).",
+                "Tetiklendiğinde: Kalıcı olarak +200 maksimum can kazan (bu Kritik vurabilir!).",
+                "Tetiklendiğinde: Kalıcı olarak +400 maksimum can ve +8 altın kazan (bunlar Kritik vurabilir!)."
+            ]
+        },
+        "sagon_yorb": {
+            "name": "Sagon Yorb"
+        },
+        "nightquill": {
+            "name": "Gecetüyü",
+            "texts": [
+                "Savaş Başında etkilerin 1 ekstra kez tetiklenir.",
+                "Savaş Başında etkilerin 2 ekstra kez tetiklenir.",
+                "Savaş Başında etkilerin 3 ekstra kez tetiklenir.",
+                "Savaş Başında etkilerin 6 ekstra kez tetiklenir."
+            ]
+        },
+        "grindquill": {
+            "name": "Grindquill"
+        },
+        "astral_hammer": {
+            "name": "Astral Çekiç",
+            "texts": [
+                "Savaş Başında: En az 4 Topuzun varsa, bekleme süresini 1 saniyeye indir.",
+                "Savaş Başında: En az 4 Topuzun varsa, bekleme süresini 0,5 saniyeye indir.",
+                "Savaş Başında: Bekleme süresini 0,5 saniyeye indir ve her Topuz için +3 hasar kazan.",
+                "Savaş Başında: +50 hasar kazan ve bunu sonsuz kez tetikle."
+            ]
+        },
+        "warhorn": {
+            "name": "Savaş Borusu",
+            "texts": [
+                "Tetiklendiğinde: Bitişik eşyalara, Kritik şanslarına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Bitişik eşyalara, Kritik şanslarının iki katına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Bitişik eşyalara, Kritik şanslarının 4 katına eşit ekstra hasar ver.",
+                "Tetiklendiğinde: Tüm eşyalarına, Kritik şanslarının 6 katına eşit ekstra hasar ver."
+            ]
+        },
+        "lost_fragment": {
+            "name": "Kayıp Parça",
+            "texts": [
+                "Tetiklendiğinde: Üstteki eşyaya +1 ekstra Çoklu Tetik ver ve bu eşyanın bekleme süresini 4 saniye artır.",
+                "Tetiklendiğinde: Üstteki eşyaya +1 ekstra Çoklu Tetik ver ve bu eşyanın bekleme süresini 2 saniye artır.",
+                "Tetiklendiğinde: Üstteki eşyaya +1 ekstra Çoklu Tetik ver.",
+                "Tetiklendiğinde: Üstteki eşyaya kalıcı olarak +1 Çoklu Tetik ver."
+            ]
+        },
+        "trigem": {
+            "name": "Üçlü Mücevher",
+            "texts": [
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen eşyalarına kalıcı olarak +5 hasar ver.",
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen eşyalarına kalıcı olarak +10 hasar ver.",
+                "Tetiklendiğinde: Sadece benzersiz eşya Tiplerine sahipsen eşyalarına kalıcı olarak +20 hasar ver.",
+                "Tetiklendiğinde: Eşyalarına kalıcı olarak +40 hasar ve +%15 Kritik ver."
+            ]
+        },
+        "cobalt_spear": {
+            "name": "Kobalt Mızrak",
+            "texts": [
+                "Mızrakları tüketmek için buraya sürükle; hasar ve Kritiklerini kalıcı olarak kazan.",
+                "Mızrakları tüketmek için buraya sürükle; hasar ve Kritiklerinin iki katını kalıcı olarak kazan.",
+                "Mızrakları tüketmek için buraya sürükle; hasar ve Kritiklerinin 4 katını kalıcı olarak kazan.",
+                "Mızrakları tüketmek için buraya sürükle; hasar ve Kritiklerinin 8 katını kalıcı olarak kazan."
+            ]
+        },
+        "warrior_shield": {
+            "name": "Savaşçı Kalkanı",
+            "texts": [
+                "Kalkan kazandığında, 50 hasar ver.",
+                "Kalkan kazandığında, 100 hasar ver.",
+                "Kalkan kazandığında, 50 ekstra kazan ve 200 hasar ver.",
+                "Kalkan kazandığında, 200 ekstra kazan ve 400 hasar ver."
+            ]
+        },
+        "anvil": {
+            "name": "Örs",
+            "texts": [
+                "Tetiklendiğinde: Her Kılıç için +1 demir yığını kazan. 20 yığında: Rastgele bir Dövme Kılıç kazan.",
+                "Tetiklendiğinde: Her Kılıç için +2 demir yığını kazan. 20 yığında: Rastgele bir Dövme Kılıç kazan.",
+                "Tetiklendiğinde: Her Kılıç için +3 demir yığını kazan. 20 yığında: Rastgele bir Dövme Kılıç kazan.",
+                "Tetiklendiğinde: bir rastgele Forge Blade kazan."
+            ]
+        },
+        "cutlass": {
+            "name": "Pala",
+            "texts": [
+                "Savaş sırasında altın kazandığında, o miktarın iki katı kadar kalıcı olarak hasar kazan.",
+                "Savaş sırasında altın kazandığında, hasarın 4 katını kalıcı olarak kazan.",
+                "Savaş sırasında altın kazandığında, hasarın 4 katını ve +2 altını kalıcı olarak kazan.",
+                "Savaş sırasında altın kazandığında, hasarın 6 katını ve +4 altını kalıcı olarak kazan."
+            ]
+        },
+        "astralis": {
+            "name": "Astralis",
+            "rarity": "forged",
+            "texts": [
+                "Savaş Başında: Kılıçlarına +1 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Kılıçlarına +2 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Kılıçlarına +4 ekstra Çoklu Tetik ver.",
+                "Savaş Başında: Kılıçlarına kalıcı olarak +4 Çoklu Tetik ver."
+            ]
+        },
+        "a_thousand_cuts": {
+            "name": "Bin Kesik",
+            "rarity": "forged",
+            "texts": [
+                "Başka bir Kılıç tetiklendiğinde, bunu tetikle.",
+                "Başka bir Kılıç tetiklendiğinde, bunu iki kez tetikle.",
+                "Başka bir Kılıç tetiklendiğinde, bunu 4 kez tetikle.",
+                "Savaş Başında: Kalıcı olarak +10 hasar kazan ve bunu sonsuz kez tetikle."
+            ]
+        },
+        "black_rose": {
+            "name": "Kara Gül",
+            "rarity": "forged",
+            "texts": [
+                "Savaş Başında: Kılıçlarına +%100 ekstra Kritik şansı ve +20 ekstra hasar ver.",
+                "Savaş Başında: Kılıçlarına +%200 ekstra Kritik şansı ve +40 ekstra hasar ver.",
+                "Savaş Başında: Kılıçlarına +%400 ekstra Kritik şansı ve +80 ekstra hasar ver.",
+                "Savaş Başında: Kılıçlarına kalıcı olarak +%400 Kritik şansı ve +80 hasar ver."
+            ]
+        },
+        "harbinger": {
+            "name": "Haberci",
+            "rarity": "forged",
+            "texts": [
+                "",
+                "",
+                "Savaş Başında: Bunu tetikle.",
+                "Savaş Başında: Bunu iki kez tetikle."
+            ]
+        },
+        "molten_core": {
+            "name": "Erimiş Çekirdek",
+            "rarity": "forged",
+            "texts": [
+                "Savaş Başında: Kılıçlarına +10 ekstra Yanma ver.",
+                "Savaş Başında: Kılıçlarına +20 ekstra Yanma ver.",
+                "Savaş Başında: Kılıçlarına +40 ekstra Yanma ver.",
+                "Savaş Başında: Kılıçlarına kalıcı olarak +40 Yanma ver."
+            ]
+        },
+        "home_brew": {
+            "name": "Ev Yapımı",
+            "rarity": "special",
+            "texts": [
+                "Rastgele istatistiklere sahiptir.",
+                "Rastgele istatistiklere sahiptir.",
+                "Bunda birçok istatistik var...",
+                "Bunda onlarca istatistik var..."
+            ]
+        },
+        "jade": {
+            "name": "Yeşim",
+            "rarity": "special",
+            "texts": [
+                "Tetiklendiğinde: Zehir eşyalarına kalıcı olarak +1 Zehir ver.",
+                "Tetiklendiğinde: Zehir eşyalarına kalıcı olarak +2 Zehir ver.",
+                "Tetiklendiğinde: Zehir eşyalarına kalıcı olarak +4 Zehir ver.",
+                "Tetiklendiğinde: Eşyalarına kalıcı olarak +8 Zehir ver."
+            ]
+        },
+        "icicle": {
+            "name": "Buz Saçağı",
+            "rarity": "special",
+            "texts": [
+                "Tetiklendiğinde: Rastgele bir düşman eşyasını 2 saniyeliğine dondur.",
+                "Tetiklendiğinde: Rastgele 2 düşman eşyasını 2 saniyeliğine dondur.",
+                "Tetiklendiğinde: Rastgele 3 düşman eşyasını 2 saniyeliğine dondur.",
+                "Tetiklendiğinde: Tüm düşman eşyalarını 2 saniyeliğine dondur."
+            ]
+        },
+        "mimic_rod": {
+            "name": "Taklit Asa",
+            "rarity": "special",
+            "texts": [
+                "Tetiklendiğinde: Üstteki eşyanın sade bir kopyasını kazan.",
+                "Tetiklendiğinde: Üstteki eşyanın sade 2 kopyasını kazan.",
+                "Tetiklendiğinde: Üstteki eşyanın sade 3 kopyasını kazan.",
+                "Tetiklendiğinde: Üstteki eşyanın sade 4 kopyasını kazan."
+            ]
+        },
+        "cursed_garnet": {
+            "name": "Lanetli Lal",
+            "rarity": "cursed",
+            "texts": [
+                "Savaş Başında: 2 rastgele Karanlık eşya kazan.",
+                "Savaş Başında: 4 rastgele Karanlık eşya kazan.",
+                "Savaş Başında: 6 rastgele Karanlık eşya kazan.",
+                "Savaş Başında: 6 rastgele Karanlık veya Lanetli eşya kazan."
+            ]
+        },
+        "cursed_tiara": {
+            "name": "Lanetli Taç",
+            "rarity": "cursed",
+            "texts": [
+                "Savaş Başında: +5 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: +10 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: +15 ekstra Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +15 Çoklu Tetik kazan."
+            ]
+        },
+        "dark_orb": {
+            "name": "Karanlık Küre",
+            "rarity": "cursed",
+            "texts": [
+                "Savaş Başında: Karanlık eşyalarını tetikle. (Karanlık Kolye hariç)",
+                "Savaş Başında: Karanlık eşyalarını iki kez tetikle. (Karanlık Kolye hariç)",
+                "Savaş Başında: Karanlık eşyalarını üç kez tetikle. (Karanlık Kolye hariç)",
+                "Savaş Başında: Karanlık eşyalarını 4 kez tetikle."
+            ]
+        },
+        "the_pyramid": {
+            "name": "Piramit",
+            "rarity": "cursed",
+            "texts": [
+                "Savaş Başında: Sağdaki eşyaya kalıcı olarak rastgele bir zayıflatma etkisi ver.",
+                "Savaş Başında: Sağdaki eşyaya kalıcı olarak 2 rastgele zayıflatma etkisi ver.",
+                "Savaş Başında: Sağdaki eşyaya kalıcı olarak 4 rastgele zayıflatma etkisi ver.",
+                "Savaş Başında: Sağdaki eşyaya kalıcı olarak 8 rastgele zayıflatma etkisi ver."
+            ]
+        },
+        "cursed_shield": {
+            "name": "Lanetli Kalkan",
+            "rarity": "cursed",
+            "texts": [
+                "Savaş Başında: Kalıcı olarak +4 Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +8 Çoklu Tetik kazan.",
+                "Savaş Başında: Kalıcı olarak +16 Çoklu Tetik ve +30 Kalkan kazan.",
+                "Savaş Başında: Bu eşyanın Çoklu Tetiğine eşit kalıcı olarak Kalkan kazan."
+            ]
+        }
+    },
+    "potions": {
+        "charge_potion": {
+            "name": "Şarj Kavanozu",
+            "texts": [
+                "Bir eşyaya kalıcı olarak +1 Maksimum Şarj ver."
+            ]
+        },
+        "luck_potion": {
+            "name": "Sıvı Şans",
+            "texts": [
+                "+%3 şans kazan."
+            ]
+        },
+        "starlight_potion": {
+            "name": "Yıldız Işığı İksiri",
+            "texts": [
+                "Sade bir eşyayı 1 Yıldızlı bir eşyaya yükseltir."
+            ]
+        },
+        "luck_tonic": {
+            "name": "Küçük Şans İksiri",
+            "texts": [
+                "+%1 şans kazan."
+            ]
+        },
+        "vaultkeeper_potion": {
+            "name": "Kasa Bekçisi İksiri",
+            "texts": [
+                "+20 Altın, +10 Gelir ve +8 XP kazan."
+            ]
+        },
+        "gold_plating": {
+            "name": "Altın Kaplama",
+            "texts": [
+                "Bir eşyaya kullanıldığında satış değerini ikiye katlar."
+            ]
+        },
+        "holy_water": {
+            "name": "Kutsal Su",
+            "texts": [
+                "+15000 maksimum can kazan."
+            ]
+        },
+        "candy_blueberry_burst": {
+            "name": "Yaban Mersini Patlaması",
+            "texts": [
+                "Kullanıldığında +{stat} daha ucuz yeniden çevirme kazandırır ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "candy_caramel": {
+            "name": "Karamel",
+            "texts": [
+                "Eşyaya kullanıldığında ona +{stat} İyileştirme verir ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "candy_cherry_bite": {
+            "name": "Kiraz Isırığı",
+            "texts": [
+                "Eşyaya kullanıldığında ona +{stat} Hasar verir ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "candy_liquorice": {
+            "name": "Meyan Kökü",
+            "texts": [
+                "Eşyaya kullanıldığında ona +{stat} Kalkan verir ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "candy_mint_drop": {
+            "name": "Nane Şekeri",
+            "texts": [
+                "Kullanıldığında +{stat} maksimum can kazandırır ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "candy_sunburst": {
+            "name": "Güneş Patlaması",
+            "texts": [
+                "Bir eşyaya kullanıldığında ona +%{stat} Kritik şansı verir ve gelecekteki Şekerini iyileştirir."
+            ]
+        },
+        "shock_vial": {
+            "name": "Şok Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Şok verir."
+            ]
+        },
+        "shock_potion": {
+            "name": "Şok İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +3 Şok verir."
+            ]
+        },
+        "thunder_potion": {
+            "name": "Gök Gürültüsü İksiri",
+            "texts": [
+                "Kullanıldığında Şok hasarını kalıcı olarak +20 artırır."
+            ]
+        },
+        "wrath_potion": {
+            "name": "Gazap İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +8 hasar verir."
+            ]
+        },
+        "precision_flask": {
+            "name": "Hassasiyet Şişesi",
+            "texts": [
+                "Eşyaya kullanıldığında ona +%25 Kritik şansı verir."
+            ]
+        },
+        "mirror_elixir": {
+            "name": "Ayna İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında onun sade bir kopyasını kazandırır."
+            ]
+        },
+        "ink": {
+            "name": "Mürekkep",
+            "texts": [
+                "Eşyaya kullanıldığında bekleme süresini 100 saniyeye ayarlar. Boş bir yuvaya kullanılırsa yuva güçlendirmesini kaldırır."
+            ]
+        },
+        "time_tonic": {
+            "name": "Zaman İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona -0.5 s cooldown verir."
+            ]
+        },
+        "flask_of_venom": {
+            "name": "Zehir Matarası",
+            "texts": [
+                "Eşyaya kullanıldığında ona +2 Zehir verir."
+            ]
+        },
+        "fire_bottle": {
+            "name": "Ateş Şişesi",
+            "texts": [
+                "Eşyaya kullanıldığında ona +2 Yanma verir."
+            ]
+        },
+        "blood_flask": {
+            "name": "Kan Şişesi",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Kanama verir."
+            ]
+        },
+        "crownforge_brew": {
+            "name": "Taçdöven İksiri",
+            "texts": [
+                "2 Yıldızlı bir eşyaya kullanıldığında onu 3 Yıldızlı bir eşyaya yükseltir."
+            ]
+        },
+        "royal_drops": {
+            "name": "Kraliyet Damlaları",
+            "texts": [
+                "Dükkândaki bir eşyaya kullanıldığında o eşyadan 3 kopya kazandırır."
+            ]
+        },
+        "fury_potion": {
+            "name": "Keskinlik Yağı",
+            "texts": [
+                "Eşyaya kullanıldığında ona +4 hasar ve +%15 Kritik verir."
+            ]
+        },
+        "potion_of_appearance": {
+            "name": "Görünüm İksiri",
+            "texts": [
+                "Bir eşyaya kullanıldığında onu dükkânda bulma ihtimalini artırır."
+            ]
+        },
+        "potion_of_experience": {
+            "name": "Tecrübe İksiri",
+            "texts": [
+                "Kullanıldığında +20 XP kazanılır."
+            ]
+        },
+        "lesser_health_potion": {
+            "name": "Küçük Can İksiri",
+            "texts": [
+                "Kullanıldığında +30 maksimum can kazanılır."
+            ]
+        },
+        "lesser_crit_potion": {
+            "name": "Küçük Kritik İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +%3 Kritik verir."
+            ]
+        },
+        "lesser_damage_potion": {
+            "name": "Küçük Hasar İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 hasar verir."
+            ]
+        },
+        "lesser_heal_potion": {
+            "name": "Küçük İyileştirme İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 İyileştirme verir."
+            ]
+        },
+        "lesser_shield_potion": {
+            "name": "Küçük Kalkan İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Kalkan verir."
+            ]
+        },
+        "lesser_xp_potion": {
+            "name": "Küçük XP İksiri",
+            "texts": [
+                "Kullanıldığında +4 XP kazanılır."
+            ]
+        },
+        "lesser_gold_potion": {
+            "name": "Küçük Altın İksiri",
+            "texts": [
+                "Kullanıldığında +4 altın kazanılır."
+            ]
+        },
+        "lesser_cloud_potion": {
+            "name": "Küçük Bulut İksiri",
+            "texts": [
+                "Kullanıldığında +1 cheaper reroll kazanılır."
+            ]
+        },
+        "value_potion": {
+            "name": "Değer İksiri",
+            "texts": [
+                "Dükkândaki bir eşyaya kullanılarak bu İksiri o eşyayla takas eder."
+            ]
+        },
+        "excellence_flask": {
+            "name": "Mükemmellik Şişesi",
+            "texts": [
+                "Kullanıldığında +10 gelir kazanılır."
+            ]
+        },
+        "fortitude_potion": {
+            "name": "Dayanıklılık İksiri",
+            "texts": [
+                "Kullanıldığında +400 maksimum can kazanılır."
+            ]
+        },
+        "burn_vial": {
+            "name": "Yanma Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Yanma verir."
+            ]
+        },
+        "cloud_in_a_vial": {
+            "name": "Flakondaki Bulut",
+            "texts": [
+                "Kullanıldığında 3 ücretsiz yeniden çevirme kazanılır."
+            ]
+        },
+        "crit_vial": {
+            "name": "Kritik Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +%10 Kritik şansı verir."
+            ]
+        },
+        "damage_vial": {
+            "name": "Hasar Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +3 hasar verir."
+            ]
+        },
+        "experience_vial": {
+            "name": "Tecrübe Flakonu",
+            "texts": [
+                "Kullanıldığında +12 XP kazanılır."
+            ]
+        },
+        "gold_vial": {
+            "name": "Altın Flakonu",
+            "texts": [
+                "Kullanıldığında +8 altın kazanılır."
+            ]
+        },
+        "health_vial": {
+            "name": "Can Flakonu",
+            "texts": [
+                "Kullanıldığında +150 maksimum can kazanılır."
+            ]
+        },
+        "heal_vial": {
+            "name": "İyileştirme Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +3 İyileştirme verir."
+            ]
+        },
+        "poison_vial": {
+            "name": "Zehir Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Zehir verir."
+            ]
+        },
+        "shield_vial": {
+            "name": "Kalkan Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +3 Kalkan verir."
+            ]
+        },
+        "time_vial": {
+            "name": "Zaman Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında ona -0.2 s cooldown verir."
+            ]
+        },
+        "morph_vial": {
+            "name": "Dönüşüm Flakonu",
+            "texts": [
+                "Eşyaya kullanıldığında onu aynı nadirlikte rastgele bir eşyaya dönüştürür. (yıldız seviyesini korur)"
+            ]
+        },
+        "morph_potion": {
+            "name": "Dönüşüm İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında onu rastgele bir eşyaya dönüştürür (yıldız seviyesini korur)."
+            ]
+        },
+        "beetle_potion": {
+            "name": "Böcek İksiri",
+            "texts": [
+                "Kullanıldığında +20 altın kazanılır."
+            ]
+        },
+        "cloud_in_a_bottle": {
+            "name": "Şişedeki Bulut",
+            "texts": [
+                "Kullanıldığında 8 ücretsiz yeniden çevirme kazanılır."
+            ]
+        },
+        "iron_potion": {
+            "name": "Demir İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +8 Kalkan verir."
+            ]
+        },
+        "jungleblood": {
+            "name": "Orman Kanı",
+            "texts": [
+                "Eşyaya kullanıldığında ona +8 Zehir verir."
+            ]
+        },
+        "liquid_knowledge": {
+            "name": "Sıvı Bilgi",
+            "texts": [
+                "Bir seviye kazan."
+            ]
+        },
+        "mending_serum": {
+            "name": "Onarım Serumu",
+            "texts": [
+                "Eşyaya kullanıldığında ona +8 İyileştirme verir."
+            ]
+        },
+        "phantom_brew": {
+            "name": "Hayalet İksiri",
+            "texts": [
+                "Eşyaya kullanıldığında ona +1 Çoklu Tetik verir."
+            ]
+        },
+        "arcane_essence": {
+            "name": "Ezoterik Öz",
+            "texts": [
+                "Eşyaya kullanıldığında ona Ezoterik etiketini verir."
+            ]
+        },
+        "crystal_essence": {
+            "name": "Kristal Öz",
+            "texts": [
+                "Eşyaya kullanıldığında ona Kristal etiketini verir."
+            ]
+        },
+        "elf_essence": {
+            "name": "Elf Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Elf etiketini verir."
+            ]
+        },
+        "flame_essence": {
+            "name": "Alev Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Alev etiketini verir."
+            ]
+        },
+        "dragon_essence": {
+            "name": "Ejderha Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Ejderha etiketini verir."
+            ]
+        },
+        "fairy_essence": {
+            "name": "Peri Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Peri etiketini verir."
+            ]
+        },
+        "vampire_essence": {
+            "name": "Vampir Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Vampir etiketini verir."
+            ]
+        },
+        "goblin_essence": {
+            "name": "Goblin Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Goblin etiketini verir."
+            ]
+        },
+        "frost_essence": {
+            "name": "Buz Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Buzlu etiketini verir."
+            ]
+        },
+        "holy_essence": {
+            "name": "Kutsal Öz",
+            "texts": [
+                "Eşyaya kullanıldığında ona Kutsal etiketini verir."
+            ]
+        },
+        "moon_essence": {
+            "name": "Ay Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Ay etiketini verir."
+            ]
+        },
+        "witch_essence": {
+            "name": "Cadı Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Cadı etiketini verir."
+            ]
+        },
+        "storm_essence": {
+            "name": "Fırtına Özü",
+            "texts": [
+                "Eşyaya kullanıldığında ona Fırtına etiketini verir."
+            ]
+        },
+        "dark_essence": {
+            "name": "Karanlık Öz",
+            "texts": [
+                "Eşyaya kullanıldığında ona Karanlık etiketini verir."
+            ]
+        },
+        "rainbow_potion": {
+            "name": "Gökkuşağı İksiri",
+            "texts": [
+                "Kullanıldığında garanti bir Şanslı Yeniden Çevirme kazandırır."
+            ]
+        }
+    }
+}

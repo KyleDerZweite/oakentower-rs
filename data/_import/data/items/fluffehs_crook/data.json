@@ -1,0 +1,37 @@
+{
+  "id": "fluffehs_crook",
+  "display_name": "Fluffeh's Crook",
+  "locale_key": "fluffehs_crook",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Magic"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.6,
+      "cost": 35,
+      "crit": 25,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 3.6,
+      "cost": 105,
+      "crit": 50,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 3.6,
+      "cost": 210,
+      "crit": 100,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 3.6,
+      "cost": 420,
+      "crit": 200,
+      "damage": 96
+    }
+  },
+  "abilities": {}
+}

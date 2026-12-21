@@ -1,0 +1,42 @@
+{
+  "id": "wrench",
+  "display_name": "Wrench",
+  "locale_key": "wrench",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 5,
+      "cooldown": 4.5,
+      "cost": 35,
+      "damage": 10
+    },
+    "1": {
+      "charges": 5,
+      "cooldown": 4.5,
+      "cost": 105,
+      "damage": 20
+    },
+    "2": {
+      "charges": 5,
+      "cooldown": 4.5,
+      "cost": 210,
+      "damage": 40
+    },
+    "3": {
+      "charges": 5,
+      "cooldown": 4.5,
+      "cost": 420,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give Goblin item to the right +1 bonus Multicast.",
+    "1": "On Trigger: Give Goblin item to the right +2 bonus Multicast.",
+    "2": "On Trigger: Give Goblin item to the right +3 bonus Multicast.",
+    "3": "On Trigger: Give Goblin item to the right +1 Multicast permanently."
+  }
+}

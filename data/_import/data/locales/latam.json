@@ -1,0 +1,3331 @@
+﻿{
+  "early_access": {
+    "early_access": "Acceso anticipado",
+    "thank_you": "Muchas gracias por apoyar a Oaken Tower.",
+    "message": "Durante el acceso anticipado, nos encantaría conocer tu opinión sobre los errores, el balance y las mecánicas de juego. Te invitamos a unirte a nuestro servidor activo de Discord, donde podrás compartir tus comentarios.",
+    "new_packs": "Nuevos paquetes",
+    "leaderboard": "Tabla de clasificación",
+    "reset": "Reinicio",
+    "endless": "Modo infinito",
+    "mode": "",
+    "20": "+20",
+    "perks": "ventajas",
+    "new_content": "Nuevo contenido para la temporada 1",
+    "enjoy": "¡Esperamos que lo disfrutes!"
+  },
+  "duos_info": {
+    "welcome_to_duos": "¡Te damos la bienvenida a dúos!",
+    "duos_supporter_message2": "Como compraste el paquete de mecenas, ¡tienes acceso anticipado a dúos!",
+    "beta": "Beta",
+    "tip1": "Pasar: Puedes pasarle objetos y pociones a tu compañero a través del portal. Después de pasar 3 veces, el precio sube.",
+    "tip2": "Observar: Puedes dar clic en el portal para echar un vistazo a la torre y la tienda de tu compañero.",
+    "tip3": "Vidente: Los días 3, 8 y 11 habrá un encuentro especial de dúos.",
+    "tip4": "Combate: Una torre al azar iniciará y, después, aparecerá la otra torre para seguir con la batalla.",
+    "tip5": "Si se produce una desincronización durante la batalla, el juego siempre se sincronizará con el resultado del anfitrión. Reporta cualquier error en el servidor de Discord oficial."
+  },
+  "pack_info": {
+    "difficulty": "Dificultad",
+    "playstyle": "Estilo de juego",
+    "moon": "Se enfoca en multiefecto y daño continuo.",
+    "flame": "Se centra en aplicar quemaduras. Cuantas más quemaduras apliques, más fuertes serán los objetos de fuego.",
+    "arcane": "Aplicar una gran variedad de debilitaciones es la mejor manera de sacarle provecho a los objetos arcanos.",
+    "elven": "Se centra en aplicar veneno. Tiene variantes que infligen mucho daño de golpe.",
+    "dark": "Inflige mucho daño de golpe. Tiene muchos efectos \"Al inicio del combate\" y puede activarlos varias veces.",
+    "frosty": "Daño continuo y golpes críticos. Su probabilidad de golpe crítico va aumentando y eso fortalece a los objetos.",
+    "dragon": "Los objetos tienen habilidades con probabilidad de golpe crítico. Tiene una variante con arcos y otra que aumenta los PV.",
+    "crystal": "Se centra en aplicar sangrado. Su daño por segundo aumenta durante el combate.",
+    "holy": "Se centra en curaciones. Aumenta la cantidad de curaciones y elimina debilitaciones.",
+    "storm": "Se centra en aplicar descargas. Puede activar las acumulaciones de descarga antes de tiempo y aumentar su daño.",
+    "witch": "Se centra en usar pociones. Cuenta con producción de pociones y objetos que se vuelven más fuertes cuando consumen pociones.",
+    "goblin": "Su daño aumenta durante el combate. Tiene una variante que usa bombas. Puede producir más bombas.",
+    "fairy": "Añade rasgos a los objetos de hada para mejorar sus atributos. Tiene una variante con libros de hechizos.",
+    "vampire": "Se centra en robar vida para durar más que el oponente. Su daño aumenta durante el combate. Tiene una variante que usa \"Horrores\".\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "Estadísticas",
+    "general": "General",
+    "favourite_packs": "Paquetes favoritos",
+    "items_earned_10_with": "Objetos con los que llegaste a 10 {icon}",
+    "longest_run": "Partida más larga: ",
+    "10_trophy_speedrun": "Tiempo récord (10 {icon})",
+    "damage_record": "Récord contra el roble:",
+    "ranked": "Competitivo solitario",
+    "winrate": "Porcentaje de victoria (10 {icon}):",
+    "average_trophies": "Promedio de trofeos:",
+    "10_trophy_runs": "Partidas con 10 {icon}:",
+    "perfect_runs": "Partidas perfectas con 10/10/10:",
+    "total_runs": "Partidas totales: ",
+    "highest_rank": "Rango más alto:"
+  },
+  "duos_seer": {
+    "seer": "Vidente",
+    "visions": "Visiones",
+    "you_recieved": "Recibiste:",
+    "visions_1": "Otorga a los objetos de tu compañero +{stat} de daño.",
+    "visions_2": "Otorga a los objetos de tu compañero -{stat} s de tiempo de recarga.",
+    "visions_3": "Otorga a los objetos de tu compañero +{stat} % de probabilidad de golpe crítico.",
+    "visions_4": "Otorga a tu compañero {stat} pociones básicas aleatorias.",
+    "visions_5": "Otorga a tu compañero +{stat} PV máx.",
+    "visions_6": "Otorga a tu compañero +{stat} de ingresos.",
+    "visions_7": "Otorga a tu compañero: {item}.",
+    "visions_8": "Otorga a tu compañero {stat} objetos aleatorios de calidad {rarity}.",
+    "visions_9": "Otorga a tu compañero {stat} recompensas de cofre triple.",
+    "visions_10": "Otorga a tu compañero {stat} cálices.",
+    "visions_11": "Otorga a tu compañero +{stat} cambios gratis.",
+    "visions_12": "Otorga a tu compañero +{stat} de suerte.",
+    "visions_13": "Otorga a tu compañero +{stat} cambios de la suerte garantizados.",
+    "visions_14": "Otorga a tu compañero +{stat} de EXP.",
+    "visions_15": "Otorga a tu compañero +{stat} de oro.",
+    "visions_16": "Otorga a tu compañero +{stat} pociones de transformación.",
+    "visions_17": "Otorga a tu compañero un objeto común aleatorio de {stat} estrellas.",
+    "visions_18": "Otorga a tu compañero {stat} obsequios aleatorios.",
+    "visions_19": "Otorga a tu compañero {stat} copias básicas de un objeto aleatorio que tenga.",
+    "visions_20": "Otorga a tu compañero: {item}.",
+    "visions_21": "Otorga a tu compañero {stat} viales aleatorios.",
+    "visions_22": "Otorga a tu compañero {stat} dulces aleatorios.",
+    "visions_23": "Otorga a tu compañero: {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "Entiendo",
+    "info1": "¡Te damos la bienvenida a la Torre del Robledo! Pasa a la tienda.",
+    "info2": "Estos son los objetos que puedes comprar y colocar en tu torre.",
+    "info3": "Puedes pagar para cambiar los objetos o congelarlos para la siguiente ronda.",
+    "info4": "Entrena para ganar EXP y subir de nivel. Usa el clic derecho para pagar el nivel completo.",
+    "info5": "Sube de nivel para conseguir objetos de mayor rareza. Pasa el cursor por aquí para ver los niveles de rareza de la tienda.",
+    "info6": "¡Tu torre ataca de forma automática! Ganas 1 trofeo con cada victoria.",
+    "info7": "Pierdes más corazones conforme avanzan las rondas.",
+    "info7_1": "Día 1-2: -1",
+    "info7_2": "Día 3-4: -2",
+    "info7_3": "Día 5+: -3",
+    "info8": "Combina tres objetos iguales para crear un objeto de 1 estrella. Combina dos objetos iguales de 1 estrella para crear un objeto de 2 estrellas.",
+    "info9": "Puedes crear poderosos objetos de 3 estrellas usando métodos especiales.",
+    "info10": "Te deseo suerte, vástago del roble.",
+    "info13": "CONSEJO - Mantén presionado Shift sobre un objeto para ver el siguiente nivel de estrellas. Usa la rueda del ratón para ver más niveles."
+  },
+  "combat_log": {
+    "damage": "Daño: ",
+    "bleedDamage": "Daño de sangrado: ",
+    "triggers": "Activaciones: ",
+    "crits": "Críticos: ",
+    "poison": "Veneno: ",
+    "burn": "Quemadura: ",
+    "shield": "Escudo: ",
+    "bleed": "Sangrado: ",
+    "heal": "Curación: ",
+    "shock": "Descarga: ",
+    "gold": "Oro: ",
+    "income": "Ingresos: ",
+    "maxhp": "Vida máxima: ",
+    "shockDmg": "Daño de Descarga: ",
+    "cleansed": "Purificado: ",
+    "generated": "Generado: ",
+    "total_debuff": "Daño total de debilitaciones"
+  },
+  "player_titles": {
+    "oakling": "Roblecín",
+    "veteran": "Profesional",
+    "developer": "Desarrollo",
+    "alibi_games": "Alibi Games",
+    "playtester": "Testeo",
+    "supporter": "Mecenas",
+    "season_1_bronze": "Temporada 1 Bronce",
+    "season_1_silver": "Temporada 1 Plata",
+    "season_1_gold": "Temporada 1 Oro",
+    "season_1_emerald": "Temporada 1 Esmeralda",
+    "season_1_diamond": "Temporada 1 Diamante",
+    "season_1_master": "Temporada 1 Élite",
+    "season_1_grandmaster": "Temporada 1 Leyenda"
+  },
+  "tower_skins": {
+    "oaken_tower": "Torre de Roble",
+    "runic_tower": "Torre Rúnica",
+    "marble_tower": "Torre de Mármol",
+    "birch_tower": "Torre de Abedul"
+  },
+  "lucky_rolls": {
+    "roll1": "Todos los objetos están en oferta.",
+    "roll2": "La tienda solo ofrece objetos que ya tienes.",
+    "roll3": "La tienda solo ofrece objetos legendarios.",
+    "roll4": "La tienda solo ofrece orbes.",
+    "roll5": "La tienda solo ofrece un objeto aleatorio.",
+    "roll6": "3 objetos aleatorios son gratis.",
+    "roll7": "La tienda solo ofrece pociones.",
+    "roll8": "La tienda ofrece una espada forjada.",
+    "roll9": "La tienda solo ofrece libros de hechizos.",
+    "roll10": "La tienda ofrece una combinación de objetos aleatorios con sinergia entre sí.",
+    "roll11": "La tienda solo contiene Amuletos.",
+    "roll12": "Encuentras una bóveda del tesoro.",
+    "roll13": "La tienda ofrece un Elixir Espejo.",
+    "roll14": "La tienda ofrece un Brebaje Fantasmal.",
+    "roll15": "La tienda ofrece un objeto maldito.",
+    "roll16": "La tienda solo ofrece esencias.",
+    "roll17": "Tienda del Cronomante.",
+    "roll18": "La tienda ofrece un Brebaje Coronado.",
+    "roll19": "Dulce o truco.",
+    "roll20": "Este año te portaste muy bien.",
+    "roll21": "La tienda ofrece una Vara Mímica.",
+    "roll22": "La tienda ofrece una Poción de apariencia.",
+    "roll23": "Tienda de cargas.",
+    "roll24": "Tienda eléctrica.",
+    "roll25": "Tienda de Carmen.",
+    "roll27": "La tienda contiene una Poción de luz estelar.",
+    "roll28": "Tesoro del dragón.",
+    "roll29": "Los objetos tienen +1 de multiefecto.",
+    "roll30": "Los objetos tienen +5 de quemadura.",
+    "roll31": "Los objetos tienen +5 de veneno.",
+    "roll32": "Los objetos tienen +25 de curación.",
+    "roll34": "La tienda contiene la Caja de Pandora",
+    "roll33": "Los objetos tienen +2 de sangrado.",
+    "roll35": "Tienda de cartas de juego",
+    "roll100": "Intentan estafarte en la tienda."
+  },
+  "ui": {
+    "timer": "Iniciar temporizador",
+    "loss_prevented": "Derrota Evitada",
+    "maintenance": "Steam realiza mantenimiento de sus servidores todos los martes por la noche (miércoles de madrugada), aprox. de 00:00 a 00:30 UTC. El modo Dúos puede ser inestable durante este tiempo.",
+    "add_friend": "Agregar",
+    "fan_made": "Hecho por fans",
+    "three_star_names": "Nombres alternativos de 3 estrellas.",
+    "three_star_names_tip": "Muestra nombres alternativos para algunos objetos de 3 estrellas del juego, en homenaje a creadores de contenido y miembros de larga trayectoria en la comunidad.",
+    "bugphobia": "Entomofobia",
+    "type_specific_buffs": "Bonos por tipo",
+    "temp": "temp.",
+    "show_prices": "mostrar precios",
+    "max_reached": "máx. alcanzado",
+    "favourite": "Favorito",
+    "recent": "Reciente",
+    "10_percent": "+20 % de clasificación",
+    "rating_rework": "Revisión del sistema de clasificación",
+    "random_packs": "Paquetes aleatorios: +20%",
+    "random_perks": "Ventajas aleatorias: +20%",
+    "avg_enemy_bonus": "Clasificación promedio de los rivales ±500 respecto a la tuya: ±20%",
+    "season_begins": "¡Comienza la temporada {stat}!",
+    "rating_reset": "Los rangos fueron reiniciados.",
+    "rewards": "Recompensas:",
+    "claim": "Reclamar",
+    "solo": "En solitario",
+    "searching": "Buscando",
+    "find_partner": "Buscar compañero",
+    "need": "Necesito",
+    "want": "¿Lo quieres?",
+    "emote": "Señal",
+    "unavailable_in_duos": "No disponible en dúos",
+    "synced": "SINCRONIZADO CON EL ANFITRIÓN...",
+    "pass": "Pasar",
+    "waiting": "Esperando...",
+    "ready": "Todo listo",
+    "not_ready": "Preparándose",
+    "host": "Anfitrión",
+    "text_field_input": "Ingresa el ID del lobby",
+    "duos": "Dúos",
+    "invite": "Invitar",
+    "create": "Crear",
+    "join": "Unirse",
+    "left_lobby": "Tu compañero dejó el lobby…",
+    "disconnected": "Tu compañero se desconectó. Reintentando",
+    "reconnected": "Tu compañero se reconectó",
+    "randomize_names": "Nombres aleatorios de oponentes",
+    "log": "Registro",
+    "deep_freeze": "Congelación Profunda",
+    "deep_freeze2": "+2 copias al pool",
+    "lucky_roll": "¡Rerrol Afortunado!",
+    "executed": "¡EJECUTADO!",
+    "keep_rerolling": "¿Repetir hasta obtener un reroll afortunado?",
+    "season": "Temporada",
+    "packs_tip1": "Se requieren al menos 8 paquetes seleccionados.",
+    "packs_tip2": "Si eliges menos de 8, el juego completará con paquetes aleatorios hasta un mínimo de 8.",
+    "packs_tip3": "También puedes elegir más de 8 paquetes para una partida más caótica.",
+    "perks_tip1": "Elige un conjunto de 4 ventajas.",
+    "perks_tip2": "Se te asignará una al azar en cada partida.",
+    "perks_tip3": "Después de desbloquear todas las ventajas, puedes elegir una completamente aleatoria que otorga +10% de puntuación adicional.",
+    "hdr": "HDR",
+    "credits": "Créditos",
+    "pixel_artist": "Artista pixel",
+    "vfx_artist": "Artista VFX",
+    "jack_gutmann": "Animaciones.",
+    "riverbird": "Objetos, interfaz, fondos.",
+    "alberto": "Encuentros, íconos de habilidades.",
+    "developed_by": "Desarrollador en solitario:",
+    "published_by": "Publicado por:",
+    "titles": "Títulos",
+    "available_in_full_version": "Disponible en la versión completa.",
+    "unlockable_in_full_version": "Se puede desbloquear en la versión completa.",
+    "max": "máx",
+    "endless": "Modo infinito",
+    "drag_item_here": "ARRASTRA EL OBJETO AQUÍ",
+    "top_filter": "Top",
+    "you_filter": "Tú",
+    "friends_filter": "Amigos",
+    "copy_code": "Copiar código de la composición",
+    "paste_code": "Pegar código de la composición",
+    "copied": "Se copió.",
+    "fight_oak": "Enfréntate al Roble",
+    "most_common": "Más común:",
+    "rating_change": "Ajuste de rango: ",
+    "promoted": "¡Subiste de rango!",
+    "demoted": "Descendiste.",
+    "avg_enemy_rating": "Rango promedio de oponentes: ",
+    "none_casual": "Nulo (casual)",
+    "none_endless": "Nulo (modo infinito)",
+    "enter_shop": "Pasar a la tienda",
+    "exit_shop": "Salir de la tienda",
+    "cursor_size": "Tamaño del cursor",
+    "sort": "Ordenar",
+    "types_this_game": "Incluido: ",
+    "missing_types": "Faltante: ",
+    "luck_info": "Probabilidad de obtener cambios de la suerte.",
+    "triple_reward": "Recompensa de cofre triple:",
+    "lvl1-2": "Niveles 1-2",
+    "lvl3-4": "Niveles 3-4",
+    "lvl5+": "Niveles 5+",
+    "victory": "VICTORIA",
+    "defeat": "DERROTA",
+    "packs_ui": "Paquetes",
+    "perks_ui": "Ventajas",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "use": "Usar",
+    "sell": "Vender",
+    "for": "por: ",
+    "sells_for": "Se vende por: ",
+    "gold_coins": "Oro",
+    "inventory": "Inventario",
+    "pouch": "Bolsa",
+    "player": "Jugador",
+    "rating": "Rango",
+    "rank": "Rango",
+    "page": "PÁGINA:",
+    "music": "MÚSICA",
+    "sfx": "EFECTOS DE SONIDO",
+    "general": "General",
+    "video": "Video",
+    "back": "Atrás",
+    "bronze": "Bronce",
+    "silver": "Plata",
+    "gold": "Oro",
+    "emerald": "Esmeralda",
+    "diamond": "Diamante",
+    "master": "Élite",
+    "grandmaster": "Leyenda",
+    "game_by_bocary": "UN JUEGO DE BOCARY STUDIOS",
+    "published_by_alibi": "DISTRIBUIDO POR ALIBI GAMES",
+    "casual": "Casual",
+    "ranked": "Competitivo",
+    "custom": "Personalizado",
+    "start": "Iniciar",
+    "leaderboard": "Tabla de clasificación",
+    "server": "Servidor: ",
+    "us_eu": "EE. UU./UE",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Pantalla completa",
+    "fps": "FPS",
+    "showRarityTip": "Colorea los precios de la tienda según la rareza.",
+    "showRarity": "Resaltar rareza",
+    "glow_strength": "Intensidad del brillo de rareza",
+    "showTypes": "Mostrar rasgos",
+    "enable_hotkeys": "Teclas de acceso rápido",
+    "hotkeys_tip1": "[ESPACIO] Continuar | [F] Congelar",
+    "hotkeys_tip2": "[R] Cambiar | [CTRL] Ordenar",
+    "hotkeys_tip3": "[T] Entrenar | [SHFT + T] Pagar nivel",
+    "hotkeys_tip4": "[S+CLIC DERECHO] Vender objetos y cofres",
+    "hotkeys_tip5": "[S+CLIC IZQUIERDO] Descartar poción",
+    "quick_use_potions": "Pociones prácticas",
+    "quick_use_potions_tip": "Haz clic derecho sobre una poción para aplicarla en el último objeto que fue afectado por una poción.",
+    "force_carmen": "Carmen aparecerá en modo casual",
+    "epilepsy_mode": "Modo para epilépticos",
+    "epilepsy_mode_tip": "Vuelve invisibles los proyectiles y efectos visuales para que el juego sea apto para personas con epilepsia.",
+    "level": "Nivel:",
+    "perk": "Ventaja",
+    "day": "Día",
+    "continue": "Continuar",
+    "level_up": "Subir de nivel",
+    "free": "Gratis",
+    "cheap": "Más barato(s):",
+    "increases_in": "Aumenta en",
+    "lucky": "De la suerte",
+    "trophies": "Trofeos",
+    "lives": "Vidas",
+    "fight": "¡Pelea!",
+    "concede": "Rendirse",
+    "auto": "automáticamente",
+    "sure": "¿Confirmar?",
+    "resume": "Reanudar",
+    "settings": "Ajustes",
+    "to_menu": "Menú",
+    "end_run": "¿Abandonar partida?",
+    "collection": "Colección",
+    "history": "Historial",
+    "match_history": "Historial de combates",
+    "quit": "Salir",
+    "other": "Otros",
+    "gameplay": "Jugabilidad",
+    "accessibility": "Accesibilidad",
+    "colorblind": "Modo para daltónicos",
+    "colorblind0": "Protanopía",
+    "colorblind1": "Deuteranopía",
+    "colorblind2": "Tritanopía",
+    "screenshake": "Efecto temblor pantalla",
+    "lucky_roll_effect": "Efecto visual para cambio de la suerte",
+    "vsync": "Vsync",
+    "custom_mode": "Modo personalizado",
+    "custom_mode_tip": "Te permite jugar partidas personalizadas en modo casual. ¡Copia tu composición con CTRL+C y pega la de tus amigos con CTRL+V para enfrentarte a ellos!",
+    "game_cursor": "Cursor del juego",
+    "items": "Objetos",
+    "perks": "Ventajas",
+    "towers": "Torres",
+    "leaders": "LÍDERES",
+    "sigils": "EMBLEMAS",
+    "per_level": "Por nivel:",
+    "better_drop_chanes": "Aumenta prob. rarezas",
+    "increased_max_hp": "Aumenta PV máx.",
+    "income_plus_5": "+5 de ingresos.",
+    "income": "Ingresos: ",
+    "luck": "Suerte: ",
+    "chest": "Cofre: ",
+    "connection_lost": "Se perdió la conexión",
+    "retry": "Reintentar",
+    "status_code_403": "Código de estado: 403",
+    "freeze": "Congelar",
+    "train": "Entrenar",
+    "reroll": "Cambiar",
+    "all": "todos",
+    "clear": "borrar"
+  },
+  "pouch_sorting": {
+    "pin": "Fijar objetos generados",
+    "move_chests": "Mover cofres",
+    "split": "Dividir en partes iguales",
+    "move_potions": "Mover pociones",
+    "move_items": "Mover objetos"
+  },
+  "encounters": {
+    "unlock": "Para desbloquear: ",
+    "perk0Name": "ALEATORIO",
+    "perk0Text": "Obtienes una ventaja aleatoria cada ronda.",
+    "perk0Unlock": "Desbloquea las demás ventajas.",
+    "perk1Name": "Tempo",
+    "perk1Text": "Comienza con +15 de Oro.",
+    "perk2Name": "QUEMADURA",
+    "perk2Text": "Empiezas con un Fuego Salvaje. Día 3: Obtienes una ranura de quemadura.",
+    "perk3Name": "TOXICIDAD",
+    "perk3Text": "Empiezas con una Lanza Refinada. Día 4: Obtienes una ranura de veneno.",
+    "perk4Name": "DON",
+    "perk4Text": "Empiezas con una ranura de curación. Pasiva: Tus curaciones con golpe crítico pueden aplicar x2.",
+    "perk5Name": "SUERTE",
+    "perk5Text": "Empiezas con un objeto que valga 15 de oro. Día 3 y 8: Obtienes +2% de suerte.",
+    "perk5Unlock": "Obtén 10 cambios de la suerte.",
+    "perk6Name": "TORTUGA",
+    "perk6Text": "Empiezas con una ranura de escudo. Pasiva: Tus escudos con golpe crítico pueden aplicar x2.",
+    "perk6Unlock": "Compra 30 escudos.",
+    "perk7Name": "ATAQUE",
+    "perk7Text": "Empiezas con una Lanza de Plata. Día 8: Obtienes una ranura de multiefecto.",
+    "perk7Unlock": "Posee un objeto con 99+ de multiefecto.",
+    "perk8Name": "OSCURIDAD",
+    "perk8Text": "Empiezas con un Filo del Crepúsculo. Día 7: Obtienes una ranura de penumbra.",
+    "perk8Unlock": "Obtén el décimo trofeo con 6 objetos oscuros en tu torre.",
+    "perk9Name": "GOLPE DE ADRENALINA",
+    "perk9Text": "Empiezas con +5 de oro. Obtén un dulce del día 4 en adelante.",
+    "perk9Unlock": "Obtén un total de 30 dulces.",
+    "perk10Name": "TESORO",
+    "perk10Text": "Al llegar al nivel 5: Obtén un cofre épico. Dentro de los cofres habrá 4 objetos en lugar de 3.",
+    "perk10Unlock": "Descubre 50 objetos de cofres épicos.",
+    "perk11Name": "PODER",
+    "perk11Text": "Empiezas con una ranura de daño y una de golpe crítico.",
+    "perk11Unlock": "Inflige un golpe crítico por 10 000 puntos de daño.",
+    "perk12Name": "ELECTRICIDAD",
+    "perk12Text": "Comienza con +5 de Oro. Día 3: Obtén un slot de Descarga y +5 de daño de Descarga.",
+    "perk12Unlock": "Aumenta tu daño de descarga hasta un total de 300 en una partida.",
+    "perk13Name": "ARCHIMAGO",
+    "perk13Text": "Empiezas con un libro de hechizos común aleatorio. Día 3: Obtén una ranura de magia.",
+    "perk13Unlock": "Obtén el décimo trofeo usando solo hechizos o objetos mágicos en tu torre.",
+    "perk14Name": "ACUMULACIÓN",
+    "perk14Text": "Comienza con 3 rerolls gratis. Tendrás 3 opciones de encuentro en lugar de 2.",
+    "perk14Unlock": "Prueba todas y cada una de las opciones de encuentro.",
+    "perk15Name": "MALEFICIO",
+    "perk15Text": "Empiezas con una Lanza del Vacío. Día 7: Obtén una ranura de maleficio.",
+    "perk15Unlock": "Obtén el décimo trofeo con 6 objetos arcanos en tu torre.",
+    "perk16Name": "RESERVAS",
+    "perk16Text": "Empiezas con +5 de oro. La tienda ofrece 8 objetos en lugar de 7.",
+    "perk16Unlock": "Compra 500 objetos.",
+    "perk17Name": "Aceites esenciales",
+    "perk17Text": "Día 5: Descubre una de dos Esencias.",
+    "perk17Unlock": "Usa una Esencia 3 para darle una nueva etiqueta a un objeto 3 veces.",
+    "perk18Name": "CUERPO A CUERPO",
+    "perk18Text": "Empiezas con un Garrote Óseo. Día 3: Obtén una ranura de cuerpo a cuerpo.",
+    "perk18Unlock": "Obtén el décimo trofeo con 6 objetos cuerpo a cuerpo 5 veces.",
+    "perk19Name": "ARTILLERÍA",
+    "perk19Text": "Empiezas con un Arco Básico. Día 4: Obtén una ranura de artillería.",
+    "perk19Unlock": "Obtén el décimo trofeo usando solo arcos.",
+    "perk20Name": "OFERTA RELÁMPAGO",
+    "perk20Text": "Comienza con +5 de oro. La primera tienda de los días 3, 8 y 11 estará en oferta.",
+    "perk20Unlock": "Compra 50 objetos en oferta.",
+    "perk21Name": "FUSIÓN",
+    "perk21Text": "Crea un objeto de 3 estrellas si tienes dos objetos iguales de 2 estrellas. Se activa una vez el día 7 ({used_unused}).",
+    "perk21Unlock": "Obtén el décimo trofeo con un objeto de 3 estrellas 2 veces.",
+    "used": "usado",
+    "unused": "sin usar",
+    "perk22Name": "CRECIMIENTO",
+    "perk22Text": "Empiezas con una ranura de tiempo.",
+    "perk22Unlock": "Usa el Tónico de tiempo 6 veces.",
+    "perk23Name": "GAMBITO",
+    "perk23Text": "Día 2: Obtén un objeto épico aleatorio. Empiezas con -20% de PV y -15 de oro.",
+    "perk23Unlock": "Obtén 10 trofeos comprando únicamente objetos épicos.",
+    "perk24Name": "ENCUENTRO INUSUAL",
+    "perk24Text": "Día 3: Encuentra un objeto inusual con +1 de multiefecto.",
+    "perk24Unlock": "Obtén 100 objetos inusuales.",
+    "perk25Name": "PRODUCCIÓN MASIVA",
+    "perk25Text": "Día 3: Encuentra 7 copias del mismo objeto en las primeras 3 tiendas.",
+    "perk25Unlock": "Obtén el décimo trofeo con 3 copias del mismo objeto en tu torre.",
+    "perk26Name": "PRESAGIO",
+    "perk26Text": "Día 1: Encuentra un objeto legendario que puedes obtener en el día 6.",
+    "perk26Unlock": "Obtén el décimo trofeo usando solo objetos legendarios.",
+    "perk27Name": "DE PARTE DE MIDAS",
+    "perk27Text": "Empiezas con +8 de oro. Día 4: Obtén una ranura de Midas.",
+    "perk27Unlock": "El día 9, elige \"Bendición aleatoria\" con el rey Midas.",
+    "perk28Name": "SUENA ARRIESGADO",
+    "perk28Text": "Día 2: Obtén un objeto aleatorio de 1 estrella. Empiezas con -20% PV y -15 de oro.",
+    "perk28Unlock": "Obtén el décimo trofeo comprando únicamente objetos inusuales.",
+    "perk29Name": "FAVORITISMO",
+    "perk29Text": "Día 6 y 9: Encuentra un objeto inusual que posea tu rasgo más usado.",
+    "perk29Unlock": "Obtén el décimo trofeo comprando únicamente objetos de un mismo paquete.",
+    "perk30Name": "UN RESPIRO",
+    "perk30Text": "Empieza con +10 de oro. Día 5 y 8: Encuentra una poción básica.",
+    "perk30Unlock": "Usa 10 pociones básicas.",
+    "perk31Name": "REFLEJO",
+    "perk31Text": "Obtén una copia básica del primer objeto que compres. Empiezas con -20 de oro.",
+    "perk31Unlock": "Usa Elixir Espejo 3 veces.",
+    "perk999Name": "POR CONFIRMAR",
+    "perk999Text": "POR CONFIRMAR.",
+    "katya1Name": "Toma mi lanza",
+    "katya1Text": "Obtén una Lanza Refinada con +10 de daño y +5 rasgos aleatorios.",
+    "katya2Name": "Limas y limones",
+    "katya2Text": "Corta limas y limones para ganar oro. Arrastra una espada, daga o hacha aquí para comenzar.",
+    "katya2Text2": "Pasa el cursor por encima de las frutas para cortarlas.",
+    "sirdrakk1Name": "Tesoro del dragón",
+    "sirdrakk1Text": "En 1 día: Encuentras una pila de tesoro.",
+    "sirdrakk2Name": "Garras afiladas",
+    "sirdrakk2Text": "Otorga a un objeto +80% de probabilidad de golpe crítico.",
+    "priest1Name": "Toque curativo",
+    "priest1Text": "Aumenta tus PV máx. en un 85% ({hp}) y obtén +10 de oro.",
+    "priest2Name": "Bendición",
+    "priest2Text": "Obtén +300 PV máx. y +10 de ingresos.",
+    "blacksmith1Name": "Armadura pesada",
+    "blacksmith1Text": "Empiezas cada combate con un 10% de tus PV máx. como escudo.",
+    "blacksmith2Name": "¡Mejora!",
+    "blacksmith2Text": "Otorga a un arma +8 de daño y +30% de probabilidad de golpe crítico.",
+    "homebrewer1Name": "Viales aleatorios",
+    "homebrewer1Text": "Obtén 2 viales aleatorios.",
+    "homebrewer2Name": "Brebaje Casero",
+    "homebrewer2Text": "Obtén un Brebaje Casero con atributos aleatorios.",
+    "pirate1Name": "Enganchado",
+    "pirate1Text": "Obtén un Gancho con un 30% adicional de probabilidad de golpe crítico.",
+    "pirate2Name": "Saqueo",
+    "pirate2Text": "Obtén un cáliz y +10 de oro.",
+    "backpack_girl1Name": "Mochila sorpresa",
+    "backpack_girl1Text": "Encuentra un objeto en Batallas de Mochilas (y añádelo a la rotación de objetos).",
+    "backpack_girl2Name": "Clase de empacar",
+    "backpack_girl2Text": "Te permite cambiar la dirección de los objetos con habilidades direccionales al hacer clic derecho mientras los sostienes.",
+    "potionseller1Name": "Artículos habituales",
+    "potionseller1Text": "Obtén una poción aleatoria para mejorar un arma.",
+    "potionseller2Name": "Artículos especiales",
+    "potionseller2Text": "Obtén una poción de canje (se puede cambiar por cualquier artículo de la tienda).",
+    "shieldbearer1Name": "Llévate mi escudo",
+    "shieldbearer1Text": "Obtén un Salvavidas con +1 de multiefecto.",
+    "shieldbearer2Name": "Maestría de escudos",
+    "shieldbearer2Text": "Otorga +1 de multiefecto y +10 de escudo a un escudo.",
+    "traveller1Name": "Cambios gratis",
+    "traveller1Text": "Obtén 2 cambios gratis ahora y al inicio de cada día (se acumula).",
+    "traveller2Name": "Artículos del viajero",
+    "traveller2Text": "Obtén Vial con nubes x4 (otorga +3 cambios gratis).",
+    "warrior1Name": "Afilar",
+    "warrior1Text": "Otorga +6 de daño de forma permanente a tus armas.",
+    "warrior2Name": "Botín de armas",
+    "warrior2Text": "Obtén 2 armas comunes aleatorias.",
+    "elvenarcher1Name": "Gracia élfica",
+    "elvenarcher1Text": "Obtén una ranura de artillería (los objetos a distancia obtienen +2 proyectiles que infligen 10 de daño).",
+    "elvenarcher2Name": "Toma mi arco",
+    "elvenarcher2Text": "Obtén un Arco Básico con el rasgo élfico y +4 de multiefecto.",
+    "elder1Name": "Conocimiento instantáneo",
+    "elder1Text": "Obtén 40 de EXP.",
+    "elder2Name": "Aprendizaje práctico",
+    "elder2Text": "Obtén 16 de EXP. Aumento permanente: Obtén +16 de EXP diario.",
+    "enchanter1Name": "Descubrir objeto",
+    "enchanter1Text": "Obtén un cofre épico.",
+    "enchanter2Name": "Encantar",
+    "enchanter2Text": "Mejora un objeto común o inusual (máx. 2 estrellas).",
+    "mrspook1Name": "Dulce o truco",
+    "mrspook1Text": "Ahora aparecerán dulces en la tienda.",
+    "mrspook2Name": "Una oferta espeluznante",
+    "mrspook2Text": "Obtén 2 objetos de brujería aleatorios.",
+    "potionshop1Name": "Robar",
+    "potionshop1Name2": "Robar",
+    "potionshop1Text": "Roba 1 poción del surtido de la abuela.",
+    "potionshop2Name": "Visita el mercado de pociones",
+    "potionshop2Text": "Una tienda que ofrece 7 pociones.",
+    "sage1Name": "Regalo sagrado",
+    "sage1Text": "Obtén un Suero Reparador y una Palabra Sanadora con +1 de multiefecto.",
+    "sage2Name": "Espacio sagrado",
+    "sage2Text": "Obtén una ranura de vitalidad (convierte la curación a PV máx.).",
+    "salesman1Name": "Contrato ventajoso",
+    "salesman1Text": "Aumento permanente: Los objetos de la tienda pueden estar en oferta.",
+    "salesman2Name": "Licencia de descuentos",
+    "salesman2Text": "Obtén 15 de oro. Aumento permanente: Reduce el costo de los cambios en 1 oro.",
+    "chronomancer1Name": "Solicitar artefacto",
+    "chronomancer1Text": "Obtén un Dije del Tiempo con -0.2 s de tiempo de recarga.",
+    "chronomancer2Name": "Pedir una poción",
+    "chronomancer2Text": "Obtén un Tónico Temporal (reduce de forma permanente el tiempo de recarga de un objeto en 0.5 s).",
+    "cleric1Name": "Revitalización",
+    "cleric1Text": "Obtén +2000 PV máx. y recuperas 2 vidas.",
+    "cleric2Name": "Vitalidad",
+    "cleric2Text": "Obtén +2500 PV máx.",
+    "carmen1Name": "Cambios de la suerte",
+    "carmen1Text": "Obtén +15% de suerte (sirve para obtener cambios de la suerte).",
+    "carmen2Name": "Caminar sobre el agua",
+    "carmen2Text": "Reduce en 0.3 s el tiempo de recarga de todos tus objetos.",
+    "celestia1Name": "Regalo especial",
+    "celestia1Text": "Obtén 15 de oro y un Elixir Espejo (crea una copia básica de un objeto).",
+    "celestia2Name": "Deseo",
+    "celestia2Text": "Mejora un objeto de 2 estrellas a uno de 3 estrellas en 2 días (día 11).",
+    "vlado1Name": "Objeto maldito",
+    "vlado1Text": "Descubre un objeto maldito.",
+    "vlado2Name": "Descubrir amuleto",
+    "vlado2Text": "Obtén una Pluma Nocturna de 1 estrella (tus efectos de inicio de combate se activan 2 veces más).",
+    "alderos1Name": "Ascendencia",
+    "alderos1Text": "Mejora un objeto épico o de categoría inferior (máximo 2 estrellas).",
+    "alderos2Name": "Sabiduría",
+    "alderos2Text": "Llena tu torre con ranuras de mejora aleatorias.",
+    "kingmidas1Name": "La ofrenda del rey",
+    "kingmidas1Text": "Obtén un cofre del tesoro (Se vende por 28 de oro y otorga 2 cálices).",
+    "kingmidas2Name": "Salve al rey",
+    "kingmidas2Text": "Págale al rey 20 monedas de oro y elige entre 2 bendiciones aleatorias.",
+    "midasBlessing1Name": "La bendición del rey",
+    "midasBlessing1Text": "Obtén una poción de canje todos los días.",
+    "midasBlessing2Name": "La bendición de mi bro",
+    "midasBlessing2Text": "Obtén Gotas del Rey (obtienes 3 copias de un objeto de la tienda).",
+    "midasBlessing3Name": "Bendición de la suerte",
+    "midasBlessing3Text": "Obtén +10% de suerte y 3 cambios de la suerte.",
+    "midasBlessing4Name": "Bendición del trancazo",
+    "midasBlessing4Text": "Obtén un cáliz. Ahora será mucho más probable que aparezcan y todos los días obtendrán daño equivalente a su valor de venta.",
+    "midasBlessing5Name": "Bendición corrupta",
+    "midasBlessing5Text": "Obtén una Guía del Juicio Final con 500 de quemadura.",
+    "midasBlessing6Name": "Bendición de la fortuna",
+    "midasBlessing6Text": "Obtén un cofre del tesoro. Ahora pueden aparecer en la tienda.",
+    "midasBlessing7Name": "Bendición del eco",
+    "midasBlessing7Text": "Obtén un Brebaje Fantasmal (otorga +1 de multiefecto).",
+    "midasBlessing8Name": "Bendición de vitalidad",
+    "midasBlessing8Text": "Obtén +2000 PV máx.",
+    "midasBlessing9Name": "Bendición de la agudeza",
+    "midasBlessing9Text": "Otorga a todos tus objetos +20% de probabilidad de golpe crítico.",
+    "midasBlessing10Name": "Bendición del comerciante",
+    "midasBlessing10Text": "Obtén 2 Ranuras de Midas (aumenta el valor de venta de los objetos).",
+    "lyra1Name": "Cero absoluto",
+    "lyra1Text": "Pasivo: Arrastra el botón de congelar para congelar objetos individualmente. Obtén la habilidad: Congelación Profunda (aumenta la probabilidad de aparición).",
+    "lyra2Name": "Bendición nórdica",
+    "lyra2Text": "Otorga el rasgo gélido a un objeto y obtienes un Orbe Congelado.",
+    "nicholas1Name": "¡Obsequios!",
+    "nicholas1Text": "Los obsequios podrán aparecer en la tienda.",
+    "nicholas2Name": "Girar la rueda",
+    "nicholas2Text": "Precio: 8 de oro. Aumenta en +3 de oro por giro.",
+    "miriel1Name": "Déjale una moneda a tu ángel",
+    "miriel1Text": "Revive con 2 vidas y obtén 45 de oro.",
+    "miriel2Name": "Responde al llamado",
+    "miriel2Text": "Revive con 2 vidas, obtén 16 de EXP y obtén un cofre épico.",
+    "bishop1Name": "Exaltación",
+    "bishop1Text": "Obtén +7000 PV máx. y aumenta el daño de todos tus objetos en +15.",
+    "bishop2Name": "Consagración",
+    "bishop2Text": "Obtén +6500 PV máx. y 3 cambios de la suerte garantizados.",
+    "shadydealer1Name": "No, gracias",
+    "shadydealer1Text": "Rechaza la oferta y roba 5 de oro al comerciante.",
+    "shadydealer2Name": "Escucha, chico..",
+    "shadydealer2Text": "Pierde 15 puntos de clasificación. Día 23: Ganas +30 puntos de clasificación.",
+    "shady_dealer": "Comerciante sospechoso",
+    "priest": "Sacerdotisa",
+    "blacksmith": "Herrero",
+    "homebrewer": "Cervecero casero",
+    "pirate": "Pirata",
+    "potionseller": "Vendedor de pociones",
+    "shieldbearer": "Escudero",
+    "traveller": "Viajero",
+    "warrior": "Guerrero",
+    "elvenarcher": "Elfo arquero",
+    "elder": "Noble anciano",
+    "enchanter": "Embrujadora",
+    "mrspook": "Don Sustos",
+    "potionshop": "Tienda de pociones",
+    "sage": "Sabio",
+    "salesman": "Comerciante",
+    "chronomancer": "Cronomante",
+    "cleric": "Clérigo",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Conde Vlado",
+    "alderos": "Alderos",
+    "kingmidas": "Rey Midas",
+    "lyra": "Lyra",
+    "nicholas": "Nicolás",
+    "miriel": "Miriel",
+    "bishop": "Obispo",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya",
+    "backpack_girl": "Chica de la mochila"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Rechazar",
+    "shadydealer2Tip": "Trato sospechoso",
+    "katya1Tip": "Obtienes una lanza",
+    "katya2Tip": "Limas y limones",
+    "sirdrakk1Tip": "Tesoro del dragón",
+    "sirdrakk2Tip": "Mejora prob. crít.",
+    "priest1Tip": "+85% PV",
+    "priest2Tip": "PV + ingresos",
+    "blacksmith1Tip": "Recibe un escudo",
+    "blacksmith2Tip": "Mejora arma",
+    "homebrewer1Tip": "Viales aleatorios",
+    "homebrewer2Tip": "Recibe un brebaje",
+    "pirate1Tip": "Recibe un gancho",
+    "pirate2Tip": "Recibe un cáliz",
+    "potionseller1Tip": "Mejora de arma",
+    "potionseller2Tip": "Poción de valor",
+    "shieldbearer1Tip": "Recibe un salvavidas",
+    "shieldbearer2Tip": "Multiefecto al escudo",
+    "traveller1Tip": "Cambios gratis",
+    "traveller2Tip": "Viales con nubes",
+    "warrior1Tip": "Mejora armas",
+    "warrior2Tip": "Recibe armas",
+    "elvenarcher1Tip": "Slot de artillería",
+    "elvenarcher2Tip": "Recibe un arco",
+    "elder1Tip": "XP instantáneo",
+    "elder2Tip": "XP creciente",
+    "enchanter1Tip": "Objeto épico",
+    "enchanter2Tip": "Mejora objeto",
+    "potionshop1Tip": "Roba poción",
+    "potionshop2Tip": "Tienda de pociones",
+    "sage1Tip": "Recibe una curación",
+    "sage2Tip": "Slot de vitalidad",
+    "salesman1Tip": "Ofertas",
+    "salesman2Tip": "Cambios baratos",
+    "chronomancer1Tip": "Amuleto del tiempo",
+    "chronomancer2Tip": "Tónico del tiempo",
+    "cleric1Tip": "Restaura vidas",
+    "cleric2Tip": "PV máx.",
+    "carmen1Tip": "Aumenta suerte",
+    "carmen2Tip": "Reduce enfriamiento",
+    "celestia1Tip": "Copia objeto",
+    "celestia2Tip": "Mejora objeto",
+    "vlado1Tip": "Objeto maldito",
+    "vlado2Tip": "Recibe un Pluma Nocturna",
+    "alderos1Tip": "Mejora épico",
+    "alderos2Tip": "Ranuras de mejora",
+    "kingmidas1Tip": "Recibe un tesoro",
+    "kingmidas2Tip": "Bendición aleatoria",
+    "lyra1Tip": "Congelación Profunda",
+    "lyra2Tip": "Regalo helado",
+    "miriel1Tip": "Oro",
+    "miriel2Tip": "Objeto épico",
+    "bishop1Tip": "Mejora objetos",
+    "bishop2Tip": "Cambios de la suerte",
+    "backpack_girl1Tip": "Descubrir objeto",
+    "backpack_girl2Tip": "Girar direcciones"
+  },
+  "slot_buffs": {
+    "pandoraName": "Ranura de Pandora",
+    "pandoraText1": "Inicio del día: Obtén una copia simple de este objeto (excepto Caja de Pandora).",
+    "pandoraText2": "Inicio del día: Obtén {stat} copias simples de este objeto (excepto Caja de Pandora).",
+    "lifestealName": "Ranura de robo de vida",
+    "lifestealText": "Esta ranura otorga robo de vida",
+    "frogName": "Ranura de rana",
+    "frogText": "Al inicio del combate: Otorga aumentos propios de rasgos.",
+    "bleedName": "Ranura de sangrado",
+    "bleedText": "Otorga +{stat} de sangrado a un objeto.",
+    "nightName": "Ranura de penumbra",
+    "nightText": "Otorga: \"Los efectos de inicio de combate se activan 2 veces\".",
+    "burnName": "Ranura de quemadura",
+    "burnText": "Otorga +{stat} de quemadura (+2 cada 4 días)",
+    "critName": "Ranura de golpe crítico",
+    "critText": "Otorga +{stat}% de golpe crítico.",
+    "dmgName": "Ranura de daño",
+    "dmgText": "Otorga +{stat} de daño (+3 cada 3 días)",
+    "healName": "Ranura de curación",
+    "healText": "Otorga +{stat} de curación (+5 cada 3 días)",
+    "multicastName": "Ranura de multiefecto",
+    "multicastText": "Otorga +1 de multiefecto",
+    "poisonName": "Ranura de veneno",
+    "poisonText": "Otorga +{stat} de veneno (+2 cada 4 días)",
+    "shieldName": "Ranura de escudo",
+    "shieldText": "Otorga +{stat} de escudo (+5 cada 3 días)",
+    "shockName": "Ranura de descarga",
+    "shockText": "Otorga +{stat} de descarga.",
+    "magicName": "Ranura de magia",
+    "magicText": "Esta ranura reduce en 25% el tiempo de recarga de hechizos y objetos mágicos.",
+    "hexName": "Ranura de maleficio",
+    "hexText": "Otorga una debilitación aleatoria de forma permanente todos los días",
+    "meleeName": "Ranura de cuerpo a cuerpo",
+    "meleeText": "Otorga +25% de daño a un objeto cuerpo a cuerpo.",
+    "vitalityName": "Ranura de vitalidad",
+    "vitalityText": "Primeras 3 activaciones: La curación en esta ranura también otorga PV máx.",
+    "artilleryName": "Ranura de artillería",
+    "artilleryText": "El objeto a distancia en esta ranura dispara 2 proyectiles adicionales (10 de daño).",
+    "midasSlotName": "Ranura de Midas",
+    "midasSlotText": "Aumenta el valor de venta de este objeto en 25 una vez al día.",
+    "wildSlotName": "Ranura comodín",
+    "wildSlotText": "Transforma el objeto que esté aquí por uno aleatorio una vez al día.",
+    "timeSlotName": "Ranura de tiempo",
+    "timeSlotText": "Reduce el tiempo de recarga del objeto que esté aquí en un 5% de forma permanente una vez al día."
+  },
+  "rarities": {
+    "common": "Común",
+    "rare": "Inusual",
+    "epic": "Épico",
+    "legendary": "Legendario",
+    "cursed": "Maldito",
+    "forged": "Forjada",
+    "special": "Especial"
+  },
+  "types": {
+    "shard": "Fragmento",
+    "types": "Rasgos",
+    "mixed": "Varios",
+    "all": "Todos",
+    "arcane": "Arcano",
+    "crystal": "Cristal",
+    "dark": "Oscuro",
+    "elven": "Élfico",
+    "flame": "Fuego",
+    "frosty": "Gélido",
+    "holy": "Sagrado",
+    "moon": "Lunar",
+    "neutral": "Neutral",
+    "other": "Otros",
+    "random": "Aleatorio",
+    "storm": "Trueno",
+    "witch": "Brujería",
+    "artifact": "Artefacto",
+    "amulet": "Amuleto",
+    "warfare": "Guerra",
+    "axe": "Hacha",
+    "orb": "Orbe",
+    "bow": "Arco",
+    "candy": "Dulce",
+    "dagger": "Daga",
+    "light": "Ligero",
+    "mace": "Maza",
+    "material": "Material",
+    "medium": "Medio",
+    "potion": "Poción",
+    "vial": "Vial",
+    "essence": "Esencia",
+    "lesser_potion": "Poción menor",
+    "major_potion": "Poción mayor",
+    "present": "Obsequio",
+    "relic": "Reliquia",
+    "shield": "Escudo",
+    "spear": "Lanza",
+    "spell": "Hechizo",
+    "magic": "Magia",
+    "sword": "Espada",
+    "dragon": "Dragón",
+    "goblin": "Goblin",
+    "ring": "Anillo",
+    "fairy": "Hada",
+    "card": "Carta",
+    "vampire": "Vampiro",
+    "wind": "Viento"
+  },
+  "effects": {
+    "poison": "Veneno: Inflige X de daño por segundo.",
+    "crit": "Golpe crítico: Probabilidad de duplicar el daño.",
+    "burn": "Quemadura: Inflige X de daño cada 0.5 s (el daño va disminuyendo).",
+    "shield": "Escudo: Bloquea X de daño (excepto veneno).",
+    "bleed": "Sangrado: El enemigo recibe *sangrado* de daño adicional con cada ataque.",
+    "heal": "Curación: Restaura X PV.",
+    "multicast": "Multiefecto: El objeto se activa X veces más.",
+    "shock": "Descarga: Inflige *{dmg}* de daño por segundo al consumir cargas.",
+    "charges": "Cargas: El objeto solo se puede activar X veces.",
+    "startofday": "Los efectos de inicio del día funcionan desde el inventario.",
+    "lifesteal": "Robo de vida: Restauras PV equivalentes al 50% del daño físico que infliges.",
+    "type": "Tipo: Etiquetas de paquete como Sagrado, Élfico, etc.",
+    "other": "Otro: Objetos con un nombre distinto al de este."
+  },
+  "effect_keywords": {
+    "poison": "Veneno|Venenoso",
+    "crit": "Golpe crítico|Crítico|Crítica",
+    "burn": "Quemadura|Quemaduras",
+    "shield": "Escudo|Escudos",
+    "bleed": "Sangrado",
+    "heal": "Curación",
+    "multicast": "Multiefecto",
+    "shock": "Descarga",
+    "charges": "Cargas|Carga",
+    "startofday": "Inicio del día|inicio del día",
+    "lifesteal": "Robo de vida|Robar vida|Roba vida",
+    "type": "Tipo|Rasgos|Rasgo",
+    "ontrigger": "Al activarse",
+    "startofcombat": "Al inicio del combate|Inicio del combate",
+    "oncrit": "Al dar un Golpe crítico",
+    "other": "Otro|otro|otra|otros|otras"
+  },
+  "type_keywords": {
+    "shard": "Fragmento|Fragmentos",
+    "types": "Rasgos",
+    "mixed": "Varios",
+    "all": "Todos",
+    "arcane": "Arcano",
+    "crystal": "Cristal",
+    "dark": "Oscuro|Oscuros",
+    "elven": "Élfico",
+    "flame": "Fuego",
+    "frosty": "Gélido|Gélidos",
+    "holy": "Sagrado",
+    "moon": "Lunar|Lunares",
+    "neutral": "Neutral",
+    "other": "Otros",
+    "random": "Aleatorio",
+    "storm": "Trueno",
+    "witch": "Brujería",
+    "artifact": "Artefacto",
+    "amulet": "Amuleto",
+    "warfare": "Guerra",
+    "axe": "Hacha|Hachas",
+    "orb": "Orbe",
+    "bow": "Arco|Arcos",
+    "candy": "Dulce|Dulces",
+    "dagger": "Daga|Dagas",
+    "light": "Ligero",
+    "mace": "Maza|Mazas",
+    "material": "Material",
+    "medium": "Medio",
+    "potion": "Poción|Pociones",
+    "vial": "Vial|Viales",
+    "essence": "Esencia",
+    "lesser_potion": "Poción menor|Pociones menores",
+    "major_potion": "Poción mayor",
+    "present": "Obsequio|Obsequios",
+    "relic": "Reliquia",
+    "shield": "Escudo|Escudos",
+    "spear": "Lanza|Lanzas",
+    "spell": "Hechizo",
+    "magic": "Magia",
+    "sword": "Espada|Espadas",
+    "dragon": "Dragón",
+    "goblin": "Goblin",
+    "ring": "Anillo",
+    "fairy": "Hada",
+    "card": "Carta|Cartas",
+    "vampire": "Vampiro|Vampíricos",
+    "wind": "Viento"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Estallido de Aire",
+      "texts": [
+        "Al activarse: Obtiene +2 de daño.",
+        "Al activarse: Obtiene +4 de daño.",
+        "Al activarse: Obtiene +8 de daño.",
+        "Al activarse: Obtiene +15 de daño de forma permanente."
+      ]
+    },
+    "stake": {
+      "name": "Estaca",
+      "texts": [
+        "",
+        "",
+        "Roba vida 2 veces.",
+        "Roba vida 5 veces."
+      ]
+    },
+    "dread": {
+      "name": "Horror",
+      "texts": [
+        "Cada 2 activaciones: Obtiene +1 de daño de forma permanente.",
+        "Cada 2 activaciones: Obtiene +2 de daño de forma permanente.",
+        "Cada 2 activaciones: Otorga +2 de daño a tus Horrores de forma permanente.",
+        "Al activarse: Otorga +2 de daño a tus Horrores de forma permanente."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Espada Sanguínea",
+      "texts": [
+        "Al dar un Golpe crítico: Roba vida 1 vez más.",
+        "Al dar un Golpe crítico: Roba vida 2 veces más.",
+        "Al dar un Golpe crítico: Roba vida 3 veces más.",
+        "Al dar un Golpe crítico: Roba vida 5 veces más."
+      ]
+    },
+    "blood_pact": {
+      "name": "Pacto de Sangre",
+      "texts": [
+        "Al activarse: Otorga +1 de daño a tus objetos Vampíricos de forma permanente.",
+        "Al activarse: Otorga +2 de daño a tus objetos Vampíricos de forma permanente.",
+        "Al activarse: Otorga +4 de daño a tus objetos Vampíricos de forma permanente.",
+        "Al activarse: Otorga +10 de daño a tus objetos Vampíricos de forma permanente."
+      ]
+    },
+    "red_rose": {
+      "name": "Rosa Roja",
+      "texts": [
+        "Pasiva: Al Robar vida, el 20% se convierte en PV máx.",
+        "Pasiva: Al Robar vida, el 30% se convierte en PV máx.",
+        "Pasiva: Al Robar vida, el 40% se convierte en PV máx.",
+        "Pasiva: Al Robar vida, el 80% se convierte en PV máx."
+      ]
+    },
+    "coffin": {
+      "name": "Cofre",
+      "texts": [
+        "Al activarse: Obtén un Horror.",
+        "Al activarse: Obtén 2 Horrores.",
+        "Al activarse: Obtén 3 Horrores y otorga +2 de daño a tus Horrores de forma permanente.",
+        "Al activarse: Obtén 4 Horrores, activa tus Horrores y les otorga +5 de daño de forma permanente."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "El Espejo de Vlado",
+      "texts": [
+        "Al activarse: Activa tus Horrores.",
+        "Al activarse: Activa tus Horrores 2 veces.",
+        "Al activarse: Activa tus Horrores 3 veces y les otorga +2 de daño de forma permanente.",
+        "Al activarse: Activa tus Horrores 4 veces y les otorga +10 de daño de forma permanente."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Mano de Sangre",
+      "texts": [
+        "Al Robar vida, obtiene +2 de daño de forma permanente.",
+        "Al Robar vida, obtiene +4 de daño de forma permanente.",
+        "Al Robar vida, obtiene +8 de daño de forma permanente.",
+        "Al Robar vida, obtiene +12 de daño de forma permanente y obtienes +50 PV máx."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Amuleto Escarlata",
+      "texts": [
+        "Se activa cuando otro objeto Roba vida.",
+        "Se activa 2 veces cuando otro objeto Roba vida.",
+        "Se activa 3 veces cuando otro objeto Roba vida.",
+        "Se activa 4 veces cuando otro objeto Roba vida y obtienes +100 PV máx."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Alcancía",
+      "texts": [
+        "Al activarse: Aumenta el valor de venta de este objeto en 3 de forma permanente.",
+        "Al activarse: Aumenta el valor de venta de este objeto en 6 de forma permanente.",
+        "Al activarse: Aumenta el valor de venta de este objeto en 12 de forma permanente.",
+        "Al activarse: Aumenta el valor de venta de este objeto en 24 de forma permanente."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Trébol de la Suerte",
+      "texts": [
+        "Al activarse: Obtienes 1 cambio de la suerte garantizado.",
+        "Al activarse: Obtienes 2 cambios de la suerte garantizados.",
+        "Al activarse: Obtienes 4 cambios de la suerte garantizados.",
+        "Al activarse: Obtienes 8 cambios de la suerte garantizados."
+      ]
+    },
+    "pan": {
+      "name": "Pan",
+      "texts": [
+        "Al activarse: Obtiene +4 de daño por cada objeto común de forma permanente.",
+        "Al activarse: Obtiene +8 de daño por cada objeto común de forma permanente.",
+        "Al activarse: Obtiene +16 de daño por cada objeto común de forma permanente.",
+        "Al activarse: Obtiene +32 de daño por cada objeto común de forma permanente."
+      ]
+    },
+    "goobert": {
+      "name": "Viscoberto",
+      "texts": [
+        "Cuando se activa otro objeto a su izquierda, este objeto se activa.",
+        "Cuando se activa otro objeto a su izquierda, se activa este objeto 2 veces.",
+        "Cuando se activa otro objeto a su izquierda, se activa este objeto 3 veces.",
+        "Cuando se activa otro objeto a su izquierda, se activa este objeto 4 veces y obtiene +2 de Escudo de forma permanente."
+      ]
+    },
+    "banana": {
+      "name": "Plátano",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Cuento de Hadas",
+      "texts": [
+        "Cuando se activa otro Hechizo, se activa este objeto.",
+        "Cuando se activa otro Hechizo, se activa este objeto. Cada 2 activaciones, obtiene +1 de Curación adicional.",
+        "Cuando se activa otro Hechizo, se activa este objeto. Cada 2 activaciones, obtiene +2 de Curación adicional.",
+        "Cuando se activa otro Hechizo, se activa este objeto y obtiene +2 de Curación de forma permanente."
+      ]
+    },
+    "butterflies": {
+      "name": "Mariposas",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +2 de Multiefecto.",
+        "Al inicio del combate: Obtiene +3 de Multiefecto de forma permanente."
+      ]
+    },
+    "opal_knife": {
+      "name": "Cuchillo de Ópalo",
+      "texts": [
+        "",
+        "",
+        "Primera activación: Se activa 1 vez más.",
+        "Primera activación: Se activa 4 veces más."
+      ]
+    },
+    "harp": {
+      "name": "Arpa",
+      "texts": [
+        "Al activarse: Otorga a tus objetos con 2 o más Rasgos +1 de daño.",
+        "Al activarse: Otorga a tus objetos con 2 o más Rasgos +2 de daño.",
+        "Al activarse: Otorga a tus objetos con 2 o más Rasgos +3 de daño.",
+        "Al activarse: Otorga a tus objetos con 2 Rasgos o más +2 de daño de forma permanente."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Orbe de Hada",
+      "texts": [
+        "Al activarse: Otorga al objeto de arriba con rasgo de Hada un Rasgo aleatorio que no tenga y -5% tiempo de recarga de forma permanente.",
+        "Al activarse: Otorga al objeto de arriba con rasgo de Hada un Rasgo aleatorio que no tenga y -10% tiempo de recarga de forma permanente.",
+        "Al activarse: Otorga al objeto de arriba con rasgo de Hada un Rasgo aleatorio que no tenga y -20% tiempo de recarga de forma permanente.",
+        "Al activarse: Otorga al objeto de arriba con rasgo de Hada la etiqueta \"Todos\" y -25% tiempo de recarga de forma permanente."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Hoja de Nenúfar",
+      "texts": [
+        "Al activarse: Activa 1 vez otro objeto de Hada de arriba.",
+        "Al activarse: Activa 2 veces otro objeto de Hada de arriba.",
+        "Al activarse: Activa 3 veces otro objeto de Hada de arriba y le otorga +10 de Curación de forma permanente.",
+        "Al activarse: Activa 4 veces otro objeto de Hada de arriba y le otorga +30 de Curación de forma permanente."
+      ]
+    },
+    "wasps": {
+      "name": "Avispas",
+      "texts": [
+        "Cuando se activa otro Hechizo, obtiene +2 de daño de forma permanente.",
+        "Cuando se activa otro Hechizo, obtiene +4 de daño de forma permanente.",
+        "Cuando se activa otro Hechizo, obtiene +8 de daño de forma permanente.",
+        "Cuando se activa otro Hechizo, obtiene +8 de daño de forma permanente y se activa este objeto."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Camino Arcoíris",
+      "texts": [
+        "Al inicio del combate: Obtiene 2 Rasgos nuevos de forma permanente.",
+        "Al inicio del combate: Obtiene 2 Rasgos nuevos de forma permanente y aumentos propios de Rasgos.",
+        "Al inicio del combate: Obtiene 2 Rasgos nuevos de forma permanente y aumentos propios de Rasgos 2 veces.",
+        "Al activarse: Obtiene 2 Rasgos nuevos de forma permanente y aumentos propios de Rasgos."
+      ]
+    },
+    "frog_idol": {
+      "name": "Ídolo Rana",
+      "texts": [
+        "Al activarse: Otorga a tus objetos de Hada aumentos propios de Rasgos de forma permanente.",
+        "Al activarse: Otorga a tus objetos de Hada aumentos propios de Rasgos de forma permanente 2 veces.",
+        "Al activarse: Otorga a tus objetos de Hada aumentos propios de Rasgos de forma permanente 3 veces.",
+        "Al activarse: Otorga a tus objetos aumentos propios de Rasgos de forma permanente 5 veces."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Mazo Encantado",
+      "texts": [
+        "Al activarse: Obtiene una Carta aleatoria y otorga a tus Cartas +3 de daño de forma permanente.",
+        "Al activarse: Obtiene 2 Cartas aleatorias y otorga a tus Cartas +6 de daño de forma permanente.",
+        "Al activarse: Obtiene 3 Cartas aleatorias y otorga a tus Cartas +12 de daño de forma permanente.",
+        "Al activarse: Obtiene 4 Cartas aleatorias y otorga a tus Cartas +25 de daño de forma permanente."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "As de Espadas",
+      "texts": [
+        "Cuando se activa otra Carta, se activa este objeto.",
+        "Cuando se activa otra Carta, se activa este objeto 2 veces.",
+        "Cuando se activa otra Carta, se activa este objeto 3 veces.",
+        "Cuando se activa otra Carta, se activa este objeto 3 veces y obtiene +1 de daño de forma permanente."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Dos de Diamantes",
+      "texts": [
+        "Al activarse: Obtiene +1 de Escudo por cada Carta única.",
+        "Al activarse: Obtiene +2 de Escudo por cada Carta única.",
+        "Al activarse: Obtiene +4 de Escudo por cada Carta única.",
+        "Al activarse: Obtiene +2 de Escudo de forma permanente por cada Carta única."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Seis de Naipes",
+      "texts": [
+        "Al activarse: Activa las otras Cartas adyacentes.",
+        "Al activarse: Activa las otras Cartas adyacentes 2 veces.",
+        "Al activarse: Activa las otras Cartas adyacentes 3 veces.",
+        "Al activarse: Activa tus otras Cartas 3 veces y les otorga +2 de daño de forma permanente."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Jota de Naipes",
+      "texts": [
+        "Al activarse: Si está adyacente a la Reina de Corazones, obtiene +1 de daño de forma permanente.",
+        "Al activarse: Si está adyacente a la Reina de Corazones, obtiene +2 de daño de forma permanente.",
+        "Al activarse: Si está adyacente a la Reina de Corazones, obtiene +4 de daño de forma permanente.",
+        "Al activarse: Si está adyacente a la Reina de Corazones, obtiene +5 de daño y +5 de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Reina de Corazones",
+      "texts": [
+        "Al activarse: Si está adyacente a la Jota de Tréboles, obtiene +2 de Curación de forma permanente.",
+        "Al activarse: Si está adyacente a la Jota de Tréboles, obtiene +4 de Curación de forma permanente.",
+        "Al activarse: Si está adyacente a la Jota de Tréboles, obtiene +8 de Curación de forma permanente.",
+        "Al activarse: Si está adyacente a la Jota de Tréboles, obtiene +8 de Curación de forma permanente y obtienes +100 PV máx."
+      ]
+    },
+    "blue_shard": {
+      "name": "Fragmento Azul",
+      "texts": [
+        "Al pasar este objeto: Otorga a tu compañero +{stat} cambios más baratos y destruye este objeto.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Fragmento Morado",
+      "texts": [
+        "Al pasar este objeto: Otorga a tu compañero +{stat} de EXP y destruye este objeto.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Fragmento Verde",
+      "texts": [
+        "Al pasar este objeto: Otorga a tu compañero +{stat} de PV máx. y destruye este objeto.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Fragmento Naranja",
+      "texts": [
+        "Al pasar este objeto: Otorga a tu compañero +{stat} de oro y destruye este objeto.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Fragmento Oscuro",
+      "texts": [
+        "Al pasar este objeto: Otorga a los objetos de tu compañero +{stat} de daño y destruye este objeto.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "Escudo del Rey",
+      "texts": [
+        "Al pasar un objeto: Obtiene +4 de Escudo de forma permanente.",
+        "Al pasar un objeto: Obtiene +8 de Escudo de forma permanente.",
+        "Al pasar un objeto: Obtiene +16 de Escudo de forma permanente.",
+        "Al pasar un objeto: Obtiene +16 de Escudo y +16 de Curación de forma permanente."
+      ]
+    },
+    "king_s_blade": {
+      "name": "Espada del Rey",
+      "texts": [
+        "Al pasar un objeto: Obtiene +2 de daño y +2 % de probabilidad de Golpe crítico de forma permanente.",
+        "Al pasar un objeto: Obtiene +4 de daño y +4 % de probabilidad de Golpe crítico de forma permanente.",
+        "Al pasar un objeto: Obtiene +8 de daño y +8 % de probabilidad de Golpe crítico de forma permanente.",
+        "Al pasar un objeto: Obtienes daño equivalente a la mitad de la probabilidad de Golpe crítico de este objeto de forma permanente."
+      ]
+    },
+    "glass_knife": {
+      "name": "Cuchillo de Vidrio",
+      "texts": [
+        "Al obtener este objeto: Pasa una copia a tu compañero.",
+        "Al obtener este objeto: Pasa una copia a tu compañero y activa los efectos de 'Pasar' 2 veces.",
+        "Al obtener este objeto: Pasa una copia a tu compañero y activa los efectos de 'Pasar' 4 veces.",
+        "Al obtener este objeto: Pasa una copia a tu compañero. Al activarse: Activa los efectos de 'Pasar'."
+      ]
+    },
+    "silver_ring": {
+      "name": "Anillo de Plata",
+      "texts": [
+        "Al activarse: Obtiene +1 pase más barato y +1 cambio más barato.",
+        "Al activarse: Obtiene +2 pases más baratos y +2 cambios más baratos.",
+        "Al activarse: Obtiene +1 pase gratis y +1 cambio gratis.",
+        "Al activarse: Obtiene +2 pases gratis y +2 cambios gratis."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "Anillo de Plata de Akcel"
+    },
+    "king_s_bow": {
+      "name": "Arco del Rey",
+      "texts": [
+        "Al pasar un objeto: Reduce en 0.1 s el tiempo de recarga de este objeto de forma permanente.",
+        "Al pasar un objeto: Reduce en 0.2 s el tiempo de recarga de este objeto de forma permanente.",
+        "Al pasar un objeto: Reduce en 0.5 s el tiempo de recarga de este objeto y obtiene +1 de daño de forma permanente.",
+        "Al pasar un objeto: Otorga a todos tus Arcos +1 de daño de forma permanente."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Bolsa de Fragmentos",
+      "texts": [
+        "Al activarse: Obtienes un Fragmento aleatorio.",
+        "Al activarse: Obtienes 2 Fragmentos aleatorios.",
+        "Al activarse: Obtienes 3 Fragmentos aleatorios y +1 pase más barato.",
+        "Al activarse: Obtienes 4 Fragmentos aleatorios y +1 pase gratis."
+      ]
+    },
+    "whetstone": {
+      "name": "Piedra de Afilar",
+      "texts": [
+        "Al activarse: Obtienes una acumulación de piedra. Al pasar un objeto: Consume una acumulación para otorgar a tus objetos +5 de daño de forma permanente.",
+        "Al activarse: Obtienes 2 acumulaciones de piedra. Al pasar un objeto: Consume una acumulación para otorgar a tus objetos +5 de daño de forma permanente.",
+        "Al activarse: Obtienes 3 acumulaciones de piedra. Al pasar un objeto: Consume una acumulación para otorgar a tus objetos +5 de daño de forma permanente.",
+        "Al pasar un objeto: Otorga +10 de daño a tus objetos de forma permanente."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Fragmento Prismático",
+      "texts": [
+        "Al activarse: Mejora de forma permanente los Fragmentos futuros que pases.",
+        "Al activarse: Mejora 2 veces de forma permanente los Fragmentos futuros que pases.",
+        "Al activarse: Mejora 3 veces de forma permanente los Fragmentos futuros que pases.",
+        "Al activarse: Mejora 4 veces de forma permanente los Fragmentos futuros que pases."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Frasco de Fragmentos",
+      "texts": [
+        "Úsalo para mejorar de forma permanente tus Fragmentos futuros y obtener 3 Fragmentos al azar.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Bastón de Recarga",
+      "texts": [
+        "Al activarse: Otorga +1 Carga adicional al objeto de la derecha.",
+        "Al activarse: Otorga +2 Cargas adicionales al objeto de la derecha.",
+        "Al activarse: Otorga +1 de Carga máx. de forma permanente al objeto de la derecha.",
+        "El objeto de la derecha tiene Cargas ilimitadas."
+      ]
+    },
+    "warbow": {
+      "name": "Arco de Guerra",
+      "texts": [
+        "Al inicio del combate: Obtiene +2 de daño de forma permanente por cada Arco único.",
+        "Al inicio del combate: Obtiene +4 de daño de forma permanente por cada Arco único.",
+        "Al inicio del combate: Obtiene +4 de daño y de probabilidad de Golpe crítico de forma permanente por cada Arco único.",
+        "Al inicio del combate: Obtiene +8 de daño, probabilidad de Golpe crítico y Multiefecto de forma permanente por cada Arco único."
+      ]
+    },
+    "launcher": {
+      "name": "Lanzador",
+      "texts": [
+        "Al activarse: Activa otro Arco al azar.",
+        "Al activarse: Activa otros 2 Arcos al azar.",
+        "Al activarse: Activa otros 3 Arcos al azar y les otorga +2 de daño de forma permanente.",
+        "Al activarse: Activa tus otros Arcos y les otorga +10 de daño de forma permanente."
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Bomba Potente",
+      "texts": [
+        "",
+        "",
+        "",
+        "Al activarse: Obtiene +150 de daño de forma permanente."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Bomba Biológica",
+      "texts": [
+        "",
+        "",
+        "",
+        "Al activarse: Obtiene +20 de Veneno de forma permanente."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Bomba Incendiaria",
+      "texts": [
+        "",
+        "",
+        "",
+        "Al activarse: Obtiene +20 de Quemadura de forma permanente."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Macheta Oxidada",
+      "texts": [
+        "Al activarse: Obtiene +3 de daño.",
+        "Al activarse: Obtiene +6 de daño.",
+        "Al activarse: Obtiene +12 de daño.",
+        "Al activarse: Obtiene +6 de daño de forma permanente."
+      ]
+    },
+    "honing_steel": {
+      "name": "Afiladora de Acero",
+      "texts": [
+        "Al activarse: Otorga +1 de daño a tus objetos.",
+        "Al activarse: Otorga +2 de daño a tus objetos.",
+        "Al activarse: Otorga +4 de daño a tus objetos.",
+        "Al activarse: Otorga +2 de daño a tus objetos de forma permanente."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Vagón Bomba",
+      "texts": [
+        "Al activarse: Obtienes una bomba al azar y otorga +1 Carga adicional a tus bombas.",
+        "Al activarse: Obtienes 2 bombas al azar y otorga +1 Carga a tus bombas de forma permanente.",
+        "Al activarse: Obtienes 3 bombas al azar y otorga +2 de Carga máx. a tus bombas de forma permanente.",
+        "Al activarse: Obtienes 5 bombas al azar, activa tus bombas y les otorga +3 de Carga máx. de forma permanente."
+      ]
+    },
+    "wrench": {
+      "name": "Llave",
+      "texts": [
+        "Al activarse: Otorga +1 de Multiefecto al objeto Goblin de la derecha.",
+        "Al activarse: Otorga +2 de Multiefecto al objeto Goblin de la derecha.",
+        "Al activarse: Otorga +3 de Multiefecto al objeto Goblin de la derecha.",
+        "Al activarse: Otorga +1 de Multiefecto al objeto Goblin de la derecha de forma permanente."
+      ]
+    },
+    "cannon": {
+      "name": "Cañón",
+      "texts": [
+        "Arrastra las bombas aquí para obtener +1 Carga y el 30 % de sus atributos de forma permanente.",
+        "Arrastra las bombas aquí para obtener +2 Cargas y el 50 % de sus atributos de forma permanente.",
+        "Arrastra las bombas aquí para obtener +3 Cargas y el 70 % de sus atributos de forma permanente.",
+        "Arrastra las bombas aquí para obtener +4 Cargas y el 100 % de sus atributos de forma permanente."
+      ]
+    },
+    "multitool": {
+      "name": "Multiherramienta",
+      "texts": [
+        "Al activarse: Reduce el tiempo de recarga actual de tus otros objetos Goblin en 0.5 s",
+        "Al activarse: Reduce el tiempo de recarga actual de tus otros objetos Goblin en 1 s",
+        "Al activarse: Reduce el tiempo de recarga actual de tus otros objetos Goblin en 2 s",
+        "Al activarse: Activa tus otros objetos Goblin."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Llamado del Dragón",
+      "texts": [
+        "Al activarse: Si solo tienes Arcos únicos, activa tus otros Arcos 1 vez (Efecto puede ser Crítico).",
+        "Al activarse: Si solo tienes Arcos únicos, activa tus otros Arcos 2 veces (Efecto puede ser Crítico).",
+        "Al activarse: Activa tus otros Arcos 3 veces (Efecto puede ser Crítico).",
+        "Al activarse: Activa tus otros Arcos 4 veces y les otorga +4 de daño de forma permanente (Efecto puede ser Crítico)."
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Matarreyes",
+      "texts": [
+        "Al activarse: Obtiene +1 de daño por cada objeto de Dragón de forma permanente (Efecto puede ser Crítico).",
+        "Al activarse: Obtiene +2 de daño por cada objeto de Dragón de forma permanente (Efecto puede ser Crítico).",
+        "Al activarse: Obtiene +3 de daño por cada objeto de Dragón de forma permanente (Efecto puede ser Crítico).",
+        "Al inicio del combate y al activarse: Obtiene +4 de daño por cada objeto de Dragón de forma permanente (Efecto puede ser Crítico)."
+      ]
+    },
+    "talon": {
+      "name": "Garra",
+      "texts": [
+        "Al inicio del combate: Otorga a tus objetos +10% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Otorga a tus objetos +20% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Otorga a tus objetos +40% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Otorga a tus objetos +100% de probabilidad de Golpe crítico y +5 de daño de forma permanente."
+      ]
+    },
+    "hoard": {
+      "name": "Tesoro",
+      "texts": [
+        "Al activarse: Obtienes +2 de oro y +2 al valor de venta (Efecto puede ser Crítico).",
+        "Al activarse: Obtienes +4 de oro y +4 al valor de venta (Efecto puede ser Crítico).",
+        "Al activarse: Obtienes +8 de oro y +8 al valor de venta (Efecto puede ser Crítico).",
+        "Al activarse: Obtienes +16 de oro, +16 al valor de venta y +2 de ingresos (Efecto puede ser Crítico)."
+      ]
+    },
+    "cinder_bow": {
+      "name": "Matasierpes",
+      "texts": [
+        "Cuando un objeto da un Golpe crítico, obtiene +1 de daño.",
+        "Cuando un objeto da un Golpe crítico, obtiene +2 de daño.",
+        "Cuando un objeto da un Golpe crítico, obtiene +4 de daño.",
+        "Cuando un objeto da un Golpe crítico, obtiene +6 de daño de forma permanente."
+      ]
+    },
+    "dragonbone": {
+      "name": "Hueso de Dragón",
+      "texts": [
+        "Al activarse: Inflige daño adicional equivalente a la probabilidad de Golpe crítico.",
+        "Al activarse: Inflige daño adicional equivalente a la probabilidad de Golpe crítico x2.",
+        "Al activarse: Inflige daño adicional equivalente a la probabilidad de Golpe crítico x3.",
+        "Al activarse: Inflige daño adicional equivalente a la probabilidad de Golpe crítico x5."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Lanza Dracónica",
+      "texts": [
+        "Al dar un Golpe crítico: Transfiere su probabilidad de Golpe crítico a otro objeto de la derecha de forma permanente.",
+        "Al dar un Golpe crítico: Duplica su probabilidad de Golpe crítico y la transfiere a otro objeto de la derecha de forma permanente.",
+        "Al dar un Golpe crítico: Triplica su probabilidad de Golpe crítico y la transfiere a otro objeto de la derecha de forma permanente.",
+        "Al dar un Golpe crítico: Triplica su probabilidad de Golpe crítico y la otorga a otro objeto de la derecha de forma permanente."
+      ]
+    },
+    "marrow": {
+      "name": "Flecha Ósea",
+      "texts": [
+        "Al inicio del combate: Obtiene +1 de Multiefecto por cada 50% de probabilidad de Golpe crítico.",
+        "Al inicio del combate: Obtiene +2 de Multiefecto por cada 50% de probabilidad de Golpe crítico.",
+        "Al inicio del combate: Obtiene +2 de Multiefecto y +2 de daño por cada 50% de probabilidad de Golpe crítico.",
+        "Al inicio del combate: Obtiene +3 de Multiefecto y +2 de daño por cada 50% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "blue_present": {
+      "name": "Obsequio azul",
+      "texts": [
+        "Tiene algo azul adentro.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "leftover_package": {
+      "name": "Paquete de sobras",
+      "texts": [
+        "Contiene objetos aleatorios.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "shiny_present": {
+      "name": "Obsequio reluciente",
+      "texts": [
+        "Contiene algo reluciente.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "special_present": {
+      "name": "Obsequio especial",
+      "texts": [
+        "Contiene algo especial.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "green_present": {
+      "name": "Obsequio verde",
+      "texts": [
+        "Contiene algo verde.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "purple_present": {
+      "name": "Obsequio morado",
+      "texts": [
+        "Contiene algo morado.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "red_present": {
+      "name": "Obsequio rojo",
+      "texts": [
+        "Contiene algo rojo.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "fragile_present": {
+      "name": "Obsequio frágil",
+      "texts": [
+        "Contiene Viales aleatorios.",
+        "No puedes combinar Obsequios xD. Pero respeto que lo intentaras.",
+        "Y sigues insistiendo...",
+        "¡¿Qué quieres de mí?!"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Anillo Turnbound",
+      "texts": [
+        "Este objeto siempre tiene los mismos Rasgos que los demás objetos en tu torre.",
+        "Este objeto siempre tiene los mismos Rasgos que los demás objetos en tu torre. Inicio del día: Obtiene +5 de daño de forma permanente.",
+        "Este objeto siempre tiene los mismos Rasgos que los demás objetos en tu torre. Inicio del día: Obtiene +10 de daño de forma permanente.",
+        "Este objeto siempre tiene los mismos Rasgos que los demás objetos en tu torre. Inicio del día: Obtiene +20 de daño y +2 de Multiefecto de forma permanente."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Caja de Pandora",
+      "texts": [
+        "Al activarse: Obtén una Ranura de Pandora aquí. (Copia un objeto).",
+        "Al activarse: Obtén o mejora una Ranura de Pandora aquí.",
+        "Al activarse: Obtén o mejora una Ranura de Pandora aquí dos veces.",
+        "Al activarse: Obtén o mejora una Ranura de Pandora aquí tres veces."
+      ]
+    },
+    "crook": {
+      "name": "Garfio",
+      "texts": [
+        "Cuando da un Golpe crítico, obtienes una Poción menor aleatoria.",
+        "Cuando da un Golpe crítico, obtienes 2 Pociones menores aleatorias.",
+        "Cada vez que esto haga un Golpe crítico, obtén 1 Vial aleatorio y 2 Pociones menores aleatorias.",
+        "Cada vez que esto haga un Golpe crítico, obtén 2 Pociones aleatorias."
+      ]
+    },
+    "nightbloom": {
+      "name": "Flor Nocturna",
+      "texts": [
+        "Cada vez que usas una Poción, obtiene +1 de Escudo de forma permanente.",
+        "Cada vez que usas una Poción, obtiene +2 de Escudo de forma permanente.",
+        "Cada vez que usas una Poción, obtiene +3 de Escudo y +1 de Curación de forma permanente.",
+        "Cada vez que usas una Poción, obtiene +10 de Escudo y +10 de Curación de forma permanente."
+      ]
+    },
+    "brew_today": {
+      "name": "Brebaje del Día",
+      "texts": [
+        "Al activarse: Obtienes un Vial aleatorio.",
+        "Al activarse: Obtienes 2 Viales aleatorios.",
+        "Al activarse: Obtienes 2 Pociones básicas aleatorias.",
+        "Al activarse: Obtienes 4 Pociones aleatorias."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Bastón Maldito",
+      "texts": [
+        "Obtiene +5 de daño de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +10 de daño de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +20 de daño de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +50 de daño de forma permanente por cada Poción aplicada a este objeto."
+      ]
+    },
+    "simple_curses": {
+      "name": "Maldiciones Simples",
+      "texts": [
+        "Al activarse: Obtienes 1 Poción menor aleatoria por cada debilitación única.",
+        "Al activarse: Obtienes 2 Pociones menores aleatorias por cada debilitación única.",
+        "Al activarse: Obtienes 1 Vial aleatorio y 2 Pociones menores aleatorias por cada debilitación única.",
+        "Al activarse: Obtienes 1 Poción aleatoria por cada debilitación única."
+      ]
+    },
+    "candle": {
+      "name": "Vela",
+      "texts": [
+        "Al activarse: Obtiene una acumulación de cera. Usar Pociones consume cera para otorgar +2 de daño a tus otros objetos de Brujería.",
+        "Al activarse: Obtiene 2 acumulaciones de cera. Usar Pociones consume cera para otorgar +4 de daño a tus otros objetos de Brujería.",
+        "Al activarse: Obtiene 3 acumulaciones de cera. Usar Pociones consume cera para otorgar +8 de daño a tus otros objetos de Brujería.",
+        "Aplicar Pociones otorga +20 de daño a tus otros objetos de Brujería."
+      ]
+    },
+    "potion_belt": {
+      "name": "Cinturón de pociones",
+      "texts": [
+        "Al inicio del día: Obtienes un Vial aleatorio.",
+        "Al inicio del día: Obtienes 2 Viales aleatorios.",
+        "Al inicio del día: Obtienes 3 Pociones aleatorias.",
+        "Al inicio del día: Obtienes 10 Pociones aleatorias."
+      ]
+    },
+    "cauldron": {
+      "name": "Caldero",
+      "texts": [
+        "Usa una Poción en este objeto para obtener una acumulación de ingredientes. Al activarse: Gasta una acumulación de ingredientes para obtener una Poción aleatoria.",
+        "Usa una Poción en este objeto para obtener una acumulación de ingredientes. Al activarse: Gasta una acumulación de ingredientes para obtener 2 Pociones aleatorias.",
+        "Usa una Poción en este objeto para obtener una acumulación de ingredientes. Al activarse: Gasta una acumulación de ingredientes para obtener 3 Pociones aleatorias.",
+        "Al activarse: Obtén una Poción aleatoria por cada objeto de Brujería."
+      ]
+    },
+    "wand": {
+      "name": "Varita",
+      "texts": [
+        "Obtiene +1 de Multiefecto de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +2 de Multiefecto de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +4 de Multiefecto de forma permanente por cada Poción aplicada a este objeto.",
+        "Obtiene +4 de Multiefecto y +15 de daño de forma permanente por cada Poción aplicada a este objeto."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Relámpago Ágil",
+      "texts": [
+        "",
+        "",
+        "Aplica Descarga 2 veces.",
+        "Aplica Descarga 4 veces."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Cuchillo de exterior",
+      "texts": [
+        "Inicio del combate: Obtiene +3 de daño por cada objeto de Trueno.",
+        "Inicio del combate: Obtiene +6 de daño por cada objeto de Trueno.",
+        "Inicio del combate: Obtiene +9 de daño y +6 de probabilidad Crítica adicional por cada objeto de Trueno.",
+        "Inicio del combate: Obtiene +15 de daño y probabilidad Crítica por cada objeto de Trueno permanentemente."
+      ]
+    },
+    "morning_star": {
+      "name": "Lucero del Alba",
+      "texts": [
+        "Cada 2 activaciones: Aumenta el daño de Descarga en 2 de forma permanente.",
+        "Cada 2 activaciones: Aumenta el daño de Descarga en 4 de forma permanente.",
+        "Al activarse: Aumenta el daño de Descarga en 4 de forma permanente.",
+        "Al activarse: Aumenta el daño de Descarga en 10 de forma permanente."
+      ]
+    },
+    "storm_pike": {
+      "name": "Colmillo del Trueno",
+      "texts": [
+        "Al activarse: Obtiene +1 de Descarga de forma permanente.",
+        "Al activarse: Obtiene +2 de Descarga de forma permanente.",
+        "Al activarse: Obtiene +3 de Descarga y aumenta el daño de Descarga en +5 de forma permanente.",
+        "Al activarse: Obtiene +4 de Descarga y aumenta el daño de Descarga en +20 de forma permanente."
+      ]
+    },
+    "storm_guard": {
+      "name": "Guardatormentas",
+      "texts": [
+        "Al activarse: Aumenta el daño de Descarga en +2 de forma permanente.",
+        "Al activarse: Aumenta el daño de Descarga en +4 de forma permanente.",
+        "Al activarse: Aumenta el daño de Descarga en +8 de forma permanente.",
+        "Al activarse y al inicio del combate: Aumenta el daño de Descarga en +20 de forma permanente."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Cetro de Zeus",
+      "texts": [
+        "Las Quemaduras se activan un 25% más rápido. La Descarga se activa dos veces.",
+        "Las Quemaduras se activan un 50% más rápido. La Descarga se activa tres veces.",
+        "Las Quemaduras se activan un 75% más rápido. La Descarga se activa 4 veces.",
+        "Las Quemaduras se activan un 150% más rápido. La Descarga se activa al instante."
+      ]
+    },
+    "tempest": {
+      "name": "Tempestad",
+      "texts": [
+        "Al activarse: Activa una acumulación de Descarga contra el enemigo.",
+        "Al activarse: Activa 2 acumulaciones de Descarga contra el enemigo.",
+        "Al activarse: Activa 3 acumulaciones de Descarga contra el enemigo.",
+        "Al activarse: Activa 4 acumulaciones de Descarga contra el enemigo."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Hacha de Diamante",
+      "texts": [
+        "Cada 7 activaciones del objeto debajo: Obtiene +2 de Sangrado y +2 de Descarga.",
+        "Cada 7 activaciones del objeto debajo: Obtiene +4 de Sangrado y +4 de Descarga.",
+        "Cada 7 activaciones del objeto debajo: Obtiene +6 de Sangrado y +6 de Descarga.",
+        "Cada vez que el objeto debajo se activa: Obtiene +1 de Sangrado y de Descarga de forma permanente."
+      ]
+    },
+    "skybolt": {
+      "name": "Rayo Celestial",
+      "texts": [
+        "Activa este objeto por cada Descarga activada contra el enemigo. Este objeto no puede obtener Descarga.",
+        "Activa este objeto 2 veces por cada Descarga activada contra el enemigo. Este objeto no puede obtener Descarga.",
+        "Activa este objeto 3 veces por cada Descarga activada contra el enemigo.",
+        "Activa este objeto 6 veces por cada Descarga activada contra el enemigo."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Maza Arcana",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene una debilitación aleatoria de forma permanente.",
+        "Al activarse: Obtiene 2 debilitaciones aleatorias de forma permanente."
+      ]
+    },
+    "voidspike": {
+      "name": "Lanza del Vacío",
+      "texts": [
+        "Cuando aplicas una debilitación, obtiene +2 de daño.",
+        "Cuando aplicas una debilitación, obtiene +4 de daño.",
+        "Cuando aplicas una debilitación, obtiene +8 de daño.",
+        "Cuando aplicas una debilitación, obtiene +8 de daño de forma permanente."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Cabezal Arcano",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene 2 debilitaciones aleatorias de forma permanente.",
+        "Al activarse: Obtiene 4 debilitaciones aleatorias de forma permanente."
+      ]
+    },
+    "wild_magic": {
+      "name": "Magia Comodín",
+      "texts": [
+        "Al inicio del combate: Transforma de forma permanente el objeto de la derecha en un objeto básico aleatorio.",
+        "Al inicio del combate: Transforma de forma permanente el objeto de la derecha en un objeto de 1 estrella aleatorio.",
+        "Al inicio del combate: Transforma de forma permanente el objeto de la derecha en un objeto de 2 estrellas aleatorio.",
+        "Al inicio del combate: Transforma de forma permanente el objeto de la derecha en un objeto de 3 estrellas aleatorio."
+      ]
+    },
+    "runic_shield": {
+      "name": "Escudo Rúnico",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene +1 debilitación aleatoria de forma permanente.",
+        "Al activarse: Obtiene +1 debilitación aleatoria de forma permanente por cada objeto Arcano."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Orbe Arcano",
+      "texts": [
+        "Al activarse: Otorga al objeto Arcano debajo +1 debilitación aleatoria de forma permanente.",
+        "Al activarse: Otorga al objeto Arcano debajo +1 debilitación aleatoria de forma permanente 2 veces.",
+        "Al activarse: Otorga al objeto Arcano debajo +1 debilitación aleatoria de forma permanente 4 veces.",
+        "Al activarse: Otorga al objeto Arcano debajo +1 debilitación aleatoria de forma permanente 6 veces y lo activa."
+      ]
+    },
+    "void_stinger": {
+      "name": "Aguijón del Vacío",
+      "texts": [
+        "Cuando aplicas una debilitación, obtiene +1 de daño de forma permanente.",
+        "Cuando aplicas una debilitación, obtiene +2 de daño de forma permanente.",
+        "Cuando aplicas una debilitación, obtiene +4 de daño de forma permanente.",
+        "Cuando aplicas una debilitación, obtiene +5 de daño de forma permanente y una debilitación aleatoria."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Rompealmas",
+      "texts": [
+        "Al inicio del combate: Obtiene +1 de Multiefecto por cada debilitación única que tenga este objeto.",
+        "Al inicio del combate: Obtiene +2 de Multiefecto por cada debilitación única que tenga este objeto.",
+        "Al inicio del combate: Obtiene +4 de Multiefecto y +5 de daño por cada debilitación única que tenga este objeto.",
+        "Al inicio del combate: Obtiene +4 de Multiefecto y +15 de daño de forma permanente por cada debilitación única en este objeto."
+      ]
+    },
+    "snowflakes": {
+      "name": "Copos de Nieve",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Reduce en 0.2 s el tiempo de recarga de forma permanente.",
+        "Al inicio del combate: Reduce en 0.2 s el tiempo de recarga de forma permanente. Aplica Sangrado 2 veces."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Cuchilla Carmesí",
+      "texts": [
+        "",
+        "",
+        "Primera activación: Obtiene +3 de Sangrado de forma permanente.",
+        "Primera activación: Obtiene +6 de Sangrado de forma permanente."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Daga Venenosa",
+      "texts": [
+        "",
+        "Al activarse: Obtiene +1 de Veneno adicional.",
+        "Al activarse: Obtiene +1 de Veneno de forma permanente.",
+        "Al activarse: Obtiene +3 de Veneno de forma permanente. Aplica debilitaciones 2 veces."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Arco de Amatista",
+      "texts": [
+        "",
+        "",
+        "Al activarse: 10% de probabilidad de infligir +12 de Sangrado.",
+        "Al activarse: Obtiene +1 de Sangrado y un 10% de probabilidad de infligir +12 de Sangrado."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Lanza de Topacio",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Aplica 20 de Sangrado.",
+        "Al inicio del combate: Aplica 40 de Sangrado."
+      ]
+    },
+    "amber": {
+      "name": "Ámbar",
+      "texts": [
+        "Al activarse: Activa otro objeto de Cristal a la izquierda de este objeto.",
+        "Al activarse: Activa 2 veces otro objeto de Cristal a la izquierda de este objeto.",
+        "Al activarse: Activa 3 veces otro objeto de Cristal a la izquierda de este objeto.",
+        "Al activarse: Activa 3 veces otro objeto de Cristal a la izquierda de este objeto y le otorga +1 de Sangrado de forma permanente."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Espada Esmeralda",
+      "texts": [
+        "Al inicio del combate: Otorga a tus objetos de Cristal +1 de Sangrado.",
+        "Al inicio del combate: Otorga a tus objetos de Cristal +2 de Sangrado.",
+        "Al inicio del combate: Otorga a tus objetos de Cristal +4 de Sangrado.",
+        "Al inicio del combate: Otorga +4 de Sangrado a tus objetos de Cristal de forma permanente."
+      ]
+    },
+    "shardfang": {
+      "name": "Colmillo Fragmentado",
+      "texts": [
+        "Cuando otro objeto aplica Sangrado, este objeto se activa. Este objeto no puede obtener Sangrado.",
+        "Cuando otro objeto aplica Sangrado, este objeto se activa 2 veces. Este objeto no puede obtener Sangrado.",
+        "Cuando otro objeto aplica Sangrado, este objeto se activa 3 veces.",
+        "Cuando otro objeto aplica Sangrado, este objeto aplica +5 de Sangrado y se activa 4 veces."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Filo del Crepúsculo",
+      "texts": [
+        "Al inicio del combate: Obtiene +7 de daño de forma permanente.",
+        "Al inicio del combate: Obtiene +14 de daño de forma permanente.",
+        "Al inicio del combate: Obtiene +28 de daño de forma permanente.",
+        "Al inicio del combate: Obtiene +100 de daño de forma permanente."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Escudo del Ocaso",
+      "texts": [
+        "Al inicio del combate: Otorga 100 de Escudo.",
+        "Al inicio del combate: Otorga 200 de Escudo.",
+        "Al inicio del combate: Otorga una cantidad de Escudo equivalente al 20% de tus PV máx.",
+        "Al inicio del combate y al activarse: Otorga una cantidad de Escudo equivalente al 20% de tus PV máx."
+      ]
+    },
+    "trident": {
+      "name": "Tridente",
+      "texts": [
+        "Al inicio del combate: Aplica 5 de Sangrado.",
+        "Al inicio del combate: Aplica 10 de Sangrado.",
+        "Al inicio del combate: Aplica 20 de Sangrado. Este objeto activa el Sangrado 2 veces cuando se activa.",
+        "Al inicio del combate: Aplica 40 de Sangrado. Este objeto activa el Sangrado 4 veces cuando se activa."
+      ]
+    },
+    "eclipse": {
+      "name": "Eclipse",
+      "texts": [
+        "Al inicio del combate: Obtiene +4 de daño de forma permanente por cada objeto Oscuro.",
+        "Al inicio del combate: Obtiene +8 de daño de forma permanente por cada objeto Oscuro.",
+        "Al inicio del combate: Obtiene +16 de daño de forma permanente por cada objeto Oscuro.",
+        "Al inicio del combate: Otorga +30 de daño de forma permanente a tus objetos Oscuros."
+      ]
+    },
+    "executioner": {
+      "name": "Carrasco",
+      "texts": [
+        "Cuando el enemigo alcanza 15% de vida o menos, es ejecutado al instante.",
+        "Cuando el enemigo alcanza 20% de vida o menos, es ejecutado al instante.",
+        "Cuando el enemigo alcanza 25% de vida o menos, es ejecutado al instante.",
+        "Cuando el enemigo alcanza 40% de vida o menos, es ejecutado al instante."
+      ]
+    },
+    "decay": {
+      "name": "Putrefacción",
+      "texts": [
+        "Inicio del combate: Inflige 300 de daño.",
+        "Inicio del combate: Inflige 600 de daño.",
+        "Inicio del combate: Inflige 1000 de daño e inflige 100 de Veneno.",
+        "Inicio del combate: Inflige 2000 de daño e inflige 200 de Veneno."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Collar Oscuro",
+      "texts": [
+        "Al activarse: Activa los efectos de inicio de combate de tus objetos.",
+        "Al activarse: Activa 2 veces los efectos de inicio de combate de tus objetos.",
+        "Al activarse: Activa 3 veces los efectos de inicio de combate de tus objetos.",
+        "Al activarse: Activa 4 veces los efectos de inicio del combate de tus objetos."
+      ]
+    },
+    "bat_wing": {
+      "name": "Ala de Murciélago",
+      "texts": [
+        "Al inicio del combate: Obtiene +3 de Multiefecto de forma permanente.",
+        "Al inicio del combate: Obtiene +6 de Multiefecto de forma permanente.",
+        "Al inicio del combate: Obtiene +12 de Multiefecto y +25 de daño de forma permanente.",
+        "Al inicio del combate: Obtiene daño equivalente a su Multiefecto de forma permanente."
+      ]
+    },
+    "nightfall": {
+      "name": "Anochecer",
+      "texts": [
+        "Al inicio del combate: Obtiene +25 de daño y +15% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Obtiene +50 de daño y +30% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Obtiene +75 de daño y +45% de probabilidad de Golpe crítico de forma permanente.",
+        "Al inicio del combate: Obtiene +150 de daño y +1 de Multiefecto de forma permanente."
+      ]
+    },
+    "elven_shield": {
+      "name": "Escudo Élfico",
+      "texts": [
+        "",
+        "",
+        "Inicio del día: obtén permanentemente +8 de Veneno.",
+        "Inicio del día: obtén permanentemente +20 de Veneno."
+      ]
+    },
+    "refined_spear": {
+      "name": "Lanza Refinada",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +12 de daño de forma permanente.",
+        "Al inicio del combate y al activarse: Obtiene +12 de daño de forma permanente."
+      ]
+    },
+    "petal_staff": {
+      "name": "Báculo de Pétalos",
+      "texts": [
+        "Primeras 2 activaciones: Obtiene +1 de Veneno de forma permanente.",
+        "Primeras 2 activaciones: Obtiene +2 de Veneno de forma permanente.",
+        "Primeras 2 activaciones: Obtiene +4 de Veneno de forma permanente.",
+        "Al activarse: Obtiene +5 de Veneno de forma permanente y activa el Veneno aplicado al enemigo."
+      ]
+    },
+    "venomstrike": {
+      "name": "Golpe Venenoso",
+      "texts": [
+        "",
+        "",
+        "Cuando el Veneno aplicado al enemigo se activa, obtienes +1 de Veneno de forma permanente.",
+        "Cuando el Veneno aplicado al enemigo se activa, obtienes +3 de Veneno de forma permanente."
+      ]
+    },
+    "refined_bow": {
+      "name": "Arco Refinado",
+      "texts": [
+        "Al inicio del combate: Obtiene +1 de Multiefecto por cada otro objeto Élfico.",
+        "Al inicio del combate: Obtiene +2 de Multiefecto por cada otro objeto Élfico.",
+        "Al inicio del combate: Obtiene +4 de Multiefecto por cada otro objeto Élfico.",
+        "Al inicio del combate: Activa este objeto de forma infinita."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Orbe Élfico",
+      "texts": [
+        "Al activarse: Otorga al objeto Élfico de arriba +1 de Multiefecto de forma permanente. Este objeto no puede obtener Multiefecto.",
+        "Al activarse: Otorga al objeto Élfico de arriba +2 de Multiefecto de forma permanente. Este objeto no puede obtener Multiefecto.",
+        "Al activarse: Otorga al objeto Élfico de arriba +4 de Multiefecto de forma permanente. Este objeto no puede obtener Multiefecto.",
+        "Al activarse: Otorga al objeto Élfico de arriba +5 de Multiefecto de forma permanente y lo activa."
+      ]
+    },
+    "venom_ring": {
+      "name": "Anillo Venenoso",
+      "texts": [
+        "Al activarse: Obtiene +1 de Veneno de forma permanente por cada objeto Venenoso.",
+        "Al activarse: Obtiene +2 de Veneno de forma permanente por cada objeto Venenoso.",
+        "Al activarse: Obtiene +16 de Veneno de forma permanente.",
+        "Al activarse: Obtiene +20 de Veneno de forma permanente. Aplica Veneno dos veces."
+      ]
+    },
+    "wildfire": {
+      "name": "Fuego Salvaje",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene +1 de Quemadura de forma permanente.",
+        "Al activarse: Obtiene +2 de Quemadura de forma permanente."
+      ]
+    },
+    "flare": {
+      "name": "Llamarada",
+      "texts": [
+        "Al activarse: Otorga a tus objetos de Fuego +1 de Quemadura.",
+        "Al activarse: Otorga a tus objetos de Fuego +2 de Quemadura.",
+        "Al activarse: Otorga a tus objetos de Fuego +4 de Quemadura.",
+        "Al activarse: Otorga a tus objetos de Fuego +2 de Quemadura de forma permanente."
+      ]
+    },
+    "molten_bow": {
+      "name": "Arco Fundido",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +2 de Quemadura de forma permanente.",
+        "Al activarse: Obtiene +1 de Quemadura de forma permanente."
+      ]
+    },
+    "fire_mace": {
+      "name": "Maza de Fuego",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene +3 de Quemadura de forma permanente.",
+        "Al activarse: Obtiene +6 de Quemadura de forma permanente."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Toro Ígneo",
+      "texts": [
+        "Obtienes +1 de Escudo por cada Quemadura aplicada.",
+        "Obtienes +2 de Escudo por cada Quemadura aplicada.",
+        "Obtienes +2 de Escudo por cada Quemadura aplicada y aplica 5 más.",
+        "Obtienes +2 de Escudo de forma permanente por cada Quemadura aplicada."
+      ]
+    },
+    "fire_orb": {
+      "name": "Orbe de Fuego",
+      "texts": [
+        "Al activarse: Otorga +1 de Quemadura de forma permanente al objeto de Fuego de la derecha.",
+        "Al activarse: Otorga +2 de Quemadura de forma permanente al objeto de Fuego de la derecha.",
+        "Al activarse: Otorga +2 de Quemadura de forma permanente al otro objeto de Fuego de la derecha y lo activa.",
+        "Al activarse: Otorga +4 de Quemadura de forma permanente al objeto de Fuego de la derecha y lo activa 2 veces."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Hacha de la Conflagración",
+      "texts": [
+        "Obtiene +1 de daño por cada Quemadura aplicada.",
+        "Obtiene +2 de daño por cada Quemadura aplicada.",
+        "Obtiene +1 de daño de forma permanente por cada Quemadura aplicada.",
+        "Obtiene +2 de daño de forma permanente por cada Quemadura aplicada."
+      ]
+    },
+    "doom_guide": {
+      "name": "Guía del Juicio Final",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +500 de Quemadura.",
+        "Al inicio del combate: Obtiene +500 de Quemadura de forma permanente."
+      ]
+    },
+    "icy_axe": {
+      "name": "Hacha Escarchada",
+      "texts": [
+        "",
+        "",
+        "Primera activación: Se activa 2 veces en vez de 1.",
+        "Primera activación: Se activa 3 veces en vez de 1."
+      ]
+    },
+    "ice_spear": {
+      "name": "Lanza de Hielo",
+      "texts": [
+        "Al activarse: Obtiene +2% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Obtiene +4% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Obtiene +8% de probabilidad de Golpe crítico y +4 de daño de forma permanente.",
+        "Al activarse: Obtiene +16% de probabilidad de Golpe crítico y +8 de daño de forma permanente."
+      ]
+    },
+    "coldshot": {
+      "name": "Tiro Glacial",
+      "texts": [
+        "Cuando se activa otro objeto Gélido, se activa este objeto.",
+        "Cuando se activa otro objeto Gélido, este objeto se activa 2 veces.",
+        "Cuando se activa otro objeto Gélido, este objeto se activa 4 veces.",
+        "Cuando se activa otro objeto Gélido, este objeto se activa 5 veces y obtiene +5 de daño."
+      ]
+    },
+    "glacier": {
+      "name": "Glaciar",
+      "texts": [
+        "Cuando se activa un objeto Gélido, obtiene +2% de probabilidad de Golpe crítico de forma permanente.",
+        "Cuando se activa un objeto Gélido, obtiene +4% de probabilidad de Golpe crítico de forma permanente.",
+        "Cuando se activa un objeto Gélido, obtiene +8% de probabilidad de Golpe crítico y +5 de daño de forma permanente.",
+        "Cuando se activa un objeto Gélido, obtiene +16% de probabilidad de Golpe crítico y +10 de daño de forma permanente."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Orbe de Hielo",
+      "texts": [
+        "Al activarse: Activa tus otros objetos Gélidos.",
+        "Al activarse: Activa 2 veces tus otros objetos Gélidos.",
+        "Al activarse: Activa 3 veces tus otros objetos Gélidos.",
+        "Al activarse: Activa 4 veces tus otros objetos Gélidos y les otorga +50% de probabilidad de Golpe crítico."
+      ]
+    },
+    "frostbound": {
+      "name": "Tomo polar",
+      "texts": [
+        "Cuando un objeto da un Golpe crítico, obtiene +2 de daño de forma permanente.",
+        "Cuando un objeto da un Golpe crítico, obtiene +4 de daño de forma permanente.",
+        "Cuando un objeto da un Golpe crítico, obtiene +8 de daño de forma permanente.",
+        "Cuando un objeto da un Golpe crítico, otorga +8 de daño a todos tus objetos de forma permanente."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Amuleto de Zafiro",
+      "texts": [
+        "Aumenta tu daño de Golpe crítico de x2 a x2.5.",
+        "Aumenta tu daño de Golpe crítico de x2 a x3.",
+        "Aumenta tu daño de Golpe crítico de x2 a x3.5.",
+        "Aumenta tu daño de Golpe crítico de x2 a x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Caricia Invernal",
+      "rarity": "legendario",
+      "texts": [
+        "Cuando da un Golpe crítico, obtiene +1 de Multiefecto.",
+        "Cuando da un Golpe crítico, obtiene +2 de Multiefecto.",
+        "Cuando da un Golpe crítico, obtiene +2 de Multiefecto de forma permanente.",
+        "Cuando da un Golpe crítico, obtiene +2 de Multiefecto y +2 de daño de forma permanente."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Martillo de Paladín",
+      "texts": [
+        "Al activarse: Si tienes 25 puntos o más de una debilitación, purifica 5 puntos.",
+        "Al activarse: Si tienes 25 puntos o más de una debilitación, purifica 10 puntos.",
+        "Al activarse: Purifica 15 puntos de todas las debilitaciones.",
+        "Al activarse: Purifica 20 puntos de todas las debilitaciones y obtiene +5 de Curación de forma permanente."
+      ]
+    },
+    "divine_axe": {
+      "name": "Hacha Divina",
+      "texts": [
+        "Cada 3 activaciones: Purifica 5 puntos de cada debilitación.",
+        "Cada 3 activaciones: Purifica 10 puntos de cada debilitación.",
+        "Cada 3 activaciones: Purifica 20 puntos de cada debilitación.",
+        "Al activarse: Purifica 20 puntos de cada debilitación."
+      ]
+    },
+    "healing_word": {
+      "name": "Oración Sanadora",
+      "texts": [
+        "Al activarse: Obtiene +3 de Curación.",
+        "Al activarse: Obtiene +6 de Curación.",
+        "Al activarse: Obtiene +12 de Curación.",
+        "Al activarse: Obtiene +12 de Curación de forma permanente."
+      ]
+    },
+    "lightblade": {
+      "name": "Espada de Luz",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtienes +200 PV máx.",
+        "Al activarse: Obtienes +400 PV máx."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Juramento del Sanador",
+      "texts": [
+        "Cuando otro objeto aplica Curación, este objeto se activa.",
+        "Cuando otro objeto aplica Curación, este objeto se activa 2 veces.",
+        "Cuando otro objeto aplica Curación, este objeto obtiene +2 de Curación y se activa 3 veces.",
+        "Cuando otro objeto aplica Curación, este objeto obtiene +3 de Curación de forma permanente y se activa 4 veces."
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +1 de Multiefecto y +10 de Curación de forma permanente.",
+        "Al inicio del combate: Obtiene +2 de Multiefecto y +20 de Curación de forma permanente."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Sello Sagrado",
+      "texts": [
+        "Al activarse: Activa otro objeto Sagrado a la izquierda de este objeto.",
+        "Al activarse: Activa 2 veces otro objeto Sagrado a la izquierda de este objeto.",
+        "Al activarse: Activa 3 veces otro objeto Sagrado a la izquierda de este objeto.",
+        "Al activarse: Activa 4 veces el objeto Sagrado a la izquierda de este objeto y le otorga +50 de Curación de forma permanente."
+      ]
+    },
+    "redemption": {
+      "name": "Redención",
+      "texts": [
+        "Cuando recibes una Curación, obtiene +1 de daño y +2 de Curación de forma permanente.",
+        "Cuando recibes una Curación, obtiene +2 de daño y +4 de Curación de forma permanente.",
+        "Cuando recibes una Curación, obtiene +4 de daño y +8 de Curación de forma permanente.",
+        "Cuando recibes una Curación, obtiene +4 de daño y +8 de Curación de forma permanente. Luego se activa este objeto."
+      ]
+    },
+    "protector": {
+      "name": "Protector",
+      "texts": [
+        "Al activarse: Purifica un 20% de tus debilitaciones.",
+        "Al activarse: Purifica un 40% de tus debilitaciones.",
+        "Al activarse: Purifica un 60% de tus debilitaciones.",
+        "Al activarse: Purifica un 80% de tus debilitaciones."
+      ]
+    },
+    "moon_knife": {
+      "name": "Cuchillo Lunar",
+      "texts": [
+        "Al obtener este objeto: Otorga +16 de EXP.",
+        "Al obtener este objeto: Otorga +24 de EXP.",
+        "Al obtener este objeto: Otorga +32 de EXP.",
+        "Al obtener este objeto: Sube de nivel. Al activarse: Obtiene daño equivalente a tu nivel x2 de forma permanente."
+      ]
+    },
+    "silver_lance": {
+      "name": "Lanza de Plata",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Inflige 10 de daño adicional.",
+        "Al activarse: Inflige 30 de daño adicional."
+      ]
+    },
+    "crescentshot": {
+      "name": "Tiro Creciente",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene +1 de daño.",
+        "Al activarse: Obtiene +2 de daño de forma permanente."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Códice Lunar",
+      "texts": [
+        "Cuando subes de nivel, obtiene +1 de Multiefecto de forma permanente.",
+        "Cuando subes de nivel, obtiene +2 de Multiefecto de forma permanente.",
+        "Cuando subes de nivel, obtiene +4 de Multiefecto de forma permanente.",
+        "Cuando subes de nivel, obtiene +4 de Multiefecto y +25 de daño de forma permanente."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lapislázuli",
+      "texts": [
+        "Al activarse: Otorga +2 de daño de forma permanente a tus otros objetos Lunares.",
+        "Al activarse: Otorga +4 de daño de forma permanente a tus otros objetos Lunares.",
+        "Al activarse: Otorga +6 de daño de forma permanente a tus otros objetos Lunares.",
+        "Al activarse: Otorga +6 de daño y +3% de probabilidad de Golpe crítico de forma permanente a tus otros objetos Lunares."
+      ]
+    },
+    "high_blade": {
+      "name": "La Medialuna",
+      "texts": [
+        "Al inicio del combate: Reduce el tiempo de recarga en 0.2 s de forma permanente por cada objeto Lunar.",
+        "Al inicio del combate: Reduce el tiempo de recarga en 0.4 s de forma permanente por cada objeto Lunar.",
+        "Al inicio del combate: Obtiene +5 de daño de forma permanente por cada objeto Lunar.",
+        "Al inicio del combate: Obtiene +10 de daño de forma permanente por cada objeto Lunar."
+      ]
+    },
+    "moonstone": {
+      "name": "Piedra Lunar",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +2 de daño de forma permanente por cada objeto Lunar.",
+        "Al inicio del combate: Obtiene +4 de daño de forma permanente por cada objeto Lunar."
+      ]
+    },
+    "moonveil": {
+      "name": "Velo Lunar",
+      "texts": [
+        "Al inicio del combate: Otorga a tus objetos Lunares +1 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus objetos Lunares +2 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus objetos Lunares +4 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus objetos Lunares +4 de Multiefecto de forma permanente."
+      ]
+    },
+    "bone_club": {
+      "name": "Garrote Óseo",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Obtiene +3 de daño de forma permanente.",
+        "Al activarse: Obtiene +6 de daño de forma permanente."
+      ]
+    },
+    "regular_bow": {
+      "name": "Arco Básico",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +3 de daño.",
+        "Al inicio del combate: Si este es tu único objeto, obtiene +10 de daño y +3 de Multiefecto de forma permanente."
+      ]
+    },
+    "regular_goat": {
+      "name": "Destructor Básico"
+    },
+    "sturdy_shield": {
+      "name": "Escudo Recio",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +10 de Escudo de forma permanente.",
+        "Al inicio del combate y al activarse: Obtiene +10 de Escudo de forma permanente."
+      ]
+    },
+    "chopper": {
+      "name": "La Leñadora",
+      "texts": [
+        "Al inicio del combate: Otorga a tus Hachas +4 de daño de forma permanente.",
+        "Al inicio del combate: Otorga a tus Hachas +8 de daño de forma permanente.",
+        "Al inicio del combate: Otorga a tus Hachas +16 de daño y +10% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a tus Hachas +16 de daño y +10% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "novice_blade": {
+      "name": "Espada de Principiante",
+      "texts": [
+        "",
+        "",
+        "Al activarse: Destruye el 40% del Escudo del enemigo.",
+        "Al activarse: Destruye el 80% del Escudo del enemigo."
+      ]
+    },
+    "spyglass": {
+      "name": "Catalejo",
+      "texts": [
+        "Al activarse: Otorga a los objetos adyacentes +5% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a los objetos adyacentes +10% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a los objetos adyacentes +20% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a los objetos adyacentes +40% de probabilidad de Golpe crítico y +10 de daño de forma permanente."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Corte Filoso",
+      "texts": [
+        "Cuando este objeto da un Golpe crítico, obtiene +1 de daño de forma permanente.",
+        "Cuando este objeto da un Golpe crítico, obtiene +2 de daño de forma permanente.",
+        "Cuando este objeto da un Golpe crítico, obtiene +4 de daño de forma permanente.",
+        "Cuando este objeto da un Golpe crítico, otorga +5 de daño a tus objetos de forma permanente."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Maza con Púas",
+      "texts": [
+        "Al inicio del combate: Obtiene +5 de daño por cada Maza de forma permanente.",
+        "Al inicio del combate: Obtiene +10 de daño por cada Maza de forma permanente.",
+        "Al inicio del combate: Obtiene +15 de daño y +3% de probabilidad de Golpe crítico de forma permanente por cada Maza.",
+        "Al inicio del combate: Obtiene +20 de daño y +6% de probabilidad de Golpe crítico de forma permanente por cada Maza."
+      ]
+    },
+    "brass_knife": {
+      "name": "Puñal de Cobre",
+      "texts": [
+        "Al activarse: Obtienes +5 de oro y reduce esta cantidad en 1.",
+        "Al activarse: Obtienes +8 de oro y reduce esta cantidad en 1.",
+        "Al activarse: Obtienes +12 de oro y +2 de ingresos, luego reduce estas cantidades en 1.",
+        "Al activarse: Obtienes +15 de oro y +4 de ingresos, luego reduce estas cantidades en 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Tomo del Cazador",
+      "texts": [
+        "Al activarse: Obtiene +1 de daño de forma permanente.",
+        "Al activarse: Obtiene +2 de daño de forma permanente.",
+        "Al activarse: Obtiene +3 de daño y +5% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Obtiene +6 de daño y +10% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "sword_techniques": {
+      "name": "Técnicas con la Espada",
+      "texts": [
+        "Al activarse: Otorga a la Espada debajo +3 de daño y +5% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a la Espada debajo +6 de daño y +10% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a la Espada debajo +10 de daño y +15% de probabilidad de Golpe crítico de forma permanente.",
+        "Al activarse: Otorga a todas tus Espadas +20 de daño y +20% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "how_to_grow": {
+      "name": "Cómo Crecer",
+      "texts": [
+        "Al activarse: Otorga +3 de daño de forma permanente al objeto Élfico de la derecha.",
+        "Al activarse: Otorga +6 de daño de forma permanente al objeto Élfico de la derecha.",
+        "Al activarse: Otorga +12 de daño de forma permanente al objeto Élfico de la derecha.",
+        "Al activarse: Otorga +12 de daño de forma permanente a todos tus objetos de rasgo Élfico."
+      ]
+    },
+    "modern_archery": {
+      "name": "Arquería Moderna",
+      "texts": [
+        "Al activarse: Otorga al Arco de la izquierda +1 de Multiefecto de forma permanente.",
+        "Al activarse: Otorga al Arco de la izquierda +2 de Multiefecto de forma permanente.",
+        "Al activarse: Otorga a todos tus Arcos +3 de Multiefecto de forma permanente.",
+        "Al activarse: Otorga a todos tus Arcos +6 de Multiefecto y +10 de daño de forma permanente."
+      ]
+    },
+    "goblet": {
+      "name": "Cáliz",
+      "texts": [
+        "Al inicio del día: Aumenta el valor de venta en +15.",
+        "Al inicio del día: Aumenta el valor de venta en +30.",
+        "Al inicio del día: Aumenta el valor de venta en +60 y genera +15 de oro.",
+        "Al inicio del día: Aumenta el valor de venta en +120 y genera +30 de oro."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Cáliz de Midas",
+      "texts": [
+        "Aumenta el valor de venta en +15 una vez al día. Al inicio del combate: Obtiene daño equivalente al valor de venta.",
+        "Aumenta el valor de venta en +30 una vez al día. Al inicio del combate: Obtiene daño equivalente al valor de venta.",
+        "Aumenta el valor de venta en +60 y obtienes +15 de oro una vez al día. Al inicio del combate: Obtiene daño equivalente al valor de venta.",
+        "Aumenta el valor de venta en +120 y obtienes +30 de oro una vez al día. Al inicio del combate: Obtiene daño equivalente al valor de venta."
+      ]
+    },
+    "log": {
+      "name": "Tronco",
+      "rarity": "Común",
+      "texts": [
+        "Es un tronco.",
+        "Es un tronco bastante robusto.",
+        "Es un tronco ENORME.",
+        "Al activarse: Inflige 1000 de daño adicional. ¡¿Cómo te quedó el tronco?!"
+      ]
+    },
+    "mace_study": {
+      "name": "Estudio sobre Mazas",
+      "texts": [
+        "Al activarse: Otorga a la Maza debajo +1 de Multiefecto.",
+        "Al activarse: Otorga a la Maza debajo +2 de Multiefecto.",
+        "Al activarse: Otorga a la Maza debajo +4 de Multiefecto y +3 de daño de forma permanente.",
+        "Al activarse: Otorga a todas tus Mazas +4 de Multiefecto y +3 de daño de forma permanente."
+      ]
+    },
+    "lifeguard": {
+      "name": "Salvavidas",
+      "texts": [
+        "Al activarse: Purifica 2 puntos de cada debilitación.",
+        "Al activarse: Purifica 5 puntos de cada debilitación.",
+        "Al activarse: Purifica 10 puntos de cada debilitación.",
+        "Al activarse: Purifica 30 puntos de cada debilitación."
+      ]
+    },
+    "noble_spear": {
+      "name": "Lanza Noble",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Obtiene +50 de daño de forma permanente.",
+        "Al inicio del combate y al activarse: Obtiene +50 de daño de forma permanente."
+      ]
+    },
+    "hook": {
+      "name": "Gancho",
+      "texts": [
+        "Cuando da un Golpe crítico, obtienes +2 de oro.",
+        "Cuando da un Golpe crítico, obtienes +4 de oro.",
+        "Cuando da un Golpe crítico, obtienes +6 de oro.",
+        "Cuando da un Golpe crítico, obtienes 2 cálices."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Tomo de Cuchillas",
+      "texts": [
+        "Al inicio del combate: Si tienes al menos 3 Dagas, obtiene +4 de Multiefecto.",
+        "Al inicio del combate: Si tienes al menos 3 Dagas, obtiene +8 de Multiefecto.",
+        "Al inicio del combate: Si tienes al menos 3 Dagas, obtiene +16 de Multiefecto.",
+        "Al inicio del combate: Si tienes al menos 3 Dagas, activa este objeto de forma infinita."
+      ]
+    },
+    "bulwark": {
+      "name": "Bastión",
+      "texts": [
+        "Al activarse: Obtiene +1 de Escudo de forma permanente.",
+        "Al activarse: Obtiene +2 de Escudo de forma permanente.",
+        "Al activarse: Obtiene +4 de Escudo de forma permanente.",
+        "Al activarse: Obtiene +8 de Escudo de forma permanente. Al inicio del combate: Este objeto se activa 3 veces."
+      ]
+    },
+    "nugget": {
+      "name": "Escudo de Latón",
+      "texts": [
+        "Cada 3 activaciones: Obtienes +2 de oro.",
+        "Cada 3 activaciones: Obtienes +4 de oro.",
+        "Cada 3 activaciones: Obtienes +4 de oro y +1 de ingresos.",
+        "Al activarse: Obtienes +4 de oro y +1 de ingresos."
+      ]
+    },
+    "woodchopping": {
+      "name": "Cómo Cortar Leña",
+      "texts": [
+        "Al activarse: Otorga a tus Hachas +3 de daño de forma permanente por cada Hacha única.",
+        "Al activarse: Otorga a tus Hachas +6 de daño de forma permanente por cada Hacha única.",
+        "Al activarse: Otorga a tus Hachas +12 de daño de forma permanente por cada Hacha única.",
+        "Al activarse: Otorga a tus Hachas +24 de daño y +5% de probabilidad de Golpe crítico de forma permanente por cada Hacha única."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Conjurar Lanza",
+      "texts": [
+        "Al activarse: Obtienes una copia básica de la Lanza debajo.",
+        "Al activarse: Obtienes 2 copias básicas de la Lanza debajo.",
+        "Al activarse: Obtienes 3 copias básicas de la Lanza debajo.",
+        "Al activarse: Obtienes 6 copias básicas de la Lanza debajo."
+      ]
+    },
+    "midas_diary": {
+      "name": "Diario de Midas",
+      "texts": [
+        "Cuando se activa este objeto o una Daga: Obtienes +1 de oro.",
+        "Cuando se activa este objeto o una Daga: Obtienes +2 de oro.",
+        "Cuando se activa este objeto o una Daga: Obtienes +3 de oro y +1 de ingresos.",
+        "Cuando se activa este objeto o una Daga: Obtienes +6 de oro y +2 de ingresos."
+      ]
+    },
+    "toxins": {
+      "name": "Toxinas",
+      "texts": [
+        "Al activarse: Activa el Veneno aplicado al enemigo.",
+        "Al activarse: Activa 2 veces el Veneno aplicado al enemigo.",
+        "Al activarse: Activa tres veces el daño de Veneno en el enemigo.",
+        "Al activarse: Activa 4 veces el daño de Veneno en el enemigo."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Báculo Mítico",
+      "texts": [
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, obtiene +5 de daño de forma permanente.",
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, obtiene +10 de daño de forma permanente.",
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, obtiene +15 de daño de forma permanente.",
+        "Al activarse: Obtiene +30 de daño y +5% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Golpe Mítico"
+    },
+    "time_pendant": {
+      "name": "Dije del Tiempo",
+      "texts": [
+        "Al activarse: Reduce en 1 s el tiempo de recarga actual del objeto debajo.",
+        "Al activarse: Reduce en 2 s el tiempo de recarga actual del objeto debajo.",
+        "Al activarse: Reduce en 4 s el tiempo de recarga actual del objeto debajo.",
+        "Al activarse: Activa el objeto debajo."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Cofre del Tesoro",
+      "texts": [
+        "Al venderlo: Obtienes 2 cálices.",
+        "Al venderlo: Obtienes 4 cálices.",
+        "Al venderlo: Obtienes 8 cálices.",
+        "Al venderlo: Obtienes 8 cálices, 40 de oro y 40 de ingresos."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Atrapasueños",
+      "texts": [
+        "Al activarse: reduce permanentemente un 5% el tiempo de recarga del objeto de arriba.",
+        "Al activarse: reduce permanentemente un 10% el tiempo de recarga del objeto de arriba.",
+        "Al activarse: reduce permanentemente un 15% el tiempo de recarga del objeto de arriba.",
+        "Al activarse: establece permanentemente el tiempo de recarga del objeto de arriba en 1 s."
+      ]
+    },
+    "wardbinder": {
+      "name": "Ataguardas",
+      "texts": [
+        "Al activarse: Activa los Escudos adyacentes.",
+        "Al activarse: Activa 2 veces los Escudos adyacentes.",
+        "Al activarse: Activa 4 veces los Escudos adyacentes.",
+        "Al activarse: Activa 6 veces todos tus Escudos."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Llamado de la Naturaleza",
+      "texts": [
+        "Al activarse: Otorga al objeto debajo +1 de Multiefecto.",
+        "Al activarse: Otorga al objeto debajo +2 de Multiefecto.",
+        "Al activarse: Otorga al objeto debajo +3 de Multiefecto.",
+        "Al activarse: Otorga al objeto debajo +4 de Multiefecto de forma permanente."
+      ]
+    },
+    "life_essence": {
+      "name": "Orbe Dracónico",
+      "texts": [
+        "Al activarse: Obtienes +50 PV máx. de forma permanente (x2 cuando da Golpe crítico).",
+        "Al activarse: Obtienes +100 PV máx. de forma permanente (x2 cuando da Golpe crítico).",
+        "Al activarse: Obtienes +200 PV máx. de forma permanente (x2 cuando da Golpe crítico).",
+        "Al activarse: Obtienes +400 PV máx. de forma permanente y +8 de oro (x2 cuando da Golpe crítico)."
+      ]
+    },
+    "nightquill": {
+      "name": "Pluma Nocturna",
+      "texts": [
+        "Los efectos de inicio de combate se activan 2 veces en vez de 1.",
+        "Los efectos de inicio de combate se activan 3 veces en vez de 1.",
+        "Los efectos de inicio de combate se activan 4 veces en vez de 1.",
+        "Los efectos de inicio de combate se activan 7 veces en vez de 1."
+      ]
+    },
+    "astral_hammer": {
+      "name": "Martillo Astral",
+      "texts": [
+        "Al inicio del combate: Si tienes al menos 4 Mazas, reduce el tiempo de recarga a 1 s.",
+        "Al inicio del combate: Si tienes al menos 4 Mazas, reduce el tiempo de recarga a 0.5 s.",
+        "Al inicio del combate: Reduce el tiempo de recarga a 0.5 s y obtiene +3 de daño por cada Maza.",
+        "Al inicio del combate: Obtiene +50 de daño y se activa de forma infinita."
+      ]
+    },
+    "warhorn": {
+      "name": "Cuerno de Guerra",
+      "texts": [
+        "Al activarse: Otorga a los objetos adyacentes daño adicional equivalente a su probabilidad de Golpe crítico.",
+        "Al activarse: Otorga a los objetos adyacentes daño adicional equivalente al doble de su probabilidad de Golpe crítico.",
+        "Al activarse: Otorga a los objetos adyacentes daño equivalente a 4 veces su probabilidad de Golpe crítico.",
+        "Al activarse: Otorga a todos los objetos daño equivalente a 6 veces su probabilidad de Golpe crítico."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Fragmento Perdido",
+      "texts": [
+        "Al activarse: Otorga al objeto de arriba +1 de Multiefecto y aumenta en 4 s el tiempo de recarga de este objeto.",
+        "Al activarse: Otorga al objeto de arriba +1 de Multiefecto y aumenta en 2 s el tiempo de recarga de este objeto.",
+        "Al activarse: Otorga al objeto de arriba +1 de Multiefecto.",
+        "Al activarse: Otorga al objeto de arriba +1 de Multiefecto de forma permanente."
+      ]
+    },
+    "trigem": {
+      "name": "Trigema",
+      "texts": [
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, otorga a tus objetos +5 de daño de forma permanente.",
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, otorga a tus objetos +10 de daño de forma permanente.",
+        "Al activarse: Si ninguno de tus objetos comparten Rasgos, otorga a tus objetos +20 de daño de forma permanente.",
+        "Al activarse: Otorga a tus objetos +40 de daño y +15% de probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Lanza de Cobalto",
+      "texts": [
+        "Arrastra las Lanzas aquí para consumirlas y obtener su daño y su probabilidad de Golpe crítico de forma permanente.",
+        "Arrastra las Lanzas aquí para consumirlas y obtener el doble de su daño y su probabilidad de Golpe crítico de forma permanente.",
+        "Arrastra las Lanzas aquí para consumirlas y obtener 4 veces su daño y su probabilidad de Golpe crítico de forma permanente.",
+        "Arrastra las Lanzas aquí para consumirlas y obtener 8 veces su daño y su probabilidad de Golpe crítico de forma permanente."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Escudo de Guerrero",
+      "texts": [
+        "Cuando obtienes Escudo, inflige 50 de daño.",
+        "Cuando obtienes Escudo, inflige 100 de daño.",
+        "Cuando obtienes Escudo, +50 de Escudo adicionales e inflige 200 de daño.",
+        "Cuando obtienes Escudo, +200 de Escudo adicionales e inflige 400 de daño."
+      ]
+    },
+    "anvil": {
+      "name": "Yunque",
+      "texts": [
+        "Al activarse: Obtienes +1 acumulación de hierro por cada Espada. Con 20 acumulaciones: Obtienes una espada forjada aleatoria.",
+        "Al activarse: Obtienes +2 acumulaciones de hierro por cada Espada. Con 20 acumulaciones: Obtienes una espada forjada aleatoria.",
+        "Al activarse: Obtienes +3 acumulaciones de hierro por cada Espada. Con 20 acumulaciones: Obtienes una espada forjada aleatoria.",
+        "Al activarse: Obtienes una espada forjada aleatoria."
+      ]
+    },
+    "cutlass": {
+      "name": "Alfanje",
+      "texts": [
+        "Obtiene +1 de daño de forma permanente por cada moneda de oro que ganes al combatir.",
+        "Obtiene +4 de daño de forma permanente por cada moneda de oro que ganes al combatir.",
+        "Obtiene +2 de oro y +4 de daño de forma permanente por cada moneda de oro que ganes al combatir.",
+        "Obtiene +4 de oro y +6 de daño de forma permanente por cada moneda de oro que ganes al combatir."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "forjada",
+      "texts": [
+        "Al inicio del combate: Otorga a tus Espadas +1 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus Espadas +2 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus Espadas +4 de Multiefecto.",
+        "Al inicio del combate: Otorga a tus Espadas +4 de Multiefecto de forma permanente."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "Mil Cortes",
+      "rarity": "forjada",
+      "texts": [
+        "Cuando se activa otra Espada, se activa este objeto.",
+        "Cuando se activa otra Espada, este objeto se activa 2 veces.",
+        "Cuando se activa otra Espada, este objeto se activa 4 veces.",
+        "Al inicio del combate: Obtiene +10 de daño de forma permanente y se activa de forma infinita."
+      ]
+    },
+    "black_rose": {
+      "name": "Rosa Negra",
+      "rarity": "forjada",
+      "texts": [
+        "Al inicio del combate: Otorga a tus Espadas +100% de probabilidad de Golpe crítico y +20 de daño.",
+        "Al inicio del combate: Otorga a tus Espadas +200% de probabilidad de Golpe crítico y +40 de daño.",
+        "Al inicio del combate: Otorga a tus Espadas +400% de probabilidad de Golpe crítico y +80 de daño.",
+        "Al inicio del combate: Otorga a tus Espadas +400% de probabilidad de Golpe crítico y +80 de daño de forma permanente."
+      ]
+    },
+    "harbinger": {
+      "name": "Presagio",
+      "rarity": "forjada",
+      "texts": [
+        "",
+        "",
+        "Al inicio del combate: Este objeto se activa.",
+        "Al inicio del combate: Este objeto se activa 2 veces."
+      ]
+    },
+    "molten_core": {
+      "name": "Núcleo Fundido",
+      "rarity": "forjada",
+      "texts": [
+        "Al inicio del combate: Otorga a tus Espadas +10 de Quemadura.",
+        "Al inicio del combate: Otorga a tus Espadas +20 de Quemadura.",
+        "Al inicio del combate: Otorga a tus Espadas +40 de Quemadura.",
+        "Al inicio del combate: Otorga a tus Espadas +40 de Quemadura de forma permanente."
+      ]
+    },
+    "home_brew": {
+      "name": "Brebaje Casero",
+      "rarity": "especial",
+      "texts": [
+        "Sus atributos son aleatorios.",
+        "Sus atributos son aleatorios.",
+        "Tiene muchos atributos...",
+        "Tiene atributos por montones..."
+      ]
+    },
+    "jade": {
+      "name": "Jade",
+      "rarity": "especial",
+      "texts": [
+        "Al activarse: Otorga a tus objetos de Veneno +1 de Veneno de forma permanente.",
+        "Al activarse: Otorga a tus objetos de Veneno +2 de Veneno de forma permanente.",
+        "Al activarse: Otorga a tus objetos de Veneno +4 de Veneno de forma permanente.",
+        "Al activarse: Otorga a tus objetos +8 de Veneno de forma permanente."
+      ]
+    },
+    "icicle": {
+      "name": "Carámbano",
+      "rarity": "especial",
+      "texts": [
+        "Al activarse: Congela un objeto aleatorio del enemigo durante 2 s.",
+        "Al activarse: Congela 2 objetos aleatorios del enemigo durante 2 s.",
+        "Al activarse: Congela 3 objetos aleatorios del enemigo durante 2 s.",
+        "Al activarse: Congela todos los objetos del enemigo durante 2 s."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Vara Mímica",
+      "rarity": "especial",
+      "texts": [
+        "Al activarse: Obtienes una copia básica del objeto de arriba.",
+        "Al activarse: Obtienes 2 copias básicas del objeto de arriba.",
+        "Al activarse: Obtienes 3 copias básicas del objeto de arriba.",
+        "Al activarse: Obtienes 4 copias básicas del objeto de arriba."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Granate Maldito",
+      "rarity": "maldito",
+      "texts": [
+        "Al inicio del combate: Obtienes 2 objetos Oscuros aleatorios.",
+        "Al inicio del combate: Obtienes 4 objetos Oscuros aleatorios.",
+        "Al inicio del combate: Obtienes 6 objetos Oscuros aleatorios.",
+        "Al inicio del combate: Obtienes 6 objetos Oscuros o malditos aleatorios."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Tiara Maldita",
+      "rarity": "maldito",
+      "texts": [
+        "Al inicio del combate: Obtiene +5 de Multiefecto.",
+        "Al inicio del combate: Obtiene +10 de Multiefecto.",
+        "Al inicio del combate: Obtiene +15 de Multiefecto.",
+        "Al inicio del combate: Obtiene +15 de Multiefecto de forma permanente."
+      ]
+    },
+    "dark_orb": {
+      "name": "Orbe Oscuro",
+      "rarity": "maldito",
+      "texts": [
+        "Al inicio del combate: Activa tus objetos Oscuros (excepto el Collar Oscuro).",
+        "Al inicio del combate: Activa 2 veces tus objetos Oscuros (excepto el Collar Oscuro).",
+        "Al inicio del combate: Activa 3 veces tus objetos Oscuros (excepto el Collar Oscuro).",
+        "Al inicio del combate: Activa tus objetos Oscuros 4 veces."
+      ]
+    },
+    "the_pyramid": {
+      "name": "Artefacto Maldito",
+      "rarity": "maldito",
+      "texts": [
+        "Al inicio del combate: Otorga al objeto de la derecha una debilitación aleatoria de forma permanente.",
+        "Al inicio del combate: Otorga al objeto de la derecha 2 debilitaciones aleatorias de forma permanente.",
+        "Al inicio del combate: Otorga al objeto de la derecha 4 debilitaciones aleatorias de forma permanente.",
+        "Al inicio del combate: Otorga al objeto de la derecha 8 debilitaciones aleatorias de forma permanente."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Escudo Maldito",
+      "rarity": "maldito",
+      "texts": [
+        "Al inicio del combate: Obtiene +4 de Multiefecto de forma permanente.",
+        "Al inicio del combate: Obtiene +8 de Multiefecto de forma permanente.",
+        "Al inicio del combate: Obtiene +16 de Multiefecto y +30 de Escudo de forma permanente.",
+        "Al inicio del combate: Obtiene de forma permanente Escudo igual al Multiefecto de este objeto."
+      ]
+    },
+    "razorleaf": {
+      "name": "Hoja Afilada",
+      "texts": [
+        "Cuando otro objeto Élfico se activa, reduce en 1 segundo el enfriamiento actual de este objeto.",
+        "Cuando otro objeto Élfico se activa, reduce en 2 segundos el enfriamiento actual de este objeto.",
+        "Cuando otro objeto Élfico se activa, activa este objeto y obtiene +1 de daño.",
+        "Cuando otro objeto Élfico se activa, activa este objeto y obtiene +1 de daño de forma permanente."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Frasco de cargas",
+      "texts": [
+        "Otorga +1 de Carga máxima a un objeto de forma permanente."
+      ]
+    },
+    "luck_potion": {
+      "name": "Suerte Líquida",
+      "texts": [
+        "Obtiene +3% de suerte."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Poción de luz estelar",
+      "texts": [
+        "Mejora un objeto básico a uno de 1 estrella."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Tónico de suerte",
+      "texts": [
+        "Obtén +1% de suerte."
+      ]
+    },
+    "holy_water": {
+      "name": "Agua bendita",
+      "texts": [
+        "Obtén +15 000 de vida máxima."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Explosión de arándano",
+      "texts": [
+        "Usa para obtener +{stat} cambios más baratos y mejorar tus futuros Dulces."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Caramelo",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +{stat} de Curación y mejorar los Dulces posteriores."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Apetito de Cereza",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +{stat} de daño y mejorar los Dulces posteriores."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Regaliz",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +{stat} de Escudo y mejorar los Dulces posteriores."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Gota de menta",
+      "texts": [
+        "Usa para ganar +{stat} de vida máxima y mejorar tus futuros Dulces."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Rayo de Sol",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +{stat}% de probabilidad de Golpe crítico y mejorar los Dulces posteriores."
+      ]
+    },
+    "shock_vial": {
+      "name": "Vial de descarga",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +1 de Descarga."
+      ]
+    },
+    "shock_potion": {
+      "name": "Poción de descarga",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +3 de Descarga."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Poción de trueno",
+      "texts": [
+        "Utilízala para aumentar el daño de Descarga en +20 de forma permanente."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Poción de ira",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +8 de daño."
+      ]
+    },
+    "precision_flask": {
+      "name": "Frasco de precisión",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +25% de probabilidad de Golpe crítico."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Elixir Espejo",
+      "texts": [
+        "Úsalo en un objeto para obtener una copia básica de ese objeto."
+      ]
+    },
+    "ink": {
+      "name": "Tinta",
+      "texts": [
+        "Usa en un objeto para establecer su tiempo de recarga en 100 segundos. Si se usa en un espacio vacío, elimina su bonificación de casilla."
+      ]
+    },
+    "time_tonic": {
+      "name": "Tónico de tiempo",
+      "texts": [
+        "Úsalo en un objeto para reducir su tiempo de recarga 0.5s."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Frasco de veneno",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +2 de Veneno."
+      ]
+    },
+    "fire_bottle": {
+      "name": "Botella de fuego",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +2 de Quemadura."
+      ]
+    },
+    "blood_flask": {
+      "name": "Frasco de sangre",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +1 de Sangrado."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Brebaje Coronado",
+      "texts": [
+        "Úsalo en un objeto de 2 estrellas para mejorarlo a uno de 3 estrellas."
+      ]
+    },
+    "royal_drops": {
+      "name": "Gotas del Rey",
+      "texts": [
+        "Úsalo en un objeto de la tienda para obtener 3 copias de ese objeto."
+      ]
+    },
+    "fury_potion": {
+      "name": "Aceite para afilar",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +4 de daño y +15% de probabilidad de Golpe crítico."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Poción de apariencia",
+      "texts": [
+        "Utilízala en un objeto para aumentar la probabilidad de encontrar ese objeto en la tienda."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Poción de experiencia",
+      "texts": [
+        "Utilízala para obtener +20 de EXP."
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Poción menor de vida",
+      "texts": [
+        "Utilízala para obtener +30 PV máx."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Poción menor de golpe crítico",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +3% de probabilidad de Golpe crítico."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Poción menor de daño",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +1 de daño."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Poción menor de curación",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +1 de Curación."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Poción menor de escudo",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +1 de Escudo."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Poción menor de experiencia",
+      "texts": [
+        "Utilízala para obtener +4 de EXP."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Poción menor de oro",
+      "texts": [
+        "Utilízala para obtener +4 de oro."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Poción menor de nubes",
+      "texts": [
+        "Utilízala para obtener +1 cambio más barato."
+      ]
+    },
+    "value_potion": {
+      "name": "Poción de gran valor",
+      "texts": [
+        "Utilízala en un objeto de la tienda para intercambiar esta Poción por él."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Frasco de excelencia",
+      "texts": [
+        "Úsalo para obtener +10 de ingresos."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Poción de fortaleza",
+      "texts": [
+        "Utilízala para obtener +400 PV máx."
+      ]
+    },
+    "burn_vial": {
+      "name": "Vial de quemadura",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +1 de Quemadura."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Vial con nubes",
+      "texts": [
+        "Úsalo para obtener 3 cambios gratis."
+      ]
+    },
+    "crit_vial": {
+      "name": "Vial de golpe crítico",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +10% de probabilidad de Golpe crítico."
+      ]
+    },
+    "damage_vial": {
+      "name": "Vial de daño",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +3 de daño."
+      ]
+    },
+    "experience_vial": {
+      "name": "Vial de experiencia",
+      "texts": [
+        "Úsalo para obtener +12 de EXP."
+      ]
+    },
+    "gold_vial": {
+      "name": "Vial de oro",
+      "texts": [
+        "Úsalo para obtener +8 de oro."
+      ]
+    },
+    "health_vial": {
+      "name": "Vial de vida",
+      "texts": [
+        "Úsalo para obtener +150 PV máx."
+      ]
+    },
+    "heal_vial": {
+      "name": "Vial de curación",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +3 de Curación."
+      ]
+    },
+    "poison_vial": {
+      "name": "Vial de veneno",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +1 de Veneno."
+      ]
+    },
+    "shield_vial": {
+      "name": "Vial de escudo",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +3 de Escudo."
+      ]
+    },
+    "time_vial": {
+      "name": "Vial de tiempo",
+      "texts": [
+        "Úsalo en un objeto para reducir su tiempo de recarga 0.2s."
+      ]
+    },
+    "morph_vial": {
+      "name": "Vial de transformación",
+      "texts": [
+        "Úsalo en un objeto para transformarlo en un objeto aleatorio de la misma rareza (mantiene el nivel de estrellas)."
+      ]
+    },
+    "morph_potion": {
+      "name": "Poción de transformación",
+      "texts": [
+        "Utilízala en un objeto para transformarlo en un objeto aleatorio (mantiene el nivel de estrellas)."
+      ]
+    },
+    "beetle_potion": {
+      "name": "Poción de escarabajo",
+      "texts": [
+        "Utilízala para obtener +20 de oro."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Botella con nubes",
+      "texts": [
+        "Utilízala para obtener 8 cambios gratis."
+      ]
+    },
+    "iron_potion": {
+      "name": "Poción de hierro",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +8 de Escudo."
+      ]
+    },
+    "jungleblood": {
+      "name": "Sangre de la jungla",
+      "texts": [
+        "Utilízala en un objeto para otorgarle +8 de Veneno."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Conocimiento en un frasco",
+      "texts": [
+        "Úsalo para subir de nivel."
+      ]
+    },
+    "mending_serum": {
+      "name": "Suero reparador",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +8 de Curación."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Brebaje Fantasmal",
+      "texts": [
+        "Úsalo en un objeto para otorgarle +1 de Multiefecto."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Esencia arcana",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Arcano."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Esencia cristalina",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Cristal."
+      ]
+    },
+    "elf_essence": {
+      "name": "Esencia élfica",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Élfico."
+      ]
+    },
+    "flame_essence": {
+      "name": "Esencia de fuego",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Fuego."
+      ]
+    },
+    "frost_essence": {
+      "name": "Esencia gélida",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Gélido."
+      ]
+    },
+    "holy_essence": {
+      "name": "Esencia sagrada",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Sagrado."
+      ]
+    },
+    "moon_essence": {
+      "name": "Esencia lunar",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Lunar."
+      ]
+    },
+    "witch_essence": {
+      "name": "Esencia de bruja",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Brujería."
+      ]
+    },
+    "storm_essence": {
+      "name": "Esencia de trueno",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Trueno."
+      ]
+    },
+    "dark_essence": {
+      "name": "Esencia oscura",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Oscuro."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Poción de arcoíris",
+      "texts": [
+        "Utilízala para obtener +1 cambio de la suerte."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Esencia Dracónica",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Dragón."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Esencia de hada",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Hada."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Esencia vampírica",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo de Vampiro."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Esencia de Goblin",
+      "texts": [
+        "Utilízala en un objeto para otorgarle el rasgo Goblin."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Poción del Guardián de la Bóveda",
+      "texts": [
+        "Obtienes +20 de oro, +10 de ingresos y +8 de EXP."
+      ]
+    },
+    "gold_plating": {
+      "name": "Chapado de Oro",
+      "texts": [
+        "Utilízalo en un objeto para duplicar su valor de venta."
+      ]
+    }
+  }
+}

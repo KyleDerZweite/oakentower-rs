@@ -1,14 +1,16 @@
 # oakentower-data
 
-Start with the [docs index](docs/README.md) and [development checks](docs/operations/00_development.md).
+The wiki and simulator share one current catalog. Numeric records must work
+without sprites. GAME_VERSION is the only place for a literal game version.
 
-Track provenance and permissions per asset. Keep raw extractions in private research storage. Separate numeric data from images so the simulator can run without sprites.
+Preserve original locale bytes and filenames. Keep raw extractions private.
+Bocary assets and game data are outside the CC BY-NC 4.0 grant.
 
-Keep Bocary assets and source game data explicitly outside the CC BY-NC 4.0 grant.
+## Terminology
 
-## Documentation
+- **You** are the agent reading this file.
+- **We**, **us** and **maintainers** mean Kyle and the people maintaining oakentower-data.
+- **User** means the person directing the agent. **Player** means someone playing Oaken Tower.
+- **Agent** means a coding agent working on this repository.
 
-Keep task instructions in `docs/user/`, cross-component decisions in
-`docs/internals/` and maintainer procedures in `docs/operations/`.
-Update affected guidance with behavior changes. Link new guides from
-the index and keep temporary plans out of permanent docs.
+For game and catalog terms, see the [glossary](docs/internals/00_glossary.md).

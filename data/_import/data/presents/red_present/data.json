@@ -1,0 +1,41 @@
+{
+  "id": "red_present",
+  "display_name": "Red Present",
+  "locale_key": "red_present",
+  "price": 30,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something red.",
+  "base_pool": [
+    { "kind": "item", "id": "amber" },
+    { "kind": "item", "id": "flare" },
+    { "kind": "item", "id": "fire_orb" },
+    { "kind": "item", "id": "dragon_orb" },
+    { "kind": "item", "id": "cursed_tiara" },
+    { "kind": "item", "id": "fiery_war_axe" },
+    { "kind": "item", "id": "molten_bow" },
+    { "kind": "item", "id": "ruby_knife" },
+    { "kind": "potion", "id": "health_vial" },
+    { "kind": "potion", "id": "blood_flask" },
+    { "kind": "potion", "id": "fire_bottle" },
+    { "kind": "item", "id": "cursed_garnet" },
+    { "kind": "candy", "display_name": "Cherry Bite", "id": "damage_candy" },
+    { "kind": "potion", "id": "fortitude_potion" },
+    { "kind": "potion", "id": "precision_flask" },
+    { "kind": "potion", "id": "wrath_potion" },
+    { "kind": "item", "id": "blazing_bull" },
+    { "kind": "item", "id": "doom_guide" },
+    { "kind": "item", "id": "wildfire" },
+    { "kind": "item", "id": "harbinger" },
+    { "kind": "item", "id": "blood_pact" },
+    { "kind": "item", "id": "crimson_amulet" },
+    { "kind": "item", "id": "red_rose" }
+  ],
+  "conditional_additions": [
+    {
+      "below": 20,
+      "reward": { "kind": "potion", "id": "crownforge_brew" },
+      "roll_operand": 100
+    }
+  ]
+}

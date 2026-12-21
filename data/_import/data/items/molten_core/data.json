@@ -1,0 +1,42 @@
+{
+  "id": "molten_core",
+  "display_name": "Molten Core",
+  "locale_key": "molten_core",
+  "rarity": "Forged",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Flame"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "burn": 20,
+      "cooldown": 3.5,
+      "cost": 40,
+      "damage": 40
+    },
+    "1": {
+      "burn": 40,
+      "cooldown": 3.5,
+      "cost": 120,
+      "damage": 80
+    },
+    "2": {
+      "burn": 80,
+      "cooldown": 3.5,
+      "cost": 240,
+      "damage": 160
+    },
+    "3": {
+      "burn": 160,
+      "cooldown": 3.5,
+      "cost": 480,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Give your Swords +10 bonus Burn.",
+    "1": "Start of Combat: Give your Swords +20 bonus Burn.",
+    "2": "Start of Combat: Give your Swords +40 bonus Burn.",
+    "3": "Start of Combat: Permanently give your Swords +40 Burn."
+  }
+}

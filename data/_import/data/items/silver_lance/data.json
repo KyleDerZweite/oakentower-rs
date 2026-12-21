@@ -1,0 +1,40 @@
+{
+  "id": "silver_lance",
+  "display_name": "Silver Lance",
+  "locale_key": "silver_lance",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 20,
+      "damage": 10,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 60,
+      "damage": 20,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 120,
+      "damage": 40,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 240,
+      "damage": 80,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Deal 10 bonus damage.",
+    "3": "On Trigger: Deal 30 bonus damage."
+  }
+}

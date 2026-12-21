@@ -1,0 +1,11 @@
+{
+  "id": "excellence_flask",
+  "display_name": "Excellence Flask",
+  "locale_key": "excellence_flask",
+  "consumable_class": "Potion",
+  "type": "Utility",
+  "cost": 10,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +10 income."
+}

@@ -1,0 +1,42 @@
+{
+  "id": "tempest",
+  "display_name": "Tempest",
+  "locale_key": "tempest",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 45,
+      "damage": 25,
+      "multicast": 3
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 135,
+      "damage": 50,
+      "multicast": 6
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 270,
+      "damage": 100,
+      "multicast": 12
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 540,
+      "damage": 200,
+      "multicast": 24
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger a Shock stack on enemy.",
+    "1": "On Trigger: Trigger 2 Shock stacks on enemy.",
+    "2": "On Trigger: Trigger 3 Shock stacks on enemy.",
+    "3": "On Trigger: Trigger 4 Shock stacks on enemy."
+  }
+}

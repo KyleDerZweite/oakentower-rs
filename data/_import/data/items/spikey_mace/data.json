@@ -1,0 +1,38 @@
+{
+  "id": "spikey_mace",
+  "display_name": "Spikey Mace",
+  "locale_key": "spikey_mace",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.1,
+      "cost": 30,
+      "damage": 30
+    },
+    "1": {
+      "cooldown": 3.1,
+      "cost": 90,
+      "damage": 60
+    },
+    "2": {
+      "cooldown": 3.1,
+      "cost": 180,
+      "damage": 120
+    },
+    "3": {
+      "cooldown": 3.1,
+      "cost": 360,
+      "damage": 240
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +5 damage per Mace.",
+    "1": "Start of Combat: Permanently gain +10 damage per Mace.",
+    "2": "Start of Combat: Permanently gain +15 damage and 3% Crit per Mace.",
+    "3": "Start of Combat: Permanently gain +20 damage and +6% Crit per Mace."
+  }
+}

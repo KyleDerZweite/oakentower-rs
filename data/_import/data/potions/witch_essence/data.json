@@ -1,0 +1,11 @@
+{
+  "id": "witch_essence",
+  "display_name": "Witch Essence",
+  "locale_key": "witch_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Witch"],
+  "ability": "Use on item to give it the Witch tag."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "crownforge_brew",
+  "display_name": "Crownforge Brew",
+  "locale_key": "crownforge_brew",
+  "consumable_class": "Major Potion",
+  "type": "Weapon-Buff",
+  "cost": 200,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on a 2-Star item to upgrade it to a 3-Star item."
+}

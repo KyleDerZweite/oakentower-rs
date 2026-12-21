@@ -1,0 +1,36 @@
+{
+  "id": "butterflies",
+  "display_name": "Butterflies",
+  "locale_key": "butterflies",
+  "rarity": "Common",
+  "damage_type": "Ranged",
+  "tags": ["Spell", "Fairy"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 1.8,
+      "cost": 25,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 1.8,
+      "cost": 75,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 1.8,
+      "cost": 150,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 1.8,
+      "cost": 300,
+      "damage": 96
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Gain +2 bonus Multicast.",
+    "3": "Start of Combat: Gain +3 Multicast Permanently."
+  }
+}

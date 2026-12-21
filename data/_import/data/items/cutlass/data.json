@@ -1,0 +1,38 @@
+{
+  "id": "cutlass",
+  "display_name": "Cutlass",
+  "locale_key": "cutlass",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 45,
+      "damage": 40
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 135,
+      "damage": 80
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 270,
+      "damage": 160
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 540,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "When you gain gold during combat, permanently gain twice that much damage.",
+    "1": "When you gain gold during combat, permanently gain 4x the damage.",
+    "2": "When you gain gold during combat, permanently gain 4x the damage and +2 gold.",
+    "3": "When you gain gold during combat, permanently gain 6x the damage and +4 gold."
+  }
+}

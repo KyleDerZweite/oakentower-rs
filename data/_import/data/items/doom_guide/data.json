@@ -1,0 +1,36 @@
+{
+  "id": "doom_guide",
+  "display_name": "Doom Guide",
+  "locale_key": "doom_guide",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 18,
+      "cost": 60,
+      "damage": 2000
+    },
+    "1": {
+      "cooldown": 18,
+      "cost": 180,
+      "damage": 4000
+    },
+    "2": {
+      "cooldown": 18,
+      "cost": 360,
+      "damage": 8000
+    },
+    "3": {
+      "cooldown": 18,
+      "cost": 720,
+      "damage": 16000
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Gain +500 bonus Burn.",
+    "3": "Start of Combat: Permanently gain +500 Burn."
+  }
+}

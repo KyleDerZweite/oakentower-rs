@@ -1,0 +1,26 @@
+{
+  "id": "blue_shard",
+  "display_name": "Blue Shard",
+  "locale_key": "blue_shard",
+  "rarity": "Rare",
+  "tags": ["Shard"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cost": 6
+    },
+    "1": {
+      "cost": 18
+    },
+    "2": {
+      "cost": 36
+    },
+    "3": {
+      "cost": 72
+    }
+  },
+  "abilities": {
+    "0": "When Passed: Give your teammate +{stat} cheap rerolls and destroy this."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ruby_knife",
+  "display_name": "Ruby Knife",
+  "locale_key": "ruby_knife",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 2,
+      "cooldown": 3.3,
+      "cost": 30,
+      "damage": 5
+    },
+    "1": {
+      "bleed": 4,
+      "cooldown": 3.3,
+      "cost": 90,
+      "damage": 10
+    },
+    "2": {
+      "bleed": 8,
+      "cooldown": 3.3,
+      "cost": 180,
+      "damage": 20
+    },
+    "3": {
+      "bleed": 16,
+      "cooldown": 3.3,
+      "cost": 360,
+      "damage": 40
+    }
+  },
+  "abilities": {
+    "2": "On First Trigger: Permanently gain +3 Bleed.",
+    "3": "On First Trigger: Permanently gain +6 Bleed."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mending_serum",
+  "display_name": "Mending Serum",
+  "locale_key": "mending_serum",
+  "consumable_class": "Potion",
+  "type": "Weapon-Buff",
+  "cost": 18,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +8 Heal."
+}

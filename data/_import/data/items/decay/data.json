@@ -1,0 +1,38 @@
+{
+  "id": "decay",
+  "display_name": "Decay",
+  "locale_key": "decay",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2,
+      "cost": 40,
+      "damage": 40
+    },
+    "1": {
+      "cooldown": 2,
+      "cost": 120,
+      "damage": 80
+    },
+    "2": {
+      "cooldown": 2,
+      "cost": 240,
+      "damage": 160
+    },
+    "3": {
+      "cooldown": 2,
+      "cost": 480,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Deal 300 damage.",
+    "1": "Start of Combat: Deal 600 damage.",
+    "2": "Start of Combat: Deal 1000 damage and inflict 100 Poison.",
+    "3": "Start of Combat: Deal 2000 damage and inflict 200 Poison."
+  }
+}

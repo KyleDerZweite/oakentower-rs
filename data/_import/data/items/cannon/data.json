@@ -1,0 +1,42 @@
+{
+  "id": "cannon",
+  "display_name": "Cannon",
+  "locale_key": "cannon",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 1,
+      "cooldown": 3,
+      "cost": 50,
+      "damage": 250
+    },
+    "1": {
+      "charges": 1,
+      "cooldown": 3,
+      "cost": 150,
+      "damage": 500
+    },
+    "2": {
+      "charges": 1,
+      "cooldown": 3,
+      "cost": 300,
+      "damage": 1000
+    },
+    "3": {
+      "charges": 1,
+      "cooldown": 3,
+      "cost": 600,
+      "damage": 2000
+    }
+  },
+  "abilities": {
+    "0": "Drag bombs here to permanently gain +1 Charge and 30% of bomb stats.",
+    "1": "Drag bombs here to permanently gain +2 Charges and 50% of bomb stats.",
+    "2": "Drag bombs here to permanently gain +3 Charges and 70% of bomb stats.",
+    "3": "Drag bombs here to permanently gain +4 Charges and 100% of bomb stats."
+  }
+}

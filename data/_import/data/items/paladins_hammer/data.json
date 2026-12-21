@@ -1,0 +1,42 @@
+{
+  "id": "paladins_hammer",
+  "display_name": "Paladin's Hammer",
+  "locale_key": "paladin_s_hammer",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.6,
+      "cost": 25,
+      "damage": 12,
+      "heal": 20
+    },
+    "1": {
+      "cooldown": 2.6,
+      "cost": 75,
+      "damage": 24,
+      "heal": 40
+    },
+    "2": {
+      "cooldown": 2.6,
+      "cost": 150,
+      "damage": 48,
+      "heal": 80
+    },
+    "3": {
+      "cooldown": 2.6,
+      "cost": 300,
+      "damage": 96,
+      "heal": 160
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: If you have 25+ of a debuff, cleanse 5 of it.",
+    "1": "On Trigger: If you have 25+ of a debuff, cleanse 10 of it.",
+    "2": "On Trigger: Cleanse 15 of all debuffs.",
+    "3": "On Trigger: Cleanse 20 of all debuffs and permanently gain +5 Heal."
+  }
+}

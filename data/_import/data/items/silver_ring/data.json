@@ -1,0 +1,38 @@
+{
+  "id": "silver_ring",
+  "display_name": "Silver Ring",
+  "locale_key": "silver_ring",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Ring"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 30,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 90,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 180,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 360,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +1 cheap pass and +1 cheap reroll.",
+    "1": "On Trigger: Gain +2 cheap passes and +2 cheap rerolls.",
+    "2": "On Trigger: Gain +1 free pass and +1 free reroll.",
+    "3": "On Trigger: Gain +2 free passes and +2 free rerolls."
+  }
+}

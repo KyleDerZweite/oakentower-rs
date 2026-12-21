@@ -1,0 +1,41 @@
+{
+  "id": "poison_dagger",
+  "display_name": "Poison Dagger",
+  "locale_key": "poison_dagger",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 30,
+      "damage": 8,
+      "poison": 3
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 90,
+      "damage": 16,
+      "poison": 6
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 180,
+      "damage": 32,
+      "poison": 12
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 360,
+      "damage": 64,
+      "poison": 24
+    }
+  },
+  "abilities": {
+    "1": "On Trigger: Gain +1 bonus Poison.",
+    "2": "On Trigger: Permanently gain +1 Poison.",
+    "3": "On Trigger: Permanently gain +3 Poison. This applies debuffs twice."
+  }
+}

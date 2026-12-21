@@ -1,0 +1,38 @@
+{
+  "id": "wild_magic",
+  "display_name": "Wild Magic",
+  "locale_key": "wild_magic",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 35,
+      "damage": 35
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 105,
+      "damage": 70
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 210,
+      "damage": 140
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 420,
+      "damage": 280
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently transform item to the right into a random plain item.",
+    "1": "Start of Combat: Permanently transform item to the right into a random 1-Star item.",
+    "2": "Start of Combat: Permanently transform item to the right into a random 2-Star item.",
+    "3": "Start of Combat: Permanently transform item to the right into a random 3-Star item."
+  }
+}

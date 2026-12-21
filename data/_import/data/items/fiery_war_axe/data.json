@@ -1,0 +1,42 @@
+{
+  "id": "fiery_war_axe",
+  "display_name": "Fiery War Axe",
+  "locale_key": "flamy_war_axe",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 12,
+      "cooldown": 2.9,
+      "cost": 55,
+      "damage": 20
+    },
+    "1": {
+      "burn": 24,
+      "cooldown": 2.9,
+      "cost": 165,
+      "damage": 40
+    },
+    "2": {
+      "burn": 48,
+      "cooldown": 2.9,
+      "cost": 330,
+      "damage": 80
+    },
+    "3": {
+      "burn": 96,
+      "cooldown": 2.9,
+      "cost": 660,
+      "damage": 160
+    }
+  },
+  "abilities": {
+    "0": "When you apply Burn, gain that much bonus damage.",
+    "1": "When you apply Burn, gain twice that amount as bonus damage.",
+    "2": "When you apply Burn, permanently gain that much damage.",
+    "3": "When you apply Burn, permanently gain twice the amount as damage."
+  }
+}

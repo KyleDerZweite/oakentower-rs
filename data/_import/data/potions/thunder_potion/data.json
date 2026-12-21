@@ -1,0 +1,11 @@
+{
+  "id": "thunder_potion",
+  "display_name": "Thunder Potion",
+  "locale_key": "thunder_potion",
+  "consumable_class": "Potion",
+  "type": "Utility",
+  "cost": 20,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to permanently increase Shock damage by +20."
+}

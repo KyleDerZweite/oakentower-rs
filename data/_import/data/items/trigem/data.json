@@ -1,0 +1,38 @@
+{
+  "id": "trigem",
+  "display_name": "Trigem",
+  "locale_key": "trigem",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Relic"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 5.5,
+      "cost": 50,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 5.5,
+      "cost": 150,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 5.5,
+      "cost": 300,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 5.5,
+      "cost": 600,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: If you have only unique item Types, give your items +5 damage permanently.",
+    "1": "On Trigger: If you have only unique item Types, give your items +10 damage permanently.",
+    "2": "On Trigger: If you have only unique item Types, give your items +20 damage permanently.",
+    "3": "On Trigger: Give your items +40 damage and +15% Crit permanently."
+  }
+}

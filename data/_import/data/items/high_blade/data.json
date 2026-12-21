@@ -1,0 +1,42 @@
+{
+  "id": "high_blade",
+  "display_name": "High Blade",
+  "locale_key": "high_blade",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 5,
+      "cost": 40,
+      "damage": 35,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 5,
+      "cost": 120,
+      "damage": 70,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 5,
+      "cost": 240,
+      "damage": 140,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 5,
+      "cost": 480,
+      "damage": 280,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently reduce cooldown by 0.2s per Moon item.",
+    "1": "Start of Combat: Permanently reduce cooldown by 0.4s per Moon item.",
+    "2": "Start of Combat: Permanently gain +5 damage per Moon item.",
+    "3": "Start of Combat: Permanently gain +10 damage per Moon item."
+  }
+}

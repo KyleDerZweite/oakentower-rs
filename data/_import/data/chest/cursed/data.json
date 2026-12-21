@@ -1,0 +1,8 @@
+{
+  "id": "cursed",
+  "display_name": "Cursed Chest",
+  "rarity": "Cursed",
+  "offers": 3,
+  "selections": 1,
+  "candidates": ["cursed_garnet", "cursed_shield", "cursed_tiara", "dark_orb", "the_pyramid"]
+}

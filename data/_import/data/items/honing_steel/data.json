@@ -1,0 +1,38 @@
+{
+  "id": "honing_steel",
+  "display_name": "Honing Steel",
+  "locale_key": "honing_steel",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 25,
+      "damage": 5
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 75,
+      "damage": 10
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 150,
+      "damage": 20
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 300,
+      "damage": 40
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give your items +1 bonus damage.",
+    "1": "On Trigger: Give your items +2 bonus damage.",
+    "2": "On Trigger: Give your items +4 bonus damage.",
+    "3": "On Trigger: Give your items +2 damage permanently."
+  }
+}

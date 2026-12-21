@@ -1,0 +1,38 @@
+{
+  "id": "shardfang",
+  "display_name": "Shardfang",
+  "locale_key": "shardfang",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2,
+      "cost": 50,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 2,
+      "cost": 150,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 2,
+      "cost": 300,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 2,
+      "cost": 600,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "0": "When another item applies Bleed, trigger this. This can't get Bleed.",
+    "1": "When another item applies Bleed, trigger this twice. This can't get Bleed.",
+    "2": "When another item applies Bleed, trigger this thrice.",
+    "3": "When another item applies Bleed, apply 5 extra and trigger this 4 times."
+  }
+}

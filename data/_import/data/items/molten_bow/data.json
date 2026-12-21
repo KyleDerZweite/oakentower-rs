@@ -1,0 +1,44 @@
+{
+  "id": "molten_bow",
+  "display_name": "Molten Bow",
+  "locale_key": "molten_bow",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 3,
+      "cooldown": 4,
+      "cost": 35,
+      "damage": 5,
+      "multicast": 1
+    },
+    "1": {
+      "burn": 6,
+      "cooldown": 4,
+      "cost": 105,
+      "damage": 10,
+      "multicast": 2
+    },
+    "2": {
+      "burn": 12,
+      "cooldown": 4,
+      "cost": 210,
+      "damage": 20,
+      "multicast": 4
+    },
+    "3": {
+      "burn": 24,
+      "cooldown": 4,
+      "cost": 420,
+      "damage": 40,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +2 Burn.",
+    "3": "On Trigger: Permanently gain +1 Burn."
+  }
+}

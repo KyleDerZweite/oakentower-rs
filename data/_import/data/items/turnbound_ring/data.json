@@ -1,0 +1,42 @@
+{
+  "id": "turnbound_ring",
+  "display_name": "Turnbound Ring",
+  "locale_key": "turnbound_ring",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Ring"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.4,
+      "cost": 30,
+      "damage": 20,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 3.4,
+      "cost": 90,
+      "damage": 40,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 3.4,
+      "cost": 180,
+      "damage": 80,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 3.4,
+      "cost": 360,
+      "damage": 160,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "0": "This item always has the same Types as the items in your tower.",
+    "1": "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +5 damage.",
+    "2": "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +10 damage.",
+    "3": "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +20 damage and +2 Multicast."
+  }
+}

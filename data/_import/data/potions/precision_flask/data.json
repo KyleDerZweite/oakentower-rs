@@ -1,0 +1,11 @@
+{
+  "id": "precision_flask",
+  "display_name": "Precision Flask",
+  "locale_key": "precision_flask",
+  "consumable_class": "Potion",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +25% Crit chance."
+}

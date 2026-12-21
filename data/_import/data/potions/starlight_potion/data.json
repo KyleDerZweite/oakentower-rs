@@ -1,0 +1,11 @@
+{
+  "id": "starlight_potion",
+  "display_name": "Starlight Potion",
+  "locale_key": "starlight_potion",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 60,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Upgrade a plain item to a 1-Star item."
+}

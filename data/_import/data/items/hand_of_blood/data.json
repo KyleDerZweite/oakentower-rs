@@ -1,0 +1,39 @@
+{
+  "id": "hand_of_blood",
+  "display_name": "Hand of Blood",
+  "locale_key": "hand_of_blood",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Dagger", "Vampire"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "intrinsic_lifesteal": true,
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 50,
+      "damage": 60
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 150,
+      "damage": 120
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 300,
+      "damage": 240
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 600,
+      "damage": 480
+    }
+  },
+  "abilities": {
+    "0": "When you Lifesteal, permanently gain +2 Damage.",
+    "1": "When you Lifesteal, permanently gain +4 Damage.",
+    "2": "When you Lifesteal, permanently gain +8 Damage.",
+    "3": "When you Lifesteal, permanently gain +12 Damage and +50 Max Health."
+  }
+}

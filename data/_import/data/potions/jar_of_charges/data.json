@@ -1,0 +1,11 @@
+{
+  "id": "jar_of_charges",
+  "display_name": "Jar of Charges",
+  "locale_key": "charge_potion",
+  "consumable_class": "Major Potion",
+  "type": "Weapon-Buff",
+  "cost": 35,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Give an item +1 Max Charge permanently."
+}

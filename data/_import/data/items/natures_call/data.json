@@ -1,0 +1,42 @@
+{
+  "id": "natures_call",
+  "display_name": "Nature's Call",
+  "locale_key": "nature_s_call",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Magic"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 1,
+      "cooldown": 4,
+      "cost": 55,
+      "damage": 2
+    },
+    "1": {
+      "charges": 1,
+      "cooldown": 4,
+      "cost": 165,
+      "damage": 4
+    },
+    "2": {
+      "charges": 1,
+      "cooldown": 4,
+      "cost": 330,
+      "damage": 8
+    },
+    "3": {
+      "charges": 1,
+      "cooldown": 4,
+      "cost": 660,
+      "damage": 16
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give item below +1 bonus Multicast.",
+    "1": "On Trigger: Give item below +2 bonus Multicast.",
+    "2": "On Trigger: Give item below +3 bonus Multicast.",
+    "3": "On Trigger: Give item below +4 Multicast permanently."
+  }
+}

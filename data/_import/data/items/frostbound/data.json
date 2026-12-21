@@ -1,0 +1,42 @@
+{
+  "id": "frostbound",
+  "display_name": "Frostbound",
+  "locale_key": "frostbound",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Frosty"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.6,
+      "cost": 50,
+      "crit": 60,
+      "damage": 30
+    },
+    "1": {
+      "cooldown": 2.6,
+      "cost": 150,
+      "crit": 120,
+      "damage": 60
+    },
+    "2": {
+      "cooldown": 2.6,
+      "cost": 300,
+      "crit": 240,
+      "damage": 120
+    },
+    "3": {
+      "cooldown": 2.6,
+      "cost": 600,
+      "crit": 480,
+      "damage": 240
+    }
+  },
+  "abilities": {
+    "0": "When you Crit, permanently gain +2 damage.",
+    "1": "When you Crit, permanently gain +4 damage.",
+    "2": "When you Crit, permanently gain +8 damage.",
+    "3": "When you Crit, permanently give all your items +8 damage."
+  }
+}

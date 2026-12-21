@@ -1,0 +1,11 @@
+{
+  "id": "arcane_essence",
+  "display_name": "Arcane Essence",
+  "locale_key": "arcane_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Arcane"],
+  "ability": "Use on item to give it the Arcane tag."
+}

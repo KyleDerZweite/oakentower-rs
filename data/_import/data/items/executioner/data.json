@@ -1,0 +1,42 @@
+{
+  "id": "executioner",
+  "display_name": "Executioner",
+  "locale_key": "executioner",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 40,
+      "crit": 40,
+      "damage": 50
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 120,
+      "crit": 80,
+      "damage": 100
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 240,
+      "crit": 160,
+      "damage": 200
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 480,
+      "crit": 320,
+      "damage": 400
+    }
+  },
+  "abilities": {
+    "0": "When the enemy reaches 15% HP or less, instantly execute them.",
+    "1": "When the enemy reaches 20% HP or less, instantly execute them.",
+    "2": "When the enemy reaches 25% HP or less, instantly execute them.",
+    "3": "When the enemy reaches 40% HP or less, instantly execute them."
+  }
+}

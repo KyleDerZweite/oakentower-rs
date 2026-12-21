@@ -1,0 +1,36 @@
+{
+  "id": "bone_club",
+  "display_name": "Bone Club",
+  "locale_key": "bone_club",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 15,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 45,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 90,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 180,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Permanently gain +3 damage.",
+    "3": "On Trigger: Permanently gain +6 damage."
+  }
+}

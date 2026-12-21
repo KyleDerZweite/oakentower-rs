@@ -1,0 +1,44 @@
+{
+  "id": "blue_present",
+  "display_name": "Blue Present",
+  "locale_key": "blue_present",
+  "price": 30,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something blue.",
+  "base_pool": [
+    { "kind": "item", "id": "frozen_orb" },
+    { "kind": "item", "id": "frozen_jaw" },
+    { "kind": "item", "id": "icy_axe" },
+    { "kind": "item", "id": "coldshot" },
+    { "kind": "item", "id": "moon_knife" },
+    { "kind": "potion", "id": "frost_essence" },
+    { "kind": "potion", "id": "moon_essence" },
+    { "kind": "potion", "id": "time_vial" },
+    { "kind": "potion", "id": "cloud_in_a_bottle" },
+    { "kind": "potion", "id": "cloud_in_a_vial" },
+    { "kind": "potion", "id": "time_tonic" },
+    { "kind": "item", "id": "bulwark" },
+    { "kind": "item", "id": "cobalt_spear" },
+    { "kind": "item", "id": "ice_spear" },
+    { "kind": "item", "id": "frostbound" },
+    { "kind": "item", "id": "lunar_codex" },
+    { "kind": "item", "id": "mace_study" },
+    { "kind": "item", "id": "moonveil" },
+    { "kind": "item", "id": "glacier" },
+    { "kind": "candy", "display_name": "Blueberry Burst", "id": "reroll_candy" },
+    { "kind": "item", "id": "enchanted_deck" }
+  ],
+  "conditional_additions": [
+    {
+      "below": 70,
+      "reward": { "kind": "potion", "id": "phantom_brew" },
+      "roll_operand": 100
+    },
+    {
+      "below": 40,
+      "reward": { "kind": "potion", "id": "royal_drops" },
+      "roll_operand": 100
+    }
+  ]
+}

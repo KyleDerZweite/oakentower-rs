@@ -1,0 +1,39 @@
+{
+  "id": "bio_bomb",
+  "display_name": "Bio Bomb",
+  "locale_key": "bio_bomb",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 30,
+      "poison": 25
+    },
+    "1": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 90,
+      "poison": 50
+    },
+    "2": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 180,
+      "poison": 100
+    },
+    "3": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 360,
+      "poison": 200
+    }
+  },
+  "abilities": {
+    "3": "On Trigger: Permanently gain +20 Poison."
+  }
+}

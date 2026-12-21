@@ -1,0 +1,38 @@
+{
+  "id": "voidspike",
+  "display_name": "Voidspike",
+  "locale_key": "voidspike",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 25,
+      "damage": 18
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 75,
+      "damage": 36
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 150,
+      "damage": 72
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 300,
+      "damage": 144
+    }
+  },
+  "abilities": {
+    "0": "When you apply a debuff, gain +2 bonus damage.",
+    "1": "When you apply a debuff, gain +4 bonus damage.",
+    "2": "When you apply a debuff, gain +8 bonus damage.",
+    "3": "When you apply a debuff, permanently gain +8 damage."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "lesser_health_potion",
+  "display_name": "Lesser Health Potion",
+  "locale_key": "lesser_health_potion",
+  "consumable_class": "Lesser Potion",
+  "type": "Utility",
+  "cost": 5,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +30 Max HP."
+}

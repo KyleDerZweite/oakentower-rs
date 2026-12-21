@@ -1,0 +1,11 @@
+{
+  "id": "blood_flask",
+  "display_name": "Blood Flask",
+  "locale_key": "blood_flask",
+  "consumable_class": "Potion",
+  "type": "Weapon-Buff",
+  "cost": 30,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +1 Bleed."
+}

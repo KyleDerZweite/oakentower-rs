@@ -1,0 +1,38 @@
+{
+  "id": "wand",
+  "display_name": "Wand",
+  "locale_key": "wand",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Magic"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4,
+      "cost": 50,
+      "damage": 20
+    },
+    "1": {
+      "cooldown": 4,
+      "cost": 150,
+      "damage": 40
+    },
+    "2": {
+      "cooldown": 4,
+      "cost": 300,
+      "damage": 80
+    },
+    "3": {
+      "cooldown": 4,
+      "cost": 600,
+      "damage": 160
+    }
+  },
+  "abilities": {
+    "0": "Permanently gain +1 Multicast when using a Potion on this.",
+    "1": "Permanently gain +2 Multicast when using a Potion on this.",
+    "2": "Permanently gain +4 Multicast when using a Potion on this.",
+    "3": "Permanently gain +4 Multicast and +15 damage when using a Potion on this."
+  }
+}

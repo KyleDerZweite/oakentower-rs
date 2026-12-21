@@ -1,0 +1,11 @@
+{
+  "id": "poison_vial",
+  "display_name": "Poison Vial",
+  "locale_key": "poison_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +1 Poison"
+}

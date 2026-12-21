@@ -1,0 +1,44 @@
+{
+  "id": "venomstrike",
+  "display_name": "Venomstrike",
+  "locale_key": "venomstrike",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 40,
+      "damage": 10,
+      "multicast": 3,
+      "poison": 4
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 120,
+      "damage": 20,
+      "multicast": 6,
+      "poison": 8
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 240,
+      "damage": 40,
+      "multicast": 12,
+      "poison": 16
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 480,
+      "damage": 80,
+      "multicast": 24,
+      "poison": 32
+    }
+  },
+  "abilities": {
+    "2": "When Poison triggers on enemy, permanently gain +1 Poison.",
+    "3": "When Poison triggers on enemy, permanently gain +3 Poison."
+  }
+}

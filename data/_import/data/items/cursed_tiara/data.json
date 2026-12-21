@@ -1,0 +1,42 @@
+{
+  "id": "cursed_tiara",
+  "display_name": "Cursed Tiara",
+  "locale_key": "cursed_tiara",
+  "rarity": "Cursed",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Dark", "Crystal"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "bleed": 2,
+      "cooldown": 2.6,
+      "cost": 45,
+      "damage": 2
+    },
+    "1": {
+      "bleed": 4,
+      "cooldown": 2.6,
+      "cost": 135,
+      "damage": 4
+    },
+    "2": {
+      "bleed": 8,
+      "cooldown": 2.6,
+      "cost": 270,
+      "damage": 8
+    },
+    "3": {
+      "bleed": 16,
+      "cooldown": 2.6,
+      "cost": 540,
+      "damage": 16
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Gain +5 bonus Multicast.",
+    "1": "Start of Combat: Gain +10 bonus Multicast.",
+    "2": "Start of Combat: Gain +15 bonus Multicast.",
+    "3": "Start of Combat: Permanently gain +15 Multicast."
+  }
+}

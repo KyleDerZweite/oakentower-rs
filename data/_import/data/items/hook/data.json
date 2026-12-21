@@ -1,0 +1,42 @@
+{
+  "id": "hook",
+  "display_name": "Hook",
+  "locale_key": "hook",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 35,
+      "crit": 30,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 105,
+      "crit": 60,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 210,
+      "crit": 120,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 420,
+      "crit": 240,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "On Crit: Gain +2 gold.",
+    "1": "On Crit: Gain +4 gold.",
+    "2": "On Crit: Gain +6 gold.",
+    "3": "On Crit: Gain 2 Goblets."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "crook",
+  "display_name": "Crook",
+  "locale_key": "crook",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Magic"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.6,
+      "cost": 35,
+      "crit": 25,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 3.6,
+      "cost": 105,
+      "crit": 50,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 3.6,
+      "cost": 210,
+      "crit": 100,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 3.6,
+      "cost": 420,
+      "crit": 200,
+      "damage": 96
+    }
+  },
+  "abilities": {
+    "0": "On Crit: Gain a random Lesser Potion.",
+    "1": "On Crit: Gain 2 random Lesser Potions.",
+    "2": "On Crit: Gain 1 random Vial and 2 random Lesser Potions.",
+    "3": "On Crit: Gain 2 random Potions."
+  }
+}

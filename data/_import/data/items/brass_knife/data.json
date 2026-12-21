@@ -1,0 +1,38 @@
+{
+  "id": "brass_knife",
+  "display_name": "Brass Knife",
+  "locale_key": "brass_knife",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 35,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 105,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 210,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 420,
+      "damage": 96
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +5 gold and reduce this amount by 1.",
+    "1": "On Trigger: Gain +8 gold and reduce this amount by 1.",
+    "2": "On Trigger: Gain +12 gold and +2 income, then reduce these values by 1.",
+    "3": "On Trigger: Gain +15 gold and +4 income, then reduce these values by 1."
+  }
+}

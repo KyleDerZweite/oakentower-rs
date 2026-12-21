@@ -1,0 +1,42 @@
+{
+  "id": "sharpsteel",
+  "display_name": "Sharpsteel",
+  "locale_key": "sharpsteel",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 30,
+      "crit": 30,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 90,
+      "crit": 60,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 180,
+      "crit": 120,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 360,
+      "crit": 240,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "0": "On Crit: Permanently gain +1 damage.",
+    "1": "On Crit: Permanently gain +2 damage.",
+    "2": "On Crit: Permanently gain +4 damage.",
+    "3": "On Crit: Permanently give your items +5 damage."
+  }
+}

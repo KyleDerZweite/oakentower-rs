@@ -1,8 +1,6 @@
 # Getting help
 
-Check the [README](../README.md) and search existing issues first.
-For a usage question, open a blank issue with your goal, version and what
-you tried. Use the bug form for reproducible failures.
+Check the [catalog guide](../docs/README.md). For missing or incorrect data,
+include the affected ID and follow the [correction guide](../README.md#fix-a-record).
 
-For private matters, see [security](../SECURITY.md),
-[conduct](../CODE_OF_CONDUCT.md) or [accessibility](../ACCESSIBILITY.md).
+[Security](../SECURITY.md) · [Conduct](../CODE_OF_CONDUCT.md) · [Accessibility](../ACCESSIBILITY.md)

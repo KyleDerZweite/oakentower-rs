@@ -1,0 +1,11 @@
+{
+  "id": "crit_vial",
+  "display_name": "Crit Vial",
+  "locale_key": "crit_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 10,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +10% Crit chance."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "astralis",
+  "display_name": "Astralis",
+  "locale_key": "astralis",
+  "rarity": "Forged",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Moon"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 40,
+      "damage": 180
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 120,
+      "damage": 360
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 240,
+      "damage": 720
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 480,
+      "damage": 1440
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Give your Swords +1 bonus Multicast.",
+    "1": "Start of Combat: Give your Swords +2 bonus Multicast.",
+    "2": "Start of Combat: Give your Swords +4 bonus Multicast.",
+    "3": "Start of Combat: Permanently give your Swords +4 Multicast."
+  }
+}

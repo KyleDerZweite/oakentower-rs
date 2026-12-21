@@ -1,0 +1,42 @@
+{
+  "id": "draconic_spear",
+  "display_name": "Draconic Spear",
+  "locale_key": "draconic_spear",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 20,
+      "crit": 15,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 60,
+      "crit": 30,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 120,
+      "crit": 60,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 240,
+      "crit": 120,
+      "damage": 96
+    }
+  },
+  "abilities": {
+    "0": "On Crit: Permanently transfer this item's Crit chance to another item to the right.",
+    "1": "On Crit: Permanently transfer 2x this item's Crit chance to another item to the right.",
+    "2": "On Crit: Permanently transfer 3x this item's Crit chance to another item to the right.",
+    "3": "On Crit: Permanently give 3x this item's Crit chance to another item to the right."
+  }
+}

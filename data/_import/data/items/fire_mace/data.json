@@ -1,0 +1,40 @@
+{
+  "id": "fire_mace",
+  "display_name": "Fire Mace",
+  "locale_key": "fire_mace",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 8,
+      "cooldown": 2.5,
+      "cost": 40,
+      "damage": 10
+    },
+    "1": {
+      "burn": 16,
+      "cooldown": 2.5,
+      "cost": 120,
+      "damage": 20
+    },
+    "2": {
+      "burn": 32,
+      "cooldown": 2.5,
+      "cost": 240,
+      "damage": 40
+    },
+    "3": {
+      "burn": 64,
+      "cooldown": 2.5,
+      "cost": 480,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Permanently gain +3 Burn.",
+    "3": "On Trigger: Permanently gain +6 Burn."
+  }
+}

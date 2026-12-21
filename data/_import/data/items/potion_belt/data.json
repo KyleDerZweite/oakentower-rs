@@ -1,0 +1,38 @@
+{
+  "id": "potion_belt",
+  "display_name": "Potion Belt",
+  "locale_key": "potion_belt",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 7,
+      "cost": 25,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 7,
+      "cost": 75,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 7,
+      "cost": 150,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 7,
+      "cost": 300,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "Start of Day: Gain a random Vial.",
+    "1": "Start of Day: Gain 2 random Vials.",
+    "2": "Start of Day: Gain 3 random Potions.",
+    "3": "Start of Day: Gain 10 random Potions."
+  }
+}

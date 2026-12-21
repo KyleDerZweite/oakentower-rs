@@ -1,0 +1,42 @@
+{
+  "id": "enchanted_deck",
+  "display_name": "Enchanted Deck",
+  "locale_key": "enchanted_deck",
+  "rarity": "Special",
+  "damage_type": "Melee",
+  "tags": ["Magic"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "charges": 6,
+      "cooldown": 4,
+      "cost": 45,
+      "damage": 0
+    },
+    "1": {
+      "charges": 6,
+      "cooldown": 4,
+      "cost": 135,
+      "damage": 0
+    },
+    "2": {
+      "charges": 6,
+      "cooldown": 4,
+      "cost": 270,
+      "damage": 0
+    },
+    "3": {
+      "charges": 6,
+      "cooldown": 4,
+      "cost": 540,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain a random Card and permanently give your Cards +3 damage.",
+    "1": "On Trigger: Gain 2 random Cards and permanently give your Cards +6 damage.",
+    "2": "On Trigger: Gain 3 random Cards and permanently give your Cards +12 damage.",
+    "3": "On Trigger: Gain 4 random Cards and permanently give your Cards +25 damage."
+  }
+}

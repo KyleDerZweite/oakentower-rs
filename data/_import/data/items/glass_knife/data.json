@@ -1,0 +1,38 @@
+{
+  "id": "glass_knife",
+  "display_name": "Glass Knife",
+  "locale_key": "glass_knife",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 30,
+      "damage": 6
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 90,
+      "damage": 12
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 180,
+      "damage": 24
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 360,
+      "damage": 48
+    }
+  },
+  "abilities": {
+    "0": "When Obtained: Pass a copy to your teammate.",
+    "1": "When Obtained: Pass a copy to your teammate and trigger 'When you pass' effects twice.",
+    "2": "When Obtained: Pass a copy to your teammate and trigger 'When you pass' effects 4 times.",
+    "3": "When Obtained: Pass a copy to your teammate. On Trigger: Trigger 'When you pass' effects."
+  }
+}

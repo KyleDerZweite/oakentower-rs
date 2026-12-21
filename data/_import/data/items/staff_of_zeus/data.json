@@ -1,0 +1,46 @@
+{
+  "id": "staff_of_zeus",
+  "display_name": "Staff of Zeus",
+  "locale_key": "staff_of_zeus",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Magic"],
+  "packs": ["Storm", "Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 3,
+      "cooldown": 5,
+      "cost": 35,
+      "damage": 0,
+      "shock": 1
+    },
+    "1": {
+      "burn": 6,
+      "cooldown": 5,
+      "cost": 105,
+      "damage": 0,
+      "shock": 2
+    },
+    "2": {
+      "burn": 12,
+      "cooldown": 5,
+      "cost": 210,
+      "damage": 0,
+      "shock": 4
+    },
+    "3": {
+      "burn": 24,
+      "cooldown": 5,
+      "cost": 420,
+      "damage": 0,
+      "shock": 8
+    }
+  },
+  "abilities": {
+    "0": "Burn ticks 25% faster. Shock triggers twice.",
+    "1": "Burn ticks 50% faster. Shock triggers thrice.",
+    "2": "Burn ticks 75% faster. Shock triggers 4 times.",
+    "3": "Burn ticks 150% faster. Shock triggers instantly."
+  }
+}

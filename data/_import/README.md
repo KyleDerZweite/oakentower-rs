@@ -1,14 +1,46 @@
 # oakentower-data
 
-A collection of Oakentower game data and sprites for the wiki and simulator.
+Oaken Tower game data and main sprites for the wiki and simulator.
 
-[Documentation](docs/README.md)
+[Items](data/items/README.md) · [Potions](data/potions/README.md) · [Chests](data/chest/README.md) · [Presents](data/presents/README.md)
 
-## First milestone
+[GAME_VERSION](GAME_VERSION) identifies the snapshot on main. Older snapshots
+live in Git. Use `git tag --list 'game/*'` to find a patch, then read a record
+with `git show game/<version>:data/items/voidspike/data.json`.
 
-Document one item with a stable ID, game version, source and allowed uses. Link its sprite only after checking redistribution rights.
+[Read the catalog](docs/README.md) · [Work with records](docs/operations/00_development.md)
 
-No catalog has been released yet.
+## Fix a record
+
+1. Compare the version you observed with [GAME_VERSION](GAME_VERSION).
+   If they differ, mention that in an issue before changing the current data.
+2. Open the record on GitHub and choose **Edit this file**. Change only the
+   affected fields in `data.json`. Keep the ID, GAME_VERSION and original
+   locale files unchanged.
+3. Review the diff. Choose **Create a new branch** when committing the edit,
+   then open a pull request. Include the old and new values, the observed
+   version and how a reviewer can reproduce the result.
+
+For an **item**, match the star level. For example, check `star_stats["2"].damage`
+in [Voidspike](data/items/voidspike/data.json) for two-star damage. Account
+for buffs before changing a value. Base stats and cost live in `star_stats["0"]`.
+
+For a **present**, check whether the reward belongs in `base_pool` or
+`conditional_additions`, as in [Blue Present](data/presents/blue_present/data.json).
+Keep pool order and duplicates intact. One opening can show an offer but
+cannot establish its probability.
+
+Working locally? Validate the edited file and review its diff before opening
+the PR. Substitute the path you changed.
+
+```sh
+python3 -m json.tool data/items/voidspike/data.json
+git diff -- data/items/voidspike/data.json
+```
+
+If you only know that something looks wrong, open an issue with the record ID,
+game version and observation. Keep raw extractions and private evidence out
+of issues and pull requests.
 
 ## License
 

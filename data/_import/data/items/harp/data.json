@@ -1,0 +1,42 @@
+{
+  "id": "harp",
+  "display_name": "Harp",
+  "locale_key": "harp",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Artifact", "Fairy"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 25,
+      "damage": 8,
+      "multicast": 2
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 75,
+      "damage": 16,
+      "multicast": 4
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 150,
+      "damage": 32,
+      "multicast": 8
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 300,
+      "damage": 64,
+      "multicast": 16
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give your items with 2 or more Types +1 bonus damage.",
+    "1": "On Trigger: Give your items with 2 or more Types +2 bonus damage.",
+    "2": "On Trigger: Give your items with 2 or more Types +3 bonus damage.",
+    "3": "On Trigger: Give your items with 2 or more Types +2 damage permanently."
+  }
+}

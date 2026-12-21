@@ -1,0 +1,15 @@
+{
+  "id": "leftover_package",
+  "display_name": "Leftover Package",
+  "locale_key": "leftover_package",
+  "price": 25,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains random items.",
+  "rarity_by_roll": {
+    "1": "Common",
+    "2": "Rare",
+    "3": "Epic",
+    "4": "Legendary"
+  }
+}

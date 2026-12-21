@@ -1,0 +1,42 @@
+{
+  "id": "soulsplitter",
+  "display_name": "Soulsplitter",
+  "locale_key": "soulsplitter",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 50,
+      "damage": 25,
+      "multicast": 3
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 150,
+      "damage": 50,
+      "multicast": 6
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 300,
+      "damage": 100,
+      "multicast": 12
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 600,
+      "damage": 200,
+      "multicast": 24
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Gain +1 bonus Multicast per unique debuff this has.",
+    "1": "Start of Combat: Gain +2 bonus Multicast per unique debuff this has.",
+    "2": "Start of Combat: Gain +4 bonus Multicast and +5 bonus damage per unique debuff this has.",
+    "3": "Start of Combat: Permanently gain +4 Multicast and +15 DMG per unique debuff this has."
+  }
+}

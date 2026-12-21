@@ -1,0 +1,38 @@
+{
+  "id": "flare",
+  "display_name": "Flare",
+  "locale_key": "flare",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4,
+      "cost": 30,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 4,
+      "cost": 90,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 4,
+      "cost": 180,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 4,
+      "cost": 360,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give your Burn items +1 bonus Burn.",
+    "1": "On Trigger: Give your Burn items +2 bonus Burn.",
+    "2": "On Trigger: Give your Burn items +4 bonus Burn.",
+    "3": "On Trigger: Give your Burn items +2 Burn permanently."
+  }
+}

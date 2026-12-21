@@ -1,0 +1,36 @@
+{
+  "id": "refined_spear",
+  "display_name": "Refined Spear",
+  "locale_key": "refined_spear",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.3,
+      "cost": 15,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.3,
+      "cost": 45,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.3,
+      "cost": 90,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.3,
+      "cost": 180,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +12 damage.",
+    "3": "Start of Combat and On Trigger: Permanently gain +12 damage."
+  }
+}

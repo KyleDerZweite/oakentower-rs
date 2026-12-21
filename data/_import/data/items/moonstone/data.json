@@ -1,0 +1,40 @@
+{
+  "id": "moonstone",
+  "display_name": "Moonstone",
+  "locale_key": "moonstone",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 30,
+      "damage": 10,
+      "multicast": 4
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 90,
+      "damage": 20,
+      "multicast": 8
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 180,
+      "damage": 40,
+      "multicast": 16
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 360,
+      "damage": 80,
+      "multicast": 32
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +2 damage per Moon item.",
+    "3": "Start of Combat: Permanently gain +4 damage per Moon item."
+  }
+}

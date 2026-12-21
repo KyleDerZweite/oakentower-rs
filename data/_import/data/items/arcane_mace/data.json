@@ -1,0 +1,44 @@
+{
+  "id": "arcane_mace",
+  "display_name": "Arcane Mace",
+  "locale_key": "arcane_mace",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 3,
+      "cooldown": 3.2,
+      "cost": 25,
+      "damage": 10,
+      "shock": 1
+    },
+    "1": {
+      "burn": 6,
+      "cooldown": 3.2,
+      "cost": 75,
+      "damage": 20,
+      "shock": 2
+    },
+    "2": {
+      "burn": 12,
+      "cooldown": 3.2,
+      "cost": 150,
+      "damage": 40,
+      "shock": 4
+    },
+    "3": {
+      "burn": 24,
+      "cooldown": 3.2,
+      "cost": 300,
+      "damage": 80,
+      "shock": 8
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Permanently gain a random debuff.",
+    "3": "On Trigger: Permanently gain 2 random debuffs."
+  }
+}

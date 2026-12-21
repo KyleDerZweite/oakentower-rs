@@ -1,0 +1,21 @@
+{
+  "id": "shiny_present",
+  "display_name": "Shiny Present",
+  "locale_key": "shiny_present",
+  "price": 25,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something shiny.",
+  "base_pool": [
+    { "kind": "item", "id": "brass_knife" },
+    { "kind": "potion", "id": "value_potion" },
+    { "kind": "potion", "id": "beetle_potion" },
+    { "kind": "potion", "id": "gold_vial" },
+    { "kind": "item", "id": "treasure_chest" },
+    { "kind": "item", "candidate_ids": ["goblet", "midas_goblet"] },
+    { "kind": "potion", "id": "excellence_flask" },
+    { "kind": "item", "id": "brass_shield" },
+    { "kind": "item", "id": "midas_diary" },
+    { "kind": "item", "id": "hoard" }
+  ]
+}
