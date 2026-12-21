@@ -1,2 +1,2 @@
-# Explicit trust, independent of CLA status. One GitHub login per line.
+# Explicit trust. One GitHub login per line.
 # Example: github:octocat
