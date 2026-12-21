@@ -1,5 +1,6 @@
 {
   "id": "stormguard",
+  "aliases": ["storm_guard"],
   "display_name": "Stormguard",
   "locale_key": "storm_guard",
   "rarity": "Epic",

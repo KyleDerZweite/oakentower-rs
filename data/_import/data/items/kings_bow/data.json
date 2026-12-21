@@ -1,5 +1,6 @@
 {
   "id": "kings_bow",
+  "aliases": ["king's_bow", "king_s_bow"],
   "display_name": "King's Bow",
   "locale_key": "king_s_bow",
   "rarity": "Epic",

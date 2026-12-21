@@ -6,6 +6,7 @@ and items from item records as the single source of truth.
 """
 import collections
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,12 @@ def main() -> int:
         pack = json.loads(pack_file.read_text(encoding="utf-8"))
         pid = pack["id"]
         items = sorted(set(by_pack.get(pid, [])))
+        readme = pack_file.with_name("README.md")
+        if readme.exists():
+            text = readme.read_text(encoding="utf-8")
+            refreshed = re.sub(r"^\d+ items$", f"{len(items)} items", text, flags=re.MULTILINE)
+            if refreshed != text:
+                readme.write_text(refreshed, encoding="utf-8")
         changed = (pack.get("items") != items) or (pack.get("item_count") != len(items))
         if changed:
             pack["item_count"] = len(items)

@@ -1,5 +1,6 @@
 {
   "id": "war_bow",
+  "aliases": ["warbow"],
   "display_name": "War Bow",
   "locale_key": "warbow",
   "rarity": "Rare",

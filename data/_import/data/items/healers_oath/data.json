@@ -1,5 +1,6 @@
 {
   "id": "healers_oath",
+  "aliases": ["healer's_oath", "healer_s_oath"],
   "display_name": "Healer's Oath",
   "locale_key": "healer_s_oath",
   "rarity": "Rare",

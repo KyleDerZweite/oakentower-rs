@@ -7,7 +7,10 @@ repository.
 
 Working assumptions used when updating records from partial sources (for
 example patch notes without full star-tier breakdowns). Verify against the game
-whenever possible.
+whenever possible. The following assumptions apply to numeric fields in
+`star_stats` relative to star level `0`. They do not apply to numbers in
+ability text. Check only fields present on the item and flag partial coverage
+across star levels for review.
 
 - Item `cooldown` and `charges` do not change with star level (`x1`).
 - Standard item `cost` scales by `x3`, `x6`, and `x12` at star levels `1`, `2`,

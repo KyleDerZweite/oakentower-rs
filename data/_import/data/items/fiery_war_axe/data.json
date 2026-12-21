@@ -1,5 +1,6 @@
 {
   "id": "fiery_war_axe",
+  "aliases": ["flamy_war_axe"],
   "display_name": "Fiery War Axe",
   "locale_key": "flamy_war_axe",
   "rarity": "Legendary",

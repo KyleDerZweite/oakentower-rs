@@ -5,7 +5,7 @@
   "rarity": "Rare",
   "damage_type": "Melee",
   "tags": ["Dagger", "Fairy"],
-  "packs": ["Crystal"],
+  "packs": ["Crystal", "Fairy"],
   "availability": "shop_pool",
   "star_stats": {
     "0": {

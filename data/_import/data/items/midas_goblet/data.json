@@ -1,5 +1,6 @@
 {
   "id": "midas_goblet",
+  "aliases": ["goblet_midas", "midas'_goblet"],
   "display_name": "Midas' Goblet",
   "locale_key": "goblet_midas",
   "rarity": "Rare",

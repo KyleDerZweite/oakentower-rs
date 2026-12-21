@@ -1,5 +1,6 @@
 {
   "id": "dragons_call",
+  "aliases": ["dragon's_call", "dragon_s_call", "dragon_s_edge"],
   "display_name": "Dragon's Call",
   "locale_key": "dragon_s_edge",
   "rarity": "Legendary",

@@ -1,5 +1,6 @@
 {
   "id": "kings_shield",
+  "aliases": ["king's_shield", "king_s_shield"],
   "display_name": "King's Shield",
   "locale_key": "king_s_shield",
   "rarity": "Common",

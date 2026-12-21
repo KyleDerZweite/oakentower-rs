@@ -5,7 +5,7 @@
   "rarity": "Legendary",
   "damage_type": "Ranged",
   "tags": ["Magic", "Fairy"],
-  "packs": ["Neutral"],
+  "packs": ["Fairy"],
   "availability": "shop_pool",
   "star_stats": {
     "0": {

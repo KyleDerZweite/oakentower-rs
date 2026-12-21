@@ -1,5 +1,6 @@
 {
   "id": "kings_blade",
+  "aliases": ["king's_blade", "king_s_blade"],
   "display_name": "King's Blade",
   "locale_key": "king_s_blade",
   "rarity": "Common",

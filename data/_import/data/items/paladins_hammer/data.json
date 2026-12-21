@@ -1,5 +1,6 @@
 {
   "id": "paladins_hammer",
+  "aliases": ["paladin's_hammer", "paladin_s_hammer"],
   "display_name": "Paladin's Hammer",
   "locale_key": "paladin_s_hammer",
   "rarity": "Common",

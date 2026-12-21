@@ -5,7 +5,7 @@
 
 | Name | Details |
 | :---: | --- |
-| [Common](common/data.json) | 40 items |
+| [Common](common/data.json) | 39 items |
 | [Rare](rare/data.json) | 49 items |
 | [Epic](epic/data.json) | 50 items |
 | [Legendary](legendary/data.json) | 40 items |

@@ -5,7 +5,7 @@
   "rarity": "Legendary",
   "damage_type": "Melee",
   "tags": ["Dagger", "Vampire"],
-  "packs": ["Neutral"],
+  "packs": ["Vampire"],
   "availability": "shop_pool",
   "intrinsic_lifesteal": true,
   "star_stats": {

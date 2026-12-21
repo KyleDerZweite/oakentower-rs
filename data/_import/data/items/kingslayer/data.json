@@ -1,5 +1,6 @@
 {
   "id": "kingslayer",
+  "aliases": ["dragon_slayer"],
   "display_name": "Kingslayer",
   "locale_key": "dragon_slayer",
   "rarity": "Legendary",

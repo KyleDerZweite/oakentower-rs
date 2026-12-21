@@ -5,7 +5,7 @@
   "rarity": "Common",
   "damage_type": "Melee",
   "tags": ["Spell", "Fairy"],
-  "packs": ["Holy"],
+  "packs": ["Holy", "Fairy"],
   "availability": "shop_pool",
   "star_stats": {
     "0": {

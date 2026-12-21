@@ -1,11 +1,10 @@
 {
   "id": "magic",
   "display_name": "Magic",
-  "item_count": 14,
+  "item_count": 13,
   "items": [
     "crook",
     "enchanted_deck",
-    "fluffehs_crook",
     "icicle",
     "mimic_rod",
     "moonveil",

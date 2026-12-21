@@ -1,5 +1,6 @@
 {
   "id": "dragon_orb",
+  "aliases": ["life_essence"],
   "display_name": "Dragon Orb",
   "locale_key": "life_essence",
   "rarity": "Epic",

@@ -1,5 +1,6 @@
 {
   "id": "dark_necklace",
+  "aliases": ["cursed_necklace"],
   "display_name": "Dark Necklace",
   "locale_key": "cursed_necklace",
   "rarity": "Epic",

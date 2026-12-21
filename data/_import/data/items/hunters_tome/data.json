@@ -1,5 +1,6 @@
 {
   "id": "hunters_tome",
+  "aliases": ["hunter's_tome", "hunter_s_tome"],
   "display_name": "Hunter's Tome",
   "locale_key": "hunter_s_tome",
   "rarity": "Rare",

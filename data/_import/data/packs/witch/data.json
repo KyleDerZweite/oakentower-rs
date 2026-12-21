@@ -1,18 +1,17 @@
 {
   "id": "witch",
   "display_name": "Witch",
-  "item_count": 10,
+  "item_count": 9,
   "items": [
     "brew_today",
     "candle",
     "cauldron",
     "crook",
-    "fluffehs_crook",
     "nightbloom",
     "potion_belt",
     "simple_curses",
     "wand",
     "wicked_staff"
   ],
-  "description": "The Witch pack in Oaken Tower contains 10 items."
+  "description": "The Witch pack in Oaken Tower contains 9 items."
 }

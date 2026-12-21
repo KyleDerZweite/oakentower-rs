@@ -1,5 +1,6 @@
 {
   "id": "stormpike",
+  "aliases": ["storm_pike"],
   "display_name": "Stormpike",
   "locale_key": "storm_pike",
   "rarity": "Epic",

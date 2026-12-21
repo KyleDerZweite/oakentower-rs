@@ -29,11 +29,65 @@ VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
 
 
+def check_items(items: dict, packs: dict) -> list[str]:
+    errors = []
+    keys = set(items)
+    expected = {pid: [] for pid in packs}
+    stars = set("0123")
+    for iid, item in sorted(items.items()):
+        if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", iid):
+            errors.append(f"{iid}: invalid item ID")
+        for field in ("display_name", "locale_key", "rarity", "availability", "damage_type"):
+            if field == "damage_type" and field not in item:
+                continue
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                errors.append(f"{iid}: invalid {field}")
+        if type(item.get("intrinsic_lifesteal", False)) is not bool:
+            errors.append(f"{iid}: invalid intrinsic_lifesteal")
+        for field in ("aliases", "tags", "packs"):
+            values = item.get(field, [])
+            if (not isinstance(values, list) or (field != "aliases" and not values)
+                    or any(not isinstance(v, str) or not v.strip() for v in values)
+                    or len(values) != len(set(values))):
+                errors.append(f"{iid}: invalid or duplicate {field}")
+                continue
+            if field == "aliases":
+                if item.get("locale_key") != iid and item.get("locale_key") not in values:
+                    errors.append(f"{iid}: missing locale key alias")
+                for key in values:
+                    if not re.fullmatch(r"[a-z0-9_']+", key) or key in keys:
+                        errors.append(f"{iid}: invalid or conflicting alias {key!r}")
+                    keys.add(key)
+            if field == "packs":
+                for name in values:
+                    pid = name.lower().replace(" ", "_")
+                    if pid not in packs:
+                        errors.append(f"{iid}: unknown pack {name!r}")
+                    else:
+                        expected[pid].append(iid)
+        stats = item.get("star_stats")
+        if (not isinstance(stats, dict) or set(stats) != stars
+                or any(not isinstance(row, dict) or "cost" not in row
+                       or any(type(v) not in (int, float) for v in row.values())
+                       for row in stats.values())):
+            errors.append(f"{iid}: invalid star_stats")
+        abilities = item.get("abilities")
+        if (not isinstance(abilities, dict) or not set(abilities) <= stars
+                or any(not isinstance(v, str) for v in abilities.values())):
+            errors.append(f"{iid}: invalid abilities")
+    for pid, ids in expected.items():
+        pack = packs[pid]
+        if pack.get("items") != ids or pack.get("item_count") != len(ids):
+            errors.append(f"{pid}: pack membership or count differs from items, run sync_packs.py")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
 
     # 1. Subdir collections: valid JSON and id == dir.name
-    item_ids: set[str] = set()
+    items = {}
+    packs = {}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
@@ -49,12 +103,17 @@ def main() -> int:
             except Exception as exc:
                 errors.append(f"invalid JSON {data_file.relative_to(ROOT)}: {exc}")
                 continue
+            if not isinstance(obj, dict):
+                errors.append(f"expected object in {data_file.relative_to(ROOT)}")
+                continue
             if obj.get("id") != entry_dir.name:
                 errors.append(f"id mismatch in {data_file.relative_to(ROOT)}: {obj.get('id')!r} != {entry_dir.name!r}")
             if "—" in text:
                 errors.append(f"em-dash in {data_file.relative_to(ROOT)}")
             if col == "items":
-                item_ids.add(entry_dir.name)
+                items[entry_dir.name] = obj
+            elif col == "packs":
+                packs[entry_dir.name] = obj
 
     # 2. Build codes: valid UTF-8 JSON
     bc_dir = DATA / "build-codes"
@@ -74,19 +133,7 @@ def main() -> int:
             except Exception as exc:
                 errors.append(f"invalid locale JSON {jf.relative_to(ROOT)}: {exc}")
 
-    # 4. Pack/item cross-references
-    packs_dir = DATA / "packs"
-    if packs_dir.is_dir() and item_ids:
-        packed: set[str] = set()
-        for pf in sorted(packs_dir.glob("*/data.json")):
-            pack = json.loads(pf.read_text(encoding="utf-8"))
-            for iid in pack.get("items", []):
-                if iid not in item_ids:
-                    errors.append(f"pack {pack['id']} references unknown item {iid}")
-                packed.add(iid)
-        orphans = sorted(item_ids - packed)
-        if orphans:
-            errors.append(f"items missing from all packs ({len(orphans)}): {', '.join(orphans[:10])}")
+    errors.extend(check_items(items, packs))
 
     # 5. Markdown links, em-dashes, and version literals
     md_files = (
@@ -119,7 +166,7 @@ def main() -> int:
         print(f"validate failed with {len(errors)} error(s)", file=sys.stderr)
         return 1
 
-    print(f"validate passed ({len(item_ids)} items checked, 0 errors)")
+    print(f"validate passed ({len(items)} items checked, 0 errors)")
     return 0
 
 

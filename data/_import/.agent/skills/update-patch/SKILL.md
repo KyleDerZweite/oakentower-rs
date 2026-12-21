@@ -31,6 +31,11 @@ Source priority when values disagree:
 3. Official wiki (`oakentower.wiki.gg`)
 4. Community sites (`oaken.gg`, etc.)
 
+For every patch, run the check-domain skill in
+`.agent/skills/check-domain/SKILL.md` after editing records. Include coverage,
+exceptions and unresolved findings in the PR. Follow the item schema in
+`docs/internals/02_item_schema.md` and preserve existing aliases.
+
 Run `python3 scripts/sync_packs.py`, `python3 scripts/gallery.py`, and
 `python3 scripts/validate.py` and include the updated files in the patch.
 Review added, changed and deleted records against the patch. Check JSON,
@@ -46,8 +51,8 @@ em-dashes).
 
 When an announcement states an unambiguous numeric change (for example
 `4s -> 5s` cooldown or `30 -> 25` gold cost), update the matching record in
-`data/` directly, scaling star tiers consistently (`cost`: x3/x6/x12,
-`damage`: x2/x4/x8) and flagging derived values for in-game verification.
+`data/` directly. Consult `docs/internals/01_domain.md` before deriving any
+other values. Flag derived values in the PR for in-game verification.
 Leave ambiguous reworks or missing sprites flagged for review.
 
 For any `{STEAM_CLAN_IMAGE}/...` references in the post, download them from

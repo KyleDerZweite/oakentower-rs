@@ -13,7 +13,7 @@
 | [Dagger](dagger/data.json) | 15 items |
 | [Fairy](fairy/data.json) | 9 items |
 | [Mace](mace/data.json) | 13 items |
-| [Magic](magic/data.json) | 14 items |
+| [Magic](magic/data.json) | 13 items |
 | [Orb](orb/data.json) | 7 items |
 | [Potion](potion/data.json) | 1 items |
 | [Relic](relic/data.json) | 1 items |

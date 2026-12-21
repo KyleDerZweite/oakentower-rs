@@ -1,5 +1,6 @@
 {
   "id": "marrow",
+  "aliases": ["m'arrow", "m_arrow"],
   "display_name": "M'Arrow",
   "locale_key": "marrow",
   "rarity": "Common",

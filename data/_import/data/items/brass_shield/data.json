@@ -1,5 +1,6 @@
 {
   "id": "brass_shield",
+  "aliases": ["nugget"],
   "display_name": "Brass Shield",
   "locale_key": "nugget",
   "rarity": "Rare",

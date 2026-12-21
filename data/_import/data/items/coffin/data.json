@@ -5,7 +5,7 @@
   "rarity": "Epic",
   "damage_type": "Melee",
   "tags": ["Shield", "Vampire"],
-  "packs": ["Neutral"],
+  "packs": ["Vampire"],
   "availability": "shop_pool",
   "star_stats": {
     "0": {

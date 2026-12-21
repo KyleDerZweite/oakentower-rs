@@ -1,11 +1,12 @@
 {
   "id": "vlado_s_mirror",
+  "aliases": ["vlado's_mirror", "vlados_mirror"],
   "display_name": "Vlado's Mirror",
   "locale_key": "vlado_s_mirror",
   "rarity": "Epic",
   "damage_type": "Melee",
   "tags": ["Shield", "Vampire"],
-  "packs": ["Neutral"],
+  "packs": ["Vampire"],
   "availability": "shop_pool",
   "star_stats": {
     "0": {

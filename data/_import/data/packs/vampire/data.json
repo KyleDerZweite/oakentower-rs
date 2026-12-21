@@ -1,7 +1,17 @@
 {
   "id": "vampire",
   "display_name": "Vampire",
-  "item_count": 0,
-  "items": [],
-  "description": "The Vampire pack in Oaken Tower contains 0 items."
+  "item_count": 9,
+  "items": [
+    "blood_pact",
+    "coffin",
+    "crimson_amulet",
+    "dread",
+    "hand_of_blood",
+    "red_rose",
+    "sanguine_blade",
+    "stake",
+    "vlado_s_mirror"
+  ],
+  "description": "The Vampire pack in Oaken Tower contains 9 items."
 }

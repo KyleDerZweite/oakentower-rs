@@ -2,7 +2,7 @@
   "id": "common",
   "display_name": "Common",
   "order": 0,
-  "item_count": 40,
+  "item_count": 39,
   "items": [
     "arcane_mace",
     "bone_club",
@@ -15,7 +15,6 @@
     "elven_shield",
     "fairytale",
     "flare",
-    "fluffehs_crook",
     "glass_knife",
     "healing_word",
     "honing_steel",
