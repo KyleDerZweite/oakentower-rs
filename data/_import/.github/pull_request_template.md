@@ -14,4 +14,4 @@
 ## Checks
 
 - [ ] `python3 scripts/validate.py` passes and the diff contains only the intended change.
-- [ ] Run `python3 scripts/sync_packs.py` and `python3 scripts/gallery.py` when catalog records change, or `python3 scripts/format_json.py` when `data/build-codes/` changes.
+- [ ] Run `python3 scripts/sync_collections.py` and `python3 scripts/gallery.py` when catalog records change, or `python3 scripts/format_json.py` when `data/build-codes/` changes.

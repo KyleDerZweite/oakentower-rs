@@ -36,11 +36,14 @@ For every patch, run the check-domain skill in
 exceptions and unresolved findings in the PR. Follow the item schema in
 `docs/internals/02_item_schema.md` and preserve existing aliases.
 
-Run `python3 scripts/sync_packs.py`, `python3 scripts/gallery.py`, and
+Run `python3 scripts/sync_collections.py`, `python3 scripts/gallery.py`, and
 `python3 scripts/validate.py` and include the updated files in the patch.
 Review added, changed and deleted records against the patch. Check JSON,
 references and sprite changes. Show the diff before committing. After approval,
-make one commit and tag game/<version>. Keep older snapshots only in Git.
+make one commit and tag `game/<version>`. Tags are immutable; if a post-tag
+data correction is needed for the same game version, create a new revision tag
+such as `game/<version>-r2` instead of moving the existing tag. Keep older
+snapshots only in Git.
 
 ## Patch notes
 

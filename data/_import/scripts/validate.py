@@ -29,10 +29,13 @@ VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
 
 
-def check_items(items: dict, packs: dict) -> list[str]:
+def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[str]:
     errors = []
     keys = set(items)
-    expected = {pid: [] for pid in packs}
+    streamer_renames_seen: dict[str, str] = {}
+    expected_packs = {pid: [] for pid in packs}
+    expected_tags = {tid: [] for tid in tags}
+    expected_rarities = {rid: [] for rid in rarities}
     stars = set("0123")
     for iid, item in sorted(items.items()):
         if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", iid):
@@ -42,8 +45,29 @@ def check_items(items: dict, packs: dict) -> list[str]:
                 continue
             if not isinstance(item.get(field), str) or not item[field].strip():
                 errors.append(f"{iid}: invalid {field}")
+        rarity = item.get("rarity")
+        if isinstance(rarity, str) and rarity.strip():
+            rid = rarity.strip().lower().replace(" ", "_")
+            if rid not in rarities:
+                errors.append(f"{iid}: unknown rarity {rarity!r}")
+            else:
+                expected_rarities[rid].append(iid)
         if type(item.get("intrinsic_lifesteal", False)) is not bool:
             errors.append(f"{iid}: invalid intrinsic_lifesteal")
+        if "streamer_renames" in item:
+            renames = item["streamer_renames"]
+            if (not isinstance(renames, list) or not renames
+                    or any(not isinstance(v, str) or not v.strip() for v in renames)
+                    or len(renames) != len(set(renames))):
+                errors.append(f"{iid}: invalid or duplicate streamer_renames")
+            else:
+                for name in renames:
+                    if name in streamer_renames_seen:
+                        errors.append(
+                            f"{iid}: duplicate streamer_rename {name!r} (already used by {streamer_renames_seen[name]})"
+                        )
+                    else:
+                        streamer_renames_seen[name] = iid
         for field in ("aliases", "tags", "packs"):
             values = item.get(field, [])
             if (not isinstance(values, list) or (field != "aliases" and not values)
@@ -64,7 +88,14 @@ def check_items(items: dict, packs: dict) -> list[str]:
                     if pid not in packs:
                         errors.append(f"{iid}: unknown pack {name!r}")
                     else:
-                        expected[pid].append(iid)
+                        expected_packs[pid].append(iid)
+            if field == "tags":
+                for name in values:
+                    tid = name.lower().replace(" ", "_")
+                    if tid not in tags:
+                        errors.append(f"{iid}: unknown tag {name!r}")
+                    else:
+                        expected_tags[tid].append(iid)
         stats = item.get("star_stats")
         if (not isinstance(stats, dict) or set(stats) != stars
                 or any(not isinstance(row, dict) or "cost" not in row
@@ -75,10 +106,15 @@ def check_items(items: dict, packs: dict) -> list[str]:
         if (not isinstance(abilities, dict) or not set(abilities) <= stars
                 or any(not isinstance(v, str) for v in abilities.values())):
             errors.append(f"{iid}: invalid abilities")
-    for pid, ids in expected.items():
-        pack = packs[pid]
-        if pack.get("items") != ids or pack.get("item_count") != len(ids):
-            errors.append(f"{pid}: pack membership or count differs from items, run sync_packs.py")
+    for label, col, expected in (
+        ("pack", packs, expected_packs),
+        ("tag", tags, expected_tags),
+        ("rarity", rarities, expected_rarities),
+    ):
+        for cid, ids in expected.items():
+            entry = col[cid]
+            if entry.get("items") != ids or entry.get("item_count") != len(ids):
+                errors.append(f"{cid}: {label} membership or count differs from items, run sync_collections.py")
     return errors
 
 
@@ -88,6 +124,8 @@ def main() -> int:
     # 1. Subdir collections: valid JSON and id == dir.name
     items = {}
     packs = {}
+    tags = {}
+    rarities = {}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
@@ -114,6 +152,10 @@ def main() -> int:
                 items[entry_dir.name] = obj
             elif col == "packs":
                 packs[entry_dir.name] = obj
+            elif col == "tags":
+                tags[entry_dir.name] = obj
+            elif col == "rarities":
+                rarities[entry_dir.name] = obj
 
     # 2. Build codes: valid UTF-8 JSON
     bc_dir = DATA / "build-codes"
@@ -133,7 +175,7 @@ def main() -> int:
             except Exception as exc:
                 errors.append(f"invalid locale JSON {jf.relative_to(ROOT)}: {exc}")
 
-    errors.extend(check_items(items, packs))
+    errors.extend(check_items(items, packs, tags, rarities))
 
     # 5. Markdown links, em-dashes, and version literals
     md_files = (

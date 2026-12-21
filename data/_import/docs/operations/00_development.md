@@ -1,6 +1,6 @@
 # Working with records
 
-Edit data.json directly. Run `python3 scripts/sync_packs.py`,
+Edit data.json directly. Run `python3 scripts/sync_collections.py`,
 `python3 scripts/gallery.py`, and `python3 scripts/validate.py` from the
 repository root after catalog changes. Review each updated gallery in
 `data/<collection>/README.md`. All scripts need only Python 3.

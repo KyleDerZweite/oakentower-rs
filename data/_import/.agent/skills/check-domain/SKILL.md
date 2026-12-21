@@ -25,7 +25,7 @@ and update every affected surface before committing:
 
 1. Affected records under `data/`, including previously derived values.
    Check the item schema, aliases and references across this repository.
-2. Derived collections via `python3 scripts/sync_packs.py`.
+2. Derived collections via `python3 scripts/sync_collections.py`.
 3. Generated catalog tables via `python3 scripts/gallery.py`.
 4. `docs/internals/01_domain.md` (record the exception or narrow the rule).
 5. `docs/internals/00_glossary.md` if a term or alias changed.

@@ -30,7 +30,9 @@
 [GAME_VERSION](GAME_VERSION) identifies the snapshot currently stored on `main`
 (not necessarily the newest game release). Older snapshots live in Git tags.
 Use `git tag --list 'game/*'` to find a patch, then read a record with
-`git show game/<version>:data/items/voidspike/data.json`.
+`git show game/<version>:data/items/voidspike/data.json`. Tags are immutable;
+post-tag data corrections for the same game version use a revision suffix such
+as `game/<version>-r2`.
 
 See [PATCH-NOTES.md](PATCH-NOTES.md) for the formatted changelog and patch
 history.

@@ -30,7 +30,7 @@ uses `twilight_s_edge`.
 
 ## Pack membership
 
-Edit `packs` on the item, then run `python3 scripts/sync_packs.py`.
+Edit `packs` on the item, then run `python3 scripts/sync_collections.py`.
 Lowercase each pack key and replace spaces with underscores to resolve its ID.
 For example, `Frosty` resolves to `frosty`, displayed as Frost.
 Pack records list sorted canonical item IDs. A tag alone does not establish
