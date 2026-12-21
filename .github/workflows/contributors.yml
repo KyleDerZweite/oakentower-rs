@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   labels:
-    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
+    if: >-
+      (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&
+      (github.event.pull_request.user.id || github.event.issue.user.id || 0) != github.event.repository.owner.id
     runs-on: ubuntu-latest
     steps:
       # No checkout or execution of PR code. Read policy from the default branch.
@@ -33,6 +35,7 @@ jobs:
               .split(/\r?\n/).map(line => line.trim().toLowerCase()));
             const event = context.payload.pull_request || context.payload.issue;
             const open = (await list(pulls.list, { state: 'open' }))
+              .filter(pr => pr.user.type === 'User' && pr.user.id !== context.payload.repository.owner.id)
               .filter(pr => !event || pr.user.id === event.user.id);
             if (!open.length) return;
             const statement = 'I agree to the ' + repo.owner + '/' + repo.repo + ' Individual CLA v3.0 for my current and future contributions to this repository.';
@@ -40,17 +43,13 @@ jobs:
               .some(c => c.user?.id === pr.user.id && c.body?.trim() === statement &&
                 (!pr.merged_at || Date.parse(c.updated_at) <= Date.parse(pr.merged_at)));
             const accepted = new Set();
-            if (open.some(pr => pr.user.id !== context.payload.repository.owner.id && pr.user.type === 'User')) {
-              for (const pr of await list(pulls.list, { state: 'closed' })) {
-                if (pr.merged_at && !accepted.has(pr.user.id) &&
-                    open.some(o => o.user.id === pr.user.id) && await signed(pr)) accepted.add(pr.user.id);
-              }
+            for (const pr of await list(pulls.list, { state: 'closed' })) {
+              if (pr.merged_at && !accepted.has(pr.user.id) &&
+                  open.some(o => o.user.id === pr.user.id) && await signed(pr)) accepted.add(pr.user.id);
             }
             for (const pr of open) {
-              if (pr.user.type !== 'User') continue;
-              const owner = pr.user.id === context.payload.repository.owner.id;
-              const vouched = owner || trusted.has('github:' + pr.user.login.toLowerCase());
-              const ok = owner || accepted.has(pr.user.id) || await signed(pr);
+              const vouched = trusted.has('github:' + pr.user.login.toLowerCase());
+              const ok = accepted.has(pr.user.id) || await signed(pr);
               const target = { ...repo, issue_number: pr.number };
               const current = new Set((await list(issues.listLabelsOnIssue, target)).map(l => l.name));
               for (const [name, wanted] of Object.entries({

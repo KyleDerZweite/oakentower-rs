@@ -38,5 +38,6 @@ Review entries when usernames change. A merge never grants trust.
 
 Labels are advisory. Maintainers must verify acceptance before merging,
 including for co-authors, who are outside the automated PR author check.
-The owner is exempt and trusted. Bot accounts are skipped.
+Owner and bot PRs are skipped. The original PR comment is the only
+acceptance record. No separate signature database is maintained.
 Run **Contributor labels** manually to refresh all open PRs.
