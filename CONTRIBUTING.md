@@ -3,24 +3,26 @@
 Start with the [README](README.md) and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 For a security concern, use the [private reporting instructions](SECURITY.md).
 
-## Propose a change
+## One problem per pull request
 
-Search existing issues first. For a bug, include a minimal reproduction and
-the version you tested. For a feature, describe who needs it and give an
-example of success. Discuss changes to public interfaces before implementing them.
+Search existing issues and PRs first. Link the issue or provide the smallest
+reproduction you can. Discuss new features and public API changes before
+building them. Keep unrelated cleanup separate.
 
-## Submit a pull request
+## Show the result
 
-1. Create a branch from the default branch in your checkout or fork.
-2. Keep the change focused. Update examples when behavior changes and add
-   a regression test when fixing a bug.
-3. Run the checks documented in the README. For documentation changes,
-   preview the Markdown and follow changed links.
-4. Link the issue, describe the result and list the commands you ran.
-   Identify any checks you skipped and explain why.
+For a simulator change, include a synthetic input, seed where relevant,
+expected result and observed result. Add a deterministic regression test.
+Run the relevant [README checks](README.md), report what you observed and
+explain any skipped checks. Attach review-only evidence to the PR. Remove
+secrets, private paths and identifying details from logs and attachments.
+Keep the branch mergeable and respond to review feedback.
 
-Remove private data from logs and screenshots. Review all generated changes
-before submitting them. You are responsible for the complete diff.
+## Agent-assisted changes
+
+You are responsible for the complete diff. Review generated work and verify
+it yourself. Follow the [agent instructions](AGENTS.md#pull-requests) for
+attribution and review replies. Accept the CLA personally.
 
 ## Contributor labels
 
