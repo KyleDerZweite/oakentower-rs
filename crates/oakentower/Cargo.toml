@@ -9,3 +9,4 @@ publish.workspace = true
 oakentower-combat = { path = "../combat" }
 oakentower-shop = { path = "../shop" }
 oakentower-rng = { path = "../rng" }
+oakentower-catalog = { path = "../catalog" }

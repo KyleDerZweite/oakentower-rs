@@ -1,4 +1,5 @@
 //! Public Rust API shared by the CLI and future WebAssembly bindings.
+pub use oakentower_catalog as catalog;
 pub use oakentower_combat as combat;
 pub use oakentower_rng as rng;
 pub use oakentower_shop as shop;

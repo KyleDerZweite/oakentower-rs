@@ -5,6 +5,8 @@
 
 A pure Rust simulator for Oakentower with a WebAssembly target. The DPS finder will compare builds using deterministic evaluation and search algorithms such as Monte Carlo tree search (MCTS), without trained models.
 
+Static game records come from [oakentower-data](https://github.com/KyleDerZweite/oakentower-data). Pass its checkout root to `oakentower_rs::catalog::Catalog::load`.
+
 ## Try it
 
 Run from the workspace root with stable Rust.
