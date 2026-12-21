@@ -1,22 +1,33 @@
-# Individual Contributor License Agreement v1.0
+# Individual Contributor License Agreement v2.0
 
-This agreement covers my contributions identified in the pull request where
-I accept it, in KyleDerZweite/oakentower-rs or KyleDerZweite/oakhall.
+**Repository** [KyleDerZweite/oakentower-rs](https://github.com/KyleDerZweite/oakentower-rs)
 
-I retain ownership of my work. I grant the project maintainer (KyleDerZweite)
-and recipients of the project a worldwide, perpetual, non-exclusive,
-royalty-free, irrevocable copyright license to use, reproduce, modify,
-display, perform and distribute my contributions under AGPL-3.0-only.
-This agreement grants no separate right to relicense under other terms.
+This agreement applies only to my contributions in the pull request where
+I accept it, solely for the repository named above.
 
-I confirm I have authority to grant these rights, including any required
-employer permission. I identify third-party material and its terms in the
-pull request. This grant excludes that material. I provide my work without
+## Ownership and permission to relicense
+
+I keep ownership of my contributions. I grant KyleDerZweite a perpetual,
+worldwide, non-exclusive, irrevocable, royalty-free copyright license to
+use, reproduce, modify, prepare derivative works of, publicly display,
+perform and distribute my contributions, in source or binary form.
+
+KyleDerZweite may sublicense these rights through multiple tiers and
+license or relicense my contributions and derivative works under any terms,
+including other open source, commercial or proprietary licenses, without
+further permission or payment. This grant is independent of the current
+project license.
+
+## Authority and third-party material
+
+I have authority to grant these rights, including any required employer
+approval. I will identify third-party material and its terms in the pull
+request. The grant excludes that material. I provide my work without
 warranty to the extent permitted by law.
 
 ## Acceptance
 
-Post the following comment from your own GitHub account on each pull request
-you contribute to before merge. Each contributor accepts individually.
+Each contributor must post the following comment from their own account
+on each pull request before merge.
 
-> I agree to the Oakentower Individual CLA v1.0 for my contributions to this pull request.
+> I agree to the KyleDerZweite/oakentower-rs Individual CLA v2.0 for my contributions to this pull request.
