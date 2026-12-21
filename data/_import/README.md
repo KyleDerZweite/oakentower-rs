@@ -4,7 +4,7 @@
 
 <h1 align="center">oakentower-data</h1>
 
-<p align="center">Oaken Tower game data and main sprites for the wiki and simulator.</p>
+<p align="center">OakenTower game data and main sprites.</p>
 
 <p align="center">
   <a href="data/items/README.md"><strong>Items</strong></a> ·
@@ -56,7 +56,7 @@ of issues and pull requests.
 
 If your wiki, simulator, or tool hits a wrong or missing record, fix it upstream
 here instead of keeping a private copy. Humans and coding agents can start with
-a reproducible report or a focused patch—see [CONTRIBUTING.md](CONTRIBUTING.md)
+a reproducible report or a focused patch. See [CONTRIBUTING.md](CONTRIBUTING.md)
 and [AGENTS.md](AGENTS.md).
 
 ## License
