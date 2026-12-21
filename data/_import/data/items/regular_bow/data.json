@@ -1,6 +1,7 @@
 {
   "id": "regular_bow",
   "display_name": "Regular Bow",
+  "streamer_renames": ["Regular Goat"],
   "locale_key": "regular_bow",
   "rarity": "Common",
   "damage_type": "Ranged",

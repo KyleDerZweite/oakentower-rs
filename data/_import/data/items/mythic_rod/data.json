@@ -1,6 +1,7 @@
 {
   "id": "mythic_rod",
   "display_name": "Mythic Rod",
+  "streamer_renames": ["Michuu's Rod"],
   "locale_key": "mythic_rod",
   "rarity": "Epic",
   "damage_type": "Ranged",

@@ -2,6 +2,7 @@
   "id": "dragon_orb",
   "aliases": ["life_essence"],
   "display_name": "Dragon Orb",
+  "streamer_renames": ["Sagon Yorb"],
   "locale_key": "life_essence",
   "rarity": "Epic",
   "damage_type": "Melee",

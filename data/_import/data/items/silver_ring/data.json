@@ -1,6 +1,7 @@
 {
   "id": "silver_ring",
   "display_name": "Silver Ring",
+  "streamer_renames": ["SilverAkcel's Ring"],
   "locale_key": "silver_ring",
   "rarity": "Epic",
   "damage_type": "Melee",

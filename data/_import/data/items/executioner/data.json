@@ -1,6 +1,7 @@
 {
   "id": "executioner",
   "display_name": "Executioner",
+  "streamer_renames": ["Dexecutioner"],
   "locale_key": "executioner",
   "rarity": "Epic",
   "damage_type": "Melee",

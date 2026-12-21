@@ -1,6 +1,7 @@
 {
   "id": "nightquill",
   "display_name": "Nightquill",
+  "streamer_renames": ["Grindquill"],
   "locale_key": "nightquill",
   "rarity": "Epic",
   "damage_type": "Melee",
