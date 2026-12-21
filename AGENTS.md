@@ -2,7 +2,12 @@
 
 Start with the [docs index](docs/README.md) and [development checks](docs/operations/00_development.md).
 
-Combat is the priority.
+Combat is the priority. The CLI benchmark is synthetic. Keep the README status
+aligned with runnable features. Track implementation work in the
+[roadmap](https://github.com/KyleDerZweite/oakentower-rs/issues/1).
+
+`GAME_VERSION` selects the catalog patch. Read item stats from the catalog.
+Keep patch numbers out of general documentation.
 
 ## Terminology
 
@@ -10,6 +15,8 @@ Combat is the priority.
 - **We**, **us** and **maintainers** mean Kyle and the people maintaining oakentower-rs.
 - **User** means the person directing the agent. **Player** means someone playing Oaken Tower.
 - **Agent** means a coding agent working on this repository.
+
+For game and simulator terms, see the [glossary](docs/internals/00_glossary.md).
 
 ## Pull requests
 

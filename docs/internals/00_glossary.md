@@ -1,7 +1,24 @@
-# Glossary
+# Simulator glossary
 
-**Seed** initializes a random stream. Replays also depend on draw order.
+## Game data
 
-**DPS** is total damage divided by elapsed seconds.
+- **Patch** is the game version targeted by [GAME_VERSION](../../GAME_VERSION).
+- **Catalog** is a local snapshot of static game records. Different revisions can share a patch.
+- **ID** is a record's directory name within a collection, such as `bone_club` in `items`.
+- **Star level** is the item's upgrade tier. Level 0 is plain and levels 1 through 3 are upgrades.
+- **Board** is the arrangement of items and their modifiers on one tower.
 
-**Luck** affects rerolls separately from the shop rarity distribution.
+## Combat and replay
+
+- **Cooldown** is the interval between activations. Catalog values use seconds. The benchmark API uses milliseconds.
+- **Hit** is a damage event. A projectile can land later than the activation that launched it.
+- **DPS** is damage per second. The benchmark divides total damage by the entire simulation duration.
+- **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
+- **Benchmark** is a synthetic workload with known inputs and repeatable output.
+- **Fixture** is a test case with starting conditions and independently expected observations.
+- **OTFR** stands for [OakenTower Fight Record](02_otfr.md), the proposed format for replaying a recorded fight.
+
+## Shop
+
+- **Shop odds** are the probabilities of each rarity for one roll at a given level.
+- **Luck** affects lucky rerolls separately from the rarity table. The API reports scheduled gains.

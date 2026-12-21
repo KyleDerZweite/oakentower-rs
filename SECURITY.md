@@ -15,5 +15,3 @@ personal information. Coordinate public disclosure with the maintainers.
 Reports about the project’s own files, build process and distributed
 artifacts are welcome. Include the exact revision if you use a development
 build. No maintenance window has been defined for older versions.
-For a downstream project created from this template, check that project's
-security policy before sharing details.

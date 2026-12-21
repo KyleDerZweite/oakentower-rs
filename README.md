@@ -1,27 +1,45 @@
-<p align="center"><img src="icon.png" width="144" alt="" /></p>
+<p align="center">
+  <img src="icon.png" width="144" alt="oakentower-rs logo" />
+</p>
+
 <h1 align="center">oakentower-rs</h1>
-<p align="center">Shop and combat simulation in Rust</p>
-<p align="center"><a href="LICENSE">AGPL v3</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="docs/README.md">Docs</a></p>
 
-A pure Rust simulator for Oakentower with a WebAssembly target. The DPS finder will compare builds using deterministic evaluation and search algorithms such as Monte Carlo tree search (MCTS), without trained models.
+<p align="center">A Rust simulator for Oaken Tower combat and shop mechanics.</p>
 
-Static game records come from [oakentower-data](https://github.com/KyleDerZweite/oakentower-data). Pass its checkout root to `oakentower_rs::catalog::Catalog::load`.
+<p align="center">
+  <a href="https://github.com/KyleDerZweite/oakentower-rs/issues/1"><strong>Roadmap</strong></a> ·
+  <a href="docs/user/00_cli.md">CLI</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="LICENSE">AGPL v3</a>
+</p>
+
+## Current status
+
+**Early development.** You can run a repeatable damage benchmark, inspect shop
+rarity odds and load item stats from a local catalog. The benchmark uses one
+synthetic attacker. It cannot predict the outcome of an in-game fight.
+
+The next milestone is to replay one recorded fight and identify the first
+event where the simulation differs from the game. Full board simulation,
+build search and browser bindings are still ahead.
 
 ## Try it
 
-Run from the workspace root with stable Rust.
+With stable Rust installed, run these commands from the workspace root.
+Both examples work without game files or a catalog.
 
 ```sh
 cargo run -p oakentower-cli -- combat 42
 # hits=20 damage=270 dps=27.00
+
 cargo run -p oakentower-cli -- shop 3
 # common=54% rare=35% epic=10% legendary=1%
 ```
 
-The combat benchmark uses a synthetic attacker and SplitMix64. It exercises
-deterministic replay.
-Neither example establishes parity with the game.
+See the [CLI guide](docs/user/00_cli.md) for what the numbers mean.
 
-## License
+## Game data
 
-[GNU AGPL v3](LICENSE) (AGPL-3.0-only).
+The Rust API reads static records from a local [oakentower-data](https://github.com/KyleDerZweite/oakentower-data)
+checkout matching [GAME_VERSION](GAME_VERSION). See [Load item stats](docs/user/01_catalog.md).

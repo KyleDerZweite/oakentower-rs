@@ -1,14 +1,20 @@
 # oakentower-rs docs
 
-## Using oakentower-rs
+## Using the simulator
 
-[00 · Replay a benchmark and read shop odds](user/00_cli.md)
+- [00 · Run the CLI](user/00_cli.md)
+- [01 · Load item stats](user/01_catalog.md)
 
-## Working on oakentower-rs
+## Internals
 
-- [Development and verification](operations/00_development.md)
-- [00 · Glossary](internals/00_glossary.md)
-- [01 · Architecture](internals/01_architecture.md)
+- [00 · Simulator glossary](internals/00_glossary.md)
+- [01 · Workspace architecture](internals/01_architecture.md)
 - [02 · OakenTower Fight Record](internals/02_otfr.md)
+
+## Development
+
+- [00 · Development checks](operations/00_development.md)
+- [Contributing](../CONTRIBUTING.md)
+- [Roadmap](https://github.com/KyleDerZweite/oakentower-rs/issues/1)
 
 [Project overview](../README.md)

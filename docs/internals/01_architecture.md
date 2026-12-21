@@ -1,23 +1,26 @@
-# Architecture
+# Workspace architecture
 
 The [CLI](../../apps/cli) calls the [Rust API](../../crates/oakentower).
-Its package name remains `oakentower-rs`. The workspace also reserves a
-[WASM adapter](../../crates/wasm). Empty modules mark boundaries only.
+Its Cargo package is `oakentower-rs` and its Rust import is `oakentower_rs`.
 
-## One fight
+## Available today
 
-[Combat](../../crates/combat) owns fight state, timing, mechanics, effects and
-the result. The order of [RNG](../../crates/rng) draws affects replay.
+- [Combat](../../crates/combat) simulates one periodic attacker. The benchmark
+  passes a seeded SplitMix64 stream from [RNG](../../crates/rng). The
+  `simulate_with_hits` callback exposes the time, draw, crit and damage of each hit.
+- [Shop](../../crates/shop) provides rarity odds and scheduled Luck gains.
+- [Catalog](../../crates/catalog) reads local records for [GAME_VERSION](../../GAME_VERSION).
+  Neither CLI example loads them.
 
-[Model](../../crates/model) holds shared board and inventory types.
-[Catalog](../../crates/catalog) reads game records for the target patch in
-[GAME_VERSION](../../GAME_VERSION).
+## Intended boundaries
 
-## Callers
+A standalone fight takes two boards and an explicit random state. The order
+of RNG draws matters even when probabilities stay the same. A replay needs
+enough timing information to distinguish activation, projectile arrival and
+damage. A final damage total alone cannot identify the first divergence.
 
-- [OTFR](02_otfr.md) checks recorded fights against the resolver.
-- [Search](../../crates/search) evaluates builds without running a full game.
-- [Environment](../../crates/environment) coordinates decisions, [shop](../../crates/shop)
-  actions, fights and persistent rewards. Encounters and choices can interrupt
-  the daily loop. Menu and end screens belong to clients. A fight log is output,
-  independent of progression.
+The remaining crates are scaffolding. [Model](../../crates/model) will share
+board types. [OTFR](02_otfr.md) and [search](../../crates/search) will use
+the same resolver. [Environment](../../crates/environment) will handle
+decisions and progression between fights. The [WASM adapter](../../crates/wasm)
+has no browser API yet.
