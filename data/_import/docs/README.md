@@ -26,4 +26,4 @@ Use `locale_key` to look up translated text in [locales](../data/locales/).
 German uses the original filename `ge.json`. [Build codes](../data/build-codes/README.md)
 are stored per day as `<day>.json`.
 
-[Glossary](internals/00_glossary.md) · [Assumptions](internals/01_assumptions.md) · [Working with records](operations/00_development.md) · [Reuse and licensing](../README.md#license)
+[Glossary](internals/00_glossary.md) · [Domain](internals/01_domain.md) · [Working with records](operations/00_development.md) · [Reuse and licensing](../README.md#license)
