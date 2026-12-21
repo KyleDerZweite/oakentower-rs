@@ -14,11 +14,11 @@
   <a href="docs/README.md">Docs</a>
 </p>
 
-[GAME_VERSION](GAME_VERSION) identifies the snapshot on main. Older snapshots
-live in Git. Use `git tag --list 'game/*'` to find a patch, then read a record
-with `git show game/<version>:data/items/voidspike/data.json`.
+## Versions
 
-[Read the catalog](docs/README.md) · [Work with records](docs/operations/00_development.md)
+[GAME_VERSION](GAME_VERSION) identifies the snapshot on `main`. Older snapshots
+live in Git tags. Use `git tag --list 'game/*'` to find a patch, then read a
+record with `git show game/<version>:data/items/voidspike/data.json`.
 
 ## Fix a record
 
@@ -56,8 +56,8 @@ of issues and pull requests.
 
 If your wiki, simulator, or tool hits a wrong or missing record, fix it upstream
 here instead of keeping a private copy. Humans and coding agents can start with
-a reproducible report or a focused patch. See [CONTRIBUTING.md](CONTRIBUTING.md)
-and [AGENTS.md](AGENTS.md).
+a reproducible report or a focused patch. See [CONTRIBUTING.md](CONTRIBUTING.md),
+[AGENTS.md](AGENTS.md) and [working with records](docs/operations/00_development.md).
 
 ## License
 

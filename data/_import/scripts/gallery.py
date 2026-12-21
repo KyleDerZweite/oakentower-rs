@@ -47,13 +47,13 @@ def containers(group, rows):
         yield "|:---:|:---:|---|---|"
         for row in sorted(rows, key=lambda x: x.get("merge_level", {}).get("min", 0 if "merge_level" in x else 99)):
             if "linked_item" in row:
-                yield f'| {link(row)} | — | Sell | [Sale rewards](../items/{row["linked_item"]}/data.json) |'
+                yield f'| {link(row)} | N/A | Sell | [Sale rewards](../items/{row["linked_item"]}/data.json) |'
                 continue
             levels = row.get("merge_level", {})
             bounds = "–".join(str(levels[k]) for k in ("min", "max") if k in levels)
             if len(levels) == 1:
                 bounds = ("≥ " if "min" in levels else "≤ ") + bounds
-            yield f'| {link(row)} | {bounds or "—"} | {row["selections"]} of {row["offers"]} | {len(row["candidates"])} candidates |'
+            yield f'| {link(row)} | {bounds or "N/A"} | {row["selections"]} of {row["offers"]} | {len(row["candidates"])} candidates |'
 
 
 for group, title in PAGES.items():

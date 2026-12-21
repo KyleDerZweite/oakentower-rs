@@ -10,6 +10,6 @@ Candidate counts exclude live modifiers. Select a sprite to open its data.
 | [<img src="rare/sprite.webp" width="56" alt=""><br>Rare Chest](rare/data.json) | ≤ 2 | 1 of 3 | 49 candidates |
 | [<img src="epic/sprite.webp" width="56" alt=""><br>Epic Chest](epic/data.json) | 3–4 | 1 of 3 | 50 candidates |
 | [<img src="legendary/sprite.webp" width="56" alt=""><br>Legendary Chest](legendary/data.json) | ≥ 5 | 1 of 3 | 39 candidates |
-| [<img src="cursed/sprite.webp" width="56" alt=""><br>Cursed Chest](cursed/data.json) | — | 1 of 3 | 5 candidates |
-| [<img src="essence/sprite.webp" width="56" alt=""><br>Essence Chest](essence/data.json) | — | 1 of 2 | 14 candidates |
-| [<img src="treasure_chest/sprite.webp" width="56" alt=""><br>Treasure Chest](treasure_chest/data.json) | — | Sell | [Sale rewards](../items/treasure_chest/data.json) |
+| [<img src="cursed/sprite.webp" width="56" alt=""><br>Cursed Chest](cursed/data.json) | N/A | 1 of 3 | 5 candidates |
+| [<img src="essence/sprite.webp" width="56" alt=""><br>Essence Chest](essence/data.json) | N/A | 1 of 2 | 14 candidates |
+| [<img src="treasure_chest/sprite.webp" width="56" alt=""><br>Treasure Chest](treasure_chest/data.json) | N/A | Sell | [Sale rewards](../items/treasure_chest/data.json) |
