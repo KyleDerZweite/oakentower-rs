@@ -54,24 +54,10 @@ of issues and pull requests.
 
 ## Contributing
 
-If your wiki, simulator, or tool runs into a wrong or missing record, consider
-contributing the correction upstream. Humans and coding agents can start with a
-reproducible discrepancy report or a focused patch. If you are working with an
-agent, review [AGENTS.md](AGENTS.md) and
-[working with records](docs/operations/00_development.md) for repository rules
-and verification steps.
-
-- **Triage & reproduction:** Confirm the discrepancy against current `main` and
-  the snapshot in [GAME_VERSION](GAME_VERSION) before proposing a fix. State
-  the collection (`items`, `potions`, `chest`, or `presents`), directory ID,
-  affected field (e.g. `star_stats["2"].damage` or `base_pool`), observed game
-  version, and any active buffs, packs, or perks.
-- **Pull requests:** Keep changes focused on a single record or patch slice,
-  preserve reward pool order and duplicates, leave original locale bytes and
-  filenames untouched, and keep raw extractions and private evidence out of
-  issues and PRs. Document the exact commands and checks you ran (such as
-  `python3 -m json.tool`, `python3 scripts/gallery.py` when galleries change,
-  and `git diff`).
+If your wiki, simulator, or tool hits a wrong or missing record, fix it upstream
+here instead of keeping a private copy. Humans and coding agents can start with
+a reproducible report or a focused patch—see [CONTRIBUTING.md](CONTRIBUTING.md)
+and [AGENTS.md](AGENTS.md).
 
 ## License
 

@@ -6,6 +6,10 @@ without sprites. GAME_VERSION is the only place for a literal game version.
 Preserve original locale bytes and filenames. Keep raw extractions private.
 Bocary assets and game data are outside the CC BY-NC 4.0 grant.
 
+If a downstream project hits a wrong or missing record, prefer contributing a
+focused fix or reproducible issue upstream instead of patching a private copy.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for triage and PR requirements.
+
 ## Terminology
 
 - **You** are the agent reading this file.
