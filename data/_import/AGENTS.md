@@ -10,6 +10,11 @@ If a downstream project hits a wrong or missing record, prefer contributing a
 focused fix or reproducible issue upstream instead of patching a private copy.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for triage and PR requirements.
 
+## Style
+
+Do not use em-dashes (`—`). Use periods, commas, or colons instead. Use `N/A`
+for empty table placeholders.
+
 ## Terminology
 
 - **You** are the agent reading this file.

@@ -1,0 +1,43 @@
+name: Data discrepancy
+description: Report a wrong or missing record in the current catalog
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Compare your observation against `GAME_VERSION` before reporting.
+        Keep raw extractions and private evidence out of issues.
+  - type: dropdown
+    id: collection
+    attributes:
+      label: Collection
+      options:
+        - items
+        - potions
+        - chest
+        - presents
+        - locales
+        - build-codes
+    validations:
+      required: true
+  - type: input
+    id: record
+    attributes:
+      label: Directory ID and field
+      placeholder: voidspike / star_stats["2"].damage
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Observed game version
+      placeholder: Match GAME_VERSION or note the version you saw
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observation and reproduction
+      description: State old vs. new value and any active buffs, packs, or perks.
+    validations:
+      required: true

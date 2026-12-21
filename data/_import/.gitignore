@@ -1,8 +1,3 @@
-# Environment & Secrets
-.env
-.env.*
-!.env.example
-
 # OS & Editor
 .DS_Store
 Thumbs.db
@@ -10,18 +5,9 @@ Thumbs.db
 .idea/
 *.swp
 
-# Build & Dependencies
-node_modules/
-dist/
-build/
-target/
+# Python
 __pycache__/
 *.py[cod]
-.venv/
-.pytest_cache/
 
-# Local Data & Logs
+# Local scratch & logs
 *.log
-*.db
-*.sqlite
-*.duckdb

@@ -14,7 +14,7 @@ Candy rewards are named inline. [Leftover Package](../data/presents/leftover_pac
 uses live rarity pools.
 
 Use `locale_key` to look up translated text in [locales](../data/locales/).
-German uses the original filename `ge.json`. [Build codes](../data/build-codes/)
-are available only when shipped with the game.
+German uses the original filename `ge.json`. [Build codes](../data/build-codes/README.md)
+are stored per day as `<day>.json`.
 
 [Glossary](internals/00_glossary.md) · [Working with records](operations/00_development.md) · [Reuse and licensing](../README.md#license)

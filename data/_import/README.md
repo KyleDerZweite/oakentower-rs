@@ -11,6 +11,8 @@
   <a href="data/potions/README.md">Potions</a> ·
   <a href="data/chest/README.md">Chests</a> ·
   <a href="data/presents/README.md">Presents</a> ·
+  <a href="data/locales/">Locales</a> ·
+  <a href="data/build-codes/README.md">Build codes</a> ·
   <a href="docs/README.md">Docs</a>
 </p>
 

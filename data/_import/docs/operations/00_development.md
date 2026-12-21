@@ -22,4 +22,8 @@ confirmation. If a reward has multiple possible IDs, keep them together in
 
 Keep the local README and sprite consistent with the record. Check the rights
 holder and permission for each asset privately. Exclude unreviewed artwork
-and raw research files. Avoid running formatters over locales or build codes.
+and raw research files. Never run formatters over `data/locales/`.
+
+For `data/build-codes/*.json`, run `python3 scripts/format_json.py` (2-space
+indent, LF, trailing newline). Enable the pre-commit hook with
+`git config core.hooksPath .githooks`.

@@ -13,7 +13,7 @@ trim_trailing_whitespace = false
 indent_style = space
 indent_size = 2
 
-[data/{locales,build-codes}/*.json]
+[data/locales/*.json]
 end_of_line = unset
 insert_final_newline = unset
 trim_trailing_whitespace = unset
