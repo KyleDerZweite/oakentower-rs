@@ -1,0 +1,9 @@
+{
+  "id": "shield",
+  "display_name": "Shield Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+10 Shield",
+  "scaling": "+5 every 3 days",
+  "description": "The Shield Slot is a tower slot in Oaken Tower. It grants the item placed in it Shield, which absorbs damage before it reaches your HP, and the amount grows every few days."
+}

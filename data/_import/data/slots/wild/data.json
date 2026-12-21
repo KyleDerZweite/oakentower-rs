@@ -1,0 +1,9 @@
+{
+  "id": "wild",
+  "display_name": "Wild Slot",
+  "category": "Daily effect",
+  "applies_to": "Any item",
+  "effect": "Becomes a random item each day",
+  "scaling": "Daily",
+  "description": "The Wild Slot is a tower slot in Oaken Tower. Each day it permanently transforms the item placed in it into a plain random item."
+}

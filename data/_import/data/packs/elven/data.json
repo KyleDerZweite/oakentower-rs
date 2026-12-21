@@ -1,0 +1,18 @@
+{
+  "id": "elven",
+  "display_name": "Elven",
+  "item_count": 10,
+  "items": [
+    "elven_shield",
+    "elvish_orb",
+    "how_to_grow",
+    "jade",
+    "petal_staff",
+    "poison_dagger",
+    "razorleaf",
+    "refined_bow",
+    "refined_spear",
+    "venom_ring"
+  ],
+  "description": "The Elven pack in Oaken Tower contains 10 items."
+}

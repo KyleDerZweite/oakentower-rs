@@ -1,0 +1,9 @@
+{
+  "id": "frog",
+  "display_name": "Frog Slot",
+  "category": "Field effect",
+  "applies_to": "Any item",
+  "effect": "Grants buffs based on item types",
+  "scaling": "Item types",
+  "description": "At the start of combat, the Frog Slot in Oaken Tower grants its item buffs based on the types it carries."
+}

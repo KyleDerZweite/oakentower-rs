@@ -1,0 +1,9 @@
+{
+  "id": "lifesteal",
+  "display_name": "Lifesteal Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "Grants Lifesteal",
+  "scaling": "None",
+  "description": "The Lifesteal Slot in Oaken Tower grants Lifesteal, which heals for half the physical damage dealt."
+}

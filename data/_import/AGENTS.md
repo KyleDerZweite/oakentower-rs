@@ -1,7 +1,11 @@
 # oakentower-data
 
 The wiki and simulator share one current catalog. Numeric records must work
-without sprites. GAME_VERSION is the only place for a literal game version.
+without sprites. `GAME_VERSION` is the authoritative source for which game
+snapshot this repository currently holds (not necessarily the latest released
+game version). Keep literal game versions out of records and general docs;
+`PATCH-NOTES.md` and `data/patch-notes/<version>/` may reference specific
+patch versions.
 
 Preserve original locale bytes and filenames. Keep raw extractions private.
 Bocary assets and game data are outside the CC BY-NC 4.0 grant.

@@ -9,24 +9,24 @@
   "availability": "shop_pool",
   "star_stats": {
     "0": {
-      "cooldown": 2.2,
+      "cooldown": 2.0,
       "cost": 25,
-      "damage": 15
+      "damage": 10
     },
     "1": {
-      "cooldown": 2.2,
+      "cooldown": 2.0,
       "cost": 75,
-      "damage": 30
+      "damage": 20
     },
     "2": {
-      "cooldown": 2.2,
+      "cooldown": 2.0,
       "cost": 150,
-      "damage": 60
+      "damage": 40
     },
     "3": {
-      "cooldown": 2.2,
+      "cooldown": 2.0,
       "cost": 300,
-      "damage": 120
+      "damage": 80
     }
   },
   "abilities": {

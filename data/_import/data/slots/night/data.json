@@ -1,0 +1,9 @@
+{
+  "id": "night",
+  "display_name": "Night Slot",
+  "category": "Field effect",
+  "applies_to": "Any item, on Start of Combat",
+  "effect": "Start of Combat triggers twice",
+  "scaling": "None",
+  "description": "The Night Slot is a tower slot in Oaken Tower. The item placed in it triggers its Start of Combat effect twice at the opening of the fight."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "flame",
+  "display_name": "Flame",
+  "item_count": 10,
+  "items": [
+    "blazing_bull",
+    "doom_guide",
+    "fire_mace",
+    "fire_orb",
+    "flamy_war_axe",
+    "flare",
+    "molten_bow",
+    "molten_core",
+    "staff_of_zeus",
+    "wildfire"
+  ],
+  "description": "The Flame pack in Oaken Tower contains 10 items."
+}

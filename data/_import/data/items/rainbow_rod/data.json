@@ -10,28 +10,28 @@
   "star_stats": {
     "0": {
       "cooldown": 3.5,
-      "cost": 50,
+      "cost": 55,
       "damage": 25,
       "heal": 25,
       "multicast": 1
     },
     "1": {
       "cooldown": 3.5,
-      "cost": 150,
+      "cost": 165,
       "damage": 50,
       "heal": 50,
       "multicast": 2
     },
     "2": {
       "cooldown": 3.5,
-      "cost": 300,
+      "cost": 330,
       "damage": 100,
       "heal": 100,
       "multicast": 4
     },
     "3": {
       "cooldown": 3.5,
-      "cost": 600,
+      "cost": 660,
       "damage": 200,
       "heal": 200,
       "multicast": 8

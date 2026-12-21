@@ -1,0 +1,9 @@
+{
+  "id": "pandora",
+  "display_name": "Pandora's Slot",
+  "category": "Daily effect",
+  "applies_to": "Any item, except Pandora's Box",
+  "effect": "Gain a plain copy each day",
+  "scaling": "Daily",
+  "description": "The Pandora's Slot is a tower slot in Oaken Tower. At the start of each day it gives you a plain copy of the item placed in it, filling your inventory over a run."
+}

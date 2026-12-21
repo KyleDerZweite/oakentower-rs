@@ -10,25 +10,25 @@
   "star_stats": {
     "0": {
       "cooldown": 3.2,
-      "cost": 30,
+      "cost": 25,
       "crit": 30,
       "damage": 25
     },
     "1": {
       "cooldown": 3.2,
-      "cost": 90,
+      "cost": 75,
       "crit": 60,
       "damage": 50
     },
     "2": {
       "cooldown": 3.2,
-      "cost": 180,
+      "cost": 150,
       "crit": 120,
       "damage": 100
     },
     "3": {
       "cooldown": 3.2,
-      "cost": 360,
+      "cost": 300,
       "crit": 240,
       "damage": 200
     }

@@ -1,0 +1,9 @@
+{
+  "id": "crit",
+  "display_name": "Crit Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+25% crit chance",
+  "scaling": "None",
+  "description": "The Crit Slot is a tower slot in Oaken Tower. It grants the slotted item a flat boost to its crit chance, with no day scaling."
+}

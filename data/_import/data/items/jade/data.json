@@ -9,22 +9,22 @@
   "availability": "special",
   "star_stats": {
     "0": {
-      "cooldown": 2.9,
+      "cooldown": 2.2,
       "cost": 25,
       "damage": 0
     },
     "1": {
-      "cooldown": 2.9,
+      "cooldown": 2.2,
       "cost": 75,
       "damage": 0
     },
     "2": {
-      "cooldown": 2.9,
+      "cooldown": 2.2,
       "cost": 150,
       "damage": 0
     },
     "3": {
-      "cooldown": 2.9,
+      "cooldown": 2.2,
       "cost": 300,
       "damage": 0
     }

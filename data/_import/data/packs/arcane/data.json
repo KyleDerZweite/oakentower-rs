@@ -1,0 +1,17 @@
+{
+  "id": "arcane",
+  "display_name": "Arcane",
+  "item_count": 9,
+  "items": [
+    "arcane_cleaver",
+    "arcane_mace",
+    "arcane_orb",
+    "runic_shield",
+    "simple_curses",
+    "soulsplitter",
+    "void_stinger",
+    "voidspike",
+    "wild_magic"
+  ],
+  "description": "The Arcane pack in Oaken Tower contains 9 items."
+}

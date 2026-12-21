@@ -1,0 +1,18 @@
+{
+  "id": "mr_spook",
+  "display_name": "Mr. Spook",
+  "first_day": 6,
+  "seasonal": true,
+  "event": "Spooktober",
+  "description": "Seasonal encounter appearing on day 6. Choose between Trick or Treat (Candy will now appear in the shop) or Witch Bargain (gain a Brew Today).",
+  "options": [
+    {
+      "name": "Trick or Treat",
+      "effect": "Candy will now appear in the shop."
+    },
+    {
+      "name": "Witch Bargain",
+      "effect": "Gain a Brew Today."
+    }
+  ]
+}

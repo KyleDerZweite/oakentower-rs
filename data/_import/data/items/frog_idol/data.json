@@ -11,25 +11,25 @@
     "0": {
       "charges": 1,
       "cooldown": 10,
-      "cost": 45,
+      "cost": 50,
       "damage": 0
     },
     "1": {
       "charges": 1,
       "cooldown": 10,
-      "cost": 135,
+      "cost": 150,
       "damage": 0
     },
     "2": {
       "charges": 1,
       "cooldown": 10,
-      "cost": 270,
+      "cost": 300,
       "damage": 0
     },
     "3": {
       "charges": 1,
       "cooldown": 10,
-      "cost": 540,
+      "cost": 600,
       "damage": 0
     }
   },

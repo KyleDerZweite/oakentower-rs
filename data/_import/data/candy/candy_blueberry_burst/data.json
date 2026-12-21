@@ -1,0 +1,8 @@
+{
+  "id": "candy_blueberry_burst",
+  "display_name": "Blueberry Burst",
+  "boosts": "Cheaper Rerolls",
+  "effect": "+1 × C",
+  "cost": 15,
+  "description": "Blueberry Burst is a candy in Oaken Tower that boosts Cheaper Rerolls (+1 × C), costing 15 gold."
+}

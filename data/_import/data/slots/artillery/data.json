@@ -1,0 +1,9 @@
+{
+  "id": "artillery",
+  "display_name": "Artillery Slot",
+  "category": "Conditional",
+  "applies_to": "Ranged items",
+  "effect": "2 extra bolts (10 damage each)",
+  "scaling": "None",
+  "description": "The Artillery Slot is a tower slot in Oaken Tower. A ranged item placed in it fires two extra bolts, each dealing 10 damage."
+}

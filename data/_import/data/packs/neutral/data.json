@@ -1,0 +1,32 @@
+{
+  "id": "neutral",
+  "display_name": "Neutral",
+  "item_count": 24,
+  "items": [
+    "a_thousand_cuts",
+    "ace_of_spades",
+    "air_blast",
+    "anvil",
+    "astral_hammer",
+    "banana",
+    "bone_club",
+    "brass_knife",
+    "bulwark",
+    "chopper",
+    "cobalt_spear",
+    "conjure_spear",
+    "cutlass",
+    "divine_axe",
+    "dream_catcher",
+    "enchanted_deck",
+    "goblet",
+    "goobert",
+    "home_brew",
+    "hook",
+    "hunter_s_tome",
+    "jack_of_clubs",
+    "launcher",
+    "nugget"
+  ],
+  "description": "The Neutral pack in Oaken Tower contains 61 items."
+}

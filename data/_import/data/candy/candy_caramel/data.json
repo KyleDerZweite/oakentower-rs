@@ -1,0 +1,8 @@
+{
+  "id": "candy_caramel",
+  "display_name": "Caramel",
+  "boosts": "Healing",
+  "effect": "+2 × C",
+  "cost": 10,
+  "description": "Caramel is a candy in Oaken Tower that boosts Healing (+2 × C), costing 10 gold."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "dark",
+  "display_name": "Dark",
+  "item_count": 15,
+  "items": [
+    "bat_wing",
+    "black_rose",
+    "cursed_garnet",
+    "cursed_necklace",
+    "cursed_shield",
+    "cursed_tiara",
+    "dark_orb",
+    "decay",
+    "dusk_shield",
+    "eclipse",
+    "executioner",
+    "nightfall",
+    "the_pyramid",
+    "trident",
+    "twilight_s_edge"
+  ],
+  "description": "The Dark pack in Oaken Tower contains 15 items."
+}

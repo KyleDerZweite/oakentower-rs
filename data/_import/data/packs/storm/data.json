@@ -1,0 +1,17 @@
+{
+  "id": "storm",
+  "display_name": "Storm",
+  "item_count": 9,
+  "items": [
+    "diamond_axe",
+    "lightning_to_go",
+    "morning_star",
+    "outdoor_knife",
+    "skybolt",
+    "staff_of_zeus",
+    "storm_guard",
+    "storm_pike",
+    "tempest"
+  ],
+  "description": "The Storm pack in Oaken Tower contains 9 items."
+}

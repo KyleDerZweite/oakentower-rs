@@ -1,0 +1,18 @@
+{
+  "id": "frosty",
+  "display_name": "Frost",
+  "item_count": 10,
+  "items": [
+    "coldshot",
+    "frostbound",
+    "frozen_orb",
+    "glacier",
+    "ice_spear",
+    "icicle",
+    "icy_axe",
+    "sapphire_amulet",
+    "snowflakes",
+    "winter_s_embrace"
+  ],
+  "description": "The Frost pack in Oaken Tower contains 10 items."
+}

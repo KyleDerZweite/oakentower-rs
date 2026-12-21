@@ -28,7 +28,8 @@ def grid(group, rows):
             if row[field] != label:
                 continue
             cost = row["star_stats"]["0"]["cost"] if group == "items" else row["cost"]
-            cards.append(f"{link(row)}<br>{cost} gold")
+            price = f"{cost} gold" if cost is not None else "N/A"
+            cards.append(f"{link(row)}<br>{price}")
         for i in range(0, len(cards), 4):
             yield "| " + " | ".join((cards[i:i+4] + [""] * 3)[:4]) + " |"
 

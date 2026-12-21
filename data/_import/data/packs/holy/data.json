@@ -1,0 +1,17 @@
+{
+  "id": "holy",
+  "display_name": "Holy",
+  "item_count": 9,
+  "items": [
+    "fairytale",
+    "healer_s_oath",
+    "healing_word",
+    "holy_sigil",
+    "lightblade",
+    "paladin_s_hammer",
+    "protector",
+    "redemption",
+    "solaris"
+  ],
+  "description": "The Holy pack in Oaken Tower contains 9 items."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "poison",
+  "display_name": "Poison Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+1 Poison",
+  "scaling": "+2 every 4 days",
+  "description": "The Poison Slot is a tower slot in Oaken Tower. It grants the item placed in it a stack of Poison, a damage over time debuff that grows every few days."
+}

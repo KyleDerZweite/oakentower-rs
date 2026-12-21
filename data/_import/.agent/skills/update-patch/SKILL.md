@@ -4,7 +4,11 @@ description: Update Oaken Tower records directly for a new game patch.
 ---
 
 Read GAME_VERSION. Confirm the new version against the game and replace
-that single line, preserving the leading v. Keep version literals out of all other files.
+that single line, preserving the leading v. GAME_VERSION is the authoritative
+source for which snapshot this repository currently holds. Keep literal game
+versions out of records and general docs; record the patch summary in
+`PATCH-NOTES.md` and place any patch-note assets under
+`data/patch-notes/<version>/`.
 Apply reviewed findings from RE, community reports or agents directly to data/.
 Flag uncertain findings in the review. Keep review status out of game records.
 
@@ -20,3 +24,24 @@ Run `python3 scripts/gallery.py` and include the updated galleries in the patch.
 Review added, changed and deleted records against the patch. Check JSON,
 references and sprite changes. Show the diff before committing. After approval,
 make one commit and tag game/<version>. Keep older snapshots only in Git.
+
+## Patch notes
+
+Fetch public announcements from the Steam Web API
+(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=3400960&count=20&maxlength=0&format=json`)
+and update `PATCH-NOTES.md` with the new version section (newest first, no
+em-dashes).
+
+When an announcement states an unambiguous numeric change (for example
+`4s -> 5s` cooldown or `30 -> 25` gold cost), update the matching record in
+`data/` directly, scaling star tiers consistently (`cost`: x3/x6/x12,
+`damage`: x2/x4/x8) and flagging derived values for in-game verification.
+Leave ambiguous reworks or missing sprites flagged for review.
+
+For any `{STEAM_CLAN_IMAGE}/...` references in the post, download them from
+`https://clan.akamai.steamstatic.com/images/...` into
+`data/patch-notes/<version>/` using descriptive snake_case filenames, then
+embed them in `PATCH-NOTES.md` with relative paths. Verify each downloaded file
+is a valid image before committing.
+
+Open patch updates via a branch and pull request.

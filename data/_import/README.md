@@ -13,14 +13,19 @@
   <a href="data/presents/README.md">Presents</a> ·
   <a href="data/locales/">Locales</a> ·
   <a href="data/build-codes/README.md">Build codes</a> ·
-  <a href="docs/README.md">Docs</a>
+  <a href="docs/README.md">Docs</a> ·
+  <a href="PATCH-NOTES.md">Patch notes</a>
 </p>
 
 ## Versions
 
-[GAME_VERSION](GAME_VERSION) identifies the snapshot on `main`. Older snapshots
-live in Git tags. Use `git tag --list 'game/*'` to find a patch, then read a
-record with `git show game/<version>:data/items/voidspike/data.json`.
+[GAME_VERSION](GAME_VERSION) identifies the snapshot currently stored on `main`
+(not necessarily the newest game release). Older snapshots live in Git tags.
+Use `git tag --list 'game/*'` to find a patch, then read a record with
+`git show game/<version>:data/items/voidspike/data.json`.
+
+See [PATCH-NOTES.md](PATCH-NOTES.md) for the formatted changelog and patch
+history.
 
 ## Fix a record
 

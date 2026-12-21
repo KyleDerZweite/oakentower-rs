@@ -1,0 +1,18 @@
+{
+  "id": "dragon",
+  "display_name": "Dragon",
+  "item_count": 10,
+  "items": [
+    "draconic_spear",
+    "dragon_s_edge",
+    "dragon_slayer",
+    "dragonbone",
+    "harbinger",
+    "hoard",
+    "life_essence",
+    "marrow",
+    "sapphire_amulet",
+    "talon"
+  ],
+  "description": "The Dragon pack in Oaken Tower contains 10 items."
+}

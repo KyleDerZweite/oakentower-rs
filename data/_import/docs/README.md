@@ -9,6 +9,12 @@ Each directory name is a stable ID. Read its data.json independently of the spri
 | [Potions](../data/potions/README.md) | [Mirror Elixir](../data/potions/mirror_elixir/data.json) | Includes all consumables, including Essences. |
 | [Chests](../data/chest/README.md) | [Epic Chest](../data/chest/epic/data.json) | Candidates model the tier before live modifiers. [Treasure Chest](../data/chest/treasure_chest/data.json) is sold. |
 | [Presents](../data/presents/README.md) | [Blue Present](../data/presents/blue_present/data.json) | Preserve pool order. Roll thresholds alone do not establish probabilities. |
+| [Slots](../data/slots/README.md) | [Vitality Slot](../data/slots/vitality/data.json) | Special tower slots and field effects. |
+| [Candy](../data/candy/README.md) | [Blueberry Burst](../data/candy/candy_blueberry_burst/data.json) | Candy boosts and gold costs. |
+| [Perks](../data/perks/README.md) | [TEMPO](../data/perks/perk1/data.json) | Starter and unlockable run perks. |
+| [Encounters](../data/encounters/README.md) | [Master Alderos](../data/encounters/alderos/data.json) | Day encounters and choices. |
+| [Packs](../data/packs/README.md) | [Fairy](../data/packs/fairy/data.json) | Item pack groupings. |
+| [UI icons](../data/ui/README.md) | [Gold](../data/ui/gold.webp) | Shared status, stat, and star-tier icons. |
 
 Candy rewards are named inline. [Leftover Package](../data/presents/leftover_package/data.json)
 uses live rarity pools.
