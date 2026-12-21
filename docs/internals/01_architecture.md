@@ -7,14 +7,11 @@ Its package name remains `oakentower-rs`. The workspace also reserves a
 ## One fight
 
 [Combat](../../crates/combat) owns fight state, timing, mechanics, effects and
-the result. Supply the [random stream](../../crates/rng) explicitly. Changing
-draw order can change a replay even when probabilities stay equal. Tracing
-must never consume draws. A single fight needs no shop or run session.
+the result. The order of [RNG](../../crates/rng) draws affects replay.
 
 [Model](../../crates/model) holds shared board and inventory types.
-[Catalog](../../crates/catalog) consumes [oakentower-data](https://github.com/KyleDerZweite/oakentower-data).
-[GAME_VERSION](../../GAME_VERSION) names the target patch. Preserve the exact
-input tag because data corrections such as `-r2` can share a patch.
+[Catalog](../../crates/catalog) reads game records for the target patch in
+[GAME_VERSION](../../GAME_VERSION).
 
 ## Callers
 

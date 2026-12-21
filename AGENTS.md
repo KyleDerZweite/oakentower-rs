@@ -2,9 +2,7 @@
 
 Start with the [docs index](docs/README.md) and [development checks](docs/operations/00_development.md).
 
-Combat is the priority. Consume game data from [oakentower-data](https://github.com/KyleDerZweite/oakentower-data).
-
-Keep the core independent of the UI, game client and research tools. Pass randomness explicitly and test replay with a fixed seed. Keep unit examples separate from captured fight baselines.
+Combat is the priority.
 
 ## Terminology
 

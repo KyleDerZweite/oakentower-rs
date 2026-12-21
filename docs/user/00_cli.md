@@ -10,7 +10,7 @@ cargo run -p oakentower-cli -- shop 3
 ```
 
 The combat benchmark uses a synthetic attacker and SplitMix64. It exercises
-deterministic replay. Shop odds and Luck gains come from the earlier model.
+deterministic replay.
 Neither example establishes parity with the game.
 
 The combat command takes an unsigned 64-bit seed. With the same revision

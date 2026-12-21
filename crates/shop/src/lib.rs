@@ -1,4 +1,4 @@
-//! Shop rules ported from the OakenTower economy model at 39840f8.
+//! Shop rarity odds and scheduled Luck gains.
 
 mod offers;
 mod purchase;
