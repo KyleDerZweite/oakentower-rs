@@ -31,4 +31,14 @@ Confirm the discrepancy against current `main` and the snapshot in
   `python3 -m json.tool`, `python3 scripts/gallery.py` when galleries change,
   and `git diff`).
 
+## Vouch
+
+The owner can add `github:username` to
+[the trust list](.github/VOUCHED.td) on main to switch open PRs from
+`vouch:unvouched` to `vouch:trusted`. Remove the entry to revoke trust.
+Review entries when usernames change. A merge never grants trust.
+
+Labels are advisory. Owner and bot PRs are skipped. Run **PR Vouch**
+manually to refresh all open PRs.
+
 [Asset rights](README.md#license)
