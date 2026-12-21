@@ -1,0 +1,13 @@
+[package]
+name = "oakentower-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "oakentower-rs"
+path = "src/main.rs"
+
+[dependencies]
+oakentower-rs = { path = "../.." }

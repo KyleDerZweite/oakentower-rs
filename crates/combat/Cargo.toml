@@ -1,0 +1,9 @@
+[package]
+name = "oakentower-combat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+oakentower-rng = { path = "../rng" }

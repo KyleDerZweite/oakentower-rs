@@ -3,5 +3,32 @@
 version = 4
 
 [[package]]
+name = "oakentower-cli"
+version = "0.1.0"
+dependencies = [
+ "oakentower-rs",
+]
+
+[[package]]
+name = "oakentower-combat"
+version = "0.1.0"
+dependencies = [
+ "oakentower-rng",
+]
+
+[[package]]
+name = "oakentower-rng"
+version = "0.1.0"
+
+[[package]]
 name = "oakentower-rs"
+version = "0.1.0"
+dependencies = [
+ "oakentower-combat",
+ "oakentower-rng",
+ "oakentower-shop",
+]
+
+[[package]]
+name = "oakentower-shop"
 version = "0.1.0"
