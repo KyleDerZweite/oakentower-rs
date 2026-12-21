@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "oakentower-catalog"
+version = "0.1.0"
+
+[[package]]
 name = "oakentower-cli"
 version = "0.1.0"
 dependencies = [
@@ -15,6 +19,18 @@ version = "0.1.0"
 dependencies = [
  "oakentower-rng",
 ]
+
+[[package]]
+name = "oakentower-environment"
+version = "0.1.0"
+
+[[package]]
+name = "oakentower-model"
+version = "0.1.0"
+
+[[package]]
+name = "oakentower-otfr"
+version = "0.1.0"
 
 [[package]]
 name = "oakentower-rng"
@@ -30,5 +46,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oakentower-search"
+version = "0.1.0"
+
+[[package]]
 name = "oakentower-shop"
+version = "0.1.0"
+
+[[package]]
+name = "oakentower-wasm"
 version = "0.1.0"

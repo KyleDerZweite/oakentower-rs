@@ -1,4 +1,8 @@
 //! Explicit random streams for deterministic simulation.
+
+mod draws;
+mod well512;
+
 pub trait Random {
     fn next_u32(&mut self) -> u32;
 }

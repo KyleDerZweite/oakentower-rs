@@ -11,4 +11,4 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: rustup target add wasm32-unknown-unknown
-      - run: cargo build --locked --lib --target wasm32-unknown-unknown
+      - run: cargo build --workspace --locked --lib --target wasm32-unknown-unknown

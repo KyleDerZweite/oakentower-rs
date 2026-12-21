@@ -10,4 +10,4 @@ name = "oakentower-rs"
 path = "src/main.rs"
 
 [dependencies]
-oakentower-rs = { path = "../.." }
+oakentower-rs = { path = "../../crates/oakentower" }

@@ -1,4 +1,16 @@
 //! Synthetic benchmark with one periodic attacker.
+
+mod config;
+mod effects;
+mod mechanics;
+mod resolver;
+mod result;
+mod setup;
+mod state;
+mod status;
+mod timeline;
+mod trace;
+
 use oakentower_rng::Random;
 use std::num::NonZeroU32;
 
@@ -23,15 +35,41 @@ pub fn simulate(
     duration_ms: NonZeroU32,
     rng: &mut impl Random,
 ) -> Result<Report, &'static str> {
+    simulate_with_hits(attack, duration_ms, rng, |_| {})
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Hit {
+    pub time_ms: u32,
+    pub draw: u32,
+    pub crit: bool,
+    pub damage: u64,
+}
+
+/// Report hits in execution order without buffering or drawing extra randomness.
+pub fn simulate_with_hits(
+    attack: Attack,
+    duration_ms: NonZeroU32,
+    rng: &mut impl Random,
+    mut observe: impl FnMut(Hit),
+) -> Result<Report, &'static str> {
     if attack.crit_percent > 100 {
         return Err("crit_percent exceeds 100");
     }
     let hits = duration_ms.get() / attack.cooldown_ms;
     let threshold = (u64::from(attack.crit_percent) << 32) / 100;
     let mut damage = 0u128;
-    for _ in 0..hits {
-        let crit = u64::from(rng.next_u32()) < threshold;
-        damage += u128::from(attack.damage) * if crit { 2 } else { 1 };
+    for index in 1..=hits {
+        let draw = rng.next_u32();
+        let crit = u64::from(draw) < threshold;
+        let amount = u64::from(attack.damage) * if crit { 2 } else { 1 };
+        damage += u128::from(amount);
+        observe(Hit {
+            time_ms: index * attack.cooldown_ms.get(),
+            draw,
+            crit,
+            damage: amount,
+        });
     }
     Ok(Report {
         hits,
