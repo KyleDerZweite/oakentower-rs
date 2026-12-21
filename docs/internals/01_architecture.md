@@ -12,6 +12,14 @@ Its Cargo package is `oakentower-rs` and its Rust import is `oakentower_rs`.
 - [Catalog](../../crates/catalog) reads local records for [GAME_VERSION](../../GAME_VERSION).
   Neither CLI example loads them.
 
+## Experimental combat mechanics
+
+The Rust modules expose WELL512 state and draws, alarm timing, projectile
+motion and damage calculations. The [projectile tests](../../crates/combat/tests/projectiles.rs)
+use supplied positions and collision bounds. Their results describe the
+current model. Exact game timing and collision behavior remain unverified.
+The CLI benchmark still uses SplitMix64.
+
 ## Intended boundaries
 
 A standalone fight takes two boards and an explicit random state. The order

@@ -1,10 +1,10 @@
 mod activation;
 mod cooldown;
 mod critical;
-mod damage;
+pub mod damage;
 mod healing;
 mod multicast;
 mod overtime;
-mod projectile;
+pub mod projectile;
 mod shield;
 mod targeting;

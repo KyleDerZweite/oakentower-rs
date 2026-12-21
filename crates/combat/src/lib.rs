@@ -1,14 +1,14 @@
-//! Synthetic benchmark with one periodic attacker.
+//! Combat mechanics and the independent synthetic benchmark.
 
 mod config;
 mod effects;
-mod mechanics;
+pub mod mechanics;
 mod resolver;
 mod result;
 mod setup;
 mod state;
-mod status;
-mod timeline;
+pub mod status;
+pub mod timeline;
 mod trace;
 
 use oakentower_rng::Random;

@@ -1,4 +1,4 @@
 mod event;
 mod ordering;
 mod scheduler;
-mod tick;
+pub mod tick;
