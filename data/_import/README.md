@@ -1,8 +1,18 @@
-# oakentower-data
+<p align="center">
+  <img src="logo.png" width="144" alt="oakentower-data logo" />
+</p>
 
-Oaken Tower game data and main sprites for the wiki and simulator.
+<h1 align="center">oakentower-data</h1>
 
-[Items](data/items/README.md) · [Potions](data/potions/README.md) · [Chests](data/chest/README.md) · [Presents](data/presents/README.md)
+<p align="center">Oaken Tower game data and main sprites for the wiki and simulator.</p>
+
+<p align="center">
+  <a href="data/items/README.md"><strong>Items</strong></a> ·
+  <a href="data/potions/README.md">Potions</a> ·
+  <a href="data/chest/README.md">Chests</a> ·
+  <a href="data/presents/README.md">Presents</a> ·
+  <a href="docs/README.md">Docs</a>
+</p>
 
 [GAME_VERSION](GAME_VERSION) identifies the snapshot on main. Older snapshots
 live in Git. Use `git tag --list 'game/*'` to find a patch, then read a record
@@ -41,6 +51,27 @@ git diff -- data/items/voidspike/data.json
 If you only know that something looks wrong, open an issue with the record ID,
 game version and observation. Keep raw extractions and private evidence out
 of issues and pull requests.
+
+## Contributing
+
+If your wiki, simulator, or tool runs into a wrong or missing record, consider
+contributing the correction upstream. Humans and coding agents can start with a
+reproducible discrepancy report or a focused patch. If you are working with an
+agent, review [AGENTS.md](AGENTS.md) and
+[working with records](docs/operations/00_development.md) for repository rules
+and verification steps.
+
+- **Triage & reproduction:** Confirm the discrepancy against current `main` and
+  the snapshot in [GAME_VERSION](GAME_VERSION) before proposing a fix. State
+  the collection (`items`, `potions`, `chest`, or `presents`), directory ID,
+  affected field (e.g. `star_stats["2"].damage` or `base_pool`), observed game
+  version, and any active buffs, packs, or perks.
+- **Pull requests:** Keep changes focused on a single record or patch slice,
+  preserve reward pool order and duplicates, leave original locale bytes and
+  filenames untouched, and keep raw extractions and private evidence out of
+  issues and PRs. Document the exact commands and checks you ran (such as
+  `python3 -m json.tool`, `python3 scripts/gallery.py` when galleries change,
+  and `git diff`).
 
 ## License
 
