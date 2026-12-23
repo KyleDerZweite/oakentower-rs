@@ -7,10 +7,25 @@ pub struct Well512 {
 }
 
 impl Well512 {
-    pub fn seeded(mut seed: u32) -> Self {
+    /// Seeds WELL512 using `seed_shr`, right-shifting each 32-bit LCG step by 16.
+    pub fn seeded(seed: u32) -> Self {
+        Self::seed_shr(seed)
+    }
+
+    /// Seeds WELL512 by right-shifting by 16 on each LCG step.
+    pub fn seed_shr(mut seed: u32) -> Self {
         // The shifted value also feeds the next iteration.
         let words = std::array::from_fn(|_| {
             seed = seed.wrapping_mul(0x343fd).wrapping_add(0x269ec3) >> 16;
+            seed
+        });
+        Self { words, cursor: 0 }
+    }
+
+    /// Seeds WELL512 by clearing bit 31 (`& 0x7fff_ffff`) on each LCG step.
+    pub fn seed_btr(mut seed: u32) -> Self {
+        let words = std::array::from_fn(|_| {
+            seed = seed.wrapping_mul(0x343fd).wrapping_add(0x269ec3) & 0x7fff_ffff;
             seed
         });
         Self { words, cursor: 0 }
@@ -22,6 +37,14 @@ impl Well512 {
 
     pub fn snapshot(&self) -> ([u32; 16], usize) {
         (self.words, self.cursor)
+    }
+
+    pub fn cursor(&self) -> usize {
+        self.cursor
+    }
+
+    pub fn words(&self) -> &[u32; 16] {
+        &self.words
     }
 }
 
@@ -61,4 +84,33 @@ fn reference_stream_across_wrap_and_restore() {
     for _ in 0..64 {
         assert_eq!(restored.next_u32(), r.next_u32());
     }
+}
+
+#[test]
+fn seed_btr_vs_seed_shr_and_accessors() {
+    let shr = Well512::seed_shr(42);
+    assert_eq!(shr, Well512::seeded(42));
+    assert_eq!(shr.cursor(), 0);
+    assert_eq!((*shr.words(), shr.cursor()), shr.snapshot());
+
+    let mut btr = Well512::seed_btr(42);
+    assert_eq!(btr.cursor(), 0);
+    assert_ne!(btr.words(), shr.words());
+
+    // Verify exact LCG recurrence: (x * 0x343fd + 0x269ec3) & 0x7fff_ffff
+    let mut x = 42u32;
+    let mut expected_words = [0u32; 16];
+    for slot in &mut expected_words {
+        x = x.wrapping_mul(0x343fd).wrapping_add(0x269ec3) & 0x7fff_ffff;
+        *slot = x;
+    }
+    assert_eq!(btr.words(), &expected_words);
+    assert!(btr.words().iter().all(|w| w & 0x8000_0000 == 0));
+
+    let _ = btr.next_u32();
+    assert_eq!(btr.cursor(), 15);
+    assert_eq!((*btr.words(), btr.cursor()), btr.snapshot());
+
+    let restored = Well512::restore(*btr.words(), btr.cursor()).unwrap();
+    assert_eq!(restored, btr);
 }

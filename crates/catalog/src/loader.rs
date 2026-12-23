@@ -1,6 +1,37 @@
 use serde_json::Value;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+/// Locate an `oakentower-data` checkout from `OAKENTOWER_DATA_DIR` or common sibling paths.
+pub fn resolve_data_dir() -> Option<PathBuf> {
+    if let Ok(env_path) = std::env::var("OAKENTOWER_DATA_DIR") {
+        let trimmed = env_path.trim();
+        if !trimmed.is_empty() {
+            let candidate = PathBuf::from(trimmed);
+            if candidate.join("GAME_VERSION").is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+
+    let manifest_sibling = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../oakentower-data");
+    if manifest_sibling.join("GAME_VERSION").is_file() {
+        return Some(manifest_sibling);
+    }
+
+    for rel in [
+        "../oakentower-data",
+        "../../oakentower-data",
+        "oakentower-data",
+    ] {
+        let candidate = PathBuf::from(rel);
+        if candidate.join("GAME_VERSION").is_file() {
+            return Some(candidate);
+        }
+    }
+
+    None
+}
 
 #[derive(Default)]
 pub struct Catalog {
@@ -54,6 +85,15 @@ impl Catalog {
         Ok(catalog)
     }
 
+    /// Load `Catalog` from `OAKENTOWER_DATA_DIR` or a sibling `../oakentower-data` directory.
+    pub fn load_from_env_or_sibling() -> Result<Self, String> {
+        let root = resolve_data_dir().ok_or_else(|| {
+            "could not locate oakentower-data (set OAKENTOWER_DATA_DIR or place ../oakentower-data)"
+                .to_owned()
+        })?;
+        Self::load(&root)
+    }
+
     fn insert(&mut self, group: &str, id: &str, bytes: &[u8]) -> Result<(), String> {
         let record: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
         if record["id"].as_str() != Some(id) {
@@ -92,7 +132,7 @@ impl Catalog {
 #[test]
 fn missing_stats_are_distinct_from_zero() {
     let mut c = Catalog::default();
-    let data=br#"{"id":"test","star_stats":{"0":{"damage":0},"1":{"damage":1},"2":{"damage":2},"3":{"damage":3}}}"#;
+    let data = br#"{"id":"test","star_stats":{"0":{"damage":0},"1":{"damage":1},"2":{"damage":2},"3":{"damage":3}}}"#;
     assert!(c.insert("items", "other", data).is_err());
     assert!(
         c.insert("items", "test", br#"{"id":"test","star_stats":{}}"#)

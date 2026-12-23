@@ -1,1 +1,68 @@
+//! Combat fight state.
 
+use crate::mechanics::overtime::SuddenDeathState;
+use crate::state::projectile::CombatProjectile;
+use crate::state::tower::TowerCombatState;
+use crate::timeline::tick::Clock;
+use oakentower_otfr::{CombatEvent, Observed, OutcomeWinner, Side, VitalSnapshot};
+use oakentower_rng::Well512;
+
+/// Complete deterministic state of a single combat encounter.
+#[derive(Debug, Clone)]
+pub struct CombatState {
+    pub clock: Clock,
+    pub rng: Well512,
+    pub tick: u32,
+    pub order: u32,
+    /// Victory-check delay counter.
+    pub actually_check: f64,
+    pub in_combat: bool,
+    /// Post-combat freeze countdown armed when combat ends.
+    pub freeze_combat_timer: Option<f64>,
+    pub player: TowerCombatState,
+    pub opponent: TowerCombatState,
+    pub projectiles: Vec<CombatProjectile>,
+    pub next_projectile_id: u64,
+    pub sudden_death: SuddenDeathState,
+    pub sudden_death_tick_count: u32,
+    pub winner: Option<OutcomeWinner>,
+    pub tie_breaker_used: bool,
+    pub events: Vec<CombatEvent>,
+}
+
+impl CombatState {
+    /// Captures the current HP and shield vitals of both towers.
+    pub fn vital_snapshot(&self) -> VitalSnapshot {
+        VitalSnapshot {
+            player_hp: Observed::Observed(self.player.health.hp),
+            player_shield: Observed::Observed(self.player.health.shield),
+            opponent_hp: Observed::Observed(self.opponent.health.hp),
+            opponent_shield: Observed::Observed(self.opponent.health.shield),
+        }
+    }
+
+    pub fn tower(&self, side: Side) -> &TowerCombatState {
+        match side {
+            Side::Player => &self.player,
+            Side::Opponent => &self.opponent,
+            _ => &self.player,
+        }
+    }
+
+    pub fn tower_mut(&mut self, side: Side) -> &mut TowerCombatState {
+        match side {
+            Side::Player => &mut self.player,
+            Side::Opponent => &mut self.opponent,
+            _ => &mut self.player,
+        }
+    }
+
+    /// Returns the opposing combatant [`Side`] for `Player` / `Opponent`.
+    pub const fn opposing_side(side: Side) -> Side {
+        match side {
+            Side::Player => Side::Opponent,
+            Side::Opponent => Side::Player,
+            other => other,
+        }
+    }
+}

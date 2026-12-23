@@ -1,1 +1,1173 @@
+//! Combat simulation engine.
 
+use oakentower_catalog::TypedItemCatalog;
+use oakentower_model::SlotKind;
+use oakentower_otfr::{EventKind, EventPhase, InitialState, Observed, OutcomeWinner, Side};
+use oakentower_rng::draws;
+
+use crate::config::SimConfig;
+use crate::mechanics::activation::{check_charge_gate, soc_execution_count};
+use crate::mechanics::cooldown::{
+    clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown,
+};
+use crate::mechanics::critical::{
+    crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
+};
+use crate::mechanics::damage::{apply_direct_damage, melee_hit_damage};
+use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
+use crate::mechanics::projectile::{
+    ActiveProjectile, Point, ProjectileKind, ProjectileTeam, StepResult,
+};
+use crate::mechanics::shield::apply_shield;
+use crate::mechanics::targeting::draw_projectile_y_target;
+use crate::result::CombatResult;
+use crate::setup::{SetupError, build_combat_state};
+use crate::state::{CombatProjectile, CombatState};
+use crate::status::status_vfx_draw;
+use crate::timeline::event::ScheduledStep;
+use crate::timeline::ordering::global_item_order;
+use crate::timeline::scheduler::{FrameDriver, run_frame};
+use crate::trace::EventRecorder;
+
+/// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
+struct CastPayload {
+    instance_id: u64,
+    slug: String,
+    owner: Side,
+    target_side: Side,
+    slot_kind: SlotKind,
+    position: Point,
+    is_ranged: bool,
+    intrinsic_lifesteal: bool,
+    projectile_kind: Option<ProjectileKind>,
+    projectile_base_speed: f64,
+    projectile_scale: f64,
+    damage: f64,
+    crit: f64,
+    shield: f64,
+    heal: f64,
+    bleed: f64,
+    burn: f64,
+    poison: f64,
+    shock: f64,
+    lifesteal: f64,
+    multicast_index: u16,
+}
+
+/// Deterministic combat simulation engine.
+#[derive(Debug)]
+pub struct CombatEngine {
+    pub state: CombatState,
+    pub config: SimConfig,
+    recorder: EventRecorder,
+}
+
+impl CombatEngine {
+    /// Constructs a [`CombatEngine`] strictly from [`InitialState`].
+    pub fn from_initial(
+        initial: &InitialState,
+        catalog: Option<&TypedItemCatalog>,
+        config: SimConfig,
+    ) -> Result<Self, SetupError> {
+        let (state, recorder) = build_combat_state(initial, catalog, &config)?;
+        Ok(Self {
+            state,
+            config,
+            recorder,
+        })
+    }
+
+    /// Runs the frame loop from tick `1` until combat ends or `config.max_ticks` is reached.
+    pub fn run(mut self) -> CombatResult {
+        for tick in 1..=self.config.max_ticks {
+            if self.step_tick(tick) {
+                break;
+            }
+        }
+        self.state.events = self.recorder.into_events();
+        let outcome = CombatResult::final_state_from(&self.state);
+        CombatResult {
+            events: self.state.events,
+            outcome,
+        }
+    }
+
+    /// Executes a single tick (scheduled timers, main step, end-of-tick cleanup).
+    /// Returns `true` if combat terminated during cleanup.
+    pub fn step_tick(&mut self, tick: u32) -> bool {
+        self.state.tick = tick;
+        self.recorder.set_tick(tick);
+        self.state.order = self.recorder.next_order();
+
+        let ended = run_frame(self);
+        self.state.order = self.recorder.next_order();
+        ended
+    }
+
+    fn prng_cursor(&self) -> u8 {
+        self.state.rng.cursor() as u8
+    }
+
+    fn run_scheduled_step(&mut self, step: ScheduledStep) {
+        match step {
+            ScheduledStep::ItemMulticastBeat => self.on_multicast_beat(),
+            ScheduledStep::ItemStartOfCombat => self.on_start_of_combat(),
+            ScheduledStep::ProjectileArming => self.on_projectile_arming(),
+            ScheduledStep::FreezeExpiry => self.on_freeze_expiry(),
+            ScheduledStep::BurnTick => self.on_burn_tick(),
+            ScheduledStep::PoisonTick => self.on_poison_tick(),
+            ScheduledStep::ShockTick => self.on_shock_tick(),
+            ScheduledStep::ResultFreeze => self.on_result_freeze(),
+        }
+    }
+
+    /// Scheduled timer for queued multicast and trigger casts.
+    fn on_multicast_beat(&mut self) {
+        if !self.state.in_combat {
+            return;
+        }
+        let clock = self.state.clock;
+        let order = global_item_order(&self.state);
+        for item_ref in order {
+            let fired = {
+                let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+                if !item.active {
+                    false
+                } else if item.cast_queue.tick_multicast_beat(clock) {
+                    item.multicast_cast_index = item.multicast_cast_index.saturating_add(1);
+                    true
+                } else {
+                    false
+                }
+            };
+            if fired {
+                self.activate_item(item_ref.side, item_ref.index);
+            }
+        }
+    }
+
+    /// Start-of-combat triggers.
+    fn on_start_of_combat(&mut self) {
+        if !self.state.in_combat {
+            return;
+        }
+        let order = global_item_order(&self.state);
+        for item_ref in order {
+            let soc_runs = {
+                let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+                let Some(rem) = item.soc_timer else {
+                    continue;
+                };
+                let next = rem - 1.0;
+                if next > 0.0 {
+                    item.soc_timer = Some(next);
+                    0
+                } else {
+                    item.soc_timer = None;
+                    if item.active && item.has_soc_override {
+                        soc_execution_count(item.slot_kind == SlotKind::Night)
+                    } else {
+                        0
+                    }
+                }
+            };
+            for idx in 0..soc_runs {
+                let vitals = self.state.vital_snapshot();
+                let (instance_id, slug) = {
+                    let it = &self.state.tower(item_ref.side).items[item_ref.index];
+                    (it.instance_id, it.slug.clone())
+                };
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::StartOfCombat,
+                    item_ref.side,
+                    EventKind::Trigger {
+                        source_instance_id: Observed::Observed(instance_id),
+                        source_slug: Observed::Observed(slug),
+                        multicast_index: Observed::Observed(idx as u16),
+                    },
+                    vitals,
+                    vitals,
+                    cursor,
+                );
+            }
+        }
+    }
+
+    /// Advances projectile arming timers.
+    fn on_projectile_arming(&mut self) {
+        let clock = self.state.clock;
+        for proj in &mut self.state.projectiles {
+            proj.active.advance_arming_timer(clock);
+        }
+    }
+
+    /// Expires active Freeze countdowns on all items.
+    fn on_freeze_expiry(&mut self) {
+        for item in &mut self.state.player.items {
+            item.freeze.tick_alarm();
+        }
+        for item in &mut self.state.opponent.items {
+            item.freeze.tick_alarm();
+        }
+    }
+
+    /// Burn status timer, skipping when frozen.
+    fn on_burn_tick(&mut self) {
+        let clock = self.state.clock;
+        for side in [Side::Player, Side::Opponent] {
+            let opposing = CombatState::opposing_side(side);
+            let zeus_stars = self.state.tower(opposing).active_zeus_stars();
+            let before = self.state.vital_snapshot();
+            let tick_res = {
+                let tower = self.state.tower_mut(side);
+                tower.status_timers.tick_burn(
+                    &mut tower.statuses,
+                    &mut tower.health,
+                    tower.frozen,
+                    clock,
+                    zeus_stars,
+                )
+            };
+            if let Some(res) = tick_res {
+                let after = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::StatusTick,
+                    side,
+                    EventKind::StatusTick {
+                        target_side: side,
+                        status: "burn".to_owned(),
+                        stacks: Observed::Observed(res.remaining_burn),
+                        amount: Observed::Observed(res.damage.requested),
+                    },
+                    before,
+                    after,
+                    cursor,
+                );
+            }
+        }
+    }
+
+    /// Poison status timer, bypassing Shield and skipping when frozen.
+    fn on_poison_tick(&mut self) {
+        let clock = self.state.clock;
+        for side in [Side::Player, Side::Opponent] {
+            let before = self.state.vital_snapshot();
+            let tick_res = {
+                let tower = self.state.tower_mut(side);
+                tower.status_timers.tick_poison(
+                    &mut tower.statuses,
+                    &mut tower.health,
+                    tower.frozen,
+                    clock,
+                )
+            };
+            if let Some(res) = tick_res {
+                let after = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::StatusTick,
+                    side,
+                    EventKind::StatusTick {
+                        target_side: side,
+                        status: "poison".to_owned(),
+                        stacks: Observed::Observed(res.remaining_poison),
+                        amount: Observed::Observed(res.damage.requested),
+                    },
+                    before,
+                    after,
+                    cursor,
+                );
+            }
+        }
+    }
+
+    /// Shock status timer, skipping when frozen.
+    fn on_shock_tick(&mut self) {
+        let clock = self.state.clock;
+        for side in [Side::Player, Side::Opponent] {
+            let opposing = CombatState::opposing_side(side);
+            let zeus_stars = self.state.tower(opposing).active_zeus_stars();
+            let before = self.state.vital_snapshot();
+            let tick_res = {
+                let tower = self.state.tower_mut(side);
+                let shock_dmg = tower.shock_damage;
+                tower.status_timers.tick_shock(
+                    &mut tower.statuses,
+                    &mut tower.health,
+                    shock_dmg,
+                    tower.frozen,
+                    clock,
+                    zeus_stars,
+                )
+            };
+            if let Some(res) = tick_res {
+                let total_dmg = res.trigger_damage_total + res.detonation_damage;
+                let after = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::StatusTick,
+                    side,
+                    EventKind::StatusTick {
+                        target_side: side,
+                        status: "shock".to_owned(),
+                        stacks: Observed::Observed(res.remaining_shock),
+                        amount: Observed::Observed(total_dmg),
+                    },
+                    before,
+                    after,
+                    cursor,
+                );
+            }
+        }
+    }
+
+    /// Freezes both towers' status processing after combat ends.
+    fn on_result_freeze(&mut self) {
+        let Some(rem) = self.state.freeze_combat_timer else {
+            return;
+        };
+        let next = rem - 1.0;
+        if next <= 0.0 {
+            self.state.freeze_combat_timer = None;
+            self.state.player.frozen = true;
+            self.state.opponent.frozen = true;
+        } else {
+            self.state.freeze_combat_timer = Some(next);
+        }
+    }
+
+    /// Executes the main per-tick step phase.
+    fn run_main_step(&mut self) {
+        // 1. Upper HP clamp only
+        clamp_hp_upper(&mut self.state.player.health, self.state.player.max_hp);
+        clamp_hp_upper(&mut self.state.opponent.health, self.state.opponent.max_hp);
+
+        // 2. Victory result check
+        if self.state.in_combat {
+            self.state.actually_check -= 1.0;
+            if self.state.actually_check <= 0.0 && self.state.winner.is_none() {
+                if self.state.opponent.health.hp < 1.0 {
+                    self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
+                    self.state.winner = Some(OutcomeWinner::Player);
+                    self.state.in_combat = false;
+                    self.state.freeze_combat_timer =
+                        Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.stop_all_items();
+                } else if self.state.player.health.hp < 1.0 {
+                    self.state.winner = Some(OutcomeWinner::Opponent);
+                    self.state.in_combat = false;
+                    self.state.freeze_combat_timer =
+                        Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.stop_all_items();
+                }
+            }
+        }
+
+        if !self.state.in_combat {
+            return;
+        }
+
+        // 3. Sudden death tick
+        self.step_sudden_death();
+
+        // 4. Freeze cooldown pause
+        for item in &mut self.state.player.items {
+            if item.freeze.is_frozen() {
+                item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
+            }
+        }
+        for item in &mut self.state.opponent.items {
+            if item.freeze.is_frozen() {
+                item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
+            }
+        }
+
+        // 5. Item cooldown polling in global activation priority order
+        self.step_items();
+
+        // 6. Projectile motion & impact resolution
+        self.step_projectiles();
+    }
+
+    fn step_sudden_death(&mut self) {
+        let clock = self.state.clock;
+        let before = self.state.vital_snapshot();
+        let sd_tick = self.state.sudden_death.step(
+            clock,
+            &mut self.state.opponent.health,
+            &mut self.state.player.health,
+        );
+        if let Some(tick) = sd_tick {
+            self.state.sudden_death_tick_count =
+                self.state.sudden_death_tick_count.saturating_add(1);
+            let tick_idx = self.state.sudden_death_tick_count;
+            let after_both = self.state.vital_snapshot();
+            let mid = oakentower_otfr::VitalSnapshot {
+                player_hp: before.player_hp,
+                player_shield: before.player_shield,
+                opponent_hp: after_both.opponent_hp,
+                opponent_shield: after_both.opponent_shield,
+            };
+            let cursor = self.prng_cursor();
+
+            // Enemy hit first
+            self.recorder.push(
+                EventPhase::SuddenDeath,
+                Side::Environment,
+                EventKind::SuddenDeathTick {
+                    target_side: Side::Opponent,
+                    damage: Observed::Observed(tick.damage),
+                    tick_index: Observed::Observed(tick_idx),
+                },
+                before,
+                mid,
+                cursor,
+            );
+            // Player hit second
+            self.recorder.push(
+                EventPhase::SuddenDeath,
+                Side::Environment,
+                EventKind::SuddenDeathTick {
+                    target_side: Side::Player,
+                    damage: Observed::Observed(tick.damage),
+                    tick_index: Observed::Observed(tick_idx),
+                },
+                mid,
+                after_both,
+                cursor,
+            );
+        }
+    }
+
+    fn step_items(&mut self) {
+        let clock = self.state.clock;
+        let order = global_item_order(&self.state);
+        for item_ref in order {
+            let (should_fire_now, multicast_event) = {
+                let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+                if !item.active {
+                    continue;
+                }
+                item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
+                item.active_cooldown = clamp_active_cooldown(
+                    item.active_cooldown,
+                    clock.speed,
+                    item.is_astral_hammer,
+                );
+                let Some(rem) = item.cooldown_timer else {
+                    continue;
+                };
+                let next = rem - 1.0;
+                if next > 0.0 {
+                    item.cooldown_timer = Some(next);
+                    continue;
+                }
+                if !check_charge_gate(item.charges_temp) {
+                    item.cooldown_timer = Some(0.0);
+                    continue;
+                }
+                item.cooldown_timer = Some(item.active_cooldown * clock.rate());
+                let bonus_mc = item.bonus_multicast();
+                let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
+                if fire_now {
+                    item.multicast_cast_index = 0;
+                }
+                let mc_ev = if bonus_mc > 0 {
+                    Some((item.instance_id, (1u32.saturating_add(bonus_mc)) as u16))
+                } else {
+                    None
+                };
+                (fire_now, mc_ev)
+            };
+
+            if let Some((source_instance_id, count)) = multicast_event {
+                let vitals = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::Trigger,
+                    item_ref.side,
+                    EventKind::Multicast {
+                        source_instance_id: Observed::Observed(source_instance_id),
+                        count: Observed::Observed(count),
+                    },
+                    vitals,
+                    vitals,
+                    cursor,
+                );
+            }
+
+            if should_fire_now {
+                self.activate_item(item_ref.side, item_ref.index);
+            }
+        }
+    }
+
+    /// Executes one item activation cast.
+    fn activate_item(&mut self, side: Side, index: usize) {
+        let payload = {
+            let item = &mut self.state.tower_mut(side).items[index];
+            if !item.active || !check_charge_gate(item.charges_temp) {
+                return;
+            }
+            if let Some(c) = item.charges_temp.as_mut() {
+                *c = (*c - 1.0).max(0.0);
+            }
+            item.cast_queue.activating = true;
+            CastPayload {
+                instance_id: item.instance_id,
+                slug: item.slug.clone(),
+                owner: side,
+                target_side: CombatState::opposing_side(side),
+                slot_kind: item.slot_kind.clone(),
+                position: item.position,
+                is_ranged: item.is_ranged,
+                intrinsic_lifesteal: item.intrinsic_lifesteal,
+                projectile_kind: item.projectile_kind,
+                projectile_base_speed: item.projectile_base_speed,
+                projectile_scale: item.projectile_scale,
+                damage: item.effective_damage(),
+                crit: item.effective_crit(),
+                shield: item.effective_shield(),
+                heal: item.effective_heal(),
+                bleed: item.effective_bleed(),
+                burn: item.effective_burn(),
+                poison: item.effective_poison(),
+                shock: item.effective_shock(),
+                lifesteal: item.lifesteal,
+                multicast_index: item.multicast_cast_index,
+            }
+        };
+
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            EventPhase::Trigger,
+            payload.owner,
+            EventKind::Trigger {
+                source_instance_id: Observed::Observed(payload.instance_id),
+                source_slug: Observed::Observed(payload.slug.clone()),
+                multicast_index: Observed::Observed(payload.multicast_index),
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
+
+        if payload.is_ranged {
+            self.execute_ranged_cast(&payload);
+        } else {
+            self.execute_melee_cast(&payload);
+        }
+
+        self.state.tower_mut(side).items[index]
+            .cast_queue
+            .activating = false;
+    }
+
+    fn execute_ranged_cast(&mut self, payload: &CastPayload) {
+        let clock = self.state.clock;
+
+        // Early target Y-coordinate draw during ranged item activation
+        let _yy = draw_projectile_y_target(&mut self.state.rng);
+
+        if self.config.model_extra_activation_rng {
+            let _ = draws::irandom_core_single(&mut self.state.rng, 3);
+        }
+
+        // Cast-time crit roll (projectile impact rolls its own independent crit)
+        let spawn_crit = crit_roll(&mut self.state.rng, payload.crit);
+
+        let team = match payload.owner {
+            Side::Player => ProjectileTeam::Player,
+            Side::Opponent => ProjectileTeam::Enemy,
+            _ => ProjectileTeam::Player,
+        };
+        let x_to = team.linear_target_x();
+        let y_to = draw_projectile_y_target(&mut self.state.rng) as f64;
+        let target = Point { x: x_to, y: y_to };
+        let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
+
+        let active = match kind {
+            ProjectileKind::Molotov => {
+                ActiveProjectile::spawn_molotov(team, payload.position, target, clock, &mut self.state.rng)
+            }
+            ProjectileKind::Razorleaf => {
+                ActiveProjectile::spawn_razorleaf(team, payload.position, target, clock, &mut self.state.rng)
+            }
+            _ => ActiveProjectile::spawn(
+                kind,
+                team,
+                payload.position,
+                target,
+                payload.projectile_base_speed,
+                payload.projectile_scale,
+                clock,
+                &mut self.state.rng,
+            ),
+        };
+
+        let projectile_id = self.state.next_projectile_id;
+        self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
+
+        self.state.projectiles.push(CombatProjectile {
+            id: projectile_id,
+            source_instance_id: payload.instance_id,
+            owner: payload.owner,
+            target_side: payload.target_side,
+            active,
+            damage: payload.damage,
+            crit_percent: payload.crit,
+            bleed: payload.bleed,
+            burn: payload.burn,
+            poison: payload.poison,
+            shock: payload.shock,
+            shield: payload.shield,
+            heal: payload.heal,
+            lifesteal: payload.lifesteal,
+            has_lifesteal: payload.intrinsic_lifesteal || payload.lifesteal > 0.0,
+            parent_pos: Some(payload.position),
+        });
+
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            EventPhase::Trigger,
+            payload.owner,
+            EventKind::ProjectileSpawn {
+                projectile_id: Observed::Observed(projectile_id),
+                source_instance_id: Observed::Observed(payload.instance_id),
+                target_side: payload.target_side,
+                damage: Observed::Observed(payload.damage),
+                is_crit: Observed::Observed(spawn_crit.is_crit),
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
+
+        // Artillery slot spawns 2 bonus projectiles reusing `y_to`.
+        if payload.slot_kind == SlotKind::Artillery {
+            for _ in 0..2 {
+                let art_active = ActiveProjectile::spawn_artillery_slot(
+                    team,
+                    payload.position,
+                    target,
+                    clock,
+                    &mut self.state.rng,
+                );
+                let art_id = self.state.next_projectile_id;
+                self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
+                self.state.projectiles.push(CombatProjectile {
+                    id: art_id,
+                    source_instance_id: payload.instance_id,
+                    owner: payload.owner,
+                    target_side: payload.target_side,
+                    active: art_active,
+                    damage: 10.0,
+                    crit_percent: 0.0,
+                    bleed: 0.0,
+                    burn: 0.0,
+                    poison: 0.0,
+                    shock: 0.0,
+                    shield: 0.0,
+                    heal: 0.0,
+                    lifesteal: 0.0,
+                    has_lifesteal: false,
+                    parent_pos: Some(payload.position),
+                });
+                let vitals = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::Trigger,
+                    payload.owner,
+                    EventKind::ProjectileSpawn {
+                        projectile_id: Observed::Observed(art_id),
+                        source_instance_id: Observed::Observed(payload.instance_id),
+                        target_side: payload.target_side,
+                        damage: Observed::Observed(10.0),
+                        is_crit: Observed::Observed(false),
+                    },
+                    vitals,
+                    vitals,
+                    cursor,
+                );
+            }
+        }
+    }
+
+    fn execute_melee_cast(&mut self, payload: &CastPayload) {
+        if self.config.model_extra_activation_rng {
+            let _ = draws::irandom_core_single(&mut self.state.rng, 3);
+        }
+
+        let crit = crit_roll(&mut self.state.rng, payload.crit);
+        let mult = if crit.is_crit {
+            if self.config.model_vfx_rng {
+                let _ = crit_vfx_rng_burn(&mut self.state.rng);
+            }
+            let stars = self.state.tower(payload.owner).active_sapphire_stars();
+            sapphire_crit_multiplier(stars)
+        } else {
+            1.0
+        };
+
+        let scale = |v: f64| if crit.is_crit { scale_crit_value(v, mult) } else { v };
+        let eff_damage = scale(payload.damage);
+        let eff_shield = scale(payload.shield);
+        let eff_heal = scale(payload.heal);
+        let eff_bleed = scale(payload.bleed);
+        let eff_burn = scale(payload.burn);
+        let eff_poison = scale(payload.poison);
+        let eff_shock = scale(payload.shock);
+
+        // Bleed applies before reading target bleed for direct damage.
+        if eff_bleed > 0.0 {
+            let before = self.state.vital_snapshot();
+            self.state.tower_mut(payload.target_side).statuses.bleed += eff_bleed;
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::Trigger,
+                payload.owner,
+                EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(payload.instance_id),
+                    target_side: payload.target_side,
+                    status: "bleed".to_owned(),
+                    stacks: Observed::Observed(eff_bleed),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        let total_damage = {
+            let target = self.state.tower_mut(payload.target_side);
+            melee_hit_damage(eff_damage, 0.0, &mut target.statuses.bleed)
+        };
+
+        if total_damage > 0.0 {
+            let before = self.state.vital_snapshot();
+            let dmg_res = apply_direct_damage(
+                &mut self.state.tower_mut(payload.target_side).health,
+                total_damage,
+                true,
+            );
+            self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::Trigger,
+                payload.owner,
+                EventKind::DirectDamage {
+                    source_instance_id: Observed::Observed(payload.instance_id),
+                    target_side: payload.target_side,
+                    amount: Observed::Observed(dmg_res.requested),
+                    is_crit: Observed::Observed(crit.is_crit),
+                    shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+                },
+                before,
+                after,
+                cursor,
+            );
+
+            if payload.intrinsic_lifesteal || payload.lifesteal > 0.0 {
+                let ls = lifesteal_amount(dmg_res.requested, payload.lifesteal);
+                if ls > 0.0 {
+                    let before_ls = self.state.vital_snapshot();
+                    apply_heal(&mut self.state.tower_mut(payload.owner).health, ls);
+                    let after_ls = self.state.vital_snapshot();
+                    let cursor_ls = self.prng_cursor();
+                    self.recorder.push(
+                        EventPhase::Trigger,
+                        payload.owner,
+                        EventKind::Heal {
+                            source_instance_id: Observed::Observed(payload.instance_id),
+                            target_side: payload.owner,
+                            amount: Observed::Observed(ls),
+                        },
+                        before_ls,
+                        after_ls,
+                        cursor_ls,
+                    );
+                }
+            }
+        }
+
+        self.apply_secondary_effects(
+            EventPhase::Trigger,
+            payload.owner,
+            payload.target_side,
+            payload.instance_id,
+            eff_shield,
+            eff_heal,
+            eff_burn,
+            eff_poison,
+            eff_shock,
+        );
+    }
+
+    fn step_projectiles(&mut self) {
+        let clock = self.state.clock;
+        let timing = self.config.frame_timing;
+        let projectiles = std::mem::take(&mut self.state.projectiles);
+        let mut survivors = Vec::with_capacity(projectiles.len());
+
+        for mut proj in projectiles {
+            let result = proj
+                .active
+                .step(clock, timing, proj.parent_pos, &mut self.state.rng);
+            match result {
+                StepResult::Flying => {
+                    if self.config.emit_projectile_steps {
+                        let vitals = self.state.vital_snapshot();
+                        let cursor = self.prng_cursor();
+                        self.recorder.push(
+                            EventPhase::ProjectileStep,
+                            proj.owner,
+                            EventKind::Custom {
+                                name: "projectile_step".to_owned(),
+                                value: Observed::Observed(proj.active.position.x),
+                                note: format!(
+                                    "id={} y={:.3}",
+                                    proj.id, proj.active.position.y
+                                ),
+                            },
+                            vitals,
+                            vitals,
+                            cursor,
+                        );
+                    }
+                    survivors.push(proj);
+                }
+                StepResult::Impact {
+                    triggers_destroy_damage,
+                    ..
+                } => {
+                    if triggers_destroy_damage {
+                        self.resolve_projectile_impact(&proj);
+                    }
+                }
+                StepResult::RemovedWithoutImpact => {}
+            }
+        }
+
+        self.state.projectiles = survivors;
+    }
+
+    /// Resolves projectile impact damage and secondary effects.
+    fn resolve_projectile_impact(&mut self, proj: &CombatProjectile) {
+        let crit = crit_roll(&mut self.state.rng, proj.crit_percent);
+        let mult = if crit.is_crit {
+            if self.config.model_vfx_rng {
+                let _ = crit_vfx_rng_burn(&mut self.state.rng);
+            }
+            let stars = self.state.tower(proj.owner).active_sapphire_stars();
+            sapphire_crit_multiplier(stars)
+        } else {
+            1.0
+        };
+
+        let scale = |v: f64| if crit.is_crit { scale_crit_value(v, mult) } else { v };
+        let eff_damage = scale(proj.damage);
+        let eff_bleed = scale(proj.bleed);
+        let eff_burn = scale(proj.burn);
+        let eff_poison = scale(proj.poison);
+        let eff_shock = scale(proj.shock);
+        let eff_shield = scale(proj.shield);
+        let eff_heal = scale(proj.heal);
+
+        // Apply Bleed before reading target bleed
+        if eff_bleed > 0.0 {
+            let before = self.state.vital_snapshot();
+            self.state.tower_mut(proj.target_side).statuses.bleed += eff_bleed;
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::ProjectileImpact,
+                proj.owner,
+                EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(proj.source_instance_id),
+                    target_side: proj.target_side,
+                    status: "bleed".to_owned(),
+                    stacks: Observed::Observed(eff_bleed),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        let total_damage = if eff_damage > 0.0 {
+            eff_damage + self.state.tower(proj.target_side).statuses.bleed
+        } else {
+            0.0
+        };
+
+        let before = self.state.vital_snapshot();
+        let dmg_res = if total_damage > 0.0 {
+            let res = apply_direct_damage(
+                &mut self.state.tower_mut(proj.target_side).health,
+                total_damage,
+                true,
+            );
+            self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
+            res
+        } else {
+            crate::mechanics::damage::DamageResult {
+                requested: 0.0,
+                shield_absorbed: 0.0,
+                hp_lost: 0.0,
+                count_damage: true,
+            }
+        };
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+
+        self.recorder.push(
+            EventPhase::ProjectileImpact,
+            proj.target_side,
+            EventKind::ProjectileImpact {
+                projectile_id: Observed::Observed(proj.id),
+                source_instance_id: Observed::Observed(proj.source_instance_id),
+                target_side: proj.target_side,
+                damage: Observed::Observed(dmg_res.requested),
+                is_crit: Observed::Observed(crit.is_crit),
+                shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+            },
+            before,
+            after,
+            cursor,
+        );
+
+        if proj.has_lifesteal && dmg_res.requested > 0.0 {
+            let ls = lifesteal_amount(dmg_res.requested, proj.lifesteal);
+            if ls > 0.0 {
+                let before_ls = self.state.vital_snapshot();
+                apply_heal(&mut self.state.tower_mut(proj.owner).health, ls);
+                let after_ls = self.state.vital_snapshot();
+                let cursor_ls = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::ProjectileImpact,
+                    proj.owner,
+                    EventKind::Heal {
+                        source_instance_id: Observed::Observed(proj.source_instance_id),
+                        target_side: proj.owner,
+                        amount: Observed::Observed(ls),
+                    },
+                    before_ls,
+                    after_ls,
+                    cursor_ls,
+                );
+            }
+        }
+
+        self.apply_secondary_effects(
+            EventPhase::ProjectileImpact,
+            proj.owner,
+            proj.target_side,
+            proj.source_instance_id,
+            eff_shield,
+            eff_heal,
+            eff_burn,
+            eff_poison,
+            eff_shock,
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn apply_secondary_effects(
+        &mut self,
+        phase: EventPhase,
+        owner: Side,
+        target_side: Side,
+        source_instance_id: u64,
+        shield: f64,
+        heal: f64,
+        burn: f64,
+        poison: f64,
+        shock: f64,
+    ) {
+        let clock = self.state.clock;
+
+        if shield > 0.0 {
+            let before = self.state.vital_snapshot();
+            apply_shield(&mut self.state.tower_mut(owner).health, shield);
+            self.state.tower_mut(owner).total_defense += shield;
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::ShieldGain {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side: owner,
+                    amount: Observed::Observed(shield),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        if heal > 0.0 {
+            let before = self.state.vital_snapshot();
+            apply_heal(&mut self.state.tower_mut(owner).health, heal);
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::Heal {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side: owner,
+                    amount: Observed::Observed(heal),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        if burn > 0.0 {
+            let before = self.state.vital_snapshot();
+            let zeus_stars = self.state.tower(owner).active_zeus_stars();
+            {
+                let target = self.state.tower_mut(target_side);
+                target
+                    .status_timers
+                    .apply_burn(&mut target.statuses, burn, clock, zeus_stars);
+            }
+            if self.config.model_vfx_rng {
+                let _ = status_vfx_draw(&mut self.state.rng);
+            }
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "burn".to_owned(),
+                    stacks: Observed::Observed(burn),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        if poison > 0.0 {
+            let before = self.state.vital_snapshot();
+            {
+                let target = self.state.tower_mut(target_side);
+                target
+                    .status_timers
+                    .apply_poison(&mut target.statuses, poison, clock);
+            }
+            if self.config.model_vfx_rng {
+                let _ = status_vfx_draw(&mut self.state.rng);
+            }
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "poison".to_owned(),
+                    stacks: Observed::Observed(poison),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+
+        if shock > 0.0 {
+            let before = self.state.vital_snapshot();
+            {
+                let target = self.state.tower_mut(target_side);
+                target
+                    .status_timers
+                    .apply_shock(&mut target.statuses, shock, clock);
+            }
+            if self.config.model_vfx_rng {
+                let _ = status_vfx_draw(&mut self.state.rng);
+            }
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "shock".to_owned(),
+                    stacks: Observed::Observed(shock),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+    }
+
+    fn stop_all_items(&mut self) {
+        for item in &mut self.state.player.items {
+            item.cooldown_timer = None;
+            item.cast_queue.clear();
+        }
+        for item in &mut self.state.opponent.items {
+            item.cooldown_timer = None;
+            item.cast_queue.clear();
+        }
+    }
+
+    /// End-of-tick cleanup: cleans up items/projectiles and emits `CombatEnd` / `Death`
+    /// once a winner has been determined.
+    fn run_end_step(&mut self) -> bool {
+        let Some(winner) = self.state.winner else {
+            return false;
+        };
+        self.stop_all_items();
+        self.state.projectiles.clear();
+
+        let defeated_side = match winner {
+            OutcomeWinner::Player => Side::Opponent,
+            OutcomeWinner::Opponent => Side::Player,
+            OutcomeWinner::Draw => Side::Both,
+        };
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            EventPhase::CombatEnd,
+            defeated_side,
+            EventKind::Death {
+                target_side: defeated_side,
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
+        true
+    }
+}
+
+impl FrameDriver for CombatEngine {
+    fn on_scheduled(&mut self, step: ScheduledStep) {
+        self.run_scheduled_step(step);
+    }
+
+    fn on_main_step(&mut self) {
+        self.run_main_step();
+    }
+
+    fn on_end_step(&mut self) -> bool {
+        self.run_end_step()
+    }
+}

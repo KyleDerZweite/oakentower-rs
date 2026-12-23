@@ -1,1 +1,273 @@
+use crate::loader::Catalog;
+use oakentower_model::{
+    ActivationPriority, DamageType, ItemDef, ItemStats, ProjectileDescriptor, SpriteBBox,
+};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::path::Path;
 
+/// Typed catalog of items parsed from `oakentower-data/data/items/*/data.json`,
+/// with optional metadata overlay.
+#[derive(Debug, Clone, Default)]
+pub struct TypedItemCatalog {
+    items: BTreeMap<String, ItemDef>,
+}
+
+impl TypedItemCatalog {
+    /// Parse all item definitions from an untyped [`Catalog`].
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+        let raw_items = catalog
+            .collection("items")
+            .ok_or_else(|| "catalog missing 'items' collection".to_owned())?;
+        let mut items = BTreeMap::new();
+        for (slug, value) in raw_items {
+            let def = parse_item_def(slug, value)
+                .map_err(|e| format!("failed to parse item '{slug}': {e}"))?;
+            items.insert(slug.clone(), def);
+        }
+        Ok(Self { items })
+    }
+
+    /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedItemCatalog`].
+    pub fn load_from_env_or_sibling() -> Result<Self, String> {
+        let catalog = Catalog::load_from_env_or_sibling()?;
+        Self::from_catalog(&catalog)
+    }
+
+    /// Overlay optional item metadata (`activation_priority`,
+    /// `has_soc_override`, `projectile` bbox/speed) from a JSON file.
+    pub fn load_item_metadata_json(&mut self, path: &Path) -> Result<(), String> {
+        let raw = std::fs::read_to_string(path)
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+        self.load_item_metadata_str(&raw)
+            .map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    /// Overlay optional item metadata from a JSON string.
+    ///
+    /// Accepts either a top-level map `{ "<slug>": { ... } }` or a wrapped
+    /// `{ "items": { "<slug>": { ... } } }` object.
+    pub fn load_item_metadata_str(&mut self, json: &str) -> Result<(), String> {
+        let root: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let obj = root
+            .as_object()
+            .ok_or_else(|| "metadata overlay root must be a JSON object".to_owned())?;
+        let entries = obj
+            .get("items")
+            .and_then(Value::as_object)
+            .unwrap_or(obj);
+
+        for (slug, meta) in entries {
+            let Some(def) = self.items.get_mut(slug) else {
+                continue;
+            };
+            let meta_obj = meta
+                .as_object()
+                .ok_or_else(|| format!("metadata for '{slug}' must be a JSON object"))?;
+
+            if let Some(id) = meta_obj.get("activation_priority").and_then(Value::as_u64) {
+                let id_u32 = u32::try_from(id)
+                    .map_err(|_| format!("activation_priority out of u32 range for '{slug}'"))?;
+                def.activation_priority = Some(ActivationPriority::new(id_u32));
+            }
+            if let Some(soc) = meta_obj.get("has_soc_override").and_then(Value::as_bool) {
+                def.has_soc_override = soc;
+            }
+            if let Some(proj_val) = meta_obj.get("projectile") {
+                if proj_val.is_null() {
+                    def.projectile = None;
+                } else {
+                    def.projectile = Some(
+                        parse_projectile_descriptor(proj_val)
+                            .map_err(|e| format!("invalid projectile metadata for '{slug}': {e}"))?,
+                    );
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn get(&self, slug: &str) -> Option<&ItemDef> {
+        self.items.get(slug)
+    }
+
+    /// Alias for [`Self::get`] matching the simulator engine lookup signature.
+    pub fn item_def(&self, slug: &str) -> Option<&ItemDef> {
+        self.get(slug)
+    }
+
+    /// Return the activation priority for `slug` (from metadata overlay).
+    pub fn activation_priority(&self, slug: &str) -> Option<ActivationPriority> {
+        self.items.get(slug).and_then(|def| def.activation_priority)
+    }
+
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &ItemDef)> {
+        self.items.iter().map(|(k, v)| (k.as_str(), v))
+    }
+}
+
+fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
+    let id = value["id"]
+        .as_str()
+        .ok_or("missing string field 'id'")?
+        .to_owned();
+    let display_name = value["display_name"]
+        .as_str()
+        .unwrap_or(&id)
+        .to_owned();
+
+    let damage_type = match value.get("damage_type") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) => match s.as_str() {
+            "Melee" => Some(DamageType::Melee),
+            "Ranged" => Some(DamageType::Ranged),
+            other => return Err(format!("unknown damage_type '{other}'")),
+        },
+        Some(_) => return Err("damage_type must be a string or null".to_owned()),
+    };
+
+    let tags = match value.get("tags") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(arr)) => arr
+            .iter()
+            .map(|v| {
+                v.as_str()
+                    .map(ToOwned::to_owned)
+                    .ok_or_else(|| "tag entry must be a string".to_owned())
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+        Some(_) => return Err("tags must be an array of strings".to_owned()),
+    };
+
+    let intrinsic_lifesteal = value
+        .get("intrinsic_lifesteal")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+
+    let stars_obj = value
+        .get("star_stats")
+        .and_then(Value::as_object)
+        .ok_or("missing object field 'star_stats'")?;
+
+    let star_stats = [
+        parse_star_stats(stars_obj, "0")?,
+        parse_star_stats(stars_obj, "1")?,
+        parse_star_stats(stars_obj, "2")?,
+        parse_star_stats(stars_obj, "3")?,
+    ];
+
+    Ok(ItemDef {
+        id,
+        display_name,
+        activation_priority: None,
+        damage_type,
+        tags,
+        intrinsic_lifesteal,
+        has_soc_override: false,
+        projectile: None,
+        star_stats,
+    })
+}
+
+fn parse_star_stats(
+    stars: &serde_json::Map<String, Value>,
+    star_key: &str,
+) -> Result<ItemStats, String> {
+    let map = stars
+        .get(star_key)
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("missing star_stats['{star_key}']"))?;
+
+    let stat = |name: &str| -> f64 { map.get(name).and_then(Value::as_f64).unwrap_or(0.0) };
+
+    Ok(ItemStats {
+        cooldown: stat("cooldown"),
+        damage: stat("damage"),
+        crit: stat("crit"),
+        shield: stat("shield"),
+        heal: stat("heal"),
+        bleed: stat("bleed"),
+        burn: stat("burn"),
+        poison: stat("poison"),
+        shock: stat("shock"),
+        multicast: stat("multicast"),
+        lifesteal: stat("lifesteal"),
+        cost: stat("cost"),
+        charges: map.get("charges").and_then(Value::as_f64),
+    })
+}
+
+fn parse_projectile_descriptor(value: &Value) -> Result<ProjectileDescriptor, String> {
+    let obj = value
+        .as_object()
+        .ok_or("projectile descriptor must be a JSON object")?;
+    let class = obj
+        .get("class")
+        .and_then(Value::as_str)
+        .ok_or("missing projectile.class")?
+        .to_owned();
+    let base_speed = obj
+        .get("base_speed")
+        .and_then(Value::as_f64)
+        .ok_or("missing projectile.base_speed")?;
+    let scale = obj
+        .get("scale")
+        .and_then(Value::as_f64)
+        .unwrap_or(1.0);
+    let quadratic_tick_scale = obj
+        .get("quadratic_tick_scale")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let collision_radius = obj
+        .get("collision_radius")
+        .and_then(Value::as_f64)
+        .ok_or("missing projectile.collision_radius")?;
+    let bbox = parse_sprite_bbox(obj.get("bbox").ok_or("missing projectile.bbox")?)?;
+
+    Ok(ProjectileDescriptor {
+        class,
+        base_speed,
+        scale,
+        quadratic_tick_scale,
+        collision_radius,
+        bbox,
+    })
+}
+
+fn parse_sprite_bbox(value: &Value) -> Result<SpriteBBox, String> {
+    let obj = value.as_object().ok_or("bbox must be a JSON object")?;
+    let get_u32 = |k: &str| -> Result<u32, String> {
+        let v = obj
+            .get(k)
+            .and_then(Value::as_u64)
+            .ok_or_else(|| format!("missing bbox.{k}"))?;
+        u32::try_from(v).map_err(|_| format!("bbox.{k} out of u32 range"))
+    };
+    let get_i32 = |k: &str| -> Result<i32, String> {
+        let v = obj
+            .get(k)
+            .and_then(Value::as_i64)
+            .ok_or_else(|| format!("missing bbox.{k}"))?;
+        i32::try_from(v).map_err(|_| format!("bbox.{k} out of i32 range"))
+    };
+
+    Ok(SpriteBBox {
+        width: get_u32("width")?,
+        height: get_u32("height")?,
+        left: get_i32("left")?,
+        top: get_i32("top")?,
+        right: get_i32("right")?,
+        bottom: get_i32("bottom")?,
+        origin_x: get_i32("origin_x")?,
+        origin_y: get_i32("origin_y")?,
+    })
+}

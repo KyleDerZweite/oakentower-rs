@@ -1,1 +1,215 @@
+//! Sudden Death state machine.
 
+use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage};
+use crate::timeline::tick::{Clock, Speed};
+
+/// Initial bar width.
+pub const INITIAL_BAR_WIDTH: f64 = 370.0;
+
+/// Initial per-tick damage.
+pub const INITIAL_DAMAGE: f64 = 2.0;
+
+/// Initial tick countdown in frames.
+pub const INITIAL_TIMER_FRAMES: f64 = 60.0;
+
+/// Damage delivered on a single Sudden Death tick.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SuddenDeathTick {
+    pub damage: f64,
+    pub enemy: DamageResult,
+    pub player: DamageResult,
+}
+
+/// Sudden Death state machine.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SuddenDeathState {
+    /// Set to `true` once `timer_before_showing <= 0`.
+    pub start: bool,
+    /// Set to `true` when combat starts.
+    pub start_timer: bool,
+    /// Pre-bar countdown.
+    pub timer_before_showing: f64,
+    /// Countdown bar width.
+    pub bar_width: f64,
+    /// `0.25` at 1×, `0.5` at 2×.
+    pub bar_decay_rate: f64,
+    /// Current per-tick damage.
+    pub damage: f64,
+    /// Counter `0..=3` tracking the 4 ticks per damage tier.
+    pub dmg_counter: u8,
+    /// Tick countdown in frames.
+    pub timer: f64,
+    /// Fade-out / disabled flag.
+    pub die: bool,
+}
+
+impl SuddenDeathState {
+    /// Creates a new `SuddenDeathState` initialized for `clock` (`start_timer = false`).
+    pub fn new(clock: Clock) -> Self {
+        Self {
+            start: false,
+            start_timer: false,
+            timer_before_showing: clock.rate() * 15.0,
+            bar_width: INITIAL_BAR_WIDTH,
+            bar_decay_rate: Self::bar_decay_rate_for(clock.speed),
+            damage: INITIAL_DAMAGE,
+            dmg_counter: 0,
+            timer: INITIAL_TIMER_FRAMES,
+            die: false,
+        }
+    }
+
+    /// Creates a new `SuddenDeathState` with `start_timer = true` (combat started).
+    pub fn started(clock: Clock) -> Self {
+        let mut s = Self::new(clock);
+        s.start_timer = true;
+        s
+    }
+
+    pub const fn bar_decay_rate_for(speed: Speed) -> f64 {
+        match speed {
+            Speed::Normal => 0.25,
+            Speed::Double => 0.5,
+        }
+    }
+
+    /// Updates `bar_decay_rate` on speed toggles.
+    pub fn on_speed_toggle(&mut self, speed: Speed) {
+        self.bar_decay_rate = Self::bar_decay_rate_for(speed);
+    }
+
+    /// Advances Sudden Death by one frame.
+    pub fn step(
+        &mut self,
+        clock: Clock,
+        enemy: &mut Health,
+        player: &mut Health,
+    ) -> Option<SuddenDeathTick> {
+        if self.die {
+            return None;
+        }
+
+        // Phase 1: pre-bar delay
+        if self.timer_before_showing > 0.0 && self.start_timer {
+            self.timer_before_showing -= self.bar_decay_rate * 4.0;
+            if self.timer_before_showing <= 0.0 {
+                self.start = true;
+                self.start_timer = false;
+            }
+            return None;
+        }
+
+        // Phase 2: bar shrink
+        if self.start && self.bar_width > 0.0 {
+            self.bar_width -= self.bar_decay_rate * clock.room_scale();
+            return None;
+        }
+
+        // Phase 3: damage ticks
+        if self.bar_width <= 0.0 {
+            if self.timer > 0.0 {
+                self.timer -= 1.0;
+                return None;
+            }
+            let dmg = self.damage;
+            let mut next_timer = clock.rate() / 2.0;
+            if clock.speed == Speed::Double {
+                next_timer /= 2.0;
+            }
+            self.timer = next_timer;
+
+            let enemy_res = apply_direct_damage(enemy, dmg, false);
+            let player_res = apply_direct_damage(player, dmg, false);
+
+            if self.dmg_counter < 3 {
+                self.dmg_counter += 1;
+            } else {
+                self.dmg_counter = 0;
+                self.damage *= 2.0;
+            }
+
+            return Some(SuddenDeathTick {
+                damage: dmg,
+                enemy: enemy_res,
+                player: player_res,
+            });
+        }
+
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::num::NonZeroU32;
+
+    fn clock(speed: Speed) -> Clock {
+        Clock {
+            room_speed: NonZeroU32::new(60).unwrap(),
+            speed,
+        }
+    }
+
+    #[test]
+    fn sudden_death_first_tick_1701_at_1x_and_881_at_2x_with_exact_periods() {
+        // 1x: first tick at 1701, steady-state period 31f.
+        let c1 = clock(Speed::Normal);
+        let mut sd1 = SuddenDeathState::started(c1);
+        let mut e1 = Health { hp: 1000.0, shield: 10.0 };
+        let mut p1 = Health { hp: 1000.0, shield: 10.0 };
+
+        let mut ticks_1x = Vec::new();
+        for frame in 1..=2000 {
+            if let Some(tick) = sd1.step(c1, &mut e1, &mut p1) {
+                ticks_1x.push((frame, tick));
+            }
+        }
+        assert_eq!(ticks_1x[0].0, 1701);
+        assert_eq!(ticks_1x[1].0, 1732); // +31
+        assert_eq!(ticks_1x[2].0, 1763); // +31
+        assert_eq!(ticks_1x[3].0, 1794); // +31
+        assert_eq!(ticks_1x[4].0, 1825); // +31
+
+        // Damage doubles every 4th tick: 2, 2, 2, 2, 4, 4, 4, 4, 8...
+        let dmgs_1x: Vec<f64> = ticks_1x.iter().take(9).map(|(_, t)| t.damage).collect();
+        assert_eq!(dmgs_1x, vec![2.0, 2.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 8.0]);
+
+        // Blocked by shield and count_damage == false.
+        assert_eq!(ticks_1x[0].1.enemy.shield_absorbed, 2.0);
+        assert_eq!(ticks_1x[0].1.enemy.hp_lost, 0.0);
+        assert!(!ticks_1x[0].1.enemy.count_damage);
+        assert!(!ticks_1x[0].1.player.count_damage);
+
+        // 2x: first tick at 881, steady-state period 16f.
+        let c2 = clock(Speed::Double);
+        let mut sd2 = SuddenDeathState::started(c2);
+        let mut e2 = Health { hp: 1000.0, shield: 0.0 };
+        let mut p2 = Health { hp: 1000.0, shield: 0.0 };
+
+        let mut ticks_2x = Vec::new();
+        for frame in 1..=1000 {
+            if let Some(tick) = sd2.step(c2, &mut e2, &mut p2) {
+                ticks_2x.push((frame, tick));
+            }
+        }
+        assert_eq!(ticks_2x[0].0, 881);
+        assert_eq!(ticks_2x[1].0, 897); // +16
+        assert_eq!(ticks_2x[2].0, 913); // +16
+        assert_eq!(ticks_2x[3].0, 929); // +16
+        assert_eq!(ticks_2x[4].0, 945); // +16
+        assert_eq!(ticks_2x[4].1.damage, 4.0);
+    }
+
+    #[test]
+    fn speed_toggle_only_updates_bar_decay_rate() {
+        let c1 = clock(Speed::Normal);
+        let mut sd = SuddenDeathState::started(c1);
+        sd.timer = 40.0;
+        sd.timer_before_showing = 500.0;
+        sd.on_speed_toggle(Speed::Double);
+        assert_eq!(sd.bar_decay_rate, 0.5);
+        assert_eq!(sd.timer, 40.0);
+        assert_eq!(sd.timer_before_showing, 500.0);
+    }
+}

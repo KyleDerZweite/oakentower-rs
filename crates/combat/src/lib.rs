@@ -1,15 +1,24 @@
-//! Combat mechanics and the independent synthetic benchmark.
+//! Combat mechanics, `v0.6.5.6` frame engine, `.otfr` replay adapter, and the
+//! independent synthetic benchmark.
 
-mod config;
+pub mod config;
 mod effects;
 pub mod mechanics;
-mod resolver;
-mod result;
-mod setup;
-mod state;
+pub mod replay;
+pub mod resolver;
+pub mod result;
+pub mod setup;
+pub mod state;
 pub mod status;
 pub mod timeline;
-mod trace;
+pub mod trace;
+
+pub use config::SimConfig;
+pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};
+pub use resolver::CombatEngine;
+pub use result::CombatResult;
+pub use setup::SetupError;
+pub use state::{CombatItem, CombatProjectile, CombatState, TowerCombatState};
 
 use oakentower_rng::Random;
 use std::num::NonZeroU32;

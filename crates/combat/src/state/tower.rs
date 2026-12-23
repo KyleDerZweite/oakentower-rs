@@ -1,1 +1,60 @@
+//! Per-tower combat state.
 
+use crate::mechanics::damage::Health;
+use crate::state::item::CombatItem;
+use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
+use oakentower_model::BoardSlot;
+use oakentower_otfr::Side;
+
+/// Runtime combat state for one tower (`Player` or `Opponent`).
+#[derive(Debug, Clone)]
+pub struct TowerCombatState {
+    pub side: Side,
+    pub health: Health,
+    pub max_hp: f64,
+    pub statuses: StatusPools,
+    pub status_timers: StatusTimers,
+    pub shock_damage: f64,
+    pub frozen: bool,
+    pub slots: Vec<BoardSlot>,
+    /// Equipped items sorted by ascending [`crate::mechanics::targeting::ItemOrderKey`].
+    pub items: Vec<CombatItem>,
+    pub total_damage_dealt: f64,
+    pub total_defense: f64,
+}
+
+impl TowerCombatState {
+    pub fn new(side: Side, hp: f64, max_hp: f64, shield: f64) -> Self {
+        Self {
+            side,
+            health: Health { hp, shield },
+            max_hp,
+            statuses: StatusPools::default(),
+            status_timers: StatusTimers::new(),
+            shock_damage: BASE_SHOCK_DAMAGE,
+            frozen: false,
+            slots: Vec::new(),
+            items: Vec::new(),
+            total_damage_dealt: 0.0,
+            total_defense: 0.0,
+        }
+    }
+
+    /// Collects star tiers of active friendly Sapphire items.
+    pub fn active_sapphire_stars(&self) -> Vec<u8> {
+        self.items
+            .iter()
+            .filter(|it| it.active && (it.slug == "frozen_jaw" || it.slug == "sapphire"))
+            .map(|it| it.tier)
+            .collect()
+    }
+
+    /// Collects star tiers of active friendly Staff of Zeus items.
+    pub fn active_zeus_stars(&self) -> Vec<u8> {
+        self.items
+            .iter()
+            .filter(|it| it.active && it.slug == "staff_of_zeus")
+            .map(|it| it.tier)
+            .collect()
+    }
+}

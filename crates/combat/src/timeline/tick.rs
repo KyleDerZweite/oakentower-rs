@@ -27,8 +27,7 @@ impl Clock {
     }
 }
 
-/// One instance's alarm cells. A scheduler visiting multiple instances must
-/// visit an index across all instances before moving to the next index.
+/// One instance's countdown alarm cells.
 #[derive(Clone, Debug)]
 pub struct Alarms(pub [i32; 12]);
 

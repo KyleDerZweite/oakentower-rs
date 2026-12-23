@@ -1,1 +1,104 @@
+//! Per-item combat runtime state.
 
+use crate::mechanics::cooldown::FreezeState;
+use crate::mechanics::multicast::CastQueue;
+use crate::mechanics::projectile::{Point, ProjectileKind};
+use crate::mechanics::targeting::ItemOrderKey;
+use oakentower_model::SlotKind;
+use oakentower_otfr::Side;
+
+/// Runtime state of a single equipped item during combat.
+#[derive(Debug, Clone)]
+pub struct CombatItem {
+    pub instance_id: u64,
+    pub slug: String,
+    pub order_key: ItemOrderKey,
+    pub side: Side,
+    pub slot_index: u16,
+    pub slot_kind: SlotKind,
+    pub tier: u8,
+    pub position: Point,
+    pub active: bool,
+    pub is_ranged: bool,
+    pub has_magic_tag: bool,
+    pub intrinsic_lifesteal: bool,
+    pub has_soc_override: bool,
+    pub is_astral_hammer: bool,
+    pub projectile_kind: Option<ProjectileKind>,
+    pub projectile_base_speed: f64,
+    pub projectile_scale: f64,
+
+    // Base + per-combat temp stats
+    pub base_cooldown: f64,
+    pub active_cooldown: f64,
+    pub base_damage: f64,
+    pub damage_temp: f64,
+    pub base_crit: f64,
+    pub crit_temp: f64,
+    pub base_shield: f64,
+    pub shield_temp: f64,
+    pub base_heal: f64,
+    pub heal_temp: f64,
+    pub base_bleed: f64,
+    pub bleed_temp: f64,
+    pub base_burn: f64,
+    pub burn_temp: f64,
+    pub base_poison: f64,
+    pub poison_temp: f64,
+    pub base_shock: f64,
+    pub shock_temp: f64,
+    pub base_multicast: u32,
+    pub multicast_temp: u32,
+    pub charges_temp: Option<f64>,
+    pub lifesteal: f64,
+
+    // Runtime timers & queues
+    /// Cooldown countdown (`None` for passive items or after combat ends).
+    pub cooldown_timer: Option<f64>,
+    /// Start-of-combat trigger countdown.
+    pub soc_timer: Option<f64>,
+    /// Multicast beat timer, queued casts, and activation state.
+    pub cast_queue: CastQueue,
+    /// Active freeze countdown.
+    pub freeze: FreezeState,
+    /// Index of the current multicast cast.
+    pub multicast_cast_index: u16,
+}
+
+impl CombatItem {
+    pub fn effective_damage(&self) -> f64 {
+        self.base_damage + self.damage_temp
+    }
+
+    pub fn effective_crit(&self) -> f64 {
+        self.base_crit + self.crit_temp
+    }
+
+    pub fn effective_shield(&self) -> f64 {
+        self.base_shield + self.shield_temp
+    }
+
+    pub fn effective_heal(&self) -> f64 {
+        self.base_heal + self.heal_temp
+    }
+
+    pub fn effective_bleed(&self) -> f64 {
+        self.base_bleed + self.bleed_temp
+    }
+
+    pub fn effective_burn(&self) -> f64 {
+        self.base_burn + self.burn_temp
+    }
+
+    pub fn effective_poison(&self) -> f64 {
+        self.base_poison + self.poison_temp
+    }
+
+    pub fn effective_shock(&self) -> f64 {
+        self.base_shock + self.shock_temp
+    }
+
+    pub fn bonus_multicast(&self) -> u32 {
+        self.base_multicast.saturating_add(self.multicast_temp)
+    }
+}
