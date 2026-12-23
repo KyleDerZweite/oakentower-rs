@@ -14,7 +14,9 @@ use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
 };
 use crate::mechanics::damage::{apply_direct_damage, melee_hit_damage};
-use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
+use crate::mechanics::healing::{
+    apply_heal, clamp_hp_upper, crimson_amulet_triggers, lifesteal_amount,
+};
 use crate::mechanics::projectile::{
     ActiveProjectile, Point, ProjectileKind, ProjectileTeam, StepResult,
 };
@@ -36,6 +38,7 @@ struct CastPayload {
     owner: Side,
     target_side: Side,
     slot_kind: SlotKind,
+    tier: u8,
     position: Point,
     is_ranged: bool,
     intrinsic_lifesteal: bool,
@@ -352,14 +355,12 @@ impl CombatEngine {
                     self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
                     self.state.winner = Some(OutcomeWinner::Player);
                     self.state.in_combat = false;
-                    self.state.freeze_combat_timer =
-                        Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.state.freeze_combat_timer = Some(5.0 * (self.state.clock.rate() / 60.0));
                     self.stop_all_items();
                 } else if self.state.player.health.hp < 1.0 {
                     self.state.winner = Some(OutcomeWinner::Opponent);
                     self.state.in_combat = false;
-                    self.state.freeze_combat_timer =
-                        Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.state.freeze_combat_timer = Some(5.0 * (self.state.clock.rate() / 60.0));
                     self.stop_all_items();
                 }
             }
@@ -451,11 +452,8 @@ impl CombatEngine {
                     continue;
                 }
                 item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
-                item.active_cooldown = clamp_active_cooldown(
-                    item.active_cooldown,
-                    clock.speed,
-                    item.is_astral_hammer,
-                );
+                item.active_cooldown =
+                    clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
                 let Some(rem) = item.cooldown_timer else {
                     continue;
                 };
@@ -521,6 +519,7 @@ impl CombatEngine {
                 owner: side,
                 target_side: CombatState::opposing_side(side),
                 slot_kind: item.slot_kind.clone(),
+                tier: item.tier,
                 position: item.position,
                 is_ranged: item.is_ranged,
                 intrinsic_lifesteal: item.intrinsic_lifesteal,
@@ -561,6 +560,8 @@ impl CombatEngine {
             self.execute_melee_cast(&payload);
         }
 
+        crate::effects::apply_on_trigger_effect(&mut self.state, side, index);
+
         self.state.tower_mut(side).items[index]
             .cast_queue
             .activating = false;
@@ -590,12 +591,20 @@ impl CombatEngine {
         let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
 
         let active = match kind {
-            ProjectileKind::Molotov => {
-                ActiveProjectile::spawn_molotov(team, payload.position, target, clock, &mut self.state.rng)
-            }
-            ProjectileKind::Razorleaf => {
-                ActiveProjectile::spawn_razorleaf(team, payload.position, target, clock, &mut self.state.rng)
-            }
+            ProjectileKind::Molotov => ActiveProjectile::spawn_molotov(
+                team,
+                payload.position,
+                target,
+                clock,
+                &mut self.state.rng,
+            ),
+            ProjectileKind::Razorleaf => ActiveProjectile::spawn_razorleaf(
+                team,
+                payload.position,
+                target,
+                clock,
+                &mut self.state.rng,
+            ),
             _ => ActiveProjectile::spawn(
                 kind,
                 team,
@@ -703,6 +712,13 @@ impl CombatEngine {
         }
 
         let crit = crit_roll(&mut self.state.rng, payload.crit);
+        if crit.is_crit {
+            crate::effects::apply_on_crit_effect(
+                &mut self.state,
+                payload.owner,
+                payload.instance_id,
+            );
+        }
         let mult = if crit.is_crit {
             if self.config.model_vfx_rng {
                 let _ = crit_vfx_rng_burn(&mut self.state.rng);
@@ -713,7 +729,13 @@ impl CombatEngine {
             1.0
         };
 
-        let scale = |v: f64| if crit.is_crit { scale_crit_value(v, mult) } else { v };
+        let scale = |v: f64| {
+            if crit.is_crit {
+                scale_crit_value(v, mult)
+            } else {
+                v
+            }
+        };
         let eff_damage = scale(payload.damage);
         let eff_shield = scale(payload.shield);
         let eff_heal = scale(payload.heal);
@@ -774,25 +796,16 @@ impl CombatEngine {
             );
 
             if payload.intrinsic_lifesteal || payload.lifesteal > 0.0 {
-                let ls = lifesteal_amount(dmg_res.requested, payload.lifesteal);
-                if ls > 0.0 {
-                    let before_ls = self.state.vital_snapshot();
-                    apply_heal(&mut self.state.tower_mut(payload.owner).health, ls);
-                    let after_ls = self.state.vital_snapshot();
-                    let cursor_ls = self.prng_cursor();
-                    self.recorder.push(
-                        EventPhase::Trigger,
-                        payload.owner,
-                        EventKind::Heal {
-                            source_instance_id: Observed::Observed(payload.instance_id),
-                            target_side: payload.owner,
-                            amount: Observed::Observed(ls),
-                        },
-                        before_ls,
-                        after_ls,
-                        cursor_ls,
-                    );
-                }
+                self.apply_lifesteal_events(
+                    EventPhase::Trigger,
+                    payload.owner,
+                    payload.instance_id,
+                    &payload.slug,
+                    payload.tier,
+                    crit.is_crit,
+                    dmg_res.requested,
+                    payload.lifesteal,
+                );
             }
         }
 
@@ -807,6 +820,151 @@ impl CombatEngine {
             eff_poison,
             eff_shock,
         );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn apply_lifesteal_events(
+        &mut self,
+        phase: EventPhase,
+        owner: Side,
+        source_instance_id: u64,
+        source_slug: &str,
+        source_tier: u8,
+        is_crit: bool,
+        requested_dmg: f64,
+        bonus_lifesteal: f64,
+    ) {
+        let base_count: usize = match source_slug {
+            "stake" if source_tier >= 3 => 5,
+            "stake" if source_tier >= 2 => 2,
+            _ => 1,
+        };
+        let crit_extra: usize = if source_slug == "sanguine_blade" && is_crit {
+            match source_tier {
+                0 => 1,
+                1 => 2,
+                2 => 3,
+                _ => 5,
+            }
+        } else {
+            0
+        };
+        let ls = lifesteal_amount(requested_dmg, bonus_lifesteal);
+        if ls <= 0.0 {
+            return;
+        }
+        let rose_pct: f64 = self
+            .state
+            .tower(owner)
+            .items
+            .iter()
+            .filter(|i| i.active && i.slug == "red_rose")
+            .map(|i| match i.tier {
+                0 => 0.20,
+                1 => 0.30,
+                2 => 0.40,
+                _ => 0.80,
+            })
+            .sum();
+        let amulets: Vec<(u64, f64, usize)> = if source_slug != "crimson_amulet" {
+            self.state
+                .tower(owner)
+                .items
+                .iter()
+                .filter(|i| i.active && i.slug == "crimson_amulet")
+                .map(|i| {
+                    let triggers = crimson_amulet_triggers(i.tier) as usize;
+                    (i.instance_id, i.effective_damage(), triggers)
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+
+        let target_side = CombatState::opposing_side(owner);
+        for _ in 0..(base_count + crit_extra) {
+            let before_ls = self.state.vital_snapshot();
+            {
+                let tower = self.state.tower_mut(owner);
+                if rose_pct > 0.0 {
+                    let max_gain = (ls * rose_pct).round();
+                    tower.max_hp += max_gain;
+                    tower.health.hp += max_gain;
+                }
+                apply_heal(&mut tower.health, ls);
+            }
+            let after_ls = self.state.vital_snapshot();
+            let cursor_ls = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::Heal {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side: owner,
+                    amount: Observed::Observed(ls),
+                },
+                before_ls,
+                after_ls,
+                cursor_ls,
+            );
+
+            for &(amulet_id, amulet_dmg, triggers) in &amulets {
+                for _ in 0..triggers {
+                    if amulet_dmg <= 0.0 {
+                        continue;
+                    }
+                    let before_d = self.state.vital_snapshot();
+                    let dmg_res = apply_direct_damage(
+                        &mut self.state.tower_mut(target_side).health,
+                        amulet_dmg,
+                        false,
+                    );
+                    let after_d = self.state.vital_snapshot();
+                    let cursor_d = self.prng_cursor();
+                    self.recorder.push(
+                        phase,
+                        owner,
+                        EventKind::DirectDamage {
+                            source_instance_id: Observed::Observed(amulet_id),
+                            target_side,
+                            amount: Observed::Observed(dmg_res.requested),
+                            is_crit: Observed::Observed(false),
+                            shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+                        },
+                        before_d,
+                        after_d,
+                        cursor_d,
+                    );
+                    let amulet_ls = lifesteal_amount(dmg_res.requested, 0.0);
+                    if amulet_ls > 0.0 {
+                        let before_h = self.state.vital_snapshot();
+                        {
+                            let tower = self.state.tower_mut(owner);
+                            if rose_pct > 0.0 {
+                                let max_gain = (amulet_ls * rose_pct).round();
+                                tower.max_hp += max_gain;
+                                tower.health.hp += max_gain;
+                            }
+                            apply_heal(&mut tower.health, amulet_ls);
+                        }
+                        let after_h = self.state.vital_snapshot();
+                        let cursor_h = self.prng_cursor();
+                        self.recorder.push(
+                            phase,
+                            owner,
+                            EventKind::Heal {
+                                source_instance_id: Observed::Observed(amulet_id),
+                                target_side: owner,
+                                amount: Observed::Observed(amulet_ls),
+                            },
+                            before_h,
+                            after_h,
+                            cursor_h,
+                        );
+                    }
+                }
+            }
+        }
     }
 
     fn step_projectiles(&mut self) {
@@ -830,10 +988,7 @@ impl CombatEngine {
                             EventKind::Custom {
                                 name: "projectile_step".to_owned(),
                                 value: Observed::Observed(proj.active.position.x),
-                                note: format!(
-                                    "id={} y={:.3}",
-                                    proj.id, proj.active.position.y
-                                ),
+                                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
                             },
                             vitals,
                             vitals,
@@ -870,7 +1025,13 @@ impl CombatEngine {
             1.0
         };
 
-        let scale = |v: f64| if crit.is_crit { scale_crit_value(v, mult) } else { v };
+        let scale = |v: f64| {
+            if crit.is_crit {
+                scale_crit_value(v, mult)
+            } else {
+                v
+            }
+        };
         let eff_damage = scale(proj.damage);
         let eff_bleed = scale(proj.bleed);
         let eff_burn = scale(proj.burn);
@@ -943,25 +1104,24 @@ impl CombatEngine {
         );
 
         if proj.has_lifesteal && dmg_res.requested > 0.0 {
-            let ls = lifesteal_amount(dmg_res.requested, proj.lifesteal);
-            if ls > 0.0 {
-                let before_ls = self.state.vital_snapshot();
-                apply_heal(&mut self.state.tower_mut(proj.owner).health, ls);
-                let after_ls = self.state.vital_snapshot();
-                let cursor_ls = self.prng_cursor();
-                self.recorder.push(
-                    EventPhase::ProjectileImpact,
-                    proj.owner,
-                    EventKind::Heal {
-                        source_instance_id: Observed::Observed(proj.source_instance_id),
-                        target_side: proj.owner,
-                        amount: Observed::Observed(ls),
-                    },
-                    before_ls,
-                    after_ls,
-                    cursor_ls,
-                );
-            }
+            let (source_slug, source_tier) = self
+                .state
+                .tower(proj.owner)
+                .items
+                .iter()
+                .find(|i| i.instance_id == proj.source_instance_id)
+                .map(|i| (i.slug.clone(), i.tier))
+                .unwrap_or_default();
+            self.apply_lifesteal_events(
+                EventPhase::ProjectileImpact,
+                proj.owner,
+                proj.source_instance_id,
+                &source_slug,
+                source_tier,
+                crit.is_crit,
+                dmg_res.requested,
+                proj.lifesteal,
+            );
         }
 
         self.apply_secondary_effects(
@@ -1034,11 +1194,34 @@ impl CombatEngine {
         if burn > 0.0 {
             let before = self.state.vital_snapshot();
             let zeus_stars = self.state.tower(owner).active_zeus_stars();
+            let extra_burn: f64 = self
+                .state
+                .tower(owner)
+                .items
+                .iter()
+                .filter(|it| it.active && it.slug == "blazing_bull" && it.tier == 2)
+                .count() as f64
+                * 5.0;
+            let total_burn = burn + extra_burn;
             {
                 let target = self.state.tower_mut(target_side);
-                target
-                    .status_timers
-                    .apply_burn(&mut target.statuses, burn, clock, zeus_stars);
+                target.status_timers.apply_burn(
+                    &mut target.statuses,
+                    total_burn,
+                    clock,
+                    zeus_stars,
+                );
+            }
+            for it in &mut self.state.tower_mut(owner).items {
+                if it.active && it.slug == "blazing_bull" {
+                    let mult = if it.tier == 0 { 1.0 } else { 2.0 };
+                    let gain = total_burn * mult;
+                    if it.tier >= 3 {
+                        it.base_shield += gain;
+                    } else {
+                        it.shield_temp += gain;
+                    }
+                }
             }
             if self.config.model_vfx_rng {
                 let _ = status_vfx_draw(&mut self.state.rng);
@@ -1052,7 +1235,7 @@ impl CombatEngine {
                     source_instance_id: Observed::Observed(source_instance_id),
                     target_side,
                     status: "burn".to_owned(),
-                    stacks: Observed::Observed(burn),
+                    stacks: Observed::Observed(total_burn),
                 },
                 before,
                 after,

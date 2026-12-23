@@ -1,7 +1,7 @@
 use std::process::Command;
 
 fn run(args: [&str; 2]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_oakentower-rs"))
+    let output = Command::new(env!("CARGO_BIN_EXE_oaken-rs"))
         .args(args)
         .output()
         .unwrap();

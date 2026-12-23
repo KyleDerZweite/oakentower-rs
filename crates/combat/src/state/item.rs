@@ -21,6 +21,9 @@ pub struct CombatItem {
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
+    pub has_bow_tag: bool,
+    pub has_dagger_tag: bool,
+    pub is_goblin: bool,
     pub intrinsic_lifesteal: bool,
     pub has_soc_override: bool,
     pub is_astral_hammer: bool,
@@ -63,6 +66,8 @@ pub struct CombatItem {
     pub freeze: FreezeState,
     /// Index of the current multicast cast.
     pub multicast_cast_index: u16,
+    /// Remaining per-trigger gold payout for Brass Knife (lazily initialized on first trigger).
+    pub brass_knife_gold: Option<u32>,
 }
 
 impl CombatItem {

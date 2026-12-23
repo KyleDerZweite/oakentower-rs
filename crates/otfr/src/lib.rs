@@ -576,8 +576,8 @@ mod tests {
             damage_offset: 2.0,
             saw_initial_room_speed: 0,
         };
-        let div = verify_replay(&fixture, &mut diverging_sim, 1e-6)
-            .expect_err("replay should diverge");
+        let div =
+            verify_replay(&fixture, &mut diverging_sim, 1e-6).expect_err("replay should diverge");
         assert_eq!(div.phase, EventPhase::ProjectileImpact);
         assert_eq!(div.tick, 105);
         assert_eq!(div.order, 0);

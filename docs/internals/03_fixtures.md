@@ -1,0 +1,124 @@
+# PvP Fixtures (JSON)
+
+Fixtures are lightweight JSON records of PvP fights collected manually or
+via OCR. They complement binary [OTFR](./02_otfr.md) captures:
+
+- **`.otfr` (binary):** Tick-accurate combat traces with PRNG state, exact
+  coordinates, and ordered per-tick events for deterministic replay verification.
+- **Fixtures (JSON):** Pre-fight starting boards and post-fight outcomes
+  (primarily `start_hp`, `slots`, and exact `end_hp`) for broad spot-check
+  testing against `oakentower-combat`.
+
+Formal JSON Schema: [`data/schema/fixture.schema.json`](../../data/schema/fixture.schema.json).
+
+Public PvP Fixtures live under [`data/fixtures/`](../../data/fixtures/)
+(`fight_01.json` .. `fight_31.json`), separated cleanly from the Rust crates,
+and are verified by [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs).
+
+## Required vs. Optional Fields
+
+Only the starting state and final HP are required for a useful fixture.
+Every unobserved or unavailable field should be omitted or set to `null` (never
+guessed):
+
+| Area | Required | Optional (nice-to-have) |
+| --- | --- | --- |
+| Metadata | `schema_version` (`1`), `meta.game_version`, `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
+| Top-level outcome | — | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
+| Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks` (stored, not simulated yet) |
+| Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `item`, `stats` |
+| Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `cooldown`, `damage`, `crit_percent`, `debuffs` |
+| Post-fight item `stats` | — | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
+
+## Example
+
+```json
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "0.6.5.6",
+    "speedup": 1,
+    "day": 10,
+    "source": "ocr",
+    "notes": ""
+  },
+  "winner": "player",
+  "duration_sec": null,
+  "player": {
+    "start_hp": 450,
+    "end_hp": 120,
+    "end_shield": 0,
+    "perks": [],
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": null,
+        "item": {
+          "slug": "iron_sword",
+          "tier": 2,
+          "debuffs": {}
+        },
+        "stats": {
+          "triggers": 14,
+          "total_damage": 310,
+          "total_shield": null,
+          "total_heal": null
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 450,
+    "end_hp": 0,
+    "end_shield": 0,
+    "perks": [],
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": null,
+        "item": {
+          "slug": "fire_staff",
+          "tier": 1,
+          "debuffs": {
+            "poison": 2
+          }
+        },
+        "stats": {
+          "triggers": 9,
+          "total_damage": 240,
+          "total_shield": null,
+          "total_heal": null
+        }
+      }
+    ]
+  }
+}
+```
+
+## Mapping to `oakentower-combat` / `oakentower-otfr`
+
+`oakentower_combat::fixture::Fixture::to_otfr_fixture_with_catalog()`
+(via `verify_fixture()` when a catalog is supplied) converts a parsed
+fixture into an `oakentower_otfr::CombatFixture`:
+
+- `header.capture_source` is `CaptureSource::ManualObservation` for both sources
+  (OTFR currently has no OCR variant); `fixture:ocr` or
+  `fixture:manual` is kept in `header.notes`.
+- Omitted item `cooldown`, `damage` and `crit_percent` are resolved from
+  `catalog` star stats (`star_stats[tier - 1]`). Without a catalog they become `0.0`.
+- `initial.room_speed` defaults to `60`, `initial.speedup` defaults to `1`,
+  `initial.encounter_kind` is `"pvp"`. Fixtures never carry PRNG state;
+  `prng` stays `Observed::Unavailable` (replayed with the simulator's default
+  seed unless `strict_unavailable` rejects it). Exact PRNG state belongs in
+  binary `.otfr` captures.
+- `player` and `opponent` map `start_hp` to `BoardSnapshot.hp` and `max_hp`,
+  and `end_hp` / `end_shield` / `winner` to `FinalState`.
+- Item `debuffs` are attached as numeric `extra_tags` using the same stat key
+  (e.g. `poison`, `burn`).
+- `perks` are preserved in `BoardSnapshot.perks` but not applied by the
+  simulator yet.
+- `verify_fixture_file()` / `verify_fixture()` run the simulator with
+  the supplied `SimConfig` (including its `strict_unavailable` setting) and
+  diff the observed `FinalState` (`end_hp`, and optional `end_shield` /
+  `winner`) against the simulated outcome. `stats` and `duration_sec` are
+  stored only and not verified.

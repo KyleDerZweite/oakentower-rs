@@ -42,3 +42,13 @@ Keep task instructions in `docs/user/`, cross-component decisions in
 `docs/internals/` and maintainer procedures in `docs/operations/`.
 Update affected guidance with behavior changes. Link new guides from
 the index and keep temporary plans out of permanent docs.
+
+## Pragmatic Architecture & Sync Rules
+
+- Pin external game data with `data.lock` (`repo`, `rev`, `paths`) and fetch it
+  into gitignored `data/.local/` via `bash scripts/fetch-data.sh` (supports
+  `--offline`).
+- Resolve catalog data in strict order: `OAKEN_DATA_DIR`, `data/.local`,
+  then sibling `../oakentower-data`.
+- Keep changes minimal and scoped; do not duplicate upstream data or commit
+  local fetched snapshots.

@@ -1,10 +1,20 @@
 # OakenTower Fight Record
 
-OTFR is a proposed format for comparing a recorded fight with a simulation.
-The [OTFR crate](../../crates/otfr) is a placeholder. No file format or
-replay command is available yet.
+OTFR (`.otfr`) is the binary format for comparing a recorded fight with a
+simulation. The [`oakentower-otfr` crate](../../crates/otfr) provides the
+binary `.otfr` format types, codec, and replay verifier.
 
-The comparison needs the starting boards, game and data revisions, random
-state, speed settings, ordered observations and final result. For example,
-two fights can deal equal damage while landing the first hit on different
-ticks. A useful report identifies that tick and the expected and actual values.
+You can verify a capture with the `oaken-rs` CLI:
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- replay <file.otfr> [--data-dir <dir>] [--tol <f64>] [--outcome-only]
+```
+
+Raw binary `.otfr` captures are used for internal validation and are not
+published in this repository. For public regression tests, see
+[PvP Fixtures](./03_fixtures.md).
+
+The comparison covers the starting boards, game and data revisions, random
+state, speed settings, ordered per-tick observations, and final result. When a
+simulation diverges from a capture, the verifier reports the differing tick
+along with expected and actual values.

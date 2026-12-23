@@ -6,7 +6,9 @@ use std::fmt;
 use std::num::NonZeroU32;
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_model::{BoardSlot, SlotKind, Team, slot_position as model_slot_pos, tower_position};
+use oakentower_model::{
+    BoardSlot, SlotKind, Team, slot_position as model_slot_pos, tower_position,
+};
 use oakentower_otfr::{
     BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed, PrngSnapshot, Side,
 };
@@ -64,8 +66,8 @@ pub fn build_combat_state(
     catalog: Option<&TypedItemCatalog>,
     config: &SimConfig,
 ) -> Result<(CombatState, EventRecorder), SetupError> {
-    let room_speed =
-        NonZeroU32::new(initial.room_speed).ok_or(SetupError::InvalidRoomSpeed(initial.room_speed))?;
+    let room_speed = NonZeroU32::new(initial.room_speed)
+        .ok_or(SetupError::InvalidRoomSpeed(initial.room_speed))?;
     let speed = match initial.speedup {
         1 => Speed::Normal,
         2 => Speed::Double,
@@ -75,6 +77,11 @@ pub fn build_combat_state(
     let rng = restore_prng(&initial.prng, config.strict_unavailable)?;
     let day = initial.day.unwrap_or(1);
 
+    let uses_one_based_indices = initial.opponent.items.iter().any(|i| i.slot_index >= 7)
+        || initial.opponent.slots.iter().any(|s| s.index >= 7)
+        || initial.player.items.iter().any(|i| i.slot_index == 6)
+        || initial.player.slots.iter().any(|s| s.index == 6);
+
     let mut creation_seq = 0u64;
     let player = build_tower(
         Side::Player,
@@ -83,6 +90,7 @@ pub fn build_combat_state(
         clock,
         catalog,
         config.strict_unavailable,
+        uses_one_based_indices,
         &mut creation_seq,
     )?;
     let opponent = build_tower(
@@ -92,6 +100,7 @@ pub fn build_combat_state(
         clock,
         catalog,
         config.strict_unavailable,
+        uses_one_based_indices,
         &mut creation_seq,
     )?;
 
@@ -154,6 +163,18 @@ fn restore_prng(prng: &PrngSnapshot, strict_unavailable: bool) -> Result<Well512
     }
 }
 
+fn normalize_slot_index(side: Side, index: u16, uses_one_based_indices: bool) -> u16 {
+    if !uses_one_based_indices {
+        return index;
+    }
+    match side {
+        Side::Opponent if (7..=12).contains(&index) => index - 7,
+        Side::Player if (1..=6).contains(&index) => index - 1,
+        _ => index,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn build_tower(
     side: Side,
     board: &BoardSnapshot,
@@ -161,6 +182,7 @@ fn build_tower(
     clock: Clock,
     catalog: Option<&TypedItemCatalog>,
     strict_unavailable: bool,
+    uses_one_based_indices: bool,
     creation_seq: &mut u64,
 ) -> Result<TowerCombatState, SetupError> {
     let team = match side {
@@ -172,15 +194,16 @@ fn build_tower(
     let mut tower = TowerCombatState::new(side, board.hp, board.max_hp, board.shield);
 
     for slot in &board.slots {
+        let slot_index = normalize_slot_index(side, slot.index, uses_one_based_indices);
         let kind = SlotKind::parse(&slot.slot_kind);
         let pos = match slot.position {
             Observed::Observed(p) => p,
             Observed::Unavailable => {
-                model_slot_pos(team, slot.index).unwrap_or_else(|| tower_position(team))
+                model_slot_pos(team, slot_index).unwrap_or_else(|| tower_position(team))
             }
         };
         tower.slots.push(BoardSlot {
-            index: slot.index,
+            index: slot_index,
             kind,
             position: pos,
         });
@@ -189,10 +212,12 @@ fn build_tower(
     for item in &board.items {
         let seq = *creation_seq;
         *creation_seq = creation_seq.saturating_add(1);
+        let slot_index = normalize_slot_index(side, item.slot_index, uses_one_based_indices);
         let combat_item = build_item(
             side,
             team,
             item,
+            slot_index,
             &tower.slots,
             day,
             clock,
@@ -212,6 +237,7 @@ fn build_item(
     side: Side,
     team: Team,
     snap: &ItemSnapshot,
+    slot_index: u16,
     slots: &[BoardSlot],
     day: u16,
     clock: Clock,
@@ -224,7 +250,7 @@ fn build_item(
         return Err(SetupError::UnknownItem(snap.slug.clone()));
     }
 
-    let slot_entry = slots.iter().find(|s| s.index == snap.slot_index);
+    let slot_entry = slots.iter().find(|s| s.index == slot_index);
     let slot_kind = slot_entry
         .map(|s| s.kind.clone())
         .unwrap_or(SlotKind::Normal);
@@ -234,7 +260,7 @@ fn build_item(
         Observed::Unavailable => {
             let (x, y) = slot_entry
                 .map(|s| s.position)
-                .or_else(|| model_slot_pos(team, snap.slot_index))
+                .or_else(|| model_slot_pos(team, slot_index))
                 .unwrap_or_else(|| tower_position(team));
             Point { x, y }
         }
@@ -247,7 +273,8 @@ fn build_item(
             .map(|t| t.value)
     };
 
-    let tier = snap.tier.min(3);
+    // ItemSnapshot::tier is 1-based (1..=4 => stars 0..=3); clamp 0 safely to 0.
+    let tier = snap.tier.saturating_sub(1).min(3);
     let star_stats = def.map(|d| &d.star_stats[usize::from(tier)]);
 
     let activation_priority = tag_val("activation_priority")
@@ -266,8 +293,12 @@ fn build_item(
             .any(|t| t.eq_ignore_ascii_case("magic") || t.eq_ignore_ascii_case("arcane"))
     });
 
-    let intrinsic_lifesteal = def.is_some_and(|d| d.intrinsic_lifesteal)
-        || tag_val("lifesteal").is_some_and(|v| v > 0.0);
+    let has_bow_tag = def.is_some_and(|d| d.has_tag("Bow"));
+    let has_dagger_tag = def.is_some_and(|d| d.has_tag("Dagger"));
+    let is_goblin = crate::effects::is_goblin_item(&snap.slug);
+
+    let intrinsic_lifesteal =
+        def.is_some_and(|d| d.intrinsic_lifesteal) || tag_val("lifesteal").is_some_and(|v| v > 0.0);
 
     let has_soc_override = def.is_some_and(|d| d.has_soc_override)
         || tag_val("has_soc_override").is_some_and(|v| v > 0.0);
@@ -343,13 +374,16 @@ fn build_item(
             creation_order,
         },
         side,
-        slot_index: snap.slot_index,
+        slot_index,
         slot_kind,
         tier,
         position,
         active: true,
         is_ranged,
         has_magic_tag,
+        has_bow_tag,
+        has_dagger_tag,
+        is_goblin,
         intrinsic_lifesteal,
         has_soc_override,
         is_astral_hammer,
@@ -383,6 +417,7 @@ fn build_item(
         cast_queue: CastQueue::new(),
         freeze: FreezeState::new(),
         multicast_cast_index: 0,
+        brass_knife_gold: None,
     })
 }
 

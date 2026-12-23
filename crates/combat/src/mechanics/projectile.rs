@@ -21,7 +21,10 @@ pub const ROOM_MID_X: f64 = ROOM_WIDTH / 2.0;
 
 /// Tower center positions in the arena.
 pub const PLAYER_TOWER_POS: Point = Point { x: 232.0, y: 425.0 };
-pub const ENEMY_TOWER_POS: Point = Point { x: 1134.0, y: 426.0 };
+pub const ENEMY_TOWER_POS: Point = Point {
+    x: 1134.0,
+    y: 426.0,
+};
 
 /// Arena slot column X coordinates.
 pub const PLAYER_BACK_X: f64 = 165.0;
@@ -751,9 +754,7 @@ impl ProjectileKind {
     }
 
     pub fn from_slug(name: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|kind| kind.slug() == name)
+        Self::ALL.into_iter().find(|kind| kind.slug() == name)
     }
 
     /// True if collision impact selects a random hit effect variant.
@@ -884,9 +885,8 @@ impl ActiveProjectile {
                 if ckind.overwrites_x_to() {
                     target.x = team.curve_target_x();
                 }
-                let mut curve =
-                    Curve::with_dir(ckind, origin, target, strength, curve_dir, clock)
-                        .expect("draw_strength in [0.5, 1.0) and valid curve_dir");
+                let mut curve = Curve::with_dir(ckind, origin, target, strength, curve_dir, clock)
+                    .expect("draw_strength in [0.5, 1.0) and valid curve_dir");
                 // Spawner overwrites speed with `projectile_speed * s`.
                 curve.set_speed(scaled_speed);
                 let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);

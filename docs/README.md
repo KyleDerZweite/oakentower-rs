@@ -10,6 +10,7 @@
 - [00 · Simulator glossary](internals/00_glossary.md)
 - [01 · Workspace architecture](internals/01_architecture.md)
 - [02 · OakenTower Fight Record](internals/02_otfr.md)
+- [03 · PvP Fixtures](internals/03_fixtures.md)
 
 ## Development
 

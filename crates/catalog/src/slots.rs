@@ -80,23 +80,29 @@ impl TypedSlotCatalog {
 }
 
 fn parse_slot_def(dir_id: &str, value: &Value) -> Result<SlotDef, String> {
-    let id = value["id"]
-        .as_str()
-        .unwrap_or(dir_id)
-        .to_owned();
-    let display_name = value["display_name"]
-        .as_str()
-        .unwrap_or(&id)
-        .to_owned();
+    let id = value["id"].as_str().unwrap_or(dir_id).to_owned();
+    let display_name = value["display_name"].as_str().unwrap_or(&id).to_owned();
     let kind = SlotKind::parse(&id);
 
     Ok(SlotDef {
         id,
         kind,
         display_name,
-        category: value.get("category").and_then(Value::as_str).map(ToOwned::to_owned),
-        applies_to: value.get("applies_to").and_then(Value::as_str).map(ToOwned::to_owned),
-        effect: value.get("effect").and_then(Value::as_str).map(ToOwned::to_owned),
-        scaling: value.get("scaling").and_then(Value::as_str).map(ToOwned::to_owned),
+        category: value
+            .get("category")
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned),
+        applies_to: value
+            .get("applies_to")
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned),
+        effect: value
+            .get("effect")
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned),
+        scaling: value
+            .get("scaling")
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned),
     })
 }

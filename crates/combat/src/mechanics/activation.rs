@@ -127,16 +127,36 @@ mod tests {
 
     #[test]
     fn combat_setup_applies_melee_magic_and_2x_halving() {
-        let melee = setup_item_for_combat(4.0, 15.0, false, false, SlotBuffKind::Melee, clock(Speed::Normal));
+        let melee = setup_item_for_combat(
+            4.0,
+            15.0,
+            false,
+            false,
+            SlotBuffKind::Melee,
+            clock(Speed::Normal),
+        );
         assert_eq!(melee.damage_temp, 4.0); // ceil(15 * 0.25)
         assert_eq!(melee.cooldown_timer, 240.0);
         assert_eq!(melee.soc_timer, 1.0);
 
-        let ranged_in_melee =
-            setup_item_for_combat(4.0, 15.0, true, false, SlotBuffKind::Melee, clock(Speed::Normal));
+        let ranged_in_melee = setup_item_for_combat(
+            4.0,
+            15.0,
+            true,
+            false,
+            SlotBuffKind::Melee,
+            clock(Speed::Normal),
+        );
         assert_eq!(ranged_in_melee.damage_temp, 0.0);
 
-        let magic_2x = setup_item_for_combat(4.0, 0.0, true, true, SlotBuffKind::Magic, clock(Speed::Double));
+        let magic_2x = setup_item_for_combat(
+            4.0,
+            0.0,
+            true,
+            true,
+            SlotBuffKind::Magic,
+            clock(Speed::Double),
+        );
         assert_eq!(magic_2x.active_cooldown, 1.5); // 4.0 * 0.75 / 2.0
         assert_eq!(magic_2x.cooldown_timer, 90.0); // 3.0 * 60 / 2.0
     }

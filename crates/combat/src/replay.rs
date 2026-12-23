@@ -106,8 +106,8 @@ fn verify_otfr_file_inner(
     config: SimConfig,
     float_tol: f64,
 ) -> Result<ReplaySummary, String> {
-    let fixture =
-        read_fixture_from_path(path).map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
+    let fixture = read_fixture_from_path(path)
+        .map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
     validate_fixture(&fixture).map_err(|issues| {
         let joined = issues
             .iter()
@@ -117,6 +117,5 @@ fn verify_otfr_file_inner(
         format!("{}: validation failed: {joined}", path.display())
     })?;
     let mut sim = CombatReplaySimulator { catalog, config };
-    verify_replay(&fixture, &mut sim, float_tol)
-        .map_err(|div| format!("{}: {div}", path.display()))
+    verify_replay(&fixture, &mut sim, float_tol).map_err(|div| format!("{}: {div}", path.display()))
 }

@@ -143,9 +143,7 @@ pub fn diff_outcome(
                 &actual.tie_breaker_used,
             )
         })
-        .or_else(|| {
-            diff_observed_f64(&ctx, "player_hp", expected.player_hp, actual.player_hp, tol)
-        })
+        .or_else(|| diff_observed_f64(&ctx, "player_hp", expected.player_hp, actual.player_hp, tol))
         .or_else(|| {
             diff_observed_f64(
                 &ctx,
@@ -449,9 +447,14 @@ fn diff_event_kind(
             },
         ) => diff_observed_eq(ctx, "kind.words", e_words, a_words)
             .or_else(|| diff_observed_eq(ctx, "kind.cursor", e_cur, a_cur)),
-        (EventKind::Death { target_side: e_side }, EventKind::Death { target_side: a_side }) => {
-            diff_eq(ctx, "kind.target_side", e_side, a_side)
-        }
+        (
+            EventKind::Death {
+                target_side: e_side,
+            },
+            EventKind::Death {
+                target_side: a_side,
+            },
+        ) => diff_eq(ctx, "kind.target_side", e_side, a_side),
         (
             EventKind::Custom {
                 name: e_name,

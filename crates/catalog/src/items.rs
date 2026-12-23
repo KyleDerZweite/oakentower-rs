@@ -37,8 +37,7 @@ impl TypedItemCatalog {
     /// Overlay optional item metadata (`activation_priority`,
     /// `has_soc_override`, `projectile` bbox/speed) from a JSON file.
     pub fn load_item_metadata_json(&mut self, path: &Path) -> Result<(), String> {
-        let raw = std::fs::read_to_string(path)
-            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let raw = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         self.load_item_metadata_str(&raw)
             .map_err(|e| format!("{}: {e}", path.display()))
     }
@@ -52,10 +51,7 @@ impl TypedItemCatalog {
         let obj = root
             .as_object()
             .ok_or_else(|| "metadata overlay root must be a JSON object".to_owned())?;
-        let entries = obj
-            .get("items")
-            .and_then(Value::as_object)
-            .unwrap_or(obj);
+        let entries = obj.get("items").and_then(Value::as_object).unwrap_or(obj);
 
         for (slug, meta) in entries {
             let Some(def) = self.items.get_mut(slug) else {
@@ -77,10 +73,10 @@ impl TypedItemCatalog {
                 if proj_val.is_null() {
                     def.projectile = None;
                 } else {
-                    def.projectile = Some(
-                        parse_projectile_descriptor(proj_val)
-                            .map_err(|e| format!("invalid projectile metadata for '{slug}': {e}"))?,
-                    );
+                    def.projectile =
+                        Some(parse_projectile_descriptor(proj_val).map_err(|e| {
+                            format!("invalid projectile metadata for '{slug}': {e}")
+                        })?);
                 }
             }
         }
@@ -120,10 +116,7 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         .as_str()
         .ok_or("missing string field 'id'")?
         .to_owned();
-    let display_name = value["display_name"]
-        .as_str()
-        .unwrap_or(&id)
-        .to_owned();
+    let display_name = value["display_name"].as_str().unwrap_or(&id).to_owned();
 
     let damage_type = match value.get("damage_type") {
         None | Some(Value::Null) => None,
@@ -219,10 +212,7 @@ fn parse_projectile_descriptor(value: &Value) -> Result<ProjectileDescriptor, St
         .get("base_speed")
         .and_then(Value::as_f64)
         .ok_or("missing projectile.base_speed")?;
-    let scale = obj
-        .get("scale")
-        .and_then(Value::as_f64)
-        .unwrap_or(1.0);
+    let scale = obj.get("scale").and_then(Value::as_f64).unwrap_or(1.0);
     let quadratic_tick_scale = obj
         .get("quadratic_tick_scale")
         .and_then(Value::as_bool)

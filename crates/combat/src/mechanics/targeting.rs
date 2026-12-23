@@ -65,11 +65,15 @@ mod tests {
         assert!(!was_frozen);
         assert!(picked == 10 || picked == 20);
 
-        let (picked_f, was_frozen_f) = pick_icicle_target(&mut rng, &[] as &[u32], &[30, 40]).unwrap();
+        let (picked_f, was_frozen_f) =
+            pick_icicle_target(&mut rng, &[] as &[u32], &[30, 40]).unwrap();
         assert!(was_frozen_f);
         assert!(picked_f == 30 || picked_f == 40);
 
-        assert_eq!(pick_icicle_target(&mut rng, &[] as &[u32], &[] as &[u32]), None);
+        assert_eq!(
+            pick_icicle_target(&mut rng, &[] as &[u32], &[] as &[u32]),
+            None
+        );
     }
 
     #[test]

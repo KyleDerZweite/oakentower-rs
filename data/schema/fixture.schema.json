@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oakentower.dev/schemas/spot-fixture.v1.json",
+  "title": "OakenTower PvP Spot Fixture",
+  "description": "Lightweight PvP combat fixture (pre-fight board and post-fight outcome) for spot-check verification against oakentower-combat.",
+  "type": "object",
+  "required": ["schema_version", "meta", "player", "opponent"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "meta": {
+      "type": "object",
+      "required": ["game_version", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "game_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "speedup": {
+          "type": ["integer", "null"],
+          "enum": [1, 2, null],
+          "default": 1
+        },
+        "day": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "ocr"]
+        },
+        "notes": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "winner": {
+      "type": ["string", "null"],
+      "enum": ["player", "opponent", "draw", null]
+    },
+    "duration_sec": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "player": {
+      "$ref": "#/$defs/side"
+    },
+    "opponent": {
+      "$ref": "#/$defs/side"
+    }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": ["start_hp", "end_hp", "slots"],
+      "additionalProperties": false,
+      "properties": {
+        "start_hp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_hp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_shield": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "perks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          }
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": ["slot_index"],
+      "additionalProperties": false,
+      "properties": {
+        "slot_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slot_kind": {
+          "type": ["string", "null"]
+        },
+        "item": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/item" }
+          ]
+        },
+        "stats": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/item_stats" }
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["slug", "tier"],
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "cooldown": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "damage": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "crit_percent": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "debuffs": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "item_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "triggers": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "total_damage": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "total_shield": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "total_heal": {
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

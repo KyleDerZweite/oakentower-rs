@@ -108,9 +108,18 @@ mod tests {
     fn irandom_range_matches_inclusive_for_non_negative_and_handles_signed() {
         let mut a = Well512::seeded(42);
         let mut b = Well512::seeded(42);
-        assert_eq!(irandom_range(&mut a, 180, 575), i64::from(inclusive(&mut b, 180, 575)));
-        assert_eq!(irandom_range(&mut a, 1, 100), i64::from(inclusive(&mut b, 1, 100)));
-        assert_eq!(irandom_range(&mut a, 575, 180), i64::from(inclusive(&mut b, 575, 180)));
+        assert_eq!(
+            irandom_range(&mut a, 180, 575),
+            i64::from(inclusive(&mut b, 180, 575))
+        );
+        assert_eq!(
+            irandom_range(&mut a, 1, 100),
+            i64::from(inclusive(&mut b, 1, 100))
+        );
+        assert_eq!(
+            irandom_range(&mut a, 575, 180),
+            i64::from(inclusive(&mut b, 575, 180))
+        );
 
         let mut rng = CountingRng::new(Well512::seeded(42));
         for _ in 0..256 {
@@ -123,7 +132,10 @@ mod tests {
         // Swapped bounds produce the exact same value.
         let mut forward = Well512::seeded(99);
         let mut reversed = Well512::seeded(99);
-        assert_eq!(irandom_range(&mut forward, -5, 5), irandom_range(&mut reversed, 5, -5));
+        assert_eq!(
+            irandom_range(&mut forward, -5, 5),
+            irandom_range(&mut reversed, 5, -5)
+        );
 
         // Equal bounds still consume 2 draws.
         let mut rng = CountingRng::new(Well512::seeded(7));

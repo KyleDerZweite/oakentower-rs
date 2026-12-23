@@ -410,7 +410,11 @@ mod tests {
 
         // Advance 10 frames, then add more Burn: alarm must NOT reset.
         for _ in 0..10 {
-            assert!(timers.tick_burn(&mut pools, &mut hp, false, c1, []).is_none());
+            assert!(
+                timers
+                    .tick_burn(&mut pools, &mut hp, false, c1, [])
+                    .is_none()
+            );
         }
         assert_eq!(timers.burn_timer, Some(20.0));
         timers.apply_burn(&mut pools, 2.0, c1, []);
@@ -419,7 +423,11 @@ mod tests {
 
         // 19 more frames -> no tick; 20th frame -> ticks for 7 (3 shield + 4 HP), decays to 6.
         for _ in 0..19 {
-            assert!(timers.tick_burn(&mut pools, &mut hp, false, c1, []).is_none());
+            assert!(
+                timers
+                    .tick_burn(&mut pools, &mut hp, false, c1, [])
+                    .is_none()
+            );
         }
         let res = timers
             .tick_burn(&mut pools, &mut hp, false, c1, [])
@@ -427,7 +435,13 @@ mod tests {
         assert_eq!(res.damage.shield_absorbed, 3.0);
         assert_eq!(res.damage.hp_lost, 4.0);
         assert_eq!(res.remaining_burn, 6.0);
-        assert_eq!(hp, Health { hp: 96.0, shield: 0.0 });
+        assert_eq!(
+            hp,
+            Health {
+                hp: 96.0,
+                shield: 0.0
+            }
+        );
         assert_eq!(timers.burn_timer, Some(30.0));
     }
 
@@ -496,7 +510,13 @@ mod tests {
         assert_eq!(res.trigger_damage_total, 100.0);
         assert_eq!(res.detonation_damage, 60.0);
         assert_eq!(res.remaining_shock, 0.0);
-        assert_eq!(hp, Health { hp: 90.0, shield: 0.0 });
+        assert_eq!(
+            hp,
+            Health {
+                hp: 90.0,
+                shield: 0.0
+            }
+        );
         assert_eq!(timers.shock_timer, None);
     }
 
@@ -518,7 +538,11 @@ mod tests {
             hp: 100.0,
             shield: 0.0,
         };
-        assert!(timers.tick_burn(&mut pools, &mut hp, true, c1, []).is_none());
+        assert!(
+            timers
+                .tick_burn(&mut pools, &mut hp, true, c1, [])
+                .is_none()
+        );
         assert!(timers.tick_poison(&mut pools, &mut hp, true, c1).is_none());
         assert!(
             timers

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "0.6.5.6",
+    "speedup": 2,
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 14.133333333333333,
+  "player": {
+    "start_hp": 2302.0,
+    "end_hp": 1190.0,
+    "end_shield": 0.0,
+    "slots": [
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "petal_staff",
+          "tier": 2,
+          "cooldown": 3.299999999999999,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "poison": 16.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "elvish_orb",
+          "tier": 1,
+          "cooldown": 13.0,
+          "damage": 0.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "dream_catcher",
+          "tier": 1,
+          "cooldown": 5.4,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "charges": 4.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 2376.0,
+    "end_hp": 0.0,
+    "end_shield": 450.0,
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "board",
+        "item": {
+          "slug": "opal_knife",
+          "tier": 1,
+          "cooldown": 2.2,
+          "damage": 11.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "multicast": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "harp",
+          "tier": 1,
+          "cooldown": 2.8,
+          "damage": 8.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "multicast": 2.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "board",
+        "item": {
+          "slug": "lifeguard",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "shield": 25.0,
+            "multicast": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "fairy_orb",
+          "tier": 1,
+          "cooldown": 11.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "charges": 3.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "lily_pad_charm",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "heal": 30.0
+          }
+        }
+      }
+    ]
+  }
+}

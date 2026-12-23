@@ -5,14 +5,12 @@
 //! binary `.otfr` round-tripping, and `oakentower_otfr::verify_replay` divergence
 //! reporting. None of these fixtures are observed live game captures.
 
-use oakentower_combat::{
-    CombatReplaySimulator, SimConfig, verify_otfr_file,
-};
+use oakentower_combat::{CombatReplaySimulator, SimConfig, verify_otfr_file};
 use oakentower_otfr::{
     BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EventKind, EventPhase, InitialState,
     ItemSnapshot, NumericTag, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
-    ReplaySimulator, SlotSnapshot, decode_fixture, encode_fixture, validate_fixture,
-    verify_replay, write_fixture_to_path,
+    ReplaySimulator, SlotSnapshot, decode_fixture, encode_fixture, validate_fixture, verify_replay,
+    write_fixture_to_path,
 };
 use oakentower_rng::Well512;
 
@@ -39,7 +37,11 @@ fn prng_from_seed(seed: u32) -> PrngSnapshot {
     }
 }
 
-fn build_synthetic_fixture(match_id: &str, initial: InitialState, config: SimConfig) -> CombatFixture {
+fn build_synthetic_fixture(
+    match_id: &str,
+    initial: InitialState,
+    config: SimConfig,
+) -> CombatFixture {
     let mut sim = CombatReplaySimulator::new(config);
     let out = sim.simulate(&initial);
     let fixture = CombatFixture {
@@ -114,7 +116,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
                 instance_id: 2001,
                 slug: "synthetic_club".to_owned(),
                 slot_index: 0,
-                tier: 0,
+                tier: 1,
                 cooldown: 2.0,
                 base_cooldown: 2.0,
                 damage: 14.0,
@@ -134,18 +136,24 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
     let fixture = build_synthetic_fixture("synthetic-melee-01", initial, config);
 
     // Must contain StartOfCombat, DirectDamage, StatusApply, StatusTick (burn/poison), ShieldGain, and CombatEnd.
-    assert!(fixture
-        .events
-        .iter()
-        .any(|e| matches!(e.kind, EventKind::PrngCheckpoint { .. })));
-    assert!(fixture
-        .events
-        .iter()
-        .any(|e| matches!(e.kind, EventKind::DirectDamage { .. })));
-    assert!(fixture
-        .events
-        .iter()
-        .any(|e| matches!(e.kind, EventKind::ShieldGain { .. })));
+    assert!(
+        fixture
+            .events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::PrngCheckpoint { .. }))
+    );
+    assert!(
+        fixture
+            .events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::DirectDamage { .. }))
+    );
+    assert!(
+        fixture
+            .events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::ShieldGain { .. }))
+    );
     assert!(fixture.events.iter().any(|e| matches!(
         &e.kind,
         EventKind::StatusTick { status, .. } if status == "burn"
@@ -154,11 +162,16 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
         &e.kind,
         EventKind::StatusTick { status, .. } if status == "poison"
     )));
-    assert!(fixture
-        .events
-        .iter()
-        .any(|e| e.phase == EventPhase::CombatEnd && matches!(e.kind, EventKind::Death { .. })));
-    assert_eq!(fixture.outcome.winner, Observed::Observed(OutcomeWinner::Player));
+    assert!(
+        fixture
+            .events
+            .iter()
+            .any(|e| e.phase == EventPhase::CombatEnd && matches!(e.kind, EventKind::Death { .. }))
+    );
+    assert_eq!(
+        fixture.outcome.winner,
+        Observed::Observed(OutcomeWinner::Player)
+    );
 
     // Binary .otfr round-trip + validate + verify_replay
     let encoded = encode_fixture(&fixture).expect("encode .otfr");
@@ -206,7 +219,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
                     instance_id: 10,
                     slug: "synthetic_igniter".to_owned(),
                     slot_index,
-                    tier: 0,
+                    tier: 1,
                     cooldown: 1.0,
                     base_cooldown: 1.0,
                     damage: 1.0,
@@ -223,7 +236,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
                     instance_id: 11,
                     slug: "synthetic_bow".to_owned(),
                     slot_index,
-                    tier: 0,
+                    tier: 1,
                     cooldown: 1.0,
                     base_cooldown: 1.0,
                     damage: 25.0,
@@ -356,7 +369,10 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
         .find(|e| e.phase == EventPhase::SuddenDeath)
         .expect("1x stalemate must reach Sudden Death");
     assert_eq!(first_sd_1x.tick, 1701);
-    assert_eq!(out1.outcome.winner, Observed::Observed(OutcomeWinner::Player));
+    assert_eq!(
+        out1.outcome.winner,
+        Observed::Observed(OutcomeWinner::Player)
+    );
     assert_eq!(out1.outcome.tie_breaker_used, Observed::Observed(true));
 
     // 2x stalemate with equal HP = 2.0: first Sudden Death tick at exact tick 881,
@@ -369,7 +385,10 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
         .find(|e| e.phase == EventPhase::SuddenDeath)
         .expect("2x stalemate must reach Sudden Death");
     assert_eq!(first_sd_2x.tick, 881);
-    assert_eq!(out2.outcome.winner, Observed::Observed(OutcomeWinner::Player));
+    assert_eq!(
+        out2.outcome.winner,
+        Observed::Observed(OutcomeWinner::Player)
+    );
     assert_eq!(out2.outcome.tie_breaker_used, Observed::Observed(true));
 }
 
@@ -390,7 +409,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
                 instance_id: 501,
                 slug: "synthetic_axe".to_owned(),
                 slot_index: 0,
-                tier: 0,
+                tier: 1,
                 cooldown: 1.0,
                 base_cooldown: 1.0,
                 damage: 20.0,
@@ -467,7 +486,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
                 instance_id: 701,
                 slug: "synthetic_spear".to_owned(),
                 slot_index: 0,
-                tier: 0,
+                tier: 1,
                 cooldown: 1.0,
                 base_cooldown: 1.0,
                 damage: 25.0,

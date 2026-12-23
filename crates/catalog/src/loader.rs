@@ -2,9 +2,12 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// Locate an `oakentower-data` checkout from `OAKENTOWER_DATA_DIR` or common sibling paths.
+/// Locate an `oakentower-data` snapshot in priority order:
+/// 1. `OAKEN_DATA_DIR`
+/// 2. `data/.local` (relative to workspace root)
+/// 3. `../oakentower-data` (local sibling repo)
 pub fn resolve_data_dir() -> Option<PathBuf> {
-    if let Ok(env_path) = std::env::var("OAKENTOWER_DATA_DIR") {
+    if let Ok(env_path) = std::env::var("OAKEN_DATA_DIR") {
         let trimmed = env_path.trim();
         if !trimmed.is_empty() {
             let candidate = PathBuf::from(trimmed);
@@ -14,20 +17,19 @@ pub fn resolve_data_dir() -> Option<PathBuf> {
         }
     }
 
+    let workspace_local = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/.local");
+    if workspace_local.join("GAME_VERSION").is_file() {
+        return Some(workspace_local);
+    }
+
     let manifest_sibling = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../oakentower-data");
     if manifest_sibling.join("GAME_VERSION").is_file() {
         return Some(manifest_sibling);
     }
 
-    for rel in [
-        "../oakentower-data",
-        "../../oakentower-data",
-        "oakentower-data",
-    ] {
-        let candidate = PathBuf::from(rel);
-        if candidate.join("GAME_VERSION").is_file() {
-            return Some(candidate);
-        }
+    let rel_sibling = PathBuf::from("../oakentower-data");
+    if rel_sibling.join("GAME_VERSION").is_file() {
+        return Some(rel_sibling);
     }
 
     None
@@ -85,10 +87,10 @@ impl Catalog {
         Ok(catalog)
     }
 
-    /// Load `Catalog` from `OAKENTOWER_DATA_DIR` or a sibling `../oakentower-data` directory.
+    /// Load `Catalog` from `OAKEN_DATA_DIR` or a sibling `../oakentower-data` directory.
     pub fn load_from_env_or_sibling() -> Result<Self, String> {
         let root = resolve_data_dir().ok_or_else(|| {
-            "could not locate oakentower-data (set OAKENTOWER_DATA_DIR or place ../oakentower-data)"
+            "could not locate oakentower-data (set OAKEN_DATA_DIR or place ../oakentower-data)"
                 .to_owned()
         })?;
         Self::load(&root)

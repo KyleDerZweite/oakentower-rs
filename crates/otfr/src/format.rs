@@ -141,7 +141,10 @@ impl fmt::Display for OtfrError {
                 )
             }
             Self::TrailingBytes { remaining } => {
-                write!(f, "unexpected {remaining} trailing bytes after OTFR payload")
+                write!(
+                    f,
+                    "unexpected {remaining} trailing bytes after OTFR payload"
+                )
             }
             Self::ChecksumMismatch { expected, actual } => {
                 write!(

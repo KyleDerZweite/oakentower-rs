@@ -162,7 +162,11 @@ mod tests {
             freeze.tick_alarm();
         }
         assert!(multicast_fired, "Freeze must not pause multicast timer");
-        assert_eq!(cooldown_timer, Some(100.0), "Freeze must pause cooldown timer");
+        assert_eq!(
+            cooldown_timer,
+            Some(100.0),
+            "Freeze must pause cooldown timer"
+        );
         assert_eq!(freeze_pause_cooldown(None), None);
     }
 

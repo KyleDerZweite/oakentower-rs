@@ -157,7 +157,13 @@ mod tests {
                 count_damage: true,
             }
         );
-        assert_eq!(h, Health { hp: 20.0, shield: 5.0 });
+        assert_eq!(
+            h,
+            Health {
+                hp: 20.0,
+                shield: 5.0
+            }
+        );
 
         let r2 = apply_direct_damage(&mut h, 35.0, false);
         assert_eq!(

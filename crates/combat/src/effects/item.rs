@@ -1,0 +1,594 @@
+//! On-trigger item effect dispatcher and unit tests.
+
+use oakentower_otfr::Side;
+
+use crate::state::CombatState;
+
+use super::trigger;
+
+/// Applies item-specific on-crit effects (e.g. Hook gold payout).
+pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instance_id: u64) {
+    let found = state
+        .tower(owner)
+        .items
+        .iter()
+        .find(|it| it.active && it.instance_id == source_instance_id)
+        .map(|it| (it.slug.clone(), it.tier));
+    let Some((slug, tier)) = found else {
+        return;
+    };
+    if slug == "hook" {
+        trigger::trigger_hook_crit(state, owner, tier);
+    }
+}
+
+/// Applies item-specific on-trigger effects after the item's primary cast executes.
+pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx: usize) {
+    let (slug, tier, slot_index, has_dagger_tag) = {
+        let it = &state.tower(owner).items[source_idx];
+        if !it.active {
+            return;
+        }
+        (it.slug.clone(), it.tier, it.slot_index, it.has_dagger_tag)
+    };
+
+    if has_dagger_tag {
+        let diary_tiers: Vec<u8> = state
+            .tower(owner)
+            .items
+            .iter()
+            .filter(|it| it.active && it.slug == "midas_diary")
+            .map(|it| it.tier)
+            .collect();
+        for md_tier in diary_tiers {
+            trigger::trigger_midas_diary(state, owner, md_tier);
+        }
+    }
+
+    match slug.as_str() {
+        "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
+        "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
+        "bomb_wagon" => trigger::trigger_bomb_wagon(state, owner, tier),
+        "multitool" => trigger::trigger_multitool(state, owner, tier),
+        "heavy_bomb" if tier >= 3 => {
+            state.tower_mut(owner).items[source_idx].base_damage += 150.0;
+        }
+        "arson_bomb" if tier >= 3 => {
+            state.tower_mut(owner).items[source_idx].base_burn += 20.0;
+        }
+        "bio_bomb" if tier >= 3 => {
+            state.tower_mut(owner).items[source_idx].base_poison += 20.0;
+        }
+        "wildfire" => {
+            if tier == 2 {
+                state.tower_mut(owner).items[source_idx].base_burn += 1.0;
+            } else if tier >= 3 {
+                state.tower_mut(owner).items[source_idx].base_burn += 2.0;
+            }
+        }
+        "launcher" => trigger::trigger_launcher(state, owner, tier),
+        "warhorn" => trigger::trigger_warhorn(state, owner, tier, slot_index),
+        "time_pendant" => trigger::trigger_time_pendant(state, owner, tier, slot_index),
+        "dream_catcher" => trigger::trigger_dream_catcher(state, owner, tier, slot_index),
+        "lost_fragment" => {
+            trigger::trigger_lost_fragment(state, owner, source_idx, tier, slot_index);
+        }
+        "natures_call" => trigger::trigger_natures_call(state, owner, tier, slot_index),
+        "modern_archery" => trigger::trigger_modern_archery(state, owner, tier, slot_index),
+        "fire_orb" => trigger::trigger_fire_orb(state, owner, tier, slot_index),
+        "wrench" => trigger::trigger_wrench(state, owner, tier, slot_index),
+        "how_to_grow" => trigger::trigger_how_to_grow(state, owner, tier, slot_index),
+        "elvish_orb" => trigger::trigger_elvish_orb(state, owner, source_idx, tier, slot_index),
+        "blood_pact" => trigger::trigger_blood_pact(state, owner, tier),
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::CombatEngine;
+    use crate::config::SimConfig;
+    use crate::effects::modifier::slot_grid_pos;
+    use oakentower_otfr::{
+        BoardSnapshot, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, SlotSnapshot,
+    };
+    use oakentower_rng::Well512;
+
+    fn prng(seed: u32) -> PrngSnapshot {
+        let (words, cursor) = Well512::seeded(seed).snapshot();
+        PrngSnapshot {
+            words: Observed::Observed(words),
+            cursor: Observed::Observed(cursor as u8),
+            saved_seed: Observed::Observed(seed),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn item(
+        id: u64,
+        slug: &str,
+        slot: u16,
+        tier_1based: u8,
+        cd: f64,
+        dmg: f64,
+        crit: f64,
+        tags: Vec<(&str, f64)>,
+    ) -> ItemSnapshot {
+        ItemSnapshot {
+            instance_id: id,
+            slug: slug.to_owned(),
+            slot_index: slot,
+            tier: tier_1based,
+            cooldown: cd,
+            base_cooldown: cd,
+            damage: dmg,
+            crit_percent: crit,
+            position: Observed::Unavailable,
+            extra_tags: tags
+                .into_iter()
+                .map(|(k, v)| NumericTag {
+                    key: k.to_owned(),
+                    value: v,
+                })
+                .collect(),
+        }
+    }
+
+    fn board(hp: f64, slots: &[u16], items: Vec<ItemSnapshot>) -> BoardSnapshot {
+        BoardSnapshot {
+            hp,
+            max_hp: hp,
+            shield: 0.0,
+            slots: slots
+                .iter()
+                .map(|&index| SlotSnapshot {
+                    index,
+                    slot_kind: "board".to_owned(),
+                    position: Observed::Unavailable,
+                })
+                .collect(),
+            items,
+            perks: Vec::new(),
+            potions: Vec::new(),
+        }
+    }
+
+    fn make_state(player: BoardSnapshot, opponent: BoardSnapshot) -> CombatState {
+        let init = InitialState {
+            room_speed: 60,
+            speedup: 2,
+            day: Observed::Unavailable,
+            encounter_kind: Observed::Unavailable,
+            prng: prng(7),
+            player,
+            opponent,
+        };
+        CombatEngine::from_initial(&init, None, SimConfig::default())
+            .expect("engine builds")
+            .state
+    }
+
+    #[test]
+    fn slot_grid_pos_maps_canonical_zero_based_indices() {
+        assert_eq!(slot_grid_pos(Side::Player, 0), Some((0, 0)));
+        assert_eq!(slot_grid_pos(Side::Player, 1), Some((0, 1)));
+        assert_eq!(slot_grid_pos(Side::Player, 2), Some((0, 2)));
+        assert_eq!(slot_grid_pos(Side::Player, 3), Some((1, 0)));
+        assert_eq!(slot_grid_pos(Side::Player, 4), Some((1, 1)));
+        assert_eq!(slot_grid_pos(Side::Player, 5), Some((1, 2)));
+        assert_eq!(slot_grid_pos(Side::Opponent, 0), Some((0, 0)));
+        assert_eq!(slot_grid_pos(Side::Opponent, 5), Some((1, 2)));
+        assert_eq!(slot_grid_pos(Side::Player, 6), None);
+        assert_eq!(slot_grid_pos(Side::Opponent, 7), None);
+    }
+
+    #[test]
+    fn tier_is_decoded_one_based_to_zero_based_star() {
+        let mut p = board(
+            100.0,
+            &[1, 2],
+            vec![
+                item(1, "wildfire", 1, 1, 3.0, 0.0, 0.0, vec![("burn", 4.0)]),
+                item(2, "wildfire", 2, 4, 3.0, 0.0, 0.0, vec![("burn", 32.0)]),
+            ],
+        );
+        p.items[0].slot_index = 1;
+        let state = make_state(p, board(100.0, &[], vec![]));
+        let star0 = state
+            .player
+            .items
+            .iter()
+            .find(|i| i.instance_id == 1)
+            .unwrap();
+        let star3 = state
+            .player
+            .items
+            .iter()
+            .find(|i| i.instance_id == 2)
+            .unwrap();
+        assert_eq!(star0.tier, 0);
+        assert_eq!(star3.tier, 3);
+    }
+
+    #[test]
+    fn bomb_wagon_refills_bombs_and_triggers_at_star_three() {
+        let p = board(
+            1000.0,
+            &[7, 8, 9],
+            vec![
+                item(1, "bomb_wagon", 7, 3, 5.0, 0.0, 0.0, vec![("charges", 3.0)]),
+                item(
+                    2,
+                    "heavy_bomb",
+                    8,
+                    3,
+                    5.0,
+                    100.0,
+                    0.0,
+                    vec![("charges", 0.0)],
+                ),
+                item(3, "cannon", 9, 1, 5.0, 10.0, 0.0, vec![("charges", 0.0)]),
+            ],
+        );
+        let mut state = make_state(board(1000.0, &[], vec![]), p);
+        let wagon_idx = state
+            .opponent
+            .items
+            .iter()
+            .position(|i| i.slug == "bomb_wagon")
+            .unwrap();
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        let bomb = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "heavy_bomb")
+            .unwrap();
+        let cannon = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "cannon")
+            .unwrap();
+        assert_eq!(bomb.charges_temp, Some(2.0));
+        assert_eq!(cannon.charges_temp, Some(0.0));
+        assert!(!bomb.cast_queue.is_armed());
+
+        state.opponent.items[wagon_idx].tier = 3;
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        let bomb = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "heavy_bomb")
+            .unwrap();
+        assert_eq!(bomb.charges_temp, Some(5.0));
+        assert!(bomb.cast_queue.is_armed());
+    }
+
+    #[test]
+    fn launcher_samples_without_replacement_and_excludes_self() {
+        let p = board(
+            1000.0,
+            &[1, 2],
+            vec![
+                item(1, "launcher", 1, 2, 6.0, 30.0, 0.0, vec![]),
+                item(
+                    2,
+                    "molten_bow",
+                    2,
+                    1,
+                    3.0,
+                    5.0,
+                    0.0,
+                    vec![("multicast", 2.0)],
+                ),
+            ],
+        );
+        let mut state = make_state(p, board(1000.0, &[], vec![]));
+        for it in &mut state.player.items {
+            if it.slug == "molten_bow" || it.slug == "launcher" {
+                it.has_bow_tag = true;
+            }
+        }
+        let launcher_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "launcher")
+            .unwrap();
+        apply_on_trigger_effect(&mut state, Side::Player, launcher_idx);
+        let bow = state
+            .player
+            .items
+            .iter()
+            .find(|i| i.slug == "molten_bow")
+            .unwrap();
+        let launcher = state
+            .player
+            .items
+            .iter()
+            .find(|i| i.slug == "launcher")
+            .unwrap();
+        assert!(bow.cast_queue.is_armed());
+        assert_eq!(bow.cast_queue.queued_casts, 2);
+        assert!(!launcher.cast_queue.is_armed());
+    }
+
+    #[test]
+    fn warhorn_scales_adjacent_items_by_crit_and_stacks() {
+        let p = board(
+            1000.0,
+            &[3, 4],
+            vec![
+                item(1, "regular_bow", 3, 2, 2.5, 16.0, 80.0, vec![]),
+                item(2, "warhorn", 4, 2, 8.0, 0.0, 0.0, vec![]),
+            ],
+        );
+        let mut state = make_state(p, board(1000.0, &[], vec![]));
+        let horn_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "warhorn")
+            .unwrap();
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
+        let bow = state
+            .player
+            .items
+            .iter()
+            .find(|i| i.slug == "regular_bow")
+            .unwrap();
+        assert_eq!(bow.damage_temp, 320.0);
+    }
+
+    #[test]
+    fn time_pendant_reduces_cooldown_below_on_opponent_slots() {
+        let o = board(
+            1000.0,
+            &[8, 11],
+            vec![
+                item(1, "time_pendant", 8, 1, 2.0, 0.0, 0.0, vec![]),
+                item(2, "staff_of_zeus", 11, 1, 5.0, 0.0, 0.0, vec![]),
+            ],
+        );
+        let mut state = make_state(board(1000.0, &[], vec![]), o);
+        let staff_before = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "staff_of_zeus")
+            .unwrap()
+            .cooldown_timer
+            .unwrap();
+        let pendant_idx = state
+            .opponent
+            .items
+            .iter()
+            .position(|i| i.slug == "time_pendant")
+            .unwrap();
+        apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx);
+        let staff_after = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "staff_of_zeus")
+            .unwrap()
+            .cooldown_timer
+            .unwrap();
+        assert!((staff_before - staff_after - 30.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn dream_catcher_star_three_restarts_running_timer_to_one_second() {
+        let p = board(
+            1000.0,
+            &[0, 3],
+            vec![
+                item(1, "staff_of_zeus", 0, 1, 5.0, 0.0, 0.0, vec![]),
+                item(2, "dream_catcher", 3, 4, 3.0, 0.0, 0.0, vec![]),
+            ],
+        );
+        let mut state = make_state(p, board(1000.0, &[], vec![]));
+        let target_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "staff_of_zeus")
+            .unwrap();
+        state.player.items[target_idx].cooldown_timer = Some(2.0);
+        let dc_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "dream_catcher")
+            .unwrap();
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        let staff = &state.player.items[target_idx];
+        assert_eq!(staff.base_cooldown, 1.0);
+        assert_eq!(staff.cooldown_timer, Some(1.0 * state.clock.rate()));
+    }
+
+    #[test]
+    fn lost_fragment_scales_slow_at_2x_and_increases_timer_immediately() {
+        let p = board(
+            1000.0,
+            &[1, 3],
+            vec![
+                item(1, "regular_bow", 1, 1, 3.0, 10.0, 0.0, vec![]),
+                item(2, "lost_fragment", 3, 1, 4.0, 0.0, 0.0, vec![]),
+            ],
+        );
+        let mut state = make_state(p, board(1000.0, &[], vec![]));
+        let lf_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "lost_fragment")
+            .unwrap();
+        let before_cd = state.player.items[lf_idx].base_cooldown;
+        let before_timer = state.player.items[lf_idx].cooldown_timer.unwrap();
+        apply_on_trigger_effect(&mut state, Side::Player, lf_idx);
+        let lf = &state.player.items[lf_idx];
+        assert!((lf.base_cooldown - before_cd - 2.0).abs() < 1e-9);
+        assert!(
+            (lf.cooldown_timer.unwrap() - before_timer - 2.0 * state.clock.rate()).abs() < 1e-9
+        );
+    }
+
+    #[test]
+    fn elvish_orb_below_star_three_clears_own_multicast() {
+        let p = board(
+            1000.0,
+            &[3],
+            vec![item(
+                1,
+                "elvish_orb",
+                3,
+                2,
+                13.0,
+                0.0,
+                0.0,
+                vec![("multicast", 3.0)],
+            )],
+        );
+        let mut state = make_state(p, board(1000.0, &[], vec![]));
+        let orb_idx = state
+            .player
+            .items
+            .iter()
+            .position(|i| i.slug == "elvish_orb")
+            .unwrap();
+        state.player.items[orb_idx].multicast_temp = 2;
+        apply_on_trigger_effect(&mut state, Side::Player, orb_idx);
+        assert_eq!(state.player.items[orb_idx].base_multicast, 0);
+        assert_eq!(state.player.items[orb_idx].multicast_temp, 0);
+    }
+
+    #[test]
+    fn blazing_bull_converts_burn_to_own_shield_and_adds_tier_two_burn() {
+        let p = board(
+            1000.0,
+            &[1, 2],
+            vec![
+                item(1, "wildfire", 1, 1, 1.0, 0.0, 0.0, vec![("burn", 4.0)]),
+                item(
+                    2,
+                    "blazing_bull",
+                    2,
+                    3,
+                    5.0,
+                    0.0,
+                    0.0,
+                    vec![("shield", 10.0)],
+                ),
+            ],
+        );
+        let o = board(1000.0, &[], vec![]);
+        let mut engine = CombatEngine::from_initial(
+            &InitialState {
+                room_speed: 60,
+                speedup: 2,
+                day: Observed::Unavailable,
+                encounter_kind: Observed::Unavailable,
+                prng: prng(7),
+                player: p,
+                opponent: o,
+            },
+            None,
+            SimConfig::default(),
+        )
+        .expect("engine builds");
+        for tick in 1..=35 {
+            engine.step_tick(tick);
+        }
+        assert_eq!(engine.state.player.health.shield, 0.0);
+        assert_eq!(engine.state.opponent.statuses.burn, 9.0);
+        let bull = engine
+            .state
+            .player
+            .items
+            .iter()
+            .find(|i| i.slug == "blazing_bull")
+            .unwrap();
+        assert_eq!(bull.shield_temp, 18.0);
+        assert_eq!(bull.base_shield, 10.0);
+    }
+
+    #[test]
+    fn cutlass_scales_from_hook_brass_knife_and_midas_diary() {
+        let o = board(
+            1000.0,
+            &[0, 1, 2, 3],
+            vec![
+                item(1, "cutlass", 0, 2, 3.0, 100.0, 0.0, vec![]),
+                item(2, "hook", 1, 1, 3.0, 10.0, 100.0, vec![]),
+                item(3, "brass_knife", 2, 2, 3.0, 10.0, 0.0, vec![]),
+                item(4, "midas_diary", 3, 2, 4.0, 0.0, 0.0, vec![]),
+            ],
+        );
+        let p = board(1000.0, &[], vec![]);
+        let mut state = CombatEngine::from_initial(
+            &InitialState {
+                room_speed: 60,
+                speedup: 2,
+                day: Observed::Unavailable,
+                encounter_kind: Observed::Unavailable,
+                prng: prng(7),
+                player: p,
+                opponent: o,
+            },
+            None,
+            SimConfig::default(),
+        )
+        .expect("engine builds")
+        .state;
+        state.opponent.items[2].has_dagger_tag = true;
+
+        let cutlass_idx = state
+            .opponent
+            .items
+            .iter()
+            .position(|i| i.slug == "cutlass")
+            .unwrap();
+        let hook_id = state
+            .opponent
+            .items
+            .iter()
+            .find(|i| i.slug == "hook")
+            .unwrap()
+            .instance_id;
+        let bk_idx = state
+            .opponent
+            .items
+            .iter()
+            .position(|i| i.slug == "brass_knife")
+            .unwrap();
+        let md_idx = state
+            .opponent
+            .items
+            .iter()
+            .position(|i| i.slug == "midas_diary")
+            .unwrap();
+
+        // Hook (tier 1 / star 0) crit pays +2 gold -> Cutlass (tier 2 / star 1) gains 4 * 2 = +8.
+        apply_on_crit_effect(&mut state, Side::Opponent, hook_id);
+        assert_eq!(state.opponent.items[cutlass_idx].base_damage, 108.0);
+
+        // Brass Knife (tier 2 / star 1) trigger pays +8 gold (and triggers Midas Diary +2 gold):
+        // Cutlass gains 4 * (8 + 2) = +40 -> 148.
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        assert_eq!(state.opponent.items[cutlass_idx].base_damage, 148.0);
+
+        // Second Brass Knife trigger pays +7 gold (and Midas Diary +2 gold):
+        // Cutlass gains 4 * (7 + 2) = +36 -> 184.
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        assert_eq!(state.opponent.items[cutlass_idx].base_damage, 184.0);
+
+        // Midas Diary own trigger pays +2 gold -> Cutlass gains 4 * 2 = +8 -> 192.
+        apply_on_trigger_effect(&mut state, Side::Opponent, md_idx);
+        assert_eq!(state.opponent.items[cutlass_idx].base_damage, 192.0);
+    }
+}

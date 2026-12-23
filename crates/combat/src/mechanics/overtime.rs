@@ -156,8 +156,14 @@ mod tests {
         // 1x: first tick at 1701, steady-state period 31f.
         let c1 = clock(Speed::Normal);
         let mut sd1 = SuddenDeathState::started(c1);
-        let mut e1 = Health { hp: 1000.0, shield: 10.0 };
-        let mut p1 = Health { hp: 1000.0, shield: 10.0 };
+        let mut e1 = Health {
+            hp: 1000.0,
+            shield: 10.0,
+        };
+        let mut p1 = Health {
+            hp: 1000.0,
+            shield: 10.0,
+        };
 
         let mut ticks_1x = Vec::new();
         for frame in 1..=2000 {
@@ -184,8 +190,14 @@ mod tests {
         // 2x: first tick at 881, steady-state period 16f.
         let c2 = clock(Speed::Double);
         let mut sd2 = SuddenDeathState::started(c2);
-        let mut e2 = Health { hp: 1000.0, shield: 0.0 };
-        let mut p2 = Health { hp: 1000.0, shield: 0.0 };
+        let mut e2 = Health {
+            hp: 1000.0,
+            shield: 0.0,
+        };
+        let mut p2 = Health {
+            hp: 1000.0,
+            shield: 0.0,
+        };
 
         let mut ticks_2x = Vec::new();
         for frame in 1..=1000 {

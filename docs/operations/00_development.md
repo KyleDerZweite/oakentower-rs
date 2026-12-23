@@ -11,4 +11,7 @@ cargo build --workspace --locked --lib --target wasm32-unknown-unknown
 ```
 
 For a replay regression, record the revision, seed and first differing hit.
-Check RNG draws before changing expected damage. Re-run the [CLI examples](../user/00_cli.md).
+Check RNG draws before changing expected damage. Re-run the
+[CLI examples](../user/00_cli.md) and fixture tests in
+[`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
+(against [`data/fixtures/`](../../data/fixtures/)).

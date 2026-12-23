@@ -3,6 +3,7 @@
 
 pub mod config;
 mod effects;
+pub mod fixture;
 pub mod mechanics;
 pub mod replay;
 pub mod resolver;
@@ -14,6 +15,10 @@ pub mod timeline;
 pub mod trace;
 
 pub use config::SimConfig;
+pub use fixture::{
+    Fixture, FixtureItem, FixtureItemStats, FixtureMeta, FixtureSide, FixtureSlot, FixtureSource,
+    FixtureWinner, verify_fixture, verify_fixture_file,
+};
 pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};
 pub use resolver::CombatEngine;
 pub use result::CombatResult;

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "0.6.5.6",
+    "speedup": 2,
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 7.633333333333334,
+  "player": {
+    "start_hp": 3334.0,
+    "end_hp": 2395.0,
+    "end_shield": 0.0,
+    "slots": [
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "petal_staff",
+          "tier": 2,
+          "cooldown": 3.299999999999999,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "poison": 20.0,
+            "multicast": 2.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "elvish_orb",
+          "tier": 1,
+          "cooldown": 10.600000000000001,
+          "damage": 0.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "dream_catcher",
+          "tier": 1,
+          "cooldown": 5.4,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "charges": 4.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 1869.0,
+    "end_hp": 0.0,
+    "end_shield": 120.0,
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "board",
+        "item": {
+          "slug": "arcane_orb",
+          "tier": 1,
+          "cooldown": 5.2,
+          "damage": 0.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "natures_call",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 2.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "charges": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "board",
+        "item": {
+          "slug": "simple_curses",
+          "tier": 1,
+          "cooldown": 5.0,
+          "damage": 20.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "petal_staff",
+          "tier": 2,
+          "cooldown": 4.1,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "poison": 16.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "slot_kind": "board",
+        "item": {
+          "slug": "elven_shield",
+          "tier": 1,
+          "cooldown": 3.4,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "shield": 15.0,
+            "poison": 2.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "elven_shield",
+          "tier": 1,
+          "cooldown": 3.4,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "shield": 15.0,
+            "poison": 2.0
+          }
+        }
+      }
+    ]
+  }
+}

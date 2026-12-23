@@ -7,6 +7,8 @@ pub mod status_effects;
 
 pub use items::TypedItemCatalog;
 pub use loader::{Catalog, resolve_data_dir};
+pub use packs::{PackDef, TypedPackCatalog};
+pub use perks::{PerkDef, TypedPerkCatalog};
 pub use slots::{SlotDef, TypedSlotCatalog};
 pub use status_effects::{CLEANSE_ORDER, cleanse_order};
 
@@ -120,5 +122,36 @@ mod tests {
         let catalog = Catalog::load_from_env_or_sibling().expect("load_from_env_or_sibling");
         assert_eq!(catalog.collection("items").map(|m| m.len()), Some(206));
         assert_eq!(catalog.collection("slots").map(|m| m.len()), Some(21));
+    }
+
+    #[test]
+    fn load_real_sibling_oakentower_data_packs_and_perks() {
+        let Some(data_dir) = resolve_data_dir() else {
+            eprintln!("skipping real data test: ../oakentower-data not found");
+            return;
+        };
+
+        let catalog = Catalog::load(&data_dir).expect("load sibling oakentower-data");
+        let packs = TypedPackCatalog::from_catalog(&catalog).expect("parse typed packs");
+        let perks = TypedPerkCatalog::from_catalog(&catalog).expect("parse typed perks");
+
+        assert_eq!(packs.len(), 15, "expected 15 packs in v0.6.5.6 data");
+        assert_eq!(perks.len(), 32, "expected 32 perks in v0.6.5.6 data");
+
+        let arcane = packs.get("arcane").expect("arcane pack");
+        assert_eq!(arcane.display_name, "Arcane");
+        assert_eq!(arcane.item_count, 9);
+        assert_eq!(arcane.items.len(), 9);
+        assert_eq!(packs.pack_for_item("arcane_cleaver"), Some("arcane"));
+        assert!(packs.is_item_in_pack("arcane_cleaver", "arcane"));
+        assert!(!packs.is_item_in_pack("arcane_cleaver", "neutral"));
+        assert_eq!(packs.pack_for_item("blue_shard"), Some("neutral"));
+        assert_eq!(packs.pack_for_item("nonexistent_item"), None);
+
+        let perk0 = perks.perk_def("perk0").expect("perk0");
+        assert_eq!(perk0.display_name, "RANDOM");
+        let perk1 = perks.perk_def("perk1").expect("perk1");
+        assert_eq!(perk1.display_name, "TEMPO");
+        assert!(perks.perk_def("nonexistent_perk").is_none());
     }
 }

@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "0.6.5.6",
+    "speedup": 2,
+    "source": "manual"
+  },
+  "winner": "opponent",
+  "duration_sec": 6.7,
+  "player": {
+    "start_hp": 20416.0,
+    "end_hp": 0.0,
+    "end_shield": 0.0,
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "board",
+        "item": {
+          "slug": "staff_of_zeus",
+          "tier": 1,
+          "cooldown": 5.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "burn": 3.0,
+            "shock": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "fiery_war_axe",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 20.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "burn": 12.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "board",
+        "item": {
+          "slug": "blazing_bull",
+          "tier": 3,
+          "cooldown": 3.6,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "shield": 80.0,
+            "poison": 5.0,
+            "burn": 16.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "wildfire",
+          "tier": 3,
+          "cooldown": 3.7,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "burn": 87.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "slot_kind": "board",
+        "item": {
+          "slug": "lost_fragment",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "lost_fragment",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 45106.0,
+    "end_hp": 50121.0,
+    "end_shield": 0.0,
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "board",
+        "item": {
+          "slug": "stake",
+          "tier": 3,
+          "cooldown": 2.9,
+          "damage": 356.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "board",
+        "item": {
+          "slug": "crimson_amulet",
+          "tier": 1,
+          "cooldown": 6.0,
+          "damage": 271.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "board",
+        "item": {
+          "slug": "blood_pact",
+          "tier": 3,
+          "cooldown": 3.8,
+          "damage": 462.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "multicast": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "board",
+        "item": {
+          "slug": "crimson_amulet",
+          "tier": 1,
+          "cooldown": 6.0,
+          "damage": 243.0,
+          "crit_percent": 0.0
+        }
+      },
+      {
+        "slot_index": 4,
+        "slot_kind": "board",
+        "item": {
+          "slug": "red_rose",
+          "tier": 3,
+          "cooldown": 3.0,
+          "damage": 379.0,
+          "crit_percent": 0.0,
+          "debuffs": {
+            "bleed": 8.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "board",
+        "item": {
+          "slug": "sanguine_blade",
+          "tier": 3,
+          "cooldown": 3.0,
+          "damage": 332.0,
+          "crit_percent": 60.0
+        }
+      }
+    ]
+  }
+}
