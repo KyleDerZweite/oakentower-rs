@@ -15,7 +15,7 @@ pub struct CombatState {
     pub tick: u32,
     pub order: u32,
     /// Victory-check delay counter.
-    pub actually_check: f64,
+    pub result_check_delay: f64,
     pub in_combat: bool,
     /// Post-combat freeze countdown armed when combat ends.
     pub freeze_combat_timer: Option<f64>,

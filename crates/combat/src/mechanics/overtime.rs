@@ -39,8 +39,8 @@ pub struct SuddenDeathState {
     pub hits_in_tier: u8,
     /// Tick countdown in frames.
     pub timer: f64,
-    /// Fade-out / disabled flag.
-    pub die: bool,
+    /// Stops all further Sudden Death ticks.
+    pub disabled: bool,
 }
 
 impl SuddenDeathState {
@@ -55,7 +55,7 @@ impl SuddenDeathState {
             damage: INITIAL_DAMAGE,
             hits_in_tier: 0,
             timer: INITIAL_TIMER_FRAMES,
-            die: false,
+            disabled: false,
         }
     }
 
@@ -87,7 +87,7 @@ impl SuddenDeathState {
         enemy: &mut Health,
         player: &mut Health,
     ) -> Option<SuddenDeathTick> {
-        if self.die {
+        if self.disabled {
             return None;
         }
 

@@ -547,8 +547,8 @@ impl CombatEngine {
 
         // 2. Victory result check
         if self.state.in_combat {
-            self.state.actually_check -= 1.0;
-            if self.state.actually_check <= 0.0 && self.state.winner.is_none() {
+            self.state.result_check_delay -= 1.0;
+            if self.state.result_check_delay <= 0.0 && self.state.winner.is_none() {
                 if self.state.opponent.health.hp < 1.0 {
                     self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
                     self.state.winner = Some(OutcomeWinner::Player);

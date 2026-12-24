@@ -153,7 +153,9 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     let picks = match tier {
         0 => 1,
         1 => 2,
-        _ => 3,
+        2 => 3,
+        // The ability text names no limit, but a cast reaches at most four Bows.
+        _ => 4,
     };
     let dmg_bonus = match tier {
         2 => 2.0,
@@ -247,8 +249,9 @@ pub(super) fn trigger_dream_catcher(
         if tier >= 3 {
             if it.base_cooldown > 1.0 {
                 it.base_cooldown = 1.0;
-                it.active_cooldown = clamp_active_cooldown(1.0, clock.speed, it.is_astral_hammer);
-                it.cooldown_timer = Some(1.0 * clock.rate());
+                it.active_cooldown =
+                    clamp_active_cooldown(1.0 / clock.speedup(), clock.speed, it.is_astral_hammer);
+                it.cooldown_timer = Some(clock.rate() / clock.speedup());
             }
         } else {
             let pct = match tier {

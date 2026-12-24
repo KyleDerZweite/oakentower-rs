@@ -113,7 +113,7 @@ pub fn build_combat_state(
         rng,
         tick: 0,
         order: 0,
-        actually_check: opening_result_guard_frames(clock),
+        result_check_delay: opening_result_guard_frames(clock),
         in_combat: true,
         freeze_combat_timer: None,
         player,
