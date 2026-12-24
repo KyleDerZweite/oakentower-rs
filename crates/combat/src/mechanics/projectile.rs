@@ -371,8 +371,8 @@ impl CurveKind {
         match self {
             Self::ArcingArrow | Self::Skybolt | Self::Artillery => 0.015,
             Self::Razorleaf => 0.04,
-            Self::WickedStaff => 0.02,
-            Self::Bomb | Self::ArsonBomb | Self::BioBomb => 0.01,
+            Self::WickedStaff => 0.026,
+            Self::Bomb | Self::ArsonBomb | Self::BioBomb => 0.008,
             Self::HomeBrew | Self::ThrownBottle => 0.012,
         }
     }

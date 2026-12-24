@@ -882,6 +882,25 @@ fn flight_times_cover_the_hits_seen_in_recorded_fights() {
 }
 
 #[test]
+fn curved_flight_times_are_within_one_tick_of_recorded_hits() {
+    use ProjectileKind::{ArcingArrow, Skybolt, WickedStaff};
+    use ProjectileTeam::{Enemy, Player};
+    let (left, right) = ([0, 2, 4], [1, 3, 5]);
+    let recorded = [
+        (WickedStaff, Enemy, left, 19),
+        (WickedStaff, Enemy, right, 20),
+        // Launcher
+        (ArcingArrow, Player, left, 32),
+        (Skybolt, Player, left, 33),
+    ];
+    for (kind, team, column, hit) in recorded {
+        for flight in flight_ticks(kind, team, column) {
+            assert!(flight.abs_diff(hit) <= 1, "{kind:?} {column:?}: {flight}");
+        }
+    }
+}
+
+#[test]
 fn curved_projectiles_do_not_hit_on_the_tick_of_their_cast() {
     for kind in ProjectileKind::ALL {
         if kind.curve_kind().is_some() {
