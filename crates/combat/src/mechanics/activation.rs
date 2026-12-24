@@ -30,15 +30,15 @@ pub fn day_scaled_slot_stat(day: u16) -> f64 {
 /// Temporary per-combat item modifiers computed at combat setup.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ItemCombatSetup {
-    pub damage_temp: f64,
-    pub crit_temp: f64,
-    pub shield_temp: f64,
-    pub heal_temp: f64,
-    pub bleed_temp: f64,
-    pub burn_temp: f64,
-    pub poison_temp: f64,
-    pub shock_temp: f64,
-    pub multicast_temp: f64,
+    pub damage_bonus: f64,
+    pub crit_bonus: f64,
+    pub shield_bonus: f64,
+    pub heal_bonus: f64,
+    pub bleed_bonus: f64,
+    pub burn_bonus: f64,
+    pub poison_bonus: f64,
+    pub shock_bonus: f64,
+    pub multicast_bonus: f64,
     pub active_cooldown: f64,
     pub cooldown_timer: f64,
     pub soc_timer: f64,
@@ -60,18 +60,18 @@ pub fn setup_item_for_combat(
     };
 
     match slot_buff {
-        SlotBuffKind::Bleed(v) => out.bleed_temp = v,
-        SlotBuffKind::Crit(v) => out.crit_temp = v,
-        SlotBuffKind::Burn(v) => out.burn_temp = v,
-        SlotBuffKind::Heal(v) => out.heal_temp = v,
-        SlotBuffKind::Multicast => out.multicast_temp = 1.0,
-        SlotBuffKind::Shield(v) => out.shield_temp = v,
-        SlotBuffKind::Shock(v) => out.shock_temp = v,
-        SlotBuffKind::Poison(v) => out.poison_temp = v,
-        SlotBuffKind::Damage(v) => out.damage_temp = v,
+        SlotBuffKind::Bleed(v) => out.bleed_bonus = v,
+        SlotBuffKind::Crit(v) => out.crit_bonus = v,
+        SlotBuffKind::Burn(v) => out.burn_bonus = v,
+        SlotBuffKind::Heal(v) => out.heal_bonus = v,
+        SlotBuffKind::Multicast => out.multicast_bonus = 1.0,
+        SlotBuffKind::Shield(v) => out.shield_bonus = v,
+        SlotBuffKind::Shock(v) => out.shock_bonus = v,
+        SlotBuffKind::Poison(v) => out.poison_bonus = v,
+        SlotBuffKind::Damage(v) => out.damage_bonus = v,
         SlotBuffKind::Melee => {
             if !is_ranged {
-                out.damage_temp = (base_damage * 0.25).ceil();
+                out.damage_bonus = (base_damage * 0.25).ceil();
             }
         }
         SlotBuffKind::Magic => {
@@ -82,9 +82,9 @@ pub fn setup_item_for_combat(
         SlotBuffKind::None | SlotBuffKind::Night | SlotBuffKind::Time => {}
     }
 
-    let (cooldown_timer, cd_temp) = initial_cooldown_setup(out.active_cooldown, clock);
+    let (cooldown_timer, active) = initial_cooldown_setup(out.active_cooldown, clock);
     out.cooldown_timer = cooldown_timer;
-    out.active_cooldown = cd_temp;
+    out.active_cooldown = active;
     out
 }
 
@@ -99,8 +99,8 @@ pub fn opening_result_guard_frames(clock: Clock) -> f64 {
 }
 
 /// Returns whether an item passes its charge gate.
-pub fn check_charge_gate(charges_temp: Option<f64>) -> bool {
-    charges_temp.is_none_or(|c| c > 0.0)
+pub fn check_charge_gate(charges_left: Option<f64>) -> bool {
+    charges_left.is_none_or(|c| c > 0.0)
 }
 
 #[cfg(test)]
@@ -135,7 +135,7 @@ mod tests {
             SlotBuffKind::Melee,
             clock(Speed::Normal),
         );
-        assert_eq!(melee.damage_temp, 4.0); // ceil(15 * 0.25)
+        assert_eq!(melee.damage_bonus, 4.0); // ceil(15 * 0.25)
         assert_eq!(melee.cooldown_timer, 240.0);
         assert_eq!(melee.soc_timer, 1.0);
 
@@ -147,7 +147,7 @@ mod tests {
             SlotBuffKind::Melee,
             clock(Speed::Normal),
         );
-        assert_eq!(ranged_in_melee.damage_temp, 0.0);
+        assert_eq!(ranged_in_melee.damage_bonus, 0.0);
 
         let magic_2x = setup_item_for_combat(
             4.0,

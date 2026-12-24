@@ -661,7 +661,7 @@ impl CombatEngine {
                     item.cooldown_timer = Some(next);
                     continue;
                 }
-                if !check_charge_gate(item.charges_temp) {
+                if !check_charge_gate(item.charges_left) {
                     item.cooldown_timer = Some(0.0);
                     continue;
                 }
@@ -705,10 +705,10 @@ impl CombatEngine {
     fn activate_item(&mut self, side: Side, index: usize) {
         let payload = {
             let item = &mut self.state.tower_mut(side).items[index];
-            if !item.active || !check_charge_gate(item.charges_temp) {
+            if !item.active || !check_charge_gate(item.charges_left) {
                 return;
             }
-            if let Some(c) = item.charges_temp.as_mut() {
+            if let Some(c) = item.charges_left.as_mut() {
                 *c = (*c - 1.0).max(0.0);
             }
             item.cast_queue.activating = true;
@@ -1432,7 +1432,7 @@ impl CombatEngine {
                     if it.tier >= 3 {
                         it.base_shield += gain;
                     } else {
-                        it.shield_temp += gain;
+                        it.shield_bonus += gain;
                     }
                 }
             }

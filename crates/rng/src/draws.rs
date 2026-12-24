@@ -105,7 +105,7 @@ mod tests {
     }
 
     #[test]
-    fn irandom_range_matches_inclusive_for_non_negative_and_handles_signed() {
+    fn int_range_matches_inclusive_for_non_negative_and_handles_signed() {
         let mut a = Well512::seeded(42);
         let mut b = Well512::seeded(42);
         assert_eq!(
@@ -144,7 +144,7 @@ mod tests {
     }
 
     #[test]
-    fn irandom_and_irandom_64bit_core_consume_two_draws_and_respect_sign() {
+    fn int_up_to_and_signed_below_consume_two_draws_and_respect_sign() {
         let mut rng = CountingRng::new(Well512::seeded(123));
         for _ in 0..64 {
             let before = rng.calls;
@@ -165,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn irandom_core_single_and_choose_draw_counts() {
+    fn single_word_below_and_choose_draw_counts() {
         let mut rng = CountingRng::new(Well512::seeded(42));
         let empty: &[i32] = &[];
         assert_eq!(choose(&mut rng, empty), None);

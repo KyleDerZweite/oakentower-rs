@@ -177,14 +177,14 @@ pub(super) fn apply_self_gain(state: &mut CombatState, owner: Side, source_idx: 
         it.base_poison += gain.poison;
         it.base_shock += gain.shock;
     } else {
-        it.damage_temp += gain.damage;
-        it.crit_temp += gain.crit;
-        it.shield_temp += gain.shield;
-        it.heal_temp += gain.heal;
-        it.bleed_temp += gain.bleed;
-        it.burn_temp += gain.burn;
-        it.poison_temp += gain.poison;
-        it.shock_temp += gain.shock;
+        it.damage_bonus += gain.damage;
+        it.crit_bonus += gain.crit;
+        it.shield_bonus += gain.shield;
+        it.heal_bonus += gain.heal;
+        it.bleed_bonus += gain.bleed;
+        it.burn_bonus += gain.burn;
+        it.poison_bonus += gain.poison;
+        it.shock_bonus += gain.shock;
     }
     if gain.shock_damage > 0.0 {
         super::trigger::raise_shock_damage(state, owner, gain.shock_damage);

@@ -238,8 +238,8 @@ mod tests {
             .iter()
             .find(|i| i.slug == "cannon")
             .unwrap();
-        assert_eq!(bomb.charges_temp, Some(2.0));
-        assert_eq!(cannon.charges_temp, Some(0.0));
+        assert_eq!(bomb.charges_left, Some(2.0));
+        assert_eq!(cannon.charges_left, Some(0.0));
         assert!(!bomb.cast_queue.is_armed());
 
         state.opponent.items[wagon_idx].tier = 3;
@@ -250,7 +250,7 @@ mod tests {
             .iter()
             .find(|i| i.slug == "heavy_bomb")
             .unwrap();
-        assert_eq!(bomb.charges_temp, Some(5.0));
+        assert_eq!(bomb.charges_left, Some(5.0));
         assert!(bomb.cast_queue.is_armed());
     }
 
@@ -361,7 +361,7 @@ mod tests {
             .iter()
             .find(|i| i.slug == "regular_bow")
             .unwrap();
-        assert_eq!(bow.damage_temp, 320.0);
+        assert_eq!(bow.damage_bonus, 320.0);
     }
 
     #[test]
@@ -490,10 +490,10 @@ mod tests {
             .iter()
             .position(|i| i.slug == "elvish_orb")
             .unwrap();
-        state.player.items[orb_idx].multicast_temp = 2;
+        state.player.items[orb_idx].multicast_bonus = 2;
         apply_on_trigger_effect(&mut state, Side::Player, orb_idx);
         assert_eq!(state.player.items[orb_idx].base_multicast, 0);
-        assert_eq!(state.player.items[orb_idx].multicast_temp, 0);
+        assert_eq!(state.player.items[orb_idx].multicast_bonus, 0);
     }
 
     #[test]
@@ -542,7 +542,7 @@ mod tests {
             .iter()
             .find(|i| i.slug == "blazing_bull")
             .unwrap();
-        assert_eq!(bull.shield_temp, 18.0);
+        assert_eq!(bull.shield_bonus, 18.0);
         assert_eq!(bull.base_shield, 10.0);
     }
 

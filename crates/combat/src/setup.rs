@@ -29,12 +29,6 @@ use crate::timeline::ordering::sort_tower_items;
 use crate::timeline::tick::{Clock, Speed};
 use crate::trace::EventRecorder;
 
-/// Default projectile base speed when not specified by catalog metadata or `extra_tags`.
-const DEFAULT_RANGED_SPEED: f64 = 20.0;
-
-/// Launch speed of Dread. Matches the 39-frame flight from a front slot in observed fights.
-const DREAD_SPEED: f64 = 4.0;
-
 /// Default projectile scale when not specified by catalog metadata or `extra_tags`.
 const DEFAULT_RANGED_SCALE: f64 = 1.0;
 
@@ -318,14 +312,9 @@ fn build_item(
         let kind = cat_proj
             .and_then(|p| ProjectileKind::from_slug(&p.kind))
             .unwrap_or_else(|| infer_projectile_kind(&snap.slug));
-        let default_speed = if snap.slug == "dread" {
-            DREAD_SPEED
-        } else {
-            DEFAULT_RANGED_SPEED
-        };
         let speed = tag_val("projectile_speed")
             .or_else(|| cat_proj.map(|p| p.base_speed))
-            .unwrap_or(default_speed);
+            .unwrap_or(kind.default_speed());
         let scale = tag_val("projectile_scale")
             .or_else(|| cat_proj.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
@@ -360,7 +349,7 @@ fn build_item(
     let base_multicast = tag_val("multicast")
         .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.multicast))
         .max(0.0) as u32;
-    let charges_temp = tag_val("charges").or_else(|| star_stats.and_then(|s| s.charges));
+    let charges_left = tag_val("charges").or_else(|| star_stats.and_then(|s| s.charges));
     let lifesteal = tag_val("lifesteal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
 
     let slot_buff = slot_kind_to_buff(&slot_kind, day);
@@ -414,24 +403,24 @@ fn build_item(
         base_cooldown,
         active_cooldown: setup.active_cooldown,
         base_damage,
-        damage_temp: setup.damage_temp,
+        damage_bonus: setup.damage_bonus,
         base_crit,
-        crit_temp: setup.crit_temp,
+        crit_bonus: setup.crit_bonus,
         base_shield,
-        shield_temp: setup.shield_temp,
+        shield_bonus: setup.shield_bonus,
         base_heal,
-        heal_temp: setup.heal_temp,
+        heal_bonus: setup.heal_bonus,
         base_bleed,
-        bleed_temp: setup.bleed_temp,
+        bleed_bonus: setup.bleed_bonus,
         base_burn,
-        burn_temp: setup.burn_temp,
+        burn_bonus: setup.burn_bonus,
         base_poison,
-        poison_temp: setup.poison_temp,
+        poison_bonus: setup.poison_bonus,
         base_shock,
-        shock_temp: setup.shock_temp,
+        shock_bonus: setup.shock_bonus,
         base_multicast,
-        multicast_temp: setup.multicast_temp.max(0.0) as u32,
-        charges_temp,
+        multicast_bonus: setup.multicast_bonus.max(0.0) as u32,
+        charges_left,
         lifesteal,
         cooldown_timer,
         soc_timer: Some(setup.soc_timer),
@@ -474,7 +463,7 @@ fn infer_projectile_kind(slug: &str) -> ProjectileKind {
         "arson_bomb" => ProjectileKind::ArsonBomb,
         "bio_bomb" => ProjectileKind::BioBomb,
         "home_brew" => ProjectileKind::HomeBrew,
-        "dread" => ProjectileKind::AcceleratingShot,
+        "dread" => ProjectileKind::FlippingShot,
         _ => ProjectileKind::Arrow,
     }
 }

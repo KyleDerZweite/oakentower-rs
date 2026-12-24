@@ -819,3 +819,74 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
     );
     assert_eq!(rng.snapshot().1, 11);
 }
+
+/// Ticks from cast to hit for every row of a column and every target height.
+/// A projectile already moves on the tick of its cast.
+fn flight_ticks(kind: ProjectileKind, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
+    let clk = clock(60, Speed::Double);
+    let timing = FrameTiming::from_clock(clk);
+    let mut ticks = Vec::new();
+    for slot in slots {
+        for y in 180..=575 {
+            let mut rng = Well512::seeded(y);
+            let target = Point {
+                x: team.linear_target_x(),
+                y: f64::from(y),
+            };
+            let mut shot = ActiveProjectile::spawn(
+                kind,
+                team,
+                slot_position(team, slot).unwrap(),
+                target,
+                kind.default_speed(),
+                1.0,
+                clk,
+                &mut rng,
+            );
+            let mut flight = 0;
+            while shot.step(clk, timing, None, &mut rng) == StepResult::Flying {
+                flight += 1;
+                shot.advance_launch_timer(clk);
+            }
+            ticks.push(flight);
+        }
+    }
+    ticks.sort_unstable();
+    ticks
+}
+
+#[test]
+fn flight_times_cover_the_hits_seen_in_recorded_fights() {
+    use ProjectileKind::{Arrow, FlippingShot};
+    use ProjectileTeam::{Enemy, Player};
+    let (left, right) = ([0, 2, 4], [1, 3, 5]);
+    // (kind, team, column, earliest and latest recorded hit, median)
+    let recorded = [
+        // Dread: 53 hits from the front and 9 from the back.
+        (FlippingShot, Player, right, 39, 47, 39),
+        (FlippingShot, Player, left, 57, 63, 59),
+        // Molten Bow: two hits from each column.
+        (Arrow, Enemy, left, 16, 17, 16),
+        (Arrow, Enemy, right, 19, 19, 19),
+    ];
+    for (kind, team, column, first, last, median) in recorded {
+        let ticks = flight_ticks(kind, team, column);
+        assert_eq!(ticks[0], first, "{kind:?} {column:?}: earliest hit");
+        assert!(ticks[ticks.len() - 1] >= last, "{kind:?} {column:?}");
+        assert!(
+            ticks[ticks.len() / 2].abs_diff(median) <= 1,
+            "{kind:?} {column:?}: median {}",
+            ticks[ticks.len() / 2]
+        );
+    }
+}
+
+#[test]
+fn curved_projectiles_do_not_hit_on_the_tick_of_their_cast() {
+    for kind in ProjectileKind::ALL {
+        if kind.curve_kind().is_some() {
+            let ticks = flight_ticks(kind, ProjectileTeam::Player, [1, 3, 5]);
+            assert!(ticks[0] >= 10, "{kind:?}: {}", ticks[0]);
+        }
+    }
+}
