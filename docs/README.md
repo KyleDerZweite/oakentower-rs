@@ -4,6 +4,7 @@
 
 - [00 · Run the CLI](user/00_cli.md)
 - [01 · Load item stats](user/01_catalog.md)
+- [02 · Find the best placement](user/02_placement.md)
 
 ## Internals
 

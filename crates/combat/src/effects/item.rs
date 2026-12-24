@@ -4,7 +4,7 @@ use oakentower_otfr::Side;
 
 use crate::state::CombatState;
 
-use super::trigger;
+use super::{self_gain, trigger};
 
 /// Applies item-specific on-crit effects (e.g. Hook gold payout).
 pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instance_id: u64) {
@@ -45,41 +45,28 @@ pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx:
         }
     }
 
+    self_gain::apply_self_gain(state, owner, source_idx);
     match slug.as_str() {
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
         "bomb_wagon" => trigger::trigger_bomb_wagon(state, owner, tier),
         "multitool" => trigger::trigger_multitool(state, owner, tier),
-        "heavy_bomb" if tier >= 3 => {
-            state.tower_mut(owner).items[source_idx].base_damage += 150.0;
-        }
-        "arson_bomb" if tier >= 3 => {
-            state.tower_mut(owner).items[source_idx].base_burn += 20.0;
-        }
-        "bio_bomb" if tier >= 3 => {
-            state.tower_mut(owner).items[source_idx].base_poison += 20.0;
-        }
-        "wildfire" => {
-            if tier == 2 {
-                state.tower_mut(owner).items[source_idx].base_burn += 1.0;
-            } else if tier >= 3 {
-                state.tower_mut(owner).items[source_idx].base_burn += 2.0;
-            }
-        }
         "launcher" => trigger::trigger_launcher(state, owner, tier),
         "warhorn" => trigger::trigger_warhorn(state, owner, tier, slot_index),
-        "time_pendant" => trigger::trigger_time_pendant(state, owner, tier, slot_index),
-        "dream_catcher" => trigger::trigger_dream_catcher(state, owner, tier, slot_index),
+        "time_pendant" => trigger::trigger_time_pendant(state, owner, source_idx, tier),
+        "dream_catcher" => trigger::trigger_dream_catcher(state, owner, source_idx, tier),
         "lost_fragment" => {
-            trigger::trigger_lost_fragment(state, owner, source_idx, tier, slot_index);
+            trigger::trigger_lost_fragment(state, owner, source_idx, tier);
         }
-        "natures_call" => trigger::trigger_natures_call(state, owner, tier, slot_index),
-        "modern_archery" => trigger::trigger_modern_archery(state, owner, tier, slot_index),
-        "fire_orb" => trigger::trigger_fire_orb(state, owner, tier, slot_index),
-        "wrench" => trigger::trigger_wrench(state, owner, tier, slot_index),
-        "how_to_grow" => trigger::trigger_how_to_grow(state, owner, tier, slot_index),
-        "elvish_orb" => trigger::trigger_elvish_orb(state, owner, source_idx, tier, slot_index),
+        "natures_call" => trigger::trigger_natures_call(state, owner, source_idx, tier),
+        "modern_archery" => trigger::trigger_modern_archery(state, owner, source_idx, tier),
+        "fire_orb" => trigger::trigger_fire_orb(state, owner, source_idx, tier),
+        "wrench" => trigger::trigger_wrench(state, owner, source_idx, tier),
+        "how_to_grow" => trigger::trigger_how_to_grow(state, owner, source_idx, tier),
+        "elvish_orb" => trigger::trigger_elvish_orb(state, owner, source_idx, tier),
         "blood_pact" => trigger::trigger_blood_pact(state, owner, tier),
+        "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
+        "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
         _ => {}
     }
 }
@@ -173,12 +160,12 @@ mod tests {
     fn slot_grid_pos_maps_canonical_zero_based_indices() {
         assert_eq!(slot_grid_pos(Side::Player, 0), Some((0, 0)));
         assert_eq!(slot_grid_pos(Side::Player, 1), Some((0, 1)));
-        assert_eq!(slot_grid_pos(Side::Player, 2), Some((0, 2)));
-        assert_eq!(slot_grid_pos(Side::Player, 3), Some((1, 0)));
-        assert_eq!(slot_grid_pos(Side::Player, 4), Some((1, 1)));
-        assert_eq!(slot_grid_pos(Side::Player, 5), Some((1, 2)));
+        assert_eq!(slot_grid_pos(Side::Player, 2), Some((1, 0)));
+        assert_eq!(slot_grid_pos(Side::Player, 3), Some((1, 1)));
+        assert_eq!(slot_grid_pos(Side::Player, 4), Some((2, 0)));
+        assert_eq!(slot_grid_pos(Side::Player, 5), Some((2, 1)));
         assert_eq!(slot_grid_pos(Side::Opponent, 0), Some((0, 0)));
-        assert_eq!(slot_grid_pos(Side::Opponent, 5), Some((1, 2)));
+        assert_eq!(slot_grid_pos(Side::Opponent, 5), Some((2, 1)));
         assert_eq!(slot_grid_pos(Side::Player, 6), None);
         assert_eq!(slot_grid_pos(Side::Opponent, 7), None);
     }
@@ -320,10 +307,10 @@ mod tests {
     fn warhorn_scales_adjacent_items_by_crit_and_stacks() {
         let p = board(
             1000.0,
-            &[3, 4],
+            &[2, 3],
             vec![
-                item(1, "regular_bow", 3, 2, 2.5, 16.0, 80.0, vec![]),
-                item(2, "warhorn", 4, 2, 8.0, 0.0, 0.0, vec![]),
+                item(1, "regular_bow", 2, 2, 2.5, 16.0, 80.0, vec![]),
+                item(2, "warhorn", 3, 2, 8.0, 0.0, 0.0, vec![]),
             ],
         );
         let mut state = make_state(p, board(1000.0, &[], vec![]));
@@ -348,10 +335,10 @@ mod tests {
     fn time_pendant_reduces_cooldown_below_on_opponent_slots() {
         let o = board(
             1000.0,
-            &[8, 11],
+            &[8, 10],
             vec![
                 item(1, "time_pendant", 8, 1, 2.0, 0.0, 0.0, vec![]),
-                item(2, "staff_of_zeus", 11, 1, 5.0, 0.0, 0.0, vec![]),
+                item(2, "staff_of_zeus", 10, 1, 5.0, 0.0, 0.0, vec![]),
             ],
         );
         let mut state = make_state(board(1000.0, &[], vec![]), o);
@@ -385,10 +372,10 @@ mod tests {
     fn dream_catcher_star_three_restarts_running_timer_to_one_second() {
         let p = board(
             1000.0,
-            &[0, 3],
+            &[0, 2],
             vec![
                 item(1, "staff_of_zeus", 0, 1, 5.0, 0.0, 0.0, vec![]),
-                item(2, "dream_catcher", 3, 4, 3.0, 0.0, 0.0, vec![]),
+                item(2, "dream_catcher", 2, 4, 3.0, 0.0, 0.0, vec![]),
             ],
         );
         let mut state = make_state(p, board(1000.0, &[], vec![]));

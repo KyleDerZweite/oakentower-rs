@@ -55,6 +55,9 @@ version = "0.1.0"
 [[package]]
 name = "oakentower-otfr"
 version = "0.1.0"
+dependencies = [
+ "oakentower-model",
+]
 
 [[package]]
 name = "oakentower-rng"
@@ -73,6 +76,12 @@ dependencies = [
 [[package]]
 name = "oakentower-search"
 version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-combat",
+ "oakentower-model",
+ "oakentower-otfr",
+]
 
 [[package]]
 name = "oakentower-shop"

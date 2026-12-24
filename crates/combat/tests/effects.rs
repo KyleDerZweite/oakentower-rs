@@ -1,0 +1,398 @@
+//! Start-of-Combat, rotation and accounting tests on synthetic boards.
+
+use oakentower_catalog::TypedItemCatalog;
+use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
+use oakentower_model::Rotation;
+use oakentower_otfr::{
+    BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot,
+    SlotSnapshot, decode_fixture, encode_fixture,
+};
+
+fn catalog() -> TypedItemCatalog {
+    let record = |slug: &str, tag: &str, pack: &str| {
+        format!(
+            r#"{{"id":"{slug}","damage_type":"Melee","tags":["{tag}"],"packs":["{pack}"],
+            "star_stats":{{"0":{{"cost":1}},"1":{{"cost":1}},"2":{{"cost":1}},"3":{{"cost":1}}}}}}"#
+        )
+    };
+    let records = [
+        record("twilights_edge", "Sword", "Dark"),
+        record("black_rose", "Sword", "Dark"),
+        record("bat_wing", "Bow", "Dark"),
+        record("decay", "Spell", "Dark"),
+        record("dark_orb", "Orb", "Dark"),
+        record("dark_necklace", "Amulet", "Dark"),
+        record("nightquill", "Amulet", "Neutral"),
+        record("spikey_mace", "Mace", "Neutral"),
+        record("astral_hammer", "Mace", "Neutral"),
+        record("high_blade", "Sword", "Moon"),
+        record("moonveil", "Magic", "Moon"),
+        record("bone_club", "Mace", "Neutral"),
+        record("log", "Mace", "Neutral"),
+        record("stormguard", "Shield", "Storm"),
+        record("trident", "Spear", "Dark"),
+    ];
+    TypedItemCatalog::from_records(records.iter().map(String::as_str)).unwrap()
+}
+
+/// `(slug, slot, star, cooldown, damage)` with the slot index as instance ID.
+fn item(slug: &str, slot: u16, star: u8, cooldown: f64, damage: f64) -> ItemSnapshot {
+    ItemSnapshot {
+        instance_id: u64::from(slot),
+        slug: slug.to_owned(),
+        slot_index: slot,
+        tier: star + 1,
+        cooldown,
+        base_cooldown: cooldown,
+        damage,
+        crit_percent: 0.0,
+        position: Observed::Unavailable,
+        extra_tags: Vec::new(),
+    }
+}
+
+fn with_tag(mut item: ItemSnapshot, key: &str, value: f64) -> ItemSnapshot {
+    item.extra_tags.push(NumericTag {
+        key: key.to_owned(),
+        value,
+    });
+    item
+}
+
+fn initial(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> InitialState {
+    let tower = |slots, items| BoardSnapshot {
+        hp: 100_000.0,
+        max_hp: 100_000.0,
+        shield: 0.0,
+        slots,
+        items,
+        perks: vec![],
+        potions: vec![],
+    };
+    let slots = (0..6)
+        .map(|index| SlotSnapshot {
+            index,
+            slot_kind: if Some(index) == night_slot {
+                "night"
+            } else {
+                "normal"
+            }
+            .to_owned(),
+            position: Observed::Unavailable,
+        })
+        .collect();
+    InitialState {
+        room_speed: 60,
+        speedup: 1,
+        day: Observed::Observed(1),
+        encounter_kind: Observed::Unavailable,
+        prng: PrngSnapshot {
+            saved_seed: Observed::Observed(3),
+            ..PrngSnapshot::default()
+        },
+        player: tower(slots, items),
+        opponent: tower(vec![], vec![]),
+    }
+}
+
+fn engine(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> CombatEngine {
+    CombatEngine::from_initial(
+        &initial(items, night_slot),
+        Some(&catalog()),
+        SimConfig::default(),
+    )
+    .unwrap()
+}
+
+fn run(engine: &mut CombatEngine, ticks: u32) {
+    for tick in 1..=ticks {
+        engine.step_tick(tick);
+    }
+}
+
+fn at(engine: &CombatEngine, slot: u16) -> &CombatItem {
+    let items = &engine.state.player.items;
+    items.iter().find(|it| it.slot_index == slot).unwrap()
+}
+
+#[test]
+fn start_of_combat_runs_once_and_twice_on_a_night_slot() {
+    for (night_slot, damage) in [(None, 17.0), (Some(1), 17.0), (Some(0), 24.0)] {
+        let mut fight = engine(vec![item("twilights_edge", 0, 0, 3.0, 10.0)], night_slot);
+        assert_eq!(at(&fight, 0).base_damage, 10.0);
+        run(&mut fight, 5);
+        assert_eq!(
+            at(&fight, 0).base_damage,
+            damage,
+            "night slot {night_slot:?}"
+        );
+    }
+}
+
+#[test]
+fn nightquill_adds_executions_to_the_night_slot() {
+    let mut fight = engine(
+        vec![
+            item("twilights_edge", 0, 0, 3.0, 0.0),
+            item("nightquill", 1, 1, 0.0, 0.0),
+        ],
+        Some(0),
+    );
+    run(&mut fight, 1);
+    assert_eq!(at(&fight, 0).base_damage, 4.0 * 7.0);
+}
+
+#[test]
+fn dark_necklace_repeats_start_of_combat_effects_on_trigger() {
+    let mut fight = engine(
+        vec![
+            item("twilights_edge", 0, 0, 0.0, 0.0),
+            item("dark_necklace", 1, 1, 1.0, 0.0),
+        ],
+        Some(0),
+    );
+    run(&mut fight, 59);
+    assert_eq!(at(&fight, 0).base_damage, 14.0);
+    fight.step_tick(60);
+    assert_eq!(at(&fight, 0).base_damage, 28.0);
+}
+
+#[test]
+fn bonus_stats_are_temporary_and_permanent_stats_are_reported() {
+    let mut fight = engine(
+        vec![
+            item("black_rose", 0, 0, 0.0, 5.0),
+            item("bat_wing", 1, 0, 0.0, 5.0),
+        ],
+        None,
+    );
+    run(&mut fight, 1);
+    let rose = at(&fight, 0);
+    assert_eq!((rose.damage_temp, rose.crit_temp), (20.0, 100.0));
+    let gains = fight.summary().player.permanent_gains;
+    assert!(
+        gains
+            .iter()
+            .find(|g| g.slug == "black_rose")
+            .unwrap()
+            .is_zero()
+    );
+    let wing = gains.iter().find(|g| g.slug == "bat_wing").unwrap();
+    assert_eq!(wing.delta.multicast, 3.0);
+}
+
+#[test]
+fn tag_and_pack_counts_drive_start_of_combat_effects() {
+    let mut fight = engine(
+        vec![
+            item("spikey_mace", 0, 0, 0.0, 0.0),
+            item("bone_club", 1, 0, 0.0, 0.0),
+            item("high_blade", 2, 1, 4.0, 0.0),
+            item("moonveil", 3, 0, 0.0, 0.0),
+        ],
+        None,
+    );
+    run(&mut fight, 1);
+    assert_eq!(at(&fight, 0).base_damage, 10.0);
+    assert!((at(&fight, 2).base_cooldown - 3.2).abs() < 1e-9);
+    assert_eq!(at(&fight, 2).multicast_temp, 1);
+    assert_eq!(at(&fight, 0).multicast_temp, 0);
+}
+
+#[test]
+fn astral_hammer_needs_four_maces_below_star_two() {
+    let board = |maces: u16| {
+        let mut items = vec![item("astral_hammer", 0, 0, 5.0, 10.0)];
+        items.extend((1..maces).map(|slot| item("log", slot, 0, 0.0, 0.0)));
+        items
+    };
+    for (maces, cooldown) in [(3, 5.0), (4, 1.0)] {
+        let mut fight = engine(board(maces), None);
+        run(&mut fight, 1);
+        assert_eq!(at(&fight, 0).active_cooldown, cooldown);
+        assert_eq!(at(&fight, 0).base_cooldown, 5.0);
+    }
+}
+
+#[test]
+fn start_of_combat_damage_is_recorded_and_credited() {
+    let mut fight = engine(vec![item("decay", 0, 2, 0.0, 0.0)], None);
+    run(&mut fight, 1);
+    assert_eq!(fight.state.opponent.health.hp, 99_000.0);
+    assert_eq!(fight.state.opponent.statuses.poison, 100.0);
+    run(&mut fight, 61);
+    let damage = &fight.summary().player.damage_by_source[0];
+    assert_eq!((damage.direct, damage.poison), (1000.0, 100.0));
+}
+
+#[test]
+fn dark_orb_triggers_dark_items_except_the_necklace() {
+    let mut fight = engine(
+        vec![
+            item("dark_orb", 0, 0, 0.0, 0.0),
+            item("trident", 1, 0, 0.0, 10.0),
+            item("dark_necklace", 2, 0, 0.0, 0.0),
+            item("bone_club", 3, 0, 0.0, 10.0),
+        ],
+        None,
+    );
+    run(&mut fight, 20);
+    let summary = fight.summary().player;
+    // One hit for 10 plus the 5 Bleed that Trident applied at the start.
+    assert_eq!(summary.total_damage(), 15.0);
+    let trident = &summary.damage_by_source[1];
+    assert_eq!((trident.direct, trident.bleed), (10.0, 5.0));
+}
+
+#[test]
+fn time_pendant_follows_its_rotation() {
+    // Pendant in slot 2. Neighbors: up 0, right 3, down 4. Left is outside the tower.
+    let cases = [
+        (None, Some(4)),
+        (Some(Rotation::Down), Some(4)),
+        (Some(Rotation::Up), Some(0)),
+        (Some(Rotation::Right), Some(3)),
+        (Some(Rotation::Left), None),
+    ];
+    for (rotation, target) in cases {
+        let mut pendant = item("time_pendant", 2, 0, 2.0, 0.0);
+        if let Some(rotation) = rotation {
+            pendant.set_rotation(rotation);
+        }
+        let mut items = vec![pendant];
+        items.extend([0, 1, 3, 4, 5].map(|slot| item("bone_club", slot, 0, 10.0, 1.0)));
+        let mut fight = engine(items, None);
+        run(&mut fight, 120);
+        for slot in [0, 1, 3, 4, 5] {
+            let expected = if Some(slot) == target { 420.0 } else { 480.0 };
+            assert_eq!(
+                at(&fight, slot).cooldown_timer,
+                Some(expected),
+                "{rotation:?} slot {slot}"
+            );
+        }
+    }
+}
+
+#[test]
+fn dream_catcher_shortens_the_running_cooldown_by_game_time_at_both_speeds() {
+    for (speedup, first_cast) in [(1, 570), (2, 285)] {
+        let mut state = initial(
+            vec![
+                item("bone_club", 0, 0, 10.0, 1.0),
+                item("dream_catcher", 2, 0, 6.0, 0.0),
+            ],
+            None,
+        );
+        state.speedup = speedup;
+        let result =
+            CombatEngine::from_initial(&state, Some(&catalog()), SimConfig::default()).unwrap();
+        let cast = result
+            .run()
+            .events
+            .into_iter()
+            .find(|e| matches!(e.kind, EventKind::DirectDamage { .. }))
+            .unwrap();
+        assert_eq!(cast.tick, first_cast);
+    }
+}
+
+#[test]
+fn rotation_survives_the_binary_format_and_rejects_invalid_values() {
+    let mut pendant = item("time_pendant", 2, 0, 2.0, 0.0);
+    assert_eq!(pendant.rotation(), Observed::Unavailable);
+    pendant.set_rotation(Rotation::Left);
+    pendant.set_rotation(Rotation::Right);
+    assert_eq!(pendant.extra_tags.len(), 1);
+
+    let state = initial(vec![pendant.clone()], None);
+    let (result, _) = CombatEngine::from_initial(&state, None, SimConfig::default())
+        .unwrap()
+        .run_with_summary();
+    let fixture = oakentower_otfr::CombatFixture {
+        header: oakentower_otfr::BuildHeader {
+            format_version: oakentower_otfr::OTFR_FORMAT_VERSION,
+            game_version: "0.6.5.6".to_owned(),
+            build_digest: [0; 32],
+            capture_source: oakentower_otfr::CaptureSource::Synthetic,
+            captured_at_unix_ms: 0,
+            match_id: String::new(),
+            notes: String::new(),
+        },
+        initial: state,
+        events: result.events,
+        outcome: result.outcome,
+    };
+    let decoded = decode_fixture(&encode_fixture(&fixture).unwrap()).unwrap();
+    assert_eq!(
+        decoded.initial.player.items[0].rotation(),
+        Observed::Observed(Rotation::Right)
+    );
+
+    pendant.extra_tags[0].value = 1.5;
+    assert_eq!(pendant.rotation(), Observed::Unavailable);
+}
+
+#[test]
+fn damage_sources_add_up_to_all_damage_without_sudden_death() {
+    let items = vec![
+        with_tag(item("bone_club", 0, 0, 1.0, 7.0), "bleed", 2.0),
+        with_tag(item("log", 1, 0, 1.5, 11.0), "burn", 9.0),
+        with_tag(item("log", 2, 0, 2.0, 0.0), "poison", 3.0),
+        with_tag(item("bone_club", 3, 0, 2.5, 5.0), "burn", 4.0),
+        with_tag(item("stormguard", 4, 3, 3.0, 0.0), "shock", 5.0),
+    ];
+    let mut fight = engine(items, None);
+    run(&mut fight, 1900);
+    let sudden_death: f64 = 2.0 * 4.0 + 4.0 * 3.0;
+    let lost = 100_000.0 - fight.state.opponent.health.hp;
+    let summary = fight.summary();
+    let sudden_death_ticks = f64::from(fight.state.sudden_death_tick_count);
+    assert_eq!(sudden_death_ticks, 7.0);
+    assert!((summary.player.total_damage() - (lost - sudden_death)).abs() < 1e-6);
+    assert_eq!(summary.opponent.total_damage(), 0.0);
+    // Start of Combat plus one gain per trigger.
+    assert_eq!(summary.player.shock_damage_gain, 20.0 * (1.0 + 10.0));
+
+    let by_slot = |slot: u64| {
+        let sources = &summary.player.damage_by_source;
+        sources.iter().find(|s| s.instance_id == slot).unwrap()
+    };
+    assert!(by_slot(0).bleed > 0.0 && by_slot(1).bleed == 0.0);
+    assert!(by_slot(1).burn > by_slot(3).burn && by_slot(3).burn > 0.0);
+    assert!(by_slot(2).poison > 0.0 && by_slot(4).shock > 0.0);
+}
+
+#[test]
+fn disabling_events_keeps_the_outcome() {
+    let state = initial(vec![item("bone_club", 0, 2, 1.0, 900.0)], None);
+    let simulate = |record_events| {
+        let config = SimConfig {
+            record_events,
+            ..SimConfig::default()
+        };
+        CombatEngine::from_initial(&state, Some(&catalog()), config)
+            .unwrap()
+            .run_with_summary()
+    };
+    let (recorded, recorded_summary) = simulate(true);
+    let (silent, silent_summary) = simulate(false);
+    assert!(silent.events.is_empty() && !recorded.events.is_empty());
+    assert_eq!(recorded.outcome, silent.outcome);
+    assert_eq!(recorded_summary, silent_summary);
+}
+
+#[test]
+fn simultaneous_death_goes_to_the_player_and_marks_the_tie() {
+    let mut state = initial(vec![], None);
+    state.player.hp = 1.0;
+    state.opponent.hp = 1.0;
+    let result = CombatEngine::from_initial(&state, None, SimConfig::default())
+        .unwrap()
+        .run();
+    let winner = oakentower_otfr::OutcomeWinner::Player;
+    assert_eq!(result.outcome.winner, Observed::Observed(winner));
+    assert_eq!(result.outcome.tie_breaker_used, Observed::Observed(true));
+    // First Sudden Death tick, detected one tick later. Both towers really are below 1 HP.
+    assert_eq!(result.outcome.final_tick, Observed::Observed(1700));
+}

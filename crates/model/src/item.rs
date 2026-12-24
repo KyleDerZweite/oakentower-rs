@@ -40,10 +40,14 @@ pub struct ItemDef {
     pub activation_priority: Option<ActivationPriority>,
     pub damage_type: Option<DamageType>,
     pub tags: Vec<String>,
+    /// Packs the item belongs to, e.g. `Dark` or `Moon`.
+    pub packs: Vec<String>,
     pub intrinsic_lifesteal: bool,
     pub has_soc_override: bool,
     pub projectile: Option<ProjectileDescriptor>,
     pub star_stats: [ItemStats; 4],
+    /// Ability text per star level. `None` when the item has no ability at that level.
+    pub abilities: [Option<String>; 4],
 }
 
 impl ItemDef {
@@ -57,9 +61,9 @@ impl ItemDef {
         self.tags.iter().any(|t| t.eq_ignore_ascii_case(tag))
     }
 
-    /// Whether the item qualifies for Magic slots (`Magic` or `Arcane` tag).
+    /// Whether the item qualifies for Magic slots (`Magic` or `Spell` tag).
     pub fn is_magic(&self) -> bool {
-        self.has_tag("Magic") || self.has_tag("Arcane")
+        self.has_tag("Magic") || self.has_tag("Spell")
     }
 
     pub fn is_ranged(&self) -> bool {

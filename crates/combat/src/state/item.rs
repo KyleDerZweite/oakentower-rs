@@ -1,10 +1,11 @@
 //! Per-item combat runtime state.
 
+use crate::accounting::PermanentStats;
 use crate::mechanics::cooldown::FreezeState;
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
-use oakentower_model::SlotKind;
+use oakentower_model::{Rotation, SlotKind};
 use oakentower_otfr::Side;
 
 /// Runtime state of a single equipped item during combat.
@@ -18,6 +19,12 @@ pub struct CombatItem {
     pub slot_kind: SlotKind,
     pub tier: u8,
     pub position: Point,
+    /// Direction the item faces. Directional abilities target the slot it points at.
+    pub rotation: Rotation,
+    /// Catalog type tags, e.g. `Sword`. Empty without a catalog.
+    pub tags: Vec<String>,
+    /// Catalog packs, e.g. `Dark`. Empty without a catalog.
+    pub packs: Vec<String>,
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
@@ -68,9 +75,21 @@ pub struct CombatItem {
     pub multicast_cast_index: u16,
     /// Remaining per-trigger gold payout for Brass Knife (lazily initialized on first trigger).
     pub brass_knife_gold: Option<u32>,
+    /// Casts counted by "every N triggers" abilities.
+    pub trigger_count: u32,
+    /// Permanent stats at the start of combat.
+    pub starting_stats: PermanentStats,
 }
 
 impl CombatItem {
+    pub fn has_tag(&self, tag: &str) -> bool {
+        self.tags.iter().any(|t| t.eq_ignore_ascii_case(tag))
+    }
+
+    pub fn in_pack(&self, pack: &str) -> bool {
+        self.packs.iter().any(|p| p.eq_ignore_ascii_case(pack))
+    }
+
     pub fn effective_damage(&self) -> f64 {
         self.base_damage + self.damage_temp
     }

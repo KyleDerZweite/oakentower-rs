@@ -8,11 +8,20 @@ pub struct EventRecorder {
     events: Vec<CombatEvent>,
     current_tick: u32,
     next_order: u32,
+    disabled: bool,
 }
 
 impl EventRecorder {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Creates a recorder that drops every event.
+    pub fn disabled() -> Self {
+        Self {
+            disabled: true,
+            ..Self::default()
+        }
     }
 
     /// Advances the recorder to `tick`, resetting the per-tick `order` counter
@@ -42,6 +51,9 @@ impl EventRecorder {
         after: VitalSnapshot,
         prng_cursor: u8,
     ) {
+        if self.disabled {
+            return;
+        }
         let order = self.next_order;
         self.next_order = self.next_order.saturating_add(1);
         self.events.push(CombatEvent {

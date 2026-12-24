@@ -27,8 +27,11 @@ of RNG draws matters even when probabilities stay the same. A replay needs
 enough timing information to distinguish activation, projectile arrival and
 damage. A final damage total alone cannot identify the first divergence.
 
-The remaining crates are scaffolding. [Model](../../crates/model) will share
-board types. [OTFR](02_otfr.md) and [search](../../crates/search) will use
-the same resolver. [Environment](../../crates/environment) will handle
+[Model](../../crates/model) holds the shared board types, including the slot
+grid. [OTFR](02_otfr.md) replay and [search](../../crates/search) use the same
+resolver. Search scores layouts by [simulated damage](../user/02_placement.md)
+and reads damage per item and permanent gains from `CombatSummary`.
+
+The remaining crates are scaffolding. [Environment](../../crates/environment) will handle
 decisions and progression between fights. The [WASM adapter](../../crates/wasm)
 has no browser API yet.

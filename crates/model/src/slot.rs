@@ -1,4 +1,12 @@
 use crate::identifiers::Team;
+use crate::rotation::Rotation;
+
+/// Tower slot rows.
+pub const SLOT_ROWS: u16 = 3;
+/// Tower slot columns.
+pub const SLOT_COLUMNS: u16 = 2;
+/// Slots per tower.
+pub const SLOT_COUNT: u16 = SLOT_ROWS * SLOT_COLUMNS;
 
 /// Tower slot types in Oaken Tower `v0.6.5.6`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -133,6 +141,24 @@ pub const fn slot_position(team: Team, slot_index: u16) -> Option<(f64, f64)> {
         (Team::Enemy, _) => 1200.0,
     };
     Some((x, y))
+}
+
+/// Maps a 0-based slot index to its `(row, column)` cell.
+pub const fn slot_grid_position(slot_index: u16) -> Option<(u16, u16)> {
+    if slot_index < SLOT_COUNT {
+        Some((slot_index / SLOT_COLUMNS, slot_index % SLOT_COLUMNS))
+    } else {
+        None
+    }
+}
+
+/// Returns the slot next to `slot_index` in `direction`, or `None` at the tower edge.
+pub fn adjacent_slot(slot_index: u16, direction: Rotation) -> Option<u16> {
+    let (row, column) = slot_grid_position(slot_index)?;
+    let (d_row, d_column) = direction.offset();
+    let row = u16::try_from(i32::from(row) + d_row).ok()?;
+    let column = u16::try_from(i32::from(column) + d_column).ok()?;
+    (row < SLOT_ROWS && column < SLOT_COLUMNS).then_some(row * SLOT_COLUMNS + column)
 }
 
 /// Static combat arena tower center coordinates.

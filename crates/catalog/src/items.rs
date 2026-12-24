@@ -28,6 +28,19 @@ impl TypedItemCatalog {
         Ok(Self { items })
     }
 
+    /// Parse item records held in memory, for hosts without file access such as WASM.
+    pub fn from_records<'a>(records: impl IntoIterator<Item = &'a str>) -> Result<Self, String> {
+        let mut items = BTreeMap::new();
+        for json in records {
+            let value: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+            let slug = value["id"].as_str().unwrap_or("<missing id>").to_owned();
+            let def = parse_item_def(&slug, &value)
+                .map_err(|e| format!("failed to parse item '{slug}': {e}"))?;
+            items.insert(slug, def);
+        }
+        Ok(Self { items })
+    }
+
     /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedItemCatalog`].
     pub fn load_from_env_or_sibling() -> Result<Self, String> {
         let catalog = Catalog::load_from_env_or_sibling()?;
@@ -128,18 +141,8 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         Some(_) => return Err("damage_type must be a string or null".to_owned()),
     };
 
-    let tags = match value.get("tags") {
-        None | Some(Value::Null) => Vec::new(),
-        Some(Value::Array(arr)) => arr
-            .iter()
-            .map(|v| {
-                v.as_str()
-                    .map(ToOwned::to_owned)
-                    .ok_or_else(|| "tag entry must be a string".to_owned())
-            })
-            .collect::<Result<Vec<_>, _>>()?,
-        Some(_) => return Err("tags must be an array of strings".to_owned()),
-    };
+    let tags = parse_string_list(value, "tags")?;
+    let packs = parse_string_list(value, "packs")?;
 
     let intrinsic_lifesteal = value
         .get("intrinsic_lifesteal")
@@ -158,17 +161,43 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         parse_star_stats(stars_obj, "3")?,
     ];
 
+    let abilities = ["0", "1", "2", "3"].map(|star| {
+        value
+            .get("abilities")
+            .and_then(|a| a.get(star))
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned)
+    });
+
     Ok(ItemDef {
         id,
         display_name,
         activation_priority: None,
         damage_type,
         tags,
+        packs,
         intrinsic_lifesteal,
         has_soc_override: false,
         projectile: None,
         star_stats,
+        abilities,
     })
+}
+
+fn parse_string_list(value: &Value, field: &str) -> Result<Vec<String>, String> {
+    match value.get(field) {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::Array(entries)) => entries
+            .iter()
+            .map(|entry| {
+                entry
+                    .as_str()
+                    .map(ToOwned::to_owned)
+                    .ok_or_else(|| format!("{field} entry must be a string"))
+            })
+            .collect(),
+        Some(_) => Err(format!("{field} must be an array of strings")),
+    }
 }
 
 fn parse_star_stats(

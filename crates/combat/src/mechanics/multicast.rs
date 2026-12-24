@@ -61,6 +61,11 @@ impl CastQueue {
         self.queued_casts = self.queued_casts.saturating_add(total);
     }
 
+    /// Queues casts that never run out during a fight ("trigger this infinitely").
+    pub fn queue_endless(&mut self, clock: Clock, in_combat: bool) {
+        self.queue_trigger(u32::MAX, 0, clock, in_combat);
+    }
+
     /// Handles a natural cooldown activation, returning `true` to fire immediately.
     pub fn trigger_activation(&mut self, bonus_multicast: u32, clock: Clock) -> bool {
         if self.is_armed() {

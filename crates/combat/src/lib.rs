@@ -1,8 +1,9 @@
 //! Combat mechanics, `v0.6.5.6` frame engine, `.otfr` replay adapter, and the
 //! independent synthetic benchmark.
 
+pub mod accounting;
 pub mod config;
-mod effects;
+pub mod effects;
 pub mod fixture;
 pub mod mechanics;
 pub mod replay;
@@ -14,6 +15,7 @@ pub mod status;
 pub mod timeline;
 pub mod trace;
 
+pub use accounting::{CombatSummary, PermanentGain, PermanentStats, SideSummary, SourceDamage};
 pub use config::SimConfig;
 pub use fixture::{
     Fixture, FixtureItem, FixtureItemStats, FixtureMeta, FixtureSide, FixtureSlot, FixtureSource,

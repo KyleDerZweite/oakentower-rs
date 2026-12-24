@@ -1,0 +1,478 @@
+//! Start-of-Combat item effects.
+
+use oakentower_otfr::Side;
+use oakentower_rng::draws;
+
+use crate::state::{CombatItem, CombatState};
+
+use super::modifier::find_facing_item;
+use super::trigger;
+
+/// Tower-level results of one Start-of-Combat execution. The engine applies and records these.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct StartOfCombatOutcome {
+    pub damage: f64,
+    pub shield: f64,
+    pub bleed: f64,
+    pub poison: f64,
+}
+
+/// Returns `true` when `slug` has a simulated Start-of-Combat effect at star level `star`.
+pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
+    match slug {
+        "astral_hammer" | "astralis" | "bat_wing" | "black_rose" | "cursed_shield"
+        | "cursed_tiara" | "dark_orb" | "decay" | "dusk_shield" | "eclipse" | "emerald_sword"
+        | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "outdoor_knife"
+        | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon" | "the_pyramid"
+        | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
+        "chopper" => star < 3,
+        "molten_bow" => star == 2,
+        "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
+        | "refined_spear" | "regular_bow" | "snowflakes" | "solaris" | "sturdy_shield"
+        | "topaz_spear" => star >= 2,
+        "a_thousand_cuts" | "bulwark" | "stormguard" => star >= 3,
+        _ => false,
+    }
+}
+
+/// Returns `true` for abilities worded "Start of Combat and On Trigger".
+pub fn repeats_on_trigger(slug: &str, star: u8) -> bool {
+    star >= 3
+        && matches!(
+            slug,
+            "dusk_shield" | "noble_spear" | "refined_spear" | "stormguard" | "sturdy_shield"
+        )
+}
+
+/// Extra Start-of-Combat executions granted by friendly Nightquills.
+pub fn nightquill_extra_executions(state: &CombatState, owner: Side) -> u32 {
+    state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && it.slug == "nightquill")
+        .map(|it| by_star(it.tier, [1, 2, 3, 6]))
+        .sum()
+}
+
+/// Rounds of Start-of-Combat effects triggered by one Dark Necklace activation.
+pub fn dark_necklace_rounds(star: u8) -> u32 {
+    by_star(star, [1, 2, 3, 4])
+}
+
+fn by_star<T: Copy>(star: u8, values: [T; 4]) -> T {
+    values[usize::from(star.min(3))]
+}
+
+/// Applies `change` to every active friendly item accepted by `filter`.
+fn each_item(
+    state: &mut CombatState,
+    owner: Side,
+    filter: impl Fn(&CombatItem) -> bool,
+    change: impl Fn(&mut CombatItem),
+) {
+    for it in &mut state.tower_mut(owner).items {
+        if it.active && filter(it) {
+            change(it);
+        }
+    }
+}
+
+fn count_items(state: &CombatState, owner: Side, filter: impl Fn(&CombatItem) -> bool) -> u32 {
+    state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && filter(it))
+        .count() as u32
+}
+
+fn unique_bows(state: &CombatState, owner: Side) -> u32 {
+    let mut slugs: Vec<&str> = state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && it.has_bow_tag)
+        .map(|it| it.slug.as_str())
+        .collect();
+    slugs.sort_unstable();
+    slugs.dedup();
+    slugs.len() as u32
+}
+
+/// Runs the Start-of-Combat effect of one item once.
+///
+/// "Bonus" stats last for the fight. "Permanent" stats change the base stats.
+pub fn apply_start_of_combat_effect(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+) -> StartOfCombatOutcome {
+    let mut outcome = StartOfCombatOutcome::default();
+    let (slug, star) = {
+        let it = &state.tower(owner).items[source_idx];
+        if !it.active || !has_start_of_combat_effect(&it.slug, it.tier) {
+            return outcome;
+        }
+        (it.slug.clone(), it.tier)
+    };
+    let clock = state.clock;
+    let in_combat = state.in_combat;
+
+    match slug.as_str() {
+        "a_thousand_cuts" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            it.base_damage += 10.0;
+            it.cast_queue.queue_endless(clock, in_combat);
+        }
+        "astral_hammer" => {
+            let maces = count_items(state, owner, |it| it.has_tag("Mace"));
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            match star {
+                0 if maces >= 4 => trigger::set_fight_cooldown(it, 1.0, clock),
+                1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
+                2 => {
+                    trigger::set_fight_cooldown(it, 0.5, clock);
+                    it.damage_temp += 3.0 * f64::from(maces);
+                }
+                3.. => {
+                    it.damage_temp += 50.0;
+                    it.cast_queue.queue_endless(clock, in_combat);
+                }
+                _ => {}
+            }
+        }
+        "astralis" | "moonveil" => {
+            let casts = by_star(star, [1, 2, 4, 4]);
+            let targets = |it: &CombatItem| {
+                if slug == "astralis" {
+                    it.has_tag("Sword")
+                } else {
+                    it.in_pack("Moon")
+                }
+            };
+            each_item(state, owner, targets, |it| {
+                if star >= 3 {
+                    it.base_multicast = it.base_multicast.saturating_add(casts);
+                } else {
+                    it.multicast_temp = it.multicast_temp.saturating_add(casts);
+                }
+            });
+        }
+        "bat_wing" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_damage += f64::from(it.bonus_multicast());
+            } else {
+                it.base_multicast = it
+                    .base_multicast
+                    .saturating_add(by_star(star, [3, 6, 12, 0]));
+                it.base_damage += by_star(star, [0.0, 0.0, 25.0, 0.0]);
+            }
+        }
+        "black_rose" => {
+            let crit = by_star(star, [100.0, 200.0, 400.0, 400.0]);
+            let damage = by_star(star, [20.0, 40.0, 80.0, 80.0]);
+            each_item(
+                state,
+                owner,
+                |it| it.has_tag("Sword"),
+                |it| {
+                    if star >= 3 {
+                        it.base_crit += crit;
+                        it.base_damage += damage;
+                    } else {
+                        it.crit_temp += crit;
+                        it.damage_temp += damage;
+                    }
+                },
+            );
+        }
+        "bulwark" => trigger::queue_item_trigger(state, owner, source_idx, 3),
+        "butterflies" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_multicast = it.base_multicast.saturating_add(3);
+            } else {
+                it.multicast_temp = it.multicast_temp.saturating_add(2);
+            }
+        }
+        "chopper" => {
+            let damage = by_star(star, [4.0, 8.0, 16.0, 16.0]);
+            let crit = by_star(star, [0.0, 0.0, 10.0, 10.0]);
+            trigger::give_axes(state, owner, damage, crit);
+        }
+        "cursed_shield" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_shield += f64::from(it.bonus_multicast());
+            } else {
+                it.base_multicast = it
+                    .base_multicast
+                    .saturating_add(by_star(star, [4, 8, 16, 0]));
+                it.base_shield += by_star(star, [0.0, 0.0, 30.0, 0.0]);
+            }
+        }
+        "cursed_tiara" => {
+            let casts = by_star(star, [5, 10, 15, 15]);
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_multicast = it.base_multicast.saturating_add(casts);
+            } else {
+                it.multicast_temp = it.multicast_temp.saturating_add(casts);
+            }
+        }
+        "dark_orb" => {
+            let targets: Vec<usize> = state
+                .tower(owner)
+                .items
+                .iter()
+                .enumerate()
+                .filter(|(_, it)| {
+                    it.active && it.in_pack("Dark") && (star >= 3 || it.slug != "dark_necklace")
+                })
+                .map(|(i, _)| i)
+                .collect();
+            for idx in targets {
+                trigger::queue_item_trigger(state, owner, idx, by_star(star, [1, 2, 3, 4]));
+            }
+        }
+        "decay" => {
+            outcome.damage = by_star(star, [300.0, 600.0, 1000.0, 2000.0]);
+            outcome.poison = by_star(star, [0.0, 0.0, 100.0, 200.0]);
+        }
+        "doom_guide" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_burn += 500.0;
+            } else {
+                it.burn_temp += 500.0;
+            }
+        }
+        "dusk_shield" => {
+            outcome.shield = match star {
+                0 => 100.0,
+                1 => 200.0,
+                _ => (state.tower(owner).max_hp * 0.2).round(),
+            };
+        }
+        "eclipse" => {
+            if star >= 3 {
+                each_item(
+                    state,
+                    owner,
+                    |it| it.in_pack("Dark"),
+                    |it| it.base_damage += 30.0,
+                );
+            } else {
+                let dark = f64::from(count_items(state, owner, |it| it.in_pack("Dark")));
+                state.tower_mut(owner).items[source_idx].base_damage +=
+                    by_star(star, [4.0, 8.0, 16.0, 0.0]) * dark;
+            }
+        }
+        "emerald_sword" => {
+            let bleed = by_star(star, [1.0, 2.0, 4.0, 4.0]);
+            each_item(
+                state,
+                owner,
+                |it| it.in_pack("Crystal"),
+                |it| {
+                    if star >= 3 {
+                        it.base_bleed += bleed;
+                    } else {
+                        it.bleed_temp += bleed;
+                    }
+                },
+            );
+        }
+        "harbinger" => {
+            trigger::queue_item_trigger(state, owner, source_idx, by_star(star, [0, 0, 1, 2]));
+        }
+        "high_blade" => {
+            let moon = f64::from(count_items(state, owner, |it| it.in_pack("Moon")));
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 2 {
+                it.base_damage += by_star(star, [0.0, 0.0, 5.0, 10.0]) * moon;
+            } else {
+                let seconds = by_star(star, [0.2, 0.4, 0.0, 0.0]) * moon;
+                trigger::reduce_permanent_cooldown(it, seconds, clock);
+            }
+        }
+        "marrow" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            let steps = (it.effective_crit() / 50.0).floor().max(0.0);
+            let casts = steps as u32 * by_star(star, [1, 2, 2, 3]);
+            if star >= 3 {
+                it.base_multicast = it.base_multicast.saturating_add(casts);
+                it.base_damage += 2.0 * steps;
+            } else {
+                it.multicast_temp = it.multicast_temp.saturating_add(casts);
+                it.damage_temp += by_star(star, [0.0, 0.0, 2.0, 0.0]) * steps;
+            }
+        }
+        "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
+        "molten_core" => {
+            let burn = by_star(star, [10.0, 20.0, 40.0, 40.0]);
+            each_item(
+                state,
+                owner,
+                |it| it.has_tag("Sword"),
+                |it| {
+                    if star >= 3 {
+                        it.base_burn += burn;
+                    } else {
+                        it.burn_temp += burn;
+                    }
+                },
+            );
+        }
+        "moonstone" => {
+            let moon = f64::from(count_items(state, owner, |it| it.in_pack("Moon")));
+            state.tower_mut(owner).items[source_idx].base_damage +=
+                by_star(star, [0.0, 0.0, 2.0, 4.0]) * moon;
+        }
+        "nightfall" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            it.base_damage += by_star(star, [25.0, 50.0, 75.0, 150.0]);
+            it.base_crit += by_star(star, [15.0, 30.0, 45.0, 0.0]);
+            if star >= 3 {
+                it.base_multicast = it.base_multicast.saturating_add(1);
+            }
+        }
+        "noble_spear" => state.tower_mut(owner).items[source_idx].base_damage += 50.0,
+        "outdoor_knife" => {
+            let storm = f64::from(count_items(state, owner, |it| it.in_pack("Storm")));
+            let damage = by_star(star, [3.0, 6.0, 9.0, 15.0]) * storm;
+            let crit = by_star(star, [0.0, 0.0, 6.0, 15.0]) * storm;
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.base_damage += damage;
+                it.base_crit += crit;
+            } else {
+                it.damage_temp += damage;
+                it.crit_temp += crit;
+            }
+        }
+        "refined_bow" => {
+            let others = count_items(state, owner, |it| it.in_pack("Elven")).saturating_sub(
+                u32::from(state.tower(owner).items[source_idx].in_pack("Elven")),
+            );
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star >= 3 {
+                it.cast_queue.queue_endless(clock, in_combat);
+            } else {
+                it.multicast_temp = it
+                    .multicast_temp
+                    .saturating_add(by_star(star, [1, 2, 4, 0]) * others);
+            }
+        }
+        "refined_spear" => state.tower_mut(owner).items[source_idx].base_damage += 12.0,
+        "regular_bow" => {
+            let alone = count_items(state, owner, |_| true) == 1;
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            if star == 2 {
+                it.base_damage += 3.0;
+            } else if alone {
+                it.base_damage += 10.0;
+                it.base_multicast = it.base_multicast.saturating_add(3);
+            }
+        }
+        "snowflakes" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            trigger::reduce_permanent_cooldown(it, 0.2, clock);
+        }
+        "solaris" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            it.base_multicast = it
+                .base_multicast
+                .saturating_add(by_star(star, [0, 0, 1, 2]));
+            it.base_heal += by_star(star, [0.0, 0.0, 10.0, 20.0]);
+        }
+        "soulsplitter" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            let debuffs = [
+                it.effective_bleed(),
+                it.effective_burn(),
+                it.effective_poison(),
+                it.effective_shock(),
+            ]
+            .into_iter()
+            .filter(|stacks| *stacks > 0.0)
+            .count() as u32;
+            let casts = by_star(star, [1, 2, 4, 4]) * debuffs;
+            let damage = by_star(star, [0.0, 0.0, 5.0, 15.0]) * f64::from(debuffs);
+            if star >= 3 {
+                it.base_multicast = it.base_multicast.saturating_add(casts);
+                it.base_damage += damage;
+            } else {
+                it.multicast_temp = it.multicast_temp.saturating_add(casts);
+                it.damage_temp += damage;
+            }
+        }
+        "spikey_mace" => {
+            let maces = f64::from(count_items(state, owner, |it| it.has_tag("Mace")));
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            it.base_damage += by_star(star, [5.0, 10.0, 15.0, 20.0]) * maces;
+            it.base_crit += by_star(star, [0.0, 0.0, 3.0, 6.0]) * maces;
+        }
+        "stormguard" => trigger::raise_shock_damage(state, owner, 20.0),
+        "sturdy_shield" => state.tower_mut(owner).items[source_idx].base_shield += 10.0,
+        "talon" => {
+            let crit = by_star(star, [10.0, 20.0, 40.0, 100.0]);
+            let damage = by_star(star, [0.0, 0.0, 0.0, 5.0]);
+            each_item(
+                state,
+                owner,
+                |_| true,
+                |it| {
+                    it.base_crit += crit;
+                    it.base_damage += damage;
+                },
+            );
+        }
+        "the_pyramid" => {
+            if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
+                for _ in 0..by_star(star, [1, 2, 4, 8]) {
+                    let pick = draws::irandom(&mut state.rng, 3);
+                    let it = &mut state.tower_mut(owner).items[target_idx];
+                    match pick {
+                        0 => it.base_burn += 1.0,
+                        1 => it.base_poison += 1.0,
+                        2 => it.base_bleed += 1.0,
+                        _ => it.base_shock += 1.0,
+                    }
+                }
+            }
+        }
+        "tome_of_blades" => {
+            let armed = count_items(state, owner, |it| it.has_dagger_tag) >= 3;
+            if armed {
+                let it = &mut state.tower_mut(owner).items[source_idx];
+                if star >= 3 {
+                    it.cast_queue.queue_endless(clock, in_combat);
+                } else {
+                    it.multicast_temp = it
+                        .multicast_temp
+                        .saturating_add(by_star(star, [4, 8, 16, 0]));
+                }
+            }
+        }
+        "topaz_spear" => outcome.bleed = by_star(star, [0.0, 0.0, 20.0, 40.0]),
+        "trident" => outcome.bleed = by_star(star, [5.0, 10.0, 20.0, 40.0]),
+        "twilights_edge" => {
+            state.tower_mut(owner).items[source_idx].base_damage +=
+                by_star(star, [7.0, 14.0, 28.0, 100.0]);
+        }
+        "war_bow" => {
+            let bows = unique_bows(state, owner);
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            it.base_damage += by_star(star, [2.0, 4.0, 4.0, 8.0]) * f64::from(bows);
+            it.base_crit += by_star(star, [0.0, 0.0, 4.0, 8.0]) * f64::from(bows);
+            it.base_multicast = it
+                .base_multicast
+                .saturating_add(by_star(star, [0, 0, 0, 8]) * bows);
+        }
+        _ => {}
+    }
+    outcome
+}

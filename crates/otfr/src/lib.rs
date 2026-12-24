@@ -4,6 +4,7 @@ pub mod metadata;
 pub mod reader;
 pub mod record;
 pub mod replay;
+pub mod rotation;
 pub mod validation;
 
 pub use diff::{Divergence, diff_events, diff_fixtures, diff_outcome};
@@ -20,6 +21,7 @@ pub use record::{
     encode_fixture, write_fixture, write_fixture_to_path,
 };
 pub use replay::{ReplayOutput, ReplaySimulator, ReplaySummary, verify_replay};
+pub use rotation::ROTATION_TAG;
 pub use validation::{ValidationIssue, validate_fixture};
 
 #[cfg(test)]

@@ -1,5 +1,6 @@
 //! Pack predicates and board-slot geometry helpers.
 
+use oakentower_model::{Rotation, adjacent_slot, slot_grid_position};
 use oakentower_otfr::Side;
 
 use crate::state::CombatState;
@@ -76,28 +77,44 @@ pub fn is_vampire_item(slug: &str) -> bool {
     )
 }
 
-/// Maps a canonical 0-based board slot index (`0..=5`) to `(row, col)` on the 2x3 grid.
-pub fn slot_grid_pos(_side: Side, slot_index: u16) -> Option<(i32, i32)> {
-    if slot_index > 5 {
-        return None;
+/// Direction an item faces unless it was rotated.
+pub fn default_rotation(slug: &str) -> Rotation {
+    match slug {
+        "time_pendant" | "natures_call" => Rotation::Down,
+        "modern_archery" => Rotation::Left,
+        "fire_orb" | "how_to_grow" | "the_pyramid" | "wrench" => Rotation::Right,
+        _ => Rotation::Up,
     }
-    Some((i32::from(slot_index / 3), i32::from(slot_index % 3)))
 }
 
-pub(super) fn find_relative_item(
+/// Returns `true` when the simulated ability of `slug` targets the slot it faces.
+pub fn is_directional(slug: &str, star: u8) -> bool {
+    match slug {
+        "dream_catcher" | "elvish_orb" | "fire_orb" | "lost_fragment" | "natures_call"
+        | "the_pyramid" | "time_pendant" | "wrench" => true,
+        "how_to_grow" => star < 3,
+        "modern_archery" => star < 2,
+        _ => false,
+    }
+}
+
+/// Maps a canonical 0-based slot index (`0..=5`) to `(row, col)` on the 3x2 grid.
+pub fn slot_grid_pos(_side: Side, slot_index: u16) -> Option<(i32, i32)> {
+    slot_grid_position(slot_index).map(|(row, col)| (i32::from(row), i32::from(col)))
+}
+
+/// Finds the active friendly item in the slot that `source_idx` faces.
+pub(super) fn find_facing_item(
     state: &CombatState,
     owner: Side,
-    source_slot: u16,
-    d_row: i32,
-    d_col: i32,
+    source_idx: usize,
 ) -> Option<usize> {
-    let (r, c) = slot_grid_pos(owner, source_slot)?;
-    let target_pos = (r + d_row, c + d_col);
-    state
-        .tower(owner)
-        .items
+    let items = &state.tower(owner).items;
+    let source = &items[source_idx];
+    let target_slot = adjacent_slot(source.slot_index, source.rotation)?;
+    items
         .iter()
-        .position(|it| it.active && slot_grid_pos(owner, it.slot_index) == Some(target_pos))
+        .position(|it| it.active && it.slot_index == target_slot)
 }
 
 pub(super) fn find_adjacent_items(
