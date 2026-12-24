@@ -570,7 +570,7 @@ pub enum ProjectileKind {
     Dagger,
     ShadowOrb,
     Ice,
-    ArcaneOrb,
+    GlowingOrb,
     FallingShot,
     BurstOrb,
     Rainbow,
@@ -615,7 +615,7 @@ impl ProjectileKind {
         Self::Dagger,
         Self::ShadowOrb,
         Self::Ice,
-        Self::ArcaneOrb,
+        Self::GlowingOrb,
         Self::FallingShot,
         Self::BurstOrb,
         Self::Rainbow,
@@ -657,7 +657,7 @@ impl ProjectileKind {
             | Self::Dagger
             | Self::ShadowOrb
             | Self::Ice
-            | Self::ArcaneOrb
+            | Self::GlowingOrb
             | Self::FallingShot
             | Self::BurstOrb
             | Self::Rainbow
@@ -726,7 +726,7 @@ impl ProjectileKind {
             Self::Dagger => "dagger",
             Self::ShadowOrb => "shadow_orb",
             Self::Ice => "ice",
-            Self::ArcaneOrb => "arcane_orb",
+            Self::GlowingOrb => "glowing_orb",
             Self::FallingShot => "falling_shot",
             Self::BurstOrb => "burst_orb",
             Self::Rainbow => "rainbow",
