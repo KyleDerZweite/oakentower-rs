@@ -20,6 +20,8 @@ pub struct SimConfig {
     pub strict_unavailable: bool,
     /// When `true`, emits `EventPhase::ProjectileStep` `Custom` events every frame a projectile flies.
     pub emit_projectile_steps: bool,
+    /// When `false`, no events are recorded. Outcomes and damage totals are unaffected.
+    pub record_events: bool,
 }
 
 impl Default for SimConfig {
@@ -34,6 +36,7 @@ impl Default for SimConfig {
             },
             strict_unavailable: false,
             emit_projectile_steps: false,
+            record_events: true,
         }
     }
 }

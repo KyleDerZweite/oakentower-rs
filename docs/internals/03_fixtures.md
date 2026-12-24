@@ -18,6 +18,8 @@ and are verified by [`crates/combat/tests/fixtures.rs`](../../crates/combat/test
 ## Required vs. Optional Fields
 
 Only the starting state and final HP are required for a useful fixture.
+Fixtures do not record rotations. The test infers one for fight 10 from the
+observed tick and Shield and documents the reasoning in the test file.
 Every unobserved or unavailable field should be omitted or set to `null` (never
 guessed):
 

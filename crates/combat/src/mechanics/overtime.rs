@@ -79,6 +79,8 @@ impl SuddenDeathState {
     }
 
     /// Advances Sudden Death by one frame.
+    ///
+    /// A phase that finishes hands over to the next one within the same frame.
     pub fn step(
         &mut self,
         clock: Clock,
@@ -95,14 +97,17 @@ impl SuddenDeathState {
             if self.timer_before_showing <= 0.0 {
                 self.start = true;
                 self.start_timer = false;
+            } else {
+                return None;
             }
-            return None;
         }
 
         // Phase 2: bar shrink
         if self.start && self.bar_width > 0.0 {
             self.bar_width -= self.bar_decay_rate * clock.room_scale();
-            return None;
+            if self.bar_width > 0.0 {
+                return None;
+            }
         }
 
         // Phase 3: damage ticks
@@ -152,8 +157,8 @@ mod tests {
     }
 
     #[test]
-    fn sudden_death_first_tick_1701_at_1x_and_881_at_2x_with_exact_periods() {
-        // 1x: first tick at 1701, steady-state period 31f.
+    fn sudden_death_first_tick_1699_at_1x_and_879_at_2x_with_exact_periods() {
+        // 1x: first tick at 1699, steady-state period 31f.
         let c1 = clock(Speed::Normal);
         let mut sd1 = SuddenDeathState::started(c1);
         let mut e1 = Health {
@@ -171,11 +176,11 @@ mod tests {
                 ticks_1x.push((frame, tick));
             }
         }
-        assert_eq!(ticks_1x[0].0, 1701);
-        assert_eq!(ticks_1x[1].0, 1732); // +31
-        assert_eq!(ticks_1x[2].0, 1763); // +31
-        assert_eq!(ticks_1x[3].0, 1794); // +31
-        assert_eq!(ticks_1x[4].0, 1825); // +31
+        assert_eq!(ticks_1x[0].0, 1699);
+        assert_eq!(ticks_1x[1].0, 1730); // +31
+        assert_eq!(ticks_1x[2].0, 1761); // +31
+        assert_eq!(ticks_1x[3].0, 1792); // +31
+        assert_eq!(ticks_1x[4].0, 1823); // +31
 
         // Damage doubles every 4th tick: 2, 2, 2, 2, 4, 4, 4, 4, 8...
         let dmgs_1x: Vec<f64> = ticks_1x.iter().take(9).map(|(_, t)| t.damage).collect();
@@ -187,7 +192,7 @@ mod tests {
         assert!(!ticks_1x[0].1.enemy.count_damage);
         assert!(!ticks_1x[0].1.player.count_damage);
 
-        // 2x: first tick at 881, steady-state period 16f.
+        // 2x: first tick at 879, steady-state period 16f.
         let c2 = clock(Speed::Double);
         let mut sd2 = SuddenDeathState::started(c2);
         let mut e2 = Health {
@@ -205,11 +210,11 @@ mod tests {
                 ticks_2x.push((frame, tick));
             }
         }
-        assert_eq!(ticks_2x[0].0, 881);
-        assert_eq!(ticks_2x[1].0, 897); // +16
-        assert_eq!(ticks_2x[2].0, 913); // +16
-        assert_eq!(ticks_2x[3].0, 929); // +16
-        assert_eq!(ticks_2x[4].0, 945); // +16
+        assert_eq!(ticks_2x[0].0, 879);
+        assert_eq!(ticks_2x[1].0, 895); // +16
+        assert_eq!(ticks_2x[2].0, 911); // +16
+        assert_eq!(ticks_2x[3].0, 927); // +16
+        assert_eq!(ticks_2x[4].0, 943); // +16
         assert_eq!(ticks_2x[4].1.damage, 4.0);
     }
 

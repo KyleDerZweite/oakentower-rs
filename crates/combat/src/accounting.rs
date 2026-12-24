@@ -1,0 +1,239 @@
+//! Per-source damage totals and permanent stat gains.
+
+use oakentower_otfr::Side;
+
+use crate::state::{CombatItem, CombatState};
+
+/// Damage dealt by one item, split by how it landed. Sudden Death is never included.
+///
+/// Totals use the damage dealt before Shield absorption and include overkill.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SourceDamage {
+    pub instance_id: u64,
+    pub slug: String,
+    /// Melee, projectile and ability hits without the Bleed bonus.
+    pub direct: f64,
+    /// Bonus damage from Bleed stacks this item applied, on any friendly hit.
+    pub bleed: f64,
+    pub burn: f64,
+    pub poison: f64,
+    pub shock: f64,
+}
+
+impl SourceDamage {
+    pub fn total(&self) -> f64 {
+        self.direct + self.bleed + self.burn + self.poison + self.shock
+    }
+}
+
+/// Damage channel credited to an item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DamageChannel {
+    Direct,
+    Bleed,
+    Burn,
+    Poison,
+    Shock,
+}
+
+/// Running damage totals for the items of one tower.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DamageLedger {
+    entries: Vec<SourceDamage>,
+}
+
+impl DamageLedger {
+    pub(crate) fn register(&mut self, instance_id: u64, slug: &str) {
+        self.entries.push(SourceDamage {
+            instance_id,
+            slug: slug.to_owned(),
+            ..SourceDamage::default()
+        });
+    }
+
+    pub(crate) fn credit(&mut self, instance_id: u64, channel: DamageChannel, amount: f64) {
+        let Some(entry) = self
+            .entries
+            .iter_mut()
+            .find(|e| e.instance_id == instance_id)
+        else {
+            return;
+        };
+        *match channel {
+            DamageChannel::Direct => &mut entry.direct,
+            DamageChannel::Bleed => &mut entry.bleed,
+            DamageChannel::Burn => &mut entry.burn,
+            DamageChannel::Poison => &mut entry.poison,
+            DamageChannel::Shock => &mut entry.shock,
+        } += amount;
+    }
+
+    pub fn entries(&self) -> &[SourceDamage] {
+        &self.entries
+    }
+
+    pub fn total(&self) -> f64 {
+        self.entries.iter().map(SourceDamage::total).sum()
+    }
+}
+
+/// Which items applied the stacks of one debuff on a tower.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct StackSources {
+    stacks: Vec<(u64, f64)>,
+}
+
+impl StackSources {
+    pub(crate) fn add(&mut self, instance_id: u64, amount: f64) {
+        match self.stacks.iter_mut().find(|(id, _)| *id == instance_id) {
+            Some((_, stacks)) => *stacks += amount,
+            None => self.stacks.push((instance_id, amount)),
+        }
+    }
+
+    /// Splits `damage` by stack share.
+    pub(crate) fn split(&self, damage: f64) -> Vec<(u64, f64)> {
+        let total: f64 = self.stacks.iter().map(|(_, stacks)| stacks).sum();
+        if total <= 0.0 {
+            return Vec::new();
+        }
+        self.stacks
+            .iter()
+            .map(|(id, stacks)| (*id, damage * stacks / total))
+            .collect()
+    }
+
+    /// Shrinks every share evenly to `remaining` stacks after decay.
+    pub(crate) fn decay_to(&mut self, remaining: f64) {
+        let total: f64 = self.stacks.iter().map(|(_, stacks)| stacks).sum();
+        if remaining <= 0.0 || total <= 0.0 {
+            self.stacks.clear();
+            return;
+        }
+        for (_, stacks) in &mut self.stacks {
+            *stacks *= remaining / total;
+        }
+    }
+}
+
+/// Debuff stack sources on one tower.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct StatusSources {
+    pub(crate) burn: StackSources,
+    pub(crate) poison: StackSources,
+    pub(crate) bleed: StackSources,
+    pub(crate) shock: StackSources,
+}
+
+/// Item stats that persist after a fight.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct PermanentStats {
+    pub cooldown: f64,
+    pub damage: f64,
+    pub crit: f64,
+    pub shield: f64,
+    pub heal: f64,
+    pub bleed: f64,
+    pub burn: f64,
+    pub poison: f64,
+    pub shock: f64,
+    pub multicast: f64,
+}
+
+impl PermanentStats {
+    /// Reads the current permanent stats of `item`, without bonuses that end with the fight.
+    pub fn of(item: &CombatItem) -> Self {
+        Self {
+            cooldown: item.base_cooldown,
+            damage: item.base_damage,
+            crit: item.base_crit,
+            shield: item.base_shield,
+            heal: item.base_heal,
+            bleed: item.base_bleed,
+            burn: item.base_burn,
+            poison: item.base_poison,
+            shock: item.base_shock,
+            multicast: f64::from(item.base_multicast),
+        }
+    }
+
+    fn minus(self, start: Self) -> Self {
+        Self {
+            cooldown: self.cooldown - start.cooldown,
+            damage: self.damage - start.damage,
+            crit: self.crit - start.crit,
+            shield: self.shield - start.shield,
+            heal: self.heal - start.heal,
+            bleed: self.bleed - start.bleed,
+            burn: self.burn - start.burn,
+            poison: self.poison - start.poison,
+            shock: self.shock - start.shock,
+            multicast: self.multicast - start.multicast,
+        }
+    }
+}
+
+/// Permanent stat change of one item since the start of combat.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PermanentGain {
+    pub instance_id: u64,
+    pub slug: String,
+    /// Final minus starting stats. A negative cooldown is a faster item.
+    pub delta: PermanentStats,
+}
+
+impl PermanentGain {
+    pub fn is_zero(&self) -> bool {
+        self.delta == PermanentStats::default()
+    }
+}
+
+/// Damage and permanent gains of one side.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SideSummary {
+    pub damage_by_source: Vec<SourceDamage>,
+    pub permanent_gains: Vec<PermanentGain>,
+    /// Permanent increase of the damage each Shock trigger deals.
+    pub shock_damage_gain: f64,
+    pub max_hp_gain: f64,
+}
+
+impl SideSummary {
+    pub fn total_damage(&self) -> f64 {
+        self.damage_by_source.iter().map(SourceDamage::total).sum()
+    }
+}
+
+/// Damage and permanent gains of both sides.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CombatSummary {
+    pub player: SideSummary,
+    pub opponent: SideSummary,
+}
+
+impl CombatSummary {
+    /// Reads the totals from the current state. Works during and after a fight.
+    pub fn from_state(state: &CombatState) -> Self {
+        let side = |side: Side| {
+            let tower = state.tower(side);
+            SideSummary {
+                damage_by_source: tower.damage_ledger.entries().to_vec(),
+                permanent_gains: tower
+                    .items
+                    .iter()
+                    .map(|item| PermanentGain {
+                        instance_id: item.instance_id,
+                        slug: item.slug.clone(),
+                        delta: PermanentStats::of(item).minus(item.starting_stats),
+                    })
+                    .collect(),
+                shock_damage_gain: tower.shock_damage_gain,
+                max_hp_gain: tower.max_hp - tower.starting_max_hp,
+            }
+        };
+        Self {
+            player: side(Side::Player),
+            opponent: side(Side::Opponent),
+        }
+    }
+}

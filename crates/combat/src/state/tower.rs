@@ -1,5 +1,6 @@
 //! Per-tower combat state.
 
+use crate::accounting::{DamageLedger, StatusSources};
 use crate::mechanics::damage::Health;
 use crate::state::item::CombatItem;
 use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
@@ -21,6 +22,13 @@ pub struct TowerCombatState {
     pub items: Vec<CombatItem>,
     pub total_damage_dealt: f64,
     pub total_defense: f64,
+    pub starting_max_hp: f64,
+    /// Permanent increase of the Shock damage this tower deals.
+    pub shock_damage_gain: f64,
+    /// Damage dealt by this tower's items.
+    pub damage_ledger: DamageLedger,
+    /// Items that applied the debuffs on this tower.
+    pub status_sources: StatusSources,
 }
 
 impl TowerCombatState {
@@ -37,6 +45,10 @@ impl TowerCombatState {
             items: Vec::new(),
             total_damage_dealt: 0.0,
             total_defense: 0.0,
+            starting_max_hp: max_hp,
+            shock_damage_gain: 0.0,
+            damage_ledger: DamageLedger::default(),
+            status_sources: StatusSources::default(),
         }
     }
 

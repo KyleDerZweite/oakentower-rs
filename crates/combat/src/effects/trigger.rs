@@ -4,10 +4,11 @@ use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::{clamp_active_cooldown, clamp_base_cooldown};
-use crate::state::CombatState;
+use crate::state::{CombatItem, CombatState};
+use crate::timeline::tick::Clock;
 
 use super::modifier::{
-    find_adjacent_items, find_relative_item, is_bomb_item, is_elven_item, is_flame_item,
+    find_adjacent_items, find_facing_item, is_bomb_item, is_elven_item, is_flame_item,
     is_vampire_item,
 };
 
@@ -207,12 +208,12 @@ pub(super) fn trigger_warhorn(state: &mut CombatState, owner: Side, tier: u8, sl
 pub(super) fn trigger_time_pendant(
     state: &mut CombatState,
     owner: Side,
+    source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
     let clock = state.clock;
     let in_combat = state.in_combat;
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, 1, 0) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let it = &mut state.tower_mut(owner).items[target_idx];
         if tier >= 3 {
             let bonus_mc = it.bonus_multicast();
@@ -234,12 +235,15 @@ pub(super) fn trigger_time_pendant(
 pub(super) fn trigger_dream_catcher(
     state: &mut CombatState,
     owner: Side,
+    source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
     let clock = state.clock;
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, -1, 0) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let it = &mut state.tower_mut(owner).items[target_idx];
+        if it.base_cooldown <= 0.0 {
+            return;
+        }
         if tier >= 3 {
             if it.base_cooldown > 1.0 {
                 it.base_cooldown = 1.0;
@@ -255,12 +259,12 @@ pub(super) fn trigger_dream_catcher(
             let reduction = ((it.base_cooldown * pct * 10.0).round() / 10.0).max(0.1);
             it.base_cooldown = clamp_base_cooldown(it.base_cooldown - reduction);
             it.active_cooldown = clamp_active_cooldown(
-                it.active_cooldown - reduction,
+                it.active_cooldown - reduction / clock.speedup(),
                 clock.speed,
                 it.is_astral_hammer,
             );
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = (*rem - reduction * clock.rate()).max(0.0);
+                *rem = (*rem - reduction * clock.rate() / clock.speedup()).max(0.0);
             }
         }
     }
@@ -271,10 +275,9 @@ pub(super) fn trigger_lost_fragment(
     owner: Side,
     source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
     let clock = state.clock;
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, -1, 0) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if tier >= 3 {
             target.base_multicast = target.base_multicast.saturating_add(1);
@@ -301,10 +304,10 @@ pub(super) fn trigger_lost_fragment(
 pub(super) fn trigger_natures_call(
     state: &mut CombatState,
     owner: Side,
+    source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, 1, 0) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         match tier {
             0 => target.multicast_temp = target.multicast_temp.saturating_add(1),
@@ -318,8 +321,8 @@ pub(super) fn trigger_natures_call(
 pub(super) fn trigger_modern_archery(
     state: &mut CombatState,
     owner: Side,
+    source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
     if tier >= 2 {
         let mc = if tier == 2 { 3 } else { 6 };
@@ -337,7 +340,7 @@ pub(super) fn trigger_modern_archery(
             it.base_multicast = it.base_multicast.saturating_add(mc);
             it.base_damage += dmg;
         }
-    } else if let Some(target_idx) = find_relative_item(state, owner, slot_index, 0, -1) {
+    } else if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if target.has_bow_tag {
             let mc = if tier == 0 { 1 } else { 2 };
@@ -346,10 +349,10 @@ pub(super) fn trigger_modern_archery(
     }
 }
 
-pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, tier: u8, slot_index: u16) {
+pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
     let clock = state.clock;
     let in_combat = state.in_combat;
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, 0, 1) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if is_flame_item(&target.slug) {
             let burn_add = match tier {
@@ -373,8 +376,8 @@ pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, tier: u8, s
     }
 }
 
-pub(super) fn trigger_wrench(state: &mut CombatState, owner: Side, tier: u8, slot_index: u16) {
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, 0, 1) {
+pub(super) fn trigger_wrench(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if target.is_goblin {
             match tier {
@@ -387,7 +390,12 @@ pub(super) fn trigger_wrench(state: &mut CombatState, owner: Side, tier: u8, slo
     }
 }
 
-pub(super) fn trigger_how_to_grow(state: &mut CombatState, owner: Side, tier: u8, slot_index: u16) {
+pub(super) fn trigger_how_to_grow(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    tier: u8,
+) {
     if tier >= 3 {
         let targets: Vec<usize> = state
             .tower(owner)
@@ -400,7 +408,7 @@ pub(super) fn trigger_how_to_grow(state: &mut CombatState, owner: Side, tier: u8
         for idx in targets {
             state.tower_mut(owner).items[idx].base_damage += 12.0;
         }
-    } else if let Some(target_idx) = find_relative_item(state, owner, slot_index, 0, 1) {
+    } else if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if is_elven_item(&target.slug) {
             let dmg = match tier {
@@ -418,7 +426,6 @@ pub(super) fn trigger_elvish_orb(
     owner: Side,
     source_idx: usize,
     tier: u8,
-    slot_index: u16,
 ) {
     let clock = state.clock;
     let in_combat = state.in_combat;
@@ -429,7 +436,7 @@ pub(super) fn trigger_elvish_orb(
             src.multicast_temp = 0;
         }
     }
-    if let Some(target_idx) = find_relative_item(state, owner, slot_index, -1, 0) {
+    if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if is_elven_item(&target.slug) {
             if target.slug != "elvish_orb" || target.tier >= 3 {
@@ -462,5 +469,81 @@ pub(super) fn trigger_blood_pact(state: &mut CombatState, owner: Side, tier: u8)
         if target.active && is_vampire_item(&target.slug) {
             target.base_damage += bonus;
         }
+    }
+}
+
+/// Counts Dread casts and grants its permanent damage after the cast that earned it.
+pub(super) fn trigger_dread(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
+    let casts = {
+        let it = &mut state.tower_mut(owner).items[source_idx];
+        it.trigger_count = it.trigger_count.saturating_add(1);
+        it.trigger_count
+    };
+    if tier < 3 && !casts.is_multiple_of(2) {
+        return;
+    }
+    if tier < 2 {
+        let gain = if tier == 0 { 1.0 } else { 2.0 };
+        state.tower_mut(owner).items[source_idx].base_damage += gain;
+        return;
+    }
+    for it in &mut state.tower_mut(owner).items {
+        if it.active && it.slug == "dread" {
+            it.base_damage += 2.0;
+        }
+    }
+}
+
+/// Permanently raises the damage of Shock triggers dealt by `owner`.
+pub(super) fn raise_shock_damage(state: &mut CombatState, owner: Side, gain: f64) {
+    state.tower_mut(owner).shock_damage_gain += gain;
+    state
+        .tower_mut(CombatState::opposing_side(owner))
+        .shock_damage += gain;
+}
+
+/// Permanently gives friendly Axes damage and Crit.
+pub(super) fn give_axes(state: &mut CombatState, owner: Side, damage: f64, crit: f64) {
+    for it in &mut state.tower_mut(owner).items {
+        if it.active && it.has_tag("Axe") {
+            it.base_damage += damage;
+            it.base_crit += crit;
+        }
+    }
+}
+
+/// Triggers an item `count` times through its cast queue.
+pub(super) fn queue_item_trigger(state: &mut CombatState, owner: Side, idx: usize, count: u32) {
+    let clock = state.clock;
+    let in_combat = state.in_combat;
+    let it = &mut state.tower_mut(owner).items[idx];
+    let bonus_mc = it.bonus_multicast();
+    it.cast_queue
+        .queue_trigger(count, bonus_mc, clock, in_combat);
+}
+
+/// Sets an item's cooldown for this fight and restarts its timer. Never slows the item down.
+pub(super) fn set_fight_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
+    let target = clamp_active_cooldown(seconds / clock.speedup(), clock.speed, it.is_astral_hammer);
+    if target < it.active_cooldown {
+        it.active_cooldown = target;
+        if it.cooldown_timer.is_some() {
+            it.cooldown_timer = Some(target * clock.rate());
+        }
+    }
+}
+
+/// Permanently shortens an item's cooldown by `seconds` of game time.
+pub(super) fn reduce_permanent_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
+    let before = it.base_cooldown;
+    if before <= 0.0 {
+        return;
+    }
+    it.base_cooldown = clamp_base_cooldown(before - seconds).min(before);
+    let step = (before - it.base_cooldown) / clock.speedup();
+    it.active_cooldown =
+        clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
+    if let Some(rem) = it.cooldown_timer.as_mut() {
+        *rem = (*rem - step * clock.rate()).max(0.0);
     }
 }

@@ -1,0 +1,60 @@
+//! Which item abilities the simulator covers.
+
+use super::self_gain::has_self_gain;
+use super::start_of_combat::has_start_of_combat_effect;
+
+/// How the simulator treats an item's ability at one star level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AbilitySupport {
+    /// The combat effect is simulated.
+    Modelled,
+    /// The ability only pays off outside the fight, e.g. gold, potions or new items.
+    OutOfCombat,
+    /// The ability affects combat and is not simulated.
+    Unmodelled,
+}
+
+/// Reports whether the ability of `slug` at star level `star` (`0..=3`) is simulated.
+///
+/// Items without an ability text at that star level need no support entry.
+pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
+    if is_out_of_combat(slug, star) {
+        AbilitySupport::OutOfCombat
+    } else if has_start_of_combat_effect(slug, star)
+        || has_self_gain(slug, star)
+        || is_modelled(slug, star)
+    {
+        AbilitySupport::Modelled
+    } else {
+        AbilitySupport::Unmodelled
+    }
+}
+
+fn is_modelled(slug: &str, star: u8) -> bool {
+    match slug {
+        "arson_bomb" | "bio_bomb" | "blazing_bull" | "blood_pact" | "bomb_wagon"
+        | "brass_knife" | "chopper" | "cutlass" | "dark_necklace" | "dread" | "dream_catcher"
+        | "elvish_orb" | "fire_orb" | "frozen_jaw" | "how_to_grow" | "launcher"
+        | "lost_fragment" | "midas_diary" | "modern_archery" | "multitool" | "natures_call"
+        | "nightquill" | "red_rose" | "sanguine_blade" | "staff_of_zeus" | "stake"
+        | "time_pendant" | "warhorn" | "wildfire" | "wrench" => true,
+        "crimson_amulet" | "hook" | "log" => star < 3,
+        _ => false,
+    }
+}
+
+fn is_out_of_combat(slug: &str, star: u8) -> bool {
+    match slug {
+        "anvil" | "blue_shard" | "brew_today" | "candle" | "cannon" | "cauldron"
+        | "cobalt_spear" | "conjure_spear" | "crook" | "cursed_garnet" | "dark_shard"
+        | "elven_shield" | "goblet" | "green_shard" | "home_brew" | "kings_blade" | "kings_bow"
+        | "kings_shield" | "lucky_clover" | "lunar_codex" | "mimic_rod" | "nightbloom"
+        | "orange_shard" | "pandoras_box" | "piggy_bank" | "potion_belt" | "prismatic_shard"
+        | "purple_shard" | "shard_pouch" | "silver_ring" | "simple_curses" | "treasure_chest"
+        | "wand" | "whetstone" | "wicked_staff" => true,
+        "glass_knife" | "moon_knife" => star < 3,
+        "coffin" => star < 2,
+        "hook" => star >= 3,
+        _ => false,
+    }
+}

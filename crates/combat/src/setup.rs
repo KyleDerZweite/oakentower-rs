@@ -14,6 +14,7 @@ use oakentower_otfr::{
 };
 use oakentower_rng::Well512;
 
+use crate::accounting::PermanentStats;
 use crate::config::SimConfig;
 use crate::mechanics::activation::{
     SlotBuffKind, day_scaled_slot_stat, opening_result_guard_frames, setup_item_for_combat,
@@ -30,6 +31,9 @@ use crate::trace::EventRecorder;
 
 /// Default projectile base speed when not specified by catalog metadata or `extra_tags`.
 const DEFAULT_RANGED_SPEED: f64 = 20.0;
+
+/// Launch speed of Dread. Matches the 39-frame flight from a front slot in observed fights.
+const DREAD_SPEED: f64 = 4.0;
 
 /// Default projectile scale when not specified by catalog metadata or `extra_tags`.
 const DEFAULT_RANGED_SCALE: f64 = 1.0;
@@ -123,7 +127,11 @@ pub fn build_combat_state(
         events: Vec::new(),
     };
 
-    let mut recorder = EventRecorder::new();
+    let mut recorder = if config.record_events {
+        EventRecorder::new()
+    } else {
+        EventRecorder::disabled()
+    };
     recorder.set_tick(0);
 
     let (words, cursor) = state.rng.snapshot();
@@ -225,6 +233,9 @@ fn build_tower(
             strict_unavailable,
             seq,
         )?;
+        tower
+            .damage_ledger
+            .register(combat_item.instance_id, &combat_item.slug);
         tower.items.push(combat_item);
     }
 
@@ -287,11 +298,7 @@ fn build_item(
         .or_else(|| def.map(|d| d.is_ranged()))
         .unwrap_or(false);
 
-    let has_magic_tag = def.is_some_and(|d| {
-        d.tags
-            .iter()
-            .any(|t| t.eq_ignore_ascii_case("magic") || t.eq_ignore_ascii_case("arcane"))
-    });
+    let has_magic_tag = def.is_some_and(|d| d.is_magic());
 
     let has_bow_tag = def.is_some_and(|d| d.has_tag("Bow"));
     let has_dagger_tag = def.is_some_and(|d| d.has_tag("Dagger"));
@@ -300,7 +307,8 @@ fn build_item(
     let intrinsic_lifesteal =
         def.is_some_and(|d| d.intrinsic_lifesteal) || tag_val("lifesteal").is_some_and(|v| v > 0.0);
 
-    let has_soc_override = def.is_some_and(|d| d.has_soc_override)
+    let has_soc_override = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
+        || def.is_some_and(|d| d.has_soc_override)
         || tag_val("has_soc_override").is_some_and(|v| v > 0.0);
 
     let is_astral_hammer = snap.slug == "astral_hammer";
@@ -310,9 +318,14 @@ fn build_item(
         let kind = cat_proj
             .and_then(|p| ProjectileKind::from_slug(&p.class))
             .unwrap_or_else(|| infer_projectile_kind(&snap.slug));
+        let default_speed = if snap.slug == "dread" {
+            DREAD_SPEED
+        } else {
+            DEFAULT_RANGED_SPEED
+        };
         let speed = tag_val("projectile_speed")
             .or_else(|| cat_proj.map(|p| p.base_speed))
-            .unwrap_or(DEFAULT_RANGED_SPEED);
+            .unwrap_or(default_speed);
         let scale = tag_val("projectile_scale")
             .or_else(|| cat_proj.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
@@ -366,7 +379,12 @@ fn build_item(
         None
     };
 
-    Ok(CombatItem {
+    let rotation = match snap.rotation() {
+        Observed::Observed(rotation) => rotation,
+        Observed::Unavailable => crate::effects::default_rotation(&snap.slug),
+    };
+
+    let mut item = CombatItem {
         instance_id: snap.instance_id,
         slug: snap.slug.clone(),
         order_key: ItemOrderKey {
@@ -378,6 +396,9 @@ fn build_item(
         slot_kind,
         tier,
         position,
+        rotation,
+        tags: def.map(|d| d.tags.clone()).unwrap_or_default(),
+        packs: def.map(|d| d.packs.clone()).unwrap_or_default(),
         active: true,
         is_ranged,
         has_magic_tag,
@@ -418,7 +439,11 @@ fn build_item(
         freeze: FreezeState::new(),
         multicast_cast_index: 0,
         brass_knife_gold: None,
-    })
+        trigger_count: 0,
+        starting_stats: PermanentStats::default(),
+    };
+    item.starting_stats = PermanentStats::of(&item);
+    Ok(item)
 }
 
 fn slot_kind_to_buff(kind: &SlotKind, day: u16) -> SlotBuffKind {
@@ -450,6 +475,7 @@ fn infer_projectile_kind(slug: &str) -> ProjectileKind {
         "arson_bomb" => ProjectileKind::ArsonBomb,
         "bio_bomb" => ProjectileKind::BioBomb,
         "home_brew" => ProjectileKind::HomeBrew,
+        "dread" => ProjectileKind::DarkHand,
         _ => ProjectileKind::Arrow,
     }
 }

@@ -1,10 +1,13 @@
 //! Combat simulation engine.
 
+use std::sync::Arc;
+
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SlotKind;
 use oakentower_otfr::{EventKind, EventPhase, InitialState, Observed, OutcomeWinner, Side};
 use oakentower_rng::draws;
 
+use crate::accounting::{CombatSummary, DamageChannel};
 use crate::config::SimConfig;
 use crate::mechanics::activation::{check_charge_gate, soc_execution_count};
 use crate::mechanics::cooldown::{
@@ -27,7 +30,7 @@ use crate::setup::{SetupError, build_combat_state};
 use crate::state::{CombatProjectile, CombatState};
 use crate::status::status_vfx_draw;
 use crate::timeline::event::ScheduledStep;
-use crate::timeline::ordering::global_item_order;
+use crate::timeline::ordering::{ItemRef, global_item_order};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 use crate::trace::EventRecorder;
 
@@ -57,12 +60,31 @@ struct CastPayload {
     multicast_index: u16,
 }
 
+/// How often a cast applies its Bleed and Poison stacks.
+fn debuff_applications(slug: &str, star: u8) -> f64 {
+    match (slug, star) {
+        ("snowflakes" | "poison_dagger" | "venom_ring", 3..) => 2.0,
+        _ => 1.0,
+    }
+}
+
+/// How often a hit triggers the target's Bleed damage.
+fn bleed_triggers_per_hit(slug: &str, star: u8) -> f64 {
+    match (slug, star) {
+        ("trident", 2) => 2.0,
+        ("trident", 3..) => 4.0,
+        _ => 1.0,
+    }
+}
+
 /// Deterministic combat simulation engine.
 #[derive(Debug)]
 pub struct CombatEngine {
     pub state: CombatState,
     pub config: SimConfig,
     recorder: EventRecorder,
+    /// Activation order. Fixed for the fight, because order keys never change.
+    item_order: Arc<[ItemRef]>,
 }
 
 impl CombatEngine {
@@ -73,26 +95,40 @@ impl CombatEngine {
         config: SimConfig,
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
+        let item_order = global_item_order(&state).into();
         Ok(Self {
             state,
             config,
             recorder,
+            item_order,
         })
     }
 
     /// Runs the frame loop from tick `1` until combat ends or `config.max_ticks` is reached.
-    pub fn run(mut self) -> CombatResult {
+    pub fn run(self) -> CombatResult {
+        self.run_with_summary().0
+    }
+
+    /// Like [`Self::run`], and also returns per-source damage and permanent gains.
+    pub fn run_with_summary(mut self) -> (CombatResult, CombatSummary) {
         for tick in 1..=self.config.max_ticks {
             if self.step_tick(tick) {
                 break;
             }
         }
+        let summary = self.summary();
         self.state.events = self.recorder.into_events();
         let outcome = CombatResult::final_state_from(&self.state);
-        CombatResult {
+        let result = CombatResult {
             events: self.state.events,
             outcome,
-        }
+        };
+        (result, summary)
+    }
+
+    /// Per-source damage and permanent gains so far.
+    pub fn summary(&self) -> CombatSummary {
+        CombatSummary::from_state(&self.state)
     }
 
     /// Executes a single tick (scheduled timers, main step, end-of-tick cleanup).
@@ -130,8 +166,8 @@ impl CombatEngine {
             return;
         }
         let clock = self.state.clock;
-        let order = global_item_order(&self.state);
-        for item_ref in order {
+        let order = Arc::clone(&self.item_order);
+        for &item_ref in order.iter() {
             let fired = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 if !item.active {
@@ -154,8 +190,8 @@ impl CombatEngine {
         if !self.state.in_combat {
             return;
         }
-        let order = global_item_order(&self.state);
-        for item_ref in order {
+        let order = Arc::clone(&self.item_order);
+        for &item_ref in order.iter() {
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 let Some(rem) = item.soc_timer else {
@@ -173,6 +209,11 @@ impl CombatEngine {
                         0
                     }
                 }
+            };
+            let soc_runs = if soc_runs > 0 {
+                soc_runs + crate::effects::nightquill_extra_executions(&self.state, item_ref.side)
+            } else {
+                0
             };
             for idx in 0..soc_runs {
                 let vitals = self.state.vital_snapshot();
@@ -193,7 +234,146 @@ impl CombatEngine {
                     vitals,
                     cursor,
                 );
+                self.run_start_of_combat_effect(
+                    EventPhase::StartOfCombat,
+                    item_ref.side,
+                    item_ref.index,
+                );
             }
+        }
+    }
+
+    /// Runs one item's Start-of-Combat effect once and applies its tower-level results.
+    fn run_start_of_combat_effect(&mut self, phase: EventPhase, owner: Side, index: usize) {
+        let outcome = crate::effects::apply_start_of_combat_effect(&mut self.state, owner, index);
+        let instance_id = self.state.tower(owner).items[index].instance_id;
+        let target_side = CombatState::opposing_side(owner);
+
+        if outcome.bleed > 0.0 {
+            self.apply_bleed(phase, owner, target_side, instance_id, outcome.bleed);
+        }
+        if outcome.damage > 0.0 {
+            let before = self.state.vital_snapshot();
+            let dmg_res = apply_direct_damage(
+                &mut self.state.tower_mut(target_side).health,
+                outcome.damage,
+                true,
+            );
+            let tower = self.state.tower_mut(owner);
+            tower.total_damage_dealt += dmg_res.requested;
+            tower
+                .damage_ledger
+                .credit(instance_id, DamageChannel::Direct, dmg_res.requested);
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                EventKind::DirectDamage {
+                    source_instance_id: Observed::Observed(instance_id),
+                    target_side,
+                    amount: Observed::Observed(dmg_res.requested),
+                    is_crit: Observed::Observed(false),
+                    shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
+        self.apply_secondary_effects(
+            phase,
+            owner,
+            target_side,
+            instance_id,
+            outcome.shield,
+            0.0,
+            0.0,
+            outcome.poison,
+            0.0,
+        );
+    }
+
+    /// Dark Necklace: triggers every friendly Start-of-Combat effect again.
+    fn trigger_start_of_combat_effects(&mut self, owner: Side, star: u8) {
+        let executions = crate::effects::dark_necklace_rounds(star)
+            * (1 + crate::effects::nightquill_extra_executions(&self.state, owner));
+        for _ in 0..executions {
+            for index in 0..self.state.tower(owner).items.len() {
+                self.run_start_of_combat_effect(EventPhase::Trigger, owner, index);
+            }
+        }
+    }
+
+    /// Adds Bleed stacks and records which item applied them.
+    fn apply_bleed(
+        &mut self,
+        phase: EventPhase,
+        owner: Side,
+        target_side: Side,
+        source_instance_id: u64,
+        stacks: f64,
+    ) {
+        let before = self.state.vital_snapshot();
+        let target = self.state.tower_mut(target_side);
+        target.statuses.bleed += stacks;
+        target.status_sources.bleed.add(source_instance_id, stacks);
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::StatusApply {
+                source_instance_id: Observed::Observed(source_instance_id),
+                target_side,
+                status: "bleed".to_owned(),
+                stacks: Observed::Observed(stacks),
+            },
+            before,
+            after,
+            cursor,
+        );
+    }
+
+    /// Credits a hit to its item and the Bleed bonus to the items that applied Bleed.
+    fn credit_hit(
+        &mut self,
+        owner: Side,
+        target_side: Side,
+        source_instance_id: u64,
+        direct: f64,
+        bleed_bonus: f64,
+    ) {
+        self.state.tower_mut(owner).damage_ledger.credit(
+            source_instance_id,
+            DamageChannel::Direct,
+            direct,
+        );
+        self.credit_status(owner, target_side, DamageChannel::Bleed, bleed_bonus);
+    }
+
+    /// Credits debuff damage on `target_side` to the items that applied the stacks.
+    fn credit_status(
+        &mut self,
+        owner: Side,
+        target_side: Side,
+        channel: DamageChannel,
+        damage: f64,
+    ) {
+        if damage <= 0.0 {
+            return;
+        }
+        let sources = &self.state.tower(target_side).status_sources;
+        let shares = match channel {
+            DamageChannel::Direct => return,
+            DamageChannel::Bleed => sources.bleed.split(damage),
+            DamageChannel::Burn => sources.burn.split(damage),
+            DamageChannel::Poison => sources.poison.split(damage),
+            DamageChannel::Shock => sources.shock.split(damage),
+        };
+        let ledger = &mut self.state.tower_mut(owner).damage_ledger;
+        for (instance_id, share) in shares {
+            ledger.credit(instance_id, channel, share);
         }
     }
 
@@ -233,6 +413,12 @@ impl CombatEngine {
                 )
             };
             if let Some(res) = tick_res {
+                self.credit_status(opposing, side, DamageChannel::Burn, res.damage.requested);
+                self.state
+                    .tower_mut(side)
+                    .status_sources
+                    .burn
+                    .decay_to(res.remaining_burn);
                 let after = self.state.vital_snapshot();
                 let cursor = self.prng_cursor();
                 self.recorder.push(
@@ -267,6 +453,12 @@ impl CombatEngine {
                 )
             };
             if let Some(res) = tick_res {
+                self.credit_status(
+                    CombatState::opposing_side(side),
+                    side,
+                    DamageChannel::Poison,
+                    res.damage.requested,
+                );
                 let after = self.state.vital_snapshot();
                 let cursor = self.prng_cursor();
                 self.recorder.push(
@@ -307,6 +499,12 @@ impl CombatEngine {
             };
             if let Some(res) = tick_res {
                 let total_dmg = res.trigger_damage_total + res.detonation_damage;
+                self.credit_status(opposing, side, DamageChannel::Shock, total_dmg);
+                self.state
+                    .tower_mut(side)
+                    .status_sources
+                    .shock
+                    .decay_to(res.remaining_shock);
                 let after = self.state.vital_snapshot();
                 let cursor = self.prng_cursor();
                 self.recorder.push(
@@ -444,19 +642,20 @@ impl CombatEngine {
 
     fn step_items(&mut self) {
         let clock = self.state.clock;
-        let order = global_item_order(&self.state);
-        for item_ref in order {
+        let order = Arc::clone(&self.item_order);
+        for &item_ref in order.iter() {
             let (should_fire_now, multicast_event) = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 if !item.active {
                     continue;
                 }
-                item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
-                item.active_cooldown =
-                    clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
+                // Items without a cooldown stay passive.
                 let Some(rem) = item.cooldown_timer else {
                     continue;
                 };
+                item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
+                item.active_cooldown =
+                    clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
                 let next = rem - 1.0;
                 if next > 0.0 {
                     item.cooldown_timer = Some(next);
@@ -530,9 +729,9 @@ impl CombatEngine {
                 crit: item.effective_crit(),
                 shield: item.effective_shield(),
                 heal: item.effective_heal(),
-                bleed: item.effective_bleed(),
+                bleed: item.effective_bleed() * debuff_applications(&item.slug, item.tier),
                 burn: item.effective_burn(),
-                poison: item.effective_poison(),
+                poison: item.effective_poison() * debuff_applications(&item.slug, item.tier),
                 shock: item.effective_shock(),
                 lifesteal: item.lifesteal,
                 multicast_index: item.multicast_cast_index,
@@ -561,6 +760,12 @@ impl CombatEngine {
         }
 
         crate::effects::apply_on_trigger_effect(&mut self.state, side, index);
+        if crate::effects::repeats_on_trigger(&payload.slug, payload.tier) {
+            self.run_start_of_combat_effect(EventPhase::Trigger, side, index);
+        }
+        if payload.slug == "dark_necklace" {
+            self.trigger_start_of_combat_effects(side, payload.tier);
+        }
 
         self.state.tower_mut(side).items[index]
             .cast_queue
@@ -746,28 +951,24 @@ impl CombatEngine {
 
         // Bleed applies before reading target bleed for direct damage.
         if eff_bleed > 0.0 {
-            let before = self.state.vital_snapshot();
-            self.state.tower_mut(payload.target_side).statuses.bleed += eff_bleed;
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
+            self.apply_bleed(
                 EventPhase::Trigger,
                 payload.owner,
-                EventKind::StatusApply {
-                    source_instance_id: Observed::Observed(payload.instance_id),
-                    target_side: payload.target_side,
-                    status: "bleed".to_owned(),
-                    stacks: Observed::Observed(eff_bleed),
-                },
-                before,
-                after,
-                cursor,
+                payload.target_side,
+                payload.instance_id,
+                eff_bleed,
             );
         }
 
         let total_damage = {
             let target = self.state.tower_mut(payload.target_side);
-            melee_hit_damage(eff_damage, 0.0, &mut target.statuses.bleed)
+            let hit = melee_hit_damage(eff_damage, 0.0, &mut target.statuses.bleed);
+            if hit > 0.0 {
+                hit + target.statuses.bleed
+                    * (bleed_triggers_per_hit(&payload.slug, payload.tier) - 1.0)
+            } else {
+                hit
+            }
         };
 
         if total_damage > 0.0 {
@@ -778,6 +979,13 @@ impl CombatEngine {
                 true,
             );
             self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
+            self.credit_hit(
+                payload.owner,
+                payload.target_side,
+                payload.instance_id,
+                eff_damage,
+                total_damage - eff_damage,
+            );
             let after = self.state.vital_snapshot();
             let cursor = self.prng_cursor();
             self.recorder.push(
@@ -919,6 +1127,7 @@ impl CombatEngine {
                         amulet_dmg,
                         false,
                     );
+                    self.credit_hit(owner, target_side, amulet_id, dmg_res.requested, 0.0);
                     let after_d = self.state.vital_snapshot();
                     let cursor_d = self.prng_cursor();
                     self.recorder.push(
@@ -1042,22 +1251,12 @@ impl CombatEngine {
 
         // Apply Bleed before reading target bleed
         if eff_bleed > 0.0 {
-            let before = self.state.vital_snapshot();
-            self.state.tower_mut(proj.target_side).statuses.bleed += eff_bleed;
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
+            self.apply_bleed(
                 EventPhase::ProjectileImpact,
                 proj.owner,
-                EventKind::StatusApply {
-                    source_instance_id: Observed::Observed(proj.source_instance_id),
-                    target_side: proj.target_side,
-                    status: "bleed".to_owned(),
-                    stacks: Observed::Observed(eff_bleed),
-                },
-                before,
-                after,
-                cursor,
+                proj.target_side,
+                proj.source_instance_id,
+                eff_bleed,
             );
         }
 
@@ -1075,6 +1274,13 @@ impl CombatEngine {
                 true,
             );
             self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
+            self.credit_hit(
+                proj.owner,
+                proj.target_side,
+                proj.source_instance_id,
+                eff_damage,
+                total_damage - eff_damage,
+            );
             res
         } else {
             crate::mechanics::damage::DamageResult {
@@ -1211,6 +1417,10 @@ impl CombatEngine {
                     clock,
                     zeus_stars,
                 );
+                target
+                    .status_sources
+                    .burn
+                    .add(source_instance_id, total_burn);
             }
             for it in &mut self.state.tower_mut(owner).items {
                 if it.active && it.slug == "blazing_bull" {
@@ -1250,6 +1460,7 @@ impl CombatEngine {
                 target
                     .status_timers
                     .apply_poison(&mut target.statuses, poison, clock);
+                target.status_sources.poison.add(source_instance_id, poison);
             }
             if self.config.model_vfx_rng {
                 let _ = status_vfx_draw(&mut self.state.rng);
@@ -1278,6 +1489,7 @@ impl CombatEngine {
                 target
                     .status_timers
                     .apply_shock(&mut target.statuses, shock, clock);
+                target.status_sources.shock.add(source_instance_id, shock);
             }
             if self.config.model_vfx_rng {
                 let _ = status_vfx_draw(&mut self.state.rng);

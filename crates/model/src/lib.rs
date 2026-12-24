@@ -2,6 +2,7 @@ pub mod board;
 pub mod identifiers;
 pub mod inventory;
 pub mod item;
+pub mod rotation;
 pub mod slot;
 pub mod stats;
 pub mod tower;
@@ -10,7 +11,11 @@ pub use board::BoardSlot;
 pub use identifiers::{ActivationPriority, InstanceId, ItemSlug, ProjectileId, Team};
 pub use inventory::EquippedItem;
 pub use item::{DamageType, ItemDef, ProjectileDescriptor, SpriteBBox};
-pub use slot::{SlotKind, slot_position, tower_position};
+pub use rotation::Rotation;
+pub use slot::{
+    SLOT_COLUMNS, SLOT_COUNT, SLOT_ROWS, SlotKind, adjacent_slot, slot_grid_position,
+    slot_position, tower_position,
+};
 pub use stats::{ItemStats, StatusKind, StatusStacks, TempStats};
 pub use tower::TowerVitals;
 
@@ -38,6 +43,45 @@ mod tests {
 
         assert_eq!(tower_position(Team::Player), (232.0, 425.0));
         assert_eq!(tower_position(Team::Enemy), (1134.0, 426.0));
+    }
+
+    #[test]
+    fn grid_is_three_rows_by_two_columns_and_matches_coordinates() {
+        let expected = [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)];
+        for (slot, cell) in (0u16..).zip(expected) {
+            assert_eq!(slot_grid_position(slot), Some(cell));
+            for team in [Team::Player, Team::Enemy] {
+                let origin = slot_position(team, 0).unwrap();
+                let (x, y) = slot_position(team, slot).unwrap();
+                assert_eq!(((y - origin.1) / 140.0) as u16, cell.0);
+                assert_eq!(((x - origin.0) / 140.0) as u16, cell.1);
+            }
+        }
+        assert_eq!(slot_grid_position(6), None);
+    }
+
+    #[test]
+    fn adjacent_slot_covers_every_slot_and_direction() {
+        use Rotation::{Down, Left, Right, Up};
+        // [up, right, down, left] for each slot.
+        let expected = [
+            [None, Some(1), Some(2), None],
+            [None, None, Some(3), Some(0)],
+            [Some(0), Some(3), Some(4), None],
+            [Some(1), None, Some(5), Some(2)],
+            [Some(2), Some(5), None, None],
+            [Some(3), None, None, Some(4)],
+        ];
+        for (slot, neighbors) in (0u16..).zip(expected) {
+            for (direction, neighbor) in [Up, Right, Down, Left].into_iter().zip(neighbors) {
+                assert_eq!(
+                    adjacent_slot(slot, direction),
+                    neighbor,
+                    "slot {slot} {direction}"
+                );
+            }
+        }
+        assert_eq!(adjacent_slot(6, Up), None);
     }
 
     #[test]

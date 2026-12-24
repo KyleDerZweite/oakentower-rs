@@ -6,12 +6,16 @@
 - **Catalog** is a local snapshot of static game records. Different revisions can share a patch.
 - **ID** is a record's directory name within a collection, such as `bone_club` in `items`.
 - **Star level** is the item's upgrade tier. Level 0 is plain and levels 1 through 3 are upgrades.
+- **Slot index** counts a tower's 3 rows of 2 slots from `0` (top left) to `5` (bottom right).
+- **Rotation** is the direction an item faces. Directional abilities target the slot it faces.
 - **Board** is the arrangement of items and their modifiers on one tower.
 
 ## Combat and replay
 
 - **Cooldown** is the interval between activations. Catalog values use seconds. The benchmark API uses milliseconds.
 - **Hit** is a damage event. A projectile can land later than the activation that launched it.
+- **Start of Combat** effects run once on the first tick, or twice on a Night Slot.
+- **Bonus** stats last for one fight. **Permanent** stats stay on the item afterwards.
 - **DPS** is damage per second. The benchmark divides total damage by the entire simulation duration.
 - **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.
