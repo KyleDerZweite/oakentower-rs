@@ -219,6 +219,15 @@ fn invalid_boards_are_rejected() {
             stat: "damage"
         }
     );
+    let mut free = club(1, 0);
+    free.stats.cost = -1.0;
+    assert_eq!(
+        check(vec![free]),
+        SearchError::InvalidStat {
+            id: 1,
+            stat: "cost"
+        }
+    );
     let config = SearchConfig {
         seeds: 0,
         ..quick()
@@ -227,6 +236,19 @@ fn invalid_boards_are_rejected() {
         optimize(&board(vec![]), &catalog(), &config).unwrap_err(),
         SearchError::InvalidConfig("seeds")
     );
+}
+
+#[test]
+fn a_rotation_perk_still_warns_about_its_other_effects() {
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 5.0)]);
+    board.perks = ["perk4", "turn_items"].map(str::to_owned).to_vec();
+    let config = SearchConfig {
+        rotation_perks: board.perks.clone(),
+        ..quick()
+    };
+    let found = optimize(&board, &catalog(), &config).unwrap().warnings;
+    let perk = "perk4".to_owned();
+    assert_eq!(found, [Warning::UnmodelledPerk { perk }]);
 }
 
 /// Run with `cargo test --release -p oakentower-search -- --ignored --nocapture`.

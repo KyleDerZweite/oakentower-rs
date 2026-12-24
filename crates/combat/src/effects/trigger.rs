@@ -153,7 +153,9 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     let picks = match tier {
         0 => 1,
         1 => 2,
-        _ => 3,
+        2 => 3,
+        // The ability text names no limit, but a cast reaches at most four Bows.
+        _ => 4,
     };
     let dmg_bonus = match tier {
         2 => 2.0,
@@ -164,7 +166,7 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     let max_picks = picks.min(pool.len());
     let mut chosen = Vec::with_capacity(max_picks);
     for _ in 0..max_picks {
-        let pick = draws::irandom(&mut state.rng, (pool.len() - 1) as i64) as usize;
+        let pick = draws::int_up_to(&mut state.rng, (pool.len() - 1) as i64) as usize;
         chosen.push(pool.swap_remove(pick));
     }
     for idx in chosen {
@@ -247,8 +249,9 @@ pub(super) fn trigger_dream_catcher(
         if tier >= 3 {
             if it.base_cooldown > 1.0 {
                 it.base_cooldown = 1.0;
-                it.active_cooldown = clamp_active_cooldown(1.0, clock.speed, it.is_astral_hammer);
-                it.cooldown_timer = Some(1.0 * clock.rate());
+                it.active_cooldown =
+                    clamp_active_cooldown(1.0 / clock.speedup(), clock.speed, it.is_astral_hammer);
+                it.cooldown_timer = Some(clock.rate() / clock.speedup());
             }
         } else {
             let pct = match tier {
@@ -293,7 +296,7 @@ pub(super) fn trigger_lost_fragment(
     if base_slow > 0.0 {
         let slow = base_slow / clock.speedup();
         let src = &mut state.tower_mut(owner).items[source_idx];
-        src.base_cooldown += slow;
+        // The penalty ends with the fight, so the base cooldown stays unchanged.
         src.active_cooldown += slow;
         if let Some(rem) = src.cooldown_timer.as_mut() {
             *rem += slow * clock.rate();

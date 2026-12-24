@@ -14,7 +14,7 @@ Its Cargo package is `oakentower-rs` and its Rust import is `oakentower_rs`.
 
 ## Experimental combat mechanics
 
-The Rust modules expose WELL512 state and draws, alarm timing, projectile
+The Rust modules expose WELL512 state and draws, timers, projectile
 motion and damage calculations. The [projectile tests](../../crates/combat/tests/projectiles.rs)
 use supplied positions and collision bounds. Their results describe the
 current model. Exact game timing and collision behavior remain unverified.

@@ -433,7 +433,7 @@ pub fn apply_start_of_combat_effect(
         "the_pyramid" => {
             if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
                 for _ in 0..by_star(star, [1, 2, 4, 8]) {
-                    let pick = draws::irandom(&mut state.rng, 3);
+                    let pick = draws::int_up_to(&mut state.rng, 3);
                     let it = &mut state.tower_mut(owner).items[target_idx];
                     match pick {
                         0 => it.base_burn += 1.0,

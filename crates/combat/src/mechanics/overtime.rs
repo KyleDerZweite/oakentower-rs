@@ -4,7 +4,7 @@ use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage};
 use crate::timeline::tick::{Clock, Speed};
 
 /// Initial bar width.
-pub const INITIAL_BAR_WIDTH: f64 = 370.0;
+pub const INITIAL_COUNTDOWN: f64 = 370.0;
 
 /// Initial per-tick damage.
 pub const INITIAL_DAMAGE: f64 = 2.0;
@@ -23,59 +23,59 @@ pub struct SuddenDeathTick {
 /// Sudden Death state machine.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SuddenDeathState {
-    /// Set to `true` once `timer_before_showing <= 0`.
+    /// Set to `true` once `intro_remaining <= 0`.
     pub start: bool,
     /// Set to `true` when combat starts.
-    pub start_timer: bool,
+    pub intro_running: bool,
     /// Pre-bar countdown.
-    pub timer_before_showing: f64,
+    pub intro_remaining: f64,
     /// Countdown bar width.
-    pub bar_width: f64,
+    pub countdown_remaining: f64,
     /// `0.25` at 1×, `0.5` at 2×.
-    pub bar_decay_rate: f64,
+    pub countdown_rate: f64,
     /// Current per-tick damage.
     pub damage: f64,
     /// Counter `0..=3` tracking the 4 ticks per damage tier.
-    pub dmg_counter: u8,
+    pub hits_in_tier: u8,
     /// Tick countdown in frames.
     pub timer: f64,
-    /// Fade-out / disabled flag.
-    pub die: bool,
+    /// Stops all further Sudden Death ticks.
+    pub disabled: bool,
 }
 
 impl SuddenDeathState {
-    /// Creates a new `SuddenDeathState` initialized for `clock` (`start_timer = false`).
+    /// Creates a new `SuddenDeathState` initialized for `clock` (`intro_running = false`).
     pub fn new(clock: Clock) -> Self {
         Self {
             start: false,
-            start_timer: false,
-            timer_before_showing: clock.rate() * 15.0,
-            bar_width: INITIAL_BAR_WIDTH,
-            bar_decay_rate: Self::bar_decay_rate_for(clock.speed),
+            intro_running: false,
+            intro_remaining: clock.rate() * 15.0,
+            countdown_remaining: INITIAL_COUNTDOWN,
+            countdown_rate: Self::countdown_rate_for(clock.speed),
             damage: INITIAL_DAMAGE,
-            dmg_counter: 0,
+            hits_in_tier: 0,
             timer: INITIAL_TIMER_FRAMES,
-            die: false,
+            disabled: false,
         }
     }
 
-    /// Creates a new `SuddenDeathState` with `start_timer = true` (combat started).
+    /// Creates a new `SuddenDeathState` with `intro_running = true` (combat started).
     pub fn started(clock: Clock) -> Self {
         let mut s = Self::new(clock);
-        s.start_timer = true;
+        s.intro_running = true;
         s
     }
 
-    pub const fn bar_decay_rate_for(speed: Speed) -> f64 {
+    pub const fn countdown_rate_for(speed: Speed) -> f64 {
         match speed {
             Speed::Normal => 0.25,
             Speed::Double => 0.5,
         }
     }
 
-    /// Updates `bar_decay_rate` on speed toggles.
+    /// Updates `countdown_rate` on speed toggles.
     pub fn on_speed_toggle(&mut self, speed: Speed) {
-        self.bar_decay_rate = Self::bar_decay_rate_for(speed);
+        self.countdown_rate = Self::countdown_rate_for(speed);
     }
 
     /// Advances Sudden Death by one frame.
@@ -87,31 +87,31 @@ impl SuddenDeathState {
         enemy: &mut Health,
         player: &mut Health,
     ) -> Option<SuddenDeathTick> {
-        if self.die {
+        if self.disabled {
             return None;
         }
 
         // Phase 1: pre-bar delay
-        if self.timer_before_showing > 0.0 && self.start_timer {
-            self.timer_before_showing -= self.bar_decay_rate * 4.0;
-            if self.timer_before_showing <= 0.0 {
+        if self.intro_remaining > 0.0 && self.intro_running {
+            self.intro_remaining -= self.countdown_rate * 4.0;
+            if self.intro_remaining <= 0.0 {
                 self.start = true;
-                self.start_timer = false;
+                self.intro_running = false;
             } else {
                 return None;
             }
         }
 
         // Phase 2: bar shrink
-        if self.start && self.bar_width > 0.0 {
-            self.bar_width -= self.bar_decay_rate * clock.room_scale();
-            if self.bar_width > 0.0 {
+        if self.start && self.countdown_remaining > 0.0 {
+            self.countdown_remaining -= self.countdown_rate * clock.tick_scale();
+            if self.countdown_remaining > 0.0 {
                 return None;
             }
         }
 
         // Phase 3: damage ticks
-        if self.bar_width <= 0.0 {
+        if self.countdown_remaining <= 0.0 {
             if self.timer > 0.0 {
                 self.timer -= 1.0;
                 return None;
@@ -126,10 +126,10 @@ impl SuddenDeathState {
             let enemy_res = apply_direct_damage(enemy, dmg, false);
             let player_res = apply_direct_damage(player, dmg, false);
 
-            if self.dmg_counter < 3 {
-                self.dmg_counter += 1;
+            if self.hits_in_tier < 3 {
+                self.hits_in_tier += 1;
             } else {
-                self.dmg_counter = 0;
+                self.hits_in_tier = 0;
                 self.damage *= 2.0;
             }
 
@@ -186,11 +186,11 @@ mod tests {
         let dmgs_1x: Vec<f64> = ticks_1x.iter().take(9).map(|(_, t)| t.damage).collect();
         assert_eq!(dmgs_1x, vec![2.0, 2.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 8.0]);
 
-        // Blocked by shield and count_damage == false.
+        // Blocked by shield and counts_toward_totals == false.
         assert_eq!(ticks_1x[0].1.enemy.shield_absorbed, 2.0);
         assert_eq!(ticks_1x[0].1.enemy.hp_lost, 0.0);
-        assert!(!ticks_1x[0].1.enemy.count_damage);
-        assert!(!ticks_1x[0].1.player.count_damage);
+        assert!(!ticks_1x[0].1.enemy.counts_toward_totals);
+        assert!(!ticks_1x[0].1.player.counts_toward_totals);
 
         // 2x: first tick at 879, steady-state period 16f.
         let c2 = clock(Speed::Double);
@@ -219,14 +219,14 @@ mod tests {
     }
 
     #[test]
-    fn speed_toggle_only_updates_bar_decay_rate() {
+    fn speed_toggle_only_updates_countdown_rate() {
         let c1 = clock(Speed::Normal);
         let mut sd = SuddenDeathState::started(c1);
         sd.timer = 40.0;
-        sd.timer_before_showing = 500.0;
+        sd.intro_remaining = 500.0;
         sd.on_speed_toggle(Speed::Double);
-        assert_eq!(sd.bar_decay_rate, 0.5);
+        assert_eq!(sd.countdown_rate, 0.5);
         assert_eq!(sd.timer, 40.0);
-        assert_eq!(sd.timer_before_showing, 500.0);
+        assert_eq!(sd.intro_remaining, 500.0);
     }
 }

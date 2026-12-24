@@ -1,23 +1,19 @@
-//! Projectile physics engine covering the base projectile and all
-//! 38 projectile kinds across 5 motion families:
+//! Projectile motion.
 //!
-//! 1. **Quadratic Bezier Curve** (10 kinds)
-//! 2. **Linear Velocity** (14 kinds)
-//! 3. **Sine-Wave Harmonic** (2 kinds)
-//! 4. **`lerp` Speed** (5 kinds)
-//! 5. **Real-`fps` Drag / Acceleration** (7 kinds)
+//! Each [`ProjectileKind`] belongs to one of five motion families: curved, linear,
+//! wavy, easing toward a target speed, and constant acceleration or drag.
+//! The names describe how a projectile looks or moves.
 //!
-//! Movement, launch-delay setup, and arrival/impact are explicit operations driven
-//! by `Clock` (`room_scale = 120.0 / room_speed`, independent of `speedup`) and
-//! `FrameTiming { fps, delta_time_us }` (no wall-clock nondeterminism).
+//! Motion depends only on `Clock` and `FrameTiming`, never on wall-clock time.
+//! `tick_scale` converts speeds given per 1/120 s to one tick.
 
 use crate::timeline::tick::Clock;
 use oakentower_rng::{Random, draws};
 
 /// Arena dimensions (`1366 x 768`).
-pub const ROOM_WIDTH: f64 = 1366.0;
-pub const ROOM_HEIGHT: f64 = 768.0;
-pub const ROOM_MID_X: f64 = ROOM_WIDTH / 2.0;
+pub const ARENA_WIDTH: f64 = 1366.0;
+pub const ARENA_HEIGHT: f64 = 768.0;
+pub const ARENA_MID_X: f64 = ARENA_WIDTH / 2.0;
 
 /// Tower center positions in the arena.
 pub const PLAYER_TOWER_POS: Point = Point { x: 232.0, y: 425.0 };
@@ -35,11 +31,11 @@ pub const ENEMY_BACK_X: f64 = 1200.0;
 /// Arena slot row Y coordinates (`140 px` spacing).
 pub const SLOT_YS: [f64; 3] = [237.0, 377.0, 517.0];
 
-/// Default linear target X with the measured horizontal spawn offset (`+/- 70 px`).
+/// Target X of projectiles that fly straight.
 pub const PLAYER_LINEAR_TARGET_X: f64 = 1005.0;
 pub const ENEMY_LINEAR_TARGET_X: f64 = 350.0;
 
-/// Curve target X override on spawn and first arming tick (all curve kinds except `Molotov`).
+/// Target X of projectiles that fly in an arc, except `ThrownBottle`.
 pub const PLAYER_CURVE_TARGET_X: f64 = 1025.0;
 pub const ENEMY_CURVE_TARGET_X: f64 = 330.0;
 
@@ -50,7 +46,7 @@ pub enum ProjectileTeam {
 }
 
 impl ProjectileTeam {
-    /// Target X used by linear projectiles (`935 + 70` or `420 - 70`).
+    /// Target X of projectiles that fly straight.
     pub const fn linear_target_x(self) -> f64 {
         match self {
             Self::Player => PLAYER_LINEAR_TARGET_X,
@@ -58,7 +54,7 @@ impl ProjectileTeam {
         }
     }
 
-    /// Target X overwritten by curve projectiles on spawn and first arming tick (except `Molotov`).
+    /// Target X of projectiles that fly in an arc, except `ThrownBottle`.
     pub const fn curve_target_x(self) -> f64 {
         match self {
             Self::Player => PLAYER_CURVE_TARGET_X,
@@ -88,7 +84,7 @@ pub const fn slot_position(team: ProjectileTeam, slot_index: u16) -> Option<Poin
     Some(Point { x, y: SLOT_YS[row] })
 }
 
-/// Explicit per-frame real-time timing for Family E drag/accel and Bezier bomb spin.
+/// Frame duration used for acceleration, drag and spin.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FrameTiming {
     pub fps: f64,
@@ -119,7 +115,7 @@ pub struct Bounds {
 }
 
 impl Bounds {
-    /// Axis-aligned bounds model for non-precise `collision_circle`.
+    /// True if the box touches the circle around `center`.
     pub fn intersects(self, center: Point, radius: f64) -> bool {
         let dx = center.x - center.x.clamp(self.min.x, self.max.x);
         let dy = center.y - center.y.clamp(self.min.y, self.max.y);
@@ -127,7 +123,7 @@ impl Bounds {
     }
 }
 
-/// Non-precise sprite bounding box metadata.
+/// Rectangular outline of a projectile image.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpriteBBox {
     pub width: u32,
@@ -141,20 +137,20 @@ pub struct SpriteBBox {
 }
 
 impl SpriteBBox {
-    /// Computes the axis-aligned world-space bounding box for `collision_circle`.
+    /// Axis-aligned box around the scaled and rotated outline.
     pub fn world_bounds(
         self,
         position: Point,
         xscale: f64,
         yscale: f64,
-        image_angle_deg: f64,
+        draw_angle_deg: f64,
     ) -> Bounds {
         let l = f64::from(self.left - self.origin_x) * xscale;
         let r = f64::from(self.right - self.origin_x) * xscale;
         let t = f64::from(self.top - self.origin_y) * yscale;
         let b = f64::from(self.bottom - self.origin_y) * yscale;
 
-        if image_angle_deg == 0.0 {
+        if draw_angle_deg == 0.0 {
             return Bounds {
                 min: Point {
                     x: position.x + l.min(r),
@@ -170,7 +166,7 @@ impl SpriteBBox {
         // Counter-clockwise rotation in screen-space, Y down:
         // x' =  x * cos(a) + y * sin(a)
         // y' = -x * sin(a) + y * cos(a)
-        let rad = image_angle_deg.to_radians();
+        let rad = draw_angle_deg.to_radians();
         let (sin_a, cos_a) = rad.sin_cos();
         let corners = [(l, t), (r, t), (l, b), (r, b)];
         let mut min_x = f64::INFINITY;
@@ -193,7 +189,7 @@ impl SpriteBBox {
 }
 
 /// 32-bit `float` angle calculation: `atan2(-dy, dx)` converted to degrees in `[0, 360)`.
-pub fn point_direction_f32(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+pub fn direction_degrees_f32(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
     let dx = (x2 - x1) as f32;
     let dy = (y2 - y1) as f32;
     let deg = (-dy).atan2(dx).to_degrees();
@@ -205,7 +201,7 @@ pub fn point_direction_f32(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
     }
 }
 
-/// Built-in velocity step for a given `direction_deg` and `speed` (screen-space, Y down).
+/// Movement per tick for a given `direction_deg` and `speed` (screen-space, Y down).
 #[inline]
 pub fn velocity_step(direction_deg: f64, speed: f64) -> Point {
     let rad = direction_deg.to_radians();
@@ -228,24 +224,24 @@ pub fn destination(x: f64, rng: &mut impl Random) -> Point {
     }
 }
 
-/// Random impact sprite variant in `0..3`.
-pub fn arrow_impact_sprite(rng: &mut impl Random) -> u32 {
-    draws::irandom_core_single(rng, 3)
+/// Random impact effect in `0..3`.
+pub fn roll_impact_variant(rng: &mut impl Random) -> u32 {
+    draws::single_word_below(rng, 3)
 }
 
-/// Impact effect X coordinate for `ArrowNew`.
-pub fn arrow_new_impact_x(x_to: f64, rng: &mut impl Random) -> f64 {
-    x_to - 47.0 + draws::irandom_range(rng, -5, 5) as f64
+/// Impact effect X coordinate for `HeavyArrow`.
+pub fn heavy_arrow_impact_x(target_x: f64, rng: &mut impl Random) -> f64 {
+    target_x - 47.0 + draws::int_range(rng, -5, 5) as f64
 }
 
 // ---------------------------------------------------------------------------
-// Legacy / focused helpers preserved for existing callers & unit tests
+// Standalone arrow and curve motion
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArrowKind {
     Arrow,
-    ArrowNew,
+    HeavyArrow,
 }
 
 #[derive(Clone, Debug)]
@@ -269,11 +265,11 @@ impl Arrow {
         let dx = target.x - position.x;
         let dy = target.y - position.y;
         let length = dx.hypot(dy);
-        let speed = base_speed * clock.room_scale();
+        let speed = base_speed * clock.tick_scale();
         if !length.is_finite() || length == 0.0 || !speed.is_finite() || speed < 0.0 {
             return None;
         }
-        let direction_deg = point_direction_f32(position.x, position.y, target.x, target.y);
+        let direction_deg = direction_degrees_f32(position.x, position.y, target.x, target.y);
         let velocity = velocity_step(direction_deg, speed);
         Some(Self {
             kind,
@@ -303,7 +299,7 @@ impl Arrow {
             self.target,
             match self.kind {
                 ArrowKind::Arrow => 30.0,
-                ArrowKind::ArrowNew => 40.0,
+                ArrowKind::HeavyArrow => 40.0,
             },
         )
     }
@@ -311,7 +307,7 @@ impl Arrow {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CurveKind {
-    ArrowLauncher,
+    ArcingArrow,
     Skybolt,
     Artillery,
     Razorleaf,
@@ -320,58 +316,58 @@ pub enum CurveKind {
     ArsonBomb,
     BioBomb,
     HomeBrew,
-    Molotov,
+    ThrownBottle,
 }
 
 impl CurveKind {
     pub const fn completion_order(self) -> Completion {
         match self {
-            Self::ArrowLauncher
+            Self::ArcingArrow
             | Self::Skybolt
             | Self::Artillery
             | Self::Razorleaf
-            | Self::WickedStaff => Completion::RequestAfterWrite,
-            Self::Bomb | Self::ArsonBomb | Self::BioBomb | Self::HomeBrew | Self::Molotov => {
-                Completion::RequestBeforeWrite
+            | Self::WickedStaff => Completion::ImpactAfterMove,
+            Self::Bomb | Self::ArsonBomb | Self::BioBomb | Self::HomeBrew | Self::ThrownBottle => {
+                Completion::ImpactBeforeMove
             }
         }
     }
 
     pub const fn collision_radius(self) -> f64 {
         match self {
-            Self::HomeBrew | Self::Molotov => 10.0,
+            Self::HomeBrew | Self::ThrownBottle => 10.0,
             _ => 30.0,
         }
     }
 
     /// True for curve kinds with a randomized vertical curve direction.
-    pub const fn has_random_curve_dir(self) -> bool {
+    pub const fn has_random_bend(self) -> bool {
         matches!(self, Self::Artillery | Self::Razorleaf | Self::WickedStaff)
     }
 
-    /// True for curve kinds that spin `image_angle` via `delta_time` instead of tangent angle.
-    pub const fn uses_bomb_spin(self) -> bool {
+    /// True for curve kinds that spin instead of pointing along the curve.
+    pub const fn spins_in_flight(self) -> bool {
         matches!(
             self,
-            Self::Bomb | Self::ArsonBomb | Self::BioBomb | Self::HomeBrew | Self::Molotov
+            Self::Bomb | Self::ArsonBomb | Self::BioBomb | Self::HomeBrew | Self::ThrownBottle
         )
     }
 
-    /// True for curve kinds that overwrite `target_x` to `1025`/`330` on spawn and first arming tick.
-    pub const fn overwrites_x_to(self) -> bool {
-        !matches!(self, Self::Molotov)
+    /// True for curve kinds that aim at the fixed curve target X.
+    pub const fn retargets_on_launch(self) -> bool {
+        !matches!(self, Self::ThrownBottle)
     }
 
-    /// Steady-state increment after the first arming tick (excluding `Razorleaf` dynamic deceleration).
+    /// Curve progress per tick after launch. `Razorleaf` slows down to half of it.
     pub fn steady_increment(self, clock: Clock) -> f64 {
-        let s = clock.room_scale();
+        let s = clock.tick_scale();
         match self {
-            Self::ArrowLauncher | Self::Skybolt | Self::Artillery => 0.015 * s,
+            Self::ArcingArrow | Self::Skybolt | Self::Artillery => 0.015 * s,
             Self::Razorleaf => 0.04 * s,
             Self::WickedStaff => 0.02 * s,
             Self::Bomb | Self::ArsonBomb | Self::BioBomb => 0.01 * s,
             Self::HomeBrew => 0.012 * s,
-            Self::Molotov => 0.012,
+            Self::ThrownBottle => 0.012,
         }
     }
 }
@@ -379,14 +375,14 @@ impl CurveKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Completion {
     Flying,
-    RequestBeforeWrite,
-    RequestAfterWrite,
+    ImpactBeforeMove,
+    ImpactAfterMove,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CurveStep {
     pub position: Point,
-    pub image_angle: f64,
+    pub draw_angle: f64,
     pub completion: Completion,
 }
 
@@ -395,9 +391,9 @@ pub struct Curve {
     start: Point,
     target: Point,
     strength: f64,
-    curve_dir: f64,
+    bend: f64,
     increment: f64,
-    speed_end: Option<f64>,
+    final_speed: Option<f64>,
     decel_per_step: f64,
     t: f64,
     kind: CurveKind,
@@ -405,19 +401,19 @@ pub struct Curve {
 
 impl Curve {
     pub fn draw_strength(rng: &mut impl Random) -> f64 {
-        draws::random_range(rng, 0.5, 1.0)
+        draws::float_range(rng, 0.5, 1.0)
     }
 
     pub fn draw_dir(kind: CurveKind, rng: &mut impl Random) -> f64 {
-        if kind.has_random_curve_dir() {
-            *draws::choose(rng, &[-1.0, 1.0]).expect("non-empty curve_dir choices")
+        if kind.has_random_bend() {
+            *draws::choose(rng, &[-1.0, 1.0]).expect("non-empty bend choices")
         } else {
             -1.0
         }
     }
 
-    /// Construct a post-launch-delay curve with default `curve_dir = -1.0`.
-    /// For `Molotov` initial launch tick quirk or `Razorleaf` double-scaling, use
+    /// Creates a curve that bends upward (`bend = -1.0`).
+    /// `ThrownBottle` and `Razorleaf` launch at a different speed. Set it with
     /// [`Curve::set_speed`] or [`ActiveProjectile::spawn`].
     pub fn new(
         kind: CurveKind,
@@ -434,15 +430,15 @@ impl Curve {
         start: Point,
         target: Point,
         strength: f64,
-        curve_dir: f64,
+        bend: f64,
         clock: Clock,
     ) -> Option<Self> {
-        if !(0.5..1.0).contains(&strength) || (curve_dir != -1.0 && curve_dir != 1.0) {
+        if !(0.5..1.0).contains(&strength) || (bend != -1.0 && bend != 1.0) {
             return None;
         }
-        let s = clock.room_scale();
+        let s = clock.tick_scale();
         let increment = kind.steady_increment(clock);
-        let (speed_end, decel_per_step) = if kind == CurveKind::Razorleaf {
+        let (final_speed, decel_per_step) = if kind == CurveKind::Razorleaf {
             (Some(0.02 * s), 0.001 * s)
         } else {
             (None, 0.0)
@@ -452,16 +448,15 @@ impl Curve {
             start,
             target,
             strength,
-            curve_dir,
+            bend,
             increment,
-            speed_end,
+            final_speed,
             decel_per_step,
             t: 0.0,
         })
     }
 
-    /// Override the initial frame-0 speed (e.g. `Molotov` `0.012 * s`, `Artillery` `0.1 * s`,
-    /// or `Razorleaf` `0.015 * s * s`).
+    /// Sets the launch speed.
     pub fn set_speed(&mut self, speed: f64) {
         self.increment = speed;
     }
@@ -474,27 +469,26 @@ impl Curve {
         self.t
     }
 
-    pub fn curve_dir(&self) -> f64 {
-        self.curve_dir
+    pub fn bend(&self) -> f64 {
+        self.bend
     }
 
-    /// Applies the first-arming adjustments (resets `start` to `current_pos`,
-    /// overwrites `target.x` for kinds that do so, and resets speed where overridden).
-    pub fn apply_arming_timer(&mut self, current_pos: Point, team: ProjectileTeam, clock: Clock) {
+    /// Switches from launch speed to flight speed and restarts the curve at `current_pos`.
+    pub fn apply_launch_timer(&mut self, current_pos: Point, team: ProjectileTeam, clock: Clock) {
         self.start = current_pos;
-        if self.kind.overwrites_x_to() {
+        if self.kind.retargets_on_launch() {
             self.target.x = team.curve_target_x();
         }
-        let s = clock.room_scale();
+        let s = clock.tick_scale();
         match self.kind {
-            CurveKind::ArrowLauncher | CurveKind::Skybolt | CurveKind::Artillery => {
+            CurveKind::ArcingArrow | CurveKind::Skybolt | CurveKind::Artillery => {
                 self.increment = 0.015 * s;
             }
             CurveKind::HomeBrew => {
                 self.increment = 0.012 * s;
             }
-            CurveKind::Molotov => {
-                // Molotov initial launch tick uses room-scaled step before switching to fixed step.
+            CurveKind::ThrownBottle => {
+                // Flight speed per tick does not depend on the tick rate.
                 self.increment = 0.012;
             }
             CurveKind::Razorleaf
@@ -506,10 +500,10 @@ impl Curve {
     }
 
     /// Advances `t` by one step and evaluates the quadratic Bezier curve.
-    /// Caller performs `collision_circle(target, R)` pre-check BEFORE calling `step()`.
+    /// Check for a hit before calling this.
     pub fn step(&mut self) -> CurveStep {
-        if let Some(speed_end) = self.speed_end
-            && self.increment > speed_end
+        if let Some(final_speed) = self.final_speed
+            && self.increment > final_speed
         {
             self.increment -= self.decel_per_step;
         }
@@ -518,7 +512,7 @@ impl Curve {
             Completion::Flying
         } else {
             let order = self.kind.completion_order();
-            if order == Completion::RequestAfterWrite {
+            if order == Completion::ImpactAfterMove {
                 self.t = 1.0;
             }
             order
@@ -526,22 +520,22 @@ impl Curve {
         let t = self.t;
         let u = 1.0 - t;
         let cx = (self.start.x + self.target.x) * 0.5;
-        let cy = (self.start.y + self.target.y) * 0.5 + 100.0 * self.strength * self.curve_dir;
+        let cy = (self.start.y + self.target.y) * 0.5 + 100.0 * self.strength * self.bend;
         let x = u * u * self.start.x + 2.0 * u * t * cx + t * t * self.target.x;
         let y = u * u * self.start.y + 2.0 * u * t * cy + t * t * self.target.y;
         let dx = 2.0 * u * (cx - self.start.x) + 2.0 * t * (self.target.x - cx);
         let dy = 2.0 * u * (cy - self.start.y) + 2.0 * t * (self.target.y - cy);
-        let image_angle = point_direction_f32(0.0, 0.0, dx, dy);
+        let draw_angle = direction_degrees_f32(0.0, 0.0, dx, dy);
         CurveStep {
             position: Point { x, y },
-            image_angle,
+            draw_angle,
             completion,
         }
     }
 }
 
 // ---------------------------------------------------------------------------
-// Complete 38-class unified projectile engine (5 physics families)
+// All projectile kinds
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -553,11 +547,11 @@ pub enum ProjectileFamily {
     DragAccel,
 }
 
-/// All 38 projectile kinds.
+/// Projectile kinds, grouped by motion family.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ProjectileKind {
-    // Family A: Quadratic Bezier Curve (10)
-    ArrowLauncher,
+    // Curved
+    ArcingArrow,
     Skybolt,
     Artillery,
     Razorleaf,
@@ -566,44 +560,44 @@ pub enum ProjectileKind {
     ArsonBomb,
     BioBomb,
     HomeBrew,
-    Molotov,
-    // Family B: Linear Velocity (14)
+    ThrownBottle,
+    // Linear
     Arrow,
-    ArrowBat,
-    ArrowDragon,
-    ArrowNew,
-    ArrowStorm,
+    BatShot,
+    DragonShot,
+    HeavyArrow,
+    StormShot,
     Dagger,
-    DarkBall,
+    ShadowOrb,
     Ice,
-    MagicBall,
-    Meteor,
-    MythicBall,
+    GlowingOrb,
+    FallingShot,
+    BurstOrb,
     Rainbow,
-    SkyboltLinear,
-    BombCannon,
-    // Family C: Sine-Wave Harmonic (2)
-    Node,
+    StraightSkybolt,
+    SpinningBomb,
+    // Wavy
+    WaveOrb,
     Wasp,
-    // Family D: lerp Speed (5)
+    // Easing toward a target speed
     Bite,
-    Blob,
-    Butterfly,
-    Skull,
+    HomingOrb,
+    FlutteringShot,
+    FlippingShot,
     Wind,
-    // Family E: Real-fps Drag / Acceleration (7)
+    // Acceleration or drag
     Banana,
     Card,
     Hex,
     Moon,
     Snowflake,
     Star,
-    DarkHand,
+    AcceleratingShot,
 }
 
 impl ProjectileKind {
     pub const ALL: [Self; 38] = [
-        Self::ArrowLauncher,
+        Self::ArcingArrow,
         Self::Skybolt,
         Self::Artillery,
         Self::Razorleaf,
@@ -612,27 +606,27 @@ impl ProjectileKind {
         Self::ArsonBomb,
         Self::BioBomb,
         Self::HomeBrew,
-        Self::Molotov,
+        Self::ThrownBottle,
         Self::Arrow,
-        Self::ArrowBat,
-        Self::ArrowDragon,
-        Self::ArrowNew,
-        Self::ArrowStorm,
+        Self::BatShot,
+        Self::DragonShot,
+        Self::HeavyArrow,
+        Self::StormShot,
         Self::Dagger,
-        Self::DarkBall,
+        Self::ShadowOrb,
         Self::Ice,
-        Self::MagicBall,
-        Self::Meteor,
-        Self::MythicBall,
+        Self::GlowingOrb,
+        Self::FallingShot,
+        Self::BurstOrb,
         Self::Rainbow,
-        Self::SkyboltLinear,
-        Self::BombCannon,
-        Self::Node,
+        Self::StraightSkybolt,
+        Self::SpinningBomb,
+        Self::WaveOrb,
         Self::Wasp,
         Self::Bite,
-        Self::Blob,
-        Self::Butterfly,
-        Self::Skull,
+        Self::HomingOrb,
+        Self::FlutteringShot,
+        Self::FlippingShot,
         Self::Wind,
         Self::Banana,
         Self::Card,
@@ -640,12 +634,12 @@ impl ProjectileKind {
         Self::Moon,
         Self::Snowflake,
         Self::Star,
-        Self::DarkHand,
+        Self::AcceleratingShot,
     ];
 
     pub const fn family(self) -> ProjectileFamily {
         match self {
-            Self::ArrowLauncher
+            Self::ArcingArrow
             | Self::Skybolt
             | Self::Artillery
             | Self::Razorleaf
@@ -654,38 +648,40 @@ impl ProjectileKind {
             | Self::ArsonBomb
             | Self::BioBomb
             | Self::HomeBrew
-            | Self::Molotov => ProjectileFamily::Curve,
+            | Self::ThrownBottle => ProjectileFamily::Curve,
             Self::Arrow
-            | Self::ArrowBat
-            | Self::ArrowDragon
-            | Self::ArrowNew
-            | Self::ArrowStorm
+            | Self::BatShot
+            | Self::DragonShot
+            | Self::HeavyArrow
+            | Self::StormShot
             | Self::Dagger
-            | Self::DarkBall
+            | Self::ShadowOrb
             | Self::Ice
-            | Self::MagicBall
-            | Self::Meteor
-            | Self::MythicBall
+            | Self::GlowingOrb
+            | Self::FallingShot
+            | Self::BurstOrb
             | Self::Rainbow
-            | Self::SkyboltLinear
-            | Self::BombCannon => ProjectileFamily::Linear,
-            Self::Node | Self::Wasp => ProjectileFamily::Wave,
-            Self::Bite | Self::Blob | Self::Butterfly | Self::Skull | Self::Wind => {
-                ProjectileFamily::Lerp
-            }
+            | Self::StraightSkybolt
+            | Self::SpinningBomb => ProjectileFamily::Linear,
+            Self::WaveOrb | Self::Wasp => ProjectileFamily::Wave,
+            Self::Bite
+            | Self::HomingOrb
+            | Self::FlutteringShot
+            | Self::FlippingShot
+            | Self::Wind => ProjectileFamily::Lerp,
             Self::Banana
             | Self::Card
             | Self::Hex
             | Self::Moon
             | Self::Snowflake
             | Self::Star
-            | Self::DarkHand => ProjectileFamily::DragAccel,
+            | Self::AcceleratingShot => ProjectileFamily::DragAccel,
         }
     }
 
     pub const fn curve_kind(self) -> Option<CurveKind> {
         match self {
-            Self::ArrowLauncher => Some(CurveKind::ArrowLauncher),
+            Self::ArcingArrow => Some(CurveKind::ArcingArrow),
             Self::Skybolt => Some(CurveKind::Skybolt),
             Self::Artillery => Some(CurveKind::Artillery),
             Self::Razorleaf => Some(CurveKind::Razorleaf),
@@ -694,25 +690,25 @@ impl ProjectileKind {
             Self::ArsonBomb => Some(CurveKind::ArsonBomb),
             Self::BioBomb => Some(CurveKind::BioBomb),
             Self::HomeBrew => Some(CurveKind::HomeBrew),
-            Self::Molotov => Some(CurveKind::Molotov),
+            Self::ThrownBottle => Some(CurveKind::ThrownBottle),
             _ => None,
         }
     }
 
     pub const fn collision_radius(self) -> f64 {
         match self {
-            Self::HomeBrew | Self::Molotov | Self::BombCannon => 10.0,
-            Self::SkyboltLinear | Self::Blob => 20.0,
-            Self::ArrowNew => 40.0,
+            Self::HomeBrew | Self::ThrownBottle | Self::SpinningBomb => 10.0,
+            Self::StraightSkybolt | Self::HomingOrb => 20.0,
+            Self::HeavyArrow => 40.0,
             Self::Wasp => 50.0,
-            Self::Node => 70.0,
+            Self::WaveOrb => 70.0,
             _ => 30.0,
         }
     }
 
     pub const fn slug(self) -> &'static str {
         match self {
-            Self::ArrowLauncher => "arrow_launcher",
+            Self::ArcingArrow => "arcing_arrow",
             Self::Skybolt => "skybolt",
             Self::Artillery => "artillery",
             Self::Razorleaf => "razorleaf",
@@ -721,27 +717,27 @@ impl ProjectileKind {
             Self::ArsonBomb => "arson_bomb",
             Self::BioBomb => "bio_bomb",
             Self::HomeBrew => "home_brew",
-            Self::Molotov => "molotov",
+            Self::ThrownBottle => "thrown_bottle",
             Self::Arrow => "arrow",
-            Self::ArrowBat => "arrow_bat",
-            Self::ArrowDragon => "arrow_dragon",
-            Self::ArrowNew => "arrow_new",
-            Self::ArrowStorm => "arrow_storm",
+            Self::BatShot => "bat_shot",
+            Self::DragonShot => "dragon_shot",
+            Self::HeavyArrow => "heavy_arrow",
+            Self::StormShot => "storm_shot",
             Self::Dagger => "dagger",
-            Self::DarkBall => "dark_ball",
+            Self::ShadowOrb => "shadow_orb",
             Self::Ice => "ice",
-            Self::MagicBall => "magic_ball",
-            Self::Meteor => "meteor",
-            Self::MythicBall => "mythic_ball",
+            Self::GlowingOrb => "glowing_orb",
+            Self::FallingShot => "falling_shot",
+            Self::BurstOrb => "burst_orb",
             Self::Rainbow => "rainbow",
-            Self::SkyboltLinear => "skybolt_linear",
-            Self::BombCannon => "bomb_cannon",
-            Self::Node => "node",
+            Self::StraightSkybolt => "straight_skybolt",
+            Self::SpinningBomb => "spinning_bomb",
+            Self::WaveOrb => "wave_orb",
             Self::Wasp => "wasp",
             Self::Bite => "bite",
-            Self::Blob => "blob",
-            Self::Butterfly => "butterfly",
-            Self::Skull => "skull",
+            Self::HomingOrb => "homing_orb",
+            Self::FlutteringShot => "fluttering_shot",
+            Self::FlippingShot => "flipping_shot",
             Self::Wind => "wind",
             Self::Banana => "banana",
             Self::Card => "card",
@@ -749,7 +745,7 @@ impl ProjectileKind {
             Self::Moon => "moon",
             Self::Snowflake => "snowflake",
             Self::Star => "star",
-            Self::DarkHand => "dark_hand",
+            Self::AcceleratingShot => "accelerating_shot",
         }
     }
 
@@ -761,15 +757,15 @@ impl ProjectileKind {
     pub const fn chooses_hit_effect_on_collision(self) -> bool {
         matches!(
             self,
-            Self::ArrowLauncher
+            Self::ArcingArrow
                 | Self::Arrow
-                | Self::ArrowBat
-                | Self::ArrowDragon
-                | Self::ArrowStorm
-                | Self::MythicBall
-                | Self::Node
+                | Self::BatShot
+                | Self::DragonShot
+                | Self::StormShot
+                | Self::BurstOrb
+                | Self::WaveOrb
                 | Self::Wasp
-                | Self::Butterfly
+                | Self::FlutteringShot
                 | Self::Banana
                 | Self::Card
                 | Self::Hex
@@ -778,7 +774,7 @@ impl ProjectileKind {
     }
 }
 
-/// Family C state (`Node`, `Wasp`).
+/// State of wavy projectiles (`WaveOrb`, `Wasp`).
 #[derive(Clone, Debug)]
 pub struct WaveMotion {
     pub base_direction: f64,
@@ -786,36 +782,36 @@ pub struct WaveMotion {
     pub amplitude: f64,
     pub frequency: f64,
     pub oscillating: bool,
-    /// Optional HSV tint generated on spawn for `Node`.
-    pub node_hsv: Option<(i64, i64, i64)>,
+    /// Random color (hue, saturation, value) of a `WaveOrb`.
+    pub tint_hsv: Option<(i64, i64, i64)>,
 }
 
-/// Family D state (`Bite`, `Blob`, `Butterfly`, `Skull`, `Wind`).
+/// State of easing projectiles (`Bite`, `HomingOrb`, `FlutteringShot`, `FlippingShot`, `Wind`).
 #[derive(Clone, Copy, Debug)]
 pub struct LerpMotion {
     pub target_speed: f64,
     pub base_factor: f64,
-    pub is_homing_blob: bool,
+    pub is_homing: bool,
 }
 
-/// Family E state (`Banana`, `Card`, `Hex`, `Moon`, `Snowflake`, `Star`, `DarkHand`).
+/// State of accelerating and slowing projectiles (`Banana`, `Card`, `Hex`, `Moon`, `Snowflake`, `Star`, `AcceleratingShot`).
 #[derive(Clone, Copy, Debug)]
 pub struct DragAccelMotion {
-    /// For drag classes: minimum speed floor. For `DarkHand`: maximum speed cap (`25.0`).
+    /// Maximum speed of `AcceleratingShot`, minimum speed of all others.
     pub limit_speed: f64,
-    /// `true` for `DarkHand` (`1.02` accel), `false` for drag (`0.98`).
+    /// `true` for `AcceleratingShot` (`1.02` accel), `false` for drag (`0.98`).
     pub is_accel: bool,
-    /// Degrees per `120 Hz` unit (`0.0` for `DarkHand`).
+    /// Degrees per `120 Hz` unit (`0.0` for `AcceleratingShot`).
     pub spin: f64,
-    /// Optional spawn variant index for `Card`.
+    /// Which card face a `Card` shows.
     pub card_variant: Option<usize>,
 }
 
-/// Family-specific motion state stored inside [`ActiveProjectile`].
+/// Motion state stored inside [`ActiveProjectile`].
 #[derive(Clone, Debug)]
 pub enum ProjectileMotion {
     Curve(Curve),
-    Linear { bomb_cannon_decel: bool },
+    Linear { slows_while_spinning: bool },
     Wave(WaveMotion),
     Lerp(LerpMotion),
     DragAccel(DragAccelMotion),
@@ -826,22 +822,22 @@ pub enum ProjectileMotion {
 pub enum StepResult {
     Flying,
     Impact {
-        /// Position observed on destruction (previous frame's position for `BeforeWrite` curves).
-        destroy_position: Point,
-        /// `RequestBeforeWrite` or `RequestAfterWrite` for curves; `RequestAfterWrite` for collision hits.
+        /// Position at impact. Before the last move for `ImpactBeforeMove`.
+        impact_position: Point,
+        /// Whether the impact counts before or after the last move.
         completion: Completion,
-        /// Whether destruction damage/status resolution runs (`false` for `Blob`).
-        triggers_destroy_damage: bool,
-        /// Optional impact sprite index.
-        impact_sprite: Option<u32>,
-        /// Optional impact effect X coordinate for `ArrowNew`.
-        arrow_new_effect_x: Option<f64>,
+        /// Whether the impact deals damage (`false` for `HomingOrb`).
+        deals_impact_damage: bool,
+        /// Impact effect, if the kind has several.
+        impact_variant: Option<u32>,
+        /// X position of the impact effect of a `HeavyArrow`.
+        impact_effect_x: Option<f64>,
     },
-    /// E.g., `Blob` whose parent item no longer exists.
+    /// A `HomingOrb` whose item is gone.
     RemovedWithoutImpact,
 }
 
-/// Unified runtime projectile instance stepped per frame by `CombatEngine`.
+/// A projectile in flight. `CombatEngine` moves it once per tick.
 #[derive(Clone, Debug)]
 pub struct ActiveProjectile {
     pub kind: ProjectileKind,
@@ -850,19 +846,19 @@ pub struct ActiveProjectile {
     pub target: Point,
     pub speed: f64,
     pub direction_deg: f64,
-    pub image_xscale: f64,
-    pub image_yscale: f64,
-    pub image_angle: f64,
-    pub arming_timer: Option<u32>,
+    pub scale_x: f64,
+    pub scale_y: f64,
+    pub draw_angle: f64,
+    pub launch_timer: Option<u32>,
     pub bbox: Option<SpriteBBox>,
     pub motion: ProjectileMotion,
 }
 
 impl ActiveProjectile {
-    /// Spawns a projectile with its initial launch field assignments.
+    /// Launches a projectile.
     ///
-    /// `base_speed` is scaled by `clock.room_scale()`. Curve kinds other than
-    /// `Molotov` override `target.x` to the team curve target coordinate.
+    /// `base_speed` is scaled by `clock.tick_scale()`. Curve kinds other than
+    /// `ThrownBottle` aim at the fixed curve target X.
     #[allow(clippy::too_many_arguments)]
     pub fn spawn(
         kind: ProjectileKind,
@@ -874,22 +870,21 @@ impl ActiveProjectile {
         clock: Clock,
         rng: &mut impl Random,
     ) -> Self {
-        let s = clock.room_scale();
+        let s = clock.tick_scale();
         let scaled_speed = base_speed * s;
 
         match kind.family() {
             ProjectileFamily::Curve => {
                 let ckind = kind.curve_kind().expect("curve family has CurveKind");
                 let strength = Curve::draw_strength(rng);
-                let curve_dir = Curve::draw_dir(ckind, rng);
-                if ckind.overwrites_x_to() {
+                let bend = Curve::draw_dir(ckind, rng);
+                if ckind.retargets_on_launch() {
                     target.x = team.curve_target_x();
                 }
-                let mut curve = Curve::with_dir(ckind, origin, target, strength, curve_dir, clock)
-                    .expect("draw_strength in [0.5, 1.0) and valid curve_dir");
-                // Spawner overwrites speed with `projectile_speed * s`.
+                let mut curve = Curve::with_dir(ckind, origin, target, strength, bend, clock)
+                    .expect("draw_strength in [0.5, 1.0) and valid bend");
                 curve.set_speed(scaled_speed);
-                let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);
+                let direction_deg = direction_degrees_f32(origin.x, origin.y, target.x, target.y);
                 Self {
                     kind,
                     team,
@@ -897,16 +892,16 @@ impl ActiveProjectile {
                     target,
                     speed: scaled_speed,
                     direction_deg,
-                    image_xscale: scale,
-                    image_yscale: scale,
-                    image_angle: direction_deg,
-                    arming_timer: Some(1),
+                    scale_x: scale,
+                    scale_y: scale,
+                    draw_angle: direction_deg,
+                    launch_timer: Some(1),
                     bbox: None,
                     motion: ProjectileMotion::Curve(curve),
                 }
             }
             ProjectileFamily::Linear => {
-                let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);
+                let direction_deg = direction_degrees_f32(origin.x, origin.y, target.x, target.y);
                 Self {
                     kind,
                     team,
@@ -914,32 +909,32 @@ impl ActiveProjectile {
                     target,
                     speed: scaled_speed,
                     direction_deg,
-                    image_xscale: scale,
-                    image_yscale: scale,
-                    image_angle: direction_deg,
-                    arming_timer: None,
+                    scale_x: scale,
+                    scale_y: scale,
+                    draw_angle: direction_deg,
+                    launch_timer: None,
                     bbox: None,
                     motion: ProjectileMotion::Linear {
-                        bomb_cannon_decel: kind == ProjectileKind::BombCannon,
+                        slows_while_spinning: kind == ProjectileKind::SpinningBomb,
                     },
                 }
             }
             ProjectileFamily::Wave => {
-                let node_hsv = if kind == ProjectileKind::Node {
-                    let h = draws::irandom(rng, 255);
-                    let sat = draws::irandom_range(rng, 100, 150);
-                    let val = draws::irandom_range(rng, 235, 255);
+                let tint_hsv = if kind == ProjectileKind::WaveOrb {
+                    let h = draws::int_up_to(rng, 255);
+                    let sat = draws::int_range(rng, 100, 150);
+                    let val = draws::int_range(rng, 235, 255);
                     Some((h, sat, val))
                 } else {
                     None
                 };
                 let (amplitude, frequency) = match kind {
-                    ProjectileKind::Node => (30.0, 0.07),
+                    ProjectileKind::WaveOrb => (30.0, 0.07),
                     ProjectileKind::Wasp => (10.0, 0.25),
                     _ => unreachable!(),
                 };
-                let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);
-                let image_angle = if kind == ProjectileKind::Node {
+                let direction_deg = direction_degrees_f32(origin.x, origin.y, target.x, target.y);
+                let draw_angle = if kind == ProjectileKind::WaveOrb {
                     0.0
                 } else {
                     direction_deg
@@ -951,10 +946,10 @@ impl ActiveProjectile {
                     target,
                     speed: scaled_speed,
                     direction_deg,
-                    image_xscale: scale,
-                    image_yscale: scale,
-                    image_angle,
-                    arming_timer: Some(1),
+                    scale_x: scale,
+                    scale_y: scale,
+                    draw_angle,
+                    launch_timer: Some(1),
                     bbox: None,
                     motion: ProjectileMotion::Wave(WaveMotion {
                         base_direction: direction_deg,
@@ -962,37 +957,37 @@ impl ActiveProjectile {
                         amplitude,
                         frequency,
                         oscillating: false,
-                        node_hsv,
+                        tint_hsv,
                     }),
                 }
             }
             ProjectileFamily::Lerp => {
-                let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);
+                let direction_deg = direction_degrees_f32(origin.x, origin.y, target.x, target.y);
                 let lerp_motion = match kind {
                     ProjectileKind::Bite => LerpMotion {
                         target_speed: 6.0,
                         base_factor: 0.03,
-                        is_homing_blob: false,
+                        is_homing: false,
                     },
-                    ProjectileKind::Blob => LerpMotion {
+                    ProjectileKind::HomingOrb => LerpMotion {
                         target_speed: 3.0,
                         base_factor: 0.0,
-                        is_homing_blob: true,
+                        is_homing: true,
                     },
-                    ProjectileKind::Butterfly => LerpMotion {
+                    ProjectileKind::FlutteringShot => LerpMotion {
                         target_speed: 2.0,
                         base_factor: 0.1,
-                        is_homing_blob: false,
+                        is_homing: false,
                     },
-                    ProjectileKind::Skull => LerpMotion {
+                    ProjectileKind::FlippingShot => LerpMotion {
                         target_speed: 6.0,
                         base_factor: 0.03,
-                        is_homing_blob: false,
+                        is_homing: false,
                     },
                     ProjectileKind::Wind => LerpMotion {
                         target_speed: 7.0,
                         base_factor: 0.03,
-                        is_homing_blob: false,
+                        is_homing: false,
                     },
                     _ => unreachable!(),
                 };
@@ -1003,10 +998,10 @@ impl ActiveProjectile {
                     target,
                     speed: scaled_speed,
                     direction_deg,
-                    image_xscale: scale,
-                    image_yscale: scale,
-                    image_angle: direction_deg,
-                    arming_timer: None,
+                    scale_x: scale,
+                    scale_y: scale,
+                    draw_angle: direction_deg,
+                    launch_timer: None,
                     bbox: None,
                     motion: ProjectileMotion::Lerp(lerp_motion),
                 }
@@ -1054,7 +1049,7 @@ impl ActiveProjectile {
                         spin: 7.0,
                         card_variant,
                     },
-                    ProjectileKind::DarkHand => DragAccelMotion {
+                    ProjectileKind::AcceleratingShot => DragAccelMotion {
                         limit_speed: 25.0,
                         is_accel: true,
                         spin: 0.0,
@@ -1062,7 +1057,7 @@ impl ActiveProjectile {
                     },
                     _ => unreachable!(),
                 };
-                let direction_deg = point_direction_f32(origin.x, origin.y, target.x, target.y);
+                let direction_deg = direction_degrees_f32(origin.x, origin.y, target.x, target.y);
                 Self {
                     kind,
                     team,
@@ -1070,10 +1065,10 @@ impl ActiveProjectile {
                     target,
                     speed: scaled_speed,
                     direction_deg,
-                    image_xscale: scale,
-                    image_yscale: scale,
-                    image_angle: direction_deg,
-                    arming_timer: None,
+                    scale_x: scale,
+                    scale_y: scale,
+                    draw_angle: direction_deg,
+                    launch_timer: None,
                     bbox: None,
                     motion: ProjectileMotion::DragAccel(drag_accel),
                 }
@@ -1081,8 +1076,7 @@ impl ActiveProjectile {
         }
     }
 
-    /// Spawns `Razorleaf` with its double-scaling quirk: base speed is scaled by `s`
-    /// once on item creation and a second time on launch (`0.015 * s^2`).
+    /// Launches a `Razorleaf`. Its launch speed grows with the square of the tick scale.
     pub fn spawn_razorleaf(
         team: ProjectileTeam,
         origin: Point,
@@ -1090,7 +1084,7 @@ impl ActiveProjectile {
         clock: Clock,
         rng: &mut impl Random,
     ) -> Self {
-        let caller_speed = 0.015 * clock.room_scale();
+        let caller_speed = 0.015 * clock.tick_scale();
         Self::spawn(
             ProjectileKind::Razorleaf,
             team,
@@ -1103,9 +1097,8 @@ impl ActiveProjectile {
         )
     }
 
-    /// Spawns `Molotov` with base speed `0.012`:
-    /// initial launch tick runs at `0.012 * s`, then switches to unscaled `0.012`.
-    pub fn spawn_molotov(
+    /// Launches a `ThrownBottle`, which is faster on its first tick.
+    pub fn spawn_thrown_bottle(
         team: ProjectileTeam,
         origin: Point,
         target: Point,
@@ -1113,7 +1106,7 @@ impl ActiveProjectile {
         rng: &mut impl Random,
     ) -> Self {
         Self::spawn(
-            ProjectileKind::Molotov,
+            ProjectileKind::ThrownBottle,
             team,
             origin,
             target,
@@ -1124,8 +1117,7 @@ impl ActiveProjectile {
         )
     }
 
-    /// Spawns an Artillery slot bonus projectile (`base_speed = 0.1`, `scale = 1.0`).
-    /// Resets speed to `0.015 * s` on frame 1.
+    /// Launches the bonus projectile of an Artillery Slot, which is faster on its first tick.
     pub fn spawn_artillery_slot(
         team: ProjectileTeam,
         origin: Point,
@@ -1145,20 +1137,20 @@ impl ActiveProjectile {
         )
     }
 
-    /// Decrements `arming_timer` during the scheduled phase and applies the first-arming update if it reaches `0`.
-    pub fn advance_arming_timer(&mut self, clock: Clock) -> bool {
-        let Some(remaining) = self.arming_timer else {
+    /// Decrements `launch_timer` and switches to flight motion when it reaches `0`.
+    pub fn advance_launch_timer(&mut self, clock: Clock) -> bool {
+        let Some(remaining) = self.launch_timer else {
             return false;
         };
         if remaining > 1 {
-            self.arming_timer = Some(remaining - 1);
+            self.launch_timer = Some(remaining - 1);
             return false;
         }
-        self.arming_timer = None;
+        self.launch_timer = None;
         match &mut self.motion {
             ProjectileMotion::Curve(curve) => {
-                curve.apply_arming_timer(self.position, self.team, clock);
-                if curve.kind.overwrites_x_to() {
+                curve.apply_launch_timer(self.position, self.team, clock);
+                if curve.kind.retargets_on_launch() {
                     self.target.x = self.team.curve_target_x();
                 }
                 self.speed = curve.speed();
@@ -1172,22 +1164,19 @@ impl ActiveProjectile {
         true
     }
 
-    /// Animation completion for `Butterfly` sets `speed = 10.0`.
+    /// A `FlutteringShot` speeds up after each wing beat.
     pub fn trigger_animation_end(&mut self) {
-        if self.kind == ProjectileKind::Butterfly {
+        if self.kind == ProjectileKind::FlutteringShot {
             self.speed = 10.0;
         }
     }
 
-    /// Current transformed bounding box for collision checks.
+    /// Current outline for hit checks.
     pub fn bounds(&self) -> Bounds {
         match self.bbox {
-            Some(bbox) => bbox.world_bounds(
-                self.position,
-                self.image_xscale,
-                self.image_yscale,
-                self.image_angle,
-            ),
+            Some(bbox) => {
+                bbox.world_bounds(self.position, self.scale_x, self.scale_y, self.draw_angle)
+            }
             None => Bounds {
                 min: self.position,
                 max: self.position,
@@ -1197,101 +1186,102 @@ impl ActiveProjectile {
 
     fn run_collision_impact_rng(&self, rng: &mut impl Random) -> (Option<u32>, Option<f64>) {
         match self.kind {
-            ProjectileKind::ArrowNew => (None, Some(arrow_new_impact_x(self.target.x, rng))),
-            ProjectileKind::MythicBall => {
+            ProjectileKind::HeavyArrow => (None, Some(heavy_arrow_impact_x(self.target.x, rng))),
+            ProjectileKind::BurstOrb => {
                 for _ in 0..6 {
-                    let _ = draws::irandom_range(rng, -60, 60);
-                    let _ = draws::random_range(rng, 0.5, 1.0);
+                    let _ = draws::int_range(rng, -60, 60);
+                    let _ = draws::float_range(rng, 0.5, 1.0);
                 }
-                (Some(arrow_impact_sprite(rng)), None)
+                (Some(roll_impact_variant(rng)), None)
             }
             ProjectileKind::Rainbow => {
-                let _ = draws::random_range(rng, 1.0, 3.0);
-                let _ = draws::random_range(rng, 0.3, 0.8);
+                let _ = draws::float_range(rng, 1.0, 3.0);
+                let _ = draws::float_range(rng, 0.3, 0.8);
                 let _ = draws::choose_index(rng, 2);
                 (None, None)
             }
             kind if kind.chooses_hit_effect_on_collision() => {
-                (Some(arrow_impact_sprite(rng)), None)
+                (Some(roll_impact_variant(rng)), None)
             }
             _ => (None, None),
         }
     }
 
-    /// Executes one simulation step (collision check -> motion update -> built-in movement).
+    /// Advances one tick: checks for a hit, then moves.
     ///
-    /// Pass `parent_pos = Some(pos)` for homing `Blob` projectiles (`None` triggers
-    /// `RemovedWithoutImpact`).
+    /// `home` is the position a `HomingOrb` returns to. Without it the orb disappears.
     pub fn step(
         &mut self,
         clock: Clock,
         timing: FrameTiming,
-        parent_pos: Option<Point>,
+        home: Option<Point>,
         rng: &mut impl Random,
     ) -> StepResult {
-        // Family D `Blob` homing pre-check: destroys if parent no longer exists.
-        if self.kind == ProjectileKind::Blob {
-            let Some(p_pos) = parent_pos else {
+        // A homing orb follows its item.
+        if self.kind == ProjectileKind::HomingOrb {
+            let Some(p_pos) = home else {
                 return StepResult::RemovedWithoutImpact;
             };
             self.target = p_pos;
             self.direction_deg =
-                point_direction_f32(self.position.x, self.position.y, p_pos.x, p_pos.y);
+                direction_degrees_f32(self.position.x, self.position.y, p_pos.x, p_pos.y);
         }
 
-        // All 38 projectile kinds check collision circle around `(target_x, target_y, R)` at the top of the step.
+        // A projectile hits when its outline touches the circle around the target.
         if self
             .bounds()
             .intersects(self.target, self.kind.collision_radius())
         {
-            let (impact_sprite, arrow_new_effect_x) = self.run_collision_impact_rng(rng);
+            let (impact_variant, impact_effect_x) = self.run_collision_impact_rng(rng);
             return StepResult::Impact {
-                destroy_position: self.position,
-                completion: Completion::RequestAfterWrite,
-                triggers_destroy_damage: self.kind != ProjectileKind::Blob,
-                impact_sprite,
-                arrow_new_effect_x,
+                impact_position: self.position,
+                completion: Completion::ImpactAfterMove,
+                deals_impact_damage: self.kind != ProjectileKind::HomingOrb,
+                impact_variant,
+                impact_effect_x,
             };
         }
 
-        let s = clock.room_scale();
+        let s = clock.tick_scale();
         match &mut self.motion {
             ProjectileMotion::Curve(curve) => {
                 let prev_pos = self.position;
                 let step = curve.step();
                 self.speed = curve.speed();
                 self.position = step.position;
-                if curve.kind.uses_bomb_spin() {
-                    self.image_angle += 4.0 * (timing.delta_time_us / 1_000_000.0) * 120.0;
+                if curve.kind.spins_in_flight() {
+                    self.draw_angle += 4.0 * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 } else {
-                    self.image_angle = step.image_angle;
+                    self.draw_angle = step.draw_angle;
                 }
                 match step.completion {
                     Completion::Flying => StepResult::Flying,
-                    Completion::RequestBeforeWrite => StepResult::Impact {
-                        destroy_position: prev_pos,
-                        completion: Completion::RequestBeforeWrite,
-                        triggers_destroy_damage: true,
-                        impact_sprite: None,
-                        arrow_new_effect_x: None,
+                    Completion::ImpactBeforeMove => StepResult::Impact {
+                        impact_position: prev_pos,
+                        completion: Completion::ImpactBeforeMove,
+                        deals_impact_damage: true,
+                        impact_variant: None,
+                        impact_effect_x: None,
                     },
-                    Completion::RequestAfterWrite => StepResult::Impact {
-                        destroy_position: self.position,
-                        completion: Completion::RequestAfterWrite,
-                        triggers_destroy_damage: true,
-                        impact_sprite: None,
-                        arrow_new_effect_x: None,
+                    Completion::ImpactAfterMove => StepResult::Impact {
+                        impact_position: self.position,
+                        completion: Completion::ImpactAfterMove,
+                        deals_impact_damage: true,
+                        impact_variant: None,
+                        impact_effect_x: None,
                     },
                 }
             }
-            ProjectileMotion::Linear { bomb_cannon_decel } => {
-                if *bomb_cannon_decel {
+            ProjectileMotion::Linear {
+                slows_while_spinning,
+            } => {
+                if *slows_while_spinning {
                     if self.speed >= 10.0 {
                         self.speed -= 0.1 * s;
                     }
-                    self.image_angle += 12.0 * s;
-                } else if self.kind == ProjectileKind::Meteor {
-                    self.image_angle = self.direction_deg;
+                    self.draw_angle += 12.0 * s;
+                } else if self.kind == ProjectileKind::FallingShot {
+                    self.draw_angle = self.direction_deg;
                 }
                 let delta = velocity_step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
@@ -1305,9 +1295,9 @@ impl ActiveProjectile {
                         + wave.amplitude * (wave.elapsed * wave.frequency).sin();
                 }
                 if self.kind == ProjectileKind::Wasp {
-                    self.image_angle = self.direction_deg;
+                    self.draw_angle = self.direction_deg;
                 } else {
-                    self.image_angle = 0.0;
+                    self.draw_angle = 0.0;
                 }
                 let delta = velocity_step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
@@ -1315,8 +1305,8 @@ impl ActiveProjectile {
                 StepResult::Flying
             }
             ProjectileMotion::Lerp(lerp_m) => {
-                let factor = if lerp_m.is_homing_blob {
-                    // 60 FPS vs 120 FPS homing rate
+                let factor = if lerp_m.is_homing {
+                    // The rate depends on the tick rate, but not proportionally.
                     if clock.room_speed.get() < 70 {
                         0.04
                     } else {
@@ -1327,18 +1317,17 @@ impl ActiveProjectile {
                 };
                 self.speed = lerp(self.speed, lerp_m.target_speed, factor);
                 match self.kind {
-                    ProjectileKind::Skull => {
-                        self.image_angle = self.direction_deg;
-                        let mag = self.image_yscale.abs();
-                        self.image_yscale =
-                            if self.direction_deg > 90.0 && self.direction_deg < 270.0 {
-                                -mag
-                            } else {
-                                mag
-                            };
+                    ProjectileKind::FlippingShot => {
+                        self.draw_angle = self.direction_deg;
+                        let mag = self.scale_y.abs();
+                        self.scale_y = if self.direction_deg > 90.0 && self.direction_deg < 270.0 {
+                            -mag
+                        } else {
+                            mag
+                        };
                     }
                     ProjectileKind::Wind => {
-                        self.image_angle = self.direction_deg;
+                        self.draw_angle = self.direction_deg;
                     }
                     _ => {}
                 }
@@ -1357,7 +1346,7 @@ impl ActiveProjectile {
                     if self.speed > da.limit_speed {
                         self.speed *= 1.0 - (1.0 - 0.98) * fps_scale;
                     }
-                    self.image_angle += da.spin * (timing.delta_time_us / 1_000_000.0) * 120.0;
+                    self.draw_angle += da.spin * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 }
                 let delta = velocity_step(self.direction_deg, self.speed);
                 self.position.x += delta.x;

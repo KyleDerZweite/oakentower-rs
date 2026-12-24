@@ -396,3 +396,27 @@ fn simultaneous_death_goes_to_the_player_and_marks_the_tie() {
     // First Sudden Death tick, detected one tick later. Both towers really are below 1 HP.
     assert_eq!(result.outcome.final_tick, Observed::Observed(1700));
 }
+
+#[test]
+fn elvish_orb_ignores_multicast_from_its_first_cast_below_star_three() {
+    // Each cast gives the bow above permanent Multicast: 1 at star 0, 5 at star 3.
+    for (star, casts, per_cast) in [(0, 1, 1), (3, 2, 5)] {
+        let orb = with_tag(item("elvish_orb", 2, star, 3.0, 0.0), "multicast", 1.0);
+        let mut fight = engine(vec![item("refined_bow", 0, 0, 60.0, 1.0), orb], None);
+        run(&mut fight, 200);
+        assert_eq!(
+            at(&fight, 0).base_multicast,
+            casts * per_cast,
+            "star {star}"
+        );
+    }
+}
+
+#[test]
+fn lost_fragment_slows_itself_only_for_the_fight() {
+    let mut fight = engine(vec![item("lost_fragment", 2, 0, 4.0, 0.0)], None);
+    run(&mut fight, 250);
+    let fragment = at(&fight, 2);
+    assert_eq!(fragment.active_cooldown, 8.0);
+    assert_eq!(fragment.base_cooldown, 4.0);
+}

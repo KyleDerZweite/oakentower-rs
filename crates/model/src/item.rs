@@ -8,7 +8,7 @@ pub enum DamageType {
     Ranged,
 }
 
-/// Sprite bounding box and origin metadata for projectile collision.
+/// Outline of a projectile image, used for hit checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpriteBBox {
     pub width: u32,
@@ -24,7 +24,7 @@ pub struct SpriteBBox {
 /// Projectile spawn and collision metadata for ranged/projectile items.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProjectileDescriptor {
-    pub class: String,
+    pub kind: String,
     pub base_speed: f64,
     pub scale: f64,
     pub quadratic_tick_scale: bool,
@@ -43,7 +43,7 @@ pub struct ItemDef {
     /// Packs the item belongs to, e.g. `Dark` or `Moon`.
     pub packs: Vec<String>,
     pub intrinsic_lifesteal: bool,
-    pub has_soc_override: bool,
+    pub has_start_of_combat: bool,
     pub projectile: Option<ProjectileDescriptor>,
     pub star_stats: [ItemStats; 4],
     /// Ability text per star level. `None` when the item has no ability at that level.

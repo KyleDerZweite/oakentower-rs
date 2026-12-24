@@ -15,7 +15,7 @@ pub enum FramePhase {
 pub enum ScheduledStep {
     ItemMulticastBeat,
     ItemStartOfCombat,
-    ProjectileArming,
+    ProjectileLaunch,
     FreezeExpiry,
     BurnTick,
     PoisonTick,
@@ -28,7 +28,7 @@ impl ScheduledStep {
     pub const ALL: [Self; 8] = [
         Self::ItemMulticastBeat,
         Self::ItemStartOfCombat,
-        Self::ProjectileArming,
+        Self::ProjectileLaunch,
         Self::FreezeExpiry,
         Self::BurnTick,
         Self::PoisonTick,
@@ -41,7 +41,7 @@ impl ScheduledStep {
         match self {
             Self::ItemMulticastBeat => EventPhase::Trigger,
             Self::ItemStartOfCombat => EventPhase::StartOfCombat,
-            Self::ProjectileArming => EventPhase::ProjectileStep,
+            Self::ProjectileLaunch => EventPhase::ProjectileStep,
             Self::FreezeExpiry => EventPhase::Cooldown,
             Self::BurnTick | Self::PoisonTick | Self::ShockTick => EventPhase::StatusTick,
             Self::ResultFreeze => EventPhase::CombatEnd,

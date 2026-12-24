@@ -151,7 +151,7 @@ impl CombatEngine {
         match step {
             ScheduledStep::ItemMulticastBeat => self.on_multicast_beat(),
             ScheduledStep::ItemStartOfCombat => self.on_start_of_combat(),
-            ScheduledStep::ProjectileArming => self.on_projectile_arming(),
+            ScheduledStep::ProjectileLaunch => self.on_projectile_launch(),
             ScheduledStep::FreezeExpiry => self.on_freeze_expiry(),
             ScheduledStep::BurnTick => self.on_burn_tick(),
             ScheduledStep::PoisonTick => self.on_poison_tick(),
@@ -203,7 +203,7 @@ impl CombatEngine {
                     0
                 } else {
                     item.soc_timer = None;
-                    if item.active && item.has_soc_override {
+                    if item.active && item.has_start_of_combat {
                         soc_execution_count(item.slot_kind == SlotKind::Night)
                     } else {
                         0
@@ -377,21 +377,21 @@ impl CombatEngine {
         }
     }
 
-    /// Advances projectile arming timers.
-    fn on_projectile_arming(&mut self) {
+    /// Advances projectile launch timers.
+    fn on_projectile_launch(&mut self) {
         let clock = self.state.clock;
         for proj in &mut self.state.projectiles {
-            proj.active.advance_arming_timer(clock);
+            proj.active.advance_launch_timer(clock);
         }
     }
 
     /// Expires active Freeze countdowns on all items.
     fn on_freeze_expiry(&mut self) {
         for item in &mut self.state.player.items {
-            item.freeze.tick_alarm();
+            item.freeze.tick_timer();
         }
         for item in &mut self.state.opponent.items {
-            item.freeze.tick_alarm();
+            item.freeze.tick_timer();
         }
     }
 
@@ -547,8 +547,8 @@ impl CombatEngine {
 
         // 2. Victory result check
         if self.state.in_combat {
-            self.state.actually_check -= 1.0;
-            if self.state.actually_check <= 0.0 && self.state.winner.is_none() {
+            self.state.result_check_delay -= 1.0;
+            if self.state.result_check_delay <= 0.0 && self.state.winner.is_none() {
                 if self.state.opponent.health.hp < 1.0 {
                     self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
                     self.state.winner = Some(OutcomeWinner::Player);
@@ -779,7 +779,7 @@ impl CombatEngine {
         let _yy = draw_projectile_y_target(&mut self.state.rng);
 
         if self.config.model_extra_activation_rng {
-            let _ = draws::irandom_core_single(&mut self.state.rng, 3);
+            let _ = draws::single_word_below(&mut self.state.rng, 3);
         }
 
         // Cast-time crit roll (projectile impact rolls its own independent crit)
@@ -790,13 +790,16 @@ impl CombatEngine {
             Side::Opponent => ProjectileTeam::Enemy,
             _ => ProjectileTeam::Player,
         };
-        let x_to = team.linear_target_x();
-        let y_to = draw_projectile_y_target(&mut self.state.rng) as f64;
-        let target = Point { x: x_to, y: y_to };
+        let target_x = team.linear_target_x();
+        let target_y = draw_projectile_y_target(&mut self.state.rng) as f64;
+        let target = Point {
+            x: target_x,
+            y: target_y,
+        };
         let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
 
         let active = match kind {
-            ProjectileKind::Molotov => ActiveProjectile::spawn_molotov(
+            ProjectileKind::ThrownBottle => ActiveProjectile::spawn_thrown_bottle(
                 team,
                 payload.position,
                 target,
@@ -861,7 +864,7 @@ impl CombatEngine {
             cursor,
         );
 
-        // Artillery slot spawns 2 bonus projectiles reusing `y_to`.
+        // Artillery slot spawns 2 bonus projectiles reusing `target_y`.
         if payload.slot_kind == SlotKind::Artillery {
             for _ in 0..2 {
                 let art_active = ActiveProjectile::spawn_artillery_slot(
@@ -913,7 +916,7 @@ impl CombatEngine {
 
     fn execute_melee_cast(&mut self, payload: &CastPayload) {
         if self.config.model_extra_activation_rng {
-            let _ = draws::irandom_core_single(&mut self.state.rng, 3);
+            let _ = draws::single_word_below(&mut self.state.rng, 3);
         }
 
         let crit = crit_roll(&mut self.state.rng, payload.crit);
@@ -1207,10 +1210,10 @@ impl CombatEngine {
                     survivors.push(proj);
                 }
                 StepResult::Impact {
-                    triggers_destroy_damage,
+                    deals_impact_damage,
                     ..
                 } => {
-                    if triggers_destroy_damage {
+                    if deals_impact_damage {
                         self.resolve_projectile_impact(&proj);
                     }
                 }
@@ -1287,7 +1290,7 @@ impl CombatEngine {
                 requested: 0.0,
                 shield_absorbed: 0.0,
                 hp_lost: 0.0,
-                count_damage: true,
+                counts_toward_totals: true,
             }
         };
         let after = self.state.vital_snapshot();

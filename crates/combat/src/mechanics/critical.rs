@@ -16,7 +16,7 @@ pub struct CritRoll {
 
 /// Rolls for a critical hit against `effective_crit`.
 pub fn crit_roll(rng: &mut impl Random, effective_crit: f64) -> CritRoll {
-    let roll = draws::irandom_range(rng, 1, 100);
+    let roll = draws::int_range(rng, 1, 100);
     CritRoll {
         roll,
         is_crit: (roll as f64) <= effective_crit,
@@ -49,9 +49,9 @@ pub fn scale_crit_value(value: f64, multiplier: f64) -> f64 {
 /// Consumes critical hit visual-effect RNG draws.
 pub fn crit_vfx_rng_burn(rng: &mut impl Random) -> [i64; 3] {
     [
-        draws::irandom_range(rng, 1, 360),
-        draws::irandom_range(rng, 1, 360),
-        draws::irandom_range(rng, 1, 360),
+        draws::int_range(rng, 1, 360),
+        draws::int_range(rng, 1, 360),
+        draws::int_range(rng, 1, 360),
     ]
 }
 

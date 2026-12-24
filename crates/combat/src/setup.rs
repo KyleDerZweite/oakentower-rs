@@ -113,7 +113,7 @@ pub fn build_combat_state(
         rng,
         tick: 0,
         order: 0,
-        actually_check: opening_result_guard_frames(clock),
+        result_check_delay: opening_result_guard_frames(clock),
         in_combat: true,
         freeze_combat_timer: None,
         player,
@@ -307,16 +307,16 @@ fn build_item(
     let intrinsic_lifesteal =
         def.is_some_and(|d| d.intrinsic_lifesteal) || tag_val("lifesteal").is_some_and(|v| v > 0.0);
 
-    let has_soc_override = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
-        || def.is_some_and(|d| d.has_soc_override)
-        || tag_val("has_soc_override").is_some_and(|v| v > 0.0);
+    let has_start_of_combat = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
+        || def.is_some_and(|d| d.has_start_of_combat)
+        || tag_val("has_start_of_combat").is_some_and(|v| v > 0.0);
 
     let is_astral_hammer = snap.slug == "astral_hammer";
 
     let (projectile_kind, projectile_base_speed, projectile_scale) = if is_ranged {
         let cat_proj = def.and_then(|d| d.projectile.as_ref());
         let kind = cat_proj
-            .and_then(|p| ProjectileKind::from_slug(&p.class))
+            .and_then(|p| ProjectileKind::from_slug(&p.kind))
             .unwrap_or_else(|| infer_projectile_kind(&snap.slug));
         let default_speed = if snap.slug == "dread" {
             DREAD_SPEED
@@ -406,7 +406,7 @@ fn build_item(
         has_dagger_tag,
         is_goblin,
         intrinsic_lifesteal,
-        has_soc_override,
+        has_start_of_combat,
         is_astral_hammer,
         projectile_kind,
         projectile_base_speed,
@@ -467,7 +467,6 @@ fn slot_kind_to_buff(kind: &SlotKind, day: u16) -> SlotBuffKind {
 
 fn infer_projectile_kind(slug: &str) -> ProjectileKind {
     match slug {
-        "molotov" => ProjectileKind::Molotov,
         "razorleaf" => ProjectileKind::Razorleaf,
         "skybolt" => ProjectileKind::Skybolt,
         "wicked_staff" => ProjectileKind::WickedStaff,
@@ -475,7 +474,7 @@ fn infer_projectile_kind(slug: &str) -> ProjectileKind {
         "arson_bomb" => ProjectileKind::ArsonBomb,
         "bio_bomb" => ProjectileKind::BioBomb,
         "home_brew" => ProjectileKind::HomeBrew,
-        "dread" => ProjectileKind::DarkHand,
+        "dread" => ProjectileKind::AcceleratingShot,
         _ => ProjectileKind::Arrow,
     }
 }

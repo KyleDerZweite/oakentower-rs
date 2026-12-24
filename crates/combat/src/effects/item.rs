@@ -255,6 +255,39 @@ mod tests {
     }
 
     #[test]
+    fn launcher_reaches_one_more_bow_per_star() {
+        // (tier, triggered Bows, damage gain)
+        for (tier, count, gain) in [(1, 1, 0.0), (2, 2, 0.0), (3, 3, 2.0), (4, 4, 10.0)] {
+            let mut items = vec![item(1, "launcher", 0, tier, 6.0, 30.0, 0.0, vec![])];
+            for slot in 1..6 {
+                let id = u64::from(slot) + 1;
+                items.push(item(id, "regular_bow", slot, 1, 3.0, 5.0, 0.0, vec![]));
+            }
+            let mut state = make_state(
+                board(1000.0, &[0, 1, 2, 3, 4, 5], items),
+                board(1000.0, &[], vec![]),
+            );
+            state
+                .player
+                .items
+                .iter_mut()
+                .for_each(|it| it.has_bow_tag = true);
+            let launcher = state
+                .player
+                .items
+                .iter()
+                .position(|it| it.slug == "launcher");
+            apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap());
+            let hit: Vec<_> = (state.player.items.iter())
+                .filter(|it| it.cast_queue.is_armed())
+                .collect();
+            assert_eq!(hit.len(), count, "tier {tier}");
+            assert!(hit.iter().all(|it| it.slug != "launcher"));
+            assert!(hit.iter().all(|it| it.base_damage == 5.0 + gain));
+        }
+    }
+
+    #[test]
     fn launcher_samples_without_replacement_and_excludes_self() {
         let p = board(
             1000.0,
@@ -369,7 +402,7 @@ mod tests {
     }
 
     #[test]
-    fn dream_catcher_star_three_restarts_running_timer_to_one_second() {
+    fn dream_catcher_star_three_restarts_a_slower_item_at_one_second_of_game_time() {
         let p = board(
             1000.0,
             &[0, 2],
@@ -395,7 +428,14 @@ mod tests {
         apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
         let staff = &state.player.items[target_idx];
         assert_eq!(staff.base_cooldown, 1.0);
-        assert_eq!(staff.cooldown_timer, Some(1.0 * state.clock.rate()));
+        // One second of game time takes 30 ticks at 2x.
+        assert_eq!(staff.active_cooldown, 0.5);
+        assert_eq!(staff.cooldown_timer, Some(30.0));
+
+        // An item that already has a one second cooldown is not restarted.
+        state.player.items[target_idx].cooldown_timer = Some(2.0);
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        assert_eq!(state.player.items[target_idx].cooldown_timer, Some(2.0));
     }
 
     #[test]
@@ -415,11 +455,13 @@ mod tests {
             .iter()
             .position(|i| i.slug == "lost_fragment")
             .unwrap();
-        let before_cd = state.player.items[lf_idx].base_cooldown;
+        let before_base = state.player.items[lf_idx].base_cooldown;
+        let before_active = state.player.items[lf_idx].active_cooldown;
         let before_timer = state.player.items[lf_idx].cooldown_timer.unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, lf_idx);
         let lf = &state.player.items[lf_idx];
-        assert!((lf.base_cooldown - before_cd - 2.0).abs() < 1e-9);
+        assert_eq!(lf.base_cooldown, before_base);
+        assert!((lf.active_cooldown - before_active - 2.0).abs() < 1e-9);
         assert!(
             (lf.cooldown_timer.unwrap() - before_timer - 2.0 * state.clock.rate()).abs() < 1e-9
         );

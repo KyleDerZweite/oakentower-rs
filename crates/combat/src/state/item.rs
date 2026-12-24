@@ -32,7 +32,7 @@ pub struct CombatItem {
     pub has_dagger_tag: bool,
     pub is_goblin: bool,
     pub intrinsic_lifesteal: bool,
-    pub has_soc_override: bool,
+    pub has_start_of_combat: bool,
     pub is_astral_hammer: bool,
     pub projectile_kind: Option<ProjectileKind>,
     pub projectile_base_speed: f64,
@@ -122,7 +122,11 @@ impl CombatItem {
         self.base_shock + self.shock_temp
     }
 
+    /// Extra casts per activation. Elvish Orb cannot get any below star 3.
     pub fn bonus_multicast(&self) -> u32 {
+        if self.tier < 3 && self.slug == "elvish_orb" {
+            return 0;
+        }
         self.base_multicast.saturating_add(self.multicast_temp)
     }
 }
