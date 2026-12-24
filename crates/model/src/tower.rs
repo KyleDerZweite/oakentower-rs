@@ -7,7 +7,7 @@ pub struct TowerVitals {
     pub max_hp: f64,
     pub shield: f64,
     pub statuses: StatusStacks,
-    pub enemy_shock_dmg: f64,
+    pub bonus_shock_damage: f64,
     pub frozen: bool,
 }
 
@@ -20,7 +20,7 @@ impl TowerVitals {
             max_hp,
             shield: 0.0,
             statuses: StatusStacks::default(),
-            enemy_shock_dmg: Self::DEFAULT_SHOCK_DAMAGE,
+            bonus_shock_damage: Self::DEFAULT_SHOCK_DAMAGE,
             frozen: false,
         }
     }

@@ -78,9 +78,9 @@ mod tests {
             "items": {
                 "amethyst_bow": {
                     "activation_priority": 50,
-                    "has_soc_override": false,
+                    "has_start_of_combat": false,
                     "projectile": {
-                        "class": "arrow",
+                        "kind": "arrow",
                         "base_speed": 22.0,
                         "scale": 1.0,
                         "quadratic_tick_scale": false,
@@ -109,7 +109,7 @@ mod tests {
             Some(ActivationPriority::new(50))
         );
         let proj = bow.projectile.as_ref().expect("projectile attached");
-        assert_eq!(proj.class, "arrow");
+        assert_eq!(proj.kind, "arrow");
         assert_eq!(proj.collision_radius, 30.0);
         assert_eq!(proj.bbox.width, 64);
     }

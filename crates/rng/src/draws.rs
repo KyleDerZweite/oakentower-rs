@@ -12,7 +12,7 @@ pub fn unit(rng: &mut impl Random) -> f64 {
 }
 
 /// Draws a signed 63-bit magnitude modulo `|bound|`, consuming exactly 2 `next_u32()` calls.
-pub fn irandom_64bit_core(rng: &mut impl Random, bound: i64) -> i64 {
+pub fn signed_below(rng: &mut impl Random, bound: i64) -> i64 {
     let lo = u64::from(rng.next_u32());
     let sign: i64 = if bound < 0 { -1 } else { 1 };
     let hi = u64::from(rng.next_u32());
@@ -25,24 +25,24 @@ pub fn irandom_64bit_core(rng: &mut impl Random, bound: i64) -> i64 {
 }
 
 /// Inclusive integer draw between `0` and `n`, consuming 2 `next_u32()` calls.
-pub fn irandom(rng: &mut impl Random, n: i64) -> i64 {
+pub fn int_up_to(rng: &mut impl Random, n: i64) -> i64 {
     let bound = if n < 0 {
         n.saturating_sub(1)
     } else {
         n.saturating_add(1)
     };
-    irandom_64bit_core(rng, bound)
+    signed_below(rng, bound)
 }
 
 /// Inclusive signed integer draw between `a` and `b`, consuming 2 `next_u32()` calls.
-pub fn irandom_range(rng: &mut impl Random, a: i64, b: i64) -> i64 {
+pub fn int_range(rng: &mut impl Random, a: i64, b: i64) -> i64 {
     let lo = a.min(b);
     let span = b.abs_diff(a).saturating_add(1) as i64;
-    lo.wrapping_add(irandom_64bit_core(rng, span))
+    lo.wrapping_add(signed_below(rng, span))
 }
 
 /// Single-word draw in `0..n`, consuming 1 `next_u32()` call when `n > 0`.
-pub fn irandom_core_single(rng: &mut impl Random, n: u32) -> u32 {
+pub fn single_word_below(rng: &mut impl Random, n: u32) -> u32 {
     if n == 0 { 0 } else { rng.next_u32() % n }
 }
 
@@ -51,7 +51,7 @@ pub fn choose_index(rng: &mut impl Random, len: usize) -> Option<usize> {
     if len == 0 {
         return None;
     }
-    let idx = irandom_core_single(rng, len as u32) as f32;
+    let idx = single_word_below(rng, len as u32) as f32;
     Some((idx as usize).min(len - 1))
 }
 
@@ -67,7 +67,7 @@ pub fn random(rng: &mut impl Random, n: f64) -> f64 {
 }
 
 /// Floating-point draw between `a` and `b`, consuming 1 `next_u32()` call.
-pub fn random_range(rng: &mut impl Random, a: f64, b: f64) -> f64 {
+pub fn float_range(rng: &mut impl Random, a: f64, b: f64) -> f64 {
     let lo = a.min(b);
     lo + unit(rng) * (b - a).abs()
 }
@@ -109,22 +109,22 @@ mod tests {
         let mut a = Well512::seeded(42);
         let mut b = Well512::seeded(42);
         assert_eq!(
-            irandom_range(&mut a, 180, 575),
+            int_range(&mut a, 180, 575),
             i64::from(inclusive(&mut b, 180, 575))
         );
         assert_eq!(
-            irandom_range(&mut a, 1, 100),
+            int_range(&mut a, 1, 100),
             i64::from(inclusive(&mut b, 1, 100))
         );
         assert_eq!(
-            irandom_range(&mut a, 575, 180),
+            int_range(&mut a, 575, 180),
             i64::from(inclusive(&mut b, 575, 180))
         );
 
         let mut rng = CountingRng::new(Well512::seeded(42));
         for _ in 0..256 {
             let before = rng.calls;
-            let v = irandom_range(&mut rng, -5, 5);
+            let v = int_range(&mut rng, -5, 5);
             assert_eq!(rng.calls - before, 2);
             assert!((-5..=5).contains(&v));
         }
@@ -133,13 +133,13 @@ mod tests {
         let mut forward = Well512::seeded(99);
         let mut reversed = Well512::seeded(99);
         assert_eq!(
-            irandom_range(&mut forward, -5, 5),
-            irandom_range(&mut reversed, 5, -5)
+            int_range(&mut forward, -5, 5),
+            int_range(&mut reversed, 5, -5)
         );
 
         // Equal bounds still consume 2 draws.
         let mut rng = CountingRng::new(Well512::seeded(7));
-        assert_eq!(irandom_range(&mut rng, -3, -3), -3);
+        assert_eq!(int_range(&mut rng, -3, -3), -3);
         assert_eq!(rng.calls, 2);
     }
 
@@ -148,19 +148,19 @@ mod tests {
         let mut rng = CountingRng::new(Well512::seeded(123));
         for _ in 0..64 {
             let before = rng.calls;
-            let pos = irandom(&mut rng, 10);
+            let pos = int_up_to(&mut rng, 10);
             assert_eq!(rng.calls - before, 2);
             assert!((0..=10).contains(&pos));
 
             let before = rng.calls;
-            let neg = irandom(&mut rng, -10);
+            let neg = int_up_to(&mut rng, -10);
             assert_eq!(rng.calls - before, 2);
             assert!((-10..=0).contains(&neg));
         }
 
         // bound == 0 still consumes 2 words and returns 0.
         let mut rng = CountingRng::new(Well512::seeded(1));
-        assert_eq!(irandom_64bit_core(&mut rng, 0), 0);
+        assert_eq!(signed_below(&mut rng, 0), 0);
         assert_eq!(rng.calls, 2);
     }
 
@@ -170,7 +170,7 @@ mod tests {
         let empty: &[i32] = &[];
         assert_eq!(choose(&mut rng, empty), None);
         assert_eq!(choose_index(&mut rng, 0), None);
-        assert_eq!(irandom_core_single(&mut rng, 0), 0);
+        assert_eq!(single_word_below(&mut rng, 0), 0);
         assert_eq!(rng.calls, 0);
 
         let items = ["a", "b", "c"];
@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(rng.calls, 2);
         assert_eq!(r2.to_bits(), (unit(&mut ref_rng) * 5.0).to_bits());
 
-        let r3 = random_range(&mut rng, 0.5, 1.0);
+        let r3 = float_range(&mut rng, 0.5, 1.0);
         assert_eq!(rng.calls, 3);
         assert_eq!(r3.to_bits(), (0.5 + unit(&mut ref_rng) * 0.5).to_bits());
 
@@ -205,8 +205,8 @@ mod tests {
         let mut fwd = Well512::seeded(77);
         let mut rev = Well512::seeded(77);
         assert_eq!(
-            random_range(&mut fwd, 0.5, 1.0).to_bits(),
-            random_range(&mut rev, 1.0, 0.5).to_bits()
+            float_range(&mut fwd, 0.5, 1.0).to_bits(),
+            float_range(&mut rev, 1.0, 0.5).to_bits()
         );
     }
 }

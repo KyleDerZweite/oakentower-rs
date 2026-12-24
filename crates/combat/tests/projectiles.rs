@@ -136,7 +136,7 @@ fn slot_coords_and_regular_bow_invariance_1x_vs_2x() {
 #[test]
 fn diagonal_motion_and_transformed_bounds() {
     let mut arrow = Arrow::launch(
-        ArrowKind::ArrowNew,
+        ArrowKind::HeavyArrow,
         Point { x: 0., y: 0. },
         Point { x: 30., y: 40. },
         5.,
@@ -172,7 +172,7 @@ fn diagonal_motion_and_transformed_bounds() {
 }
 
 #[test]
-fn all_38_projectile_kinds_have_specs_and_slug_roundtrip() {
+fn all_projectile_kinds_have_specs_and_slug_roundtrip() {
     assert_eq!(ProjectileKind::ALL.len(), 38);
     let mut counts = [0usize; 5];
     for kind in ProjectileKind::ALL {
@@ -191,7 +191,7 @@ fn all_38_projectile_kinds_have_specs_and_slug_roundtrip() {
 }
 
 #[test]
-fn curves_keep_class_specific_step_and_destroy_order() {
+fn curves_keep_their_step_and_impact_order() {
     let start = Point { x: 0., y: 0. };
     let end = Point { x: 100., y: 0. };
     let run = |kind| {
@@ -205,39 +205,39 @@ fn curves_keep_class_specific_step_and_destroy_order() {
         }
         panic!("no completion")
     };
-    let (n, step) = run(CurveKind::ArrowLauncher);
+    let (n, step) = run(CurveKind::ArcingArrow);
     assert_eq!(n, 34);
     assert_eq!(step.position, end);
-    assert_eq!(step.completion, Completion::RequestAfterWrite);
+    assert_eq!(step.completion, Completion::ImpactAfterMove);
     let (n, step) = run(CurveKind::HomeBrew);
     assert_eq!(n, 42);
     assert!(step.position.x > end.x);
-    assert_eq!(step.completion, Completion::RequestBeforeWrite);
-    assert_eq!(run(CurveKind::Molotov).0, 84);
+    assert_eq!(step.completion, Completion::ImpactBeforeMove);
+    assert_eq!(run(CurveKind::ThrownBottle).0, 84);
 
-    // Verify all 10 curve classes' completion ordering.
+    // Verify all 10 curve kinds' impact order.
     for after in [
-        CurveKind::ArrowLauncher,
+        CurveKind::ArcingArrow,
         CurveKind::Skybolt,
         CurveKind::Artillery,
         CurveKind::Razorleaf,
         CurveKind::WickedStaff,
     ] {
-        assert_eq!(after.completion_order(), Completion::RequestAfterWrite);
+        assert_eq!(after.completion_order(), Completion::ImpactAfterMove);
     }
     for before in [
         CurveKind::Bomb,
         CurveKind::ArsonBomb,
         CurveKind::BioBomb,
         CurveKind::HomeBrew,
-        CurveKind::Molotov,
+        CurveKind::ThrownBottle,
     ] {
-        assert_eq!(before.completion_order(), Completion::RequestBeforeWrite);
+        assert_eq!(before.completion_order(), Completion::ImpactBeforeMove);
     }
 }
 
 #[test]
-fn curve_molotov_frame0_quirk_and_before_write_destroy_position() {
+fn thrown_bottle_launch_speed_and_impact_before_move() {
     let clk = clock(60, Speed::Normal);
     let timing = FrameTiming::from_clock(clk);
     let mut rng = Well512::seeded(11);
@@ -247,36 +247,41 @@ fn curve_molotov_frame0_quirk_and_before_write_destroy_position() {
         y: 377.0,
     };
 
-    // Initial launch tick runs at `0.012 * 2 = 0.024`, then the arming timer resets to `0.012`.
-    let mut molotov =
-        ActiveProjectile::spawn_molotov(ProjectileTeam::Player, origin, target, clk, &mut rng);
-    // Molotov does NOT overwrite `target.x` to 1025.
-    assert_eq!(molotov.target.x, 1005.0);
-    assert!((molotov.speed - 0.024).abs() < 1e-12);
+    // Initial launch tick runs at `0.012 * 2 = 0.024`, then the launch timer resets to `0.012`.
+    let mut thrown_bottle = ActiveProjectile::spawn_thrown_bottle(
+        ProjectileTeam::Player,
+        origin,
+        target,
+        clk,
+        &mut rng,
+    );
+    // ThrownBottle does not aim at x = 1025.
+    assert_eq!(thrown_bottle.target.x, 1005.0);
+    assert!((thrown_bottle.speed - 0.024).abs() < 1e-12);
 
-    // Shrink sprite scale to 0 so we test pure Bezier `t >= 1.0` arrival without early bbox hit.
-    molotov.image_xscale = 0.0;
-    molotov.image_yscale = 0.0;
+    // Shrink the outline to 0 so we test pure Bezier `t >= 1.0` arrival without an early hit.
+    thrown_bottle.scale_x = 0.0;
+    thrown_bottle.scale_y = 0.0;
 
     // Frame 0: steps at `0.024`.
     assert_eq!(
-        molotov.step(clk, timing, None, &mut rng),
+        thrown_bottle.step(clk, timing, None, &mut rng),
         StepResult::Flying
     );
-    // Frame 1: arming timer fires before the step and resets speed to unscaled `0.012`.
-    assert!(molotov.advance_arming_timer(clk));
-    assert!((molotov.speed - 0.012).abs() < 1e-12);
+    // Frame 1: launch timer fires before the step and resets speed to unscaled `0.012`.
+    assert!(thrown_bottle.advance_launch_timer(clk));
+    assert!((thrown_bottle.speed - 0.012).abs() < 1e-12);
 
-    // Pure `t >= 1.0` completion without `collision_circle` is 1 + 82 = 83 steps
+    // Pure `t >= 1.0` completion without a hit check is 1 + 82 = 83 steps
     // (0.024 + 82 * 0.012 = 1.008 >= 1.0). Test with a Curve directly to verify 83 vs 84.
-    let mut curve = Curve::new(CurveKind::Molotov, origin, target, 0.75, clk).unwrap();
-    curve.set_speed(0.012 * clk.room_scale());
+    let mut curve = Curve::new(CurveKind::ThrownBottle, origin, target, 0.75, clk).unwrap();
+    curve.set_speed(0.012 * clk.tick_scale());
     let mut steps = 0;
     let mut prev_pos = origin;
     let mut final_step = None;
     for tick in 0..100 {
         if tick == 1 {
-            curve.apply_arming_timer(origin, ProjectileTeam::Player, clk);
+            curve.apply_launch_timer(origin, ProjectileTeam::Player, clk);
         }
         let s = curve.step();
         steps += 1;
@@ -288,8 +293,8 @@ fn curve_molotov_frame0_quirk_and_before_write_destroy_position() {
     }
     assert_eq!(steps, 83);
     let (prev_pos, final_s) = final_step.unwrap();
-    assert_eq!(final_s.completion, Completion::RequestBeforeWrite);
-    // BeforeWrite reports the previous frame's position while final write overshoots.
+    assert_eq!(final_s.completion, Completion::ImpactBeforeMove);
+    // ImpactBeforeMove reports the previous frame's position because the last move overshoots.
     assert!(prev_pos.x < target.x);
     assert!(final_s.position.x > target.x);
 }
@@ -313,7 +318,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
         clk60,
         &mut rng,
     );
-    // 1 for `strength` + 1 for `curve_dir`.
+    // 1 for `strength` + 1 for `bend`.
     assert_eq!(rng.calls - before, 2);
 
     let before = rng.calls;
@@ -330,12 +335,12 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
         clk60,
         &mut rng,
     );
-    // Fixed `curve_dir = -1`: 1 for `strength`.
+    // Fixed `bend = -1`: 1 for `strength`.
     assert_eq!(rng.calls - before, 1);
 
-    // `ArrowLauncher` checks collision circle around `(target_x, target_y, 30)` before advancing `t`.
+    // `ArcingArrow` checks collision circle around `(target_x, target_y, 30)` before advancing `t`.
     let mut launcher = ActiveProjectile::spawn(
-        ProjectileKind::ArrowLauncher,
+        ProjectileKind::ArcingArrow,
         ProjectileTeam::Player,
         Point {
             x: 1010.0,
@@ -355,24 +360,24 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     assert_eq!(rng.calls - before, 1);
     match res {
         StepResult::Impact {
-            destroy_position,
-            impact_sprite,
+            impact_position,
+            impact_variant,
             ..
         } => {
-            // Did not advance `t` before destroying.
+            // Did not advance `t` before the impact.
             assert_eq!(
-                destroy_position,
+                impact_position,
                 Point {
                     x: 1010.0,
                     y: 377.0
                 }
             );
-            assert!(impact_sprite.is_some());
+            assert!(impact_variant.is_some());
         }
         other => panic!("expected collision impact, got {other:?}"),
     }
 
-    // `Razorleaf` double-scaling quirk:
+    // `Razorleaf` launch speed:
     // At 60 FPS (`s=2`): starts at `0.015 * 4 = 0.06`, decelerates by `0.002`/step down to `0.04`.
     let mut rl60 = ActiveProjectile::spawn_razorleaf(
         ProjectileTeam::Player,
@@ -390,15 +395,15 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
         StepResult::Flying
     );
     assert!((rl60.speed - 0.058).abs() < 1e-12);
-    // Arming timer preserves speed for Razorleaf.
-    assert!(rl60.advance_arming_timer(clk60));
+    // Launch timer keeps the speed for Razorleaf.
+    assert!(rl60.advance_launch_timer(clk60));
     assert!((rl60.speed - 0.058).abs() < 1e-12);
     for _ in 0..12 {
         let _ = rl60.step(clk60, timing60, None, &mut rng);
     }
     assert!((rl60.speed - 0.04).abs() < 1e-12);
 
-    // At 120 FPS (`s=1`): starts at `0.015 < speed_end (0.02)`, so no deceleration occurs.
+    // At 120 FPS (`s=1`): starts at `0.015 < final_speed (0.02)`, so no deceleration occurs.
     let timing120 = FrameTiming::from_clock(clk120);
     let mut rl120 = ActiveProjectile::spawn_razorleaf(
         ProjectileTeam::Player,
@@ -419,18 +424,18 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
 }
 
 #[test]
-fn linear_arrow_new_impact_rng_and_bomb_cannon_decel() {
+fn heavy_arrow_impact_and_spinning_bomb_deceleration() {
     let clk = clock(60, Speed::Normal);
     let timing = FrameTiming::from_clock(clk);
     let mut rng = CountingRng::new(Well512::seeded(42));
 
-    // `ArrowNew` has R=40 and computes an impact effect X offset.
+    // `HeavyArrow` has R=40 and computes an impact effect X offset.
     let target = Point {
         x: 1005.0,
         y: 377.0,
     };
-    let mut arrow_new = ActiveProjectile::spawn(
-        ProjectileKind::ArrowNew,
+    let mut heavy_arrow = ActiveProjectile::spawn(
+        ProjectileKind::HeavyArrow,
         ProjectileTeam::Player,
         Point { x: 966.0, y: 377.0 }, // 39 px away -> within R=40
         target,
@@ -440,24 +445,24 @@ fn linear_arrow_new_impact_rng_and_bomb_cannon_decel() {
         &mut rng,
     );
     let before = rng.calls;
-    let res = arrow_new.step(clk, timing, None, &mut rng);
+    let res = heavy_arrow.step(clk, timing, None, &mut rng);
     assert_eq!(rng.calls - before, 2);
     match res {
         StepResult::Impact {
-            impact_sprite,
-            arrow_new_effect_x,
+            impact_variant,
+            impact_effect_x,
             ..
         } => {
-            assert_eq!(impact_sprite, None);
-            let fx_x = arrow_new_effect_x.expect("ArrowNew computes effect X");
+            assert_eq!(impact_variant, None);
+            let fx_x = impact_effect_x.expect("HeavyArrow computes effect X");
             assert!((target.x - 52.0..=target.x - 42.0).contains(&fx_x));
         }
-        other => panic!("expected ArrowNew impact, got {other:?}"),
+        other => panic!("expected HeavyArrow impact, got {other:?}"),
     }
 
-    // `BombCannon` decelerates by `0.1 * room_scale` down to `10.0` and spins `12 * room_scale`.
-    let mut canon = ActiveProjectile::spawn(
-        ProjectileKind::BombCannon,
+    // `SpinningBomb` decelerates by `0.1 * tick_scale` down to `10.0` and spins `12 * tick_scale`.
+    let mut bomb = ActiveProjectile::spawn(
+        ProjectileKind::SpinningBomb,
         ProjectileTeam::Player,
         Point { x: 165.0, y: 377.0 },
         target,
@@ -466,22 +471,22 @@ fn linear_arrow_new_impact_rng_and_bomb_cannon_decel() {
         clk,
         &mut rng,
     );
-    assert!((canon.speed - 10.4).abs() < 1e-12);
-    let initial_angle = canon.image_angle;
-    assert_eq!(canon.step(clk, timing, None, &mut rng), StepResult::Flying);
-    assert!((canon.speed - 10.2).abs() < 1e-12);
-    assert!((canon.image_angle - (initial_angle + 24.0)).abs() < 1e-12);
-    assert_eq!(canon.step(clk, timing, None, &mut rng), StepResult::Flying);
-    assert!((canon.speed - 10.0).abs() < 1e-12);
+    assert!((bomb.speed - 10.4).abs() < 1e-12);
+    let initial_angle = bomb.draw_angle;
+    assert_eq!(bomb.step(clk, timing, None, &mut rng), StepResult::Flying);
+    assert!((bomb.speed - 10.2).abs() < 1e-12);
+    assert!((bomb.draw_angle - (initial_angle + 24.0)).abs() < 1e-12);
+    assert_eq!(bomb.step(clk, timing, None, &mut rng), StepResult::Flying);
+    assert!((bomb.speed - 10.0).abs() < 1e-12);
     // At 10.0, `speed >= 10.0` triggers one last decrement to 9.8, then stops decelerating.
-    assert_eq!(canon.step(clk, timing, None, &mut rng), StepResult::Flying);
-    assert!((canon.speed - 9.8).abs() < 1e-12);
-    assert_eq!(canon.step(clk, timing, None, &mut rng), StepResult::Flying);
-    assert!((canon.speed - 9.8).abs() < 1e-12);
+    assert_eq!(bomb.step(clk, timing, None, &mut rng), StepResult::Flying);
+    assert!((bomb.speed - 9.8).abs() < 1e-12);
+    assert_eq!(bomb.step(clk, timing, None, &mut rng), StepResult::Flying);
+    assert!((bomb.speed - 9.8).abs() < 1e-12);
 }
 
 #[test]
-fn wave_node_and_wasp_harmonic_motion_and_rng() {
+fn wave_orb_and_wasp_motion_and_rng() {
     let clk = clock(60, Speed::Normal);
     let timing = FrameTiming::from_clock(clk);
     let mut rng = CountingRng::new(Well512::seeded(99));
@@ -491,10 +496,10 @@ fn wave_node_and_wasp_harmonic_motion_and_rng() {
         y: 377.0,
     };
 
-    // `Node`: 3 HSV draws on create (3 * 2 = 6 `next_u32()` calls), `image_angle = 0`, R=70.
+    // `WaveOrb`: 3 HSV draws on launch (3 * 2 = 6 `next_u32()` calls), `draw_angle = 0`, R=70.
     let before = rng.calls;
-    let mut node = ActiveProjectile::spawn(
-        ProjectileKind::Node,
+    let mut wave_orb = ActiveProjectile::spawn(
+        ProjectileKind::WaveOrb,
         ProjectileTeam::Player,
         origin,
         target,
@@ -504,20 +509,26 @@ fn wave_node_and_wasp_harmonic_motion_and_rng() {
         &mut rng,
     );
     assert_eq!(rng.calls - before, 6);
-    assert_eq!(node.image_angle, 0.0);
+    assert_eq!(wave_orb.draw_angle, 0.0);
 
     // Frame 0: `oscillating` is false, flies straight along `base_direction = 0`.
-    assert_eq!(node.step(clk, timing, None, &mut rng), StepResult::Flying);
-    assert_eq!(node.direction_deg, 0.0);
+    assert_eq!(
+        wave_orb.step(clk, timing, None, &mut rng),
+        StepResult::Flying
+    );
+    assert_eq!(wave_orb.direction_deg, 0.0);
 
-    // Frame 1: frame-1 arming step sets `oscillating = true`, then the step advances `elapsed += 2.0`.
-    assert!(node.advance_arming_timer(clk));
-    assert_eq!(node.step(clk, timing, None, &mut rng), StepResult::Flying);
+    // Frame 1: the launch timer sets `oscillating = true`, then the step advances `elapsed += 2.0`.
+    assert!(wave_orb.advance_launch_timer(clk));
+    assert_eq!(
+        wave_orb.step(clk, timing, None, &mut rng),
+        StepResult::Flying
+    );
     let expected_dir = 30.0 * (2.0_f64 * 0.07).sin();
-    assert!((node.direction_deg - expected_dir).abs() < 1e-12);
-    assert_eq!(node.image_angle, 0.0);
+    assert!((wave_orb.direction_deg - expected_dir).abs() < 1e-12);
+    assert_eq!(wave_orb.draw_angle, 0.0);
 
-    // `Wasp`: 0 create draws, amp=10, freq=0.25, `image_angle = direction`, R=50.
+    // `Wasp`: 0 launch draws, amp=10, freq=0.25, `draw_angle = direction`, R=50.
     let before = rng.calls;
     let mut wasp = ActiveProjectile::spawn(
         ProjectileKind::Wasp,
@@ -530,24 +541,24 @@ fn wave_node_and_wasp_harmonic_motion_and_rng() {
         &mut rng,
     );
     assert_eq!(rng.calls - before, 0);
-    assert!(wasp.advance_arming_timer(clk));
+    assert!(wasp.advance_launch_timer(clk));
     assert_eq!(wasp.step(clk, timing, None, &mut rng), StepResult::Flying);
     let expected_wasp_dir = 10.0 * (2.0_f64 * 0.25).sin();
     assert!((wasp.direction_deg - expected_wasp_dir).abs() < 1e-12);
-    assert!((wasp.image_angle - expected_wasp_dir).abs() < 1e-12);
+    assert!((wasp.draw_angle - expected_wasp_dir).abs() < 1e-12);
 }
 
 #[test]
-fn lerp_family_blob_homing_butterfly_and_skull_flip() {
+fn homing_orb_fluttering_shot_and_flipping_shot() {
     let clk60 = clock(60, Speed::Normal);
     let clk120 = clock(120, Speed::Normal);
     let timing60 = FrameTiming::from_clock(clk60);
     let timing120 = FrameTiming::from_clock(clk120);
     let mut rng = Well512::seeded(55);
 
-    // `Blob` homing: `room_speed < 70 ? 0.04 : 0.055`, destroys with `RemovedWithoutImpact` if parent missing.
-    let mut blob60 = ActiveProjectile::spawn(
-        ProjectileKind::Blob,
+    // `HomingOrb` homing: `room_speed < 70 ? 0.04 : 0.055`, disappears without its item.
+    let mut orb60 = ActiveProjectile::spawn(
+        ProjectileKind::HomingOrb,
         ProjectileTeam::Player,
         Point { x: 500.0, y: 377.0 },
         Point { x: 165.0, y: 377.0 },
@@ -556,57 +567,57 @@ fn lerp_family_blob_homing_butterfly_and_skull_flip() {
         clk60,
         &mut rng,
     );
-    let parent = Point { x: 165.0, y: 377.0 };
+    let home = Point { x: 165.0, y: 377.0 };
     assert_eq!(
-        blob60.step(clk60, timing60, Some(parent), &mut rng),
+        orb60.step(clk60, timing60, Some(home), &mut rng),
         StepResult::Flying
     );
     // lerp(20.0, 3.0, 0.04) = 19.32
-    assert!((blob60.speed - 19.32).abs() < 1e-12);
+    assert!((orb60.speed - 19.32).abs() < 1e-12);
     assert_eq!(
-        blob60.step(clk60, timing60, None, &mut rng),
+        orb60.step(clk60, timing60, None, &mut rng),
         StepResult::RemovedWithoutImpact
     );
 
-    let mut blob120 = ActiveProjectile::spawn(
-        ProjectileKind::Blob,
+    let mut orb120 = ActiveProjectile::spawn(
+        ProjectileKind::HomingOrb,
         ProjectileTeam::Player,
         Point { x: 500.0, y: 377.0 },
-        parent,
+        home,
         20.0, // scaled = 20.0 at 120 FPS
         1.0,
         clk120,
         &mut rng,
     );
     assert_eq!(
-        blob120.step(clk120, timing120, Some(parent), &mut rng),
+        orb120.step(clk120, timing120, Some(home), &mut rng),
         StepResult::Flying
     );
     // lerp(20.0, 3.0, 0.055) = 19.065
-    assert!((blob120.speed - 19.065).abs() < 1e-12);
+    assert!((orb120.speed - 19.065).abs() < 1e-12);
 
-    // When Blob reaches parent, `triggers_destroy_damage` is false.
-    let mut blob_hit = ActiveProjectile::spawn(
-        ProjectileKind::Blob,
+    // When a HomingOrb reaches its item, `deals_impact_damage` is false.
+    let mut orb_hit = ActiveProjectile::spawn(
+        ProjectileKind::HomingOrb,
         ProjectileTeam::Player,
         Point { x: 170.0, y: 377.0 },
-        parent,
+        home,
         10.0,
         1.0,
         clk60,
         &mut rng,
     );
-    match blob_hit.step(clk60, timing60, Some(parent), &mut rng) {
+    match orb_hit.step(clk60, timing60, Some(home), &mut rng) {
         StepResult::Impact {
-            triggers_destroy_damage,
+            deals_impact_damage,
             ..
-        } => assert!(!triggers_destroy_damage),
-        other => panic!("expected Blob return impact, got {other:?}"),
+        } => assert!(!deals_impact_damage),
+        other => panic!("expected HomingOrb return impact, got {other:?}"),
     }
 
-    // `Butterfly` lerps toward 2.0 by `0.1 * s`, and animation end resets speed to 10.0.
-    let mut butterfly = ActiveProjectile::spawn(
-        ProjectileKind::Butterfly,
+    // `FlutteringShot` lerps toward 2.0 by `0.1 * s`, and a wing beat sets speed to 10.0.
+    let mut fluttering_shot = ActiveProjectile::spawn(
+        ProjectileKind::FlutteringShot,
         ProjectileTeam::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
@@ -619,17 +630,17 @@ fn lerp_family_blob_homing_butterfly_and_skull_flip() {
         &mut rng,
     );
     assert_eq!(
-        butterfly.step(clk60, timing60, None, &mut rng),
+        fluttering_shot.step(clk60, timing60, None, &mut rng),
         StepResult::Flying
     );
     // lerp(20.0, 2.0, 0.2) = 16.4
-    assert!((butterfly.speed - 16.4).abs() < 1e-12);
-    butterfly.trigger_animation_end();
-    assert_eq!(butterfly.speed, 10.0);
+    assert!((fluttering_shot.speed - 16.4).abs() < 1e-12);
+    fluttering_shot.trigger_animation_end();
+    assert_eq!(fluttering_shot.speed, 10.0);
 
-    // `Skull` flying leftward (`direction = 180°`) flips `image_yscale` negative.
-    let mut skull = ActiveProjectile::spawn(
-        ProjectileKind::Skull,
+    // `FlippingShot` flying leftward (`direction = 180°`) flips `scale_y` negative.
+    let mut flipping_shot = ActiveProjectile::spawn(
+        ProjectileKind::FlippingShot,
         ProjectileTeam::Enemy,
         Point {
             x: 1060.0,
@@ -642,10 +653,10 @@ fn lerp_family_blob_homing_butterfly_and_skull_flip() {
         &mut rng,
     );
     assert_eq!(
-        skull.step(clk60, timing60, None, &mut rng),
+        flipping_shot.step(clk60, timing60, None, &mut rng),
         StepResult::Flying
     );
-    assert_eq!(skull.image_yscale, -1.0);
+    assert_eq!(flipping_shot.scale_y, -1.0);
 }
 
 #[test]
@@ -685,7 +696,7 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
     );
     // 20.0 * (1 - 0.02 * 2) = 19.2; spin = 10 * (1/60) * 120 = 20 deg.
     assert!((card.speed - 19.2).abs() < 1e-12);
-    assert!((card.image_angle - 20.0).abs() < 1e-12);
+    assert!((card.draw_angle - 20.0).abs() < 1e-12);
 
     // At 120 FPS timing, drag and spin per frame are halved.
     let mut card_fast = ActiveProjectile::spawn(
@@ -703,11 +714,11 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
         StepResult::Flying
     );
     assert!((card_fast.speed - 19.6).abs() < 1e-12);
-    assert!((card_fast.image_angle - 10.0).abs() < 1e-12);
+    assert!((card_fast.draw_angle - 10.0).abs() < 1e-12);
 
-    // `DarkHand` accelerates by `1 + 0.02 * (120 / fps)` up to cap 25.0 with no spin.
-    let mut hand = ActiveProjectile::spawn(
-        ProjectileKind::DarkHand,
+    // `AcceleratingShot` accelerates by `1 + 0.02 * (120 / fps)` up to cap 25.0 with no spin.
+    let mut shot = ActiveProjectile::spawn(
+        ProjectileKind::AcceleratingShot,
         ProjectileTeam::Player,
         origin,
         target,
@@ -717,24 +728,24 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
         &mut rng,
     );
     assert_eq!(
-        hand.step(clk, timing_60, None, &mut rng),
+        shot.step(clk, timing_60, None, &mut rng),
         StepResult::Flying
     );
     // 24.0 * 1.04 = 24.96 (< 25.0), no spin.
-    assert!((hand.speed - 24.96).abs() < 1e-12);
-    assert_eq!(hand.image_angle, 0.0);
+    assert!((shot.speed - 24.96).abs() < 1e-12);
+    assert_eq!(shot.draw_angle, 0.0);
     // Next step crosses 25.0 (`24.96 * 1.04 = 25.9584`), then stops accelerating.
     assert_eq!(
-        hand.step(clk, timing_60, None, &mut rng),
+        shot.step(clk, timing_60, None, &mut rng),
         StepResult::Flying
     );
-    let capped_speed = hand.speed;
+    let capped_speed = shot.speed;
     assert!(capped_speed >= 25.0);
     assert_eq!(
-        hand.step(clk, timing_60, None, &mut rng),
+        shot.step(clk, timing_60, None, &mut rng),
         StepResult::Flying
     );
-    assert_eq!(hand.speed, capped_speed);
+    assert_eq!(shot.speed, capped_speed);
 }
 
 #[test]
@@ -766,7 +777,7 @@ fn impact_roll_precedes_bleed_bonus_and_shield_absorption() {
 
 #[test]
 fn ordinary_arrow_from_destination_draw_to_hp_write() {
-    // Start at destination assignment. No other objects consume draws in this test.
+    // Start at destination assignment. Nothing else consumes draws in this test.
     let mut rng = Well512::seeded(42);
     let target = destination(900., &mut rng);
     assert_eq!(target.y, 572.);
@@ -791,7 +802,7 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
         let arrived = arrow.arrived(Bounds { min: p, max: p });
         assert_eq!(arrived, tick == 7);
         if arrived {
-            assert_eq!(arrow_impact_sprite(&mut rng), 2);
+            assert_eq!(roll_impact_variant(&mut rng), 2);
             let hit = payload.impact(&mut rng, 2., 0., Rounding::NearestEven);
             assert_eq!(hit.roll, 38);
             health.direct(hit.requested, 0.);

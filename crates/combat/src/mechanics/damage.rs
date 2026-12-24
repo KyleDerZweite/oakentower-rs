@@ -24,18 +24,22 @@ impl Health {
 /// Outcome of a single damage application.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DamageResult {
-    /// Total requested damage passed into the handler.
+    /// Total requested damage before Shield.
     pub requested: f64,
     /// Portion absorbed by standing `shield`.
     pub shield_absorbed: f64,
     /// Portion subtracted from `hp` (may push `hp` negative; overkill is not clamped).
     pub hp_lost: f64,
     /// Whether this hit contributes to damage totals.
-    pub count_damage: bool,
+    pub counts_toward_totals: bool,
 }
 
 /// Applies direct damage, absorbing against shield before reducing HP.
-pub fn apply_direct_damage(health: &mut Health, amount: f64, count_damage: bool) -> DamageResult {
+pub fn apply_direct_damage(
+    health: &mut Health,
+    amount: f64,
+    counts_toward_totals: bool,
+) -> DamageResult {
     if health.shield > 0.0 {
         let before = health.shield;
         let remainder = amount - before;
@@ -51,7 +55,7 @@ pub fn apply_direct_damage(health: &mut Health, amount: f64, count_damage: bool)
             requested: amount,
             shield_absorbed,
             hp_lost,
-            count_damage,
+            counts_toward_totals,
         }
     } else {
         health.hp -= amount;
@@ -59,7 +63,7 @@ pub fn apply_direct_damage(health: &mut Health, amount: f64, count_damage: bool)
             requested: amount,
             shield_absorbed: 0.0,
             hp_lost: amount,
-            count_damage,
+            counts_toward_totals,
         }
     }
 }
@@ -71,7 +75,7 @@ pub fn apply_poison_damage(health: &mut Health, poison_stacks: f64) -> DamageRes
         requested: poison_stacks,
         shield_absorbed: 0.0,
         hp_lost: poison_stacks,
-        count_damage: true,
+        counts_toward_totals: true,
     }
 }
 
@@ -154,7 +158,7 @@ mod tests {
                 requested: 10.0,
                 shield_absorbed: 10.0,
                 hp_lost: 0.0,
-                count_damage: true,
+                counts_toward_totals: true,
             }
         );
         assert_eq!(
@@ -172,7 +176,7 @@ mod tests {
                 requested: 35.0,
                 shield_absorbed: 5.0,
                 hp_lost: 30.0,
-                count_damage: false,
+                counts_toward_totals: false,
             }
         );
         assert_eq!(
@@ -197,7 +201,7 @@ mod tests {
                 requested: 25.0,
                 shield_absorbed: 0.0,
                 hp_lost: 25.0,
-                count_damage: true,
+                counts_toward_totals: true,
             }
         );
         assert_eq!(

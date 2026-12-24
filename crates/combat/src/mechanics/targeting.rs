@@ -11,7 +11,7 @@ pub const PROJECTILE_TARGET_Y_MAX: i64 = 575;
 
 /// Draws a projectile destination Y coordinate.
 pub fn draw_projectile_y_target(rng: &mut impl Random) -> i64 {
-    draws::irandom_range(rng, PROJECTILE_TARGET_Y_MIN, PROJECTILE_TARGET_Y_MAX)
+    draws::int_range(rng, PROJECTILE_TARGET_Y_MIN, PROJECTILE_TARGET_Y_MAX)
 }
 
 /// Number of enemy items targeted per Icicle trigger at `star`.
@@ -31,10 +31,10 @@ pub fn pick_icicle_target<T: Copy>(
     frozen: &[T],
 ) -> Option<(T, bool)> {
     if !unfrozen.is_empty() {
-        let idx = draws::irandom(rng, (unfrozen.len() - 1) as i64) as usize;
+        let idx = draws::int_up_to(rng, (unfrozen.len() - 1) as i64) as usize;
         Some((unfrozen[idx], false))
     } else if !frozen.is_empty() {
-        let idx = draws::irandom(rng, (frozen.len() - 1) as i64) as usize;
+        let idx = draws::int_up_to(rng, (frozen.len() - 1) as i64) as usize;
         Some((frozen[idx], true))
     } else {
         None

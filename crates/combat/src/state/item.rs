@@ -32,7 +32,7 @@ pub struct CombatItem {
     pub has_dagger_tag: bool,
     pub is_goblin: bool,
     pub intrinsic_lifesteal: bool,
-    pub has_soc_override: bool,
+    pub has_start_of_combat: bool,
     pub is_astral_hammer: bool,
     pub projectile_kind: Option<ProjectileKind>,
     pub projectile_base_speed: f64,

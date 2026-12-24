@@ -187,7 +187,7 @@ pub struct ShockTickResult {
     pub remaining_shock: f64,
 }
 
-/// Per-tower timed debuff alarm state.
+/// Per-tower timed debuff timers.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct StatusTimers {
     pub burn_timer: Option<f64>,
@@ -365,7 +365,7 @@ impl StatusTimers {
 
 /// Consumes the status visual-effect RNG draw.
 pub fn status_vfx_draw(rng: &mut impl Random) -> i64 {
-    draws::irandom_range(rng, 1, 4)
+    draws::int_range(rng, 1, 4)
 }
 
 #[cfg(test)]
@@ -408,7 +408,7 @@ mod tests {
         timers.apply_burn(&mut pools, 5.0, c1, []);
         assert_eq!(timers.burn_timer, Some(30.0));
 
-        // Advance 10 frames, then add more Burn: alarm must NOT reset.
+        // Advance 10 frames, then add more Burn: the timer must not reset.
         for _ in 0..10 {
             assert!(
                 timers

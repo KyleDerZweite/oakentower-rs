@@ -73,7 +73,7 @@ impl FreezeState {
     }
 
     /// Advances Freeze duration by one frame, returning `true` when it expires.
-    pub fn tick_alarm(&mut self) -> bool {
+    pub fn tick_timer(&mut self) -> bool {
         let Some(rem) = self.remaining_frames else {
             return false;
         };
@@ -159,7 +159,7 @@ mod tests {
             }
             // Normal per-frame decrement
             cooldown_timer = cooldown_timer.map(|v| v - 1.0);
-            freeze.tick_alarm();
+            freeze.tick_timer();
         }
         assert!(multicast_fired, "Freeze must not pause multicast timer");
         assert_eq!(
@@ -176,7 +176,7 @@ mod tests {
         let mut freeze = FreezeState::new();
         freeze.apply_or_refresh(c1);
         for _ in 0..50 {
-            assert!(!freeze.tick_alarm());
+            assert!(!freeze.tick_timer());
         }
         assert_eq!(freeze.remaining_frames, Some(70.0));
         freeze.apply_or_refresh(c1);

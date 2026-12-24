@@ -164,7 +164,7 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     let max_picks = picks.min(pool.len());
     let mut chosen = Vec::with_capacity(max_picks);
     for _ in 0..max_picks {
-        let pick = draws::irandom(&mut state.rng, (pool.len() - 1) as i64) as usize;
+        let pick = draws::int_up_to(&mut state.rng, (pool.len() - 1) as i64) as usize;
         chosen.push(pool.swap_remove(pick));
     }
     for idx in chosen {

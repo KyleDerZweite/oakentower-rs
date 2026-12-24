@@ -16,7 +16,7 @@ impl Clock {
     pub fn rate(self) -> f64 {
         f64::from(self.room_speed.get())
     }
-    pub fn room_scale(self) -> f64 {
+    pub fn tick_scale(self) -> f64 {
         120.0 / self.rate()
     }
     pub fn speedup(self) -> f64 {
@@ -27,17 +27,17 @@ impl Clock {
     }
 }
 
-/// One instance's countdown alarm cells.
+/// Independent countdown timers.
 #[derive(Clone, Debug)]
-pub struct Alarms(pub [i32; 12]);
+pub struct Timers<const N: usize>(pub [i32; N]);
 
-impl Default for Alarms {
+impl<const N: usize> Default for Timers<N> {
     fn default() -> Self {
-        Self([-1; 12])
+        Self([-1; N])
     }
 }
 
-impl Alarms {
+impl<const N: usize> Timers<N> {
     pub fn advance(&mut self, index: usize) -> bool {
         let cell = &mut self.0[index];
         if *cell < 0 {
@@ -49,14 +49,14 @@ impl Alarms {
 }
 
 #[test]
-fn alarm_rearms_and_zero_expires_without_a_callback() {
-    let mut alarms = Alarms::default();
-    alarms.0[3] = 1;
-    assert!(alarms.advance(3));
-    assert_eq!(alarms.0[3], 0);
-    alarms.0[3] = 2;
-    assert!(!alarms.advance(3));
-    assert!(alarms.advance(3));
-    assert!(!alarms.advance(3));
-    assert_eq!(alarms.0[3], -1);
+fn timer_rearms_and_zero_expires_without_a_callback() {
+    let mut timers = Timers::<4>::default();
+    timers.0[3] = 1;
+    assert!(timers.advance(3));
+    assert_eq!(timers.0[3], 0);
+    timers.0[3] = 2;
+    assert!(!timers.advance(3));
+    assert!(timers.advance(3));
+    assert!(!timers.advance(3));
+    assert_eq!(timers.0[3], -1);
 }

@@ -48,7 +48,7 @@ impl TypedItemCatalog {
     }
 
     /// Overlay optional item metadata (`activation_priority`,
-    /// `has_soc_override`, `projectile` bbox/speed) from a JSON file.
+    /// `has_start_of_combat`, `projectile` bbox/speed) from a JSON file.
     pub fn load_item_metadata_json(&mut self, path: &Path) -> Result<(), String> {
         let raw = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         self.load_item_metadata_str(&raw)
@@ -79,8 +79,8 @@ impl TypedItemCatalog {
                     .map_err(|_| format!("activation_priority out of u32 range for '{slug}'"))?;
                 def.activation_priority = Some(ActivationPriority::new(id_u32));
             }
-            if let Some(soc) = meta_obj.get("has_soc_override").and_then(Value::as_bool) {
-                def.has_soc_override = soc;
+            if let Some(soc) = meta_obj.get("has_start_of_combat").and_then(Value::as_bool) {
+                def.has_start_of_combat = soc;
             }
             if let Some(proj_val) = meta_obj.get("projectile") {
                 if proj_val.is_null() {
@@ -177,7 +177,7 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         tags,
         packs,
         intrinsic_lifesteal,
-        has_soc_override: false,
+        has_start_of_combat: false,
         projectile: None,
         star_stats,
         abilities,
@@ -232,10 +232,10 @@ fn parse_projectile_descriptor(value: &Value) -> Result<ProjectileDescriptor, St
     let obj = value
         .as_object()
         .ok_or("projectile descriptor must be a JSON object")?;
-    let class = obj
-        .get("class")
+    let kind = obj
+        .get("kind")
         .and_then(Value::as_str)
-        .ok_or("missing projectile.class")?
+        .ok_or("missing projectile.kind")?
         .to_owned();
     let base_speed = obj
         .get("base_speed")
@@ -253,7 +253,7 @@ fn parse_projectile_descriptor(value: &Value) -> Result<ProjectileDescriptor, St
     let bbox = parse_sprite_bbox(obj.get("bbox").ok_or("missing projectile.bbox")?)?;
 
     Ok(ProjectileDescriptor {
-        class,
+        kind,
         base_speed,
         scale,
         quadratic_tick_scale,
