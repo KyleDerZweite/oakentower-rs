@@ -293,7 +293,7 @@ pub(super) fn trigger_lost_fragment(
     if base_slow > 0.0 {
         let slow = base_slow / clock.speedup();
         let src = &mut state.tower_mut(owner).items[source_idx];
-        src.base_cooldown += slow;
+        // The penalty ends with the fight, so the base cooldown stays unchanged.
         src.active_cooldown += slow;
         if let Some(rem) = src.cooldown_timer.as_mut() {
             *rem += slow * clock.rate();

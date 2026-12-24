@@ -195,6 +195,7 @@ pub(crate) fn validate(board: &Board) -> Result<(), SearchError> {
         let s = &item.stats;
         let stats = [
             ("cooldown", s.cooldown),
+            ("cost", s.cost),
             ("damage", s.damage),
             ("crit", s.crit),
             ("shield", s.shield),
@@ -260,13 +261,11 @@ pub(crate) fn warnings(
     for perk in &board.perks {
         let id = perk.trim().to_ascii_lowercase();
         let number = id.strip_prefix("perk").and_then(|n| n.parse::<u8>().ok());
-        if config.is_rotation_perk(perk) {
-            continue;
-        }
         match number {
             // Healing Crits, Shield Crits and bonus Shock damage.
             Some(4 | 6 | 12) => push(Warning::UnmodelledPerk { perk: perk.clone() }),
             Some(0..=31) => {}
+            _ if config.is_rotation_perk(perk) => {}
             _ => push(Warning::UnknownPerk { perk: perk.clone() }),
         }
     }

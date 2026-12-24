@@ -122,7 +122,11 @@ impl CombatItem {
         self.base_shock + self.shock_temp
     }
 
+    /// Extra casts per activation. Elvish Orb cannot get any below star 3.
     pub fn bonus_multicast(&self) -> u32 {
+        if self.tier < 3 && self.slug == "elvish_orb" {
+            return 0;
+        }
         self.base_multicast.saturating_add(self.multicast_temp)
     }
 }

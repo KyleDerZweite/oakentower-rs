@@ -415,11 +415,13 @@ mod tests {
             .iter()
             .position(|i| i.slug == "lost_fragment")
             .unwrap();
-        let before_cd = state.player.items[lf_idx].base_cooldown;
+        let before_base = state.player.items[lf_idx].base_cooldown;
+        let before_active = state.player.items[lf_idx].active_cooldown;
         let before_timer = state.player.items[lf_idx].cooldown_timer.unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, lf_idx);
         let lf = &state.player.items[lf_idx];
-        assert!((lf.base_cooldown - before_cd - 2.0).abs() < 1e-9);
+        assert_eq!(lf.base_cooldown, before_base);
+        assert!((lf.active_cooldown - before_active - 2.0).abs() < 1e-9);
         assert!(
             (lf.cooldown_timer.unwrap() - before_timer - 2.0 * state.clock.rate()).abs() < 1e-9
         );
