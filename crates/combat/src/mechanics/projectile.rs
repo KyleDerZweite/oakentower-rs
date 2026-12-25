@@ -708,6 +708,7 @@ impl ProjectileKind {
         match self.curve_kind() {
             Some(curve) => curve.base_increment(),
             None if matches!(self, Self::FlippingShot) => 17.0,
+            None if matches!(self, Self::BatShot) => 18.0,
             None => 22.0,
         }
     }

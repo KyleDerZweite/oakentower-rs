@@ -823,6 +823,15 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
 /// Ticks from cast to hit for every row of a column and every target height.
 /// A projectile already moves on the tick of its cast.
 fn flight_ticks(kind: ProjectileKind, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
+    flight_ticks_at_speed(kind, kind.default_speed(), team, slots)
+}
+
+fn flight_ticks_at_speed(
+    kind: ProjectileKind,
+    speed: f64,
+    team: ProjectileTeam,
+    slots: [u16; 3],
+) -> Vec<u32> {
     let clk = clock(60, Speed::Double);
     let timing = FrameTiming::from_clock(clk);
     let mut ticks = Vec::new();
@@ -838,7 +847,7 @@ fn flight_ticks(kind: ProjectileKind, team: ProjectileTeam, slots: [u16; 3]) -> 
                 team,
                 slot_position(team, slot).unwrap(),
                 target,
-                kind.default_speed(),
+                speed,
                 1.0,
                 clk,
                 &mut rng,
@@ -857,21 +866,60 @@ fn flight_ticks(kind: ProjectileKind, team: ProjectileTeam, slots: [u16; 3]) -> 
 
 #[test]
 fn flight_times_cover_the_hits_seen_in_recorded_fights() {
-    use ProjectileKind::{Arrow, FlippingShot};
+    use ProjectileKind::{Arrow, BatShot, FlippingShot};
     use ProjectileTeam::{Enemy, Player};
     let (left, right) = ([0, 2, 4], [1, 3, 5]);
-    // (kind, team, column, earliest and latest recorded hit, median)
+    // (kind, speed, team, column, earliest and latest recorded hit, median, exact_earliest)
     let recorded = [
         // Dread: 53 hits from the front and 9 from the back.
-        (FlippingShot, Player, right, 39, 47, 39),
-        (FlippingShot, Player, left, 57, 63, 59),
+        (
+            FlippingShot,
+            FlippingShot.default_speed(),
+            Player,
+            right,
+            39,
+            47,
+            39,
+            true,
+        ),
+        (
+            FlippingShot,
+            FlippingShot.default_speed(),
+            Player,
+            left,
+            57,
+            63,
+            59,
+            true,
+        ),
         // Molten Bow: two hits from each column.
-        (Arrow, Enemy, left, 16, 17, 16),
-        (Arrow, Enemy, right, 19, 19, 19),
+        (Arrow, Arrow.default_speed(), Enemy, left, 16, 17, 16, true),
+        (Arrow, Arrow.default_speed(), Enemy, right, 19, 19, 19, true),
+        // War Bow: 9 hits from the enemy front column (middle row), 17 to 18 ticks, median 17.
+        (Arrow, 20.0, Enemy, left, 17, 18, 17, false),
+        // Bat Wing: 23 hits from the enemy back column (middle row), all 23 ticks.
+        (
+            BatShot,
+            BatShot.default_speed(),
+            Enemy,
+            right,
+            23,
+            23,
+            23,
+            false,
+        ),
     ];
-    for (kind, team, column, first, last, median) in recorded {
-        let ticks = flight_ticks(kind, team, column);
-        assert_eq!(ticks[0], first, "{kind:?} {column:?}: earliest hit");
+    for (kind, speed, team, column, first, last, median, exact_earliest) in recorded {
+        let ticks = flight_ticks_at_speed(kind, speed, team, column);
+        if exact_earliest {
+            assert_eq!(ticks[0], first, "{kind:?} {column:?}: earliest hit");
+        } else {
+            assert!(
+                ticks[0] <= first,
+                "{kind:?} {column:?}: earliest {} > recorded {first}",
+                ticks[0]
+            );
+        }
         assert!(ticks[ticks.len() - 1] >= last, "{kind:?} {column:?}");
         assert!(
             ticks[ticks.len() / 2].abs_diff(median) <= 1,
