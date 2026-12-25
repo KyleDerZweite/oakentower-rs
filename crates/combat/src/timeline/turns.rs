@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use crate::mechanics::projectile::ProjectileKind;
 use crate::state::CombatState;
 use crate::timeline::ordering::{ItemRef, global_item_order};
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 /// `>` marks a projectile kind and `#` a step of the fight itself. All other entries are items.
 /// Only the relative order matters. Items missing here act after the last entry.

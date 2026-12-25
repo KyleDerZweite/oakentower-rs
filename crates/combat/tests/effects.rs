@@ -3,9 +3,9 @@
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
 use oakentower_model::Rotation;
-use oakentower_otfr::{
-    BoardSnapshot, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
-    decode_fixture, encode_fixture,
+use oakentower_records::{
+    BoardSnapshot, EventKind, FightRecord, InitialState, ItemSnapshot, Observed, PrngSnapshot,
+    SlotSnapshot, decode, encode,
 };
 
 fn catalog() -> TypedItemCatalog {
@@ -342,12 +342,11 @@ fn rotation_survives_the_binary_format() {
     let (result, _) = CombatEngine::from_initial(&state, None, SimConfig::default())
         .unwrap()
         .run_with_summary();
-    let fixture = oakentower_otfr::CombatFixture {
-        header: oakentower_otfr::BuildHeader {
-            format_version: oakentower_otfr::OTFR_FORMAT_VERSION,
+    let record = FightRecord {
+        header: oakentower_records::BuildHeader {
             game_version: "v0.6.5.6".to_owned(),
             build_digest: [0; 32],
-            capture_source: oakentower_otfr::CaptureSource::Synthetic,
+            capture_source: oakentower_records::CaptureSource::Synthetic,
             captured_at_unix_ms: 0,
             match_id: String::new(),
             notes: String::new(),
@@ -356,7 +355,7 @@ fn rotation_survives_the_binary_format() {
         events: result.events,
         outcome: result.outcome,
     };
-    let decoded = decode_fixture(&encode_fixture(&fixture).unwrap()).unwrap();
+    let decoded: FightRecord = decode(&encode(&record).unwrap()).unwrap();
     assert_eq!(
         decoded.initial.player.items[0].rotation,
         Observed::Observed(Rotation::Right)
@@ -420,7 +419,7 @@ fn simultaneous_death_goes_to_the_player_and_marks_the_tie() {
     let result = CombatEngine::from_initial(&state, None, SimConfig::default())
         .unwrap()
         .run();
-    let winner = oakentower_otfr::OutcomeWinner::Player;
+    let winner = oakentower_records::OutcomeWinner::Player;
     assert_eq!(result.outcome.winner, Observed::Observed(winner));
     assert_eq!(result.outcome.tie_breaker_used, Observed::Observed(true));
     // First Sudden Death tick, detected one tick later. Both towers really are below 1 HP.

@@ -1,7 +1,7 @@
-//! Final combat outcome construction for [`oakentower_otfr::FinalState`].
+//! Final combat outcome construction for [`oakentower_records::FinalState`].
 
 use crate::state::CombatState;
-use oakentower_otfr::{CombatEvent, FinalState, Observed, OutcomeWinner};
+use oakentower_records::{CombatEvent, FinalState, Observed, OutcomeWinner};
 
 /// Complete result returned by [`crate::resolver::CombatEngine::run`].
 #[derive(Debug, Clone, PartialEq)]

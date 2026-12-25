@@ -1,7 +1,7 @@
 //! Runtime in-flight projectile state.
 
 use crate::mechanics::projectile::{ActiveProjectile, Point};
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 /// Active projectile in flight together with its combat payload.
 #[derive(Debug, Clone)]

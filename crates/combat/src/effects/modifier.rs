@@ -1,7 +1,7 @@
 //! Pack predicates and board-slot geometry helpers.
 
 use oakentower_model::{Rotation, adjacent_slot, slot_grid_position};
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::state::{CombatItem, CombatState};
 

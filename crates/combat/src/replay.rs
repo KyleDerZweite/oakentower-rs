@@ -1,19 +1,18 @@
-//! `oakentower_otfr::ReplaySimulator` adapter and `.otfr` file verification helpers.
+//! `oakentower_records::ReplaySimulator` adapter and `.otfr` file verification helpers.
 
 use std::path::Path;
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_otfr::{
-    CombatEvent, EventKind, EventPhase, FinalState, InitialState, Observed, ReplayOutput,
-    ReplaySimulator, ReplaySummary, Side, VitalSnapshot, read_fixture_from_path, validate_fixture,
-    verify_replay,
+use oakentower_records::{
+    FightRecord, InitialState, ReplayOutput, ReplaySimulator, ReplaySummary, read_from_path,
+    validate_fight, verify_replay,
 };
 
 use crate::config::SimConfig;
 use crate::resolver::CombatEngine;
 use crate::setup::SetupError;
 
-/// Adapter wrapping [`CombatEngine`] to implement [`oakentower_otfr::ReplaySimulator`].
+/// Adapter wrapping [`CombatEngine`] to implement [`oakentower_records::ReplaySimulator`].
 #[derive(Debug, Clone)]
 pub struct CombatReplaySimulator<'a> {
     pub catalog: Option<&'a TypedItemCatalog>,
@@ -36,9 +35,12 @@ impl<'a> CombatReplaySimulator<'a> {
             config,
         }
     }
+}
 
-    /// Fallible replay entrypoint returning [`SetupError`] if `initial` cannot be initialized.
-    pub fn try_simulate(&mut self, initial: &InitialState) -> Result<ReplayOutput, SetupError> {
+impl ReplaySimulator for CombatReplaySimulator<'_> {
+    type Error = SetupError;
+
+    fn simulate(&mut self, initial: &InitialState) -> Result<ReplayOutput, Self::Error> {
         let engine = CombatEngine::from_initial(initial, self.catalog, self.config)?;
         let result = engine.run();
         Ok(ReplayOutput {
@@ -48,40 +50,7 @@ impl<'a> CombatReplaySimulator<'a> {
     }
 }
 
-impl ReplaySimulator for CombatReplaySimulator<'_> {
-    fn simulate(&mut self, initial: &InitialState) -> ReplayOutput {
-        match self.try_simulate(initial) {
-            Ok(output) => output,
-            Err(err) => ReplayOutput {
-                events: vec![CombatEvent {
-                    tick: 0,
-                    order: 0,
-                    phase: EventPhase::StartOfCombat,
-                    side: Side::Environment,
-                    kind: EventKind::Custom {
-                        name: "setup_error".to_owned(),
-                        value: Observed::Unavailable,
-                        note: err.to_string(),
-                    },
-                    before: VitalSnapshot::default(),
-                    after: VitalSnapshot::default(),
-                    prng_cursor: Observed::Unavailable,
-                }],
-                outcome: FinalState {
-                    winner: Observed::Unavailable,
-                    final_tick: Observed::Unavailable,
-                    tie_breaker_used: Observed::Unavailable,
-                    player_hp: Observed::Unavailable,
-                    player_shield: Observed::Unavailable,
-                    opponent_hp: Observed::Unavailable,
-                    opponent_shield: Observed::Unavailable,
-                },
-            },
-        }
-    }
-}
-
-/// Loads, validates, and replays a binary `.otfr` fixture file without an external catalog.
+/// Loads, validates, and replays a binary `.otfr` fight record without an external catalog.
 pub fn verify_otfr_file(
     path: &Path,
     config: SimConfig,
@@ -90,7 +59,7 @@ pub fn verify_otfr_file(
     verify_otfr_file_inner(path, None, config, float_tol)
 }
 
-/// Loads, validates, and replays a binary `.otfr` fixture file with a [`TypedItemCatalog`].
+/// Loads, validates, and replays a binary `.otfr` fight record with a [`TypedItemCatalog`].
 pub fn verify_otfr_file_with_catalog(
     path: &Path,
     catalog: &TypedItemCatalog,
@@ -106,9 +75,9 @@ fn verify_otfr_file_inner(
     config: SimConfig,
     float_tol: f64,
 ) -> Result<ReplaySummary, String> {
-    let fixture = read_fixture_from_path(path)
-        .map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
-    validate_fixture(&fixture).map_err(|issues| {
+    let record: FightRecord =
+        read_from_path(path).map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
+    validate_fight(&record).map_err(|issues| {
         let joined = issues
             .iter()
             .map(ToString::to_string)
@@ -117,5 +86,5 @@ fn verify_otfr_file_inner(
         format!("{}: validation failed: {joined}", path.display())
     })?;
     let mut sim = CombatReplaySimulator { catalog, config };
-    verify_replay(&fixture, &mut sim, float_tol).map_err(|div| format!("{}: {div}", path.display()))
+    verify_replay(&record, &mut sim, float_tol).map_err(|err| format!("{}: {err}", path.display()))
 }

@@ -1,6 +1,6 @@
 //! Items that remove debuffs from their own tower on trigger.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::state::CombatState;
 use crate::status::{CLEANSE_ORDER, cleanse_flat, cleanse_ratio};

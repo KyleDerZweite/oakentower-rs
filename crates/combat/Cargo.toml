@@ -8,7 +8,5 @@ publish.workspace = true
 [dependencies]
 oakentower-catalog.workspace = true
 oakentower-model.workspace = true
-oakentower-otfr.workspace = true
+oakentower-records.workspace = true
 oakentower-rng.workspace = true
-serde.workspace = true
-serde_json.workspace = true

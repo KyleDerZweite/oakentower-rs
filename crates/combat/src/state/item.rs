@@ -7,7 +7,7 @@ use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
 use oakentower_model::{Rotation, SlotKind};
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 /// Runtime state of a single equipped item during combat.
 #[derive(Debug, Clone)]

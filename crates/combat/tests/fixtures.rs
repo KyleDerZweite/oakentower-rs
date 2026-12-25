@@ -2,8 +2,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
-use oakentower_combat::{CombatReplaySimulator, Fixture, SimConfig, verify_fixture};
-use oakentower_otfr::{Observed, OutcomeWinner, diff_outcome};
+use oakentower_combat::{
+    CombatReplaySimulator, SimConfig, observation_to_fight_record, verify_observation,
+};
+use oakentower_records::{
+    FightObservation, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+};
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
@@ -59,9 +63,9 @@ fn synthetic_fixture_verifies_exact_overkill_outcome() {
       }
     }"#;
 
-    let parsed = Fixture::from_json_str(json).expect("synthetic fixture parses");
-    let summary = verify_fixture(&parsed, Some(&catalog), SimConfig::default(), 1e-6)
-        .expect("synthetic overkill fixture matches exact outcome");
+    let parsed = FightObservation::from_json_str(json).expect("synthetic observation parses");
+    let summary = verify_observation(&parsed, Some(&catalog), SimConfig::default(), 1e-6)
+        .expect("synthetic overkill observation matches exact outcome");
     assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
     // novice_blade acts after #result_check in turn order, so the tick-60 lethal hit is detected on tick 61.
     assert_eq!(summary.final_tick, Observed::Observed(61));
@@ -91,9 +95,8 @@ fn fixture_rejects_duplicate_slot_indices() {
       }
     }"#;
 
-    let parsed = Fixture::from_json_str(json).expect("fixture JSON parses");
-    let err = parsed
-        .to_otfr_fixture_with_catalog(&catalog)
+    let parsed = FightObservation::from_json_str(json).expect("observation JSON parses");
+    let err = observation_to_fight_record(&parsed, Some(&catalog))
         .expect_err("duplicate slot indices must be rejected");
     assert!(
         err.contains("duplicate slot index 1"),
@@ -112,7 +115,8 @@ fn fixture_version_matching_distinguishes_current_and_older_versions() {
           "opponent": {{ "start_hp": 100, "end_hp": 0, "slots": [] }}
         }}"#
     );
-    let parsed_current = Fixture::from_json_str(&current_json).expect("current version parses");
+    let parsed_current =
+        FightObservation::from_json_str(&current_json).expect("current version parses");
     assert!(parsed_current.matches_game_version(current));
 
     let older_json = r#"{
@@ -121,7 +125,7 @@ fn fixture_version_matching_distinguishes_current_and_older_versions() {
       "player": { "start_hp": 100, "end_hp": 100, "slots": [] },
       "opponent": { "start_hp": 100, "end_hp": 0, "slots": [] }
     }"#;
-    let parsed_older = Fixture::from_json_str(older_json).expect("older version parses");
+    let parsed_older = FightObservation::from_json_str(older_json).expect("older version parses");
     assert!(!parsed_older.matches_game_version(current));
 }
 
@@ -145,8 +149,8 @@ fn public_fixtures_match_recorded_outcomes() {
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("<unknown>");
-        let parsed = Fixture::from_path(path)
-            .unwrap_or_else(|e| panic!("{name}: failed to parse Fixture: {e}"));
+        let parsed = FightObservation::from_path(path)
+            .unwrap_or_else(|e| panic!("{name}: failed to parse FightObservation: {e}"));
         if !parsed.matches_game_version(current_version) {
             failures.push(format!(
                 "  {name}: meta.game_version {:?} does not match GAME_VERSION {:?} (remove or re-record outdated fixtures for the new patch)",
@@ -154,19 +158,18 @@ fn public_fixtures_match_recorded_outcomes() {
             ));
             continue;
         }
-        let mut fixture = parsed
-            .to_otfr_fixture_with_catalog(&catalog)
-            .unwrap_or_else(|e| panic!("{name}: failed to convert/validate CombatFixture: {e}"));
+        let mut record = observation_to_fight_record(&parsed, Some(&catalog))
+            .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
         if let Some(duration) = parsed.duration_sec {
-            let tick = (duration * f64::from(fixture.initial.room_speed)).round() as u32;
-            fixture.outcome.final_tick = Observed::Observed(tick);
+            let tick = (duration * f64::from(record.initial.room_speed)).round() as u32;
+            record.outcome.final_tick = Observed::Observed(tick);
         }
 
         let output = CombatReplaySimulator::with_catalog(&catalog, SimConfig::default())
-            .try_simulate(&fixture.initial)
+            .simulate(&record.initial)
             .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 
-        if let Some(div) = diff_outcome(&fixture.outcome, &output.outcome, 1e-6) {
+        if let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) {
             failures.push(format!("  {name}: {div}"));
         }
     }

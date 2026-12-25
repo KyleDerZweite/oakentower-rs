@@ -1,38 +1,56 @@
+use std::collections::HashSet;
+
 use oakentower_model::Rotation;
 
-use crate::format::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, OtfrError};
-use crate::metadata::Observed;
+use crate::check::{Issue, check_finite, check_observed_finite, check_slot_index};
+use crate::observed::Observed;
+use crate::wire::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, WireError};
 
 impl BinaryEncode for Rotation {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u8(self.as_u8());
         Ok(())
     }
 }
 
 impl BinaryDecode for Rotation {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         let tag = reader.read_u8()?;
-        Self::from_u8(tag).ok_or(OtfrError::InvalidEnumTag {
+        Self::from_u8(tag).ok_or(WireError::InvalidEnumTag {
             kind: "Rotation",
             tag,
         })
     }
 }
 
-impl<T: BinaryEncode> BinaryEncode for Vec<T> {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        writer.write_vec(self)
+/// Captured WELL512 PRNG state.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PrngSnapshot {
+    pub words: Observed<[u32; 16]>,
+    pub cursor: Observed<u8>,
+    pub saved_seed: Observed<u32>,
+}
+
+impl BinaryEncode for PrngSnapshot {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
+        self.words.encode(writer)?;
+        self.cursor.encode(writer)?;
+        self.saved_seed.encode(writer)?;
+        Ok(())
     }
 }
 
-impl<T: BinaryDecode> BinaryDecode for Vec<T> {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        reader.read_vec()
+impl BinaryDecode for PrngSnapshot {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
+        Ok(Self {
+            words: Observed::decode(reader)?,
+            cursor: Observed::decode(reader)?,
+            saved_seed: Observed::decode(reader)?,
+        })
     }
 }
 
-/// Snapshot of a single board slot at combat start.
+/// Snapshot of a single board slot.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SlotSnapshot {
     pub index: u16,
@@ -44,7 +62,7 @@ pub struct SlotSnapshot {
 }
 
 impl BinaryEncode for SlotSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u16(self.index);
         self.slot_kind.encode(writer)?;
         self.stat.encode(writer)?;
@@ -54,7 +72,7 @@ impl BinaryEncode for SlotSnapshot {
 }
 
 impl BinaryDecode for SlotSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             index: reader.read_u16()?,
             slot_kind: Observed::decode(reader)?,
@@ -72,7 +90,7 @@ pub struct NumericTag {
 }
 
 impl BinaryEncode for NumericTag {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_str(&self.key)?;
         writer.write_f64(self.value);
         Ok(())
@@ -80,7 +98,7 @@ impl BinaryEncode for NumericTag {
 }
 
 impl BinaryDecode for NumericTag {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             key: reader.read_str()?,
             value: reader.read_f64()?,
@@ -90,7 +108,7 @@ impl BinaryDecode for NumericTag {
 
 macro_rules! recorded_stats {
     ($($(#[$doc:meta])* $field:ident,)+) => {
-        /// Item stats at combat start, without the bonus of the slot.
+        /// Item stats at capture time, without the bonus of the slot.
         ///
         /// The simulator takes a stat that was not observed from the catalog. An observed `0`
         /// stays `0`.
@@ -120,14 +138,14 @@ macro_rules! recorded_stats {
         }
 
         impl BinaryEncode for RecordedStats {
-            fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+            fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
                 $(self.$field.encode(writer)?;)+
                 Ok(())
             }
         }
 
         impl BinaryDecode for RecordedStats {
-            fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+            fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
                 Ok(Self {
                     $($field: Observed::decode(reader)?,)+
                 })
@@ -157,7 +175,7 @@ recorded_stats! {
     ranged,
 }
 
-/// Snapshot of an equipped item instance at combat start.
+/// Snapshot of an equipped item instance.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ItemSnapshot {
     pub instance_id: u64,
@@ -213,7 +231,7 @@ impl ItemSnapshot {
 }
 
 impl BinaryEncode for ItemSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u64(self.instance_id);
         writer.write_str(&self.slug)?;
         writer.write_u16(self.slot_index);
@@ -232,7 +250,7 @@ impl BinaryEncode for ItemSnapshot {
 }
 
 impl BinaryDecode for ItemSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             instance_id: reader.read_u64()?,
             slug: reader.read_str()?,
@@ -271,14 +289,14 @@ impl EncounterChoice {
 }
 
 impl BinaryEncode for EncounterChoice {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         self.day.encode(writer)?;
         writer.write_str(&self.slug)
     }
 }
 
 impl BinaryDecode for EncounterChoice {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             day: Observed::decode(reader)?,
             slug: reader.read_str()?,
@@ -286,7 +304,7 @@ impl BinaryDecode for EncounterChoice {
     }
 }
 
-/// Snapshot of one side's board and vitals at combat start.
+/// Snapshot of one side's board and vitals.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BoardSnapshot {
     pub hp: f64,
@@ -332,7 +350,7 @@ impl BoardSnapshot {
 }
 
 impl BinaryEncode for BoardSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_f64(self.hp);
         writer.write_f64(self.max_hp);
         writer.write_f64(self.shield);
@@ -346,7 +364,7 @@ impl BinaryEncode for BoardSnapshot {
 }
 
 impl BinaryDecode for BoardSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             hp: reader.read_f64()?,
             max_hp: reader.read_f64()?,
@@ -357,5 +375,101 @@ impl BinaryDecode for BoardSnapshot {
             items: reader.read_vec()?,
             encounters: Observed::decode(reader)?,
         })
+    }
+}
+
+/// Validates a [`PrngSnapshot`] under `prefix`.
+pub fn validate_prng(prefix: &str, prng: &PrngSnapshot, issues: &mut Vec<Issue>) {
+    if let Observed::Observed(cursor) = prng.cursor
+        && cursor >= 16
+    {
+        issues.push(Issue::new(
+            format!("{prefix}.cursor"),
+            format!("PRNG cursor must be < 16, found {cursor}"),
+        ));
+    }
+}
+
+/// Validates a [`BoardSnapshot`] under `prefix`.
+pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issue>) {
+    check_finite(format!("{prefix}.hp"), board.hp, issues);
+    check_finite(format!("{prefix}.max_hp"), board.max_hp, issues);
+    check_finite(format!("{prefix}.shield"), board.shield, issues);
+
+    if board.max_hp.is_finite() && board.max_hp < 0.0 {
+        issues.push(Issue::new(
+            format!("{prefix}.max_hp"),
+            format!("max_hp must be >= 0, found {}", board.max_hp),
+        ));
+    }
+    if board.shield.is_finite() && board.shield < 0.0 {
+        issues.push(Issue::new(
+            format!("{prefix}.shield"),
+            format!("shield must be >= 0, found {}", board.shield),
+        ));
+    }
+
+    let shock_field = format!("{prefix}.shock_damage");
+    check_observed_finite(&shock_field, board.shock_damage, issues);
+    if let Observed::Observed(damage) = board.shock_damage
+        && damage < 0.0
+    {
+        issues.push(Issue::new(
+            shock_field,
+            format!("shock_damage must be >= 0, found {damage}"),
+        ));
+    }
+
+    let mut seen_slots = HashSet::new();
+    for (idx, slot) in board.slots.iter().enumerate() {
+        check_slot_index(format!("{prefix}.slots[{idx}].index"), slot.index, issues);
+        if !seen_slots.insert(slot.index) {
+            issues.push(Issue::new(
+                format!("{prefix}.slots[{idx}].index"),
+                format!("duplicate slot index {}", slot.index),
+            ));
+        }
+        check_observed_finite(format!("{prefix}.slots[{idx}].stat"), slot.stat, issues);
+        if let Observed::Observed((x, y)) = slot.position {
+            check_finite(format!("{prefix}.slots[{idx}].position.x"), x, issues);
+            check_finite(format!("{prefix}.slots[{idx}].position.y"), y, issues);
+        }
+    }
+
+    for (idx, item) in board.items.iter().enumerate() {
+        let item_prefix = format!("{prefix}.items[{idx}]");
+        check_slot_index(format!("{item_prefix}.slot_index"), item.slot_index, issues);
+        check_finite(format!("{item_prefix}.cooldown"), item.cooldown, issues);
+        check_finite(
+            format!("{item_prefix}.base_cooldown"),
+            item.base_cooldown,
+            issues,
+        );
+        if item.base_cooldown.is_finite() && item.base_cooldown < 0.0 {
+            issues.push(Issue::new(
+                format!("{item_prefix}.base_cooldown"),
+                format!("base_cooldown must be >= 0, found {}", item.base_cooldown),
+            ));
+        }
+        check_finite(format!("{item_prefix}.damage"), item.damage, issues);
+        check_finite(
+            format!("{item_prefix}.crit_percent"),
+            item.crit_percent,
+            issues,
+        );
+        if let Observed::Observed((x, y)) = item.position {
+            check_finite(format!("{item_prefix}.position.x"), x, issues);
+            check_finite(format!("{item_prefix}.position.y"), y, issues);
+        }
+        for key in RecordedStats::KEYS {
+            check_observed_finite(format!("{item_prefix}.stats.{key}"), item.stat(key), issues);
+        }
+        for (tag_idx, tag) in item.extra_tags.iter().enumerate() {
+            check_finite(
+                format!("{item_prefix}.extra_tags[{tag_idx}].value"),
+                tag.value,
+                issues,
+            );
+        }
     }
 }

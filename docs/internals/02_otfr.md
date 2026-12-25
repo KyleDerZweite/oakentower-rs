@@ -1,8 +1,10 @@
 # OakenTower Fight Record
 
 OTFR (`.otfr`) is the binary format for comparing a recorded fight with a
-simulation. The [`oakentower-otfr` crate](../../crates/otfr) provides the
-binary `.otfr` format types, codec, and replay verifier.
+simulation. The [`oakentower-records` crate](../../crates/records) provides
+the generic binary record envelope (`wire`), shared board and provenance types,
+and the `fight` module (`FightRecord`, codec, validator, diffing, and fallible
+`ReplaySimulator` verifier).
 
 You can verify a capture with the `oaken-rs` CLI:
 
@@ -71,8 +73,15 @@ observed `0` stays `0`. For missing values the simulator uses:
 | `shock_damage` | 20, or 25 with Electric from day 3 onward |
 | `encounters`, `granted_tags` | None |
 
-The format version stays 1 while the format is in development. A change can
-make older files unreadable. Record those fights again.
+## Versioning
+
+The current binary `.otfr` format version is `2` (`OTFR_FORMAT_VERSION = 2`).
+Version `2` removed the duplicate `format_version` field from `BuildHeader` so
+the wire version lives exclusively in the binary envelope header.
+
+Every incompatible wire change must bump `OTFR_FORMAT_VERSION`. Decoders reject
+older versions with `WireError::UnsupportedVersion`, so captures from an older
+format version must be re-recorded.
 
 ## Comparison
 

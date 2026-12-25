@@ -4,7 +4,7 @@ use crate::mechanics::overtime::SuddenDeathState;
 use crate::state::projectile::CombatProjectile;
 use crate::state::tower::TowerCombatState;
 use crate::timeline::tick::Clock;
-use oakentower_otfr::{CombatEvent, Observed, OutcomeWinner, Side, VitalSnapshot};
+use oakentower_records::{CombatEvent, Observed, OutcomeWinner, Side, VitalSnapshot};
 use oakentower_rng::Well512;
 
 /// Complete deterministic state of a single combat encounter.

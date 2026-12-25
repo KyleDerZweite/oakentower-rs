@@ -2,21 +2,19 @@
 //!
 //! IMPORTANT: Every fixture constructed in this file is a **synthetic in-memory
 //! test harness fixture** used to verify `CombatEngine`, `CombatReplaySimulator`,
-//! binary `.otfr` round-tripping, and `oakentower_otfr::verify_replay` divergence
+//! binary `.otfr` round-tripping, and `oakentower_records::verify_replay` divergence
 //! reporting. None of these fixtures are observed live game captures.
 
 use oakentower_combat::{CombatReplaySimulator, SimConfig, verify_otfr_file};
-use oakentower_otfr::{
-    BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EventKind, EventPhase, InitialState,
-    ItemSnapshot, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator,
-    SlotSnapshot, decode_fixture, encode_fixture, validate_fixture, verify_replay,
-    write_fixture_to_path,
+use oakentower_records::{
+    BoardSnapshot, BuildHeader, CaptureSource, EventKind, EventPhase, FightRecord, InitialState,
+    ItemSnapshot, Observed, OutcomeWinner, PrngSnapshot, ReplayError, ReplaySimulator,
+    SlotSnapshot, decode, encode, validate_fight, verify_replay, write_to_path,
 };
 use oakentower_rng::Well512;
 
 fn synthetic_header(match_id: &str) -> BuildHeader {
     BuildHeader {
-        format_version: OTFR_FORMAT_VERSION,
         game_version: "v0.6.5.6".to_owned(),
         build_digest: [0x16; 32],
         capture_source: CaptureSource::Synthetic,
@@ -41,17 +39,19 @@ fn build_synthetic_fixture(
     match_id: &str,
     initial: InitialState,
     config: SimConfig,
-) -> CombatFixture {
+) -> FightRecord {
     let mut sim = CombatReplaySimulator::new(config);
-    let out = sim.simulate(&initial);
-    let fixture = CombatFixture {
+    let out = sim
+        .simulate(&initial)
+        .expect("synthetic setup must succeed");
+    let record = FightRecord {
         header: synthetic_header(match_id),
         initial,
         events: out.events,
         outcome: out.outcome,
     };
-    validate_fixture(&fixture).expect("synthetic fixture must pass OTFR structural validation");
-    fixture
+    validate_fight(&record).expect("synthetic record must pass OTFR structural validation");
+    record
 }
 
 #[test]
@@ -166,9 +166,9 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
     );
 
     // Binary .otfr round-trip + validate + verify_replay
-    let encoded = encode_fixture(&fixture).expect("encode .otfr");
-    let decoded = decode_fixture(&encoded).expect("decode .otfr");
-    assert_eq!(validate_fixture(&decoded), Ok(()));
+    let encoded = encode(&fixture).expect("encode .otfr");
+    let decoded: FightRecord = decode(&encoded).expect("decode .otfr");
+    assert_eq!(validate_fight(&decoded), Ok(()));
     assert_eq!(decoded, fixture);
 
     let mut replay_sim = CombatReplaySimulator::new(config);
@@ -182,7 +182,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
         "oakentower_combat_synthetic_melee_{}.otfr",
         std::process::id()
     ));
-    write_fixture_to_path(&decoded, &tmp).expect("write temp .otfr");
+    write_to_path(&decoded, &tmp).expect("write temp .otfr");
     let file_summary = verify_otfr_file(&tmp, config, 1e-6).expect("verify_otfr_file must pass");
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(file_summary, summary);
@@ -254,7 +254,9 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
 
     let run = |slot_index: u16, x: f64, speedup: u8| {
         let mut sim = CombatReplaySimulator::new(config);
-        let out = sim.simulate(&make_initial(slot_index, x, speedup));
+        let out = sim
+            .simulate(&make_initial(slot_index, x, speedup))
+            .expect("setup must succeed");
         let first_spawn = out
             .events
             .iter()
@@ -343,7 +345,9 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
     // 1x stalemate with equal HP = 2.0: first Sudden Death tick at exact tick 1699,
     // killing both towers simultaneously -> Player wins via tie_breaker_used = true.
     let mut sim1 = CombatReplaySimulator::new(config);
-    let out1 = sim1.simulate(&make_empty_stalemate(1, 2.0));
+    let out1 = sim1
+        .simulate(&make_empty_stalemate(1, 2.0))
+        .expect("setup must succeed");
     let first_sd_1x = out1
         .events
         .iter()
@@ -359,7 +363,9 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
     // 2x stalemate with equal HP = 2.0: first Sudden Death tick at exact tick 879,
     // killing both towers simultaneously -> Player wins via tie_breaker_used = true.
     let mut sim2 = CombatReplaySimulator::new(config);
-    let out2 = sim2.simulate(&make_empty_stalemate(2, 2.0));
+    let out2 = sim2
+        .simulate(&make_empty_stalemate(2, 2.0))
+        .expect("setup must succeed");
     let first_sd_2x = out2
         .events
         .iter()
@@ -413,10 +419,10 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
 
     let config = SimConfig::default();
     let fixture = build_synthetic_fixture("synthetic-div-01", initial, config);
-    let bytes = encode_fixture(&fixture).expect("encode");
+    let bytes = encode(&fixture).expect("encode");
 
     // 1. Mutate a single DirectDamage event's `after.opponent_hp`
-    let mut mutated_hp = decode_fixture(&bytes).expect("decode");
+    let mut mutated_hp: FightRecord = decode(&bytes).expect("decode");
     let dmg_idx = mutated_hp
         .events
         .iter()
@@ -430,22 +436,29 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
     }
 
     let mut sim = CombatReplaySimulator::new(config);
-    let div_hp = verify_replay(&mutated_hp, &mut sim, 1e-6).expect_err("must catch HP divergence");
-    assert_eq!(div_hp.phase, expected_phase);
-    assert_eq!(div_hp.tick, expected_tick);
-    assert_eq!(div_hp.order, expected_order);
+    let ReplayError::Divergence(div_hp) =
+        verify_replay(&mutated_hp, &mut sim, 1e-6).expect_err("must catch HP divergence")
+    else {
+        panic!("expected divergence");
+    };
+    assert_eq!(div_hp.location.phase, expected_phase);
+    assert_eq!(div_hp.location.tick, expected_tick);
+    assert_eq!(div_hp.location.order, expected_order);
     assert_eq!(div_hp.field, format!("events[{dmg_idx}].after.opponent_hp"));
 
     // 2. Mutate a single event's `prng_cursor`
-    let mut mutated_cursor = decode_fixture(&bytes).expect("decode");
+    let mut mutated_cursor: FightRecord = decode(&bytes).expect("decode");
     if let Observed::Observed(ref mut c) = mutated_cursor.events[dmg_idx].prng_cursor {
         *c = (*c + 1) % 16;
     }
-    let div_cursor =
-        verify_replay(&mutated_cursor, &mut sim, 1e-6).expect_err("must catch PRNG divergence");
-    assert_eq!(div_cursor.phase, expected_phase);
-    assert_eq!(div_cursor.tick, expected_tick);
-    assert_eq!(div_cursor.order, expected_order);
+    let ReplayError::Divergence(div_cursor) =
+        verify_replay(&mutated_cursor, &mut sim, 1e-6).expect_err("must catch PRNG divergence")
+    else {
+        panic!("expected divergence");
+    };
+    assert_eq!(div_cursor.location.phase, expected_phase);
+    assert_eq!(div_cursor.location.tick, expected_tick);
+    assert_eq!(div_cursor.location.order, expected_order);
     assert_eq!(div_cursor.field, format!("events[{dmg_idx}].prng_cursor"));
 }
 
@@ -499,7 +512,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
     fixture.outcome.player_shield = Observed::Unavailable;
     fixture.outcome.tie_breaker_used = Observed::Unavailable;
 
-    assert_eq!(validate_fixture(&fixture), Ok(()));
+    assert_eq!(validate_fight(&fixture), Ok(()));
 
     let mut sim = CombatReplaySimulator::new(config);
     let summary = verify_replay(&fixture, &mut sim, 1e-6)
@@ -509,8 +522,11 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
 
     // Sanity check: even with Unavailable fields elsewhere, an Observed mismatch still fails!
     fixture.outcome.winner = Observed::Observed(OutcomeWinner::Opponent);
-    let div = verify_replay(&fixture, &mut sim, 1e-6)
-        .expect_err("Observed outcome mismatch must still be caught");
-    assert_eq!(div.phase, EventPhase::CombatEnd);
+    let ReplayError::Divergence(div) = verify_replay(&fixture, &mut sim, 1e-6)
+        .expect_err("Observed outcome mismatch must still be caught")
+    else {
+        panic!("expected divergence");
+    };
+    assert_eq!(div.location.phase, EventPhase::CombatEnd);
     assert_eq!(div.field, "outcome.winner");
 }

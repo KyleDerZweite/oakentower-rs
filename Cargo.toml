@@ -12,7 +12,7 @@ publish = false
 oakentower-catalog = { path = "crates/catalog" }
 oakentower-combat = { path = "crates/combat" }
 oakentower-model = { path = "crates/model" }
-oakentower-otfr = { path = "crates/otfr" }
+oakentower-records = { path = "crates/records" }
 oakentower-rng = { path = "crates/rng" }
 oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }

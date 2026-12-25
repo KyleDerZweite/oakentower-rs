@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SlotKind;
-use oakentower_otfr::{
+use oakentower_records::{
     EventKind, EventPhase, InitialState, Observed, OutcomeWinner, Side, VitalSnapshot,
 };
 use oakentower_rng::draws;
@@ -642,7 +642,7 @@ impl CombatEngine {
                 self.state.sudden_death_tick_count.saturating_add(1);
             let tick_idx = self.state.sudden_death_tick_count;
             let after_both = self.state.vital_snapshot();
-            let mid = oakentower_otfr::VitalSnapshot {
+            let mid = oakentower_records::VitalSnapshot {
                 player_hp: before.player_hp,
                 player_shield: before.player_shield,
                 opponent_hp: after_both.opponent_hp,

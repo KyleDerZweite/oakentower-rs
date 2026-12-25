@@ -19,10 +19,7 @@ pub mod trace;
 
 pub use accounting::{CombatSummary, PermanentGain, PermanentStats, SideSummary, SourceDamage};
 pub use config::SimConfig;
-pub use fixture::{
-    Fixture, FixtureItem, FixtureItemStats, FixtureMeta, FixtureSide, FixtureSlot, FixtureSource,
-    FixtureWinner, normalize_game_version, verify_fixture, verify_fixture_file,
-};
+pub use fixture::{observation_to_fight_record, verify_observation, verify_observation_file};
 pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};
 pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};
 pub use resolver::CombatEngine;

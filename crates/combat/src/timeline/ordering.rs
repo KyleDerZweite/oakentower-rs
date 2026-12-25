@@ -2,7 +2,7 @@
 
 use crate::mechanics::targeting::ItemOrderKey;
 use crate::state::{CombatItem, CombatState};
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 /// Reference to a single item across either tower, ordered by [`ItemOrderKey`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

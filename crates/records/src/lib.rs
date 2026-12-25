@@ -1,29 +1,37 @@
+//! Binary and JSON record formats for Oaken Tower captures.
+//!
+//! Generic wire framing, provenance, board snapshots, and validation/diff primitives live at
+//! the crate root so future record formats (such as run recordings) share the same core as
+//! [`fight`] (`.otfr` fight records and JSON fight observations).
+
 pub mod board;
-pub mod diff;
-pub mod format;
-pub mod metadata;
-pub mod reader;
-pub mod record;
-pub mod replay;
-pub mod validation;
+pub mod check;
+pub mod fight;
+pub mod observed;
+pub mod provenance;
+pub mod wire;
 
 pub use board::{
-    BoardSnapshot, EncounterChoice, ItemSnapshot, NumericTag, RecordedStats, SlotSnapshot,
+    BoardSnapshot, EncounterChoice, ItemSnapshot, NumericTag, PrngSnapshot, RecordedStats,
+    SlotSnapshot,
 };
-pub use diff::{Divergence, diff_events, diff_fixtures, diff_outcome};
-pub use format::{
-    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, MAX_COLLECTION_LEN, MAX_SECTION_LEN,
-    MAX_STRING_LEN, OTFR_CHECKSUM_LEN, OTFR_ENVELOPE_HEADER_LEN, OTFR_FORMAT_VERSION, OTFR_MAGIC,
-    OtfrError, SectionTag, crc32,
+pub use check::{Divergence, Issue};
+pub use fight::{
+    CombatEvent, EventKind, EventPhase, FightDivergence, FightLocation, FightObservation,
+    FightRecord, FightSection, FinalState, InitialState, OBSERVATION_SCHEMA_VERSION,
+    OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta, ObservationSource, ObservationWinner,
+    ObservedItem, ObservedItemStats, ObservedSide, ObservedSlot, OutcomeWinner, ReplayError,
+    ReplayOutput, ReplaySimulator, ReplaySummary, ResolvedItemDefaults, Side, VitalSnapshot,
+    diff_events, diff_fights, diff_outcome, normalize_game_version, validate_fight, verify_replay,
 };
-pub use metadata::{BuildHeader, CaptureSource, Observed};
-pub use reader::{decode_fixture, read_fixture, read_fixture_from_path};
-pub use record::{
-    CombatEvent, CombatFixture, EventKind, EventPhase, FinalState, InitialState, OutcomeWinner,
-    PrngSnapshot, Side, VitalSnapshot, encode_fixture, write_fixture, write_fixture_to_path,
+pub use observed::Observed;
+pub use provenance::{BuildHeader, CaptureSource};
+pub use wire::{
+    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, CHECKSUM_LEN, ENVELOPE_HEADER_LEN,
+    EOF_SECTION_TAG, MAX_COLLECTION_LEN, MAX_SECTION_LEN, MAX_STRING_LEN, Record, SectionReader,
+    SectionWriter, WireError, crc32, decode, encode, read_from, read_from_path, write_to,
+    write_to_path,
 };
-pub use replay::{ReplayOutput, ReplaySimulator, ReplaySummary, verify_replay};
-pub use validation::{ValidationIssue, validate_fixture};
 
 #[cfg(test)]
 mod tests {
@@ -83,7 +91,7 @@ mod tests {
         }
     }
 
-    fn sample_fixture() -> CombatFixture {
+    fn sample_fight() -> FightRecord {
         let prng_words = [
             0x1111_2222,
             0x3333_4444,
@@ -103,9 +111,8 @@ mod tests {
             8,
         ];
 
-        CombatFixture {
+        FightRecord {
             header: BuildHeader {
-                format_version: OTFR_FORMAT_VERSION,
                 game_version: "v0.6.5.6".to_owned(),
                 build_digest: [0xAB; 32],
                 capture_source: CaptureSource::Recorded,
@@ -375,28 +382,35 @@ mod tests {
 
     #[test]
     fn binary_round_trip_buffer_stream_and_file() {
-        let fixture = sample_fixture();
-        assert_eq!(validate_fixture(&fixture), Ok(()));
+        let record = sample_fight();
+        assert_eq!(record.validate(), Ok(()));
 
-        let encoded = encode_fixture(&fixture).expect("encode fixture");
+        let encoded = encode(&record).expect("encode fight record");
         assert_eq!(&encoded[..4], &OTFR_MAGIC);
+        assert_eq!(
+            u16::from_le_bytes([encoded[4], encoded[5]]),
+            OTFR_FORMAT_VERSION
+        );
 
-        let decoded = decode_fixture(&encoded).expect("decode fixture");
-        assert_eq!(decoded, fixture);
+        let decoded: FightRecord = decode(&encoded).expect("decode fight record");
+        assert_eq!(decoded, record);
 
         let mut stream_buf = Vec::new();
-        write_fixture(&fixture, &mut stream_buf).expect("write fixture");
+        write_to(&record, &mut stream_buf).expect("write fight record");
         assert_eq!(stream_buf, encoded);
 
-        let from_stream = read_fixture(Cursor::new(&stream_buf)).expect("read fixture");
-        assert_eq!(from_stream, fixture);
+        let from_stream: FightRecord = read_from(Cursor::new(&stream_buf)).expect("read record");
+        assert_eq!(from_stream, record);
 
         let mut tmp_path = std::env::temp_dir();
-        tmp_path.push(format!("oakentower_otfr_test_{}.otfr", std::process::id()));
-        write_fixture_to_path(&fixture, &tmp_path).expect("write to path");
-        let from_file = read_fixture_from_path(&tmp_path).expect("read from path");
+        tmp_path.push(format!(
+            "oakentower_records_test_{}.otfr",
+            std::process::id()
+        ));
+        write_to_path(&record, &tmp_path).expect("write to path");
+        let from_file: FightRecord = read_from_path(&tmp_path).expect("read from path");
         let _ = std::fs::remove_file(&tmp_path);
-        assert_eq!(from_file, fixture);
+        assert_eq!(from_file, record);
     }
 
     #[test]
@@ -431,24 +445,24 @@ mod tests {
 
     #[test]
     fn rejects_corruption_and_checksum_mismatch() {
-        let fixture = sample_fixture();
-        let encoded = encode_fixture(&fixture).expect("encode");
+        let record = sample_fight();
+        let encoded = encode(&record).expect("encode");
 
         // Bad magic
         let mut bad_magic = encoded.clone();
         bad_magic[0] = b'X';
         assert!(matches!(
-            decode_fixture(&bad_magic),
-            Err(OtfrError::InvalidMagic(_))
+            decode::<FightRecord>(&bad_magic),
+            Err(WireError::InvalidMagic { .. })
         ));
 
-        // Unsupported version
+        // Unsupported version (including legacy v1)
         let mut bad_version = encoded.clone();
-        bad_version[4..6].copy_from_slice(&99u16.to_le_bytes());
+        bad_version[4..6].copy_from_slice(&1u16.to_le_bytes());
         assert!(matches!(
-            decode_fixture(&bad_version),
-            Err(OtfrError::UnsupportedVersion {
-                found: 99,
+            decode::<FightRecord>(&bad_version),
+            Err(WireError::UnsupportedVersion {
+                found: 1,
                 supported: OTFR_FORMAT_VERSION
             })
         ));
@@ -457,8 +471,8 @@ mod tests {
         let mut bad_flags = encoded.clone();
         bad_flags[6..8].copy_from_slice(&1u16.to_le_bytes());
         assert!(matches!(
-            decode_fixture(&bad_flags),
-            Err(OtfrError::UnsupportedFlags(1))
+            decode::<FightRecord>(&bad_flags),
+            Err(WireError::UnsupportedFlags(1))
         ));
 
         // Flipped payload bit triggers checksum mismatch
@@ -466,53 +480,53 @@ mod tests {
         let mid = flipped.len() / 2;
         flipped[mid] ^= 0x01;
         assert!(matches!(
-            decode_fixture(&flipped),
-            Err(OtfrError::ChecksumMismatch { .. })
+            decode::<FightRecord>(&flipped),
+            Err(WireError::ChecksumMismatch { .. })
         ));
 
         // Truncated payload
         let truncated = &encoded[..encoded.len() - 10];
         assert!(matches!(
-            decode_fixture(truncated),
-            Err(OtfrError::UnexpectedEof { .. })
+            decode::<FightRecord>(truncated),
+            Err(WireError::UnexpectedEof { .. })
         ));
 
         // Trailing bytes
         let mut trailing = encoded.clone();
         trailing.push(0x42);
         assert!(matches!(
-            decode_fixture(&trailing),
-            Err(OtfrError::TrailingBytes { remaining: 1 })
+            decode::<FightRecord>(&trailing),
+            Err(WireError::TrailingBytes { remaining: 1 })
         ));
 
         // Too short for envelope
         assert!(matches!(
-            decode_fixture(&[0u8; 8]),
-            Err(OtfrError::UnexpectedEof { .. })
+            decode::<FightRecord>(&[0u8; 8]),
+            Err(WireError::UnexpectedEof { .. })
         ));
     }
 
     #[test]
     fn validation_catches_structural_and_domain_violations() {
-        let mut fixture = sample_fixture();
-        fixture.header.game_version = "   ".to_owned();
-        fixture.initial.room_speed = 0;
-        fixture.initial.speedup = 3;
-        fixture.initial.prng.cursor = Observed::Observed(16);
-        fixture.initial.player.slots.push(SlotSnapshot {
+        let mut record = sample_fight();
+        record.header.game_version = "   ".to_owned();
+        record.initial.room_speed = 0;
+        record.initial.speedup = 3;
+        record.initial.prng.cursor = Observed::Observed(16);
+        record.initial.player.slots.push(SlotSnapshot {
             index: 0,
             stat: Observed::Observed(f64::INFINITY),
             ..SlotSnapshot::default()
         });
-        fixture.initial.player.items[0].set_stat("heal", f64::NAN);
-        fixture.initial.player.shock_damage = Observed::Observed(-1.0);
-        fixture.events[2].tick = fixture.events[1].tick;
-        fixture.events[2].order = fixture.events[1].order; // duplicate (tick, order)
-        fixture.events[3].prng_cursor = Observed::Observed(20);
-        fixture.outcome.final_tick = Observed::Observed(10); // < last event tick 1800
-        fixture.outcome.player_hp = Observed::Observed(f64::NAN);
+        record.initial.player.items[0].set_stat("heal", f64::NAN);
+        record.initial.player.shock_damage = Observed::Observed(-1.0);
+        record.events[2].tick = record.events[1].tick;
+        record.events[2].order = record.events[1].order; // duplicate (tick, order)
+        record.events[3].prng_cursor = Observed::Observed(20);
+        record.outcome.final_tick = Observed::Observed(10); // < last event tick 1800
+        record.outcome.player_hp = Observed::Observed(f64::NAN);
 
-        let issues = validate_fixture(&fixture).expect_err("expected validation errors");
+        let issues = validate_fight(&record).expect_err("expected validation errors");
         let fields: Vec<&str> = issues.iter().map(|i| i.field.as_str()).collect();
         assert!(fields.contains(&"header.game_version"));
         assert!(fields.contains(&"initial.room_speed"));
@@ -530,65 +544,90 @@ mod tests {
 
     #[test]
     fn unavailable_expected_fields_are_skipped_in_diff() {
-        let mut expected = sample_fixture();
-        let actual = sample_fixture();
+        let mut expected = sample_fight();
+        let actual = sample_fight();
 
-        // Mark several expected fields as Unavailable while actual keeps concrete observed values.
         expected.events[0].before.player_hp = Observed::Unavailable;
         expected.events[0].prng_cursor = Observed::Unavailable;
         expected.outcome.player_shield = Observed::Unavailable;
         expected.outcome.tie_breaker_used = Observed::Unavailable;
 
-        assert_eq!(diff_fixtures(&expected, &actual, 1e-6), None);
+        assert_eq!(diff_fights(&expected, &actual, 1e-6), None);
 
-        // Conversely, if expected is Observed and actual is Unavailable, that IS a divergence.
-        let mut actual_missing = sample_fixture();
+        let mut actual_missing = sample_fight();
         actual_missing.outcome.winner = Observed::Unavailable;
-        let div = diff_fixtures(&expected, &actual_missing, 1e-6).expect("expected divergence");
-        assert_eq!(div.phase, EventPhase::CombatEnd);
+        let div = diff_fights(&expected, &actual_missing, 1e-6).expect("expected divergence");
+        assert_eq!(div.location.phase, EventPhase::CombatEnd);
         assert_eq!(div.field, "outcome.winner");
         assert_eq!(div.actual, "Unavailable");
     }
 
     #[test]
     fn first_divergence_reports_earliest_mismatch_and_respects_tolerance() {
-        let expected = sample_fixture();
-        let mut actual = sample_fixture();
+        let expected = sample_fight();
+        let mut actual = sample_fight();
 
         // Within float tolerance -> no divergence
         actual.events[3].after.opponent_hp = Observed::Observed(81.0 + 1e-7);
-        assert_eq!(diff_fixtures(&expected, &actual, 1e-6), None);
+        assert_eq!(diff_fights(&expected, &actual, 1e-6), None);
 
         // Introduce two mismatches: one at events[3] and one at outcome.player_hp
         actual.events[3].after.opponent_hp = Observed::Observed(79.5);
         actual.outcome.player_hp = Observed::Observed(50.0);
 
-        let div = diff_fixtures(&expected, &actual, 1e-6).expect("expected divergence");
-        assert_eq!(div.phase, EventPhase::ProjectileImpact);
-        assert_eq!(div.tick, 105);
-        assert_eq!(div.order, 0);
+        let div = diff_fights(&expected, &actual, 1e-6).expect("expected divergence");
+        assert_eq!(div.location.phase, EventPhase::ProjectileImpact);
+        assert_eq!(div.location.tick, 105);
+        assert_eq!(div.location.order, 0);
         assert_eq!(div.field, "events[3].after.opponent_hp");
         assert_eq!(div.expected, "81");
         assert_eq!(div.actual, "79.5");
 
         // Length mismatch
-        let mut shorter = sample_fixture();
+        let mut shorter = sample_fight();
         shorter.events.pop();
         let len_div = diff_events(&expected.events, &shorter.events, 1e-6).expect("len mismatch");
         assert_eq!(len_div.field, "events.len");
-        assert_eq!(len_div.tick, 1800);
-        assert_eq!(len_div.order, 2);
+        assert_eq!(len_div.location.tick, 1800);
+        assert_eq!(len_div.location.order, 2);
+    }
+
+    #[test]
+    fn diff_outcome_compares_negative_overkill_hp_directly() {
+        let expected = FinalState {
+            opponent_hp: Observed::Observed(-25.0),
+            ..FinalState::default()
+        };
+        let matching = FinalState {
+            opponent_hp: Observed::Observed(-25.0),
+            ..FinalState::default()
+        };
+        let clamped = FinalState {
+            opponent_hp: Observed::Observed(0.0),
+            ..FinalState::default()
+        };
+        assert_eq!(diff_outcome(&expected, &matching, 1e-6), None);
+        let div = diff_outcome(&expected, &clamped, 1e-6).expect("clamped 0 must diverge from -25");
+        assert_eq!(div.field, "outcome.opponent_hp");
+        assert_eq!(div.expected, "-25");
+        assert_eq!(div.actual, "0");
     }
 
     struct MockSimulator {
         damage_offset: f64,
+        fail_with: Option<&'static str>,
         saw_initial_room_speed: u32,
     }
 
     impl ReplaySimulator for MockSimulator {
-        fn simulate(&mut self, initial: &InitialState) -> ReplayOutput {
+        type Error = &'static str;
+
+        fn simulate(&mut self, initial: &InitialState) -> Result<ReplayOutput, Self::Error> {
+            if let Some(err) = self.fail_with {
+                return Err(err);
+            }
             self.saw_initial_room_speed = initial.room_speed;
-            let base = sample_fixture();
+            let base = sample_fight();
             let mut events = base.events;
             if self.damage_offset != 0.0
                 && let EventKind::ProjectileImpact {
@@ -598,48 +637,61 @@ mod tests {
             {
                 *dmg += self.damage_offset;
             }
-            ReplayOutput {
+            Ok(ReplayOutput {
                 events,
                 outcome: base.outcome,
-            }
+            })
         }
     }
 
     #[test]
-    fn verify_replay_passes_on_match_and_fails_on_divergence() {
-        let fixture = sample_fixture();
+    fn verify_replay_handles_match_divergence_and_simulator_error() {
+        let record = sample_fight();
 
         let mut matching_sim = MockSimulator {
             damage_offset: 0.0,
+            fail_with: None,
             saw_initial_room_speed: 0,
         };
-        let summary =
-            verify_replay(&fixture, &mut matching_sim, 1e-6).expect("replay should match");
+        let summary = verify_replay(&record, &mut matching_sim, 1e-6).expect("replay should match");
         assert_eq!(matching_sim.saw_initial_room_speed, 60);
-        assert_eq!(summary.events_compared, fixture.events.len());
+        assert_eq!(summary.events_compared, record.events.len());
         assert_eq!(summary.final_tick, Observed::Observed(1800));
         assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
 
         let mut diverging_sim = MockSimulator {
             damage_offset: 2.0,
+            fail_with: None,
             saw_initial_room_speed: 0,
         };
-        let div =
-            verify_replay(&fixture, &mut diverging_sim, 1e-6).expect_err("replay should diverge");
-        assert_eq!(div.phase, EventPhase::ProjectileImpact);
-        assert_eq!(div.tick, 105);
-        assert_eq!(div.order, 0);
+        let err =
+            verify_replay(&record, &mut diverging_sim, 1e-6).expect_err("replay should diverge");
+        let ReplayError::Divergence(div) = err else {
+            panic!("expected divergence, got {err:?}");
+        };
+        assert_eq!(div.location.phase, EventPhase::ProjectileImpact);
+        assert_eq!(div.location.tick, 105);
+        assert_eq!(div.location.order, 0);
         assert_eq!(div.field, "events[3].kind.damage");
         assert_eq!(div.expected, "14");
         assert_eq!(div.actual, "16");
+
+        let mut failing_sim = MockSimulator {
+            damage_offset: 0.0,
+            fail_with: Some("bad setup"),
+            saw_initial_room_speed: 0,
+        };
+        let sim_err =
+            verify_replay(&record, &mut failing_sim, 1e-6).expect_err("replay should fail");
+        assert_eq!(sim_err, ReplayError::Simulator("bad setup"));
     }
 
     #[test]
     fn validation_rejects_slot_indices_above_5() {
-        let mut fixture = sample_fixture();
-        fixture.initial.opponent.slots[0].index = 7;
-        fixture.initial.opponent.items[0].slot_index = 7;
-        let issues = validate_fixture(&fixture).expect_err("expected validation errors");
+        let mut record = sample_fight();
+        record.initial.opponent.slots[0].index = 7;
+        record.initial.opponent.items[0].slot_index = 7;
+        let issues = validate_fight(&record).expect_err("expected validation errors");
         let fields: Vec<&str> = issues.iter().map(|issue| issue.field.as_str()).collect();
         assert_eq!(
             fields,
