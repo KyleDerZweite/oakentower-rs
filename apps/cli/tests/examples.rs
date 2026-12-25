@@ -26,7 +26,7 @@ impl Drop for TempFixture {
 const SEED_FIXTURE_JSON: &str = r#"{
   "schema_version": 1,
   "meta": {
-    "game_version": "0.6.5.6",
+    "game_version": "v0.6.5.6",
     "speedup": 1,
     "source": "manual"
   },
@@ -73,7 +73,7 @@ const SEED_FIXTURE_JSON: &str = r#"{
 const EXACT_OVERKILL_FIXTURE_JSON: &str = r#"{
   "schema_version": 1,
   "meta": {
-    "game_version": "0.6.5.6",
+    "game_version": "v0.6.5.6",
     "speedup": 1,
     "source": "manual"
   },

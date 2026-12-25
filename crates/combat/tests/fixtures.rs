@@ -5,6 +5,12 @@ use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{CombatReplaySimulator, Fixture, SimConfig, verify_fixture};
 use oakentower_otfr::{Observed, OutcomeWinner, diff_outcome};
 
+const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
+
+fn current_game_version() -> &'static str {
+    CURRENT_GAME_VERSION.trim()
+}
+
 fn load_catalog() -> TypedItemCatalog {
     let data_dir = resolve_data_dir()
         .expect("failed to resolve catalog directory")
@@ -20,7 +26,7 @@ fn synthetic_fixture_verifies_exact_overkill_outcome() {
     let json = r#"{
       "schema_version": 1,
       "meta": {
-        "game_version": "0.6.5.6",
+        "game_version": "v0.6.5.6",
         "speedup": 1,
         "source": "manual",
         "notes": "synthetic overkill verification"
@@ -67,7 +73,7 @@ fn fixture_rejects_duplicate_slot_indices() {
     let json = r#"{
       "schema_version": 1,
       "meta": {
-        "game_version": "0.6.5.6",
+        "game_version": "v0.6.5.6",
         "source": "manual"
       },
       "player": {
@@ -96,8 +102,33 @@ fn fixture_rejects_duplicate_slot_indices() {
 }
 
 #[test]
+fn fixture_version_matching_distinguishes_current_and_older_versions() {
+    let current = current_game_version();
+    let current_json = format!(
+        r#"{{
+          "schema_version": 1,
+          "meta": {{ "game_version": "{current}", "source": "manual" }},
+          "player": {{ "start_hp": 100, "end_hp": 100, "slots": [] }},
+          "opponent": {{ "start_hp": 100, "end_hp": 0, "slots": [] }}
+        }}"#
+    );
+    let parsed_current = Fixture::from_json_str(&current_json).expect("current version parses");
+    assert!(parsed_current.matches_game_version(current));
+
+    let older_json = r#"{
+      "schema_version": 1,
+      "meta": { "game_version": "v0.0.1.0", "source": "manual" },
+      "player": { "start_hp": 100, "end_hp": 100, "slots": [] },
+      "opponent": { "start_hp": 100, "end_hp": 0, "slots": [] }
+    }"#;
+    let parsed_older = Fixture::from_json_str(older_json).expect("older version parses");
+    assert!(!parsed_older.matches_game_version(current));
+}
+
+#[test]
 fn public_fixtures_match_recorded_outcomes() {
     let catalog = load_catalog();
+    let current_version = current_game_version();
 
     let fixtures_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures");
     let mut paths: Vec<PathBuf> = fs::read_dir(&fixtures_dir)
@@ -116,6 +147,13 @@ fn public_fixtures_match_recorded_outcomes() {
             .unwrap_or("<unknown>");
         let parsed = Fixture::from_path(path)
             .unwrap_or_else(|e| panic!("{name}: failed to parse Fixture: {e}"));
+        if !parsed.matches_game_version(current_version) {
+            failures.push(format!(
+                "  {name}: meta.game_version {:?} does not match GAME_VERSION {:?} (remove or re-record outdated fixtures for the new patch)",
+                parsed.meta.game_version, current_version
+            ));
+            continue;
+        }
         let mut fixture = parsed
             .to_otfr_fixture_with_catalog(&catalog)
             .unwrap_or_else(|e| panic!("{name}: failed to convert/validate CombatFixture: {e}"));
@@ -135,7 +173,7 @@ fn public_fixtures_match_recorded_outcomes() {
 
     if !failures.is_empty() {
         panic!(
-            "{} of {} fixture(s) diverged:\n{}",
+            "{} of {} fixture(s) failed for {current_version}:\n{}",
             failures.len(),
             paths.len(),
             failures.join("\n")

@@ -4,8 +4,9 @@ description: Update Oaken Tower records directly for a new game patch.
 ---
 
 Read GAME_VERSION. Confirm the new version against the game and replace
-that single line, preserving the leading v. GAME_VERSION is the authoritative
-source for which snapshot this repository currently holds. Keep literal game
+that single line, preserving the leading v. GAME_VERSION records the game
+version currently maintained by this repository (simulator, catalog, and
+fixtures), not necessarily the latest live game release. Keep literal game
 versions out of records and general docs; record the patch summary in
 `PATCH-NOTES.md` and place any patch-note assets under
 `data/patch-notes/<version>/`.
@@ -42,8 +43,11 @@ Run `python3 scripts/sync_collections.py`, `python3 scripts/gallery.py`,
 `python3 scripts/validate.py`, and `cargo test --workspace --locked`, and
 include the updated files in the patch. If snapshot assertions in
 `crates/catalog/src/lib.rs` fail because of an intended catalog change, update
-them in the same patch. Investigate any fixture or replay failures; never
-change verified records or recorded fight outcomes just to make tests pass.
+them in the same patch. `data/fixtures/*.json` is pinned to `GAME_VERSION`:
+remove outdated fixtures from the previous patch and replace them with newly
+recorded, verified fixtures for the new version before merging. Investigate
+any fixture or replay failures; never change verified records or recorded fight
+outcomes just to make tests pass.
 Review added, changed and deleted records against the patch. Check JSON,
 references and sprite changes. Show the diff before committing. After approval,
 make one commit and tag `game/<version>`. Tags are immutable; if a post-tag

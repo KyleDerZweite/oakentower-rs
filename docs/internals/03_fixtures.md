@@ -12,8 +12,13 @@ via OCR. They complement binary [OTFR](./02_otfr.md) captures:
 Formal JSON Schema: [`data/schema/fixture.schema.json`](../../data/schema/fixture.schema.json).
 
 Public PvP Fixtures live under [`data/fixtures/`](../../data/fixtures/),
-separated cleanly from the Rust crates, and are verified by
-[`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs).
+pinned to [`GAME_VERSION`](../../GAME_VERSION) alongside the rest of the game
+data snapshot. [`scripts/validate.py`](../../scripts/validate.py) and
+[`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
+verify that every `.json` fixture matches `GAME_VERSION` and replays to its
+recorded outcome. When bumping `GAME_VERSION` for a new game patch, remove
+outdated fixtures and replace them with newly recorded, verified fixtures for
+the new version before merging.
 
 ## Required vs. Optional Fields
 
@@ -23,7 +28,7 @@ omitted or set to `null` (never guessed):
 
 | Area | Required | Optional (nice-to-have) |
 | --- | --- | --- |
-| Metadata | `schema_version` (`1`), `meta.game_version`, `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
+| Metadata | `schema_version` (`1`), `meta.game_version` (canonical `vX.Y.Z.W` or `vX.Y.Z` matching `GAME_VERSION`), `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
 | Top-level outcome | N/A | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
 | Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
 | Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `item`, `stats` |
@@ -36,7 +41,7 @@ omitted or set to `null` (never guessed):
 {
   "schema_version": 1,
   "meta": {
-    "game_version": "0.6.5.6",
+    "game_version": "vX.Y.Z.W",
     "speedup": 1,
     "day": 10,
     "source": "ocr",
@@ -101,6 +106,10 @@ omitted or set to `null` (never guessed):
 (via `verify_fixture()` when a catalog is supplied) converts a parsed
 fixture into an `oakentower_otfr::CombatFixture`:
 
+- `meta.game_version` uses the canonical leading-`v` format (`vX.Y.Z.W` or
+  `vX.Y.Z`) matching `GAME_VERSION`. `Fixture::from_json_str()` also accepts
+  legacy unprefixed versions (without `v`) and normalizes them to canonical
+  form.
 - `header.capture_source` is `CaptureSource::ManualObservation` for both sources
   (OTFR currently has no OCR variant); `fixture:ocr` or
   `fixture:manual` is kept in `header.notes`.

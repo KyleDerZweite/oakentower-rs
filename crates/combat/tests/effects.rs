@@ -345,7 +345,7 @@ fn rotation_survives_the_binary_format() {
     let fixture = oakentower_otfr::CombatFixture {
         header: oakentower_otfr::BuildHeader {
             format_version: oakentower_otfr::OTFR_FORMAT_VERSION,
-            game_version: "0.6.5.6".to_owned(),
+            game_version: "v0.6.5.6".to_owned(),
             build_digest: [0; 32],
             capture_source: oakentower_otfr::CaptureSource::Synthetic,
             captured_at_unix_ms: 0,
