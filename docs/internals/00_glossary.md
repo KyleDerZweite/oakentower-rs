@@ -28,6 +28,9 @@
 - **Turn** is the moment an item, projectile kind or step of the fight acts within a tick. Timers run
   first, in their own [fixed order](../../crates/combat/src/timeline/event.rs). The
   [turn order](../../crates/combat/src/timeline/turns.rs) is the same for both sides.
+- **Result check** is the turn that ends the fight once a tower is below 1 HP. It fixes the final HP
+  of both towers, including heals above the maximum. Items stop acting. Projectiles with a later
+  turn still move and hit on that tick, but only their effect on Shield remains.
 - **DPS** is damage per second. The benchmark divides total damage by the entire simulation duration.
 - **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.

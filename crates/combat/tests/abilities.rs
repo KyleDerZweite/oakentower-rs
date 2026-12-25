@@ -1587,3 +1587,49 @@ fn shock_damage_is_a_stat_of_the_side_that_applies_the_stacks() {
         (40.0, 20.0)
     );
 }
+
+#[test]
+fn the_result_check_fixes_the_final_hp() {
+    // The heal of the killing cast exceeds the maximum and stays, although the tower would clamp it
+    // later on the same tick.
+    let stats = [("damage", 10_000.0), ("heal", 30.0)];
+    let outcome = fight(vec![item("bone_club", 0, 0, 1.0, &stats)])
+        .run()
+        .outcome;
+    assert_eq!(outcome.final_tick, Observed::Observed(60));
+    assert_eq!(outcome.player_hp, Observed::Observed(10_030.0));
+}
+
+#[test]
+fn projectiles_after_the_result_check_only_change_shield() {
+    // The arrow of Coldshot has its turn before the result check, the orb of Frostbound after it.
+    for (slug, player_hp) in [("coldshot", 9_970.0), ("frostbound", 10_000.0)] {
+        let stats = [
+            ("ranged", 1.0),
+            ("charges", 1.0),
+            ("damage", 50.0),
+            ("shield", 7.0),
+        ];
+        let start = || {
+            let mut engine = fight_against(vec![], vec![item(slug, 0, 0, 1.0, &stats)]);
+            engine.state.player.health.shield = 20.0;
+            engine
+        };
+        let mut engine = start();
+        let hit = (1..600)
+            .find(|&tick| {
+                engine.step_tick(tick);
+                engine.state.opponent.health.shield > 0.0
+            })
+            .unwrap();
+
+        let mut engine = run(start(), hit - 1);
+        engine.state.opponent.health.hp = 0.0;
+        assert!(engine.step_tick(hit), "{slug}");
+        let (player, opponent) = (&engine.state.player, &engine.state.opponent);
+        assert_eq!(player.health.hp, player_hp, "{slug}");
+        assert_eq!(player.health.shield, 0.0, "{slug}");
+        assert_eq!((opponent.health.hp, opponent.health.shield), (0.0, 7.0));
+        assert!(engine.state.projectiles.is_empty());
+    }
+}

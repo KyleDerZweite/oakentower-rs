@@ -97,6 +97,8 @@ pub struct CombatEngine {
     turns: Arc<[Turn]>,
     /// Rank of the running turn. `None` while timers run.
     current_rank: Option<u32>,
+    /// HP of the player and the opponent when the result check ended the fight.
+    final_hp: Option<[f64; 2]>,
 }
 
 impl CombatEngine {
@@ -116,6 +118,7 @@ impl CombatEngine {
             item_order,
             turns,
             current_rank: None,
+            final_hp: None,
         })
     }
 
@@ -567,8 +570,8 @@ impl CombatEngine {
     fn run_main_step(&mut self) {
         let turns = Arc::clone(&self.turns);
         for turn in turns.iter() {
-            // Towers still clamp their HP on the tick that ends the fight.
-            if !self.state.in_combat && !matches!(turn.actor, TurnActor::Tower(_)) {
+            // After the result check, only projectiles still act on that tick.
+            if !self.state.in_combat && !matches!(turn.actor, TurnActor::Projectiles(_)) {
                 continue;
             }
             self.current_rank = Some(turn.rank);
@@ -603,6 +606,7 @@ impl CombatEngine {
         };
         self.state.winner = Some(winner);
         self.state.in_combat = false;
+        self.final_hp = Some([self.state.player.health.hp, self.state.opponent.health.hp]);
         self.state.freeze_combat_timer = Some(
             self.state
                 .clock
@@ -1918,6 +1922,11 @@ impl CombatEngine {
         };
         self.stop_all_items();
         self.state.projectiles.clear();
+        // Projectiles that hit after the result check only change Shield.
+        if let Some([player, opponent]) = self.final_hp {
+            self.state.player.health.hp = player;
+            self.state.opponent.health.hp = opponent;
+        }
 
         let defeated_side = match winner {
             OutcomeWinner::Player => Side::Opponent,
