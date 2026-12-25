@@ -314,10 +314,10 @@ fn build_item(
             .unwrap_or_else(|| infer_projectile_kind(&snap.slug));
         let speed = tag_val("projectile_speed")
             .or_else(|| cat_proj.map(|p| p.base_speed))
-            .unwrap_or(kind.default_speed());
+            .unwrap_or_else(|| infer_projectile_speed(&snap.slug, kind));
         let scale = tag_val("projectile_scale")
             .or_else(|| cat_proj.map(|p| p.scale))
-            .unwrap_or(DEFAULT_RANGED_SCALE);
+            .unwrap_or_else(|| infer_projectile_scale(&snap.slug));
         (Some(kind), speed, scale)
     } else {
         (None, 0.0, 1.0)
@@ -465,6 +465,47 @@ fn infer_projectile_kind(slug: &str) -> ProjectileKind {
         "bio_bomb" => ProjectileKind::BioBomb,
         "home_brew" => ProjectileKind::HomeBrew,
         "dread" => ProjectileKind::FlippingShot,
+        "bat_wing" => ProjectileKind::BatShot,
         _ => ProjectileKind::Arrow,
+    }
+}
+
+fn infer_projectile_speed(slug: &str, kind: ProjectileKind) -> f64 {
+    match slug {
+        "war_bow" => 20.0,
+        _ => kind.default_speed(),
+    }
+}
+
+fn infer_projectile_scale(slug: &str) -> f64 {
+    match slug {
+        "war_bow" | "bat_wing" => 1.2,
+        _ => DEFAULT_RANGED_SCALE,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn war_bow_and_bat_wing_projectile_defaults() {
+        let war_bow_kind = infer_projectile_kind("war_bow");
+        assert_eq!(war_bow_kind, ProjectileKind::Arrow);
+        assert_eq!(infer_projectile_speed("war_bow", war_bow_kind), 20.0);
+        assert_eq!(infer_projectile_scale("war_bow"), 1.2);
+
+        let bat_wing_kind = infer_projectile_kind("bat_wing");
+        assert_eq!(bat_wing_kind, ProjectileKind::BatShot);
+        assert_eq!(infer_projectile_speed("bat_wing", bat_wing_kind), 18.0);
+        assert_eq!(infer_projectile_scale("bat_wing"), 1.2);
+
+        let regular_bow_kind = infer_projectile_kind("regular_bow");
+        assert_eq!(regular_bow_kind, ProjectileKind::Arrow);
+        assert_eq!(
+            infer_projectile_speed("regular_bow", regular_bow_kind),
+            22.0
+        );
+        assert_eq!(infer_projectile_scale("regular_bow"), DEFAULT_RANGED_SCALE);
     }
 }
