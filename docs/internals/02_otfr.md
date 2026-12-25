@@ -18,10 +18,16 @@ An item's facing is stored in its `extra_tags` under `rotation` as quarter
 turns clockwise from up (`0` to `3`). Files without the tag stay valid and use
 the item's default direction. Use `ItemSnapshot::rotation` and `set_rotation`.
 
-Slots count from 0 to 5 on each side. Alternatively, the player can use 1 to 6 and
-the opponent 7 to 12. The simulator assumes that numbering if it finds an index
-above 5, or if no item or slot on either side has index 0. List all slots to
-avoid ambiguity.
+Every tower numbers its slots the same way, for the player and the opponent:
+
+| | Left | Right |
+| --- | --- | --- |
+| Top | 0 | 1 |
+| Middle | 2 | 3 |
+| Bottom | 4 | 5 |
+
+No other numbering exists. The simulator, validator and fixture schema reject
+any other index.
 
 Copies of an item act from the lowest `instance_id` to the highest, so give the
 oldest copy the lowest ID.

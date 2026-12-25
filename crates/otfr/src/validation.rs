@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use oakentower_model::SLOT_COUNT;
+
 use crate::format::OTFR_FORMAT_VERSION;
 use crate::metadata::Observed;
 use crate::record::{BoardSnapshot, CombatFixture, EventKind, VitalSnapshot};
@@ -173,6 +175,7 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
 
     let mut seen_slots = HashSet::new();
     for (idx, slot) in board.slots.iter().enumerate() {
+        check_slot(&format!("{prefix}.slots[{idx}].index"), slot.index, issues);
         if !seen_slots.insert(slot.index) {
             issues.push(ValidationIssue::new(
                 format!("{prefix}.slots[{idx}].index"),
@@ -187,6 +190,11 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
 
     for (idx, item) in board.items.iter().enumerate() {
         let item_prefix = format!("{prefix}.items[{idx}]");
+        check_slot(
+            &format!("{item_prefix}.slot_index"),
+            item.slot_index,
+            issues,
+        );
         check_finite(&format!("{item_prefix}.cooldown"), item.cooldown, issues);
         check_finite(
             &format!("{item_prefix}.base_cooldown"),
@@ -286,6 +294,16 @@ fn validate_event_kind_floats(prefix: &str, kind: &EventKind, issues: &mut Vec<V
         | EventKind::Multicast { .. }
         | EventKind::PrngCheckpoint { .. }
         | EventKind::Death { .. } => {}
+    }
+}
+
+/// Slots count row by row from 0 (top left) to 5 (bottom right) on each side.
+fn check_slot(field: &str, index: u16, issues: &mut Vec<ValidationIssue>) {
+    if index >= SLOT_COUNT {
+        issues.push(ValidationIssue::new(
+            field,
+            format!("slot index must be 0 to 5, found {index}"),
+        ));
     }
 }
 

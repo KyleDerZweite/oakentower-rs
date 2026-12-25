@@ -3,7 +3,7 @@
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{AbilitySupport, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
-use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
+use oakentower_combat::{CombatEngine, CombatItem, SetupError, SimConfig};
 use oakentower_otfr::{
     BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, Side,
     SlotSnapshot,
@@ -133,6 +133,24 @@ fn item(slug: &str, slot: u16, star: u8, cooldown: f64, stats: &[(&str, f64)]) -
     }
 }
 
+fn board(items: Vec<ItemSnapshot>) -> BoardSnapshot {
+    BoardSnapshot {
+        hp: 10_000.0,
+        max_hp: 10_000.0,
+        shield: 0.0,
+        slots: (0..6)
+            .map(|index| SlotSnapshot {
+                index,
+                slot_kind: "normal".to_owned(),
+                position: Observed::Unavailable,
+            })
+            .collect(),
+        items,
+        perks: vec![],
+        potions: vec![],
+    }
+}
+
 /// Slots: `0 1`, `2 3`, `4 5`. Items without a cooldown only act when triggered.
 fn fight_against(items: Vec<ItemSnapshot>, enemies: Vec<ItemSnapshot>) -> CombatEngine {
     fight_with(items, enemies, &[])
@@ -153,21 +171,6 @@ fn fight_from(
     perks: &[&str],
     change: impl Fn(&mut InitialState),
 ) -> CombatEngine {
-    let tower = |items| BoardSnapshot {
-        hp: 10_000.0,
-        max_hp: 10_000.0,
-        shield: 0.0,
-        slots: (0..6)
-            .map(|index| SlotSnapshot {
-                index,
-                slot_kind: "normal".to_owned(),
-                position: Observed::Unavailable,
-            })
-            .collect(),
-        items,
-        perks: vec![],
-        potions: vec![],
-    };
     let mut initial = InitialState {
         room_speed: 60,
         speedup: 1,
@@ -179,9 +182,9 @@ fn fight_from(
         },
         player: BoardSnapshot {
             perks: perks.iter().map(|&perk| perk.to_owned()).collect(),
-            ..tower(items)
+            ..board(items)
         },
-        opponent: tower(enemies),
+        opponent: board(enemies),
     };
     change(&mut initial);
     CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap()
@@ -1774,30 +1777,57 @@ fn whetstone_starts_with_the_stacks_it_kept() {
     }
 }
 
-/// Slot index and height of the items of a board whose slots are not listed.
-fn placed(player: &[u16], opponent: &[u16]) -> Vec<(u16, f64)> {
-    let items = |slots: &[u16]| {
-        let items = slots.iter().map(|&slot| item("dread", slot, 0, 1.0, &[]));
-        items.collect::<Vec<_>>()
+#[test]
+fn slots_count_from_0_at_the_top_left_to_5_at_the_bottom_right_on_both_sides() {
+    let items = || (0..6).map(|slot| item("dread", slot, 0, 1.0, &[]));
+    let engine = fight_against(items().collect(), items().collect());
+    let positions = |tower: &oakentower_combat::state::TowerCombatState| {
+        let items = tower.items.iter();
+        items
+            .map(|it| (it.position.x, it.position.y))
+            .collect::<Vec<_>>()
     };
-    let engine = fight_from(items(player), items(opponent), &[], |initial| {
-        initial.player.slots.clear();
-        initial.opponent.slots.clear();
-    });
-    let towers = [&engine.state.player, &engine.state.opponent];
-    let items = towers.into_iter().flat_map(|tower| &tower.items);
-    items.map(|it| (it.slot_index, it.position.y)).collect()
+    let rows = |left: f64, right: f64| {
+        let rows = [237.0, 377.0, 517.0];
+        rows.into_iter()
+            .flat_map(|y| [(left, y), (right, y)])
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(positions(&engine.state.player), rows(165.0, 305.0));
+    assert_eq!(positions(&engine.state.opponent), rows(1060.0, 1200.0));
 }
 
 #[test]
-fn boards_without_slot_0_count_from_1() {
-    // Slots 1 and 5 are the left slots of the first and last row.
-    assert_eq!(placed(&[1, 5], &[]), [(0, 237.0), (4, 517.0)]);
-    assert_eq!(placed(&[1, 5], &[3]), [(0, 237.0), (4, 517.0), (2, 377.0)]);
-    assert_eq!(placed(&[5], &[7]), [(4, 517.0), (0, 237.0)]);
-    // An item in slot 0 on either side means that both count from 0.
-    assert_eq!(placed(&[0, 5], &[]), [(0, 237.0), (5, 517.0)]);
-    assert_eq!(placed(&[1, 5], &[0]), [(1, 237.0), (5, 517.0), (0, 237.0)]);
+fn a_board_with_another_slot_numbering_is_rejected() {
+    let build = |change: fn(&mut InitialState)| {
+        let mut initial = InitialState {
+            room_speed: 60,
+            speedup: 1,
+            day: Observed::Unavailable,
+            encounter_kind: Observed::Unavailable,
+            prng: PrngSnapshot::default(),
+            player: board(vec![item("dread", 5, 0, 1.0, &[])]),
+            opponent: board(vec![item("dread", 1, 0, 1.0, &[])]),
+        };
+        change(&mut initial);
+        CombatEngine::from_initial(&initial, None, SimConfig::default()).map(|engine| {
+            let items = [
+                &engine.state.player.items[0],
+                &engine.state.opponent.items[0],
+            ];
+            items.map(|it| it.slot_index)
+        })
+    };
+    // No slot 0 is mentioned, and the indices still mean what they say.
+    let clear = |initial: &mut InitialState| {
+        initial.player.slots.clear();
+        initial.opponent.slots.clear();
+    };
+    assert_eq!(build(clear), Ok([5, 1]));
+    let seventh = |initial: &mut InitialState| initial.opponent.items[0].slot_index = 7;
+    assert_eq!(build(seventh), Err(SetupError::InvalidSlot(7)));
+    let sixth = |initial: &mut InitialState| initial.player.slots[0].index = 6;
+    assert_eq!(build(sixth), Err(SetupError::InvalidSlot(6)));
 }
 
 #[test]

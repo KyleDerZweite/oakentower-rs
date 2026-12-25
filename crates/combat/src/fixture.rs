@@ -9,6 +9,7 @@ use std::fs;
 use std::path::Path;
 
 use oakentower_catalog::TypedItemCatalog;
+use oakentower_model::SLOT_COUNT;
 use oakentower_otfr::{
     BUY_PRICE_TAG, BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, FinalState,
     InitialState, ItemSnapshot, NumericTag, OTFR_FORMAT_VERSION, Observed, OutcomeWinner,
@@ -277,6 +278,12 @@ fn validate_side(name: &str, side: &FixtureSide) -> Result<(), String> {
         return Err(format!("{name}.shock_damage must be non-negative"));
     }
     for slot in &side.slots {
+        if slot.slot_index >= SLOT_COUNT {
+            return Err(format!(
+                "{name}: slot_index {} is out of range (expected 0..=5)",
+                slot.slot_index
+            ));
+        }
         if let Some(item) = &slot.item {
             if item.buy_price.is_some_and(|v| v < 0.0) {
                 return Err(format!(
@@ -335,14 +342,6 @@ fn side_to_board(
     let mut slots = Vec::with_capacity(side.slots.len());
     let mut items = Vec::new();
 
-    // Fixtures count slots from 0. An explicit slot 0 keeps the simulator from assuming otherwise.
-    if side.slots.iter().all(|slot| slot.slot_index != 0) {
-        slots.push(SlotSnapshot {
-            index: 0,
-            slot_kind: "normal".to_owned(),
-            position: Observed::Unavailable,
-        });
-    }
     for slot in &side.slots {
         slots.push(SlotSnapshot {
             index: slot.slot_index,
@@ -562,18 +561,6 @@ mod tests {
     }
 
     #[test]
-    fn a_fixture_without_slot_0_still_counts_from_0() {
-        let json = SAMPLE_JSON.replace("\"slot_index\": 0", "\"slot_index\": 3");
-        let otfr = Fixture::from_json_str(&json)
-            .and_then(|fixture| fixture.to_otfr_fixture())
-            .expect("valid fixture");
-        let engine =
-            crate::CombatEngine::from_initial(&otfr.initial, None, SimConfig::default()).unwrap();
-        assert_eq!(engine.state.player.items[0].slot_index, 3);
-        assert_eq!(engine.state.opponent.items[0].slot_index, 3);
-    }
-
-    #[test]
     fn minimal_fixture_runs_through_simulator() {
         let minimal = r#"{
           "schema_version": 1,
@@ -704,6 +691,14 @@ mod tests {
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
         assert!(Fixture::from_json_str(tier_out_of_range).is_err());
+
+        let seventh_slot = r#"{
+          "schema_version": 1,
+          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "player": { "start_hp": 10, "end_hp": 10, "slots": [{ "slot_index": 6 }] },
+          "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
+        }"#;
+        assert!(Fixture::from_json_str(seventh_slot).is_err());
 
         let zero_day = r#"{
           "schema_version": 1,

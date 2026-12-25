@@ -369,20 +369,20 @@ mod tests {
     fn bomb_wagon_refills_bombs_and_triggers_at_star_three() {
         let p = board(
             1000.0,
-            &[7, 8, 9],
+            &[0, 1, 2],
             vec![
-                item(1, "bomb_wagon", 7, 3, 5.0, 0.0, 0.0, vec![("charges", 3.0)]),
+                item(1, "bomb_wagon", 0, 3, 5.0, 0.0, 0.0, vec![("charges", 3.0)]),
                 item(
                     2,
                     "heavy_bomb",
-                    8,
+                    1,
                     3,
                     5.0,
                     100.0,
                     0.0,
                     vec![("charges", 0.0)],
                 ),
-                item(3, "cannon", 9, 1, 5.0, 10.0, 0.0, vec![("charges", 0.0)]),
+                item(3, "cannon", 2, 1, 5.0, 10.0, 0.0, vec![("charges", 0.0)]),
             ],
         );
         let mut state = make_state(board(1000.0, &[], vec![]), p);
@@ -507,7 +507,7 @@ mod tests {
     fn warhorn_scales_adjacent_items_by_crit_and_stacks() {
         let p = board(
             1000.0,
-            &[0, 2, 3],
+            &[2, 3],
             vec![
                 item(1, "regular_bow", 2, 2, 2.5, 16.0, 80.0, vec![]),
                 item(2, "warhorn", 3, 2, 8.0, 0.0, 0.0, vec![]),
@@ -535,10 +535,10 @@ mod tests {
     fn time_pendant_reduces_cooldown_below_on_opponent_slots() {
         let o = board(
             1000.0,
-            &[8, 10],
+            &[1, 3],
             vec![
-                item(1, "time_pendant", 8, 1, 2.0, 0.0, 0.0, vec![]),
-                item(2, "staff_of_zeus", 10, 1, 5.0, 0.0, 0.0, vec![]),
+                item(1, "time_pendant", 1, 1, 2.0, 0.0, 0.0, vec![]),
+                item(2, "staff_of_zeus", 3, 1, 5.0, 0.0, 0.0, vec![]),
             ],
         );
         let mut state = make_state(board(1000.0, &[], vec![]), o);

@@ -103,8 +103,10 @@
       "additionalProperties": false,
       "properties": {
         "slot_index": {
+          "description": "0 top left, 1 top right, 2 middle left, 3 middle right, 4 bottom left, 5 bottom right.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 5
         },
         "slot_kind": {
           "type": ["string", "null"]

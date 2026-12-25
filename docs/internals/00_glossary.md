@@ -6,7 +6,8 @@
 - **Catalog** is a local snapshot of static game records. Different revisions can share a patch.
 - **ID** is a record's directory name within a collection, such as `bone_club` in `items`.
 - **Star level** is the item's upgrade tier. Level 0 is plain and levels 1 through 3 are upgrades.
-- **Slot index** counts a tower's 3 rows of 2 slots from `0` (top left) to `5` (bottom right).
+- **Slot index** numbers a tower's 6 slots (3 rows of 2) from `0` (top left) to `5` (bottom right), row by row:
+  `0 1`, `2 3`, `4 5`. Both sides and all formats use it.
 - **Rotation** is the direction an item faces. Directional abilities target the slot it faces.
 - **Board** is the arrangement of items and their modifiers on one tower.
 

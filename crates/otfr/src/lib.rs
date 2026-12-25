@@ -589,4 +589,20 @@ mod tests {
         assert_eq!(div.expected, "14");
         assert_eq!(div.actual, "16");
     }
+
+    #[test]
+    fn validation_rejects_slot_indices_above_5() {
+        let mut fixture = sample_fixture();
+        fixture.initial.opponent.slots[0].index = 7;
+        fixture.initial.opponent.items[0].slot_index = 7;
+        let issues = validate_fixture(&fixture).expect_err("expected validation errors");
+        let fields: Vec<&str> = issues.iter().map(|issue| issue.field.as_str()).collect();
+        assert_eq!(
+            fields,
+            [
+                "initial.opponent.slots[0].index",
+                "initial.opponent.items[0].slot_index"
+            ]
+        );
+    }
 }
