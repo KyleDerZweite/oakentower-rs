@@ -507,7 +507,7 @@ mod tests {
     fn warhorn_scales_adjacent_items_by_crit_and_stacks() {
         let p = board(
             1000.0,
-            &[2, 3],
+            &[0, 2, 3],
             vec![
                 item(1, "regular_bow", 2, 2, 2.5, 16.0, 80.0, vec![]),
                 item(2, "warhorn", 3, 2, 8.0, 0.0, 0.0, vec![]),

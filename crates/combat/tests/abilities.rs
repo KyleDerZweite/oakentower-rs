@@ -1773,3 +1773,74 @@ fn whetstone_starts_with_the_stacks_it_kept() {
         assert_eq!(at(&end, 1).base_damage, damage);
     }
 }
+
+/// Slot index and height of the items of a board whose slots are not listed.
+fn placed(player: &[u16], opponent: &[u16]) -> Vec<(u16, f64)> {
+    let items = |slots: &[u16]| {
+        let items = slots.iter().map(|&slot| item("dread", slot, 0, 1.0, &[]));
+        items.collect::<Vec<_>>()
+    };
+    let engine = fight_from(items(player), items(opponent), &[], |initial| {
+        initial.player.slots.clear();
+        initial.opponent.slots.clear();
+    });
+    let towers = [&engine.state.player, &engine.state.opponent];
+    let items = towers.into_iter().flat_map(|tower| &tower.items);
+    items.map(|it| (it.slot_index, it.position.y)).collect()
+}
+
+#[test]
+fn boards_without_slot_0_count_from_1() {
+    // Slots 1 and 5 are the left slots of the first and last row.
+    assert_eq!(placed(&[1, 5], &[]), [(0, 237.0), (4, 517.0)]);
+    assert_eq!(placed(&[1, 5], &[3]), [(0, 237.0), (4, 517.0), (2, 377.0)]);
+    assert_eq!(placed(&[5], &[7]), [(4, 517.0), (0, 237.0)]);
+    // An item in slot 0 on either side means that both count from 0.
+    assert_eq!(placed(&[0, 5], &[]), [(0, 237.0), (5, 517.0)]);
+    assert_eq!(placed(&[1, 5], &[0]), [(1, 237.0), (5, 517.0), (0, 237.0)]);
+}
+
+#[test]
+fn the_oldest_copy_of_an_item_acts_first() {
+    let order = |ids: [u64; 3]| {
+        let mut items = vec![
+            item("dread", 5, 0, 1.0, &[]),
+            item("unlisted", 1, 0, 1.0, &[]),
+            item("dread", 3, 0, 1.0, &[]),
+        ];
+        for (item, id) in items.iter_mut().zip(ids) {
+            item.instance_id = id;
+        }
+        let engine = fight(items);
+        let items = engine.state.player.items.iter();
+        items.map(|it| it.slot_index).collect::<Vec<_>>()
+    };
+    // Dread has a place in the turn order, the unlisted item acts last.
+    assert_eq!(order([40, 7, 12]), [3, 5, 1]);
+    assert_eq!(order([12, 7, 40]), [5, 3, 1]);
+    // Without usable IDs the list order decides.
+    assert_eq!(order([12, 7, 12]), [5, 3, 1]);
+    assert_eq!(order([40, 7, 0]), [5, 3, 1]);
+}
+
+#[test]
+fn the_age_of_copies_does_not_move_other_items() {
+    // Both slugs are missing in the turn order, so their places come from the list.
+    let mut items = vec![
+        item("unlisted_a", 0, 0, 1.0, &[]),
+        item("unlisted_b", 1, 0, 1.0, &[]),
+        item("unlisted_a", 2, 0, 1.0, &[]),
+    ];
+    for (item, id) in items.iter_mut().zip([9, 5, 1]) {
+        item.instance_id = id;
+    }
+    let engine = fight(items);
+    let slots: Vec<u16> = engine
+        .state
+        .player
+        .items
+        .iter()
+        .map(|it| it.slot_index)
+        .collect();
+    assert_eq!(slots, [2, 1, 0]);
+}

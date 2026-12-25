@@ -18,7 +18,7 @@ pub fn sort_tower_items(items: &mut [CombatItem]) {
 }
 
 /// Collects all items across both towers in global activation priority order:
-/// position in the tick order, then catalog priority, then instance creation order.
+/// position in the tick order, then catalog priority, then creation order, oldest copy first.
 pub fn global_item_order(state: &CombatState) -> Vec<ItemRef> {
     let mut refs = Vec::with_capacity(state.player.items.len() + state.opponent.items.len());
     for (index, item) in state.player.items.iter().enumerate() {

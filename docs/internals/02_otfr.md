@@ -18,6 +18,14 @@ An item's facing is stored in its `extra_tags` under `rotation` as quarter
 turns clockwise from up (`0` to `3`). Files without the tag stay valid and use
 the item's default direction. Use `ItemSnapshot::rotation` and `set_rotation`.
 
+Slots count from 0 to 5 on each side. Alternatively, the player can use 1 to 6 and
+the opponent 7 to 12. The simulator assumes that numbering if it finds an index
+above 5, or if no item or slot on either side has index 0. List all slots to
+avoid ambiguity.
+
+Copies of an item act from the lowest `instance_id` to the highest, so give the
+oldest copy the lowest ID.
+
 ## Optional stats
 
 Some abilities depend on stats without a field of their own. They are stored in

@@ -86,12 +86,8 @@ pub fn build_combat_state(
     let rng = restore_prng(&initial.prng, config.strict_unavailable)?;
     let day = initial.day.unwrap_or(1);
 
-    let uses_one_based_indices = initial.opponent.items.iter().any(|i| i.slot_index >= 7)
-        || initial.opponent.slots.iter().any(|s| s.index >= 7)
-        || initial.player.items.iter().any(|i| i.slot_index == 6)
-        || initial.player.slots.iter().any(|s| s.index == 6);
-
-    let mut creation_seq = 0u64;
+    let uses_one_based_indices = uses_one_based_indices(initial);
+    let (player_order, opponent_order) = creation_orders(&initial.player, &initial.opponent);
     let mut player = build_tower(
         Side::Player,
         &initial.player,
@@ -100,7 +96,7 @@ pub fn build_combat_state(
         catalog,
         config.strict_unavailable,
         uses_one_based_indices,
-        &mut creation_seq,
+        &player_order,
     )?;
     let mut opponent = build_tower(
         Side::Opponent,
@@ -110,7 +106,7 @@ pub fn build_combat_state(
         catalog,
         config.strict_unavailable,
         uses_one_based_indices,
-        &mut creation_seq,
+        &opponent_order,
     )?;
 
     // Each tower takes the Shock damage of its enemy.
@@ -193,13 +189,52 @@ fn restore_prng(prng: &PrngSnapshot, strict_unavailable: bool) -> Result<Well512
     }
 }
 
+/// Whether slots count from 1 to 6 and from 7 to 12 instead of from 0 to 5 on each side.
+///
+/// Boards that never mention slot 0 count from 1.
+fn uses_one_based_indices(initial: &InitialState) -> bool {
+    let indices = |board: &BoardSnapshot| -> Vec<u16> {
+        let items = board.items.iter().map(|item| item.slot_index);
+        items.chain(board.slots.iter().map(|s| s.index)).collect()
+    };
+    let (player, opponent) = (indices(&initial.player), indices(&initial.opponent));
+    opponent.iter().any(|&index| index >= 7)
+        || player.contains(&6)
+        || !(player.contains(&0) || opponent.contains(&0))
+}
+
+/// Creation order of the items of both boards.
+///
+/// It follows the lists, but copies of an item swap places so that the lowest instance ID, which
+/// is the oldest copy, comes first. Copies with a missing (0) or shared ID keep their places.
+fn creation_orders(player: &BoardSnapshot, opponent: &BoardSnapshot) -> (Vec<u64>, Vec<u64>) {
+    let items: Vec<&ItemSnapshot> = player.items.iter().chain(&opponent.items).collect();
+    let mut order: Vec<u64> = (0..items.len() as u64).collect();
+    for (first, item) in items.iter().enumerate() {
+        let places: Vec<usize> = (0..items.len())
+            .filter(|&i| items[i].slug == item.slug)
+            .collect();
+        if places[0] != first || places.iter().any(|&i| items[i].instance_id == 0) {
+            continue;
+        }
+        let mut by_age = places.clone();
+        by_age.sort_by_key(|&i| items[i].instance_id);
+        for (&copy, &place) in by_age.iter().zip(&places) {
+            order[copy] = place as u64;
+        }
+    }
+    let opponent_order = order.split_off(player.items.len());
+    (order, opponent_order)
+}
+
 fn normalize_slot_index(side: Side, index: u16, uses_one_based_indices: bool) -> u16 {
     if !uses_one_based_indices {
         return index;
     }
     match side {
         Side::Opponent if (7..=12).contains(&index) => index - 7,
-        Side::Player if (1..=6).contains(&index) => index - 1,
+        // Without an index above 6, the opponent also counts from 1.
+        _ if (1..=6).contains(&index) => index - 1,
         _ => index,
     }
 }
@@ -213,7 +248,7 @@ fn build_tower(
     catalog: Option<&TypedItemCatalog>,
     strict_unavailable: bool,
     uses_one_based_indices: bool,
-    creation_seq: &mut u64,
+    creation_order: &[u64],
 ) -> Result<TowerCombatState, SetupError> {
     let team = match side {
         Side::Player => Team::Player,
@@ -243,9 +278,7 @@ fn build_tower(
     tower.heal_can_crit = has_perk(board, "perk4");
     tower.shield_can_crit = has_perk(board, "perk6");
 
-    for item in &board.items {
-        let seq = *creation_seq;
-        *creation_seq = creation_seq.saturating_add(1);
+    for (item, &order) in board.items.iter().zip(creation_order) {
         let slot_index = normalize_slot_index(side, item.slot_index, uses_one_based_indices);
         let combat_item = build_item(
             side,
@@ -257,7 +290,7 @@ fn build_tower(
             clock,
             catalog,
             strict_unavailable,
-            seq,
+            order,
         )?;
         tower
             .damage_ledger

@@ -335,6 +335,14 @@ fn side_to_board(
     let mut slots = Vec::with_capacity(side.slots.len());
     let mut items = Vec::new();
 
+    // Fixtures count slots from 0. An explicit slot 0 keeps the simulator from assuming otherwise.
+    if side.slots.iter().all(|slot| slot.slot_index != 0) {
+        slots.push(SlotSnapshot {
+            index: 0,
+            slot_kind: "normal".to_owned(),
+            position: Observed::Unavailable,
+        });
+    }
     for slot in &side.slots {
         slots.push(SlotSnapshot {
             index: slot.slot_index,
@@ -551,6 +559,18 @@ mod tests {
         let price = player.items[0].tag(BUY_PRICE_TAG);
         assert_eq!(price, Observed::Observed(90.0));
         assert_eq!(opponent.shock_damage(), Observed::Unavailable);
+    }
+
+    #[test]
+    fn a_fixture_without_slot_0_still_counts_from_0() {
+        let json = SAMPLE_JSON.replace("\"slot_index\": 0", "\"slot_index\": 3");
+        let otfr = Fixture::from_json_str(&json)
+            .and_then(|fixture| fixture.to_otfr_fixture())
+            .expect("valid fixture");
+        let engine =
+            crate::CombatEngine::from_initial(&otfr.initial, None, SimConfig::default()).unwrap();
+        assert_eq!(engine.state.player.items[0].slot_index, 3);
+        assert_eq!(engine.state.opponent.items[0].slot_index, 3);
     }
 
     #[test]

@@ -48,6 +48,7 @@ pub struct ItemOrderKey {
     pub turn_rank: u32,
     /// Catalog priority. Only separates items with the same rank.
     pub activation_priority: u32,
+    /// Copies of an item count from the oldest one, other items in list order.
     pub creation_order: u64,
 }
 
