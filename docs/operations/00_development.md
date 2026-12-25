@@ -16,3 +16,29 @@ Check RNG draws before changing expected damage. Re-run the
 [CLI examples](../user/00_cli.md) and fixture tests in
 [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
 (against [`data/fixtures/`](../../data/fixtures/)).
+
+## Catalog records
+
+Edit `data.json` directly under `data/`. After catalog changes, run the
+catalog scripts (Python 3 only) from the repository root:
+
+```sh
+python3 scripts/sync_collections.py
+python3 scripts/gallery.py
+python3 scripts/validate.py
+```
+
+If Rust is installed, also run `cargo test --workspace --locked` to verify
+catalog loader assertions and fixture replays; otherwise report it as skipped
+in the PR and rely on CI.
+
+Review each updated gallery in `data/<collection>/README.md`. For
+`data/build-codes/*.json`, run `python3 scripts/format_json.py` (2-space
+indent, LF, trailing newline). Never run formatters over `data/locales/`.
+
+Check affected chest candidates and present rewards when an item's rarity,
+class or ID changes. Preserve reward pool order and duplicates, keep one
+reward per line for readable diffs, and keep unresolved reward identities
+together in `candidate_ids`. Keep each entry's local `README.md` and
+`sprite.webp` consistent with its record, and verify asset rights before
+adding artwork.

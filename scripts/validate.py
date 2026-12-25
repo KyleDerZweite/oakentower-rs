@@ -182,7 +182,7 @@ def main() -> int:
         list(ROOT.glob("*.md"))
         + list((ROOT / "docs").glob("**/*.md"))
         + list((ROOT / ".github").glob("**/*.md"))
-        + list((ROOT / ".agent").glob("**/*.md"))
+        + list((ROOT / ".agents").glob("**/*.md"))
         + list(DATA.glob("*/README.md"))
     )
     for mf in sorted(set(md_files)):

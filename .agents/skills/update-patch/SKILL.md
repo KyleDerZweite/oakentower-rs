@@ -9,13 +9,15 @@ source for which snapshot this repository currently holds. Keep literal game
 versions out of records and general docs; record the patch summary in
 `PATCH-NOTES.md` and place any patch-note assets under
 `data/patch-notes/<version>/`.
-Apply reviewed findings from RE, community reports or agents directly to data/.
+Apply verified in-game observations, community reports, or reviewed agent
+findings directly to `data/`.
 Flag uncertain findings in the review. Keep review status out of game records.
 
-- Use stable snake_case IDs under `items/`, `potions/`, `chest/`, `presents/`,
-  `slots/`, `candy/`, `packs/`, `perks/`, `encounters/`, `status-effects/`,
-  `tags/`, and `rarities/`. Match the directory name to `data.json`'s `id`.
-  Use two spaces and a final newline.
+- Use stable snake_case IDs under `data/items/`, `data/potions/`,
+  `data/chest/`, `data/presents/`, `data/slots/`, `data/candy/`,
+  `data/packs/`, `data/perks/`, `data/encounters/`, `data/status-effects/`,
+  `data/tags/`, and `data/rarities/`. Match the directory name to
+  `data.json`'s `id`. Use two spaces and a final newline.
 - Keep one approved main `sprite.webp` (when available) and a short `README.md`
   per entry.
 - Store base stats and item cost once in `star_stats["0"]`. Preserve star keys,
@@ -32,12 +34,16 @@ Source priority when values disagree:
 4. Community sites (`oaken.gg`, etc.)
 
 For every patch, run the check-domain skill in
-`.agent/skills/check-domain/SKILL.md` after editing records. Include coverage,
+`.agents/skills/check-domain/SKILL.md` after editing records. Include coverage,
 exceptions and unresolved findings in the PR. Follow the item schema in
-`docs/internals/02_item_schema.md` and preserve existing aliases.
+`docs/internals/06_item_schema.md` and preserve existing aliases.
 
-Run `python3 scripts/sync_collections.py`, `python3 scripts/gallery.py`, and
-`python3 scripts/validate.py` and include the updated files in the patch.
+Run `python3 scripts/sync_collections.py`, `python3 scripts/gallery.py`,
+`python3 scripts/validate.py`, and `cargo test --workspace --locked`, and
+include the updated files in the patch. If snapshot assertions in
+`crates/catalog/src/lib.rs` fail because of an intended catalog change, update
+them in the same patch. Investigate any fixture or replay failures; never
+change verified records or recorded fight outcomes just to make tests pass.
 Review added, changed and deleted records against the patch. Check JSON,
 references and sprite changes. Show the diff before committing. After approval,
 make one commit and tag `game/<version>`. Tags are immutable; if a post-tag
@@ -54,7 +60,7 @@ em-dashes).
 
 When an announcement states an unambiguous numeric change (for example
 `4s -> 5s` cooldown or `30 -> 25` gold cost), update the matching record in
-`data/` directly. Consult `docs/internals/01_domain.md` before deriving any
+`data/` directly. Consult `docs/internals/05_domain.md` before deriving any
 other values. Flag derived values in the PR for in-game verification.
 Leave ambiguous reworks or missing sprites flagged for review.
 
