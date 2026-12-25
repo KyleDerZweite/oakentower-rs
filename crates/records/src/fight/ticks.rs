@@ -1,5 +1,7 @@
 //! Per-tick data of a fight: frame times as simulator input and tower states as observations.
 
+use std::collections::HashSet;
+
 use crate::check::{Issue, check_finite, check_observed_finite};
 use crate::observed::Observed;
 use crate::wire::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, WireError};
@@ -87,6 +89,55 @@ impl BinaryDecode for TowerSample {
     }
 }
 
+/// State of one item at the end of a tick.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ItemSample {
+    /// [`crate::ItemSnapshot::instance_id`] of the item in the starting state.
+    pub instance_id: u64,
+    /// Ticks until the next activation. Unavailable while no cooldown runs.
+    pub cooldown_ticks: Observed<f64>,
+    /// Ticks until Freeze ends. `0` for an item that is not frozen.
+    pub freeze_ticks: Observed<f64>,
+    /// Charges left. Unavailable for items without Charges.
+    pub charges: Observed<f64>,
+    /// Damage including all bonuses.
+    pub damage: Observed<f64>,
+}
+
+impl ItemSample {
+    /// Every value with its name, in the order they are stored.
+    pub fn fields(&self) -> [(&'static str, Observed<f64>); 4] {
+        [
+            ("cooldown_ticks", self.cooldown_ticks),
+            ("freeze_ticks", self.freeze_ticks),
+            ("charges", self.charges),
+            ("damage", self.damage),
+        ]
+    }
+}
+
+impl BinaryEncode for ItemSample {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
+        writer.write_u64(self.instance_id);
+        for (_, value) in self.fields() {
+            value.encode(writer)?;
+        }
+        Ok(())
+    }
+}
+
+impl BinaryDecode for ItemSample {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
+        Ok(Self {
+            instance_id: reader.read_u64()?,
+            cooldown_ticks: Observed::decode(reader)?,
+            freeze_ticks: Observed::decode(reader)?,
+            charges: Observed::decode(reader)?,
+            damage: Observed::decode(reader)?,
+        })
+    }
+}
+
 /// State of the fight at the end of one tick.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TickSample {
@@ -96,6 +147,8 @@ pub struct TickSample {
     pub prng_cursor: Observed<u8>,
     pub player: TowerSample,
     pub opponent: TowerSample,
+    /// Observed items of both towers. A missing item was not observed.
+    pub items: Vec<ItemSample>,
 }
 
 impl BinaryEncode for TickSample {
@@ -104,7 +157,8 @@ impl BinaryEncode for TickSample {
         self.prng_words.encode(writer)?;
         self.prng_cursor.encode(writer)?;
         self.player.encode(writer)?;
-        self.opponent.encode(writer)
+        self.opponent.encode(writer)?;
+        writer.write_vec(&self.items)
     }
 }
 
@@ -116,6 +170,7 @@ impl BinaryDecode for TickSample {
             prng_cursor: Observed::decode(reader)?,
             player: TowerSample::decode(reader)?,
             opponent: TowerSample::decode(reader)?,
+            items: reader.read_vec()?,
         })
     }
 }
@@ -153,7 +208,11 @@ pub(crate) fn validate_frame_times(times: &[FrameTime], issues: &mut Vec<Issue>)
     }
 }
 
-pub(crate) fn validate_ticks(ticks: &[TickSample], issues: &mut Vec<Issue>) {
+pub(crate) fn validate_ticks(
+    ticks: &[TickSample],
+    instance_ids: &HashSet<u64>,
+    issues: &mut Vec<Issue>,
+) {
     check_increasing("ticks", ticks.iter().map(|sample| sample.tick), issues);
     for (idx, sample) in ticks.iter().enumerate() {
         if let Observed::Observed(cursor) = sample.prng_cursor
@@ -166,7 +225,26 @@ pub(crate) fn validate_ticks(ticks: &[TickSample], issues: &mut Vec<Issue>) {
         }
         for (side, tower) in [("player", sample.player), ("opponent", sample.opponent)] {
             for (name, value) in tower.fields() {
-                check_observed_finite(format!("ticks[{idx}].{side}.{name}"), value, issues);
+                let field = format!("ticks[{idx}].{side}.{name}");
+                check_observed_finite(&field, value, issues);
+                // Only HP can be negative, after overkill.
+                if name != "hp" && value.into_option().is_some_and(|value| value < 0.0) {
+                    issues.push(Issue::new(field, "must be >= 0"));
+                }
+            }
+        }
+        let mut seen = HashSet::new();
+        for (item_idx, item) in sample.items.iter().enumerate() {
+            let prefix = format!("ticks[{idx}].items[{item_idx}]");
+            let id = item.instance_id;
+            if !instance_ids.contains(&id) || !seen.insert(id) {
+                issues.push(Issue::new(
+                    format!("{prefix}.instance_id"),
+                    format!("item {id} is unknown or a duplicate"),
+                ));
+            }
+            for (name, value) in item.fields() {
+                check_observed_finite(format!("{prefix}.{name}"), value, issues);
             }
         }
     }

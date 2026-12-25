@@ -5,7 +5,7 @@ use crate::state::projectile::CombatProjectile;
 use crate::state::tower::TowerCombatState;
 use crate::timeline::tick::Clock;
 use oakentower_records::{
-    CombatEvent, Observed, OutcomeWinner, Side, TickSample, TowerSample, VitalSnapshot,
+    CombatEvent, ItemSample, Observed, OutcomeWinner, Side, TickSample, TowerSample, VitalSnapshot,
 };
 use oakentower_rng::Well512;
 
@@ -54,6 +54,14 @@ impl CombatState {
             poison: Observed::Observed(tower.statuses.poison),
             shock: Observed::Observed(tower.statuses.shock),
         };
+        let items = self.player.items.iter().chain(&self.opponent.items);
+        let items = items.map(|item| ItemSample {
+            instance_id: item.instance_id,
+            cooldown_ticks: item.cooldown_timer.into(),
+            freeze_ticks: Observed::Observed(item.freeze.remaining_frames.unwrap_or(0.0)),
+            charges: item.charges_left.into(),
+            damage: Observed::Observed(item.effective_damage()),
+        });
         let (words, cursor) = self.rng.snapshot();
         TickSample {
             tick: self.tick,
@@ -61,6 +69,7 @@ impl CombatState {
             prng_cursor: Observed::Observed(cursor as u8),
             player: sample(&self.player),
             opponent: sample(&self.opponent),
+            items: items.collect(),
         }
     }
 

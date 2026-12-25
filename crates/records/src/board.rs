@@ -167,7 +167,8 @@ recorded_stats! {
     lifesteal,
     /// Unavailable for items without charges. `0` means they are used up.
     charges,
-    /// Charges the item refills to. Unavailable means the same as `charges`.
+    /// Charges the item refills to. Without it, the catalog value or `charges` applies,
+    /// whichever is higher.
     max_charges,
     /// Current price of the item, including increases.
     price,
@@ -462,6 +463,12 @@ pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issu
             item.base_cooldown,
             issues,
         );
+        if item.cooldown < 0.0 {
+            issues.push(Issue::new(
+                format!("{item_prefix}.cooldown"),
+                format!("cooldown must be >= 0, found {}", item.cooldown),
+            ));
+        }
         if item.base_cooldown.is_finite() && item.base_cooldown < 0.0 {
             issues.push(Issue::new(
                 format!("{item_prefix}.base_cooldown"),

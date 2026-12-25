@@ -24,7 +24,7 @@ published in this repository. For public regression tests, see
 | Initial state | Everything that determines the fight. The simulator reads only this section |
 | Events | Every combat event in order, or `Unavailable` |
 | Final state | `winner`, `final_tick`, `tie_breaker_used`, HP and shield of both towers, `items` |
-| Ticks | State of both towers and the random generator at the end of each observed tick |
+| Ticks | State of both towers, their items and the random generator at the end of each observed tick |
 
 In the header, a `build_digest` of zeros, a `captured_at_unix_ms` of 0 and an
 empty `match_id` mean unknown. `notes` is free text for people. No tool reads it.
@@ -47,7 +47,13 @@ No other numbering exists. The simulator, validator and fixture schema reject
 any other index.
 
 Copies of an item act from the lowest `instance_id` to the highest, so give the
-oldest copy the lowest ID.
+oldest copy the lowest ID. The order of the lists has no other meaning for items
+the simulator knows.
+
+Every `position` is the center in room pixels. The room is 1366 wide and 768
+high, with 0, 0 at the top left and y growing downward. Slot 0 of the player is
+at 165, 237. A wrong position changes flight times, so leave it `Unavailable` if
+in doubt.
 
 | Part | Fields |
 | --- | --- |
@@ -74,11 +80,15 @@ oldest copy the lowest ID.
   `slow`, `multicast`, `lifesteal`, `charges`, `max_charges`, `price`, `stacks`
   and `ranged`. `max_charges` is the number of Charges an item refills to.
   `stacks` is the counter an item keeps between fights, such as the
-  stone-stacks of Whetstone. The simulator uses it only for Whetstone.
+  stone-stacks of Whetstone. The simulator uses it only for Whetstone, and it
+  does not use `haste` and `slow` yet.
 - `damage`, `crit_percent` and `stats` exclude the slot bonus and all other
   bonuses that last for one fight.
-- `extra_tags` holds special values without a field, such as
-  `projectile_speed`. `ItemSnapshot::stat` and `set_stat` access both `stats` and
+- `extra_tags` holds values without a field. The simulator reads
+  `projectile_speed` (pixels per 1/120 s, or progress along the path for curved
+  projectiles), `projectile_scale`, `activation_priority` and
+  `has_start_of_combat` (`1` if true). Write them only if they differ from the
+  usual values of the item. `ItemSnapshot::stat` and `set_stat` access both `stats` and
   `extra_tags`. A key that is a field of `stats` or appears twice is invalid.
 
 ## Missing values
@@ -90,7 +100,8 @@ These fields have no `Unavailable`. A recorder that cannot read one of them must
 not write a file: `room_speed`, `speedup`, `hp`, `max_hp`, `shield`, and
 `instance_id`, `slug`, `slot_index`, `tier`, `cooldown`, `base_cooldown`,
 `damage` and `crit_percent` of every item. An `instance_id` must be unique across
-both towers.
+both towers and not 0. A cooldown of 0 means that the item has none in the
+recording. The simulator then uses the catalog value.
 
 For missing values the simulator uses:
 
@@ -101,13 +112,13 @@ For missing values the simulator uses:
 | `rotation` | The default direction of the item |
 | `stats` | The catalog values for the star |
 | `charges` | `max_charges`, then the catalog value |
-| `max_charges` | `charges` |
+| `max_charges` | The catalog value or `charges`, whichever is higher |
 | `price` | None. Midas' Goblet gains no damage |
 | `stacks` | 0 |
 | `level` | None. Moon Knife gains no damage at star 3 |
 | `shock_damage` | 20, or 25 with Electric from day 3 onward |
 | `encounters`, `granted_tags` | None |
-| A tick in `frame_times` | A steady 60 FPS |
+| A tick in `frame_times` | The configured timing, by default a steady 60 FPS |
 
 ## Ticks and events
 
@@ -120,13 +131,28 @@ leaves `frame_times`, the events and the ticks out and `final_tick`
 
 Each tick sample holds the `tick`, the random state (`prng_words`,
 `prng_cursor`) and per tower `hp`, `max_hp`, `shield`, `bleed`, `burn`, `poison`
-and `shock`. The last four are stacks. A tick that was not observed has no
+and `shock`. The last four are stacks. `items` holds the state of each observed
+item by `instance_id`:
+
+- `cooldown_ticks`: Ticks until the next activation. `Unavailable` while no
+  cooldown runs, as for passive items and after the fight.
+- `freeze_ticks`: Ticks until Freeze ends, `0` if the item is not frozen.
+- `charges`: Charges left. `Unavailable` for items without Charges.
+- `damage`: Damage including all bonuses.
+
+A tick that was not observed has no
 sample, so gaps show how complete a recording is.
 
 Events say what caused a change. A recorder either observes the whole event
 stream or stores it as `Unavailable`. Changes between two ticks belong in the
-tick samples, not in guessed events. An empty event stream means that nothing
-happened.
+tick samples, not in guessed events.
+
+An observed stream must match the one of the simulator exactly, including the
+`PrngCheckpoint` it begins with on tick 0. `order` counts from 0 within each
+tick. [`EventKind`](../../crates/records/src/fight/record.rs) and
+[`EventPhase`](../../crates/records/src/fight/record.rs) list the possible
+values, and the [simulator](../../crates/combat/src/resolver.rs) defines when
+each one occurs. A recorder that cannot reproduce this stores `Unavailable`.
 
 ## Final state
 

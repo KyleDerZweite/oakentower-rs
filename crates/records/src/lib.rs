@@ -18,7 +18,7 @@ pub use board::{
 pub use check::{Divergence, Issue};
 pub use fight::{
     CombatEvent, EventKind, EventPhase, FightDivergence, FightLocation, FightObservation,
-    FightRecord, FightSection, FinalState, FrameTime, InitialState, ItemResult,
+    FightRecord, FightSection, FinalState, FrameTime, InitialState, ItemResult, ItemSample,
     OBSERVATION_SCHEMA_VERSION, OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta,
     ObservationSource, ObservationWinner, ObservedItem, ObservedItemStats, ObservedSide,
     ObservedSlot, OutcomeWinner, ReplayError, ReplayOutput, ReplaySimulator, ReplaySummary,
@@ -425,6 +425,13 @@ mod tests {
                 shock: Observed::Observed(5.0),
                 ..TowerSample::default()
             },
+            items: vec![ItemSample {
+                instance_id: 1001,
+                cooldown_ticks: Observed::Observed(30.0),
+                freeze_ticks: Observed::Observed(0.0),
+                charges: Observed::Unavailable,
+                damage: Observed::Observed(15.0),
+            }],
         }
     }
 
@@ -786,6 +793,32 @@ mod tests {
     }
 
     #[test]
+    fn item_samples_name_the_item_that_differs() {
+        let expected = sample_fight();
+        let mut actual = sample_fight();
+        actual.ticks[1].items[0].cooldown_ticks = Observed::Observed(29.0);
+        let div = diff_fights(&expected, &actual, 1e-6).unwrap();
+        assert_eq!(div.location.tick, 105);
+        assert_eq!(div.field, "tick.items[id=1001].cooldown_ticks");
+
+        actual.ticks[0].items.clear();
+        let div = diff_fights(&expected, &actual, 1e-6).unwrap();
+        assert_eq!(div.location.tick, 0);
+        assert_eq!(div.field, "tick.items[id=1001]");
+    }
+
+    #[test]
+    fn an_extra_event_is_located_where_it_happened() {
+        let expected = sample_fight();
+        let mut actual = sample_fight();
+        let mut extra = events_mut(&mut actual)[3].clone();
+        extra.order += 1;
+        events_mut(&mut actual).insert(4, extra);
+        let div = diff_fights(&expected, &actual, 1e-6).unwrap();
+        assert_eq!((div.location.tick, div.location.order), (105, 1));
+    }
+
+    #[test]
     fn the_earlier_of_an_event_and_a_tick_divergence_is_reported() {
         let expected = sample_fight();
         let mut actual = sample_fight();
@@ -808,6 +841,7 @@ mod tests {
         record.initial.frame_times[1].fps = 0.0;
         record.initial.player.hp = 0.0;
         record.initial.player.items[0].tier = 0;
+        record.initial.player.items[0].cooldown = -1.0;
         record.initial.player.items[0].extra_tags = vec![
             NumericTag {
                 key: "heal".to_owned(),
@@ -826,6 +860,8 @@ mod tests {
         record.ticks[1].tick = 0;
         record.ticks[2].tick = 1801;
         record.ticks[2].prng_cursor = Observed::Observed(16);
+        record.ticks[2].player.shield = Observed::Observed(-1.0);
+        record.ticks[2].items[0].instance_id = 7;
         record.outcome.items[0].side = Side::Both;
 
         let issues = validate_fight(&record).expect_err("expected validation errors");
@@ -838,11 +874,14 @@ mod tests {
                 "initial.frame_times[1].fps",
                 "initial.player.hp",
                 "initial.player.items[0].tier",
+                "initial.player.items[0].cooldown",
                 "initial.player.items[0].extra_tags[0].key",
                 "initial.player.items[0].extra_tags[2].key",
                 "initial.opponent.items[0].instance_id",
                 "ticks[1].tick",
                 "ticks[2].prng_cursor",
+                "ticks[2].player.shield",
+                "ticks[2].items[0].instance_id",
                 "outcome.final_tick",
                 "outcome.items[0].instance_id",
             ]

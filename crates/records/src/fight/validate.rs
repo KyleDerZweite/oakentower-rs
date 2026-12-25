@@ -35,8 +35,8 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
     validate_board("initial.player", &record.initial.player, &mut issues);
     validate_board("initial.opponent", &record.initial.opponent, &mut issues);
 
-    validate_instance_ids(record, &mut issues);
-    validate_ticks(&record.ticks, &mut issues);
+    let instance_ids = validate_instance_ids(record, &mut issues);
+    validate_ticks(&record.ticks, &instance_ids, &mut issues);
 
     let events = record.events();
     let mut prev_key: Option<(u32, u32)> = None;
@@ -124,9 +124,9 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
     }
 }
 
-/// Events and item results refer to items by ID, so an ID other than 0 (unknown) must be unique
-/// across both towers.
-fn validate_instance_ids(record: &FightRecord, issues: &mut Vec<Issue>) {
+/// Events and item results refer to items by ID, so it must be set and unique across both
+/// towers. Returns all IDs.
+fn validate_instance_ids(record: &FightRecord, issues: &mut Vec<Issue>) -> HashSet<u64> {
     let mut seen = HashSet::new();
     let boards = [
         ("player", &record.initial.player),
@@ -134,14 +134,15 @@ fn validate_instance_ids(record: &FightRecord, issues: &mut Vec<Issue>) {
     ];
     for (side, board) in boards {
         for (idx, item) in board.items.iter().enumerate() {
-            if item.instance_id != 0 && !seen.insert(item.instance_id) {
+            if item.instance_id == 0 || !seen.insert(item.instance_id) {
                 issues.push(Issue::new(
                     format!("initial.{side}.items[{idx}].instance_id"),
-                    format!("duplicate instance ID {}", item.instance_id),
+                    format!("instance ID {} is 0 or a duplicate", item.instance_id),
                 ));
             }
         }
     }
+    seen
 }
 
 fn validate_item_results(record: &FightRecord, issues: &mut Vec<Issue>) {
@@ -154,7 +155,7 @@ fn validate_item_results(record: &FightRecord, issues: &mut Vec<Issue>) {
             Side::Both | Side::Environment => &[],
         };
         let id = result.instance_id;
-        if id == 0 || !items.iter().any(|item| item.instance_id == id) {
+        if !items.iter().any(|item| item.instance_id == id) {
             issues.push(Issue::new(
                 format!("{prefix}.instance_id"),
                 format!("no item {id} on side {}", result.side),

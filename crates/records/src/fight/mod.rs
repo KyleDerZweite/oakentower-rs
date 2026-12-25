@@ -20,5 +20,5 @@ pub use record::{
     ItemResult, OTFR_FORMAT_VERSION, OTFR_MAGIC, OutcomeWinner, Side, VitalSnapshot,
 };
 pub use replay::{ReplayError, ReplayOutput, ReplaySimulator, ReplaySummary, verify_replay};
-pub use ticks::{FrameTime, TickSample, TowerSample};
+pub use ticks::{FrameTime, ItemSample, TickSample, TowerSample};
 pub use validate::validate_fight;

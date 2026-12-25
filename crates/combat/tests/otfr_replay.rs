@@ -590,6 +590,9 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
     assert_ne!(first_impact(&slow), first_impact(&steady));
 
     slow.events = Observed::Unavailable;
+    let item = slow.ticks[10].items[0];
+    assert_eq!(item.cooldown_ticks, Observed::Observed(50.0));
+    assert_eq!(item.damage, Observed::Observed(20.0));
     slow.ticks.retain(|sample| sample.tick % 7 != 3);
     let decoded: FightRecord = decode(&encode(&slow).unwrap()).unwrap();
     let mut sim = CombatReplaySimulator::new(config);

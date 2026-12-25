@@ -522,4 +522,14 @@ fn a_partly_used_item_keeps_its_recorded_charge_capacity() {
         charges(&[("charges", 1.0), ("max_charges", 3.0)]),
         (Some(1.0), Some(3.0))
     );
+
+    // Without a recorded capacity, the catalog knows that a used item can hold more.
+    let mut state = initial(vec![item("arson_bomb", 0, 0, 1.0, 0.0)], None);
+    let catalog = catalog();
+    let full = catalog.get("arson_bomb").unwrap().star_stats[0].charges;
+    assert!(full.is_some_and(|full| full >= 1.0));
+    state.player.items[0].set_stat("charges", 0.0);
+    let fight = CombatEngine::from_initial(&state, Some(&catalog), SimConfig::default()).unwrap();
+    let bomb = &fight.state.player.items[0];
+    assert_eq!((bomb.charges_left, bomb.max_charges), (Some(0.0), full));
 }

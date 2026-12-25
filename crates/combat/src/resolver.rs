@@ -116,11 +116,13 @@ impl CombatEngine {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
         let item_order = global_item_order(&state).into();
         let turns = build_turns(&state).into();
+        let mut frame_times = initial.frame_times.clone();
+        frame_times.sort_by_key(|time| time.tick);
         Ok(Self {
             state,
             config,
             recorder,
-            frame_times: initial.frame_times.clone(),
+            frame_times,
             item_order,
             turns,
             current_rank: None,
