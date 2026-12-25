@@ -1,10 +1,35 @@
 //! On-trigger item effect dispatcher and unit tests.
 
 use oakentower_otfr::Side;
+use oakentower_rng::draws;
 
 use crate::state::CombatState;
 
-use super::{self_gain, trigger};
+use super::gain::{by_star, give_random_debuffs};
+use super::{cleanse, gift, self_gain, trigger};
+
+/// Results of an on-trigger ability that the engine applies and records.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct TriggerOutcome {
+    /// Bleed stacks for the enemy.
+    pub bleed: f64,
+    /// Poison stacks for the item's own tower.
+    pub self_poison: f64,
+    /// Extra Shock triggers on the enemy.
+    pub shock_triggers: u32,
+    /// Extra Poison damage ticks on the enemy.
+    pub poison_triggers: u32,
+}
+
+/// Damage an item adds to each of its hits before a Crit.
+pub fn bonus_hit_damage(slug: &str, star: u8, crit: f64) -> f64 {
+    match slug {
+        "dragonbone" => crit * by_star(star, [1.0, 2.0, 3.0, 5.0]),
+        "log" if star >= 3 => 1000.0,
+        "silver_lance" => by_star(star, [0.0, 0.0, 10.0, 30.0]),
+        _ => 0.0,
+    }
+}
 
 /// Applies item-specific on-crit effects (e.g. Hook gold payout).
 pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instance_id: u64) {
@@ -12,22 +37,34 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
         .tower(owner)
         .items
         .iter()
-        .find(|it| it.active && it.instance_id == source_instance_id)
-        .map(|it| (it.slug.clone(), it.tier));
-    let Some((slug, tier)) = found else {
+        .enumerate()
+        .find(|(_, it)| it.active && it.instance_id == source_instance_id)
+        .map(|(idx, it)| (idx, it.slug.clone(), it.tier));
+    let Some((idx, slug, tier)) = found else {
         return;
     };
-    if slug == "hook" {
-        trigger::trigger_hook_crit(state, owner, tier);
+    match slug.as_str() {
+        "hook" => trigger::trigger_hook_crit(state, owner, tier),
+        "sharpsteel" => trigger::trigger_sharpsteel_crit(state, owner, idx, tier),
+        "draconic_spear" => trigger::trigger_draconic_spear_crit(state, owner, idx, tier),
+        _ => {}
     }
 }
 
 /// Applies item-specific on-trigger effects after the item's primary cast executes.
-pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx: usize) {
+///
+/// `crit_mult` is the cast's Crit multiplier, or `1.0` without a Crit.
+pub fn apply_on_trigger_effect(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    crit_mult: f64,
+) -> TriggerOutcome {
+    let mut outcome = TriggerOutcome::default();
     let (slug, tier, slot_index, has_dagger_tag) = {
         let it = &state.tower(owner).items[source_idx];
         if !it.active {
-            return;
+            return outcome;
         }
         (it.slug.clone(), it.tier, it.slot_index, it.has_dagger_tag)
     };
@@ -45,7 +82,9 @@ pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx:
         }
     }
 
-    self_gain::apply_self_gain(state, owner, source_idx);
+    self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
+    gift::apply_gift(state, owner, source_idx, crit_mult);
+    cleanse::apply_cleanse(state, owner, source_idx);
     match slug.as_str() {
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
@@ -67,8 +106,39 @@ pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx:
         "blood_pact" => trigger::trigger_blood_pact(state, owner, tier),
         "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
         "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
+        "amethyst_bow" if tier >= 2 => {
+            let roll = draws::int_range(&mut state.rng, 1, 100);
+            outcome.bleed = if roll <= 10 { 12.0 } else { 0.0 };
+        }
+        "arcane_cleaver" => {
+            give_random_debuffs(state, owner, source_idx, by_star(tier, [0, 0, 2, 4]));
+        }
+        "arcane_mace" => {
+            give_random_debuffs(state, owner, source_idx, by_star(tier, [0, 0, 1, 2]));
+        }
+        "arcane_orb" => trigger::trigger_arcane_orb(state, owner, source_idx, tier),
+        "fairy_orb" => trigger::trigger_fairy_orb(state, owner, source_idx, tier),
+        "glass_knife" if tier >= 3 => trigger::trigger_pass_effects(state, owner),
+        "icicle" => trigger::trigger_icicle(state, owner, tier),
+        "icy_axe" => {
+            let casts = by_star(tier, [0, 0, 1, 2]);
+            trigger::trigger_first_cast_again(state, owner, source_idx, casts);
+        }
+        "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
+        "novice_blade" => trigger::trigger_novice_blade(state, owner, tier),
+        "opal_knife" => {
+            let casts = by_star(tier, [0, 0, 1, 4]);
+            trigger::trigger_first_cast_again(state, owner, source_idx, casts);
+        }
+        "petal_staff" if tier >= 3 => outcome.poison_triggers = 1,
+        "rainbow_rod" if tier >= 3 => trigger::give_random_types(state, owner, source_idx, 2),
+        "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
+        "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
+        "tempest" => outcome.shock_triggers = by_star(tier, [1, 2, 3, 4]),
+        "toxins" => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
         _ => {}
     }
+    outcome
 }
 
 #[cfg(test)]
@@ -225,7 +295,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "bomb_wagon")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
@@ -243,7 +313,7 @@ mod tests {
         assert!(!bomb.cast_queue.is_armed());
 
         state.opponent.items[wagon_idx].tier = 3;
-        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
@@ -277,7 +347,7 @@ mod tests {
                 .items
                 .iter()
                 .position(|it| it.slug == "launcher");
-            apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap());
+            apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap(), 1.0);
             let hit: Vec<_> = (state.player.items.iter())
                 .filter(|it| it.cast_queue.is_armed())
                 .collect();
@@ -318,7 +388,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "launcher")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, launcher_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, launcher_idx, 1.0);
         let bow = state
             .player
             .items
@@ -353,8 +423,8 @@ mod tests {
             .iter()
             .position(|i| i.slug == "warhorn")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
-        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
         let bow = state
             .player
             .items
@@ -389,7 +459,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "time_pendant")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx, 1.0);
         let staff_after = state
             .opponent
             .items
@@ -425,7 +495,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "dream_catcher")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         let staff = &state.player.items[target_idx];
         assert_eq!(staff.base_cooldown, 1.0);
         // One second of game time takes 30 ticks at 2x.
@@ -434,7 +504,7 @@ mod tests {
 
         // An item that already has a one second cooldown is not restarted.
         state.player.items[target_idx].cooldown_timer = Some(2.0);
-        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         assert_eq!(state.player.items[target_idx].cooldown_timer, Some(2.0));
     }
 
@@ -458,7 +528,7 @@ mod tests {
         let before_base = state.player.items[lf_idx].base_cooldown;
         let before_active = state.player.items[lf_idx].active_cooldown;
         let before_timer = state.player.items[lf_idx].cooldown_timer.unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, lf_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, lf_idx, 1.0);
         let lf = &state.player.items[lf_idx];
         assert_eq!(lf.base_cooldown, before_base);
         assert!((lf.active_cooldown - before_active - 2.0).abs() < 1e-9);
@@ -491,7 +561,7 @@ mod tests {
             .position(|i| i.slug == "elvish_orb")
             .unwrap();
         state.player.items[orb_idx].multicast_bonus = 2;
-        apply_on_trigger_effect(&mut state, Side::Player, orb_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, orb_idx, 1.0);
         assert_eq!(state.player.items[orb_idx].base_multicast, 0);
         assert_eq!(state.player.items[orb_idx].multicast_bonus, 0);
     }
@@ -608,16 +678,16 @@ mod tests {
 
         // Brass Knife (tier 2 / star 1) trigger pays +8 gold (and triggers Midas Diary +2 gold):
         // Cutlass gains 4 * (8 + 2) = +40 -> 148.
-        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 148.0);
 
         // Second Brass Knife trigger pays +7 gold (and Midas Diary +2 gold):
         // Cutlass gains 4 * (7 + 2) = +36 -> 184.
-        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 184.0);
 
         // Midas Diary own trigger pays +2 gold -> Cutlass gains 4 * 2 = +8 -> 192.
-        apply_on_trigger_effect(&mut state, Side::Opponent, md_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, md_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 192.0);
     }
 }

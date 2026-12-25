@@ -6,11 +6,13 @@ use oakentower_rng::draws;
 use crate::mechanics::cooldown::{
     clamp_active_cooldown, clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
 };
+use crate::mechanics::targeting::{icicle_target_count, pick_icicle_target};
 use crate::state::{CombatItem, CombatState};
 use crate::timeline::tick::Clock;
 
+use super::gain::{by_star, give_random_debuffs};
 use super::modifier::{
-    find_adjacent_items, find_facing_item, is_bomb_item, is_elven_item, is_flame_item,
+    find_adjacent_items, find_facing_item, is_bomb_item, is_elven_item, is_fairy, is_flame_item,
     is_vampire_item,
 };
 
@@ -261,16 +263,7 @@ pub(super) fn trigger_dream_catcher(
                 1 => 0.10,
                 _ => 0.15,
             };
-            let reduction = ((it.base_cooldown * pct * 10.0).round() / 10.0).max(0.1);
-            it.base_cooldown = clamp_base_cooldown(it.base_cooldown - reduction);
-            it.active_cooldown = clamp_active_cooldown(
-                it.active_cooldown - reduction / clock.speedup(),
-                clock.speed,
-                it.is_astral_hammer,
-            );
-            if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup());
-            }
+            shorten_cooldown_by_share(it, pct, clock);
         }
     }
 }
@@ -550,5 +543,255 @@ pub(super) fn reduce_permanent_cooldown(it: &mut CombatItem, seconds: f64, clock
         clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
     if let Some(rem) = it.cooldown_timer.as_mut() {
         *rem = shorten_cooldown_timer(*rem, step * clock.rate());
+    }
+}
+
+/// Permanently shortens a cooldown by `share`, rounded to 0.1 s and at least 0.1 s.
+fn shorten_cooldown_by_share(it: &mut CombatItem, share: f64, clock: Clock) {
+    if it.base_cooldown <= 0.0 {
+        return;
+    }
+    let reduction = ((it.base_cooldown * share * 10.0).round() / 10.0).max(0.1);
+    it.base_cooldown = clamp_base_cooldown(it.base_cooldown - reduction);
+    it.active_cooldown = clamp_active_cooldown(
+        it.active_cooldown - reduction / clock.speedup(),
+        clock.speed,
+        it.is_astral_hammer,
+    );
+    if let Some(rem) = it.cooldown_timer.as_mut() {
+        *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup());
+    }
+}
+
+/// Removes `seconds` of game time from a running cooldown only.
+pub(super) fn cut_running_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
+    if let Some(rem) = it.cooldown_timer.as_mut() {
+        *rem = shorten_cooldown_timer(*rem, seconds * clock.rate() / clock.speedup());
+    }
+}
+
+/// Item Types that abilities can hand out. Potions and Shards are not tower items.
+const ITEM_TYPES: [&str; 19] = [
+    "Amulet", "Artifact", "Axe", "Bow", "Card", "Dagger", "Fairy", "Mace", "Magic", "Orb", "Relic",
+    "Ring", "Shield", "Spear", "Spell", "Sword", "Vampire", "Warfare", "Wind",
+];
+
+/// Gives an item `count` random Types it does not have yet.
+pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize, count: usize) {
+    for _ in 0..count {
+        let it = &state.tower(owner).items[idx];
+        let missing: Vec<&str> = ITEM_TYPES
+            .into_iter()
+            .filter(|tag| !it.has_tag(tag))
+            .collect();
+        if missing.is_empty() {
+            break;
+        }
+        let pick = draws::int_up_to(&mut state.rng, (missing.len() - 1) as i64) as usize;
+        state.tower_mut(owner).items[idx].add_type(missing[pick]);
+    }
+    share_types_with_turnbound_rings(state, owner);
+}
+
+/// Turnbound Ring always has every Type of the items in its tower.
+fn share_types_with_turnbound_rings(state: &mut CombatState, owner: Side) {
+    let items = &mut state.tower_mut(owner).items;
+    if !items.iter().any(|it| it.slug == "turnbound_ring") {
+        return;
+    }
+    let tags: Vec<String> = items.iter().flat_map(|it| it.tags.clone()).collect();
+    for ring in items.iter_mut().filter(|it| it.slug == "turnbound_ring") {
+        for tag in &tags {
+            ring.add_type(tag);
+        }
+    }
+}
+
+/// Fairy Orb gives the Fairy item it faces a new Type and a shorter cooldown.
+pub(super) fn trigger_fairy_orb(state: &mut CombatState, owner: Side, source_idx: usize, star: u8) {
+    let clock = state.clock;
+    let Some(idx) = find_facing_item(state, owner, source_idx)
+        .filter(|&idx| is_fairy(&state.tower(owner).items[idx]))
+    else {
+        return;
+    };
+    if star >= 3 {
+        for tag in ITEM_TYPES {
+            state.tower_mut(owner).items[idx].add_type(tag);
+        }
+        share_types_with_turnbound_rings(state, owner);
+    } else {
+        give_random_types(state, owner, idx, 1);
+    }
+    let it = &mut state.tower_mut(owner).items[idx];
+    shorten_cooldown_by_share(it, by_star(star, [0.05, 0.1, 0.2, 0.25]), clock);
+}
+
+/// Recharge Rod adds Charges to the item it faces. Star 3 works through its Start of Combat.
+pub(super) fn trigger_recharge_rod(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    star: u8,
+) {
+    if let Some(idx) = find_facing_item(state, owner, source_idx)
+        && let Some(charges) = state.tower_mut(owner).items[idx].charges_left.as_mut()
+    {
+        *charges += by_star(star, [1.0, 2.0, 1.0, 0.0]);
+    }
+}
+
+/// Arcane Orb gives the Arcane item it faces random debuffs.
+pub(super) fn trigger_arcane_orb(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    star: u8,
+) {
+    let Some(idx) = find_facing_item(state, owner, source_idx)
+        .filter(|&idx| state.tower(owner).items[idx].in_pack("Arcane"))
+    else {
+        return;
+    };
+    give_random_debuffs(state, owner, idx, by_star(star, [1, 2, 4, 6]));
+    if star >= 3 {
+        queue_item_trigger(state, owner, idx, 1);
+    }
+}
+
+/// Runic Shield star 3 gains one debuff per Arcane item.
+pub(super) fn trigger_runic_shield(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    star: u8,
+) {
+    let items = &state.tower(owner).items;
+    let arcane = items
+        .iter()
+        .filter(|it| it.active && it.in_pack("Arcane"))
+        .count() as u32;
+    let count = by_star(star, [0, 0, 1, arcane]);
+    give_random_debuffs(state, owner, source_idx, count);
+}
+
+/// Freezes random enemy items, unfrozen ones first.
+pub(super) fn trigger_icicle(state: &mut CombatState, owner: Side, star: u8) {
+    let clock = state.clock;
+    let enemy = CombatState::opposing_side(owner);
+    let items = &state.tower(enemy).items;
+    let with_state = |frozen: bool| -> Vec<usize> {
+        (0..items.len())
+            .filter(|&i| items[i].active && items[i].freeze.is_frozen() == frozen)
+            .collect()
+    };
+    let (mut unfrozen, mut frozen) = (with_state(false), with_state(true));
+    if star >= 3 {
+        for it in &mut state.tower_mut(enemy).items {
+            it.freeze.apply_or_refresh(clock);
+        }
+        return;
+    }
+    for _ in 0..icicle_target_count(star) {
+        let Some((idx, _)) = pick_icicle_target(&mut state.rng, &unfrozen, &frozen) else {
+            return;
+        };
+        unfrozen.retain(|&i| i != idx);
+        frozen.retain(|&i| i != idx);
+        state.tower_mut(enemy).items[idx]
+            .freeze
+            .apply_or_refresh(clock);
+    }
+}
+
+/// Triggers an item again on its first cast of the fight.
+pub(super) fn trigger_first_cast_again(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    casts: u32,
+) {
+    let it = &mut state.tower_mut(owner).items[source_idx];
+    if casts > 0 && it.trigger_count == 0 {
+        it.trigger_count = 1;
+        queue_item_trigger(state, owner, source_idx, casts);
+    }
+}
+
+/// Novice Blade destroys a share of the enemy Shield.
+pub(super) fn trigger_novice_blade(state: &mut CombatState, owner: Side, star: u8) {
+    let health = &mut state.tower_mut(CombatState::opposing_side(owner)).health;
+    let destroyed = (health.shield * by_star(star, [0.0, 0.0, 0.4, 0.8])).round_ties_even();
+    health.shield = (health.shield - destroyed).max(0.0);
+}
+
+/// Glass Knife star 3 runs the "When you pass" abilities of all friendly items.
+pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
+    let clock = state.clock;
+    for idx in 0..state.tower(owner).items.len() {
+        let items = &mut state.tower_mut(owner).items;
+        let it = &mut items[idx];
+        if !it.active {
+            continue;
+        }
+        let star = it.tier;
+        match it.slug.as_str() {
+            "kings_blade" if star >= 3 => it.base_damage += (it.effective_crit() / 2.0).floor(),
+            "kings_blade" => {
+                let gain = by_star(star, [2.0, 4.0, 8.0, 0.0]);
+                it.base_damage += gain;
+                it.base_crit += gain;
+            }
+            "kings_bow" if star >= 3 => {
+                for bow in items.iter_mut().filter(|it| it.active && it.has_bow_tag) {
+                    bow.base_damage += 1.0;
+                }
+            }
+            "kings_bow" => {
+                reduce_permanent_cooldown(it, by_star(star, [0.1, 0.2, 0.5, 0.0]), clock);
+                it.base_damage += by_star(star, [0.0, 0.0, 1.0, 0.0]);
+            }
+            "kings_shield" => {
+                it.base_shield += by_star(star, [4.0, 8.0, 16.0, 16.0]);
+                it.base_heal += by_star(star, [0.0, 0.0, 0.0, 16.0]);
+            }
+            "whetstone" if star >= 3 => {
+                for it in items.iter_mut().filter(|it| it.active) {
+                    it.base_damage += 10.0;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Sharpsteel gains damage from its own Crits. Star 3 gives it to all friendly items.
+pub(super) fn trigger_sharpsteel_crit(state: &mut CombatState, owner: Side, idx: usize, star: u8) {
+    if star < 3 {
+        state.tower_mut(owner).items[idx].base_damage += by_star(star, [1.0, 2.0, 4.0, 0.0]);
+        return;
+    }
+    for it in &mut state.tower_mut(owner).items {
+        if it.active {
+            it.base_damage += 5.0;
+        }
+    }
+}
+
+/// Draconic Spear moves its permanent Crit to the item it faces. Star 3 keeps its own.
+pub(super) fn trigger_draconic_spear_crit(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    star: u8,
+) {
+    let Some(target_idx) = find_facing_item(state, owner, source_idx) else {
+        return;
+    };
+    let items = &mut state.tower_mut(owner).items;
+    let crit = items[source_idx].base_crit;
+    items[target_idx].base_crit += crit * by_star(star, [1.0, 2.0, 3.0, 3.0]);
+    if star < 3 {
+        items[source_idx].base_crit = 0.0;
     }
 }

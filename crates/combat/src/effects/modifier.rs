@@ -3,7 +3,7 @@
 use oakentower_model::{Rotation, adjacent_slot, slot_grid_position};
 use oakentower_otfr::Side;
 
-use crate::state::CombatState;
+use crate::state::{CombatItem, CombatState};
 
 /// Returns `true` for items belonging to the Goblin pack.
 pub fn is_goblin_item(slug: &str) -> bool {
@@ -77,12 +77,37 @@ pub fn is_vampire_item(slug: &str) -> bool {
     )
 }
 
+/// Returns `true` for items of the Fairy type or pack.
+pub(super) fn is_fairy(it: &CombatItem) -> bool {
+    it.has_tag("Fairy") || it.in_pack("Fairy")
+}
+
+/// Returns `true` if no two friendly items share a Type.
+pub(super) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
+    let mut seen: Vec<&str> = Vec::new();
+    for tag in state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active)
+        .flat_map(|it| &it.tags)
+    {
+        if seen.contains(&tag.as_str()) {
+            return false;
+        }
+        seen.push(tag);
+    }
+    true
+}
+
 /// Direction an item faces unless it was rotated.
 pub fn default_rotation(slug: &str) -> Rotation {
     match slug {
-        "time_pendant" | "natures_call" => Rotation::Down,
-        "modern_archery" => Rotation::Left,
-        "fire_orb" | "how_to_grow" | "the_pyramid" | "wrench" => Rotation::Right,
+        "arcane_orb" | "diamond_axe" | "mace_study" | "natures_call" | "sword_techniques"
+        | "time_pendant" => Rotation::Down,
+        "amber" | "goobert" | "holy_sigil" | "modern_archery" => Rotation::Left,
+        "draconic_spear" | "fire_orb" | "how_to_grow" | "recharge_rod" | "the_pyramid"
+        | "wrench" => Rotation::Right,
         _ => Rotation::Up,
     }
 }
@@ -90,9 +115,11 @@ pub fn default_rotation(slug: &str) -> Rotation {
 /// Returns `true` when the simulated ability of `slug` targets the slot it faces.
 pub fn is_directional(slug: &str, star: u8) -> bool {
     match slug {
-        "dream_catcher" | "elvish_orb" | "fire_orb" | "lost_fragment" | "natures_call"
-        | "the_pyramid" | "time_pendant" | "wrench" => true,
-        "how_to_grow" => star < 3,
+        "amber" | "arcane_orb" | "diamond_axe" | "draconic_spear" | "dream_catcher"
+        | "elvish_orb" | "fairy_orb" | "fire_orb" | "goobert" | "holy_sigil" | "lily_pad_charm"
+        | "lost_fragment" | "natures_call" | "recharge_rod" | "the_pyramid" | "time_pendant"
+        | "wrench" => true,
+        "how_to_grow" | "mace_study" | "sword_techniques" => star < 3,
         "modern_archery" => star < 2,
         _ => false,
     }

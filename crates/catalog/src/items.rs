@@ -176,6 +176,7 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         damage_type,
         tags,
         packs,
+        rarity: value["rarity"].as_str().unwrap_or_default().to_owned(),
         intrinsic_lifesteal,
         has_start_of_combat: false,
         projectile: None,

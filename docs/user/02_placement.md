@@ -53,4 +53,6 @@ pinned catalog contains no rotation perk. Add the perk's ID to enable it.
 ## Warnings
 
 Read `report.warnings` before you trust a result. It names every item, slot
-and perk whose effect is missing from the score.
+and perk whose effect is missing from the score. A few item abilities are still
+missing: Frog Idol, Midas' Goblet, Wild Magic, Moon Knife (star 3) and the
+Type-specific buffs of Rainbow Rod (star 1 and up).

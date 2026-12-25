@@ -16,6 +16,10 @@
 - **Hit** is a damage event. A projectile can land later than the activation that launched it.
 - **Start of Combat** effects run once on the first tick, or twice on a Night Slot.
 - **Bonus** stats last for one fight. **Permanent** stats stay on the item afterwards.
+- **Trigger** is one cast of an item. Every Multicast cast and every cast caused by another item counts.
+- **Type** is an item tag such as `Sword`. Fairy Orb and Rainbow Rod can add Types during a fight.
+- **Frame** is one tick at 60 FPS. Timers store whole frames and cut off the rest on every change, so
+  a 4.1 s cooldown at 2x speed runs for 122 frames.
 - **DPS** is damage per second. The benchmark divides total damage by the entire simulation duration.
 - **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.

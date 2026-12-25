@@ -1,10 +1,11 @@
 //! Start-of-Combat item effects.
 
 use oakentower_otfr::Side;
-use oakentower_rng::draws;
 
+use crate::mechanics::critical::{crit_roll, sapphire_crit_multiplier, scale_crit_value};
 use crate::state::{CombatItem, CombatState};
 
+use super::gain::{by_star, give_random_debuffs};
 use super::modifier::find_facing_item;
 use super::trigger;
 
@@ -25,12 +26,12 @@ pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
         | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "outdoor_knife"
         | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon" | "the_pyramid"
         | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
-        "chopper" => star < 3,
+        "chopper" | "rainbow_rod" => star < 3,
         "molten_bow" => star == 2,
         "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
         | "refined_spear" | "regular_bow" | "snowflakes" | "solaris" | "sturdy_shield"
         | "topaz_spear" => star >= 2,
-        "a_thousand_cuts" | "bulwark" | "stormguard" => star >= 3,
+        "a_thousand_cuts" | "bulwark" | "kingslayer" | "recharge_rod" | "stormguard" => star >= 3,
         _ => false,
     }
 }
@@ -58,10 +59,6 @@ pub fn nightquill_extra_executions(state: &CombatState, owner: Side) -> u32 {
 /// Rounds of Start-of-Combat effects triggered by one Dark Necklace activation.
 pub fn dark_necklace_rounds(star: u8) -> u32 {
     by_star(star, [1, 2, 3, 4])
-}
-
-fn by_star<T: Copy>(star: u8, values: [T; 4]) -> T {
-    values[usize::from(star.min(3))]
 }
 
 /// Applies `change` to every active friendly item accepted by `filter`.
@@ -298,6 +295,17 @@ pub fn apply_start_of_combat_effect(
                 trigger::reduce_permanent_cooldown(it, seconds, clock);
             }
         }
+        "kingslayer" => {
+            let crit = state.tower(owner).items[source_idx].effective_crit();
+            let mult = if crit_roll(&mut state.rng, crit).is_crit {
+                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
+            } else {
+                1.0
+            };
+            let dragons = f64::from(count_items(state, owner, |it| it.in_pack("Dragon")));
+            state.tower_mut(owner).items[source_idx].base_damage +=
+                scale_crit_value(4.0 * dragons, mult);
+        }
         "marrow" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             let steps = (it.effective_crit() / 50.0).floor().max(0.0);
@@ -351,6 +359,12 @@ pub fn apply_start_of_combat_effect(
             } else {
                 it.damage_bonus += damage;
                 it.crit_bonus += crit;
+            }
+        }
+        "rainbow_rod" => trigger::give_random_types(state, owner, source_idx, 2),
+        "recharge_rod" => {
+            if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
+                state.tower_mut(owner).items[target_idx].unlimited_charges = true;
             }
         }
         "refined_bow" => {
@@ -432,16 +446,7 @@ pub fn apply_start_of_combat_effect(
         }
         "the_pyramid" => {
             if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
-                for _ in 0..by_star(star, [1, 2, 4, 8]) {
-                    let pick = draws::int_up_to(&mut state.rng, 3);
-                    let it = &mut state.tower_mut(owner).items[target_idx];
-                    match pick {
-                        0 => it.base_burn += 1.0,
-                        1 => it.base_poison += 1.0,
-                        2 => it.base_bleed += 1.0,
-                        _ => it.base_shock += 1.0,
-                    }
-                }
+                give_random_debuffs(state, owner, target_idx, by_star(star, [1, 2, 4, 8]));
             }
         }
         "tome_of_blades" => {

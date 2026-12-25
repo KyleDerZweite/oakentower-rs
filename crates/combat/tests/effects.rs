@@ -423,7 +423,7 @@ fn lost_fragment_slows_itself_only_for_the_fight() {
 
 #[test]
 fn a_fractional_cooldown_is_cut_down_to_whole_frames() {
-    let staff = with_tag(item("petal_staff", 0, 3, 4.1, 0.0), "poison", 5.0);
+    let staff = with_tag(item("petal_staff", 0, 2, 4.1, 0.0), "poison", 5.0);
     let mut state = initial(vec![staff], None);
     state.speedup = 2;
     let events = CombatEngine::from_initial(&state, None, SimConfig::default())

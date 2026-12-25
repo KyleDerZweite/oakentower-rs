@@ -211,6 +211,14 @@ fn build_tower(
         });
     }
 
+    // Turnbound Ring has every Type of the items in its tower.
+    let tower_types: Vec<String> = board
+        .items
+        .iter()
+        .filter_map(|item| catalog?.item_def(&item.slug))
+        .flat_map(|def| def.tags.clone())
+        .collect();
+
     for item in &board.items {
         let seq = *creation_seq;
         *creation_seq = creation_seq.saturating_add(1);
@@ -226,6 +234,7 @@ fn build_tower(
             catalog,
             strict_unavailable,
             seq,
+            &tower_types,
         )?;
         tower
             .damage_ledger
@@ -249,6 +258,7 @@ fn build_item(
     catalog: Option<&TypedItemCatalog>,
     strict_unavailable: bool,
     creation_order: u64,
+    tower_types: &[String],
 ) -> Result<CombatItem, SetupError> {
     let def = catalog.and_then(|c| c.item_def(&snap.slug));
     if catalog.is_some() && def.is_none() && strict_unavailable {
@@ -292,10 +302,18 @@ fn build_item(
         .or_else(|| def.map(|d| d.is_ranged()))
         .unwrap_or(false);
 
-    let has_magic_tag = def.is_some_and(|d| d.is_magic());
-
-    let has_bow_tag = def.is_some_and(|d| d.has_tag("Bow"));
-    let has_dagger_tag = def.is_some_and(|d| d.has_tag("Dagger"));
+    let mut tags = def.map(|d| d.tags.clone()).unwrap_or_default();
+    if snap.slug == "turnbound_ring" {
+        for tag in tower_types {
+            if !tags.contains(tag) {
+                tags.push(tag.clone());
+            }
+        }
+    }
+    let has_type = |tag: &str| tags.iter().any(|t| t.eq_ignore_ascii_case(tag));
+    let has_magic_tag = has_type("Magic") || has_type("Spell");
+    let has_bow_tag = has_type("Bow");
+    let has_dagger_tag = has_type("Dagger");
     let is_goblin = crate::effects::is_goblin_item(&snap.slug);
 
     let intrinsic_lifesteal =
@@ -386,8 +404,9 @@ fn build_item(
         tier,
         position,
         rotation,
-        tags: def.map(|d| d.tags.clone()).unwrap_or_default(),
+        tags,
         packs: def.map(|d| d.packs.clone()).unwrap_or_default(),
+        rarity: def.map(|d| d.rarity.clone()).unwrap_or_default(),
         active: true,
         is_ranged,
         has_magic_tag,
@@ -421,6 +440,7 @@ fn build_item(
         base_multicast,
         multicast_bonus: setup.multicast_bonus.max(0.0) as u32,
         charges_left,
+        unlimited_charges: false,
         lifesteal,
         cooldown_timer,
         soc_timer: Some(setup.soc_timer),

@@ -1,6 +1,7 @@
 //! Per-item combat runtime state.
 
 use crate::accounting::PermanentStats;
+use crate::mechanics::activation::check_charge_gate;
 use crate::mechanics::cooldown::FreezeState;
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::projectile::{Point, ProjectileKind};
@@ -25,6 +26,8 @@ pub struct CombatItem {
     pub tags: Vec<String>,
     /// Catalog packs, e.g. `Dark`. Empty without a catalog.
     pub packs: Vec<String>,
+    /// Catalog rarity, e.g. `Common`. Empty without a catalog.
+    pub rarity: String,
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
@@ -60,6 +63,8 @@ pub struct CombatItem {
     pub base_multicast: u32,
     pub multicast_bonus: u32,
     pub charges_left: Option<f64>,
+    /// Set while a star 3 Recharge Rod faces this item. Casts then use no Charges.
+    pub unlimited_charges: bool,
     pub lifesteal: f64,
 
     // Runtime timers & queues
@@ -90,6 +95,22 @@ impl CombatItem {
         self.packs.iter().any(|p| p.eq_ignore_ascii_case(pack))
     }
 
+    /// Adds a Type unless the item already has it.
+    pub fn add_type(&mut self, tag: &str) {
+        if self.has_tag(tag) {
+            return;
+        }
+        self.tags.push(tag.to_owned());
+        self.has_bow_tag = self.has_tag("Bow");
+        self.has_dagger_tag = self.has_tag("Dagger");
+        self.has_magic_tag = self.has_tag("Magic") || self.has_tag("Spell");
+    }
+
+    /// Whether the item can be cast.
+    pub fn has_charge(&self) -> bool {
+        self.unlimited_charges || check_charge_gate(self.charges_left)
+    }
+
     pub fn effective_damage(&self) -> f64 {
         self.base_damage + self.damage_bonus
     }
@@ -106,7 +127,11 @@ impl CombatItem {
         self.base_heal + self.heal_bonus
     }
 
+    /// Shardfang cannot get Bleed below star 2.
     pub fn effective_bleed(&self) -> f64 {
+        if self.tier < 2 && self.slug == "shardfang" {
+            return 0.0;
+        }
         self.base_bleed + self.bleed_bonus
     }
 
@@ -118,7 +143,11 @@ impl CombatItem {
         self.base_poison + self.poison_bonus
     }
 
+    /// Skybolt cannot gain Shock below star 2.
     pub fn effective_shock(&self) -> f64 {
+        if self.tier < 2 && self.slug == "skybolt" {
+            return 0.0;
+        }
         self.base_shock + self.shock_bonus
     }
 
