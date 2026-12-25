@@ -950,7 +950,11 @@ impl CombatEngine {
     ///
     /// If the enemy has more stacks than that, the regular Shock timer starts again. Otherwise the
     /// events stop once their number reaches the stacks that are left: 4 stacks allow 2 of 4 events.
+    /// Hits without such events leave the timer alone.
     fn discharge_after_hit(&mut self, owner: Side, target_side: Side, limit: u32) {
+        if limit == 0 {
+            return;
+        }
         let clock = self.state.clock;
         let starting_stacks = self.state.tower(target_side).statuses.shock;
         let enough = starting_stacks > f64::from(limit);

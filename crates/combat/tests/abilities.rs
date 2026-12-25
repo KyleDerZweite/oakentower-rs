@@ -1485,3 +1485,40 @@ fn lily_pad_charm_ignores_its_copies() {
     );
     assert_eq!(at(&end, 0).base_heal, 0.0);
 }
+
+#[test]
+fn projectile_hits_leave_the_shock_timer_alone() {
+    // An arrow lands more often than Shock triggers, which is once per 60 frames at 1x speed.
+    let arrows = |slot| {
+        item(
+            "coldshot",
+            slot,
+            0,
+            1.0,
+            &[("ranged", 1.0), ("damage", 1.0)],
+        )
+    };
+    let mut engine = fight(vec![
+        item(
+            "lightning_to_go",
+            0,
+            0,
+            1.0,
+            &[("shock", 9.0), ("charges", 1.0)],
+        ),
+        arrows(1),
+        arrows(3),
+    ]);
+    engine.config.max_ticks = 60 * 6;
+    let events = engine.run().events;
+    let ticks = |filter: &dyn Fn(&EventKind) -> bool| -> Vec<u32> {
+        let events = events.iter().filter(|e| filter(&e.kind));
+        events.map(|e| e.tick).collect()
+    };
+    let hits = ticks(&|kind| matches!(kind, EventKind::ProjectileImpact { .. }));
+    assert!(hits.len() >= 8, "{hits:?}");
+    let shocks =
+        ticks(&|kind| matches!(kind, EventKind::StatusTick { status, .. } if status == "shock"));
+    assert_eq!(shocks.len(), 5, "{shocks:?}");
+    assert!(shocks.windows(2).all(|w| w[1] - w[0] == 60), "{shocks:?}");
+}

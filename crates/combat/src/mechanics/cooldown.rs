@@ -9,9 +9,23 @@ pub const BASE_COOLDOWN_FLOOR: f64 = 1.0;
 /// Lower floor for Time Slot cooldown reduction.
 pub const SLOT_TIME_FLOOR: f64 = 0.1;
 
+/// The game treats cooldowns as equal if they differ by no more than this.
+const COOLDOWN_TOLERANCE: f64 = 0.000_01;
+
+/// Raises `cd` to `floor` unless it is already that close to it.
+///
+/// A cooldown a rounding error below the floor stays there, which costs its timer a whole frame.
+fn raise_to_floor(cd: f64, floor: f64) -> f64 {
+    if floor - cd > COOLDOWN_TOLERANCE {
+        floor
+    } else {
+        cd
+    }
+}
+
 /// Enforces the minimum base cooldown.
 pub fn clamp_base_cooldown(cd: f64) -> f64 {
-    cd.max(BASE_COOLDOWN_FLOOR)
+    raise_to_floor(cd, BASE_COOLDOWN_FLOOR)
 }
 
 /// Enforces the active cooldown floor.
@@ -22,7 +36,7 @@ pub fn clamp_active_cooldown(cd: f64, speed: Speed, astral_hammer_stay_05: bool)
         (Speed::Normal, true) => 0.5,
         (Speed::Double, true) => 0.25,
     };
-    cd.max(floor)
+    raise_to_floor(cd, floor)
 }
 
 /// Time Slot per-step cooldown reduction.
@@ -140,6 +154,18 @@ mod tests {
         assert_eq!(clamp_active_cooldown(0.3, Speed::Normal, true), 0.5);
         assert_eq!(clamp_active_cooldown(0.1, Speed::Double, true), 0.25);
         assert_eq!(clamp_active_cooldown(0.8, Speed::Double, false), 0.8);
+    }
+
+    #[test]
+    fn a_cooldown_just_below_the_floor_stays_and_runs_one_frame_shorter() {
+        let almost = 0.999_999_999_999_998_2;
+        assert_eq!(clamp_base_cooldown(almost), almost);
+        assert_eq!(clamp_base_cooldown(0.999_98), 1.0);
+
+        let running = clamp_active_cooldown(almost / 2.0, Speed::Double, false);
+        assert_eq!(running, almost / 2.0);
+        assert_eq!(restart_cooldown_timer(running, clock(Speed::Double)), 29.0);
+        assert_eq!(restart_cooldown_timer(0.5, clock(Speed::Double)), 30.0);
     }
 
     #[test]

@@ -39,7 +39,7 @@ macro_rules! game_quirks {
 game_quirks! {
     ProjectileSpeedIgnores2x {
         slug: "projectile_speed_ignores_2x",
-        current: "Projectiles take the same number of frames at 1x and 2x speed, so at 2x they fly twice as long in game time.",
+        current: "Projectiles take the same number of frames at 1x and 2x speed, so at 2x they fly twice as long in game time. Not yet measured in a fight at 1x.",
         intended: "Projectiles fly twice as fast at 2x speed.",
         confirmed_in: "0.6.5.6",
     }
