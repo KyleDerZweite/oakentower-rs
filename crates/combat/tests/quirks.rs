@@ -25,15 +25,22 @@ fn tower(items: Vec<ItemSnapshot>) -> BoardSnapshot {
 
 /// Ticks of all casts or hits of one item, with only `quirk` on or off.
 fn ticks(
-    (slug, cooldown, stats): (&str, f64, &[(&str, f64)]),
+    item: (&str, f64, &[(&str, f64)]),
     speedup: u8,
-    (quirk, on): (GameQuirk, bool),
+    quirk: (GameQuirk, bool),
     is_event: fn(&EventKind) -> bool,
 ) -> Vec<u32> {
-    let item = ItemSnapshot {
-        instance_id: 1,
+    fight_ticks([vec![snapshot(1, item)], vec![]], speedup, quirk, is_event)
+}
+
+fn snapshot(
+    instance_id: u64,
+    (slug, cooldown, stats): (&str, f64, &[(&str, f64)]),
+) -> ItemSnapshot {
+    ItemSnapshot {
+        instance_id,
         slug: slug.to_owned(),
-        slot_index: 0,
+        slot_index: instance_id as u16 % 6,
         tier: 1,
         cooldown,
         base_cooldown: cooldown,
@@ -47,15 +54,24 @@ fn ticks(
                 value,
             })
             .collect(),
-    };
+    }
+}
+
+/// Like [`ticks`], for the boards of the player and the opponent.
+fn fight_ticks(
+    [player, opponent]: [Vec<ItemSnapshot>; 2],
+    speedup: u8,
+    (quirk, on): (GameQuirk, bool),
+    is_event: fn(&EventKind) -> bool,
+) -> Vec<u32> {
     let initial = InitialState {
         room_speed: 60,
         speedup,
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
         prng: PrngSnapshot::default(),
-        player: tower(vec![item]),
-        opponent: tower(vec![]),
+        player: tower(player),
+        opponent: tower(opponent),
     };
     let all = QuirkSet::default();
     let config = SimConfig {
@@ -104,4 +120,22 @@ fn timers_truncate_to_frames() {
     // 1.1 s are 66 frames at 1x and 33 at 2x, so nothing is lost.
     assert_eq!(casts(1.1, 1, false), [66, 132, 198, 264]);
     assert_eq!(casts(1.1, 2, false), [33, 66, 99, 132]);
+}
+
+#[test]
+fn first_burn_interval_uses_target_staff() {
+    let quirk = GameQuirk::FirstBurnIntervalUsesTargetStaff;
+    let staff = || snapshot(2, ("staff_of_zeus", 0.0, &[]));
+    let club = || snapshot(1, ("bone_club", 2.0, &[("burn", 9.0), ("charges", 1.0)]));
+    let burn = |kind: &EventKind| matches!(kind, EventKind::StatusTick { .. });
+    let first =
+        |player, opponent, on| fight_ticks([player, opponent], 2, (quirk, on), burn)[..3].to_vec();
+    // The cast lands on tick 60. At 2x, Burn ticks every 15 frames, or 12 with a plain Staff.
+    assert_eq!(first(vec![club(), staff()], vec![], true), [75, 87, 99]);
+    assert_eq!(first(vec![club(), staff()], vec![], false), [72, 84, 96]);
+    assert_eq!(first(vec![club()], vec![staff()], true), [72, 87, 102]);
+    assert_eq!(first(vec![club()], vec![staff()], false), [75, 90, 105]);
+    // The same holds for Burn on the player.
+    assert_eq!(first(vec![], vec![club(), staff()], true), [75, 87, 99]);
+    assert_eq!(first(vec![], vec![club(), staff()], false), [72, 84, 96]);
 }

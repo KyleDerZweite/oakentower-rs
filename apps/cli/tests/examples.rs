@@ -71,6 +71,7 @@ fn listed_quirks_can_be_turned_off() {
         .collect();
     assert!(slugs.contains(&"projectile_speed_ignores_2x"));
     assert!(slugs.contains(&"timers_truncate_to_frames"));
+    assert!(slugs.contains(&"first_burn_interval_uses_target_staff"));
     for slug in slugs {
         run(["replay", FIGHT, "--seeds", "2", "--without-quirk", slug]);
     }

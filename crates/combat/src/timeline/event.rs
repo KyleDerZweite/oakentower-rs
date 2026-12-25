@@ -13,37 +13,37 @@ pub enum FramePhase {
 /// Ordered scheduled sub-steps executed during [`FramePhase::Scheduled`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScheduledStep {
-    ItemMulticastBeat,
-    ItemStartOfCombat,
-    ProjectileLaunch,
     FreezeExpiry,
     BurnTick,
+    ProjectileLaunch,
     PoisonTick,
-    ShockTick,
+    /// Multicast beats of the items and Shock of both towers, in the shared
+    /// [turn order](crate::timeline::turns).
+    BeatsAndShock,
     ResultFreeze,
+    ItemStartOfCombat,
 }
 
 impl ScheduledStep {
     /// Scheduled step iteration order within a frame.
-    pub const ALL: [Self; 8] = [
-        Self::ItemMulticastBeat,
-        Self::ItemStartOfCombat,
-        Self::ProjectileLaunch,
+    pub const ALL: [Self; 7] = [
         Self::FreezeExpiry,
         Self::BurnTick,
+        Self::ProjectileLaunch,
         Self::PoisonTick,
-        Self::ShockTick,
+        Self::BeatsAndShock,
         Self::ResultFreeze,
+        Self::ItemStartOfCombat,
     ];
 
     /// Maps a scheduled step to its primary [`EventPhase`].
     pub const fn event_phase(self) -> EventPhase {
         match self {
-            Self::ItemMulticastBeat => EventPhase::Trigger,
+            Self::BeatsAndShock => EventPhase::Trigger,
             Self::ItemStartOfCombat => EventPhase::StartOfCombat,
             Self::ProjectileLaunch => EventPhase::ProjectileStep,
             Self::FreezeExpiry => EventPhase::Cooldown,
-            Self::BurnTick | Self::PoisonTick | Self::ShockTick => EventPhase::StatusTick,
+            Self::BurnTick | Self::PoisonTick => EventPhase::StatusTick,
             Self::ResultFreeze => EventPhase::CombatEnd,
         }
     }

@@ -5,7 +5,7 @@ use oakentower_combat::effects::{AbilitySupport, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
 use oakentower_otfr::{
-    BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot,
+    BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, Side,
     SlotSnapshot,
 };
 
@@ -1315,26 +1315,57 @@ fn a_heal_does_not_fill_new_max_hp_from_lightblade() {
 }
 
 #[test]
-fn new_burn_on_the_opponent_starts_with_the_interval_of_its_own_staff() {
-    let burn_ticks = |player_staff: bool| {
-        let burn = item("bone_club", 0, 0, 1.0, &[("burn", 9.0), ("charges", 1.0)]);
-        let staff = || item("staff_of_zeus", 1, 3, 0.0, &[]);
-        let (mut items, mut enemies) = (vec![burn], vec![]);
-        if player_staff {
-            items.push(staff());
-        } else {
-            enemies.push(staff());
-        }
-        let mut engine = fight_against(items, enemies);
-        engine.config.max_ticks = 110;
+fn a_burn_tick_does_not_count_the_beat_of_the_same_tick() {
+    // Casts at 60, 66, 72, 78, 84 and 90 add 2 Burn each. The first Burn tick is at 90.
+    let stats = [("burn", 2.0), ("multicast", 5.0)];
+    let mut engine = fight(vec![item("bone_club", 0, 0, 1.0, &stats)]);
+    engine.config.max_ticks = 90;
+    let events = engine.run().events.into_iter();
+    let amounts: Vec<_> = events
+        .filter_map(|e| match e.kind {
+            EventKind::StatusTick { amount, .. } => Some((e.tick, amount)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(amounts, [(90, Observed::Observed(10.0))]);
+}
+
+#[test]
+fn shock_and_beats_share_the_turn_order() {
+    // Bone Club acts before the opponent's tower, Protector after it.
+    for (slug, beat_first) in [("bone_club", true), ("protector", false)] {
+        // The cast at 114 starts Shock, which ticks at 174 together with the tenth beat.
+        let stats = [("damage", 1.0), ("shock", 1.0), ("multicast", 12.0)];
+        let mut engine = fight(vec![item(slug, 0, 0, 1.9, &stats)]);
+        engine.config.max_ticks = 174;
         let events = engine.run().events.into_iter();
-        let ticks = events.filter(|e| matches!(e.kind, EventKind::StatusTick { .. }));
-        ticks.map(|e| e.tick).take(2).collect::<Vec<_>>()
-    };
-    // Burn ticks every 30 frames, or every 12 with a star 3 Staff of Zeus. The cast lands on
-    // tick 60, after the timers of that tick.
-    assert_eq!(burn_ticks(true), [90, 102]);
-    assert_eq!(burn_ticks(false), [72, 102]);
+        let order: Vec<bool> = events
+            .filter(|e| e.tick == 174)
+            .filter_map(|e| match e.kind {
+                EventKind::DirectDamage { .. } => Some(true),
+                EventKind::StatusTick { .. } => Some(false),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(order, [beat_first, !beat_first], "{slug}");
+    }
+}
+
+#[test]
+fn burn_and_poison_tick_on_the_opponent_first() {
+    for (status, tick) in [("burn", 90), ("poison", 120)] {
+        let club = || vec![item("bone_club", 0, 0, 1.0, &[(status, 5.0)])];
+        let mut engine = fight_against(club(), club());
+        engine.config.max_ticks = tick;
+        let events = engine.run().events.into_iter();
+        let sides: Vec<Side> = events
+            .filter_map(|e| match e.kind {
+                EventKind::StatusTick { target_side, .. } => Some(target_side),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(sides, [Side::Opponent, Side::Player], "{status}");
+    }
 }
 
 #[test]

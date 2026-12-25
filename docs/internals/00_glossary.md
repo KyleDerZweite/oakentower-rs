@@ -26,7 +26,8 @@
 - **Frame** is one tick at 60 FPS. Timers store whole frames and cut off the rest on every change, so
   a 4.1 s cooldown at 2x speed runs for 122 frames.
 - **Turn** is the moment an item, projectile kind or step of the fight acts within a tick. Timers run
-  first. The [turn order](../../crates/combat/src/timeline/turns.rs) is the same for both sides.
+  first, in their own [fixed order](../../crates/combat/src/timeline/event.rs). The
+  [turn order](../../crates/combat/src/timeline/turns.rs) is the same for both sides.
 - **DPS** is damage per second. The benchmark divides total damage by the entire simulation duration.
 - **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.

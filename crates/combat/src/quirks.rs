@@ -49,6 +49,12 @@ game_quirks! {
         intended: "Timers keep partial frames, so cooldowns take the same game time at both speeds.",
         confirmed_in: "0.6.5.6",
     }
+    FirstBurnIntervalUsesTargetStaff {
+        slug: "first_burn_interval_uses_target_staff",
+        current: "If the target has no Burn yet, its own Staffs of Zeus set the first Burn interval. Later intervals follow the attacker's Staffs.",
+        intended: "The attacker's Staffs of Zeus set every Burn interval.",
+        confirmed_in: "0.6.5.6",
+    }
 }
 
 impl GameQuirk {

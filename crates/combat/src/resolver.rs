@@ -164,39 +164,38 @@ impl CombatEngine {
 
     fn run_scheduled_step(&mut self, step: ScheduledStep) {
         match step {
-            ScheduledStep::ItemMulticastBeat => self.on_multicast_beat(),
+            ScheduledStep::BeatsAndShock => self.on_beats_and_shock(),
             ScheduledStep::ItemStartOfCombat => self.on_start_of_combat(),
             ScheduledStep::ProjectileLaunch => self.on_projectile_launch(),
             ScheduledStep::FreezeExpiry => self.on_freeze_expiry(),
             ScheduledStep::BurnTick => self.on_burn_tick(),
             ScheduledStep::PoisonTick => self.on_poison_tick(),
-            ScheduledStep::ShockTick => self.on_shock_tick(),
             ScheduledStep::ResultFreeze => self.on_result_freeze(),
         }
     }
 
-    /// Scheduled timer for queued multicast and trigger casts.
-    fn on_multicast_beat(&mut self) {
+    /// Runs the Multicast beat of every item and the Shock timer of both towers in turn order.
+    fn on_beats_and_shock(&mut self) {
+        let turns = Arc::clone(&self.turns);
+        for turn in turns.iter() {
+            match turn.actor {
+                TurnActor::Item(item_ref) => self.on_multicast_beat(item_ref),
+                TurnActor::Tower(side) => self.on_shock_tick(side),
+                _ => {}
+            }
+        }
+    }
+
+    /// Advances the timer for queued multicast and trigger casts of one item.
+    fn on_multicast_beat(&mut self, item_ref: ItemRef) {
         if !self.state.in_combat {
             return;
         }
         let clock = self.state.clock;
-        let order = Arc::clone(&self.item_order);
-        for &item_ref in order.iter() {
-            let fired = {
-                let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
-                if !item.active {
-                    false
-                } else if item.cast_queue.tick_multicast_beat(clock) {
-                    item.multicast_cast_index = item.multicast_cast_index.saturating_add(1);
-                    true
-                } else {
-                    false
-                }
-            };
-            if fired {
-                self.activate_item(item_ref.side, item_ref.index);
-            }
+        let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+        if item.active && item.cast_queue.tick_multicast_beat(clock) {
+            item.multicast_cast_index = item.multicast_cast_index.saturating_add(1);
+            self.activate_item(item_ref.side, item_ref.index);
         }
     }
 
@@ -396,9 +395,7 @@ impl CombatEngine {
     /// Advances projectile launch timers.
     fn on_projectile_launch(&mut self) {
         let clock = self.state.clock;
-        let tick = self.state.tick;
-        let flying = self.state.projectiles.iter_mut();
-        for proj in flying.filter(|proj| proj.first_step <= tick) {
+        for proj in &mut self.state.projectiles {
             proj.active.advance_launch_timer(clock);
         }
     }
@@ -416,7 +413,7 @@ impl CombatEngine {
     /// Burn status timer, skipping when frozen.
     fn on_burn_tick(&mut self) {
         let clock = self.state.clock;
-        for side in [Side::Player, Side::Opponent] {
+        for side in [Side::Opponent, Side::Player] {
             let opposing = CombatState::opposing_side(side);
             let zeus_stars = self.state.tower(opposing).active_zeus_stars();
             let before = self.state.vital_snapshot();
@@ -459,7 +456,7 @@ impl CombatEngine {
     /// Poison status timer, bypassing Shield and skipping when frozen.
     fn on_poison_tick(&mut self) {
         let clock = self.state.clock;
-        for side in [Side::Player, Side::Opponent] {
+        for side in [Side::Opponent, Side::Player] {
             let before = self.state.vital_snapshot();
             let tick_res = {
                 let tower = self.state.tower_mut(side);
@@ -501,28 +498,24 @@ impl CombatEngine {
         }
     }
 
-    /// Shock status timer, skipping when frozen.
-    fn on_shock_tick(&mut self) {
+    /// Shock status timer of one tower, skipping when frozen.
+    fn on_shock_tick(&mut self, side: Side) {
         let clock = self.state.clock;
-        for side in [Side::Player, Side::Opponent] {
-            let opposing = CombatState::opposing_side(side);
-            let zeus_stars = self.state.tower(opposing).active_zeus_stars();
-            let before = self.state.vital_snapshot();
-            let tick_res = {
-                let tower = self.state.tower_mut(side);
-                let shock_dmg = tower.shock_damage;
-                tower.status_timers.tick_shock(
-                    &mut tower.statuses,
-                    &mut tower.health,
-                    shock_dmg,
-                    tower.frozen,
-                    clock,
-                    zeus_stars,
-                )
-            };
-            if let Some(res) = tick_res {
-                self.report_shock(EventPhase::StatusTick, side, res, before);
-            }
+        let opposing = CombatState::opposing_side(side);
+        let zeus_stars = self.state.tower(opposing).active_zeus_stars();
+        let before = self.state.vital_snapshot();
+        let tower = self.state.tower_mut(side);
+        let shock_dmg = tower.shock_damage;
+        let tick_res = tower.status_timers.tick_shock(
+            &mut tower.statuses,
+            &mut tower.health,
+            shock_dmg,
+            tower.frozen,
+            clock,
+            zeus_stars,
+        );
+        if let Some(res) = tick_res {
+            self.report_shock(EventPhase::StatusTick, side, res, before);
         }
     }
 
@@ -1765,9 +1758,16 @@ impl CombatEngine {
         let clock = self.state.clock;
         let target_side = CombatState::opposing_side(owner);
         let before = self.state.vital_snapshot();
-        // The first interval always follows the opponent's Staff of Zeus, also for Burn on the
-        // opponent. Later intervals use the Staff of the side that applied the Burn.
-        let zeus_stars = self.state.opponent.active_zeus_stars();
+        // Only used for the first interval. Later intervals follow the Staffs of `owner`.
+        let staff_side = if clock
+            .quirks
+            .has(GameQuirk::FirstBurnIntervalUsesTargetStaff)
+        {
+            target_side
+        } else {
+            owner
+        };
+        let zeus_stars = self.state.tower(staff_side).active_zeus_stars();
         let extra_burn: f64 = self
             .state
             .tower(owner)
