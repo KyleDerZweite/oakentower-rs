@@ -12,6 +12,13 @@ pub(super) const THEMES: [&str; 14] = [
     "Dragon", "Goblin", "Fairy", "Vampire",
 ];
 
+/// Canonical name of the thematic Type `tag`, or `None` for a class such as `bow`.
+pub fn theme(tag: &str) -> Option<&'static str> {
+    THEMES
+        .into_iter()
+        .find(|theme| theme.eq_ignore_ascii_case(tag))
+}
+
 /// Pack of an item whose abilities depend on it. Used without a catalog.
 pub fn known_pack(slug: &str) -> Option<&'static str> {
     Some(match slug {

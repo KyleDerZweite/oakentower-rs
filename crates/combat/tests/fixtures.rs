@@ -21,7 +21,7 @@ fn apply_inferred_rotations(name: &str, fixture: &mut CombatFixture) {
             .iter_mut()
             .find(|item| item.slot_index == *slot)
             .expect("rotated item exists");
-        item.set_rotation(*rotation);
+        item.rotation = Observed::Observed(*rotation);
     }
 }
 

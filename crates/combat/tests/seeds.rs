@@ -9,11 +9,9 @@ fn tower(hp: f64, cooldown: f64, damage: f64, crit_percent: f64) -> BoardSnapsho
     BoardSnapshot {
         hp,
         max_hp: hp,
-        shield: 0.0,
         slots: vec![SlotSnapshot {
             index: 0,
-            slot_kind: "normal".to_owned(),
-            position: Observed::Unavailable,
+            ..SlotSnapshot::default()
         }],
         items: vec![ItemSnapshot {
             instance_id: 0,
@@ -24,11 +22,9 @@ fn tower(hp: f64, cooldown: f64, damage: f64, crit_percent: f64) -> BoardSnapsho
             base_cooldown: cooldown,
             damage,
             crit_percent,
-            position: Observed::Unavailable,
-            extra_tags: Vec::new(),
+            ..ItemSnapshot::default()
         }],
-        perks: vec![],
-        potions: vec![],
+        ..BoardSnapshot::default()
     }
 }
 
@@ -39,6 +35,7 @@ fn coin_flip() -> InitialState {
         speedup: 1,
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
+        packs: Observed::Unavailable,
         prng: PrngSnapshot::default(),
         player: tower(40.0, 2.0, 10.0, 50.0),
         opponent: tower(15.0, 3.0, 50.0, 0.0),

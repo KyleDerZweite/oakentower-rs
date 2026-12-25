@@ -245,7 +245,7 @@ mod tests {
     use crate::config::SimConfig;
     use crate::effects::modifier::slot_grid_pos;
     use oakentower_otfr::{
-        BoardSnapshot, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, SlotSnapshot,
+        BoardSnapshot, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
     };
     use oakentower_rng::Well512;
 
@@ -278,33 +278,24 @@ mod tests {
             base_cooldown: cd,
             damage: dmg,
             crit_percent: crit,
-            position: Observed::Unavailable,
-            extra_tags: tags
-                .into_iter()
-                .map(|(k, v)| NumericTag {
-                    key: k.to_owned(),
-                    value: v,
-                })
-                .collect(),
+            ..ItemSnapshot::default()
         }
+        .with_stats(tags)
     }
 
     fn board(hp: f64, slots: &[u16], items: Vec<ItemSnapshot>) -> BoardSnapshot {
         BoardSnapshot {
             hp,
             max_hp: hp,
-            shield: 0.0,
             slots: slots
                 .iter()
                 .map(|&index| SlotSnapshot {
                     index,
-                    slot_kind: "board".to_owned(),
-                    position: Observed::Unavailable,
+                    ..SlotSnapshot::default()
                 })
                 .collect(),
             items,
-            perks: Vec::new(),
-            potions: Vec::new(),
+            ..BoardSnapshot::default()
         }
     }
 
@@ -314,6 +305,7 @@ mod tests {
             speedup: 2,
             day: Observed::Unavailable,
             encounter_kind: Observed::Unavailable,
+            packs: Observed::Unavailable,
             prng: prng(7),
             player,
             opponent,
@@ -689,6 +681,7 @@ mod tests {
                 speedup: 2,
                 day: Observed::Unavailable,
                 encounter_kind: Observed::Unavailable,
+                packs: Observed::Unavailable,
                 prng: prng(7),
                 player: p,
                 opponent: o,
@@ -732,6 +725,7 @@ mod tests {
                 speedup: 2,
                 day: Observed::Unavailable,
                 encounter_kind: Observed::Unavailable,
+                packs: Observed::Unavailable,
                 prng: prng(7),
                 player: p,
                 opponent: o,

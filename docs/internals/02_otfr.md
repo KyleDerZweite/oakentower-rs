@@ -14,9 +14,10 @@ Raw binary `.otfr` captures are used for internal validation and are not
 published in this repository. For public regression tests, see
 [PvP Fixtures](./03_fixtures.md).
 
-An item's facing is stored in its `extra_tags` under `rotation` as quarter
-turns clockwise from up (`0` to `3`). Files without the tag stay valid and use
-the item's default direction. Use `ItemSnapshot::rotation` and `set_rotation`.
+## Starting state
+
+A file holds everything that determines the fight. The fields follow the build
+codes of the game, so a board can be compared with a saved build.
 
 Every tower numbers its slots the same way, for the player and the opponent:
 
@@ -32,20 +33,46 @@ any other index.
 Copies of an item act from the lowest `instance_id` to the highest, so give the
 oldest copy the lowest ID.
 
-## Optional stats
+| Part | Fields |
+| --- | --- |
+| Fight | `room_speed`, `speedup`, `day`, `encounter_kind`, `packs`, `prng` |
+| Tower | `hp`, `max_hp`, `shield`, `level`, `shock_damage`, `encounters` |
+| Slot | `index`, `slot_kind`, `stat`, `position` |
+| Item | `slug`, `slot_index`, `tier`, `cooldown`, `base_cooldown`, `damage`, `crit_percent`, `position`, `rotation`, `granted_tags`, `stats`, `extra_tags` |
 
-Some abilities depend on stats without a field of their own. They are stored in
-`extra_tags`, and files without them stay valid.
+- `packs` lists the item packs of the run. The simulator does not use it yet.
+- `encounters` lists the chosen encounter options with their day. Perks are
+  options too, e.g. `perk4`.
+- `stat` is the size of the slot bonus.
+- `granted_tags` lists only the Types an item gained during the run. The others
+  come from the catalog.
+- `stats` holds `shield`, `heal`, `bleed`, `burn`, `poison`, `shock`, `haste`,
+  `slow`, `multicast`, `lifesteal`, `charges`, `price`, `stacks` and `ranged`.
+  These values exclude the slot bonus. `stacks` is the stack count an item keeps
+  between fights.
+- `extra_tags` holds special values without a field, such as
+  `projectile_speed`. `ItemSnapshot::stat` and `set_stat` access both `stats` and
+  `extra_tags`.
 
-| Tag | Meaning | Without it |
-| --- | --- | --- |
-| `buy_price` | Purchase price of the item | Midas' Goblet gains no damage |
-| `level` | Level of the tower | Moon Knife gains no damage at star 3 |
-| `stone_stacks` | Whetstone stacks kept from earlier fights | 0 |
-| `shock_damage` | Total damage of each Shock trigger the side causes | 20, or 25 with Electric from day 3 onward |
+## Missing values
 
-`level` and `shock_damage` belong to the tower and are stored on each of its
-items. Use `BoardSnapshot::set_level` and `set_shock_damage`.
+A value that was not observed is stored as `Unavailable`, never as a guess. An
+observed `0` stays `0`. For missing values the simulator uses:
+
+| Field | Replacement |
+| --- | --- |
+| `slot_kind` | A normal slot |
+| `stat` of a slot | The bonus for the day |
+| `rotation` | The default direction of the item |
+| `stats` | The catalog values for the star |
+| `price` | None. Midas' Goblet gains no damage |
+| `stacks` | 0 |
+| `level` | None. Moon Knife gains no damage at star 3 |
+| `shock_damage` | 20, or 25 with Electric from day 3 onward |
+| `encounters`, `granted_tags` | None |
+
+The format version stays 1 while the format is in development. A change can
+make older files unreadable. Record those fights again.
 
 ## Comparison
 
