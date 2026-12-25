@@ -1,0 +1,9 @@
+{
+  "id": "burn",
+  "display_name": "Burn Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+1 Burn",
+  "scaling": "+2 every 4 days",
+  "description": "The Burn Slot is a tower slot in Oaken Tower. It grants the item placed in it a stack of Burn, a damage over time debuff that grows every few days."
+}

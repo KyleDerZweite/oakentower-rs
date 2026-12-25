@@ -1,0 +1,13 @@
+{
+  "id": "cursed",
+  "display_name": "Cursed",
+  "order": 5,
+  "item_count": 5,
+  "items": [
+    "cursed_garnet",
+    "cursed_shield",
+    "cursed_tiara",
+    "dark_orb",
+    "the_pyramid"
+  ]
+}

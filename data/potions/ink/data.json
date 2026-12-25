@@ -1,0 +1,11 @@
+{
+  "id": "ink",
+  "display_name": "Ink",
+  "locale_key": "ink",
+  "consumable_class": "Potion",
+  "type": "Weapon-Buff",
+  "cost": 5,
+  "availability": "shop_pool",
+  "packs": ["Dark"],
+  "ability": "Use on item to set its cooldown to 100 seconds. If used on an empty slot, remove its slot buff."
+}

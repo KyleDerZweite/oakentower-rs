@@ -1,0 +1,38 @@
+{
+  "id": "trident",
+  "display_name": "Trident",
+  "locale_key": "trident",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.0,
+      "cost": 25,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 2.0,
+      "cost": 75,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 2.0,
+      "cost": 150,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 2.0,
+      "cost": 300,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Apply 5 Bleed.",
+    "1": "Start of Combat: Apply 10 Bleed.",
+    "2": "Start of Combat: Apply 20 Bleed. This triggers Bleed damage twice on hit.",
+    "3": "Start of Combat: Apply 40 Bleed. This triggers Bleed damage 4 times on hit."
+  }
+}

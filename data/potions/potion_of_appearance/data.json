@@ -1,0 +1,11 @@
+{
+  "id": "potion_of_appearance",
+  "display_name": "Potion of Appearence",
+  "locale_key": "potion_of_appearance",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 30,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on an item to increase the chance of finding it in the shop."
+}

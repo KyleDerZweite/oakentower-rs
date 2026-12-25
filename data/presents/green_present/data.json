@@ -1,0 +1,26 @@
+{
+  "id": "green_present",
+  "display_name": "Green Present",
+  "locale_key": "green_present",
+  "price": 25,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something green.",
+  "base_pool": [
+    { "kind": "item", "id": "venomstrike" },
+    { "kind": "item", "id": "venom_ring" },
+    { "kind": "potion", "id": "poison_vial" },
+    { "kind": "potion", "id": "flask_of_venom" },
+    { "kind": "potion", "id": "jungleblood" },
+    { "kind": "item", "id": "poison_dagger" },
+    { "kind": "item", "id": "elven_shield" },
+    { "kind": "potion", "id": "elf_essence" },
+    { "kind": "item", "id": "elvish_orb" },
+    { "kind": "item", "id": "emerald_sword" },
+    { "kind": "item", "id": "modern_archery" },
+    { "kind": "item", "id": "razorleaf" },
+    { "kind": "candy", "display_name": "Mint Drop", "id": "health_candy" },
+    { "kind": "item", "id": "frog_idol" },
+    { "kind": "item", "id": "lily_pad_charm" }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "queen_of_hearts",
+  "display_name": "Queen of Hearts",
+  "locale_key": "queen_of_hearts",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Card"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.2,
+      "cost": 10,
+      "damage": 2,
+      "heal": 30
+    },
+    "1": {
+      "cooldown": 2.2,
+      "cost": 30,
+      "damage": 4,
+      "heal": 60
+    },
+    "2": {
+      "cooldown": 2.2,
+      "cost": 60,
+      "damage": 8,
+      "heal": 120
+    },
+    "3": {
+      "cooldown": 2.2,
+      "cost": 120,
+      "damage": 16,
+      "heal": 240
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +2 Heal if touching Jack of Clubs.",
+    "1": "On Trigger: Permanently gain +4 Heal if touching Jack of Clubs.",
+    "2": "On Trigger: Permanently gain +8 Heal if touching Jack of Clubs.",
+    "3": "On Trigger: If touching Jack of Clubs, permanently gain +8 Heal and +100 Max Health."
+  }
+}

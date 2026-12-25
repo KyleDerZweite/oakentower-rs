@@ -1,0 +1,11 @@
+{
+  "id": "fortitude_potion",
+  "display_name": "Fortitude Potion",
+  "locale_key": "fortitude_potion",
+  "consumable_class": "Potion",
+  "type": "Utility",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +400 max HP."
+}

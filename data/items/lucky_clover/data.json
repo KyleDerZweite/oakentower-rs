@@ -1,0 +1,42 @@
+{
+  "id": "lucky_clover",
+  "display_name": "Lucky Clover",
+  "locale_key": "lucky_clover",
+  "rarity": "Special",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "charges": 1,
+      "cooldown": 15,
+      "cost": 25,
+      "damage": 0
+    },
+    "1": {
+      "charges": 1,
+      "cooldown": 15,
+      "cost": 75,
+      "damage": 0
+    },
+    "2": {
+      "charges": 1,
+      "cooldown": 15,
+      "cost": 150,
+      "damage": 0
+    },
+    "3": {
+      "charges": 1,
+      "cooldown": 15,
+      "cost": 300,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain a guaranteed Lucky Reroll.",
+    "1": "On Trigger: Gain 2 guaranteed Lucky Rerolls.",
+    "2": "On Trigger: Gain 4 guaranteed Lucky Rerolls.",
+    "3": "On Trigger: Gain 8 guaranteed Lucky Rerolls."
+  }
+}

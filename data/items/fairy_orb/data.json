@@ -1,0 +1,42 @@
+{
+  "id": "fairy_orb",
+  "display_name": "Fairy Orb",
+  "locale_key": "fairy_orb",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Orb", "Fairy"],
+  "packs": ["Fairy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 3,
+      "cooldown": 11,
+      "cost": 35,
+      "damage": 0
+    },
+    "1": {
+      "charges": 3,
+      "cooldown": 11,
+      "cost": 105,
+      "damage": 0
+    },
+    "2": {
+      "charges": 3,
+      "cooldown": 11,
+      "cost": 210,
+      "damage": 0
+    },
+    "3": {
+      "charges": 3,
+      "cooldown": 11,
+      "cost": 420,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -5% cooldown.",
+    "1": "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -10% cooldown.",
+    "2": "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -20% cooldown.",
+    "3": "On Trigger: Permanently give Fairy item above the All Tag and -25% cooldown."
+  }
+}

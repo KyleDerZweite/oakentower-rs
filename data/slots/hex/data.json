@@ -1,0 +1,9 @@
+{
+  "id": "hex",
+  "display_name": "Hex Slot",
+  "category": "Daily effect",
+  "applies_to": "Any item",
+  "effect": "One random debuff each day",
+  "scaling": "Daily",
+  "description": "The Hex Slot is a tower slot in Oaken Tower. Each day it permanently grants the item placed in it a random debuff, stacking a little more offense every shop."
+}

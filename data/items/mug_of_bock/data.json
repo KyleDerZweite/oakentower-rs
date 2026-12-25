@@ -1,0 +1,42 @@
+{
+  "id": "mug_of_bock",
+  "display_name": "Mug of Bock",
+  "locale_key": "mug_of_bock",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 50,
+      "damage": 0
+    },
+    "1": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 150,
+      "damage": 0
+    },
+    "2": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 300,
+      "damage": 0
+    },
+    "3": {
+      "charges": 2,
+      "cooldown": 7,
+      "cost": 600,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Inflict 150 Poison to yourself and trigger adjacent items.",
+    "1": "On Trigger: Inflict 175 Poison to yourself and trigger adjacent items twice.",
+    "2": "On Trigger: Inflict 200 Poison to yourself and trigger adjacent items thrice.",
+    "3": "On Trigger: Inflict 200 Poison to yourself and trigger adjacent items 4 times."
+  }
+}

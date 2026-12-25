@@ -1,0 +1,43 @@
+{
+  "id": "stormpike",
+  "aliases": ["storm_pike"],
+  "display_name": "Stormpike",
+  "locale_key": "storm_pike",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 30,
+      "damage": 15,
+      "shock": 1
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 90,
+      "damage": 30,
+      "shock": 2
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 180,
+      "damage": 60,
+      "shock": 4
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 360,
+      "damage": 120,
+      "shock": 8
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 Shock.",
+    "1": "On Trigger: Permanently gain +2 Shock.",
+    "2": "On Trigger: Permanently gain +3 Shock and increase Shock damage by +5.",
+    "3": "On Trigger: Permanently gain +4 Shock and increase Shock damage by +20."
+  }
+}

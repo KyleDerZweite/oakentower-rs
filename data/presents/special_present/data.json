@@ -1,0 +1,25 @@
+{
+  "id": "special_present",
+  "display_name": "Special Present",
+  "locale_key": "special_present",
+  "price": 40,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something special.",
+  "base_pool": [
+    { "kind": "item", "id": "jade" },
+    { "kind": "item", "id": "home_brew" },
+    { "kind": "item", "id": "mimic_rod" },
+    { "kind": "item", "id": "icicle" },
+    { "kind": "candy", "display_name": "Blueberry Burst", "id": "reroll_candy" },
+    { "kind": "candy", "display_name": "Sunburst", "id": "crit_candy" },
+    { "kind": "candy", "display_name": "Caramel", "id": "heal_candy" },
+    { "kind": "candy", "display_name": "Cherry Bite", "id": "damage_candy" },
+    { "kind": "candy", "display_name": "Liquorice", "id": "block_candy" },
+    { "kind": "candy", "display_name": "Mint Drop", "id": "health_candy" },
+    { "kind": "potion", "id": "liquid_luck" },
+    { "kind": "potion", "id": "rainbow_potion" },
+    { "kind": "item", "id": "pandoras_box" },
+    { "kind": "item", "id": "enchanted_deck" }
+  ]
+}

@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Local validation gate for oakentower-data (no CI required).
+
+Checks JSON validity, id == directory name, pack/item cross-references,
+relative markdown links, em-dash bans, and literal game version placement.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+SUBDIR_COLLECTIONS = [
+    "candy",
+    "chest",
+    "encounters",
+    "items",
+    "packs",
+    "perks",
+    "potions",
+    "presents",
+    "rarities",
+    "slots",
+    "status-effects",
+    "tags",
+]
+VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
+LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
+
+
+def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[str]:
+    errors = []
+    keys = set(items)
+    streamer_renames_seen: dict[str, str] = {}
+    expected_packs = {pid: [] for pid in packs}
+    expected_tags = {tid: [] for tid in tags}
+    expected_rarities = {rid: [] for rid in rarities}
+    stars = set("0123")
+    for iid, item in sorted(items.items()):
+        if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", iid):
+            errors.append(f"{iid}: invalid item ID")
+        for field in ("display_name", "locale_key", "rarity", "availability", "damage_type"):
+            if field == "damage_type" and field not in item:
+                continue
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                errors.append(f"{iid}: invalid {field}")
+        rarity = item.get("rarity")
+        if isinstance(rarity, str) and rarity.strip():
+            rid = rarity.strip().lower().replace(" ", "_")
+            if rid not in rarities:
+                errors.append(f"{iid}: unknown rarity {rarity!r}")
+            else:
+                expected_rarities[rid].append(iid)
+        if type(item.get("intrinsic_lifesteal", False)) is not bool:
+            errors.append(f"{iid}: invalid intrinsic_lifesteal")
+        if "streamer_renames" in item:
+            renames = item["streamer_renames"]
+            if (not isinstance(renames, list) or not renames
+                    or any(not isinstance(v, str) or not v.strip() for v in renames)
+                    or len(renames) != len(set(renames))):
+                errors.append(f"{iid}: invalid or duplicate streamer_renames")
+            else:
+                for name in renames:
+                    if name in streamer_renames_seen:
+                        errors.append(
+                            f"{iid}: duplicate streamer_rename {name!r} (already used by {streamer_renames_seen[name]})"
+                        )
+                    else:
+                        streamer_renames_seen[name] = iid
+        for field in ("aliases", "tags", "packs"):
+            values = item.get(field, [])
+            if (not isinstance(values, list) or (field != "aliases" and not values)
+                    or any(not isinstance(v, str) or not v.strip() for v in values)
+                    or len(values) != len(set(values))):
+                errors.append(f"{iid}: invalid or duplicate {field}")
+                continue
+            if field == "aliases":
+                if item.get("locale_key") != iid and item.get("locale_key") not in values:
+                    errors.append(f"{iid}: missing locale key alias")
+                for key in values:
+                    if not re.fullmatch(r"[a-z0-9_']+", key) or key in keys:
+                        errors.append(f"{iid}: invalid or conflicting alias {key!r}")
+                    keys.add(key)
+            if field == "packs":
+                for name in values:
+                    pid = name.lower().replace(" ", "_")
+                    if pid not in packs:
+                        errors.append(f"{iid}: unknown pack {name!r}")
+                    else:
+                        expected_packs[pid].append(iid)
+            if field == "tags":
+                for name in values:
+                    tid = name.lower().replace(" ", "_")
+                    if tid not in tags:
+                        errors.append(f"{iid}: unknown tag {name!r}")
+                    else:
+                        expected_tags[tid].append(iid)
+        stats = item.get("star_stats")
+        if (not isinstance(stats, dict) or set(stats) != stars
+                or any(not isinstance(row, dict) or "cost" not in row
+                       or any(type(v) not in (int, float) for v in row.values())
+                       for row in stats.values())):
+            errors.append(f"{iid}: invalid star_stats")
+        abilities = item.get("abilities")
+        if (not isinstance(abilities, dict) or not set(abilities) <= stars
+                or any(not isinstance(v, str) for v in abilities.values())):
+            errors.append(f"{iid}: invalid abilities")
+    for label, col, expected in (
+        ("pack", packs, expected_packs),
+        ("tag", tags, expected_tags),
+        ("rarity", rarities, expected_rarities),
+    ):
+        for cid, ids in expected.items():
+            entry = col[cid]
+            if entry.get("items") != ids or entry.get("item_count") != len(ids):
+                errors.append(f"{cid}: {label} membership or count differs from items, run sync_collections.py")
+    return errors
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    # 1. Subdir collections: valid JSON and id == dir.name
+    items = {}
+    packs = {}
+    tags = {}
+    rarities = {}
+    for col in SUBDIR_COLLECTIONS:
+        col_dir = DATA / col
+        if not col_dir.is_dir():
+            continue
+        for entry_dir in sorted(p for p in col_dir.iterdir() if p.is_dir()):
+            data_file = entry_dir / "data.json"
+            if not data_file.is_file():
+                errors.append(f"missing data.json: {entry_dir.relative_to(ROOT)}")
+                continue
+            try:
+                text = data_file.read_text(encoding="utf-8")
+                obj = json.loads(text)
+            except Exception as exc:
+                errors.append(f"invalid JSON {data_file.relative_to(ROOT)}: {exc}")
+                continue
+            if not isinstance(obj, dict):
+                errors.append(f"expected object in {data_file.relative_to(ROOT)}")
+                continue
+            if obj.get("id") != entry_dir.name:
+                errors.append(f"id mismatch in {data_file.relative_to(ROOT)}: {obj.get('id')!r} != {entry_dir.name!r}")
+            if "—" in text:
+                errors.append(f"em-dash in {data_file.relative_to(ROOT)}")
+            if col == "items":
+                items[entry_dir.name] = obj
+            elif col == "packs":
+                packs[entry_dir.name] = obj
+            elif col == "tags":
+                tags[entry_dir.name] = obj
+            elif col == "rarities":
+                rarities[entry_dir.name] = obj
+
+    # 2. Build codes: valid UTF-8 JSON
+    bc_dir = DATA / "build-codes"
+    if bc_dir.is_dir():
+        for jf in sorted(bc_dir.glob("*.json")):
+            try:
+                json.loads(jf.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"invalid JSON {jf.relative_to(ROOT)}: {exc}")
+
+    # 3. Locales: valid JSON with utf-8-sig (BOM preserved)
+    loc_dir = DATA / "locales"
+    if loc_dir.is_dir():
+        for jf in sorted(loc_dir.glob("*.json")):
+            try:
+                json.loads(jf.read_text(encoding="utf-8-sig"))
+            except Exception as exc:
+                errors.append(f"invalid locale JSON {jf.relative_to(ROOT)}: {exc}")
+
+    errors.extend(check_items(items, packs, tags, rarities))
+
+    # 5. Markdown links, em-dashes, and version literals
+    md_files = (
+        list(ROOT.glob("*.md"))
+        + list((ROOT / "docs").glob("**/*.md"))
+        + list((ROOT / ".github").glob("**/*.md"))
+        + list((ROOT / ".agent").glob("**/*.md"))
+        + list(DATA.glob("*/README.md"))
+    )
+    for mf in sorted(set(md_files)):
+        rel = mf.relative_to(ROOT)
+        text = mf.read_text(encoding="utf-8")
+        if rel.name != "AGENTS.md" and "—" in text:
+            errors.append(f"em-dash in {rel}")
+        if rel.as_posix() not in {"PATCH-NOTES.md"} and not rel.as_posix().startswith("data/patch-notes/"):
+            hits = VERSION_RE.findall(text)
+            if hits:
+                errors.append(f"literal version {hits[0]} in {rel}")
+        for m in LINK_RE.finditer(text):
+            target = m.group(1)
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            resolved = (mf.parent / target).resolve()
+            if not resolved.exists():
+                errors.append(f"broken link in {rel}: {target}")
+
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        print(f"validate failed with {len(errors)} error(s)", file=sys.stderr)
+        return 1
+
+    print(f"validate passed ({len(items)} items checked, 0 errors)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

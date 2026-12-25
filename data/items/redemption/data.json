@@ -1,0 +1,42 @@
+{
+  "id": "redemption",
+  "display_name": "Redemption",
+  "locale_key": "redemption",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.2,
+      "cost": 50,
+      "damage": 25,
+      "heal": 50
+    },
+    "1": {
+      "cooldown": 4.2,
+      "cost": 150,
+      "damage": 50,
+      "heal": 100
+    },
+    "2": {
+      "cooldown": 4.2,
+      "cost": 300,
+      "damage": 100,
+      "heal": 200
+    },
+    "3": {
+      "cooldown": 4.2,
+      "cost": 600,
+      "damage": 200,
+      "heal": 400
+    }
+  },
+  "abilities": {
+    "0": "Whenever you Heal, permanently gain +1 damage and +2 Heal.",
+    "1": "Whenever you Heal, permanently gain +2 damage and +4 Heal.",
+    "2": "Whenever you Heal, permanently gain +4 damage and +8 Heal.",
+    "3": "Whenever you Heal, permanently gain +4 damage and +8 Heal. Then trigger this."
+  }
+}

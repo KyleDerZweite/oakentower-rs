@@ -1,0 +1,39 @@
+{
+  "id": "heavy_bomb",
+  "display_name": "Heavy Bomb",
+  "locale_key": "heavy_bomb",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 30,
+      "damage": 300
+    },
+    "1": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 90,
+      "damage": 600
+    },
+    "2": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 180,
+      "damage": 1200
+    },
+    "3": {
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 360,
+      "damage": 2400
+    }
+  },
+  "abilities": {
+    "3": "On Trigger: Permanently gain +150 damage."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "vlado_s_mirror",
+  "aliases": ["vlado's_mirror", "vlados_mirror"],
+  "display_name": "Vlado's Mirror",
+  "locale_key": "vlado_s_mirror",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Shield", "Vampire"],
+  "packs": ["Vampire"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.7,
+      "cost": 40,
+      "damage": 0,
+      "shield": 25
+    },
+    "1": {
+      "cooldown": 2.7,
+      "cost": 120,
+      "damage": 0,
+      "shield": 50
+    },
+    "2": {
+      "cooldown": 2.7,
+      "cost": 240,
+      "damage": 0,
+      "shield": 100
+    },
+    "3": {
+      "cooldown": 2.7,
+      "cost": 480,
+      "damage": 0,
+      "shield": 200
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger your Dreads.",
+    "1": "On Trigger: Trigger your Dreads twice.",
+    "2": "On Trigger: Trigger your Dreads 3 times and permanently give them +2 damage.",
+    "3": "On Trigger: Trigger your Dreads 4 times and permanently give them +10 damage."
+  }
+}

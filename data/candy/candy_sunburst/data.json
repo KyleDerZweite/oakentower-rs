@@ -1,0 +1,8 @@
+{
+  "id": "candy_sunburst",
+  "display_name": "Sunburst",
+  "boosts": "Critical Chance",
+  "effect": "+(2 + 2 × C)%",
+  "cost": 8,
+  "description": "Sunburst is a candy in Oaken Tower that boosts Critical Chance (+(2 + 2 × C)%), costing 8 gold."
+}

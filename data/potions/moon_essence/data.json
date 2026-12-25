@@ -1,0 +1,11 @@
+{
+  "id": "moon_essence",
+  "display_name": "Moon Essence",
+  "locale_key": "moon_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Moon"],
+  "ability": "Use on item to give it the Moon tag."
+}

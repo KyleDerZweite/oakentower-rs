@@ -1,0 +1,18 @@
+{
+  "id": "moon",
+  "display_name": "Moon",
+  "item_count": 10,
+  "items": [
+    "astralis",
+    "crescentshot",
+    "high_blade",
+    "lapis_lazuli",
+    "lunar_codex",
+    "moon_knife",
+    "moonstone",
+    "moonveil",
+    "silver_lance",
+    "winters_embrace"
+  ],
+  "description": "The Moon pack in Oaken Tower contains 10 items."
+}

@@ -1,0 +1,39 @@
+{
+  "id": "blood_pact",
+  "display_name": "Blood Pact",
+  "locale_key": "blood_pact",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Spell", "Vampire"],
+  "packs": ["Vampire"],
+  "availability": "shop_pool",
+  "intrinsic_lifesteal": true,
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 35,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 105,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 210,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 420,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently give your Vampire items +1 damage.",
+    "1": "On Trigger: Permanently give your Vampire items +2 damage.",
+    "2": "On Trigger: Permanently give your Vampire items +4 damage.",
+    "3": "On Trigger: Permanently give your Vampire items +10 damage."
+  }
+}

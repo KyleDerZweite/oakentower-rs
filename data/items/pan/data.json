@@ -1,0 +1,38 @@
+{
+  "id": "pan",
+  "display_name": "Pan",
+  "locale_key": "pan",
+  "rarity": "Special",
+  "damage_type": "Melee",
+  "tags": ["Warfare"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 20,
+      "damage": 40
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 60,
+      "damage": 80
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 120,
+      "damage": 160
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 240,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +4 damage per adjacent Common item.",
+    "1": "On Trigger: Permanently gain +8 damage per adjacent Common item.",
+    "2": "On Trigger: Permanently gain +16 damage per adjacent Common item.",
+    "3": "On Trigger: Permanently gain +32 damage per adjacent Common item."
+  }
+}

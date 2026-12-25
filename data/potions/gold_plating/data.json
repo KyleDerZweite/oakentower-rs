@@ -1,0 +1,11 @@
+{
+  "id": "gold_plating",
+  "display_name": "Gold Plating",
+  "locale_key": "gold_plating",
+  "consumable_class": "Special Potion",
+  "type": "Utility",
+  "cost": 20,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on an item to double its sell value."
+}

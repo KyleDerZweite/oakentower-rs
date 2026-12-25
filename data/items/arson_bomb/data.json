@@ -1,0 +1,39 @@
+{
+  "id": "arson_bomb",
+  "display_name": "Arson Bomb",
+  "locale_key": "arson_bomb",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Warfare"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 25,
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 30
+    },
+    "1": {
+      "burn": 50,
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 90
+    },
+    "2": {
+      "burn": 100,
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 180
+    },
+    "3": {
+      "burn": 200,
+      "charges": 1,
+      "cooldown": 5.5,
+      "cost": 360
+    }
+  },
+  "abilities": {
+    "3": "On Trigger: Permanently gain +20 Burn."
+  }
+}

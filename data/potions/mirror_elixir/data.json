@@ -1,0 +1,11 @@
+{
+  "id": "mirror_elixir",
+  "display_name": "Mirror Elixir",
+  "locale_key": "mirror_elixir",
+  "consumable_class": "Major Potion",
+  "type": "Utility",
+  "cost": 40,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to gain a plain copy of it."
+}

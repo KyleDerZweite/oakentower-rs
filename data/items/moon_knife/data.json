@@ -1,0 +1,38 @@
+{
+  "id": "moon_knife",
+  "display_name": "Moon Knife",
+  "locale_key": "moon_knife",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.4,
+      "cost": 30,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.4,
+      "cost": 90,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.4,
+      "cost": 180,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.4,
+      "cost": 360,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "When obtained: Also gain +16 XP.",
+    "1": "When obtained: Also gain +24 XP.",
+    "2": "When obtained: Also gain +32 XP.",
+    "3": "When obtained: Also gain a level. On Trigger: Permanently gain DMG equal to 2x level."
+  }
+}

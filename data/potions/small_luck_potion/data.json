@@ -1,0 +1,11 @@
+{
+  "id": "small_luck_potion",
+  "display_name": "Small Luck Potion",
+  "locale_key": "luck_tonic",
+  "consumable_class": "Potion",
+  "type": "Utility",
+  "cost": 10,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Gain +1% Luck."
+}

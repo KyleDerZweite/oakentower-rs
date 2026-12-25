@@ -1,0 +1,46 @@
+{
+  "id": "rainbow_rod",
+  "display_name": "Rainbow Rod",
+  "locale_key": "rainbow_rod",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Magic", "Fairy"],
+  "packs": ["Fairy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.5,
+      "cost": 55,
+      "damage": 25,
+      "heal": 25,
+      "multicast": 1
+    },
+    "1": {
+      "cooldown": 3.5,
+      "cost": 165,
+      "damage": 50,
+      "heal": 50,
+      "multicast": 2
+    },
+    "2": {
+      "cooldown": 3.5,
+      "cost": 330,
+      "damage": 100,
+      "heal": 100,
+      "multicast": 4
+    },
+    "3": {
+      "cooldown": 3.5,
+      "cost": 660,
+      "damage": 200,
+      "heal": 200,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain 2 new random Types.",
+    "1": "Start of Combat: Permanently gain 2 new random Types and gain Type-specific buffs.",
+    "2": "Start of Combat: Permanently gain 2 new random Types and gain Type-specific buffs twice.",
+    "3": "On Trigger: Permanently gain 2 new random Types and gain Type-specific buffs."
+  }
+}

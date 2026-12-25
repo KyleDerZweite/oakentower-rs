@@ -1,0 +1,38 @@
+{
+  "id": "eclipse",
+  "display_name": "Eclipse",
+  "locale_key": "eclipse",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 30,
+      "damage": 20
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 90,
+      "damage": 40
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 180,
+      "damage": 80
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 360,
+      "damage": 160
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +4 damage per Dark item.",
+    "1": "Start of Combat: Permanently gain +8 damage per Dark item.",
+    "2": "Start of Combat: Permanently gain +16 damage per Dark item.",
+    "3": "Start of Combat: Permanently give your Dark items +30 damage."
+  }
+}

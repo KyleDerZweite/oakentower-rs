@@ -1,0 +1,46 @@
+{
+  "id": "blazing_bull",
+  "display_name": "Blazing Bull",
+  "locale_key": "blazing_bull",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Shield"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 4,
+      "cooldown": 3.6,
+      "cost": 45,
+      "damage": 0,
+      "shield": 20
+    },
+    "1": {
+      "burn": 8,
+      "cooldown": 3.6,
+      "cost": 135,
+      "damage": 0,
+      "shield": 40
+    },
+    "2": {
+      "burn": 16,
+      "cooldown": 3.6,
+      "cost": 270,
+      "damage": 0,
+      "shield": 80
+    },
+    "3": {
+      "burn": 32,
+      "cooldown": 3.6,
+      "cost": 540,
+      "damage": 0,
+      "shield": 160
+    }
+  },
+  "abilities": {
+    "0": "When you apply Burn, gain that much bonus Shield.",
+    "1": "When you apply Burn, gain twice that much bonus Shield.",
+    "2": "When you apply Burn, apply 5 extra and gain twice the amount as bonus Shield.",
+    "3": "When you apply Burn, permanently gain twice the amount as Shield."
+  }
+}

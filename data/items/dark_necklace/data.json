@@ -1,0 +1,39 @@
+{
+  "id": "dark_necklace",
+  "aliases": ["cursed_necklace"],
+  "display_name": "Dark Necklace",
+  "locale_key": "cursed_necklace",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Amulet"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 9,
+      "cost": 45,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 9,
+      "cost": 135,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 9,
+      "cost": 270,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 9,
+      "cost": 540,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger your items' Start of Combat effects.",
+    "1": "On Trigger: Trigger your items' Start of Combat effects twice.",
+    "2": "On Trigger: Trigger your items' Start of Combat effects thrice.",
+    "3": "On Trigger: Trigger your items' Start of Combat effects 4 times."
+  }
+}

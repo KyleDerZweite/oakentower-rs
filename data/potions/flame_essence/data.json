@@ -1,0 +1,11 @@
+{
+  "id": "flame_essence",
+  "display_name": "Flame Essence",
+  "locale_key": "flame_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Flame"],
+  "ability": "Use on item to give it the Flame tag."
+}

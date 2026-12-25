@@ -1,0 +1,38 @@
+{
+  "id": "nightfall",
+  "display_name": "Nightfall",
+  "locale_key": "nightfall",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.1,
+      "cost": 45,
+      "damage": 60
+    },
+    "1": {
+      "cooldown": 4.1,
+      "cost": 135,
+      "damage": 120
+    },
+    "2": {
+      "cooldown": 4.1,
+      "cost": 270,
+      "damage": 240
+    },
+    "3": {
+      "cooldown": 4.1,
+      "cost": 540,
+      "damage": 480
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +25 DMG and +15% Crit chance.",
+    "1": "Start of Combat: Permanently gain +50 DMG and +30% Crit chance.",
+    "2": "Start of Combat: Permanently gain +75 DMG and +45% Crit chance.",
+    "3": "Start of Combat: Permanently gain +150 DMG and +1 Multicast."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "candy_cherry_bite",
+  "display_name": "Cherry Bite",
+  "boosts": "Damage",
+  "effect": "+3 × C",
+  "cost": 15,
+  "description": "Cherry Bite is a candy in Oaken Tower that boosts Damage (+3 × C), costing 15 gold."
+}

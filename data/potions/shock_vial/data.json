@@ -1,0 +1,11 @@
+{
+  "id": "shock_vial",
+  "display_name": "Shock Vial",
+  "locale_key": "shock_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +1 Shock."
+}

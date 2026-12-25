@@ -1,0 +1,11 @@
+{
+  "id": "potion_of_experience",
+  "display_name": "Potion of Experience",
+  "locale_key": "potion_of_experience",
+  "consumable_class": "Potion",
+  "type": "Utility",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +20 XP"
+}

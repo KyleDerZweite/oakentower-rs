@@ -1,0 +1,11 @@
+{
+  "id": "lesser_crit_potion",
+  "display_name": "Lesser Crit Potion",
+  "locale_key": "lesser_crit_potion",
+  "consumable_class": "Lesser Potion",
+  "type": "Weapon-Buff",
+  "cost": 8,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +3% Crit."
+}

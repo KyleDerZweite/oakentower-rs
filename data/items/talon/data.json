@@ -1,0 +1,38 @@
+{
+  "id": "talon",
+  "display_name": "Talon",
+  "locale_key": "talon",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 30,
+      "damage": 5
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 90,
+      "damage": 10
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 180,
+      "damage": 20
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 360,
+      "damage": 40
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently give your items +10% Crit chance.",
+    "1": "Start of Combat: Permanently give your items +20% Crit chance.",
+    "2": "Start of Combat: Permanently give your items +40% Crit chance.",
+    "3": "Start of Combat: Permanently give your items +100% Crit chance and +5 damage."
+  }
+}

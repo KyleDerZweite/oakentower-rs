@@ -1,0 +1,43 @@
+{
+  "id": "marrow",
+  "aliases": ["m'arrow", "m_arrow"],
+  "display_name": "M'Arrow",
+  "locale_key": "marrow",
+  "rarity": "Common",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.8,
+      "cost": 30,
+      "crit": 25,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 3.8,
+      "cost": 90,
+      "crit": 50,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 3.8,
+      "cost": 180,
+      "crit": 100,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 3.8,
+      "cost": 360,
+      "crit": 200,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Gain +1 bonus Multicast per 50% Crit chance.",
+    "1": "Start of Combat: Gain +2 bonus Multicast per 50% Crit chance.",
+    "2": "Start of Combat: Gain +2 bonus Multicast and +2 bonus damage per 50% Crit chance.",
+    "3": "Start of Combat: Permanently gain +3 Multicast and +2 damage per 50% Crit chance."
+  }
+}

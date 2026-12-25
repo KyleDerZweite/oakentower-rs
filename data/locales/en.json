@@ -1,0 +1,3346 @@
+{
+  "early_access": {
+    "early_access": "Early Access",
+    "thank_you": "Thanks so much for supporting Oaken Tower.",
+    "message": "During early access we welcome your input on bugs, balance and gameplay and encourage you to join the active discord to share your feedback.",
+    "new_packs": "NEW PACKS",
+    "leaderboard": "LEADERBOARD",
+    "reset": "RESET",
+    "endless": "ENDLESS",
+    "mode": "MODE",
+    "20": "20+",
+    "perks": "PERKS",
+    "new_content": "NEW CONTENT FOR SEASON 1",
+    "enjoy": "I hope you enjoy!  -Solo Dev, Bocary"
+  },
+  "duos_info": {
+    "welcome_to_duos": "Welcome to Duos!",
+    "duos_supporter_message2": "As a player who bought the supporter pack, you have been granted early access to Duos!",
+    "beta": "Beta",
+    "tip1": "Passing: You can pass items and potions to your teammate through the portal. After 3 passes, the price increases.",
+    "tip2": "Peeking: You can click the portal to peek at your teammate's tower and shop.",
+    "tip3": "The Seer: On day 3, 8 and 11 a special duos-encounter will appear.",
+    "tip4": "Combat: A random tower will start, and afterwards the other tower pops in to continue battle.",
+    "tip5": "In case of battle desync, the game will always sync to the host's result. Please report any bugs in the official Discord."
+  },
+  "pack_info": {
+    "difficulty": "Difficulty",
+    "playstyle": "Playstyle",
+    "moon": "Lots of multicast and sustained damage.",
+    "flame": "Plays around the Burn debuff. Flame items get stronger the more Burn you apply.",
+    "arcane": "Arcane Items thrive when applying many unique debuffs.",
+    "elven": "Plays around the Poison debuff. Also has tempo variants with high burst-damage.",
+    "dark": "High burst-damage. Has many \"Start of Combat\" effects and can trigger these multiple times.",
+    "frosty": "Sustained damage and critical strikes. Items get stronger with more crits and have crit scaling.",
+    "dragon": "Items have abilities that can crit. Also has health-scaling and a bow variant.",
+    "crystal": "Plays around the Bleed debuff. Ramps up DPS during combat.",
+    "holy": "Lots of healing. Has heal scaling and debuff removal.",
+    "storm": "Plays around the Shock debuff. Can scale up shock damage and force trigger shock-stacks.",
+    "witch": "Plays around potions. Has potion generation and items become stronger when potions are used.",
+    "goblin": "Has in-combat damage ramping. Also has a bomb-variant and can generate more bombs.",
+    "fairy": "Stack multiple \"types\" on Fairy items to scale up their stats. Also has a Spellbook variant.",
+    "vampire": "Plays around Lifesteal. Outlast opponents and scale up damage. Also has a \"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "Stats",
+    "general": "General",
+    "favourite_packs": "Favourite Packs",
+    "items_earned_10_with": "Items reached 10 {icon} with",
+    "longest_run": "Longest Run: ",
+    "10_trophy_speedrun": "10 {icon} Speedrun Record:",
+    "damage_record": "Non-Endless Oak Record:",
+    "ranked": "Ranked Solo",
+    "winrate": "10 {icon} Winrate:",
+    "average_trophies": "Average Trophies:",
+    "10_trophy_runs": "10 {icon} Runs:",
+    "perfect_runs": "Perfect 10/10/10 runs:",
+    "total_runs": "Total Runs: ",
+    "highest_rank": "Highest Rank:"
+  },
+  "duos_seer": {
+    "seer": "Seer",
+    "visions": "Visions",
+    "you_recieved": "You Recieved:",
+    "visions_1": "Give your teammate's items +{stat} Damage.",
+    "visions_2": "Give your teammate's items -{stat}s Cooldown.",
+    "visions_3": "Give your teammate's items +{stat}% Crit Chance.",
+    "visions_4": "Give your teammate {stat} random Regular Potions.",
+    "visions_5": "Give your teammate +{stat} Max Health.",
+    "visions_6": "Give your teammate +{stat} Income.",
+    "visions_7": "Give your teammate a {item}.",
+    "visions_8": "Give your teammate {stat} random {rarity} Items.",
+    "visions_9": "Give your teammate {stat} triple-chest rewards.",
+    "visions_10": "Give your teammate {stat} Goblets.",
+    "visions_11": "Give your teammate +{stat} free Rerolls.",
+    "visions_12": "Give your teammate +{stat} Luck.",
+    "visions_13": "Give your teammate +{stat} guaranteed Lucky Rerolls.",
+    "visions_14": "Give your teammate +{stat} XP.",
+    "visions_15": "Give your teammate +{stat} Gold.",
+    "visions_16": "Give your teammate +{stat} Morph Potions.",
+    "visions_17": "Give your teammate a random {stat}-Star Common Item.",
+    "visions_18": "Give your teammate {stat} random Presents.",
+    "visions_19": "Give your teammate {stat} plain copies of a random Item they own.",
+    "visions_20": "Give your teammate a {item}.",
+    "visions_21": "Give your teammate {stat} random Vials.",
+    "visions_22": "Give your teammate {stat} random pieces of Candy.",
+    "visions_23": "Give your teammate a {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "Got it",
+    "info1": "Welcome to Oaken Tower! Enter the shop.",
+    "info2": "These are the items you can buy and put in your tower.",
+    "info3": "You can reroll items, or freeze them for next round.",
+    "info4": "Training gives you XP to level up. You can right-click to buy a full level.",
+    "info5": "Levels provide rarer items in the shop. Hover here to see shop rarities!",
+    "info6": "Your tower fights automatically! A win grants 1 Trophy.",
+    "info7": "You lose fewer hearts early game.",
+    "info7_1": "Day 1-2: -1",
+    "info7_2": "Day 3-4: -2",
+    "info7_3": "Day 5+: -3",
+    "info8": "Three of the same item upgrades into a 1-Star item. Obtaining two 1-Star items upgrades them into a 2-Star item.",
+    "info9": "There are also special ways to obtain the powerful 3-Star upgrade of items...",
+    "info10": "Good luck, Oakling",
+    "info13": "USEFUL TIP - You can use scroll wheel on items to see next star-tiers."
+  },
+  "combat_log": {
+    "damage": "Damage: ",
+    "bleedDamage": "Bleed DMG: ",
+    "triggers": "Triggers: ",
+    "crits": "Crits: ",
+    "poison": "Poison: ",
+    "burn": "Burn: ",
+    "shield": "Shield: ",
+    "bleed": "Bleed: ",
+    "heal": "Heal: ",
+    "shock": "Shock: ",
+    "gold": "Gold: ",
+    "income": "Income: ",
+    "maxhp": "Max HP: ",
+    "shockDmg": "Shock Damage: ",
+    "cleansed": "Cleansed: ",
+    "generated": "Generated: ",
+    "total_debuff": "Total Debuff Dmg"
+  },
+  "player_titles": {
+    "oakling": "Oakling",
+    "veteran": "Veteran",
+    "developer": "Developer",
+    "alibi_games": "ALIBI",
+    "playtester": "Playtester",
+    "supporter": "Supporter",
+    "season_1_bronze": "Season 1 Bronze",
+    "season_1_silver": "Season 1 Silver",
+    "season_1_gold": "Season 1 Gold",
+    "season_1_emerald": "Season 1 Emerald",
+    "season_1_diamond": "Season 1 Diamond",
+    "season_1_master": "Season 1 Master",
+    "season_1_grandmaster": "Season 1 Grandmaster"
+  },
+  "tower_skins": {
+    "oaken_tower": "Oaken Tower",
+    "runic_tower": "Runic Tower",
+    "marble_tower": "Marble Tower",
+    "birch_tower": "Birch Tower"
+  },
+  "lucky_rolls": {
+    "roll1": "All items are on sale.",
+    "roll2": "Shop only contains items you own.",
+    "roll3": "Shop only contains legendary items.",
+    "roll4": "Shop only contains orbs.",
+    "roll5": "Shop only contains one random item.",
+    "roll6": "3 random items are free.",
+    "roll7": "Shop only contains potions.",
+    "roll8": "Shop contains a Forged Blade.",
+    "roll9": "Shop only contains spellbooks.",
+    "roll10": "Shop contains a random tailored build.",
+    "roll11": "Shop only contains Amulets.",
+    "roll12": "You stumble upon a treasure vault.",
+    "roll13": "Shop contains a Mirror Elixir.",
+    "roll14": "Shop contains a Phantom Brew.",
+    "roll15": "Shop contains a cursed item.",
+    "roll16": "Shop only contains essences.",
+    "roll17": "Chronomancer's shop.",
+    "roll18": "Shop contains a Crownforge Brew.",
+    "roll19": "Trick or treat.",
+    "roll20": "You've been good this year.",
+    "roll21": "Shop contains a Mimic Rod.",
+    "roll22": "Shop contains a Potion of Appearence.",
+    "roll23": "Charged Shop.",
+    "roll24": "Electric Shop.",
+    "roll25": "Carmen's Shop.",
+    "roll26": "Shop contains 1-Star items.",
+    "roll27": "Shop contains a Starlight Potion.",
+    "roll28": "Dragon's Hoard.",
+    "roll29": "Items have +1 Multicast.",
+    "roll30": "Items have +5 Burn.",
+    "roll31": "Items have +5 Poison.",
+    "roll32": "Items have +25 Heal.",
+    "roll33": "Items have +2 Bleed.",
+    "roll34": "Shop contains Pandora's Box",
+    "roll35": "Card Shop",
+    "roll100": "The Shopkeeper tries to scam you."
+  },
+  "ui": {
+    "timer": "Initiate timer",
+    "loss_prevented": "Loss Prevented",
+    "maintenance": "Steam performs server maintenance every Tuesday night (wednesday morning) from appx. 00:00 to 00:30 UTC. Duos might be unstable during this time.",
+    "add_friend": "Add",
+    "fan_made": "Fan-Made",
+    "three_star_names": "Alternative 3-Star names.",
+    "three_star_names_tip": "Shows alternative names for a few 3-Star items in the game, honoring content creators and long-time community members.",
+    "bugphobia": "Bugphobia",
+    "type_specific_buffs": "Type-Specific Buffs",
+    "temp": "temp.",
+    "show_prices": "show prices",
+    "max_reached": "max reached",
+    "favourite": "Favourites",
+    "recent": "Recent",
+    "10_percent": "+20% RATING",
+    "rating_rework": "Rating Rework",
+    "random_packs": "Random packs: +20%",
+    "random_perks": "Random perks: +20%",
+    "avg_enemy_bonus": "Avg. enemy rating above/below 500 of you: +/- 20%",
+    "season_begins": "Season {stat} begins!",
+    "rating_reset": "Ranks have been reset.",
+    "rewards": "Rewards:",
+    "claim": "Claim",
+    "left_lobby": "Teammate left the lobby...",
+    "disconnected": "Teammate disconnected. Retrying",
+    "reconnected": "Teammate Reconnected",
+    "solo": "Solo",
+    "searching": "Searching",
+    "find_partner": "Find Partner",
+    "need": "Need",
+    "want": "Want?",
+    "emote": "Ping",
+    "unavailable_in_duos": "Unavailable in Duos",
+    "synced": "SYNCED WITH HOST RESULT...",
+    "pass": "Pass",
+    "waiting": "Waiting...",
+    "ready": "Ready",
+    "not_ready": "Not ready",
+    "host": "Host",
+    "text_field_input": "Enter lobby ID",
+    "duos": "Duos",
+    "invite": "Invite",
+    "create": "Create",
+    "join": "Join",
+    "randomize_names": "Randomize Opponent Names",
+    "log": "Log",
+    "deep_freeze": "Deep Freeze",
+    "deep_freeze2": "Adds +1 copy to pool.",
+    "lucky_roll": "Lucky Roll!",
+    "executed": "EXECUTED!",
+    "keep_rerolling": "Roll until Lucky?",
+    "season": "Season",
+    "credits": "Credits",
+    "pixel_artist": "Pixel Artist",
+    "vfx_artist": "VFX Artist",
+    "jack_gutmann": "Animations.",
+    "riverbird": "Items, UI, Backgrounds.",
+    "alberto": "Encounters, Skill Icons.",
+    "developed_by": "Solo Developer:",
+    "published_by": "Published by:",
+    "packs_tip1": "At least 8 selected packs required.",
+    "packs_tip2": "If you pick less than 8, the game will fill out random packs for you to a minimum of 8.",
+    "packs_tip3": "You can also pick more than 8 packs for a crazier game.",
+    "perks_tip1": "Pick a loadout of 4 perks.",
+    "perks_tip2": "You will be assigned a random one of them each game.",
+    "perks_tip3": "After unlocking all perks you can pick fully random perk, which provides +10% bonus rating.",
+    "hdr": "HDR",
+    "demo": "-DEMO-",
+    "titles": "Titles",
+    "max": "max",
+    "endless": "Endless Mode",
+    "drag_item_here": "DRAG ITEM HERE",
+    "top_filter": "Top",
+    "you_filter": "You",
+    "friends_filter": "Friends",
+    "copy_code": "Copy Build Code",
+    "paste_code": "Paste Build Code",
+    "copied": "Copied!",
+    "fight_oak": "Fight The Oak",
+    "most_common": "Most Common:",
+    "rating_change": "Rating Change: ",
+    "promoted": "Promoted!",
+    "demoted": "Demoted.",
+    "avg_enemy_rating": "Avg. Enemy Rating: ",
+    "none_casual": "None (Casual)",
+    "none_endless": "None (Endless)",
+    "enter_shop": "Enter Shop",
+    "exit_shop": "Exit Shop",
+    "cursor_size": "Cursor Size",
+    "sort": "sort",
+    "ctrl": "(ctrl)",
+    "types_this_game": "Included: ",
+    "missing_types": "Missing: ",
+    "luck_info": "Chance to get Lucky Rerolls.",
+    "triple_reward": "Triple chest reward:",
+    "lvl1-2": "Level 1-2",
+    "lvl3-4": "Level 3-4",
+    "lvl5+": "Level 5+",
+    "victory": "VICTORY",
+    "defeat": "DEFEAT",
+    "packs_ui": "Packs",
+    "perks_ui": "Perks",
+    "hide": "Hide",
+    "show": "Show",
+    "use": "Use",
+    "sell": "Sell",
+    "for": "For:",
+    "sells_for": "Sells For: ",
+    "gold_coins": "Gold",
+    "inventory": "Inventory",
+    "pouch": "Pouch",
+    "player": "Player",
+    "rating": "Rating",
+    "rank": "Rank",
+    "page": "PAGE:",
+    "music": "MUSIC",
+    "sfx": "SFX",
+    "general": "General",
+    "video": "Video",
+    "back": "Back",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "emerald": "Emerald",
+    "diamond": "Diamond",
+    "master": "Master",
+    "grandmaster": "Grandmaster",
+    "game_by_bocary": "A GAME BY BOCARY STUDIOS",
+    "published_by_alibi": "PUBLISHED BY ALIBI GAMES",
+    "casual": "Casual",
+    "ranked": "Ranked",
+    "custom": "Custom",
+    "start": "START",
+    "leaderboard": "Leaderboard",
+    "server": "Server: ",
+    "us_eu": "US/EU",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Fullscreen",
+    "fps": "FPS",
+    "showRarityTip": "This tints the shop prices in the rarity color.",
+    "showRarity": "Show Rarity",
+    "glow_strength": "Rarity Glow Strength",
+    "showTypes": "Show Types",
+    "enable_hotkeys": "Enable Hotkeys",
+    "hotkeys_tip1": "[SPACE] continue | [F] freeze",
+    "hotkeys_tip2": "[R] reroll | [CTRL] sort",
+    "hotkeys_tip3": "[T] train | [SHFT + T] quick-train",
+    "hotkeys_tip4": "[S+RMB] quick-sell items and chests",
+    "hotkeys_tip5": "[S+LMB] Delete potion from inventory",
+    "quick_use_potions": "Quick-Use Potions",
+    "quick_use_potions_tip": "Right-click potions to use them on last potioned item.",
+    "force_carmen": "Force Carmen in Casual",
+    "epilepsy_mode": "Epilepsy Mode",
+    "epilepsy_mode_tip": "Makes all projectiles and VFX invisible to make the game epilepsy-friendly",
+    "level": "Level:",
+    "perk": "Perk",
+    "day": "Day",
+    "continue": "Continue",
+    "level_up": "Level-Up",
+    "free": "Free",
+    "cheap": "Cheap",
+    "increases_in": "Increases in",
+    "lucky": "Lucky",
+    "trophies": "Trophies",
+    "lives": "Lives",
+    "fight": "FIGHT!",
+    "concede": "Concede",
+    "auto": "auto",
+    "sure": "Sure?",
+    "resume": "Resume",
+    "settings": "Settings",
+    "to_menu": "To Menu",
+    "end_run": "End Run?",
+    "collection": "Collection",
+    "history": "History",
+    "match_history": "Match History",
+    "quit": "Quit",
+    "other": "Other",
+    "gameplay": "Gameplay",
+    "accessibility": "Accessibility",
+    "colorblind": "Colorblind Mode",
+    "colorblind0": "Protanopia",
+    "colorblind1": "Deutanopia",
+    "colorblind2": "Tritanopia",
+    "screenshake": "Screen Shake",
+    "lucky_roll_effect": "Lucky Roll Screen Effect",
+    "vsync": "VSYNC",
+    "custom_mode": "Custom Mode",
+    "custom_mode_tip": "This enables custom matches in casual mode. Copy your build with CTRL+C and paste your friends' build with CTRL+V to fight them in Casual!",
+    "game_cursor": "Game Cursor",
+    "items": "Items",
+    "perks": "Perks",
+    "towers": "Towers",
+    "leaders": "Leaders",
+    "sigils": "Sigils",
+    "per_level": "Per Level:",
+    "better_drop_chanes": "Better drop chances.",
+    "increased_max_hp": "Increased max HP.",
+    "income_plus_5": "+5 Income.",
+    "income": "Income: ",
+    "luck": "Luck: ",
+    "chest": "Chest: ",
+    "connection_lost": "Connection Lost",
+    "retry": "Retry",
+    "status_code_403": "Status Code: 403",
+    "freeze": "Freeze",
+    "train": "Train",
+    "reroll": "Reroll",
+    "all": "all",
+    "clear": "clear"
+  },
+  "pouch_sorting": {
+    "pin": "Pin generated items to pouch.",
+    "move_chests": "Move all chests.",
+    "split": "Split items evenly.",
+    "move_potions": "Move potions.",
+    "move_items": "Move items."
+  },
+  "encounters": {
+    "available_in_full_version": "Available in the full version.",
+    "unlockable_in_full_version": "Unlockable in the full version.",
+    "unlock": "To Unlock: ",
+    "perk0Name": "RANDOM",
+    "perk0Text": "Gain a random perk each game.",
+    "perk0Unlock": "Unlock all other perks.",
+    "perk1Name": "TEMPO",
+    "perk1Text": "Start with +15 Gold.",
+    "perk2Name": "SCORCH",
+    "perk2Text": "Start with a Wildfire. Day 3: Gain a Burn Slot.",
+    "perk3Name": "TOXIC",
+    "perk3Text": "Start with a Refined Spear. Day 4: Gain a Poison Slot.",
+    "perk4Name": "CHOSEN",
+    "perk4Text": "Start with a Heal Slot. Your healing can crit for 2x heal.",
+    "perk5Name": "LUCKY",
+    "perk5Text": "Start with a random 15g item. Day 3 and 8: Gain +2% luck.",
+    "perk5Unlock": "Get 10 Lucky Rerolls.",
+    "perk6Name": "TURTLE",
+    "perk6Text": "Start with a Shield Slot. Your shielding can crit for 2x shield.",
+    "perk6Unlock": "Buy 30 Shields.",
+    "perk7Name": "STRIKE",
+    "perk7Text": "Start with a Silver Lance. Day 8: Gain a Multicast Slot.",
+    "perk7Unlock": "Have an item with 99+ multicast.",
+    "perk8Name": "DARKNESS",
+    "perk8Text": "Start with a Twilight's Edge. Day 7: Gain a Night Slot.",
+    "perk8Unlock": "Earn the 10th Trophy with a full Dark build.",
+    "perk9Name": "SUGAR RUSH",
+    "perk9Text": "Start with +5 Gold. From day 4 and forward, gain a piece of candy.",
+    "perk9Unlock": "Obtain a total of 30 candies.",
+    "perk10Name": "TREASURE",
+    "perk10Text": "When reaching level 5: Gain an Epic Chest. Chests contain 4 items instead of 3.",
+    "perk10Unlock": "Discover 50 items from Epic chests.",
+    "perk11Name": "POWER",
+    "perk11Text": "Start with a Damage Slot and a Crit Slot.",
+    "perk11Unlock": "Deal a critical strike for 10.000 Damage.",
+    "perk12Name": "ELECTRIC",
+    "perk12Text": "Start with +5 Gold. Day 3: Gain a Shock Slot and +5 Shock Damage.",
+    "perk12Unlock": "Increase your shock damage to a total of 300 in one game.",
+    "perk13Name": "ARCHMAGE",
+    "perk13Text": "Start with a random common Spellbook. Day 3: Gain a Magic Slot.",
+    "perk13Unlock": "Earn the 10th Trophy with only Spells or Magic items in your tower.",
+    "perk14Name": "GATHERING",
+    "perk14Text": "Start with 3 free rerolls. You will have 3 encounter options instead of 2.",
+    "perk14Unlock": "Talk to every encounter.",
+    "perk15Name": "HEX",
+    "perk15Text": "Start with a Voidspike. Day 7: Gain a Hex Slot.",
+    "perk15Unlock": "Earn the 10th Trophy with a full Arcane build.",
+    "perk16Name": "STOCK",
+    "perk16Text": "Start with +5 Gold. The shop contains 8 items instead of 7.",
+    "perk16Unlock": "Buy 500 items.",
+    "perk17Name": "ESSENTIAL OILS",
+    "perk17Text": "Day 5: Discover one of two Essences.",
+    "perk17Unlock": "Use an Essence to give an item a new tag 3 times.",
+    "perk18Name": "MELEE",
+    "perk18Text": "Start with a Bone Club. Day 3: Gain a Melee Slot.",
+    "perk18Unlock": "Earn the 10th Trophy with 6 Melee items 5 times.",
+    "perk19Name": "ARTILLERY",
+    "perk19Text": "Start with a Regular Bow. Day 4: Gain an Artillery Slot.",
+    "perk19Unlock": "Earn the 10th Trophy with only bows.",
+    "perk20Name": "FLASH SALE",
+    "perk20Text": "Start with +5 Gold. The first shop on day 3, 8 and 11 will be on sale.",
+    "perk20Unlock": "Buy 50 items on sale.",
+    "perk21Name": "MERGE",
+    "perk21Text": "Obtaining two 2-Star items will combine them into a 3-Star item. Only works once and from day 7+ ({used_unused}).",
+    "perk21Unlock": "Earn the 10th Trophy with a 3-star item 2 times.",
+    "used": "used",
+    "unused": "unused",
+    "perk22Name": "GROWTH",
+    "perk22Text": "Start with a Time Slot.",
+    "perk22Unlock": "Use Time Tonic 6 times.",
+    "perk23Name": "GAMBIT",
+    "perk23Text": "Day 2: Gain a random Epic item. You start with -20% HP and -15 Gold.",
+    "perk23Unlock": "Earn 10 trophies while only ever buying Epic items.",
+    "perk24Name": "RARE FIND",
+    "perk24Text": "Day 3: Discover a Rare item with +1 Multicast.",
+    "perk24Unlock": "Buy 100 Rare items.",
+    "perk25Name": "MASS PRODUCTION",
+    "perk25Text": "On day 3, the first 3 shops will only contain 7 of the same item.",
+    "perk25Unlock": "Earn the 10th trophy with 3 of the same item in your tower.",
+    "perk26Name": "FORESHADOWING",
+    "perk26Text": "Day 1: Discover a Legendary item to earn on day 6.",
+    "perk26Unlock": "Earn the 10th trophy with only Legendary items.",
+    "perk27Name": "MIDAS' REGARDS",
+    "perk27Text": "Start with +8 Gold. Day 4: Gain a Midas Slot.",
+    "perk27Unlock": "Pick \"Random Blessing\" from King Midas on day 9.",
+    "perk28Name": "RISKY BUSINESS",
+    "perk28Text": "Day 2: Gain a random, 1-Star Rare item. You start with -20% HP and -15 Gold.",
+    "perk28Unlock": "Earn the 10th Trophy while only ever buying Rare items.",
+    "perk29Name": "ONE TRICK",
+    "perk29Text": "Day 6 and 9: Discover a random item from your most owned type.",
+    "perk29Unlock": "Earn the 10th Trophy while only ever buying items from one single pack.",
+    "perk30Name": "REFRESHMENTS",
+    "perk30Text": "Start with +10 Gold. Day 5 and 8: Discover a Regular Potion.",
+    "perk30Unlock": "Use 10 Regular Potions.",
+    "perk31Name": "REFLECTION",
+    "perk31Text": "Gain a plain copy of the first item you buy. You start with -20 Gold.",
+    "perk31Unlock": "Use Mirror Elixir 3 times.",
+    "perk999Name": "TBA",
+    "perk999Text": "TBA.",
+    "priest1Name": "Healing Touch",
+    "priest1Text": "Increase your Max HP by 85% ({hp}) and gain +10 Gold.",
+    "priest2Name": "Blessing",
+    "priest2Text": "Gain +300 Max HP and +10 Income.",
+    "katya1Name": "Take My Spear",
+    "katya1Text": "Gain a Refined Spear with +10 dmg and +5 random types.",
+    "katya2Name": "Lemons & Limes",
+    "katya2Text": "Slice Lemons and Limes to earn gold. Drag a Sword, Dagger or Axe here to start.",
+    "katya2Text2": "Hover over fruits to slice them.",
+    "blacksmith1Name": "Heavy Armor",
+    "blacksmith1Text": "Start each fight with 10% Max HP as Shield.",
+    "blacksmith2Name": "Upgrade!",
+    "blacksmith2Text": "Give an item +8 damage and 30% crit chance.",
+    "homebrewer1Name": "Random Vials",
+    "homebrewer1Text": "Gain 2 random vials.",
+    "homebrewer2Name": "Home-Brew",
+    "homebrewer2Text": "Gain a Home-Brew with random stats.",
+    "pirate1Name": "Hooked",
+    "pirate1Text": "Gain a Hook with 30% extra crit chance.",
+    "pirate2Name": "Plunder",
+    "pirate2Text": "Gain a Goblet and +10 Gold.",
+    "potionseller1Name": "Regular Stock",
+    "potionseller1Text": "Get a random weapon-buff potion.",
+    "potionseller2Name": "Special Stock",
+    "potionseller2Text": "Gain a value potion. (can be traded for any item in the shop).",
+    "shieldbearer1Name": "Take my shield",
+    "shieldbearer1Text": "Gain a Lifeguard with +1 multicast.",
+    "shieldbearer2Name": "Shield Mastery",
+    "shieldbearer2Text": "Give a shield +1 multicast and +10 shield.",
+    "traveller1Name": "Freerolls",
+    "traveller1Text": "Gain 2 free rerolls and +2 free rerolls each day (can accumulate).",
+    "traveller2Name": "Traveller's Stock",
+    "traveller2Text": "Gain 4x Cloud in a Vial (gives +3 free rerolls).",
+    "warrior1Name": "Sharpen",
+    "warrior1Text": "Give your weapons +6 damage permanently.",
+    "warrior2Name": "Weapon Loot",
+    "warrior2Text": "Gain 2 random common weapons.",
+    "elvenarcher1Name": "Elven Favor",
+    "elvenarcher1Text": "Gain an Artillery Slot (Ranged item gains +2 projectiles that deals 10 damage).",
+    "elvenarcher2Name": "Take my bow",
+    "elvenarcher2Text": "Gain a Regular Bow with Elven and +4 multicast.",
+    "elder1Name": "Instant Knowledge",
+    "elder1Text": "Gain 40 XP.",
+    "elder2Name": "Learn by doing",
+    "elder2Text": "Gain 16 XP. Permanent Buff: Gain +16 XP each day.",
+    "enchanter1Name": "Discover Item",
+    "enchanter1Text": "Gain an epic chest.",
+    "enchanter2Name": "Enchant",
+    "enchanter2Text": "Upgrade a common or rare item for 15g (Max 2-star).",
+    "mrspook1Name": "Trick or Treat",
+    "mrspook1Text": "Candy will now appear in the shop.",
+    "mrspook2Name": "Spooky Bargain",
+    "mrspook2Text": "Gain 2 random Witch items.",
+    "potionshop1Name": "Steal",
+    "potionshop1Name2": "Steal",
+    "potionshop1Text": "Steal 1 potion from Granny's assortment.",
+    "potionshop2Name": "Check her assortment",
+    "potionshop2Text": "A shop containing 7 potions.",
+    "sage1Name": "Sacred Gift",
+    "sage1Text": "Gain a Mending Serum and a Healing Word with +1 multicast.",
+    "sage2Name": "Holy Touch",
+    "sage2Text": "Gain a Vitality Slot (Converts healing to Max HP).",
+    "salesman1Name": "Bargain Contract",
+    "salesman1Text": "Permanent Buff: Items in the shop can be on sale.",
+    "salesman2Name": "Discount License",
+    "salesman2Text": "Gain 15 gold. Permanent Buff: Reduce the cost of rerolls by 1 gold.",
+    "chronomancer1Name": "Request Artifact",
+    "chronomancer1Text": "Gain a Time Pendant with -0.2s CD.",
+    "chronomancer2Name": "Request Potion",
+    "chronomancer2Text": "Gain a Time Tonic (Reduces the cooldown of an item by 0.5s).",
+    "cleric1Name": "Lifesurge",
+    "cleric1Text": "Gain +2000 Max HP and restore 2 lives.",
+    "cleric2Name": "Vitality",
+    "cleric2Text": "Gain +2500 Max HP.",
+    "sirdrakk1Name": "Dragon's Hoard",
+    "sirdrakk1Text": "Tomorrow: Find the Dragon's Hoard.",
+    "sirdrakk2Name": "Sharp Claws",
+    "sirdrakk2Text": "Give an item +80% Crit Chance.",
+    "carmen1Name": "Lucky Rerolls",
+    "carmen1Text": "Gain +15% Luck (chance to get lucky rerolls).",
+    "carmen2Name": "Walk on Water",
+    "carmen2Text": "Reduce the cooldown of all your items by 0.3s.",
+    "celestia1Name": "Special Gift",
+    "celestia1Text": "Gain 15 gold and a Mirror Elixir (gives a plain copy of an item).",
+    "celestia2Name": "Wish",
+    "celestia2Text": "Upgrade a 2-Star item to a 3-Star item in 2 days (day 11).",
+    "vlado1Name": "Cursed Item",
+    "vlado1Text": "Discover a Cursed Item.",
+    "vlado2Name": "Gain Amulet",
+    "vlado2Text": "Gain a 1-Star Nightquill (your Start of Combat effects trigger 2 extra times).",
+    "alderos1Name": "Ascendence",
+    "alderos1Text": "Upgrade an Epic item or below for 25g (max 2-star).",
+    "alderos2Name": "Wisdom",
+    "alderos2Text": "Fill your tower with random slot buffs.",
+    "kingmidas1Name": "King's Offering",
+    "kingmidas1Text": "Gain a Treasure Chest. (Sells for 28 gold and gives +2 Goblets)",
+    "kingmidas2Name": "Hail the King",
+    "kingmidas2Text": "Pay the king 20 gold to choose between 2 random blessings.",
+    "midasBlessing1Name": "King's Blessing",
+    "midasBlessing1Text": "Gain a value potion every day.",
+    "midasBlessing2Name": "Brodas Blessing",
+    "midasBlessing2Text": "Gain a Royal Drops (gives 3 copies of an item in the shop).",
+    "midasBlessing3Name": "Lucky Blessing",
+    "midasBlessing3Text": "Gain +10% luck and 3 guaranteed lucky rerolls.",
+    "midasBlessing4Name": "Bonk Blessing",
+    "midasBlessing4Text": "Gain a Goblet. They are much more likely to appear and gain damage equal to their sell value each day.",
+    "midasBlessing5Name": "Corrupt Blessing",
+    "midasBlessing5Text": "Gain a Doom Guide with 500 burn.",
+    "midasBlessing6Name": "Fortune Blessing",
+    "midasBlessing6Text": "Gain a Treasure Chest. They can now appear in the shop.",
+    "midasBlessing7Name": "Echo Blessing",
+    "midasBlessing7Text": "Gain a Phantom Brew (gives +1 multicast).",
+    "midasBlessing8Name": "Vitality Blessing",
+    "midasBlessing8Text": "Gain +750 Max HP now, and at the start of each day.",
+    "midasBlessing9Name": "Sharpness Blessing",
+    "midasBlessing9Text": "Give all your items +20% crit chance.",
+    "midasBlessing10Name": "Merchant Blessing",
+    "midasBlessing10Text": "Gain 2 Midas' Slots (increases items' sell value).",
+    "lyra1Name": "Deep Freeze",
+    "lyra1Text": "Gain Ability: Deep Freeze. Drag to freeze individual items. They persist through rerolls and become likelier to appear.",
+    "lyra2Name": "Northern Blessing",
+    "lyra2Text": "Make an item Frosty and gain a Frozen Orb.",
+    "nicholas1Name": "Presents!",
+    "nicholas1Text": "Presents will appear in the shop.",
+    "nicholas2Name": "Spin the Wheel",
+    "nicholas2Text": "Price: 8 gold. Increases by +3 gold per spin.",
+    "miriel1Name": "Toss a coin to your angel",
+    "miriel1Text": "Revive with 2 lives and gain 45 Gold.",
+    "miriel2Name": "Heed the call",
+    "miriel2Text": "Revive with 2 lives, gain 16 XP and gain an Epic chest.",
+    "bishop1Name": "Exaltation",
+    "bishop1Text": "Gain +7000 Max HP and give all your items +15 damage.",
+    "bishop2Name": "Benediction",
+    "bishop2Text": "Gain +6500 Max HP and 3 guaranteed lucky rerolls.",
+    "shadydealer1Name": "No Thanks",
+    "shadydealer1Text": "Refuse the offer and pickpocket 5 gold from the dealer.",
+    "shadydealer2Name": "Listen, Kid..",
+    "shadydealer2Text": "Lose {stat1} rating points. Day 23: Gain +{stat2} rating points.",
+    "backpack_girl1Name": "Backpack Surprise",
+    "backpack_girl1Text": "Discover an item from Backpack Battles (and add it to the item pool).",
+    "backpack_girl2Name": "Packing Lesson",
+    "backpack_girl2Text": "Allows you to rotate items with directional abilities. (RMB or TAB while holding).",
+    "priest": "Priest",
+    "blacksmith": "Blacksmith",
+    "homebrewer": "Home-Brewer",
+    "pirate": "Pirate",
+    "potionseller": "Potion Seller",
+    "shieldbearer": "Shieldbearer",
+    "traveller": "Traveller",
+    "warrior": "Warrior",
+    "elvenarcher": "Elven Archer",
+    "elder": "Elder",
+    "enchanter": "Enchanter",
+    "mrspook": "Mr. Spook",
+    "potionshop": "Granny",
+    "sage": "Sage",
+    "salesman": "Salesman",
+    "chronomancer": "Chronomancer",
+    "cleric": "Cleric",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Count Vlado",
+    "alderos": "Master Alderos",
+    "kingmidas": "King Midas",
+    "lyra": "Lyra",
+    "nicholas": "Nicholas",
+    "miriel": "Miriel",
+    "bishop": "Bishop",
+    "shady_dealer": "Shady Dealer",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya",
+    "backpack_girl": "Backpack Girl"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Refuse",
+    "shadydealer2Tip": "Shady Deal",
+    "priest1Tip": "+85% Max HP",
+    "priest2Tip": "HP + Income",
+    "katya1Tip": "Gain Spear",
+    "katya2Tip": "Lemons & Limes",
+    "blacksmith1Tip": "Gain Shielding",
+    "blacksmith2Tip": "Damage Buff",
+    "homebrewer1Tip": "Random Vials",
+    "homebrewer2Tip": "Gain Home-Brew",
+    "pirate1Tip": "Gain Hook",
+    "pirate2Tip": "Gain Goblet",
+    "potionseller1Tip": "Weapon-Buff Potion",
+    "potionseller2Tip": "Value Potion",
+    "shieldbearer1Tip": "Gain Lifeguard",
+    "shieldbearer2Tip": "Multicast to Shield",
+    "traveller1Tip": "Free Rerolls",
+    "traveller2Tip": "Cloud Vials",
+    "warrior1Tip": "DMG to Weapons",
+    "warrior2Tip": "Weapon Loot",
+    "elvenarcher1Tip": "Artillery Slot",
+    "elvenarcher2Tip": "Gain Bow",
+    "elder1Tip": "Instant XP",
+    "elder2Tip": "Scaling XP",
+    "enchanter1Tip": "Discover Epic",
+    "enchanter2Tip": "Upgrade Rare Item",
+    "potionshop1Tip": "Steal Potion",
+    "potionshop2Tip": "Potion Shop",
+    "sage1Tip": "Gain Healing",
+    "sage2Tip": "Vitality Slot",
+    "salesman1Tip": "Items on Sale",
+    "salesman2Tip": "Cheaper Rerolls",
+    "chronomancer1Tip": "Time Pendant",
+    "chronomancer2Tip": "Time Tonic",
+    "cleric1Tip": "Restore Lives",
+    "cleric2Tip": "Max HP",
+    "sirdrakk1Tip": "Dragon's Hoard",
+    "sirdrakk2Tip": "Crit to Item",
+    "carmen1Tip": "Increase Luck",
+    "carmen2Tip": "Reduce Cooldowns",
+    "celestia1Tip": "Copy Item",
+    "celestia2Tip": "Upgrade 2-Star Item",
+    "vlado1Tip": "Cursed Item",
+    "vlado2Tip": "Gain Nightquill",
+    "alderos1Tip": "Upgrade Epic or Below",
+    "alderos2Tip": "Slot Buffs",
+    "kingmidas1Tip": "Gain Treasure",
+    "kingmidas2Tip": "Random Blessing",
+    "lyra1Tip": "Deep Freeze",
+    "lyra2Tip": "Frosty Gift",
+    "miriel1Tip": "Gold",
+    "miriel2Tip": "Epic Item",
+    "bishop1Tip": "Buff Items",
+    "bishop2Tip": "Lucky Rerolls",
+    "backpack_girl1Tip": "Discover Item",
+    "backpack_girl2Tip": "Rotate Directions"
+  },
+  "slot_buffs": {
+    "pandoraName": "Pandora's Slot",
+    "pandoraText1": "Start of Day: Gain a plain copy of this item (except Pandora's Box).",
+    "pandoraText2": "Start of Day: Gain {stat} plain copies of this item (except Pandora's Box).",
+    "lifestealName": "Lifesteal Slot",
+    "lifestealText": "This slot grants Lifesteal.",
+    "frogName": "Frog Slot",
+    "frogText": "Start of Combat: Grant this item type-specific buffs.",
+    "bleedName": "Bleed Slot",
+    "bleedText": "This slot grants +{stat} Bleed.",
+    "nightName": "Night Slot",
+    "nightText": "Start of Combat effects trigger twice here.",
+    "burnName": "Burn Slot",
+    "burnText": "This slot grants +{stat} Burn. (+2 every 4 days)",
+    "critName": "Crit Slot",
+    "critText": "This slot grants +{stat}% crit chance.",
+    "dmgName": "Damage Slot",
+    "dmgText": "This slot grants +{stat} damage. (+3 every 3 days)",
+    "healName": "Heal Slot",
+    "healText": "This slot grants +{stat} Heal. (+5 every 3 days)",
+    "multicastName": "Multicast Slot",
+    "multicastText": "This slot grants +1 Multicast.",
+    "poisonName": "Poison Slot",
+    "poisonText": "This slot grants +{stat} Poison. (+2 every 4 days)",
+    "shieldName": "Shield Slot",
+    "shieldText": "This slot grants +{stat} Shield. (+5 every 3 days)",
+    "shockName": "Shock Slot",
+    "shockText": "This slot grants +{stat} Shock.",
+    "magicName": "Magic Slot",
+    "magicText": "Spells and Magic items here have 25% reduced CD.",
+    "hexName": "Hex Slot",
+    "hexText": "Each day, this slots grants a random debuff permanently.",
+    "meleeName": "Melee Slot",
+    "meleeText": "Melee item here has +25% damage.",
+    "vitalityName": "Vitality Slot",
+    "vitalityText": "First 3 triggers: Healing here also grants Max HP.",
+    "artilleryName": "Artillery Slot",
+    "artilleryText": "Ranged item here fires 2 extra bolts (10 damage).",
+    "midasSlotName": "Midas' Slot",
+    "midasSlotText": "Each day, increase this item's sell value by 25.",
+    "wildSlotName": "Wild Slot",
+    "wildSlotText": "Each day, transform item here into a random one.",
+    "timeSlotName": "Time Slot",
+    "timeSlotText": "Each day, reduce item's cooldown by 5% permanently."
+  },
+  "rarities": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary",
+    "cursed": "Cursed",
+    "forged": "Forged",
+    "special": "Special"
+  },
+  "types": {
+    "shard": "Shard",
+    "types": "Types",
+    "mixed": "Mixed",
+    "all": "All",
+    "arcane": "Arcane",
+    "crystal": "Crystal",
+    "dark": "Dark",
+    "elven": "Elven",
+    "flame": "Flame",
+    "frosty": "Frosty",
+    "holy": "Holy",
+    "moon": "Moon",
+    "neutral": "Neutral",
+    "other": "Other",
+    "random": "Random",
+    "storm": "Storm",
+    "witch": "Witch",
+    "artifact": "Artifact",
+    "amulet": "Amulet",
+    "warfare": "Warfare",
+    "axe": "Axe",
+    "orb": "Orb",
+    "bow": "Bow",
+    "candy": "Candy",
+    "dagger": "Dagger",
+    "light": "Light",
+    "mace": "Mace",
+    "material": "Material",
+    "medium": "Medium",
+    "potion": "Potion",
+    "vial": "Vial",
+    "essence": "Essence",
+    "lesser_potion": "Lesser Potion",
+    "major_potion": "Major Potion",
+    "present": "Present",
+    "relic": "Relic",
+    "shield": "Shield",
+    "spear": "Spear",
+    "spell": "Spell",
+    "magic": "Magic",
+    "sword": "Sword",
+    "dragon": "Dragon",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Fairy",
+    "card": "Card",
+    "vampire": "Vampire",
+    "wind": "Wind"
+  },
+  "effects": {
+    "poison": "Poison: Deal X DMG per sec.",
+    "crit": "Crit: % chance for 2x DMG.",
+    "burn": "Burn: Deal X DMG per 0.5 sec (ticks down).",
+    "shield": "Shield: Blocks X DMG (except poison).",
+    "bleed": "Bleed: Enemies take *bleed* extra DMG when hit by items.",
+    "heal": "Heal: Restore X HP.",
+    "multicast": "Multicast: Item triggers X additional times.",
+    "shock": "Shock: Deal *{dmg}* DMG per sec (ticks down).",
+    "charges": "Charges: Item can only trigger X times.",
+    "startofday": "Start of Day effects work from inventory.",
+    "lifesteal": "Lifesteal: Restore HP equal to 50% of physical DMG.",
+    "type": "Type: Pack-Tags like Holy, Elven etc.",
+    "other": "Other: Items with a different name than this."
+  },
+  "effect_keywords": {
+    "poison": "Poison",
+    "crit": "Crit|Crits",
+    "burn": "Burn",
+    "shield": "Shield|Shields",
+    "bleed": "Bleed",
+    "heal": "Heal|Heals",
+    "multicast": "Multicast",
+    "shock": "Shock",
+    "charges": "Charges|Charge",
+    "startofday": "Start of Day",
+    "lifesteal": "Lifesteal|Lifesteals",
+    "type": "Type|Types",
+    "ontrigger": "On Trigger",
+    "startofcombat": "Start of Combat",
+    "oncrit": "On Crit",
+    "other": "Other|Another"
+  },
+  "type_keywords": {
+    "shard": "Shard|Shards",
+    "types": "Types",
+    "mixed": "Mixed",
+    "all": "All",
+    "arcane": "Arcane",
+    "crystal": "Crystal",
+    "dark": "Dark",
+    "elven": "Elven",
+    "flame": "Flame",
+    "frosty": "Frosty",
+    "holy": "Holy",
+    "moon": "Moon",
+    "neutral": "Neutral",
+    "other": "Other",
+    "random": "Random",
+    "storm": "Storm",
+    "witch": "Witch",
+    "artifact": "Artifact",
+    "amulet": "Amulet",
+    "warfare": "Warfare",
+    "axe": "Axe|Axes",
+    "orb": "Orb",
+    "bow": "Bow|Bows",
+    "candy": "Candy",
+    "dagger": "Dagger|Daggers",
+    "light": "Light",
+    "mace": "Mace|Maces",
+    "material": "Material",
+    "medium": "Medium",
+    "potion": "Potion|Potions",
+    "vial": "Vial|Vials",
+    "essence": "Essence",
+    "lesser_potion": "Lesser Potion|Lesser Potions",
+    "major_potion": "Major Potion",
+    "present": "Present|Presents",
+    "relic": "Relic",
+    "shield": "Shield|Shields",
+    "spear": "Spear|Spears",
+    "spell": "Spell",
+    "magic": "Magic",
+    "sword": "Sword|Swords",
+    "dragon": "Dragon",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Fairy",
+    "card": "Card|Cards",
+    "vampire": "Vampire",
+    "wind": "Wind"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Air Blast",
+      "texts": [
+        "On Trigger: Gain +2 Bonus Damage.",
+        "On Trigger: Gain +4 Bonus Damage.",
+        "On Trigger: Gain +8 Bonus Damage.",
+        "On Trigger: Permanently gain +15 Damage."
+      ]
+    },
+    "stake": {
+      "name": "Stake",
+      "texts": [
+        "",
+        "",
+        "This Lifesteals 2 times.",
+        "This Lifesteals 5 times."
+      ]
+    },
+    "dread": {
+      "name": "Dread",
+      "texts": [
+        "Every 2 Triggers: Permanently gain +1 damage.",
+        "Every 2 Triggers: Permanently gain +2 damage.",
+        "Every 2 Triggers: Permanently give all your Dreads +2 damage.",
+        "On Trigger: Permanently give all your Dreads +2 damage."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Sanguine Blade",
+      "texts": [
+        "On Crit: Lifesteal an additional time.",
+        "On Crit: Lifesteal 2 additional times.",
+        "On Crit: Lifesteal 3 additional times.",
+        "On Crit: Lifesteal 5 additional times."
+      ]
+    },
+    "blood_pact": {
+      "name": "Blood Pact",
+      "texts": [
+        "On Trigger: Permanently give your Vampire items +1 damage.",
+        "On Trigger: Permanently give your Vampire items +2 damage.",
+        "On Trigger: Permanently give your Vampire items +4 damage.",
+        "On Trigger: Permanently give your Vampire items +10 damage."
+      ]
+    },
+    "red_rose": {
+      "name": "Red Rose",
+      "texts": [
+        "Your Lifesteal grants 20% as permanent Max Health.",
+        "Your Lifesteal grants 30% as permanent Max Health.",
+        "Your Lifesteal grants 40% as permanent Max Health.",
+        "Your Lifesteal grants 80% as permanent Max Health."
+      ]
+    },
+    "coffin": {
+      "name": "Coffin",
+      "texts": [
+        "On Trigger: Gain a Dread.",
+        "On Trigger: Gain 2 Dreads.",
+        "On Trigger: Gain 3 Dreads and give your Dreads +2 damage permanently.",
+        "On Trigger: Gain 4 Dreads, trigger your Dreads and give them +5 damage permanently."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "Vlado's Mirror",
+      "texts": [
+        "On Trigger: Trigger your Dreads.",
+        "On Trigger: Trigger your Dreads twice.",
+        "On Trigger: Trigger your Dreads 3 times and permanently give them +2 damage.",
+        "On Trigger: Trigger your Dreads 4 times and permanently give them +10 damage."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Hand of Blood",
+      "texts": [
+        "When you Lifesteal, permanently gain +2 Damage.",
+        "When you Lifesteal, permanently gain +4 Damage.",
+        "When you Lifesteal, permanently gain +8 Damage.",
+        "When you Lifesteal, permanently gain +12 Damage and +50 Max Health."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Crimson Amulet",
+      "texts": [
+        "When another item Lifesteals, trigger this.",
+        "When another item Lifesteals, trigger this twice.",
+        "When another item Lifesteals, trigger this 3 times.",
+        "When another item Lifesteals, trigger this 4 times and permanently gain +100 Max Health."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Piggy Bank",
+      "texts": [
+        "On Trigger: Increase this item's sell value by 3.",
+        "On Trigger: Increase this item's sell value by 6.",
+        "On Trigger: Increase this item's sell value by 12.",
+        "On Trigger: Increase this item's sell value by 24."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Lucky Clover",
+      "texts": [
+        "On Trigger: Gain a guaranteed Lucky Reroll.",
+        "On Trigger: Gain 2 guaranteed Lucky Rerolls.",
+        "On Trigger: Gain 4 guaranteed Lucky Rerolls.",
+        "On Trigger: Gain 8 guaranteed Lucky Rerolls."
+      ]
+    },
+    "pan": {
+      "name": "Pan",
+      "texts": [
+        "On Trigger: Permanently gain +4 damage per adjacent Common item.",
+        "On Trigger: Permanently gain +8 damage per adjacent Common item.",
+        "On Trigger: Permanently gain +16 damage per adjacent Common item.",
+        "On Trigger: Permanently gain +32 damage per adjacent Common item."
+      ]
+    },
+    "goobert": {
+      "name": "Goobert",
+      "texts": [
+        "When another item to the left triggers, trigger this.",
+        "When another item to the left triggers, trigger this twice.",
+        "When another item to the left triggers, trigger this thrice.",
+        "When another item to the left triggers, trigger this 4 times and permanently gain +2 Shield."
+      ]
+    },
+    "banana": {
+      "name": "Banana",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Fairytale",
+      "texts": [
+        "When another Spell triggers, trigger this.",
+        "When another Spell triggers, trigger this. Every second trigger, gain +1 Bonus Heal.",
+        "When another Spell triggers, trigger this. Every second trigger, gain +2 Bonus Heal.",
+        "When another Spell triggers, trigger this and permanently gain +2 Heal."
+      ]
+    },
+    "butterflies": {
+      "name": "Butterflies",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Gain +2 bonus Multicast.",
+        "Start of Combat: Gain +3 Multicast Permanently."
+      ]
+    },
+    "opal_knife": {
+      "name": "Opal Knife",
+      "texts": [
+        "",
+        "",
+        "On First Trigger: Trigger this an additional time.",
+        "On First Trigger: Trigger this 4 additional times."
+      ]
+    },
+    "harp": {
+      "name": "Harp",
+      "texts": [
+        "On Trigger: Give your items with 2 or more Types +1 bonus damage.",
+        "On Trigger: Give your items with 2 or more Types +2 bonus damage.",
+        "On Trigger: Give your items with 2 or more Types +3 bonus damage.",
+        "On Trigger: Give your items with 2 or more Types +2 damage permanently."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Fairy Orb",
+      "texts": [
+        "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -5% cooldown.",
+        "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -10% cooldown.",
+        "On Trigger: Permanently give Fairy item above a random Type that it doesn't already have and -20% cooldown.",
+        "On Trigger: Permanently give Fairy item above the All Tag and -25% cooldown."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Lily Pad Charm",
+      "texts": [
+        "On Trigger: Trigger another Fairy item above.",
+        "On Trigger: Trigger another Fairy item above twice.",
+        "On Trigger: Trigger another Fairy item above thrice and permanently give it +10 Heal.",
+        "On Trigger: Trigger another Fairy item above 4 times and permanently give it +30 Heal."
+      ]
+    },
+    "wasps": {
+      "name": "Wasps",
+      "texts": [
+        "When another Spell triggers, permanently gain +2 damage.",
+        "When another Spell triggers, permanently gain +4 damage.",
+        "When another Spell triggers, permanently gain +8 damage.",
+        "When another Spell triggers, permanently gain +8 damage and trigger this."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Rainbow Rod",
+      "texts": [
+        "Start of Combat: Permanently gain 2 new random Types.",
+        "Start of Combat: Permanently gain 2 new random Types and gain Type-specific buffs.",
+        "Start of Combat: Permanently gain 2 new random Types and gain Type-specific buffs twice.",
+        "On Trigger: Permanently gain 2 new random Types and gain Type-specific buffs."
+      ]
+    },
+    "frog_idol": {
+      "name": "Frog Idol",
+      "texts": [
+        "On Trigger: Permanently* give your Fairy items Type-specific buffs.",
+        "On Trigger: Permanently* give your Fairy items Type-specific buffs twice.",
+        "On Trigger: Permanently* give your Fairy items Type-specific buffs thrice.",
+        "On Trigger: Permanently* give your items Type-specific buffs 5 times."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Enchanted Deck",
+      "texts": [
+        "On Trigger: Gain a random Card and permanently give your Cards +3 damage.",
+        "On Trigger: Gain 2 random Cards and permanently give your Cards +6 damage.",
+        "On Trigger: Gain 3 random Cards and permanently give your Cards +12 damage.",
+        "On Trigger: Gain 4 random Cards and permanently give your Cards +25 damage."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "Ace of Spades",
+      "texts": [
+        "When another Card triggers, trigger this.",
+        "When another Card triggers, trigger this twice.",
+        "When another Card triggers, trigger this thrice.",
+        "When another Card triggers, trigger this thrice and gain +1 damage permanently."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Two of Diamonds",
+      "texts": [
+        "On Trigger: Gain +1 bonus Shield per unique Card.",
+        "On Trigger: Gain +2 bonus Shield per unique Card.",
+        "On Trigger: Gain +4 bonus Shield per unique Card.",
+        "On Trigger: Permanently gain +2 Shield per unique Card."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Six of Clubs",
+      "texts": [
+        "On Trigger: Trigger other adjacent Cards.",
+        "On Trigger: Trigger other adjacent Cards twice.",
+        "On Trigger: Trigger other adjacent Cards thrice.",
+        "On Trigger: Trigger your other Cards thrice and permanently give them +2 damage."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Jack of Clubs",
+      "texts": [
+        "On Trigger: Permanently gain +1 Damage if touching Queen of Hearts.",
+        "On Trigger: Permanently gain +2 Damage if touching Queen of Hearts.",
+        "On Trigger: Permanently gain +4 Damage if touching Queen of Hearts.",
+        "On Trigger: Permanently gain +5 Damage and +5 Crit Chance if touching Queen of Hearts."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Queen of Hearts",
+      "texts": [
+        "On Trigger: Permanently gain +2 Heal if touching Jack of Clubs.",
+        "On Trigger: Permanently gain +4 Heal if touching Jack of Clubs.",
+        "On Trigger: Permanently gain +8 Heal if touching Jack of Clubs.",
+        "On Trigger: If touching Jack of Clubs, permanently gain +8 Heal and +100 Max Health."
+      ]
+    },
+    "blue_shard": {
+      "name": "Blue Shard",
+      "texts": [
+        "When Passed: Give your teammate +{stat} cheap rerolls and destroy this.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Purple Shard",
+      "texts": [
+        "When Passed: Give your teammate +{stat} XP and destroy this.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Green Shard",
+      "texts": [
+        "When Passed: Give your teammate +{stat} Max HP and destroy this.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Orange Shard",
+      "texts": [
+        "When Passed: Give your teammate +{stat} Gold and destroy this.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Dark Shard",
+      "texts": [
+        "When Passed: Give your teammate's items +{stat} damage and destroy this.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "King's Shield",
+      "texts": [
+        "When you pass: Permanently gain +4 Shield.",
+        "When you pass: Permanently gain +8 Shield.",
+        "When you pass: Permanently gain +16 Shield.",
+        "When you pass: Permanently gain +16 Shield and +16 Heal."
+      ]
+    },
+    "king_s_blade": {
+      "name": "King's Blade",
+      "texts": [
+        "When you pass: Permanently gain +2 damage and +2% Crit chance.",
+        "When you pass: Permanently gain +4 damage and +4% Crit chance.",
+        "When you pass: Permanently gain +8 damage and +8% Crit chance.",
+        "When you pass: Permanently gain damage equal to half this items' Crit chance."
+      ]
+    },
+    "glass_knife": {
+      "name": "Glass Knife",
+      "texts": [
+        "When Obtained: Pass a copy to your teammate.",
+        "When Obtained: Pass a copy to your teammate and trigger 'When you pass' effects twice.",
+        "When Obtained: Pass a copy to your teammate and trigger 'When you pass' effects 4 times.",
+        "When Obtained: Pass a copy to your teammate. On Trigger: Trigger 'When you pass' effects."
+      ]
+    },
+    "silver_ring": {
+      "name": "Silver Ring",
+      "texts": [
+        "On Trigger: Gain +1 cheap pass and +1 cheap reroll.",
+        "On Trigger: Gain +2 cheap passes and +2 cheap rerolls.",
+        "On Trigger: Gain +1 free pass and +1 free reroll.",
+        "On Trigger: Gain +2 free passes and +2 free rerolls."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "SilverAkcel's Ring"
+    },
+    "king_s_bow": {
+      "name": "King's Bow",
+      "texts": [
+        "When you pass: Permanently reduce this item's cooldown by 0.1s.",
+        "When you pass: Permanently reduce this item's cooldown by 0.2s.",
+        "When you pass: Permanently reduce this item's cooldown by 0.5s and gain +1 damage.",
+        "When you pass: Permanently give all your Bows +1 damage."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Shard Pouch",
+      "texts": [
+        "On Trigger: Gain a random Shard.",
+        "On Trigger: Gain 2 random Shards.",
+        "On Trigger: Gain 3 random Shards and +1 cheap pass.",
+        "On Trigger: Gain 4 random Shards and +1 free pass."
+      ]
+    },
+    "whetstone": {
+      "name": "Whetstone",
+      "texts": [
+        "On Trigger: Gain a stone-stack. When you pass: Consume a stack to permanently give your items +5 damage.",
+        "On Trigger: Gain 2 stone-stacks. When you pass: Consume a stack to permanently give your items +5 damage.",
+        "On Trigger: Gain 3 stone-stacks. When you pass: Consume a stack to permanently give your items +5 damage.",
+        "When you pass: Permanently give your items +10 damage."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Prismatic Shard",
+      "texts": [
+        "On Trigger: Permanently upgrade future Shards you pass.",
+        "On Trigger: Permanently upgrade future Shards you pass twice.",
+        "On Trigger: Permanently upgrade future Shards you pass thrice.",
+        "On Trigger: Permanently upgrade future Shards you pass 4 times."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Flask of Shards",
+      "texts": [
+        "Use to permanently upgrade future Shards and gain 3 random Shards.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Recharge Rod",
+      "texts": [
+        "On Trigger: Give item to the right +1 Bonus Charge.",
+        "On Trigger: Give item to the right +2 Bonus Charges.",
+        "On Trigger: Permanently give item to the right +1 Max Charge.",
+        "Item to the right has unlimited Charges."
+      ]
+    },
+    "warbow": {
+      "name": "War Bow",
+      "texts": [
+        "Start of Combat: Permanently gain +2 Damage per unique Bow.",
+        "Start of Combat: Permanently gain +4 Damage per unique Bow.",
+        "Start of Combat: Permanently gain +4 Damage and Crit Chance per unique Bow.",
+        "Start of Combat: Permanently gain +8 Damage, Crit and Multicast per unique Bow."
+      ]
+    },
+    "launcher": {
+      "name": "Launcher",
+      "texts": [
+        "On Trigger: Trigger another random Bow.",
+        "On Trigger: Trigger 2 other random Bows.",
+        "On Trigger: Trigger 3 other random Bows and permanently give them +2 DMG.",
+        "On Trigger: Trigger your other Bows and permanently give them +10 DMG."
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Heavy Bomb",
+      "texts": [
+        "",
+        "",
+        "",
+        "On Trigger: Permanently gain +150 damage."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Bio Bomb",
+      "texts": [
+        "",
+        "",
+        "",
+        "On Trigger: Permanently gain +20 Poison."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Arson Bomb",
+      "texts": [
+        "",
+        "",
+        "",
+        "On Trigger: Permanently gain +20 Burn."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Rusty Cleaver",
+      "texts": [
+        "On Trigger: Gain +3 bonus damage.",
+        "On Trigger: Gain +6 bonus damage.",
+        "On Trigger: Gain +12 bonus damage.",
+        "On Trigger: Gain +6 damage permanently."
+      ]
+    },
+    "honing_steel": {
+      "name": "Honing Steel",
+      "texts": [
+        "On Trigger: Give your items +1 bonus damage.",
+        "On Trigger: Give your items +2 bonus damage.",
+        "On Trigger: Give your items +4 bonus damage.",
+        "On Trigger: Give your items +2 damage permanently."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Bomb Wagon",
+      "texts": [
+        "On Trigger: Gain a random bomb and give your bombs +1 bonus charge.",
+        "On Trigger: Gain 2 random bombs and permanently give +1 Charge to your bombs.",
+        "On Trigger: Gain 3 random bombs and permanently give +2 Charges to your bombs.",
+        "On Trigger: Gain 5 random bombs, trigger your bombs and permanently give them +3 Charges."
+      ]
+    },
+    "wrench": {
+      "name": "Wrench",
+      "texts": [
+        "On Trigger: Give Goblin item to the right +1 bonus Multicast.",
+        "On Trigger: Give Goblin item to the right +2 bonus Multicast.",
+        "On Trigger: Give Goblin item to the right +3 bonus Multicast.",
+        "On Trigger: Give Goblin item to the right +1 Multicast permanently."
+      ]
+    },
+    "cannon": {
+      "name": "Cannon",
+      "texts": [
+        "Drag bombs here to permanently gain +1 Charge and 30% of bomb stats.",
+        "Drag bombs here to permanently gain +2 Charges and 50% of bomb stats.",
+        "Drag bombs here to permanently gain +3 Charges and 70% of bomb stats.",
+        "Drag bombs here to permanently gain +4 Charges and 100% of bomb stats."
+      ]
+    },
+    "multitool": {
+      "name": "Multitool",
+      "texts": [
+        "On Trigger: Reduce current cooldown of your other Goblin items by 0.5s",
+        "On Trigger: Reduce current cooldown of your other Goblin items by 1s",
+        "On Trigger: Reduce current cooldown of your other Goblin items by 2s",
+        "On Trigger: Trigger your other Goblin items."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Dragon's Call",
+      "texts": [
+        "On Trigger: If you only have unique Bows, trigger your other Bows 1 time. (This effect can Crit!)",
+        "On Trigger: If you only have unique Bows, trigger your other Bows 2 times. (This effect can Crit!)",
+        "On Trigger: Trigger your other Bows 3 times. (This effect can Crit!)",
+        "On Trigger: Trigger your other Bows 4 times and permanently give them +4 damage. (This effect can Crit!)"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Kingslayer",
+      "texts": [
+        "On Trigger: Permanently gain +1 damage per Dragon item. (This effect can Crit!)",
+        "On Trigger: Permanently gain +2 damage per Dragon item. (This effect can Crit!)",
+        "On Trigger: Permanently gain +3 damage per Dragon item. (This effect can Crit!)",
+        "Start of Combat and On Trigger: Permanently gain +4 damage per Dragon item. (This effect can Crit!)"
+      ]
+    },
+    "talon": {
+      "name": "Talon",
+      "texts": [
+        "Start of Combat: Permanently give your items +10% Crit chance.",
+        "Start of Combat: Permanently give your items +20% Crit chance.",
+        "Start of Combat: Permanently give your items +40% Crit chance.",
+        "Start of Combat: Permanently give your items +100% Crit chance and +5 damage."
+      ]
+    },
+    "hoard": {
+      "name": "Hoard",
+      "texts": [
+        "On Trigger: Gain +2 Gold and +2 sell value. (These can Crit!)",
+        "On Trigger: Gain +4 Gold and +4 sell value. (These can Crit!)",
+        "On Trigger: Gain +8 Gold and +8 sell value. (These can Crit!)",
+        "On Trigger: Gain +16 Gold, +16 sell value and +2 Income. (These can Crit!)"
+      ]
+    },
+    "cinder_bow": {
+      "name": "Wyrmshot",
+      "texts": [
+        "When an item Crits, gain +1 bonus damage.",
+        "When an item Crits, gain +2 bonus damage.",
+        "When an item Crits, gain +4 bonus damage.",
+        "When an item Crits, permanently gain +6 damage."
+      ]
+    },
+    "dragonbone": {
+      "name": "Dragonbone",
+      "texts": [
+        "On Trigger: Deal bonus damage equal to Crit chance.",
+        "On Trigger: Deal bonus damage equal to 2x Crit chance.",
+        "On Trigger: Deal bonus damage equal to 3x Crit chance.",
+        "On Trigger: Deal bonus damage equal to 5x Crit chance."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Draconic Spear",
+      "texts": [
+        "On Crit: Permanently transfer this item's Crit chance to another item to the right.",
+        "On Crit: Permanently transfer 2x this item's Crit chance to another item to the right.",
+        "On Crit: Permanently transfer 3x this item's Crit chance to another item to the right.",
+        "On Crit: Permanently give 3x this item's Crit chance to another item to the right."
+      ]
+    },
+    "marrow": {
+      "name": "M'Arrow",
+      "texts": [
+        "Start of Combat: Gain +1 bonus Multicast per 50% Crit chance.",
+        "Start of Combat: Gain +2 bonus Multicast per 50% Crit chance.",
+        "Start of Combat: Gain +2 bonus Multicast and +2 bonus damage per 50% Crit chance.",
+        "Start of Combat: Permanently gain +3 Multicast and +2 damage per 50% Crit chance."
+      ]
+    },
+    "blue_present": {
+      "name": "Blue Present",
+      "texts": [
+        "Contains something blue.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "leftover_package": {
+      "name": "Leftover Package",
+      "texts": [
+        "Contains random items.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "shiny_present": {
+      "name": "Shiny Present",
+      "texts": [
+        "Contains something shiny.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "special_present": {
+      "name": "Special Present",
+      "texts": [
+        "Contains something special.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "green_present": {
+      "name": "Green Present",
+      "texts": [
+        "Contains something green.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "purple_present": {
+      "name": "Purple Present",
+      "texts": [
+        "Contains something purple.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "red_present": {
+      "name": "Red Present",
+      "texts": [
+        "Contains something red.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "fragile_present": {
+      "name": "Fragile Present",
+      "texts": [
+        "Contains random Vials.",
+        "You can't triple Presents lol. But I respect you for checking.",
+        "This is getting tedious...",
+        "WHAT DO YOU WANT"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Turnbound Ring",
+      "texts": [
+        "This item always has the same Types as the items in your tower.",
+        "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +5 damage.",
+        "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +10 damage.",
+        "This item always has the same Types as the items in your tower. Start of Day: Permanently gain +20 damage and +2 Multicast."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Pandora's Box",
+      "texts": [
+        "On Trigger: Gain Pandora's Slot here (copies an item each day).",
+        "On Trigger: Gain or upgrade Pandora's Slot here.",
+        "On Trigger: Gain or upgrade Pandora's Slot here twice.",
+        "On Trigger: Gain or upgrade Pandora's Slot here three times."
+      ]
+    },
+    "crook": {
+      "name": "Crook",
+      "texts": [
+        "On Crit: Gain a random Lesser Potion.",
+        "On Crit: Gain 2 random Lesser Potions.",
+        "On Crit: Gain 1 random Vial and 2 random Lesser Potions.",
+        "On Crit: Gain 2 random Potions."
+      ]
+    },
+    "fluffehs_crook": {
+      "name": "Fluffeh's Crook"
+    },
+    "nightbloom": {
+      "name": "Nightbloom",
+      "texts": [
+        "Permanently gain +1 Shield whenever you use a Potion.",
+        "Permanently gain +2 Shield whenever you use a Potion.",
+        "Permanently gain +3 Shield and +1 Heal whenever you use a Potion.",
+        "Permanently gain +10 Shield and +10 Heal whenever you use a Potion."
+      ]
+    },
+    "brew_today": {
+      "name": "Brew Today",
+      "texts": [
+        "On Trigger: Gain a random Vial.",
+        "On Trigger: Gain 2 random Vials.",
+        "On Trigger: Gain 2 random Regular Potions.",
+        "On Trigger: Gain 4 random Potions."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Wicked Staff",
+      "texts": [
+        "Permanently gain +5 damage when using a Potion on this.",
+        "Permanently gain +10 damage when using a Potion on this.",
+        "Permanently gain +20 damage when using a Potion on this.",
+        "Permanently gain +50 damage when using a Potion on this."
+      ]
+    },
+    "simple_curses": {
+      "name": "Simple Curses",
+      "texts": [
+        "On Trigger: Gain 1 random Lesser Potion per unique debuff this has.",
+        "On Trigger: Gain 2 random Lesser Potion per unique debuff this has.",
+        "On Trigger: Gain 1 random Vial and 2 random Lesser Potions per unique debuff this has.",
+        "On Trigger: Gain 1 random Potion per unique debuff this has."
+      ]
+    },
+    "candle": {
+      "name": "Candle",
+      "texts": [
+        "On Trigger: Gain a Wax stack. Potions consume Wax to grant your other Witch items +2 DMG.",
+        "On Trigger: Gain 2 Wax stacks. Potions consume Wax to grant your other Witch items +4 DMG.",
+        "On Trigger: Gain 3 Wax stacks. Potions consume Wax to grant your other Witch items +8 DMG.",
+        "Potions grant your other Witch items +20 DMG."
+      ]
+    },
+    "potion_belt": {
+      "name": "Potion Belt",
+      "texts": [
+        "Start of Day: Gain a random Vial.",
+        "Start of Day: Gain 2 random Vials.",
+        "Start of Day: Gain 3 random Potions.",
+        "Start of Day: Gain 10 random Potions."
+      ]
+    },
+    "cauldron": {
+      "name": "Cauldron",
+      "texts": [
+        "Use Potions on this to gain an ingredient stack. On Trigger: Spend an ingredient stack to gain 1 random Potion.",
+        "Use Potions on this to gain an ingredient stack. On Trigger: Spend an ingredient stack to gain 2 random Potions",
+        "Use Potions on this to gain an ingredient stack. On Trigger: Spend an ingredient stack to gain 3 random Potions",
+        "On Trigger: Gain a random Potion per Witch item."
+      ]
+    },
+    "wand": {
+      "name": "Wand",
+      "texts": [
+        "Permanently gain +1 Multicast when using a Potion on this.",
+        "Permanently gain +2 Multicast when using a Potion on this.",
+        "Permanently gain +4 Multicast when using a Potion on this.",
+        "Permanently gain +4 Multicast and +15 damage when using a Potion on this."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Lightning To-Go",
+      "texts": [
+        "",
+        "",
+        "This applies Shock twice.",
+        "This applies Shock 4 times."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Outdoor Knife",
+      "texts": [
+        "Start of Combat: Gain +3 bonus damage per Storm item.",
+        "Start of Combat: Gain +6 bonus damage per Storm item.",
+        "Start of Combat: Gain +9 bonus damage and +6 bonus Crit chance per Storm item.",
+        "Start of Combat: Gain +15 damage and Crit chance per Storm item permanently."
+      ]
+    },
+    "morning_star": {
+      "name": "Morning Star",
+      "texts": [
+        "Every 2 Triggers: Permanently increase your Shock damage by 2.",
+        "Every 2 Triggers: Permanently increase your Shock damage by 4.",
+        "On Trigger: Permanently increase your Shock damage by 4.",
+        "On Trigger: Permanently increase your Shock damage by 10."
+      ]
+    },
+    "storm_pike": {
+      "name": "Stormpike",
+      "texts": [
+        "On Trigger: Permanently gain +1 Shock.",
+        "On Trigger: Permanently gain +2 Shock.",
+        "On Trigger: Permanently gain +3 Shock and increase Shock damage by +5.",
+        "On Trigger: Permanently gain +4 Shock and increase Shock damage by +20."
+      ]
+    },
+    "storm_guard": {
+      "name": "Stormguard",
+      "texts": [
+        "On Trigger: Permanently increase Shock damage by +2.",
+        "On Trigger: Permanently increase Shock damage by +4.",
+        "On Trigger: Permanently increase Shock damage by +8.",
+        "On Trigger and Start of Combat: Permanently increase Shock damage by +20."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Staff of Zeus",
+      "texts": [
+        "Burn ticks 25% faster. Shock triggers twice.",
+        "Burn ticks 50% faster. Shock triggers thrice.",
+        "Burn ticks 75% faster. Shock triggers 4 times.",
+        "Burn ticks 150% faster. Shock triggers instantly."
+      ]
+    },
+    "tempest": {
+      "name": "Tempest",
+      "texts": [
+        "On Trigger: Trigger a Shock stack on enemy.",
+        "On Trigger: Trigger 2 Shock stacks on enemy.",
+        "On Trigger: Trigger 3 Shock stacks on enemy.",
+        "On Trigger: Trigger 4 Shock stacks on enemy."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Diamond Axe",
+      "texts": [
+        "Every 7 triggers of item below: gain +2 bonus Bleed and +2 bonus Shock.",
+        "Every 7 triggers of item below: gain +4 bonus Bleed and +4 bonus Shock.",
+        "Every 7 triggers of item below: gain +6 bonus Bleed +6 bonus Shock.",
+        "On every trigger of item below: Permanently gain +1 Bleed and Shock."
+      ]
+    },
+    "skybolt": {
+      "name": "Skybolt",
+      "texts": [
+        "When Shock triggers on enemy, trigger this. This can't gain Shock.",
+        "When Shock triggers on enemy, trigger this twice. This can't gain Shock.",
+        "When Shock triggers on enemy, trigger this thrice.",
+        "When Shock triggers on enemy, trigger this 6 times."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Arcane Mace",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain a random debuff.",
+        "On Trigger: Permanently gain 2 random debuffs."
+      ]
+    },
+    "voidspike": {
+      "name": "Voidspike",
+      "texts": [
+        "When you apply a debuff, gain +2 bonus damage.",
+        "When you apply a debuff, gain +4 bonus damage.",
+        "When you apply a debuff, gain +8 bonus damage.",
+        "When you apply a debuff, permanently gain +8 damage."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Arcane Cleaver",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain 2 random debuffs.",
+        "On Trigger: Permanently gain 4 random debuffs."
+      ]
+    },
+    "wild_magic": {
+      "name": "Wild Magic",
+      "texts": [
+        "Start of Combat: Permanently transform item to the right into a random plain item.",
+        "Start of Combat: Permanently transform item to the right into a random 1-Star item.",
+        "Start of Combat: Permanently transform item to the right into a random 2-Star item.",
+        "Start of Combat: Permanently transform item to the right into a random 3-Star item."
+      ]
+    },
+    "runic_shield": {
+      "name": "Runic Shield",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain +1 random debuff.",
+        "On Trigger: Permanently gain +1 random debuff per Arcane item."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Arcane Orb",
+      "texts": [
+        "On Trigger: Permanently give Arcane item below +1 random debuff.",
+        "On Trigger: Permanently give Arcane item below +1 random debuff twice.",
+        "On Trigger: Permanently give Arcane item below +1 random debuff 4 times.",
+        "On Trigger: Permanently give Arcane item below +1 random debuff 6 times and trigger it."
+      ]
+    },
+    "void_stinger": {
+      "name": "Void Stinger",
+      "texts": [
+        "When you apply a debuff, permanently gain +1 damage.",
+        "When you apply a debuff, permanently gain +2 damage.",
+        "When you apply a debuff, permanently gain +4 damage.",
+        "When you apply a debuff, permanently gain +5 damage and a random debuff."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Soulsplitter",
+      "texts": [
+        "Start of Combat: Gain +1 bonus Multicast per unique debuff this has.",
+        "Start of Combat: Gain +2 bonus Multicast per unique debuff this has.",
+        "Start of Combat: Gain +4 bonus Multicast and +5 bonus damage per unique debuff this has.",
+        "Start of Combat: Permanently gain +4 Multicast and +15 DMG per unique debuff this has."
+      ]
+    },
+    "snowflakes": {
+      "name": "Snowflakes",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently reduce cooldown by 0.2s",
+        "Start of Combat: Permanently reduce cooldown by 0.2s. This applies Bleed twice."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Ruby Knife",
+      "texts": [
+        "",
+        "",
+        "On First Trigger: Permanently gain +3 Bleed.",
+        "On First Trigger: Permanently gain +6 Bleed."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Poison Dagger",
+      "texts": [
+        "",
+        "On Trigger: Gain +1 bonus Poison.",
+        "On Trigger: Permanently gain +1 Poison.",
+        "On Trigger: Permanently gain +3 Poison. This applies debuffs twice."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Amethyst Bow",
+      "texts": [
+        "",
+        "",
+        "On Trigger: 10% chance to apply +12 Bleed.",
+        "On Trigger: Gain +1 bonus Bleed and 10% chance to apply +12 Bleed."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Topaz Spear",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Apply 20 Bleed.",
+        "Start of Combat: Apply 40 Bleed."
+      ]
+    },
+    "amber": {
+      "name": "Amber",
+      "texts": [
+        "On Trigger: Trigger another Crystal item to the left of this.",
+        "On Trigger: Trigger another Crystal item to the left of this twice.",
+        "On Trigger: Trigger another Crystal item to the left of this thrice.",
+        "On Trigger: Trigger another Crystal item to the left thrice and permanently give it +1 Bleed."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Emerald Sword",
+      "texts": [
+        "Start of Combat: Give your Crystal items +1 bonus Bleed.",
+        "Start of Combat: Give your Crystal items +2 bonus Bleed.",
+        "Start of Combat: Give your Crystal items +4 bonus Bleed.",
+        "Start of Combat: Permanently give your Crystal items +4 Bleed."
+      ]
+    },
+    "shardfang": {
+      "name": "Shardfang",
+      "texts": [
+        "When another item applies Bleed, trigger this. This can't get Bleed.",
+        "When another item applies Bleed, trigger this twice. This can't get Bleed.",
+        "When another item applies Bleed, trigger this thrice.",
+        "When another item applies Bleed, apply 5 extra and trigger this 4 times."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Twilight's Edge",
+      "texts": [
+        "Start of Combat: Permanently gain +7 damage.",
+        "Start of Combat: Permanently gain +14 damage.",
+        "Start of Combat: Permanently gain +28 damage.",
+        "Start of Combat: Permanently gain +100 damage."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Dusk Shield",
+      "texts": [
+        "Start of Combat: Shield for 100.",
+        "Start of Combat: Shield for 200.",
+        "Start of Combat: Shield equal to 20% of your max HP.",
+        "Start of Combat and On Trigger: Shield equal to 20% of your max HP."
+      ]
+    },
+    "trident": {
+      "name": "Trident",
+      "texts": [
+        "Start of Combat: Apply 5 Bleed.",
+        "Start of Combat: Apply 10 Bleed.",
+        "Start of Combat: Apply 20 Bleed. This triggers Bleed damage twice on hit.",
+        "Start of Combat: Apply 40 Bleed. This triggers Bleed damage 4 times on hit."
+      ]
+    },
+    "eclipse": {
+      "name": "Eclipse",
+      "texts": [
+        "Start of Combat: Permanently gain +4 damage per Dark item.",
+        "Start of Combat: Permanently gain +8 damage per Dark item.",
+        "Start of Combat: Permanently gain +16 damage per Dark item.",
+        "Start of Combat: Permanently give your Dark items +30 damage."
+      ]
+    },
+    "executioner": {
+      "name": "Executioner",
+      "texts": [
+        "When the enemy reaches      15% HP or less,              instantly execute them.",
+        "When the enemy reaches      20% HP or less,              instantly execute them.",
+        "When the enemy reaches      25% HP or less,              instantly execute them.",
+        "When the enemy reaches      40% HP or less,              instantly execute them."
+      ]
+    },
+    "dexecutioner": {
+      "name": "Dexecutioner"
+    },
+    "decay": {
+      "name": "Decay",
+      "texts": [
+        "Start of Combat: Deal 300 damage.",
+        "Start of Combat: Deal 600 damage.",
+        "Start of Combat: Deal 1000 damage and inflict 100 Poison.",
+        "Start of Combat: Deal 2000 damage and inflict 200 Poison."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Dark Necklace",
+      "texts": [
+        "On Trigger: Trigger your items' Start of Combat effects.",
+        "On Trigger: Trigger your items' Start of Combat effects twice.",
+        "On Trigger: Trigger your items' Start of Combat effects thrice.",
+        "On Trigger: Trigger your items' Start of Combat effects 4 times."
+      ]
+    },
+    "bat_wing": {
+      "name": "Bat Wing",
+      "texts": [
+        "Start of Combat: Permanently gain +3 Multicast.",
+        "Start of Combat: Permanently gain +6 Multicast.",
+        "Start of Combat: Permanently gain +12 Multicast and +25 damage.",
+        "Start of Combat: Permanently gain damage equal to this item's Multicast."
+      ]
+    },
+    "nightfall": {
+      "name": "Nightfall",
+      "texts": [
+        "Start of Combat: Permanently gain +25 DMG and +15% Crit chance.",
+        "Start of Combat: Permanently gain +50 DMG and +30% Crit chance.",
+        "Start of Combat: Permanently gain +75 DMG and +45% Crit chance.",
+        "Start of Combat: Permanently gain +150 DMG and +1 Multicast."
+      ]
+    },
+    "elven_shield": {
+      "name": "Elven Shield",
+      "texts": [
+        "",
+        "",
+        "Start of Day: Permanently gain +8 Poison.",
+        "Start of Day: Permanently gain +20 Poison."
+      ]
+    },
+    "refined_spear": {
+      "name": "Refined Spear",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +12 damage.",
+        "Start of Combat and On Trigger: Permanently gain +12 damage."
+      ]
+    },
+    "petal_staff": {
+      "name": "Petal Staff",
+      "texts": [
+        "On First 2 Triggers: Permanently gain +1 Poison.",
+        "On First 2 Triggers: Permanently gain +2 Poison.",
+        "On First 2 Triggers: Permanently gain +4 Poison.",
+        "On Trigger: Permanently gain +5 Poison and trigger Poison damage on enemy."
+      ]
+    },
+    "venomstrike": {
+      "name": "Venomstrike",
+      "texts": [
+        "",
+        "",
+        "When Poison triggers on enemy, permanently gain +1 Poison.",
+        "When Poison triggers on enemy, permanently gain +3 Poison."
+      ]
+    },
+    "refined_bow": {
+      "name": "Refined Bow",
+      "texts": [
+        "Start of Combat: Gain +1 bonus Multicast per other Elven item.",
+        "Start of Combat: Gain +2 bonus Multicast per other Elven item.",
+        "Start of Combat: Gain +4 bonus Multicast per other Elven item.",
+        "Start of Combat: Trigger this infinitely."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Elvish Orb",
+      "texts": [
+        "On Trigger: Give Elven item above +1 Multicast permanently. This can't get Multicast.",
+        "On Trigger: Give Elven item above +2 Multicast permanently. This can't get Multicast.",
+        "On Trigger: Give Elven item above +4 Multicast permanently. This can't get Multicast.",
+        "On Trigger: Give Elven item above +5 Multicast permanently and trigger it."
+      ]
+    },
+    "venom_ring": {
+      "name": "Venom Ring",
+      "texts": [
+        "On Trigger: Permanently gain +1 Poison per Poison item.",
+        "On Trigger: Permanently gain +2 Poison per Poison item.",
+        "On Trigger: Permanently gain +16 Poison.",
+        "On Trigger: Permanently gain +20 Poison. This applies Poison twice."
+      ]
+    },
+    "wildfire": {
+      "name": "Wildfire",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain +1 Burn.",
+        "On Trigger: Permanently gain +2 Burn."
+      ]
+    },
+    "flare": {
+      "name": "Flare",
+      "texts": [
+        "On Trigger: Give your Burn items +1 bonus Burn.",
+        "On Trigger: Give your Burn items +2 bonus Burn.",
+        "On Trigger: Give your Burn items +4 bonus Burn.",
+        "On Trigger: Give your Burn items +2 Burn permanently."
+      ]
+    },
+    "molten_bow": {
+      "name": "Molten Bow",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +2 Burn.",
+        "On Trigger: Permanently gain +1 Burn."
+      ]
+    },
+    "fire_mace": {
+      "name": "Fire Mace",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain +3 Burn.",
+        "On Trigger: Permanently gain +6 Burn."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Blazing Bull",
+      "texts": [
+        "When you apply Burn, gain that much bonus Shield.",
+        "When you apply Burn, gain twice that much bonus Shield.",
+        "When you apply Burn, apply 5 extra and gain twice the amount as bonus Shield.",
+        "When you apply Burn, permanently gain twice the amount as Shield."
+      ]
+    },
+    "fire_orb": {
+      "name": "Fire Orb",
+      "texts": [
+        "On Trigger: Permanently give Flame item to the right +1 Burn.",
+        "On Trigger: Permanently give Flame item to the right +2 Burn.",
+        "On Trigger: Permanently give another Flame item to the right +2 Burn and trigger it.",
+        "On Trigger: Permanently give Flame item to the right +4 Burn and trigger it twice."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Fiery War Axe",
+      "texts": [
+        "When you apply Burn, gain that much bonus damage.",
+        "When you apply Burn, gain twice that amount as bonus damage.",
+        "When you apply Burn, permanently gain that much damage.",
+        "When you apply Burn, permanently gain twice the amount as damage."
+      ]
+    },
+    "doom_guide": {
+      "name": "Doom Guide",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Gain +500 bonus Burn.",
+        "Start of Combat: Permanently gain +500 Burn."
+      ]
+    },
+    "icy_axe": {
+      "name": "Icy Axe",
+      "texts": [
+        "",
+        "",
+        "On First Trigger: Trigger this an extra time.",
+        "On First Trigger: Trigger this 2 extra times."
+      ]
+    },
+    "ice_spear": {
+      "name": "Ice Spear",
+      "texts": [
+        "On Trigger: Permanently gain +2% Crit chance.",
+        "On Trigger: Permanently gain +4% Crit chance.",
+        "On Trigger: Permanently gain +8% Crit chance and +4 damage.",
+        "On Trigger: Permanently gain +16% Crit chance and +8 damage."
+      ]
+    },
+    "coldshot": {
+      "name": "Coldshot",
+      "texts": [
+        "When another Frosty item triggers, trigger this.",
+        "When another Frosty item triggers, trigger this twice.",
+        "When another Frosty item triggers, trigger this 4 times.",
+        "When another Frosty item triggers, trigger this 5 times and gain +5 bonus DMG."
+      ]
+    },
+    "glacier": {
+      "name": "Glacier",
+      "texts": [
+        "When a Frosty item triggers, permanently gain +2% Crit chance.",
+        "When a Frosty item triggers, permanently gain +4% Crit chance.",
+        "When a Frosty item triggers, permanently gain +8% Crit and +5 DMG.",
+        "When a Frosty item triggers, permanently gain +16% Crit and +10 DMG."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Frozen Orb",
+      "texts": [
+        "On Trigger: Trigger your other Frosty items.",
+        "On Trigger: Trigger your other Frosty items twice.",
+        "On Trigger: Trigger your other Frosty items thrice.",
+        "On Trigger: Trigger your other Frosty items 4 times and give them +50% bonus Crit."
+      ]
+    },
+    "frostbound": {
+      "name": "Frostbound",
+      "texts": [
+        "When you Crit, permanently gain +2 damage.",
+        "When you Crit, permanently gain +4 damage.",
+        "When you Crit, permanently gain +8 damage.",
+        "When you Crit, permanently give all your items +8 damage."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Frozen Jaw",
+      "texts": [
+        "Increases Crit effect from x2 to x2.5.",
+        "Increases Crit effect from x2 to x3.",
+        "Increases Crit effect from x2 to x3.5.",
+        "Increases Crit effect from x2 to x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Winter's Embrace",
+      "rarity": "legendary",
+      "texts": [
+        "When you Crit, gain +1 bonus Multicast.",
+        "When you Crit, gain +2 bonus Multicast.",
+        "When you Crit, permanently gain +2 Multicast.",
+        "When you Crit, gain +2 Multicast and +2 damage permanently."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Paladin's Hammer",
+      "texts": [
+        "On Trigger: If you have 25+ of a debuff, cleanse 5 of it.",
+        "On Trigger: If you have 25+ of a debuff, cleanse 10 of it.",
+        "On Trigger: Cleanse 15 of all debuffs.",
+        "On Trigger: Cleanse 20 of all debuffs and permanently gain +5 Heal."
+      ]
+    },
+    "divine_axe": {
+      "name": "Divine Axe",
+      "texts": [
+        "Every 3 Triggers: Cleanse 5 of each debuff.",
+        "Every 3 Triggers: Cleanse 10 of each debuff.",
+        "Every 3 Triggers: Cleanse 20 of each debuff.",
+        "On Trigger: Cleanse 20 of each debuff."
+      ]
+    },
+    "healing_word": {
+      "name": "Healing Word",
+      "texts": [
+        "On Trigger: Gain +3 bonus Heal.",
+        "On Trigger: Gain +6 bonus Heal.",
+        "On Trigger: Gain +12 bonus Heal.",
+        "On Trigger: Permanently gain +12 Heal."
+      ]
+    },
+    "lightblade": {
+      "name": "Lightblade",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Gain +200 Max Health.",
+        "On Trigger: Gain +400 Max Health."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Healer's Oath",
+      "texts": [
+        "When another item Heals, trigger this.",
+        "When another item Heals, trigger this twice.",
+        "When another item Heals, gain +2 bonus Heal and trigger this thrice.",
+        "When another item Heals, permanently gain +3 Heal and trigger this 4 times."
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +1 Multicast and +10 Heal.",
+        "Start of Combat: Permanently gain +2 Multicast and +20 Heal."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Holy Sigil",
+      "texts": [
+        "On Trigger: Trigger another Holy item to the left.",
+        "On Trigger: Trigger another Holy item to the left twice.",
+        "On Trigger: Trigger another Holy item to the left thrice.",
+        "On Trigger: Trigger Holy item to the left 4 times and permanently give it +50 Heal."
+      ]
+    },
+    "redemption": {
+      "name": "Redemption",
+      "texts": [
+        "Whenever you Heal, permanently gain +1 damage and +2 Heal.",
+        "Whenever you Heal, permanently gain +2 damage and +4 Heal.",
+        "Whenever you Heal, permanently gain +4 damage and +8 Heal.",
+        "Whenever you Heal, permanently gain +4 damage and +8 Heal. Then trigger this."
+      ]
+    },
+    "protector": {
+      "name": "Protector",
+      "texts": [
+        "On Trigger: Cleanse 20% of your debuffs.",
+        "On Trigger: Cleanse 40% of your debuffs.",
+        "On Trigger: Cleanse 60% of your debuffs.",
+        "On Trigger: Cleanse 80% of your debuffs."
+      ]
+    },
+    "moon_knife": {
+      "name": "Moon Knife",
+      "texts": [
+        "When obtained: Also gain +16 XP.",
+        "When obtained: Also gain +24 XP.",
+        "When obtained: Also gain +32 XP.",
+        "When obtained: Also gain a level. On Trigger: Permanently gain DMG equal to 2x level."
+      ]
+    },
+    "silver_lance": {
+      "name": "Silver Lance",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Deal 10 bonus damage.",
+        "On Trigger: Deal 30 bonus damage."
+      ]
+    },
+    "crescentshot": {
+      "name": "Crescentshot",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Gain +1 bonus damage.",
+        "On Trigger: Permanently gain +2 damage."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Lunar Codex",
+      "texts": [
+        "When you level up, permanently gain +1 Multicast.",
+        "When you level up, permanently gain +2 Multicast.",
+        "When you level up, permanently gain +4 Multicast.",
+        "When you level up, permanently gain +4 Multicast and +25 damage."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lapis Lazuli",
+      "texts": [
+        "On Trigger: Permanently give your other Moon items +2 damage.",
+        "On Trigger: Permanently give your other Moon items +4 damage.",
+        "On Trigger: Permanently give your other Moon items +6 damage.",
+        "On Trigger: Permanently give your other Moon items +6 damage and +3% Crit."
+      ]
+    },
+    "high_blade": {
+      "name": "High Blade",
+      "texts": [
+        "Start of Combat: Permanently reduce cooldown by 0.2s per Moon item.",
+        "Start of Combat: Permanently reduce cooldown by 0.4s per Moon item.",
+        "Start of Combat: Permanently gain +5 damage per Moon item.",
+        "Start of Combat: Permanently gain +10 damage per Moon item."
+      ]
+    },
+    "moonstone": {
+      "name": "Moonstone",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +2 damage per Moon item.",
+        "Start of Combat: Permanently gain +4 damage per Moon item."
+      ]
+    },
+    "moonveil": {
+      "name": "Moonveil",
+      "texts": [
+        "Start of Combat: Give your Moon items +1 bonus Multicast.",
+        "Start of Combat: Give your Moon items +2 bonus Multicast.",
+        "Start of Combat: Give your Moon items +4 bonus Multicast.",
+        "Start of Combat: Permanently give your Moon items +4 Multicast."
+      ]
+    },
+    "bone_club": {
+      "name": "Bone Club",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Permanently gain +3 damage.",
+        "On Trigger: Permanently gain +6 damage."
+      ]
+    },
+    "regular_bow": {
+      "name": "Regular Bow",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +3 damage.",
+        "Start of Combat: If this is your only item, permanently gain +10 DMG and +3 Multicast."
+      ]
+    },
+    "regular_goat": {
+      "name": "Regular Goat"
+    },
+    "sturdy_shield": {
+      "name": "Sturdy Shield",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +10 Shield.",
+        "Start of Combat and On Trigger: Permanently gain +10 Shield."
+      ]
+    },
+    "chopper": {
+      "name": "Chopper",
+      "texts": [
+        "Start of Combat: Give your Axes +4 damage permanently.",
+        "Start of Combat: Give your Axes +8 damage permanently.",
+        "Start of Combat: Give your Axes +16 damage and +10% Crit permanently.",
+        "On Trigger: Give your Axes +16 damage and +10% Crit permanently."
+      ]
+    },
+    "novice_blade": {
+      "name": "Novice Blade",
+      "texts": [
+        "",
+        "",
+        "On Trigger: Destroy 40% of enemy Shield.",
+        "On Trigger: Destroy 80% of enemy Shield."
+      ]
+    },
+    "spyglass": {
+      "name": "Spyglass",
+      "texts": [
+        "On Trigger: Give adjacent items +5% Crit chance permanently.",
+        "On Trigger: Give adjacent items +10% Crit chance permanently.",
+        "On Trigger: Give adjacent items +20% Crit chance permanently.",
+        "On Trigger: Give adjacent items +40% Crit and +10 damage permanently."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Sharpsteel",
+      "texts": [
+        "On Crit: Permanently gain +1 damage.",
+        "On Crit: Permanently gain +2 damage.",
+        "On Crit: Permanently gain +4 damage.",
+        "On Crit: Permanently give your items +5 damage."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Spikey Mace",
+      "texts": [
+        "Start of Combat: Permanently gain +5 damage per Mace.",
+        "Start of Combat: Permanently gain +10 damage per Mace.",
+        "Start of Combat: Permanently gain +15 damage and 3% Crit per Mace.",
+        "Start of Combat: Permanently gain +20 damage and +6% Crit per Mace."
+      ]
+    },
+    "brass_knife": {
+      "name": "Brass Knife",
+      "texts": [
+        "On Trigger: Gain +5 gold and reduce this amount by 1.",
+        "On Trigger: Gain +8 gold and reduce this amount by 1.",
+        "On Trigger: Gain +12 gold and +2 income, then reduce these values by 1.",
+        "On Trigger: Gain +15 gold and +4 income, then reduce these values by 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Hunter's Tome",
+      "texts": [
+        "On Trigger: Permanently gain +1 damage.",
+        "On Trigger: Permanently gain +2 damage.",
+        "On Trigger: Permanently gain +3 damage and +5% Crit.",
+        "On Trigger: Permanently gain +6 damage and +10% Crit."
+      ]
+    },
+    "sword_techniques": {
+      "name": "Sword Techniques",
+      "texts": [
+        "On Trigger: Give Sword below +3 damage and +5% Crit chance permanently.",
+        "On Trigger: Give Sword below +6 damage and +10% Crit chance permanently.",
+        "On Trigger: Give Sword below +10 damage and +15% Crit chance permanently.",
+        "On Trigger: Give all your Swords +20 damage and +20% Crit chance permanently."
+      ]
+    },
+    "how_to_grow": {
+      "name": "How To Grow",
+      "texts": [
+        "On Trigger: Give Elven item to the right +3 damage permanently.",
+        "On Trigger: Give Elven item to the right +6 damage permanently.",
+        "On Trigger: Give Elven item to the right +12 damage permanently.",
+        "On Trigger: Give all your Elven items +12 damage permanently."
+      ]
+    },
+    "modern_archery": {
+      "name": "Modern Archery",
+      "texts": [
+        "On Trigger: Give Bow to the left +1 Multicast permanently.",
+        "On Trigger: Give Bow to the left +2 Multicast permanently.",
+        "On Trigger: Give all your Bows +3 Multicast permanently.",
+        "On Trigger: Give all your Bows +6 Multicast and +10 damage permanently."
+      ]
+    },
+    "goblet": {
+      "name": "Goblet",
+      "texts": [
+        "Start of Day: Increase sell value by +15.",
+        "Start of Day: Increase sell value by +30.",
+        "Start of Day: Increase sell value by +60 and generate +15 Gold.",
+        "Start of Day: Increase sell value by +120 and generate +30 Gold."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Midas' Goblet",
+      "texts": [
+        "Each day, increase sell value by +15. Start of Combat: Gain damage equal to sell value.",
+        "Each day, increase sell value by +30. Start of Combat: Gain damage equal to sell value.",
+        "Each day, increase sell value by +60 and gain +15 Gold. Start of Combat: Gain damage equal to sell value.",
+        "Each day, increase sell value by +120 and gain +30 Gold. Start of Combat: Gain damage equal to sell value."
+      ]
+    },
+    "log": {
+      "name": "Log",
+      "rarity": "Common",
+      "texts": [
+        "It's just a log.",
+        "It's a pretty chunky log.",
+        "It's a seriously MASSIVE LOG.",
+        "On Trigger: Deal 1000 bonus damage. Get Logged son."
+      ]
+    },
+    "mace_study": {
+      "name": "Mace Study",
+      "texts": [
+        "On Trigger: Give Mace below +1 bonus Multicast.",
+        "On Trigger: Give Mace below +2 bonus Multicast.",
+        "On Trigger: Give Mace below +3 permanent damage and +4 bonus Multicast.",
+        "On Trigger: Give all your Maces +4 Multicast and +3 DMG permanently."
+      ]
+    },
+    "lifeguard": {
+      "name": "Lifeguard",
+      "texts": [
+        "On Trigger: Cleanse 2 of each debuff.",
+        "On Trigger: Cleanse 5 of each debuff.",
+        "On Trigger: Cleanse 10 of each debuff.",
+        "On Trigger: Cleanse 30 of each debuff."
+      ]
+    },
+    "noble_spear": {
+      "name": "Noble Spear",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Permanently gain +50 damage.",
+        "Start of Combat and On Trigger: Permanently gain +50 damage."
+      ]
+    },
+    "hook": {
+      "name": "Hook",
+      "texts": [
+        "On Crit: Gain +2 gold.",
+        "On Crit: Gain +4 gold.",
+        "On Crit: Gain +6 gold.",
+        "On Crit: Gain 2 Goblets."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Tome of Blades",
+      "texts": [
+        "Start of Combat: If you have at least 3 Daggers, gain +4 bonus Multicast.",
+        "Start of Combat: If you have at least 3 Daggers, gain +8 bonus Multicast.",
+        "Start of Combat: If you have at least 3 Daggers, gain +16 bonus Multicast.",
+        "Start of Combat: If you have at least 3 Daggers, trigger this infinitely."
+      ]
+    },
+    "bulwark": {
+      "name": "Bulwark",
+      "texts": [
+        "On Trigger: Permanently gain +1 Shield.",
+        "On Trigger: Permanently gain +2 Shield.",
+        "On Trigger: Permanently gain +4 Shield.",
+        "On Trigger: Permanently gain +8 Shield. Start of Combat: Trigger this 3 times."
+      ]
+    },
+    "nugget": {
+      "name": "Brass Shield",
+      "texts": [
+        "Every 3 Triggers: Gain +2 gold.",
+        "Every 3 Triggers: Gain +4 gold.",
+        "Every 3 Triggers: Gain +4 gold and +1 income.",
+        "On Trigger: Gain +4 gold and +1 income."
+      ]
+    },
+    "woodchopping": {
+      "name": "Woodchopping",
+      "texts": [
+        "On Trigger: Give your Axes +3 damage per unique Axe permanently.",
+        "On Trigger: Give your Axes +6 damage per unique Axe permanently.",
+        "On Trigger: Give your Axes +12 damage per unique Axe permanently.",
+        "On Trigger: Give your Axes +24 damage and +5% Crit per unique Axe permanently."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Conjure Spear",
+      "texts": [
+        "On Trigger: Gain a plain copy of Spear below.",
+        "On Trigger: Gain 2 plain copies of Spear below.",
+        "On Trigger: Gain 3 plain copies of Spear below.",
+        "On Trigger: Gain 6 plain copies of Spear below."
+      ]
+    },
+    "midas_diary": {
+      "name": "Midas Diary",
+      "texts": [
+        "When this or a Dagger triggers: Gain +1 gold.",
+        "When this or a Dagger triggers: Gain +2 gold.",
+        "When this or a Dagger triggers: Gain +3 gold and +1 income.",
+        "When this or a Dagger triggers: Gain +6 gold and +2 income."
+      ]
+    },
+    "razorleaf": {
+      "name": "Razorleaf",
+      "texts": [
+        "When another Elven item triggers, remove 1 second from this item's current cooldown.",
+        "When another Elven item triggers, remove 2 seconds from this item's current cooldown.",
+        "When another Elven item triggers, trigger this and gain +1 bonus damage.",
+        "When another Elven item triggers, trigger this and gain +1 damage permanently."
+      ]
+    },
+    "toxins": {
+      "name": "Toxins",
+      "texts": [
+        "On Trigger: Trigger Poison damage on enemy.",
+        "On Trigger: Trigger Poison damage on enemy twice.",
+        "On Trigger: Trigger Poison damage on enemy thrice.",
+        "On Trigger: Trigger Poison damage on enemy 4 times."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Mythic Rod",
+      "texts": [
+        "On Trigger: If you have only unique item Types, permanently gain +5 DMG.",
+        "On Trigger: If you have only unique item Types, permanently gain +10 DMG.",
+        "On Trigger: If you have only unique item Types, permanently gain +15 DMG.",
+        "On Trigger: Permanently gain +30 DMG and +5% Crit."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Michuu's Rod"
+    },
+    "time_pendant": {
+      "name": "Time Pendant",
+      "texts": [
+        "On Trigger: Remove 1s current cooldown from item below.",
+        "On Trigger: Remove 2s current cooldown from item below.",
+        "On Trigger: Remove 4s current cooldown from item below.",
+        "On Trigger: Trigger item below."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Treasure Chest",
+      "texts": [
+        "When Sold: Gain 2 goblets.",
+        "When Sold: Gain 4 goblets.",
+        "When Sold: Gain 8 goblets.",
+        "When Sold: Gain 8 goblets, 40 gold and 40 income."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Dream Catcher",
+      "texts": [
+        "On Trigger: Permanently reduce item above's cooldown by 5%.",
+        "On Trigger: Permanently reduce item above's cooldown by 10%.",
+        "On Trigger: Permanently reduce item above's cooldown by 15%.",
+        "On Trigger: Permanently set item above's cooldown to 1s."
+      ]
+    },
+    "wardbinder": {
+      "name": "Wardbinder",
+      "texts": [
+        "On Trigger: Trigger adjacent Shields.",
+        "On Trigger: Trigger adjacent Shields twice.",
+        "On Trigger: Trigger adjacent Shields 4 times.",
+        "On Trigger: Trigger all your Shields 6 times."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Nature's Call",
+      "texts": [
+        "On Trigger: Give item below +1 bonus Multicast.",
+        "On Trigger: Give item below +2 bonus Multicast.",
+        "On Trigger: Give item below +3 bonus Multicast.",
+        "On Trigger: Give item below +4 Multicast permanently."
+      ]
+    },
+    "life_essence": {
+      "name": "Dragon Orb",
+      "texts": [
+        "On Trigger: Permanently gain +50 max health (this can Crit!).",
+        "On Trigger: Permanently gain +100 max health (this can Crit!).",
+        "On Trigger: Permanently gain +200 max health (this can Crit!).",
+        "On Trigger: Permanently gain +400 max health and +8 gold (these can Crit!)."
+      ]
+    },
+    "sagon_yorb": {
+      "name": "Sagon Yorb"
+    },
+    "nightquill": {
+      "name": "Nightquill",
+      "texts": [
+        "Your Start of Combat effects trigger an extra time.",
+        "Your Start of Combat effects trigger 2 extra times.",
+        "Your Start of Combat effects trigger 3 extra times.",
+        "Your Start of Combat effects trigger 6 extra times."
+      ]
+    },
+    "grindquill": {
+      "name": "Grindquill"
+    },
+    "astral_hammer": {
+      "name": "Astral Hammer",
+      "texts": [
+        "Start of Combat: If you have at least 4 Maces, reduce cooldown to 1 second.",
+        "Start of Combat: If you have at least 4 Maces, reduce cooldown to 0.5 seconds.",
+        "Start of Combat: Reduce cooldown to 0.5 seconds and gain +3 damage per Mace.",
+        "Start of Combat: Gain +50 damage and trigger this infinitely."
+      ]
+    },
+    "warhorn": {
+      "name": "Warhorn",
+      "texts": [
+        "On Trigger: Give adjacent items bonus damage equal to their Crit chance.",
+        "On Trigger: Give adjacent items bonus damage equal to twice their Crit chance.",
+        "On Trigger: Give adjacent items bonus damage equal to 4 times their Crit chance.",
+        "On Trigger: Give all your items bonus damage equal to 6 times their Crit chance."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Lost Fragment",
+      "texts": [
+        "On Trigger: Give item above +1 bonus Multicast and increase this item's cooldown by 4s.",
+        "On Trigger: Give item above +1 bonus Multicast and increase this item's cooldown by 2s.",
+        "On Trigger: Give item above +1 bonus Multicast.",
+        "On Trigger: Permanently give item above +1 Multicast."
+      ]
+    },
+    "trigem": {
+      "name": "Trigem",
+      "texts": [
+        "On Trigger: If you have only unique item Types, give your items +5 damage permanently.",
+        "On Trigger: If you have only unique item Types, give your items +10 damage permanently.",
+        "On Trigger: If you have only unique item Types, give your items +20 damage permanently.",
+        "On Trigger: Give your items +40 damage and +15% Crit permanently."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Cobalt Spear",
+      "texts": [
+        "Drag Spears here to consume them and permanently gain their damage and Crit.",
+        "Drag Spears here to consume them and permanently gain twice their damage and Crit.",
+        "Drag Spears here to consume them and permanently gain 4 times their damage and Crit.",
+        "Drag Spears here to consume them and permanently gain 8 times their damage and Crit."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Warrior Shield",
+      "texts": [
+        "Whenever you gain Shield, deal 50 damage.",
+        "Whenever you gain Shield, deal 100 damage.",
+        "Whenever you gain Shield, gain 50 extra and deal 200 damage.",
+        "Whenever you gain Shield, gain 200 extra and deal 400 damage."
+      ]
+    },
+    "anvil": {
+      "name": "Anvil",
+      "texts": [
+        "On Trigger: Gain +1 iron stack per Sword. At 20 stacks: Gain a random Forge Blade.",
+        "On Trigger: Gain +2 iron stacks per Sword. At 20 stacks: Gain a random Forge Blade.",
+        "On Trigger: Gain +3 iron stacks per Sword. At 20 stacks: Gain a random Forge Blade.",
+        "On Trigger: Gain a random Forge Blade."
+      ]
+    },
+    "cutlass": {
+      "name": "Cutlass",
+      "texts": [
+        "When you gain gold during combat, permanently gain twice that much damage.",
+        "When you gain gold during combat, permanently gain 4x the damage.",
+        "When you gain gold during combat, permanently gain 4x the damage and +2 gold.",
+        "When you gain gold during combat, permanently gain 6x the damage and +4 gold."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "forged",
+      "texts": [
+        "Start of Combat: Give your Swords +1 bonus Multicast.",
+        "Start of Combat: Give your Swords +2 bonus Multicast.",
+        "Start of Combat: Give your Swords +4 bonus Multicast.",
+        "Start of Combat: Permanently give your Swords +4 Multicast."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "A Thousand Cuts",
+      "rarity": "forged",
+      "texts": [
+        "When another Sword triggers, trigger this.",
+        "When another Sword triggers, trigger this twice.",
+        "When another Sword triggers, trigger this 4 times.",
+        "Start of Combat: Permanently gain +10 damage and trigger this infinitely."
+      ]
+    },
+    "black_rose": {
+      "name": "Black Rose",
+      "rarity": "forged",
+      "texts": [
+        "Start of Combat: Give your Swords +100% bonus Crit chance and +20 bonus damage.",
+        "Start of Combat: Give your Swords +200% bonus Crit chance and +40 bonus damage.",
+        "Start of Combat: Give your Swords +400% bonus Crit chance and +80 bonus damage.",
+        "Start of Combat: Permanently give your Swords +400% Crit chance and +80 damage."
+      ]
+    },
+    "harbinger": {
+      "name": "Harbinger",
+      "rarity": "forged",
+      "texts": [
+        "",
+        "",
+        "Start of Combat: Trigger this.",
+        "Start of Combat: Trigger this twice."
+      ]
+    },
+    "molten_core": {
+      "name": "Molten Core",
+      "rarity": "forged",
+      "texts": [
+        "Start of Combat: Give your Swords +10 bonus Burn.",
+        "Start of Combat: Give your Swords +20 bonus Burn.",
+        "Start of Combat: Give your Swords +40 bonus Burn.",
+        "Start of Combat: Permanently give your Swords +40 Burn."
+      ]
+    },
+    "home_brew": {
+      "name": "Home-Brew",
+      "rarity": "special",
+      "texts": [
+        "Has randomized stats.",
+        "Has randomized stats.",
+        "This has many stats...",
+        "This has tons and tons of stats..."
+      ]
+    },
+    "jade": {
+      "name": "Jade",
+      "rarity": "special",
+      "texts": [
+        "On Trigger: Give your Poison items +1 Poison permanently.",
+        "On Trigger: Give your Poison items +2 Poison permanently.",
+        "On Trigger: Give your Poison items +4 Poison permanently.",
+        "On Trigger: Give your items +8 Poison permanently."
+      ]
+    },
+    "icicle": {
+      "name": "Icicle",
+      "rarity": "special",
+      "texts": [
+        "On Trigger: Freeze a random enemy item for 2s.",
+        "On Trigger: Freeze 2 random enemy items for 2s.",
+        "On Trigger: Freeze 3 random enemy items for 2s.",
+        "On Trigger: Freeze all enemy items for 2s."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Mimic Rod",
+      "rarity": "special",
+      "texts": [
+        "On Trigger: Gain a plain copy of item above.",
+        "On Trigger: Gain 2 plain copies of item above.",
+        "On Trigger: Gain 3 plain copies of item above.",
+        "On Trigger: Gain 4 plain copies of item above."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Cursed Garnet",
+      "rarity": "cursed",
+      "texts": [
+        "Start of Combat: Gain 2 random Dark items.",
+        "Start of Combat: Gain 4 random Dark items.",
+        "Start of Combat: Gain 6 random Dark items.",
+        "Start of Combat: Gain 6 random Dark or Cursed items."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Cursed Tiara",
+      "rarity": "cursed",
+      "texts": [
+        "Start of Combat: Gain +5 bonus Multicast.",
+        "Start of Combat: Gain +10 bonus Multicast.",
+        "Start of Combat: Gain +15 bonus Multicast.",
+        "Start of Combat: Permanently gain +15 Multicast."
+      ]
+    },
+    "dark_orb": {
+      "name": "Dark Orb",
+      "rarity": "cursed",
+      "texts": [
+        "Start of Combat: Trigger your Dark items. (except Dark Necklace)",
+        "Start of Combat: Trigger your Dark items twice. (except Dark Necklace)",
+        "Start of Combat: Trigger your Dark items thrice. (except Dark Necklace)",
+        "Start of Combat: Trigger your Dark items 4 times."
+      ]
+    },
+    "the_pyramid": {
+      "name": "The Pyramid",
+      "rarity": "cursed",
+      "texts": [
+        "Start of Combat: Permanently give item to the right a random debuff.",
+        "Start of Combat: Permanently give item to the right 2 random debuffs.",
+        "Start of Combat: Permanently give item to the right 4 random debuffs.",
+        "Start of Combat: Permanently give item to the right 8 random debuffs."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Cursed Shield",
+      "rarity": "cursed",
+      "texts": [
+        "Start of Combat: Permanently gain +4 Multicast.",
+        "Start of Combat: Permanently gain +8 Multicast.",
+        "Start of Combat: Permanently gain +16 Multicast and +30 Shield.",
+        "Start of Combat: Permanently gain Shield equal to this item's Multicast."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Jar of Charges",
+      "texts": [
+        "Give an item +1 Max Charge permanently."
+      ]
+    },
+    "luck_potion": {
+      "name": "Liquid Luck",
+      "texts": [
+        "Gain +3% Luck."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Starlight Potion",
+      "texts": [
+        "Upgrade a plain item to a 1-Star item."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Small Luck Potion",
+      "texts": [
+        "Gain +1% Luck."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Vaultkeeper Potion",
+      "texts": [
+        "Gain +20 Gold, +10 Income and +8 XP."
+      ]
+    },
+    "gold_plating": {
+      "name": "Gold Plating",
+      "texts": [
+        "Use on an item to double its sell value."
+      ]
+    },
+    "holy_water": {
+      "name": "Holy Water",
+      "texts": [
+        "Gain +15000 Max HP."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Blueberry Burst",
+      "texts": [
+        "Use to gain +{stat} cheaper rerolls and improve your future Candy."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Caramel",
+      "texts": [
+        "Use on item to give it +{stat} Heal and improve your future Candy."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Cherry Bite",
+      "texts": [
+        "Use on item to give it +{stat} Damage and improve your future Candy."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Liquorice",
+      "texts": [
+        "Use on item to give it +{stat} Shield and improve your future Candy."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Mint Drop",
+      "texts": [
+        "Use to gain +{stat} max HP and improve your future Candy."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Sunburst",
+      "texts": [
+        "Use on an item to give it +{stat}% Crit chance and improve your future Candy."
+      ]
+    },
+    "shock_vial": {
+      "name": "Shock Vial",
+      "texts": [
+        "Use on item to give it +1 Shock."
+      ]
+    },
+    "shock_potion": {
+      "name": "Shock Potion",
+      "texts": [
+        "Use on item to give it +3 Shock."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Thunder Potion",
+      "texts": [
+        "Use to permanently increase Shock damage by +20."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Wrath Potion",
+      "texts": [
+        "Use on item to give it +8 damage."
+      ]
+    },
+    "precision_flask": {
+      "name": "Precision Flask",
+      "texts": [
+        "Use on item to give it +25% Crit chance."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Mirror Elixir",
+      "texts": [
+        "Use on item to gain a plain copy of it."
+      ]
+    },
+    "ink": {
+      "name": "Ink",
+      "texts": [
+        "Use on item to set its cooldown to 100 seconds. If used on an empty slot, remove its slot buff."
+      ]
+    },
+    "time_tonic": {
+      "name": "Time Tonic",
+      "texts": [
+        "Use on item to give it -0.5s cooldown."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Flask of Venom",
+      "texts": [
+        "Use on item to give it +2 Poison"
+      ]
+    },
+    "fire_bottle": {
+      "name": "Fire Bottle",
+      "texts": [
+        "Use on item to give it +2 Burn."
+      ]
+    },
+    "blood_flask": {
+      "name": "Blood Flask",
+      "texts": [
+        "Use on item to give it +1 Bleed."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Crownforge Brew",
+      "texts": [
+        "Use on a 2-Star item to upgrade it to a 3-Star item."
+      ]
+    },
+    "royal_drops": {
+      "name": "Royal Drops",
+      "texts": [
+        "Use on an item in the shop to gain 3 copies of that item."
+      ]
+    },
+    "fury_potion": {
+      "name": "Sharpness Oil",
+      "texts": [
+        "Use on item to give it +4 damage and +15% Crit."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Potion of Appearence",
+      "texts": [
+        "Use on an item to increase the chance of finding it in the shop."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Potion of Experience",
+      "texts": [
+        "Use to gain +20 XP"
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Lesser Health Potion",
+      "texts": [
+        "Use to gain +30 Max HP."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Lesser Crit Potion",
+      "texts": [
+        "Use on item to give it +3% Crit."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Lesser Damage Potion",
+      "texts": [
+        "Use on item to give it +1 damage."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Lesser Heal Potion",
+      "texts": [
+        "Use on item to give it +1 Heal."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Lesser Shield Potion",
+      "texts": [
+        "Use on item to give it +1 Shield."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Lesser XP Potion",
+      "texts": [
+        "Use to gain +4 XP."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Lesser Gold Potion",
+      "texts": [
+        "Use to gain +4 gold."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Lesser Cloud Potion",
+      "texts": [
+        "Use to gain +1 cheaper reroll."
+      ]
+    },
+    "value_potion": {
+      "name": "Value Potion",
+      "texts": [
+        "Use on an item in the shop to trade this Potion for that item."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Excellence Flask",
+      "texts": [
+        "Use to gain +10 income."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Fortitude Potion",
+      "texts": [
+        "Use to gain +400 max HP."
+      ]
+    },
+    "burn_vial": {
+      "name": "Burn Vial",
+      "texts": [
+        "Use on item to give it +1 Burn."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Cloud in a Vial",
+      "texts": [
+        "Use to gain 3 free rerolls."
+      ]
+    },
+    "crit_vial": {
+      "name": "Crit Vial",
+      "texts": [
+        "Use on item to give it +10% Crit chance."
+      ]
+    },
+    "damage_vial": {
+      "name": "Damage Vial",
+      "texts": [
+        "Use on item to give it +3 damage."
+      ]
+    },
+    "experience_vial": {
+      "name": "Experience Vial",
+      "texts": [
+        "Use to gain +12 XP"
+      ]
+    },
+    "gold_vial": {
+      "name": "Gold Vial",
+      "texts": [
+        "Use to gain +8 gold."
+      ]
+    },
+    "health_vial": {
+      "name": "Health Vial",
+      "texts": [
+        "Use to gain +150 max HP."
+      ]
+    },
+    "heal_vial": {
+      "name": "Heal Vial",
+      "texts": [
+        "Use on item to give it +3 Heal."
+      ]
+    },
+    "poison_vial": {
+      "name": "Poison Vial",
+      "texts": [
+        "Use on item to give it +1 Poison"
+      ]
+    },
+    "shield_vial": {
+      "name": "Shield Vial",
+      "texts": [
+        "Use on item to give it +3 Shield."
+      ]
+    },
+    "time_vial": {
+      "name": "Time Vial",
+      "texts": [
+        "Use on item to give it -0.2s cooldown."
+      ]
+    },
+    "morph_vial": {
+      "name": "Morph Vial",
+      "texts": [
+        "Use on item to transform it into a random item of the same rarity. (keeps star-level)"
+      ]
+    },
+    "morph_potion": {
+      "name": "Morph Potion",
+      "texts": [
+        "Use on item to transform it into a random item (keeps star-level)."
+      ]
+    },
+    "beetle_potion": {
+      "name": "Beetle Potion",
+      "texts": [
+        "Use to gain +20 gold."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Cloud in a Bottle",
+      "texts": [
+        "Use to gain 8 free rerolls."
+      ]
+    },
+    "iron_potion": {
+      "name": "Iron Potion",
+      "texts": [
+        "Use on item to give it +8 Shield."
+      ]
+    },
+    "jungleblood": {
+      "name": "Jungleblood",
+      "texts": [
+        "Use on item to give it +8 Poison."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Liquid Knowledge",
+      "texts": [
+        "Gain a level."
+      ]
+    },
+    "mending_serum": {
+      "name": "Mending Serum",
+      "texts": [
+        "Use on item to give it +8 Heal."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Phantom Brew",
+      "texts": [
+        "Use on item to give it +1 Multicast."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Arcane Essence",
+      "texts": [
+        "Use on item to give it the Arcane tag."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Crystal Essence",
+      "texts": [
+        "Use on item to give it the Crystal tag."
+      ]
+    },
+    "elf_essence": {
+      "name": "Elven Essence",
+      "texts": [
+        "Use on item to give it the Elven tag."
+      ]
+    },
+    "flame_essence": {
+      "name": "Flame Essence",
+      "texts": [
+        "Use on item to give it the Flame tag."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Dragon Essence",
+      "texts": [
+        "Use on item to give it the Dragon tag."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Fairy Essence",
+      "texts": [
+        "Use on item to give it the Fairy tag."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Vampire Essence",
+      "texts": [
+        "Use on item to give it the Vampire tag."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Goblin Essence",
+      "texts": [
+        "Use on item to give it the Goblin tag."
+      ]
+    },
+    "frost_essence": {
+      "name": "Frosty Essence",
+      "texts": [
+        "Use on item to give it the Frosty tag."
+      ]
+    },
+    "holy_essence": {
+      "name": "Holy Essence",
+      "texts": [
+        "Use on item to give it the Holy tag."
+      ]
+    },
+    "moon_essence": {
+      "name": "Moon Essence",
+      "texts": [
+        "Use on item to give it the Moon tag."
+      ]
+    },
+    "witch_essence": {
+      "name": "Witch Essence",
+      "texts": [
+        "Use on item to give it the Witch tag."
+      ]
+    },
+    "storm_essence": {
+      "name": "Storm Essence",
+      "texts": [
+        "Use on item to give it the Storm tag."
+      ]
+    },
+    "dark_essence": {
+      "name": "Dark Essence",
+      "texts": [
+        "Use on item to give it the Dark tag."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Rainbow Potion",
+      "texts": [
+        "Use to gain a guaranteed lucky reroll."
+      ]
+    }
+  }
+}

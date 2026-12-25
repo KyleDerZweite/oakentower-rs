@@ -1,0 +1,8 @@
+{
+  "id": "candy_liquorice",
+  "display_name": "Liquorice",
+  "boosts": "Shield",
+  "effect": "+2 × C",
+  "cost": 10,
+  "description": "Liquorice is a candy in Oaken Tower that boosts Shield (+2 × C), costing 10 gold."
+}

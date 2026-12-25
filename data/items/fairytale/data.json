@@ -1,0 +1,42 @@
+{
+  "id": "fairytale",
+  "display_name": "Fairytale",
+  "locale_key": "fairytale",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spell", "Fairy"],
+  "packs": ["Holy", "Fairy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4,
+      "cost": 25,
+      "damage": 0,
+      "heal": 7
+    },
+    "1": {
+      "cooldown": 4,
+      "cost": 75,
+      "damage": 0,
+      "heal": 14
+    },
+    "2": {
+      "cooldown": 4,
+      "cost": 150,
+      "damage": 0,
+      "heal": 28
+    },
+    "3": {
+      "cooldown": 4,
+      "cost": 300,
+      "damage": 0,
+      "heal": 56
+    }
+  },
+  "abilities": {
+    "0": "When another Spell triggers, trigger this.",
+    "1": "When another Spell triggers, trigger this. Every second trigger, gain +1 Bonus Heal.",
+    "2": "When another Spell triggers, trigger this. Every second trigger, gain +2 Bonus Heal.",
+    "3": "When another Spell triggers, trigger this and permanently gain +2 Heal."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "ace_of_spades",
+  "display_name": "Ace of Spades",
+  "locale_key": "ace_of_spades",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Card"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 10,
+      "damage": 30
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 30,
+      "damage": 60
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 60,
+      "damage": 120
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 120,
+      "damage": 240
+    }
+  },
+  "abilities": {
+    "0": "When another Card triggers, trigger this.",
+    "1": "When another Card triggers, trigger this twice.",
+    "2": "When another Card triggers, trigger this thrice.",
+    "3": "When another Card triggers, trigger this thrice and gain +1 damage permanently."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "melee",
+  "display_name": "Melee Slot",
+  "category": "Conditional",
+  "applies_to": "Melee items",
+  "effect": "+25% melee damage",
+  "scaling": "None",
+  "description": "The Melee Slot is a tower slot in Oaken Tower. A melee item placed in it deals 25% more damage."
+}

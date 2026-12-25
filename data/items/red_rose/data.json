@@ -1,0 +1,42 @@
+{
+  "id": "red_rose",
+  "display_name": "Red Rose",
+  "locale_key": "red_rose",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Artifact", "Vampire"],
+  "packs": ["Vampire"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 2,
+      "cooldown": 3,
+      "cost": 35,
+      "damage": 0
+    },
+    "1": {
+      "bleed": 4,
+      "cooldown": 3,
+      "cost": 105,
+      "damage": 0
+    },
+    "2": {
+      "bleed": 8,
+      "cooldown": 3,
+      "cost": 210,
+      "damage": 0
+    },
+    "3": {
+      "bleed": 16,
+      "cooldown": 3,
+      "cost": 420,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "Your Lifesteal grants 20% as permanent Max Health.",
+    "1": "Your Lifesteal grants 30% as permanent Max Health.",
+    "2": "Your Lifesteal grants 40% as permanent Max Health.",
+    "3": "Your Lifesteal grants 80% as permanent Max Health."
+  }
+}

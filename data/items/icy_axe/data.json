@@ -1,0 +1,40 @@
+{
+  "id": "icy_axe",
+  "display_name": "Icy Axe",
+  "locale_key": "icy_axe",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Frosty"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.6,
+      "cost": 20,
+      "crit": 50,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 3.6,
+      "cost": 60,
+      "crit": 100,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 3.6,
+      "cost": 120,
+      "crit": 200,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 3.6,
+      "cost": 240,
+      "crit": 400,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "2": "On First Trigger: Trigger this an extra time.",
+    "3": "On First Trigger: Trigger this 2 extra times."
+  }
+}

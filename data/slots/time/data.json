@@ -1,0 +1,9 @@
+{
+  "id": "time",
+  "display_name": "Time Slot",
+  "category": "Daily effect",
+  "applies_to": "Any item",
+  "effect": "5% lower cooldown each day",
+  "scaling": "Daily",
+  "description": "The Time Slot is a tower slot in Oaken Tower. Each day it permanently reduces the cooldown of the item placed in it by 5%, compounding over the run."
+}

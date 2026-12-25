@@ -1,0 +1,33 @@
+{
+  "id": "artifact",
+  "display_name": "Artifact",
+  "item_count": 26,
+  "items": [
+    "anvil",
+    "candle",
+    "cauldron",
+    "cursed_tiara",
+    "dream_catcher",
+    "flare",
+    "frog_idol",
+    "goblet",
+    "harp",
+    "hoard",
+    "holy_sigil",
+    "lost_fragment",
+    "lucky_clover",
+    "midas_goblet",
+    "mug_of_bock",
+    "pandoras_box",
+    "piggy_bank",
+    "potion_belt",
+    "red_rose",
+    "shard_pouch",
+    "spyglass",
+    "the_pyramid",
+    "treasure_chest",
+    "wardbinder",
+    "warhorn",
+    "whetstone"
+  ]
+}

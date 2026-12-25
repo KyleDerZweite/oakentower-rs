@@ -1,0 +1,17 @@
+{
+  "id": "amulet",
+  "display_name": "Amulet",
+  "item_count": 10,
+  "items": [
+    "amber",
+    "crimson_amulet",
+    "cursed_garnet",
+    "dark_necklace",
+    "frozen_jaw",
+    "jade",
+    "lapis_lazuli",
+    "lily_pad_charm",
+    "nightquill",
+    "time_pendant"
+  ]
+}

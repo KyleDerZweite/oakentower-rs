@@ -1,0 +1,39 @@
+{
+  "id": "crimson_amulet",
+  "display_name": "Crimson Amulet",
+  "locale_key": "crimson_amulet",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Amulet", "Vampire"],
+  "packs": ["Vampire"],
+  "availability": "shop_pool",
+  "intrinsic_lifesteal": true,
+  "star_stats": {
+    "0": {
+      "cooldown": 6,
+      "cost": 45,
+      "damage": 55
+    },
+    "1": {
+      "cooldown": 6,
+      "cost": 135,
+      "damage": 110
+    },
+    "2": {
+      "cooldown": 6,
+      "cost": 270,
+      "damage": 220
+    },
+    "3": {
+      "cooldown": 6,
+      "cost": 540,
+      "damage": 440
+    }
+  },
+  "abilities": {
+    "0": "When another item Lifesteals, trigger this.",
+    "1": "When another item Lifesteals, trigger this twice.",
+    "2": "When another item Lifesteals, trigger this 3 times.",
+    "3": "When another item Lifesteals, trigger this 4 times and permanently gain +100 Max Health."
+  }
+}

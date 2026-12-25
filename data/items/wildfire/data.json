@@ -1,0 +1,40 @@
+{
+  "id": "wildfire",
+  "display_name": "Wildfire",
+  "locale_key": "wildfire",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Flame"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "burn": 4,
+      "cooldown": 3.7,
+      "cost": 20,
+      "damage": 0
+    },
+    "1": {
+      "burn": 8,
+      "cooldown": 3.7,
+      "cost": 60,
+      "damage": 0
+    },
+    "2": {
+      "burn": 16,
+      "cooldown": 3.7,
+      "cost": 120,
+      "damage": 0
+    },
+    "3": {
+      "burn": 32,
+      "cooldown": 3.7,
+      "cost": 240,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Permanently gain +1 Burn.",
+    "3": "On Trigger: Permanently gain +2 Burn."
+  }
+}

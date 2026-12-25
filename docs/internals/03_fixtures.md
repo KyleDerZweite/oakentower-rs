@@ -26,11 +26,11 @@ guessed):
 | Area | Required | Optional (nice-to-have) |
 | --- | --- | --- |
 | Metadata | `schema_version` (`1`), `meta.game_version`, `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
-| Top-level outcome | — | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
+| Top-level outcome | N/A | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
 | Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
 | Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `item`, `stats` |
 | Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `cooldown`, `damage`, `crit_percent`, `buy_price`, `debuffs` |
-| Post-fight item `stats` | — | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
+| Post-fight item `stats` | N/A | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
 
 ## Example
 

@@ -1,0 +1,40 @@
+{
+  "id": "crescentshot",
+  "display_name": "Crescentshot",
+  "locale_key": "crescentshot",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.4,
+      "cost": 25,
+      "damage": 8,
+      "multicast": 3
+    },
+    "1": {
+      "cooldown": 3.4,
+      "cost": 75,
+      "damage": 16,
+      "multicast": 6
+    },
+    "2": {
+      "cooldown": 3.4,
+      "cost": 150,
+      "damage": 32,
+      "multicast": 12
+    },
+    "3": {
+      "cooldown": 3.4,
+      "cost": 300,
+      "damage": 64,
+      "multicast": 24
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: Gain +1 bonus damage.",
+    "3": "On Trigger: Permanently gain +2 damage."
+  }
+}

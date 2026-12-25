@@ -1,0 +1,5 @@
+{
+  "id": "poison",
+  "display_name": "Poison",
+  "description": "Deals damage equal to the current Poison stacks every second."
+}

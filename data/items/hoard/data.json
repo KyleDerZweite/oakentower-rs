@@ -1,0 +1,42 @@
+{
+  "id": "hoard",
+  "display_name": "Hoard",
+  "locale_key": "hoard",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 5.1,
+      "cost": 35,
+      "crit": 25,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 5.1,
+      "cost": 105,
+      "crit": 50,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 5.1,
+      "cost": 210,
+      "crit": 100,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 5.1,
+      "cost": 420,
+      "crit": 200,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +2 Gold and +2 sell value. (These can Crit!)",
+    "1": "On Trigger: Gain +4 Gold and +4 sell value. (These can Crit!)",
+    "2": "On Trigger: Gain +8 Gold and +8 sell value. (These can Crit!)",
+    "3": "On Trigger: Gain +16 Gold, +16 sell value and +2 Income. (These can Crit!)"
+  }
+}

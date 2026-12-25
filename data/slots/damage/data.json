@@ -1,0 +1,9 @@
+{
+  "id": "damage",
+  "display_name": "Damage Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+8 damage",
+  "scaling": "+3 every 3 days",
+  "description": "The Damage Slot is a tower slot in Oaken Tower. It grants bonus damage to the item placed in it, starting on day one and growing every few days, so a hard hitting item only gets harder."
+}

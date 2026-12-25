@@ -1,0 +1,38 @@
+{
+  "id": "lunar_codex",
+  "display_name": "Lunar Codex",
+  "locale_key": "lunar_codex",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.3,
+      "cost": 35,
+      "damage": 18
+    },
+    "1": {
+      "cooldown": 3.3,
+      "cost": 105,
+      "damage": 36
+    },
+    "2": {
+      "cooldown": 3.3,
+      "cost": 210,
+      "damage": 72
+    },
+    "3": {
+      "cooldown": 3.3,
+      "cost": 420,
+      "damage": 144
+    }
+  },
+  "abilities": {
+    "0": "When you level up, permanently gain +1 Multicast.",
+    "1": "When you level up, permanently gain +2 Multicast.",
+    "2": "When you level up, permanently gain +4 Multicast.",
+    "3": "When you level up, permanently gain +4 Multicast and +25 damage."
+  }
+}

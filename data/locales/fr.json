@@ -1,0 +1,3329 @@
+{
+  "early_access": {
+    "early_access": "Accès Anticipé",
+    "thank_you": "Merci infiniment pour votre soutien à Oaken Tower.",
+    "message": "Pendant cette phase d'Accès Anticipé, nous sommes heureux de recueillir vos retours sur les bugs, l'équilibrage et le gameplay. N'hésitez pas à rejoindre notre Discord pour nous faire part de vos impressions et suggestions.",
+    "new_packs": "NOUVEAUX PACKS",
+    "leaderboard": "CLASSEMENT",
+    "reset": "RÉINITIALISÉ",
+    "endless": "MODE",
+    "mode": "INFINI",
+    "20": "20+",
+    "perks": "ATOUTS",
+    "new_content": "NOUVEAU CONTENU POUR LA SAISON 1",
+    "enjoy": "J'espère que vous allez vous amuser !  -Solo Dev, Bocary"
+  },
+  "duos_info": {
+    "welcome_to_duos": "Bienvenue dans Duos !",
+    "duos_supporter_message2": "Grâce à votre achat du pack Supporter, vous avez obtenu un accès anticipé à Duos !",
+    "beta": "Bêta",
+    "tip1": "Dons : Vous pouvez donner des objets et des potions à votre acolyte via le portail. Le prix augmente après 3 dons.",
+    "tip2": "Jet d'œil : Vous pouvez cliquer sur le portail pour jeter un œil à la tour et à la boutique de votre acolyte.",
+    "tip3": "Voyance : Aux jours 3, 8 et 11, une rencontre Duos spéciale apparaîtra.",
+    "tip4": "Combat : Une tour aléatoire commencera et l'autre tour recommencera après pour poursuivre le combat.",
+    "tip5": "En cas de problème de synchro du jeu, le jeu se synchronisera automatiquement aux résultats de l'hôte. Merci de nous signaler les potentiels problèmes sur Discord."
+  },
+  "pack_info": {
+    "difficulty": "Difficulté",
+    "playstyle": "Style de jeu",
+    "moon": "Beaucoup de Multisort et de DGT continus.",
+    "flame": "Utilise le malus Brûlure. Les objets Feu gagnent en puissance lorsque vous appliquez Brûlure.",
+    "arcane": "Les objets Arcane sont plus efficaces lorsqu'ils appliquent plusieurs malus uniques.",
+    "elven": "Utilise le malus Poison. Possède également des variantes de tempo avec de gros dégâts instantanés.",
+    "dark": "Gros dégâts instantanés. Possède plusieurs effets \"En début de combat\" qui peuvent se déclencher plusieurs fois.",
+    "frosty": "DGT continus et coups critiques. Infliger des coups critiques et améliorer les chances de coups critiques augmentent la puissance des objets.",
+    "dragon": "Les objets ont des capacités pouvant infliger des coups critiques. La puissance augmente avec les PV. Propose également une variante Arc.",
+    "crystal": "Utilise le malus Saignement. Augment les DGT/s pendant le combat.",
+    "holy": "Beaucoup de soins. La puissance augmente en fonction des PV et permet de supprimer des malus.",
+    "storm": "Utilise le malus Électrocution. Permet d'augmenter les DGT d'Électrocution et déclencher une charge d'Électrocution.",
+    "witch": "Utilise les potions. Peut générer des potions et augmente la puissance des objets lors de l'utilisation des potions.",
+    "goblin": "Augmente les dégâts au cours du combat. Possède également une variante bombe qui peut générer des bombes supplémentaires.",
+    "fairy": "Accumule plusieurs \"types\" sur les objets Fée afin d'en améliorer les stats. Possède également une variante Livre de sorts.",
+    "vampire": "Utilise le Vol de vie. Permet de tenir plus longtemps que les adversaires et d'augmenter les DGT. Possède également une variante Horreur.\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "Stats",
+    "general": "Général",
+    "favourite_packs": "Packs favoris",
+    "items_earned_10_with": "Objets avec 10 {icon}",
+    "longest_run": "Partie la plus longue : ",
+    "10_trophy_speedrun": "Record de vitesse pour 10 {icon} :",
+    "damage_record": "Record de dégâts Oak :",
+    "ranked": "Classée solo",
+    "winrate": "Nb de victoires 10 {icon} :",
+    "average_trophies": "Moyenne de trophées :",
+    "10_trophy_runs": "Partie avec 10 {icon} :",
+    "perfect_runs": "Parties parfaites 10/10/10 :",
+    "total_runs": "Total de parties : ",
+    "highest_rank": "Classement le plus haut :"
+  },
+  "duos_seer": {
+    "seer": "Voyance",
+    "visions": "Visions",
+    "you_recieved": "Vous recevez :",
+    "visions_1": "Octroie +{stat} DGT aux objets de votre acolyte.",
+    "visions_2": "Réduit le temps de recharge des objets de votre acolyte de {stat} s.",
+    "visions_3": "Octroie +{stat} % de chances de crit. aux objets de votre acolyte.",
+    "visions_4": "Octroie à votre acolyte {stat} potions classiques aléatoires.",
+    "visions_5": "Octroie +{stat} PV max à votre acolyte.",
+    "visions_6": "Octroie +{stat} de revenus à votre acolyte.",
+    "visions_7": "Octroie à votre acolyte 1 {item}.",
+    "visions_8": "Octroie à votre acolyte {stat} objets {rarity} aléatoires.",
+    "visions_9": "Octroie à votre acolyte {stat} coffres à récompenses triples.",
+    "visions_10": "Octroie à votre acolyte {stat} coupes.",
+    "visions_11": "Octroie +{stat} de relances gratuites.",
+    "visions_12": "Octroie +{stat} de chance à votre acolyte.",
+    "visions_13": "Octroie +{stat} relances chanceuses garanties.",
+    "visions_14": "Octroie +{stat} EXP à votre acolyte.",
+    "visions_15": "Octroie +{stat} PO à votre acolyte.",
+    "visions_16": "Octroie à votre acolyte +{stat} potions de métamorphose.",
+    "visions_17": "Octroie à votre acolyte un objet commun 1 étoile.",
+    "visions_18": "Octroie à votre acolyte {stat} cadeaux aléatoires.",
+    "visions_19": "Octroie à votre acolyte {stat} copies simples d'un de ses objets.",
+    "visions_20": "Octroie à votre acolyte 1 {item}.",
+    "visions_21": "Octroie à votre acolyte {stat} fioles aléatoires.",
+    "visions_22": "Octroie à votre acolyte {stat} bonbons aléatoires.",
+    "visions_23": "Donnez à votre coéquipier : {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "Compris",
+    "info1": "Bienvenue dans Oaken Tower ! Entrez dans la boutique.",
+    "info2": "Ce sont des objets que vous pouvez acheter et placer dans votre tour.",
+    "info3": "Vous pouvez relancer la sélection d'objets ou la figer jusqu'à la manche suivante.",
+    "info4": "L'entraînement fourni de l'EXP, augmentant votre niveau. Clic droit : achat niveau complet.",
+    "info5": "Le niveau affecte la rareté des objets proposés. Placez le curseur ici pour en voir le taux !",
+    "info6": "Votre tour se bat automatiquement ! Une victoire octroie un Trophée.",
+    "info7": "En début de partie, vous perdez moins de cœurs.",
+    "info7_1": "Jour 1-2 : -1",
+    "info7_2": "Jour 3-4 : -2",
+    "info7_3": "Jour 5+ : -3",
+    "info8": "Trois objets identiques les combinent en un objet 1 étoile. Deux objets 1 étoile se combinent en un objet 2 étoiles.",
+    "info9": "Il existe également des façons spéciales d'obtenir de puissants objets 3 étoiles.",
+    "info10": "Bon courage, Chênelet !",
+    "info13": "ASTUCE - Maintenez Maj sur un objet pour voir son niveau d'étoile suivant. Utilisez la molette pour voir les autres niveaux."
+  },
+  "combat_log": {
+    "damage": "Dégâts: ",
+    "bleedDamage": "Dégâts Saignement: ",
+    "triggers": "Déclenchements: ",
+    "crits": "Crits: ",
+    "poison": "Poison: ",
+    "burn": "Brûlure: ",
+    "shield": "Blindage: ",
+    "bleed": "Saignement: ",
+    "heal": "Soin: ",
+    "shock": "Électrocution: ",
+    "gold": "Or: ",
+    "income": "Revenu: ",
+    "maxhp": "PV Max: ",
+    "shockDmg": "Dégâts Électro': ",
+    "cleansed": "Malus supprimés: ",
+    "generated": "Octroyés: ",
+    "total_debuff": "Dégâts totaux malus"
+  },
+  "player_titles": {
+    "oakling": "Chênelet",
+    "veteran": "Vétéran",
+    "developer": "Développeur",
+    "alibi_games": "ALIBI",
+    "playtester": "Testeur",
+    "supporter": "Supporter",
+    "season_1_bronze": "Saison 1 Bronze",
+    "season_1_silver": "Saison 1 Argent",
+    "season_1_gold": "Saison 1 Or",
+    "season_1_emerald": "Saison 1 Émeraude",
+    "season_1_diamond": "Saison 1 Diamant",
+    "season_1_master": "Saison 1 Maître",
+    "season_1_grandmaster": "Saison 1 Grand-Maître"
+  },
+  "tower_skins": {
+    "oaken_tower": "Tour de chêne",
+    "runic_tower": "Tour runique",
+    "marble_tower": "Tour de marbre",
+    "birch_tower": "Tour de bouleau"
+  },
+  "lucky_rolls": {
+    "roll1": "Tous les objets sont en solde.",
+    "roll2": "La boutique ne vend que des objets que vous possédez.",
+    "roll3": "La boutique ne vend que des objets légendaires.",
+    "roll4": "La boutique ne vend que des orbes.",
+    "roll5": "La boutique ne vend qu'un seul objet aléatoire.",
+    "roll6": "Trois objets aléatoires sont gratuits.",
+    "roll7": "La boutique ne vend que des potions.",
+    "roll8": "La boutique vend une Lame Forgée.",
+    "roll9": "La boutique ne vend que des livres de sorts.",
+    "roll10": "La boutique vend un ensemble sur mesure.",
+    "roll11": "La boutique ne vend que des amulettes.",
+    "roll12": "Vous tombez sur une chambre au trésor.",
+    "roll13": "La boutique vend un Élixir Miroir.",
+    "roll14": "La boutique vend un Breuvage Fantôme.",
+    "roll15": "La boutique vend un objet maudit.",
+    "roll16": "La boutique ne vend que des essences.",
+    "roll17": "Boutique du Chronomancien",
+    "roll18": "La boutique vend un Breuvage Forge-Couronne.",
+    "roll19": "Un bonbon ou un sort ?",
+    "roll20": "Vous avez été sage cette année.",
+    "roll21": "La boutique vend un Bâton Mimique.",
+    "roll22": "La boutique vend une Potion d'apparition.",
+    "roll23": "Boutique d'objets à charges.",
+    "roll24": "Boutique électrique.",
+    "roll25": "Boutique de Carmen.",
+    "roll26": "La boutique ne propose que des objets 1 étoile",
+    "roll27": "La boutique contient une Potion d'Éclat Stellaire.",
+    "roll28": "Butin du dragon.",
+    "roll29": "Octroie +1 Multisort aux objets",
+    "roll30": "Octroie +5 Brûlure aux objets",
+    "roll31": "Octroie +5 Poison aux objets",
+    "roll32": "Octroie +25 Soin aux objets",
+    "roll33": "Les objets ont +2 Saignement.",
+    "roll34": "La boutique contient la Boîte de Pandore",
+    "roll35": "Boutique de cartes à jouer",
+    "roll100": "Le marchand tente de vous arnaquer."
+  },
+  "ui": {
+    "timer": "Lancer le minuteur",
+    "loss_prevented": "Défaite Évitée",
+    "maintenance": "Steam effectue une maintenance de ses serveurs chaque mardi soir (mercredi matin), d'env. 00h00 à 00h30 UTC. Le mode Duo peut être instable pendant ce créneau.",
+    "add_friend": "Ajouter",
+    "fan_made": "Créé par des fans",
+    "three_star_names": "Noms alternatifs 3 étoiles.",
+    "three_star_names_tip": "Affiche des noms alternatifs pour quelques objets 3 étoiles du jeu, en hommage aux créateurs de contenu et aux membres de longue date de la communauté.",
+    "bugphobia": "Entomophobie",
+    "type_specific_buffs": "Bonus par type",
+    "temp": "temp.",
+    "10_percent": "+20 % de classement",
+    "rating_rework": "Refonte du classement",
+    "random_packs": "Packs aléatoires : +20 %",
+    "random_perks": "Atouts aléatoires : +20 %",
+    "avg_enemy_bonus": "Classement moyen des adversaires à ±500 du vôtre : ±20 %",
+    "season_begins": "Début de la saison {stat} !",
+    "rating_reset": "Les classements ont été réinitialisés.",
+    "rewards": "Récompenses :",
+    "claim": "Réclamer",
+    "disconnected": "Coéquipier déconnecté. Nouvelle tentative",
+    "reconnected": "Coéquipier reconnecté",
+    "need": "Besoin",
+    "want": "Envie ?",
+    "emote": "Ping",
+    "unavailable_in_duos": "Non-disponible en Duo",
+    "synced": "SYNCHRONISATION AVEC L'HÔTE...",
+    "pass": "Donner",
+    "waiting": "En attente...",
+    "ready": "Prêt",
+    "not_ready": "Pas prêt",
+    "host": "Hôte",
+    "text_field_input": "Saisir l'ID du salon",
+    "duos": "Duo",
+    "invite": "Inviter",
+    "create": "Créer",
+    "join": "Rejoindre",
+    "randomize_names": "Noms d'adversaire aléatoire",
+    "log": "Détails",
+    "deep_freeze": "Gel Profond",
+    "deep_freeze2": "+2 copies au pool",
+    "lucky_roll": "Coup Chanceux !",
+    "executed": "EXÉCUTÉ !",
+    "keep_rerolling": "Auto jusqu'à Coup Chanceux ?",
+    "season": "Saison",
+    "credits": "Crédits",
+    "pixel_artist": "Artiste Pixel",
+    "vfx_artist": "Artiste VFX",
+    "jack_gutmann": "Animations.",
+    "riverbird": "Objets, Interface et Arrières-plans.",
+    "alberto": "Rencontres et Icônes de Compétences.",
+    "developed_by": "Développé en solo par :",
+    "published_by": "Publié par :",
+    "packs_tip1": "Au moins 8 packs sélectionnés requis.",
+    "packs_tip2": "Si vous en choisissez moins de 8, le jeu complétera avec des packs aléatoires jusqu'à un minimum de 8.",
+    "packs_tip3": "Vous pouvez aussi choisir plus de 8 packs pour une partie plus chaotique.",
+    "perks_tip1": "Choisissez un ensemble de 4 atouts.",
+    "perks_tip2": "Un atout aléatoire vous sera attribué à chaque partie.",
+    "perks_tip3": "Après avoir débloqué tous les atouts, vous pouvez choisir un atout entièrement aléatoire, qui confère +10% de score bonus.",
+    "hdr": "HDR",
+    "titles": "Titres",
+    "available_in_full_version": "Disponible dans la version complète.",
+    "unlockable_in_full_version": "Déblocable dans la version complète.",
+    "max": "max",
+    "endless": "Mode infini",
+    "drag_item_here": "DÉPOSEZ L'OBJET ICI",
+    "top_filter": "Top",
+    "you_filter": "Vous",
+    "friends_filter": "Contacts",
+    "copy_code": "Copier code de build",
+    "paste_code": "Coller code de build",
+    "copied": "Copié !",
+    "fight_oak": "Affronter le Chêne",
+    "most_common": "Plus commun :",
+    "rating_change": "Classement : ",
+    "promoted": "Promotion !",
+    "demoted": "Rétrogradation.",
+    "avg_enemy_rating": "Moyenne Adversaires : ",
+    "none_casual": "Aucun (Classique)",
+    "none_endless": "Aucun (Infini)",
+    "enter_shop": "Entrer dans la boutique",
+    "exit_shop": "Quitter la boutique",
+    "cursor_size": "Taille du curseur",
+    "sort": "Trier",
+    "ctrl": "(ctrl)",
+    "types_this_game": "Inclus : ",
+    "missing_types": "Manquant : ",
+    "luck_info": "Probabilité de Coup Chanceux.",
+    "triple_reward": "Coffre à récompenses triples :",
+    "lvl1-2": "Niveau 1-2",
+    "lvl3-4": "Niveau 3-4",
+    "lvl5+": "Niveau 5+",
+    "victory": "VICTOIRE",
+    "defeat": "DÉFAITE",
+    "packs_ui": "Packs",
+    "perks_ui": "Atouts",
+    "hide": "Masquer",
+    "show": "Afficher",
+    "use": "Utiliser",
+    "sell": "Vendre",
+    "for": "Pour:",
+    "sells_for": "Vendre pour:",
+    "gold_coins": "Or",
+    "inventory": "Inventaire",
+    "pouch": "Sacoche",
+    "player": "Joueur",
+    "rating": "Points",
+    "rank": "Rang",
+    "page": "PAGE :",
+    "music": "MUSIQUE",
+    "sfx": "EFFETS SONORES",
+    "general": "Général",
+    "video": "Vidéo",
+    "back": "Retour",
+    "bronze": "Bronze",
+    "silver": "Argent",
+    "gold": "Or",
+    "emerald": "Émeraude",
+    "diamond": "Diamant",
+    "master": "Maître",
+    "grandmaster": "Grand-Maître",
+    "game_by_bocary": "UN JEU PAR BOCARY STUDIOS",
+    "published_by_alibi": "PUBLIÉ PAR ALIBI GAMES",
+    "casual": "Classique",
+    "ranked": "Classée",
+    "custom": "Personnalisé",
+    "start": "COMMENCER",
+    "leaderboard": "Classement",
+    "server": "Serveur : ",
+    "us_eu": "US/EU",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Plein écran",
+    "fps": "IPS",
+    "showRarityTip": "Colore les prix de la boutique selon la rareté.",
+    "showRarity": "Afficher la rareté",
+    "glow_strength": "Intensité de la lueur de rareté",
+    "showTypes": "Afficher les types",
+    "enable_hotkeys": "Activer les raccourcis",
+    "hotkeys_tip1": "[ESPACE] Continuer | [F] Figer",
+    "hotkeys_tip2": "[R] Relancer | [CTRL] Trier",
+    "hotkeys_tip3": "[T] Entraîner | [MAJ + T] Entraînement rapide",
+    "hotkeys_tip4": "[S + ClicDroit] Vente rapide objets et coffres",
+    "hotkeys_tip5": "[S + ClicGauche] Supprimer une potion",
+    "quick_use_potions": "Potions rapides",
+    "quick_use_potions_tip": "Clic droit sur une potion pour l’utiliser sur le dernier objet ciblé.",
+    "force_carmen": "Forcer Carmen en mode Classique.",
+    "epilepsy_mode": "Mode épilepsie",
+    "epilepsy_mode_tip": "Masque projectiles et effets visuels pour les personnes souffrant d'épilepsie.",
+    "level": "Niveau :",
+    "perk": "Atout",
+    "day": "Jour",
+    "continue": "CONTINUER",
+    "level_up": "Niveau supérieur",
+    "free": "Gratuit",
+    "cheap": "Prix réduit",
+    "increases_in": "Augmente dans",
+    "lucky": "Chance",
+    "trophies": "Trophées",
+    "lives": "Vies",
+    "fight": "COMBATTRE !",
+    "concede": "Abandonner",
+    "auto": "Auto.",
+    "sure": "Vraiment ?",
+    "resume": "Reprendre",
+    "settings": "Paramètres",
+    "to_menu": "Vers le menu",
+    "end_run": "Abandonner ?",
+    "collection": "Collection",
+    "history": "Historique",
+    "match_history": "Historique des parties",
+    "quit": "Quitter",
+    "other": "Autre",
+    "gameplay": "Jouabilité",
+    "accessibility": "Accessibilité",
+    "colorblind": "Mode daltonien",
+    "colorblind0": "Protanopie",
+    "colorblind1": "Deutéranopie",
+    "colorblind2": "Tritanopie",
+    "screenshake": "Secousse de l'écran",
+    "lucky_roll_effect": "Effets de Coup Chanceux",
+    "vsync": "SYNCHRO. VERTICALE",
+    "custom_mode": "Mode Personnalisé",
+    "custom_mode_tip": "Permet les parties personnalisées en mode Classique. Copiez votre build avec CTRL+C et collez celui de vos contacts avec CTRL+V pour les affronter en mode Classique.",
+    "game_cursor": "Curseur en jeu",
+    "items": "Objets",
+    "perks": "Atouts",
+    "towers": "Tours",
+    "leaders": "Monarques",
+    "sigils": "Emblèmes",
+    "per_level": "Par niveau :",
+    "better_drop_chanes": "Meilleures chances de butin.",
+    "increased_max_hp": "PV max augmentés.",
+    "income_plus_5": "Revenus +5",
+    "income": "Revenus : ",
+    "luck": "Chance : ",
+    "chest": "Coffre : ",
+    "connection_lost": "Connexion perdue",
+    "retry": "Réessayer",
+    "status_code_403": "Code de statut : 403",
+    "freeze": "Figer",
+    "train": "Entraîner",
+    "reroll": "Relancer",
+    "all": "Tout",
+    "clear": "Vider",
+    "show_prices": "afficher les prix",
+    "max_reached": "maximum atteint",
+    "favourite": "Favoris",
+    "recent": "Récent"
+  },
+  "pouch_sorting": {
+    "pin": "Épingler objets générés",
+    "move_chests": "Déplacer coffres",
+    "split": "Répartir objets",
+    "move_potions": "Déplacer potions",
+    "move_items": "Déplacer objets"
+  },
+  "encounters": {
+    "unlock": "Pour débloquer : ",
+    "perk0Name": "ALÉATOIRE",
+    "perk0Text": "Octroie un atout aléatoire à chaque partie.",
+    "perk0Unlock": "Débloquer tous les autres avantages.",
+    "perk1Name": "TEMPO",
+    "perk1Text": "Commencez avec +15 Or.",
+    "perk2Name": "INCENDIE",
+    "perk2Text": "Commencez avec un Brasier.\nJour 3 : Octroie un emplacement de Brûlure.",
+    "perk3Name": "TOXIQUE",
+    "perk3Text": "Commencez avec une Lance Affinée.\nJour 4 : Octroie un emplacement de Poison.",
+    "perk4Name": "L'ÉLU",
+    "perk4Text": "Commencez avec emplacement de Soin.\nPassif : Vos Soins peuvent être critiques, doublant leur effet.",
+    "perk5Name": "CHANCEUX",
+    "perk5Text": "Commencez avec un objet à 15 PO aléatoire.\nJour 3 et 8 : Octroie +2% de chance.",
+    "perk5Unlock": "Obtenir 10 Relances Chanceuses.",
+    "perk6Name": "TORTUE",
+    "perk6Text": "Commencez avec un emplacement de Bouclier.\nPassif : Vos Blindages peuvent être critiques, doublant leur effet.",
+    "perk6Unlock": "Acheter 30 boucliers.",
+    "perk7Name": "FRAPPE",
+    "perk7Text": "Commencez avec une Lance d'Argent. \nJour 8 : Octroie un emplacement de Multisort.",
+    "perk7Unlock": "Avoir un objet avec 99+ Multisort.",
+    "perk8Name": "TÉNÈBRES",
+    "perk8Text": "Commencez avec une Lame Crépusculaire. Jour 7 : Octroie un emplacement Nocturne.",
+    "perk8Unlock": "Obtenir le 10e Trophée avec un build Obscur intégral.",
+    "perk9Name": "HYPERGLYCÉMIE",
+    "perk9Text": "Commencez avec\n+5 PO. À partir du jour 4, octroie un bonbon.",
+    "perk9Unlock": "Obtenir un total de 30 bonbons.",
+    "perk10Name": "TRÉSOR",
+    "perk10Text": "Une fois le niveau 5 atteint : Octroie un coffre épique.\nLes coffres proposent 4 objets au lieu de 3.",
+    "perk10Unlock": "Découvrir 50 objets dans des coffres épiques.",
+    "perk11Name": "PUISSANCE",
+    "perk11Text": "Commencez avec un emplacement de Dégâts et un emplacement de Critique.",
+    "perk11Unlock": "Infliger un coup critique d'au moins 10 000 pts de dégâts.",
+    "perk12Name": "ÉLECTRIQUE",
+    "perk12Text": "Commencez avec +5 Or. Jour 3 : obtenez un emplacement Électrocution et +5 dégâts d'Électrocution.",
+    "perk12Unlock": "Augmenter vos dégâts d'Électrocution pour atteindre 300 au total en une seule partie.",
+    "perk13Name": "ARCHIMAGE",
+    "perk13Text": "Commencez avec un livre de sorts commun aléatoire.\nJour 3 : Octroie un emplacement Magique.",
+    "perk13Unlock": "Obtenez le 10e Trophée avec uniquement des sorts ou des objets magiques dans votre tour.",
+    "perk14Name": "RASSEMBLEMENT",
+    "perk14Text": "Commencez avec 3 relances gratuites. Vous aurez 3 choix de rencontre au lieu de 2.",
+    "perk14Unlock": "Essayer tous les choix de rencontre possibles.",
+    "perk15Name": "MALÉDICTION",
+    "perk15Text": "Commencez avec un Pieu du Vide.\nJour 7 : Octroie un emplacement de Malédiction.",
+    "perk15Unlock": "Obtenir le 10e Trophée avec un build Arcane intégral.",
+    "perk16Name": "RÉSERVES",
+    "perk16Text": "Commencez avec\n+5 PO. La boutique propose 8 objets au lieu de 7. ",
+    "perk16Unlock": "Acheter 500 objets.",
+    "perk17Name": "HUILE ESSENTIELLE",
+    "perk17Text": "Jour 5 : découvrez une Essence parmis deux.",
+    "perk17Unlock": "Utiliser une Essence pour donner un nouveau tag à un objet 3 fois.",
+    "perk18Name": "MÊLÉE",
+    "perk18Text": "Commencez avec un Gourdin Osseux.\nJour 3 : Octroie un emplacement de Mêlée.",
+    "perk18Unlock": "Obtenir 5 fois le 10e Trophée avec 6 objets de mêlée.",
+    "perk19Name": "ARTILLERIE",
+    "perk19Text": "Commencez avec un Arc Commun.\nJour 4 : Octroie un emplacement d'artillerie.",
+    "perk19Unlock": "Obtenir le 10e Trophée en utilisant uniquement des arcs.",
+    "perk20Name": "PROMO SURPRISE",
+    "perk20Text": "Commencez avec\n+5 PO. Aux jours 3, 8 et 11, la première boutique sera en solde.",
+    "perk20Unlock": "Acheter 50 objets en soldes.",
+    "perk21Name": "FUSION",
+    "perk21Text": "Deux objets 2 étoiles se combineront en un objet 3 étoiles. Ne fonctionne qu'une seule fois et n'est possible qu'à partir du jour 7 ({used_unused}).",
+    "perk21Unlock": "Obtenir 2 fois le 10e Trophée avec un objet 3 étoiles.",
+    "used": "Utilisé",
+    "unused": "Non utilisé",
+    "perk22Name": "CROISSANCE",
+    "perk22Text": "Commencez avec un emplacement temporel.",
+    "perk22Unlock": "Utiliser le Tonique du temps 6 fois.",
+    "perk23Name": "GAMBIT",
+    "perk23Text": "Jour 2 : Octroie un objet épique aléatoire. Vous commencez avec -20% de PV et -15 PO.",
+    "perk23Unlock": "Obtenir 10 trophées en achetant uniquement des objets épiques.",
+    "perk24Name": "Trouvaille rare",
+    "perk24Text": "Jour 3 : Découvrez un objet rare avec +1 Multisort",
+    "perk24Unlock": "Acheter 100 objets rares.",
+    "perk25Name": "PRODUCTION DE MASSE",
+    "perk25Text": "Au jour 3, les 3 premières boutiques ne contiendront que 7 exemplaires d'un objet unique.",
+    "perk25Unlock": "Obtenir le 10e Trophée avec 3 exemplaires d'un objet dans votre tour.",
+    "perk26Name": "PRÉMONITION",
+    "perk26Text": "Jour 1 : Découvrez un objet Légendaire à obtenir au jour 6.",
+    "perk26Unlock": "Obtenir le 10e Trophée en utilisant uniquement des objets Légendaires.",
+    "perk27Name": "AMITIÉS DE MIDAS",
+    "perk27Text": "Commencez avec +8 PO. Jour 4 : Octroie un emplacement Midas.",
+    "perk27Unlock": "Choisissez « Bénédiction aléatoire » auprès du roi Midas au jour 9.",
+    "perk28Name": "JEU DANGEREUX",
+    "perk28Text": "Jour 2 : Octroie un objet rare 1 étoile aléatoire. Vous commencez avec -20% de PV et -15 PO.",
+    "perk28Unlock": "Obtenir le 10e Trophée en achetant uniquement des objets rares.",
+    "perk29Name": "UN TOUR",
+    "perk29Text": "Jours 6 et 9 : Découvrez un objet aléatoire du type que vous avez le plus.",
+    "perk29Unlock": "Obtenir le 10e Trophée en achetant uniquement des objets issus d'un seul pack.",
+    "perk30Name": "RAFRAÎCHISSEMENTS",
+    "perk30Text": "Commencez avec+10 PO. Jours 5 et 8 : Découvrez une potion classique.",
+    "perk30Unlock": "Utiliser 10 potions classiques.",
+    "perk31Name": "RÉFLEXION",
+    "perk31Text": "Octroie une copie simple du premier objet que vous achetez. Commencez avec -20 PO.",
+    "perk31Unlock": "Utiliser un Élixir Miroir 3 fois.",
+    "perk999Name": "TBA",
+    "perk999Text": "TBA.",
+    "priest1Name": "Mains guérisseuses",
+    "priest1Text": "Augmente vos PV max de 85% ({hp}) et octroie 10 PO.",
+    "priest2Name": "Bénédiction",
+    "priest2Text": "Octroie +300 PV max et +10 revenus.",
+    "katya1Name": "Prends ma lance",
+    "katya1Text": "Octroie une Lance Affinée avec +10 DGT et +5 objets aléatoires.",
+    "katya2Name": "Citrons et Limes",
+    "katya2Text": "Tranchez des citrons et des citrons verts pour obtenir des PO. Faites glisser une épée, une dague ou une hache ici pour commencer.",
+    "katya2Text2": "Survoler les fruits pour les trancher.",
+    "sirdrakk1Name": "Butin du dragon",
+    "sirdrakk1Text": "Dans 1 jour : Trouvez le butin du dragon.",
+    "sirdrakk2Name": "Griffes acérées",
+    "sirdrakk2Text": "Octroie à un objet +80% de chances de crit.",
+    "blacksmith1Name": "Armure lourde",
+    "blacksmith1Text": "Commencez chaque combat avec 10% de vos PV max en Blindage.",
+    "blacksmith2Name": "Amélioration !",
+    "blacksmith2Text": "Octroie à une arme +8 dégâts et 30% de chances de crit.",
+    "homebrewer1Name": "Fioles aléatoires",
+    "homebrewer1Text": "Octroie 2 fioles aléatoires.",
+    "homebrewer2Name": "Gnôle maison",
+    "homebrewer2Text": "Octroie une Gnôle aux statistiques aléatoires.",
+    "pirate1Name": "Crochet",
+    "pirate1Text": "Octroie un Crochet avec +30% de chances de crit.",
+    "pirate2Name": "Saccage",
+    "pirate2Text": "Octroie une Coupe et +10 PO.",
+    "potionseller1Name": "Commande habituelle",
+    "potionseller1Text": "Octroie une potion de boost d'arme aléatoire.",
+    "potionseller2Name": "Commande spéciale",
+    "potionseller2Text": "Octroie une Potion de valeur (s'échange contre n'importe quel objet de la boutique).",
+    "shieldbearer1Name": "Prends mon bouclier",
+    "shieldbearer1Text": "Octroie un Sauvetage avec +1 Multisort.",
+    "shieldbearer2Name": "Maîtrise du bouclier",
+    "shieldbearer2Text": "Confère à un bouclier +1 Multisort et +10 Blindage.",
+    "traveller1Name": "Lancers gratuits",
+    "traveller1Text": "Octroie 2 relances gratuites et +2 relances gratuites chaque jour (cumulable).",
+    "traveller2Name": "Kit de voyage",
+    "traveller2Text": "Octroie 4 Nuages en fiole (+3 relances gratuites).",
+    "warrior1Name": "Affutage",
+    "warrior1Text": "Octroie +6 dégâts à vos armes de manière permanente.",
+    "warrior2Name": "Cache d'armes",
+    "warrior2Text": "Octroie 2 armes communes aléatoires.",
+    "elvenarcher1Name": "Faveur elfique",
+    "elvenarcher1Text": "Octroie un emplacement d'artillerie (les objets à distance gagnent +2 projectiles à 10 dégâts).",
+    "elvenarcher2Name": "Prends mon arc",
+    "elvenarcher2Text": "Octroie un Arc Commun avec Elfique et +4 Multisort.",
+    "elder1Name": "Savoir instantané",
+    "elder1Text": "Octroie 40 EXP.",
+    "elder2Name": "Apprendre par la pratique",
+    "elder2Text": "Octroie 16 EXP. Bonus permanent : Octroie +16 EXP chaque jour.",
+    "enchanter1Name": "Découverte d'objet",
+    "enchanter1Text": "Octroie un coffre épique.",
+    "enchanter2Name": "Enchantement",
+    "enchanter2Text": "Améliore un objet commun ou rare. (jusqu'à 2 étoiles max)",
+    "mrspook1Name": "Un bonbon ou un sort ?",
+    "mrspook1Text": "Des bonbons apparaîtront désormais dans la boutique.",
+    "mrspook2Name": "Négoce effrayante",
+    "mrspook2Text": "Octroie 2 objets Sorcier aléatoires.",
+    "potionshop1Name": "Vol à l'étalage",
+    "potionshop1Name2": "Voler",
+    "potionshop1Text": "Volez 1 potion à Mamie.",
+    "potionshop2Name": "Faire ses courses",
+    "potionshop2Text": "Une boutique proposant 7 potions.",
+    "sage1Name": "Don sacré",
+    "sage1Text": "Octroie un Sérum Apaisant et une Mots de soin avec +1 Multisort.",
+    "sage2Name": "Mains bénies",
+    "sage2Text": "Octroie un emplacement de Vitalité (convertit les Soins en PV max).",
+    "salesman1Name": "Contrat négocié",
+    "salesman1Text": "Bonus permanent : Les objets de la boutique peuvent être en soldes.",
+    "salesman2Name": "Licence tarif réduit",
+    "salesman2Text": "Octroie 15 PO. Bonus permanent : Réduit le coût des relances de 1 PO.",
+    "chronomancer1Name": "Demande d'Artéfact",
+    "chronomancer1Text": "Octroie un Pendentif Temporel avec -0,2 s de temps de recharge.",
+    "chronomancer2Name": "Demande de potion",
+    "chronomancer2Text": "Octroie un Tonique Temporel (réduit le temps de recharge d'un objet de 0,5 s de manière permanente).",
+    "cleric1Name": "Déferlement vital",
+    "cleric1Text": "Octroie +2000 PV max et restaure 2 vies.",
+    "cleric2Name": "Vitalité",
+    "cleric2Text": "Octroie +2500 PV max.",
+    "carmen1Name": "Coups Chanceux",
+    "carmen1Text": "Octroie +15% de chance (chances d'obtenir un Coup Chanceux).",
+    "carmen2Name": "Marcher sur l'eau",
+    "carmen2Text": "Réduit le temps de recharge de tous vos objets de 0,3 s.",
+    "celestia1Name": "Cadeau particulier",
+    "celestia1Text": "Octroie 15 PO et un Élixir Miroir (octroie une copie simple d'un objet).",
+    "celestia2Name": "Souhait",
+    "celestia2Text": "Améliore un objet 2 étoiles en objet 3 étoiles dans 2 jours (jour 11).",
+    "vlado1Name": "Objet maudit",
+    "vlado1Text": "Découvre un objet maudit.",
+    "vlado2Name": "Obtenir une amulette.",
+    "vlado2Text": "Octroie une Plume Nocturne 1 étoile (les effets de début de combat se déclenchent 2 fois supplémentaires).",
+    "alderos1Name": "Ascendance",
+    "alderos1Text": "Améliore un objet épique ou inférieur (jusqu'à 2 étoiles max)",
+    "alderos2Name": "Sagesse",
+    "alderos2Text": "Remplit votre tour de bonus d'emplacement aléatoires.",
+    "kingmidas1Name": "Offrande du roi",
+    "kingmidas1Text": "Octroie un Coffre aux trésor. (Se vend contre 28 PO et octroie 2 Coupes)",
+    "kingmidas2Name": "Gloire au roi",
+    "kingmidas2Text": "Payez 20 PO au roi pour choisir entre 2 bénédictions aléatoires.",
+    "midasBlessing1Name": "Bénédiction royale",
+    "midasBlessing1Text": "Octroie une Potion de valeur chaque jour.",
+    "midasBlessing2Name": "Bénédiction amicale",
+    "midasBlessing2Text": "Octroie une potion de Gouttes Royales (octroie 3 copies d'un objet de la boutique).",
+    "midasBlessing3Name": "Bénédiction de chance",
+    "midasBlessing3Text": "Octroie +10% de chance et 3 Coups Chanceux garantis.",
+    "midasBlessing4Name": "Bénédiction assomante",
+    "midasBlessing4Text": "Octroie une Coupe. Augmente fortement leurs chances d'apparition et leur octroie chaque jour des dégâts égaux à leur valeur de vente.",
+    "midasBlessing5Name": "Bénédiction corrompue",
+    "midasBlessing5Text": "Octroie un Guide Funeste avec 500 Brûlure.",
+    "midasBlessing6Name": "Bénédiction fortunée",
+    "midasBlessing6Text": "Octroie un Coffre au trésor. Ils peuvent maintenant apparaître dans la boutique.",
+    "midasBlessing7Name": "Bénédiction résonnante",
+    "midasBlessing7Text": "Octroie un Breuvage Fantôme (octroie +1 Multisort).",
+    "midasBlessing8Name": "Bénédiction vitale",
+    "midasBlessing8Text": "Octroie +750 PV max maintenant et en début de chaque jour.",
+    "midasBlessing9Name": "Bénédiction d'aiguisage",
+    "midasBlessing9Text": "Octroie +20% de chances de crit. à tous vos objets.",
+    "midasBlessing10Name": "Bénédiction du marchand",
+    "midasBlessing10Text": "Octroie 2 emplacements de Midas (augmente la valeur de vente des objets).",
+    "lyra1Name": "Gel Profond",
+    "lyra1Text": "Octroie Gel Profond. Faites glisser sur un objet pour le figer. Il persiste aux relances, et apparaît plus souvent.",
+    "lyra2Name": "Bénédiction nordique",
+    "lyra2Text": "Rend un objet Givré et octroie un Orbe Glacial.",
+    "nicholas1Name": "Des cadeaux !",
+    "nicholas1Text": "Des cadeaux apparaîtront maintenant dans la boutique.",
+    "nicholas2Name": "Roue de la Fortune",
+    "nicholas2Text": "Récompense : 8 PO. Augmente de 3 PO par lancer.",
+    "miriel1Name": "Monnaie d'ange",
+    "miriel1Text": "Ressuscitez avec 2 vies et obtenez 45 PO.",
+    "miriel2Name": "Entendez l'appel !",
+    "miriel2Text": "Ressuscitez avec 2 vies, obtenez 16 EXP et un coffre épique.",
+    "bishop1Name": "Exaltation",
+    "bishop1Text": "Octroie +7000 PV max et +15 de dégâts à tous vos objets.",
+    "bishop2Name": "Bénédiction",
+    "bishop2Text": "Octroie +6500 PV max et 3 Coups Chanceux garantis.",
+    "shadydealer1Name": "Non merci",
+    "shadydealer1Text": "Refusez l'offre et volez-lui 5 pièces d'or.",
+    "shadydealer2Name": "Écoute, gamin..",
+    "shadydealer2Text": "Perdez 15 pts de classement. Jour 23 : gagnez +30 pts de classement.",
+    "backpack_girl1Name": "Surprise du sac à dos",
+    "backpack_girl1Text": "Découvrir un objet des Batailles sac à dos (et l'ajouter à la réserve)",
+    "backpack_girl2Name": "Leçon d'emballage",
+    "backpack_girl2Text": "Permet de changer la direction des objets ayant des capacités directionnelles. Pour cela, faites un clic droit en tenant l'objet.",
+    "shady_dealer": "Marchand louche",
+    "priest": "Prêtre",
+    "blacksmith": "Forgeron",
+    "homebrewer": "Brasseur à domicile",
+    "pirate": "Pirate",
+    "potionseller": "Marchand de potion",
+    "shieldbearer": "Porte-bouclier",
+    "traveller": "Vagabond",
+    "warrior": "Guerrier",
+    "elvenarcher": "Archer elfique",
+    "elder": "Ancien",
+    "enchanter": "Enchanteur",
+    "mrspook": "M. Sursaut",
+    "potionshop": "Chez Mamie",
+    "sage": "Sage",
+    "salesman": "Vendeur",
+    "chronomancer": "Chronomancien",
+    "cleric": "Clerc",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Comte Vlado",
+    "alderos": "Maître Alderos",
+    "kingmidas": "Roi Midas",
+    "lyra": "Lyra",
+    "nicholas": "Nicholas",
+    "miriel": "Miriel",
+    "bishop": "Évêque",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya",
+    "backpack_girl": "Fille au sac à dos"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Refus",
+    "shadydealer2Tip": "Marché louche",
+    "priest1Tip": "+85% PV max",
+    "priest2Tip": "PV + revenu",
+    "katya1Tip": "Obtenir une Lance",
+    "katya2Tip": "Citrons et Limes",
+    "sirdrakk1Tip": "Butin du dragon",
+    "sirdrakk2Tip": "Crit. sur objet",
+    "blacksmith1Tip": "Gain de Blindage",
+    "blacksmith2Tip": "Amélioration d'arme",
+    "homebrewer1Tip": "Fioles aléatoires",
+    "homebrewer2Tip": "Obtenir une Gnôle",
+    "pirate1Tip": "Obtenir un Crochet",
+    "pirate2Tip": "Obtenir une Coupe",
+    "potionseller1Tip": "Amélioration d'arme",
+    "potionseller2Tip": "Potion de valeur",
+    "shieldbearer1Tip": "Obtenir un Sauvetage",
+    "shieldbearer2Tip": "Multisort sur bouclier",
+    "traveller1Tip": "Relances gratuites",
+    "traveller2Tip": "Nuages en fiole",
+    "warrior1Tip": "Dégâts d'armes",
+    "warrior2Tip": "Obtenir des armes",
+    "elvenarcher1Tip": "Emplacement Artillerie",
+    "elvenarcher2Tip": "Obtenir un Arc",
+    "elder1Tip": "EXP instantanée",
+    "elder2Tip": "EXP cumulative",
+    "enchanter1Tip": "Objet épique",
+    "enchanter2Tip": "Améliorer un rare",
+    "potionshop1Tip": "Voler une potion",
+    "potionshop2Tip": "Boutique de potions",
+    "sage1Tip": "Obtenir kit de soin",
+    "sage2Tip": "Emplacement Vitalité",
+    "salesman1Tip": "Objets soldés",
+    "salesman2Tip": "Relances moins chères",
+    "chronomancer1Tip": "Pendentif Temporel",
+    "chronomancer2Tip": "Tonique Temporel",
+    "cleric1Tip": "Restaurer vies",
+    "cleric2Tip": "PV max",
+    "carmen1Tip": "Augmenter la chance",
+    "carmen2Tip": "Réduire temps de recharge",
+    "celestia1Tip": "Copier un objet",
+    "celestia2Tip": "Améliorer un 2 étoiles",
+    "vlado1Tip": "Objet maudit",
+    "vlado2Tip": "Plume Nocturne",
+    "alderos1Tip": "Améliorer un épique",
+    "alderos2Tip": "Emplacements bonus",
+    "kingmidas1Tip": "Obtenir le Coffre",
+    "kingmidas2Tip": "Bénédiction aléatoire",
+    "lyra1Tip": "Gel Profond",
+    "lyra2Tip": "Don de Givre",
+    "miriel1Tip": "De l'or",
+    "miriel2Tip": "Un objet épique",
+    "bishop1Tip": "Améliorer les objets",
+    "bishop2Tip": "Coups Chanceux",
+    "backpack_girl1Tip": "Découvrir l'objet",
+    "backpack_girl2Tip": "Changer de direction"
+  },
+  "slot_buffs": {
+    "pandoraName": "Pandore",
+    "pandoraText1": "En début de jour : Octroie une copie simple de l'objet (sauf Boîte de Pandore).",
+    "pandoraText2": "En début de jour : Octroie {stat} copies simples de l'objet (sauf Boîte de Pandore).",
+    "bleedName": "Saignement",
+    "bleedText": "+{stat} Saignement.                                                                                                                                                 ",
+    "nightName": "Nocturne",
+    "nightText": "Effets de début de combat x2.                                                                                                                                                 ",
+    "burnName": "Brûlure",
+    "burnText": "+{stat} Brûlure\n(+2 tous les 4 jours).                                                                                                                                                 ",
+    "critName": "Critique",
+    "critText": "+{stat} chances de crit.                                                                                                                                                 ",
+    "dmgName": "Dégâts",
+    "dmgText": "+{stat} dégats\n(+3 tous les 3 jours).                                                                                                                                                 ",
+    "healName": "Soin",
+    "healText": "+{stat} Soin\n(+5 tous les 3 jours).                                                                                                                                                 ",
+    "multicastName": "Multisort",
+    "multicastText": "+1 Multisort.",
+    "poisonName": "Poison",
+    "poisonText": "+{stat} Poison\n(+2 tous les 4 jours).",
+    "shieldName": "Bouclier",
+    "shieldText": "+{stat} Blindage (+5 tous les 3 jours).",
+    "shockName": "Électrique",
+    "shockText": "+{stat} Électrocution.",
+    "magicName": "Magique",
+    "magicText": "Objet Magie ou Sort, -25% temps recharge.",
+    "hexName": "Malédiction",
+    "hexText": "+1 malus aléatoire /jour (permanent).",
+    "meleeName": "Mêlée",
+    "meleeText": "Objet de mêlée, +25% de dégats.",
+    "vitalityName": "Vitalité",
+    "vitalityText": "Les 3 premiers Soins s'ajoutent aux PV max",
+    "artilleryName": "Artillerie",
+    "artilleryText": "Objet à distance, +2 projectiles à 10 dégâts.",
+    "midasSlotName": "Midas",
+    "midasSlotText": "Chaque jour, valeur +25 PO.",
+    "wildSlotName": "Joker",
+    "wildSlotText": "Chaque jour, transforme en un objet aléatoire.",
+    "timeSlotName": "Temporel",
+    "timeSlotText": "-5% temps recharge /jour (permanent)",
+    "lifestealName": "Emplacement Vol de vie",
+    "lifestealText": "+ Vol de vie",
+    "frogName": "Emplacement Grenouille",
+    "frogText": "En début de combat : Octroie une amélioration spécifique au type."
+  },
+  "rarities": {
+    "common": "Commun",
+    "rare": "Rare",
+    "epic": "Épique",
+    "legendary": "Légendaire",
+    "cursed": "Maudit",
+    "forged": "Forgé",
+    "special": "Spécial"
+  },
+  "types": {
+    "shard": "Éclat",
+    "types": "Types",
+    "mixed": "Multiple",
+    "all": "Tout",
+    "arcane": "Arcane",
+    "crystal": "Cristal",
+    "dark": "Obscur",
+    "elven": "Elfique",
+    "flame": "Feu",
+    "frosty": "Givre",
+    "holy": "Sacré",
+    "moon": "Lunaire",
+    "neutral": "Neutre",
+    "other": "Autre",
+    "random": "Aléatoire",
+    "storm": "Tempête",
+    "witch": "Sorcier",
+    "artifact": "Artéfact",
+    "amulet": "Amulette",
+    "warfare": "Guerre",
+    "axe": "Hache",
+    "orb": "Orbe",
+    "bow": "Arc",
+    "candy": "Bonbon",
+    "dagger": "Dague",
+    "light": "Léger",
+    "mace": "Masse",
+    "material": "Matériau",
+    "medium": "Moyen",
+    "potion": "Potion",
+    "vial": "Fiole",
+    "essence": "Essence",
+    "lesser_potion": "Potion mineure",
+    "major_potion": "Potion majeure",
+    "present": "Cadeau",
+    "relic": "Relique",
+    "shield": "Bouclier",
+    "spear": "Lance",
+    "spell": "Sort",
+    "magic": "Magie",
+    "sword": "Épée",
+    "dragon": "Dragon",
+    "ring": "Anneau",
+    "goblin": "Gobelin",
+    "fairy": "Fée",
+    "card": "Carte",
+    "vampire": "Vampire",
+    "wind": "Vent"
+  },
+  "effects": {
+    "poison": "Poison : Inflige X dégâts/s.",
+    "crit": "Critique :% de chances de dégâts x2.",
+    "burn": "Brûlure : Inflige X dégâts toutes les 0,5 secondes (diminue à chaque fois).",
+    "shield": "Blindage : Bloque X dégâts (hors Poison).",
+    "bleed": "Saignement : Inflige des dégâts supplémentaires de *Saignement* à chaque impact.",
+    "heal": "Soin :\nRestaure X PV.",
+    "multicast": "Multisort :\nLes objets se déclenchent \nX fois supplémentaires",
+    "shock": "Électrocution : Inflige {dmg} dégâts/s (diminue à chaque fois).",
+    "charges": "Charges :\nLes effets de l'objet ne se déclenchent que X fois.",
+    "startofday": "Les effets de début de journée fonctionnent depuis l'inventaire.",
+    "lifesteal": "Vol de vie : Restaure des PV équivalents à 50 % des DGT physiques.",
+    "type": "Type : Tags de pack comme Sacré, Elfique, etc.",
+    "other": "Autre : Objets ayant un nom différent de celui-ci."
+  },
+  "effect_keywords": {
+    "poison": "Poison|Empoisonneurs|Empoisonneur",
+    "crit": "Critique|Critiques|Crit",
+    "burn": "Brûlure|Brûleurs|Brûlé",
+    "shield": "Blindage",
+    "bleed": "Saignement",
+    "heal": "Soin",
+    "multicast": "Multisort",
+    "shock": "Électrocution",
+    "charges": "Charges|Charge",
+    "startofday": "Début de journée|début de journée",
+    "lifesteal": "Vol de vie",
+    "type": "Type|Types",
+    "ontrigger": "Déclenchement|Après déclenchement",
+    "startofcombat": "En début de combat",
+    "oncrit": "En cas de coup Critique|En cas de réussite Critique",
+    "other": "Autre|Autres"
+  },
+  "type_keywords": {
+    "shard": "Éclat|Éclats",
+    "types": "Types",
+    "mixed": "Multiple",
+    "all": "Tout",
+    "arcane": "Arcane",
+    "crystal": "Cristal",
+    "dark": "Obscur|Obscurs",
+    "elven": "Elfique",
+    "flame": "Feu",
+    "frosty": "Givre",
+    "holy": "Sacré",
+    "moon": "Lunaire",
+    "neutral": "Neutre",
+    "other": "Autre",
+    "random": "Aléatoire",
+    "storm": "Tempête",
+    "witch": "Sorcier",
+    "artifact": "Artéfact",
+    "amulet": "Amulette",
+    "warfare": "Guerre",
+    "axe": "Hache|Haches",
+    "orb": "Orbe",
+    "bow": "Arc|Arcs",
+    "candy": "Bonbon|Bonbons",
+    "dagger": "Dague|Dagues",
+    "light": "Léger",
+    "mace": "Masse|Masses",
+    "material": "Matériau",
+    "medium": "Moyen",
+    "potion": "Potion|Potions",
+    "vial": "Fiole|Fioles",
+    "essence": "Essence",
+    "lesser_potion": "Potion mineure|Potions mineures",
+    "major_potion": "Potion majeure",
+    "present": "Cadeau|Cadeaux",
+    "relic": "Relique",
+    "shield": "Bouclier|Boucliers",
+    "spear": "Lance|Lances",
+    "spell": "Sort",
+    "magic": "Magie",
+    "sword": "Épée|Épées",
+    "dragon": "Dragon",
+    "ring": "Anneau",
+    "goblin": "Gobelin",
+    "fairy": "Fée",
+    "card": "Carte|Cartes",
+    "vampire": "Vampire",
+    "wind": "Vent"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Explosion aérienne",
+      "texts": [
+        "Après déclenchement : Octroie +2 DGT bonus.",
+        "Après déclenchement : Octroie +4 DGT bonus.",
+        "Après déclenchement : Octroie +8 DGT bonus.",
+        "Après déclenchement : Octroie +15 DGT de manière permanente."
+      ]
+    },
+    "stake": {
+      "name": "Pieu",
+      "texts": [
+        "",
+        "",
+        "2 fois l'effet Vol de vie.",
+        "5 fois l'effet Vol de vie."
+      ]
+    },
+    "dread": {
+      "name": "Horreur",
+      "texts": [
+        "Tous les 2 déclenchements : Octroie +1 DGT de manière permanente.",
+        "Tous les 2 déclenchements : Octroie +2 DGT de manière permanente.",
+        "Tous les 2 déclenchements : Octroie de manière permanente +2 DGT à vos Horreurs.",
+        "Après déclenchement : Octroie de manière permanente +2 DGT à vos Horreurs."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Lame ensanglantée",
+      "texts": [
+        "En cas de coup Critique : Vol de vie une fois supplémentaire.",
+        "En cas de coup Critique : Vol de vie 2 fois supplémentaires.",
+        "En cas de coup Critique : Vol de vie 3 fois supplémentaires.",
+        "En cas de coup Critique : Vol de vie 5 fois supplémentaires."
+      ]
+    },
+    "blood_pact": {
+      "name": "Pacte de sang",
+      "texts": [
+        "Après déclenchement : Octroie +1 DGT à vos objets Vampire de manière permanente.",
+        "Après déclenchement : Octroie +2 DGT à vos objets Vampire de manière permanente.",
+        "Après déclenchement : Octroie +4 DGT à vos objets Vampire de manière permanente.",
+        "Après déclenchement : Octroie +10 DGT à vos objets Vampire de manière permanente."
+      ]
+    },
+    "red_rose": {
+      "name": "Rose rouge",
+      "texts": [
+        "Passif : Octroie 20 % du Vol de vie en PV max de manière permanente.",
+        "Passif : Octroie 30% du Vol de vie en PV max de manière permanente.",
+        "Passif : Octroie 40% du Vol de vie en PV max de manière permanente.",
+        "Passif : Octroie 80% du Vol de vie en PV max de manière permanente."
+      ]
+    },
+    "coffin": {
+      "name": "Cercueil",
+      "texts": [
+        "Après déclenchement : Octroie une Horreur.",
+        "Après déclenchement : Octroie 2 Horreurs.",
+        "Après déclenchement : Octroie 3 Horreurs et octroie à vos Horreurs +2 DGT de manière permanente.",
+        "Après déclenchement : Octroie 4 Horreurs, déclenche vos Horreurs et leur octroie +5 DGT de manière permanente."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "Miroir de Vlado",
+      "texts": [
+        "Après déclenchement : Déclenche vos Horreurs.",
+        "Après déclenchement : Déclenche vos Horreurs 2 fois.",
+        "Après déclenchement : Déclenche vos Horreurs 3 fois et leur octroie +2 DGT de manière permanente.",
+        "Après déclenchement : Déclenche vos Horreurs 4 fois et leur octroie +10 DGT de manière permanente."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Main ensanglantée",
+      "texts": [
+        "Lorsque vous appliquez Vol de vie, octroie de manière permanente +2 DGT.",
+        "Lorsque vous appliquez Vol de vie, octroie de manière permanente +4 DGT.",
+        "Lorsque vous appliquez Vol de vie, octroie de manière permanente +8 DGT.",
+        "Lorsque vous appliquez Vol de vie, octroie de manière permanente +10 DGT et +50 PV max."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Amulette écarlate",
+      "texts": [
+        "Lorsqu'un autre objet applique Vol de vie, se déclenche 1 fois.",
+        "Lorsqu'un autre objet applique Vol de vie, se déclenche 2 fois.",
+        "Lorsqu'un autre objet applique Vol de vie, se déclenche 3 fois.",
+        "Lorsqu'un autre objet applique Vol de vie, se déclenche 4 fois et octroie +100 PV max."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Tirelire cochon",
+      "texts": [
+        "Après déclenchement : De manière permanente, augmente la valeur de vente de cet objet de 3.",
+        "Après déclenchement : De manière permanente, augmente la valeur de vente de cet objet de 6.",
+        "Après déclenchement : De manière permanente, augmente la valeur de vente de cet objet de 12.",
+        "Après déclenchement : De manière permanente, augmente la valeur de vente de cet objet de 24."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Trèfle à quatre feuilles",
+      "texts": [
+        "Après déclenchement : Obtient une Relance chanceuse garantie.",
+        "Après déclenchement : Obtient 2 Relances chanceuses garanties.",
+        "Après déclenchement : Obtient 4 Relances chanceuses garanties.",
+        "Après déclenchement : Obtient 8 Relances chanceuses garanties."
+      ]
+    },
+    "pan": {
+      "name": "Poêle",
+      "texts": [
+        "Après déclenchement : De manière permanente, obtient +4 DGT par objet commun adjacent.",
+        "Après déclenchement : De manière permanente, obtient +8 DGT par objet commun adjacent.",
+        "Après déclenchement : De manière permanente, obtient +16 DGT par objet commun adjacent.",
+        "Après déclenchement : De manière permanente, obtient +32 DGT par objet commun adjacent."
+      ]
+    },
+    "goobert": {
+      "name": "Goobert",
+      "texts": [
+        "Lorsqu'un autre objet à gauche est déclenché, se déclenche 1 fois",
+        "Lorsqu'un autre objet à gauche est déclenché, se déclenche 2 fois",
+        "Lorsqu'un autre objet à gauche est déclenché, se déclenche 3 fois",
+        "Lorsqu'un autre objet à gauche est déclenché, se déclenche 4 fois et obtient +2 Blindage."
+      ]
+    },
+    "banana": {
+      "name": "Banane",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Conte de fée",
+      "texts": [
+        "Lorsqu'un autre Sort est déclenché, se déclenche 1 fois.",
+        "Lorsqu'un autre Sort est déclenché, se déclenche 1 fois. Un déclenchement sur deux, octroie +1 Soin bonus.",
+        "Lorsqu'un autre Sort est déclenché, se déclenche 1 fois. Un déclenchement sur deux, octroie +2 Soin bonus.",
+        "Lorsqu'un autre Sort est déclenché, se déclenche 1 fois et octroie +2 Soin de manière permanente."
+      ]
+    },
+    "butterflies": {
+      "name": "Papillons",
+      "texts": [
+        "",
+        "",
+        "En début de combat : obtient +2 Multisort bonus.",
+        "En début de combat : obtient +3 Multisort de manière permanente."
+      ]
+    },
+    "opal_knife": {
+      "name": "Couteau d'opale",
+      "texts": [
+        "",
+        "",
+        "Au 1er déclenchement : Se déclenche une fois supplémentaire.",
+        "Au 1er déclenchement : Se déclenche 4 fois supplémentaires."
+      ]
+    },
+    "harp": {
+      "name": "Harpe",
+      "texts": [
+        "Après déclenchement : Octroie +1 DGT bonus à vos objets avec 2 Types ou plus.",
+        "Après déclenchement : Octroie +2 DGT bonus à vos objets avec 2 Types ou plus.",
+        "Après déclenchement : Octroie +3 DGT bonus à vos objets avec 2 Types ou plus.",
+        "Après déclenchement : Octroie +2 DGT de manière permanente à vos objets avec 2 Types ou plus."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Orbe Fée",
+      "texts": [
+        "Après déclenchement : Octroie à l'objet Fée au-dessus un nouveau Type aléatoire et -5 % de temps de recharge de manière permanente.",
+        "Après déclenchement : Octroie à l'objet Fée au-dessus un nouveau Type aléatoire et -10 % de temps de recharge de manière permanente.",
+        "Après déclenchement : Octroie à l'objet Fée au-dessus un nouveau Type aléatoire et -20 % de temps de recharge de manière permanente.",
+        "Après déclenchement : Octroie à l'objet Fée au-dessus l'attribut \"Tout\" et -25 % de temps de recharge de manière permanente."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Pendentif nénuphar",
+      "texts": [
+        "Après déclenchement : Déclenche un autre objet Fée ci-dessus.",
+        "Après déclenchement : Déclenche un autre objet Fée ci-dessus 2 fois.",
+        "Après déclenchement : Déclenche un autre objet Fée ci-dessus 3 fois et octroie +10 Soin de manière permanente.",
+        "Après déclenchement : Déclenche un autre objet Fée ci-dessus 4 fois et octroie +30 Soin de manière permanente."
+      ]
+    },
+    "wasps": {
+      "name": "Guêpes",
+      "texts": [
+        "Lorsqu'un autre Sort est déclenché, obtient de manière permanente +2 DGT.",
+        "Lorsqu'un autre Sort est déclenché, obtient de manière permanente +4 DGT.",
+        "Lorsqu'un autre Sort est déclenché, obtient de manière permanente +8 DGT.",
+        "Lorsqu'un autre Sort est déclenché, obtient de manière permanente +8 DGT et se déclenche."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Bâton arc-en-ciel",
+      "texts": [
+        "En début de combat : obtient 2 nouveaux Types aléatoires de manière permanente.",
+        "En début de combat : obtient 2 nouveaux Types aléatoires de manière permanente et des améliorations spécifiques à ses Types.",
+        "En début de combat : obtient 2 nouveaux Types aléatoires de manière permanente et des améliorations spécifiques à ses Types deux fois.",
+        "Après déclenchement : obtient 2 nouveaux Types aléatoires de manière permanente et des améliorations spécifiques à ses Types."
+      ]
+    },
+    "frog_idol": {
+      "name": "Figurine grenouille",
+      "texts": [
+        "Après déclenchement : Octroie de manière permanente* à vos objets Fée des améliorations spécifiques à leurs Types.",
+        "Après déclenchement : Octroie de manière permanente* à vos objets Fée des améliorations spécifiques à leurs Types 2 fois.",
+        "Après déclenchement : Octroie de manière permanente* à vos objets Fée des améliorations spécifiques à leurs Types 3 fois.",
+        "Après déclenchement : Octroie de manière permanente* à vos objets des améliorations spécifiques à leurs Types 5 fois."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Main enchantée",
+      "texts": [
+        "Après déclenchement : Obtient une Carte aléatoire et octroie à vos Cartes +3 DGT de manière permanente.",
+        "Après déclenchement : Obtient 2 Cartes aléatoires et octroie à vos Cartes +6 DGT de manière permanente.",
+        "Après déclenchement : Obtient 3 Cartes aléatoires et octroie à vos Cartes +12 DGT de manière permanente.",
+        "Après déclenchement : Obtient 4 Cartes aléatoires et octroie à vos Cartes +25 DGT de manière permanente."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "As de pique",
+      "texts": [
+        "Lorsqu'une autre Carte est déclenchée, se déclenche 1 fois.",
+        "Lorsqu'une autre Carte est déclenchée, se déclenche 2 fois.",
+        "Lorsqu'une autre Carte est déclenchée, se déclenche 3 fois.",
+        "Lorsqu'une autre Carte est déclenchée, se déclenche 3 fois et octroie +1 DGT de manière permanente."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Deux de carreaux",
+      "texts": [
+        "Après déclenchement : Obtient +1 Blindage bonus par Carte unique.",
+        "Après déclenchement : Obtient +2 Blindage bonus par Carte unique.",
+        "Après déclenchement : Obtient +4 Blindage bonus par Carte unique.",
+        "Après déclenchement : Obtient +2 de Blindage par Carte unique de manière permanente."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Six de trèfles",
+      "texts": [
+        "Après déclenchement : Déclenche les autres Cartes adjacentes.",
+        "Après déclenchement : Déclenche les autres Cartes adjacentes 2 fois.",
+        "Après déclenchement : Déclenche les autres Cartes adjacentes 3 fois.",
+        "Après déclenchement : Déclenche vos autres Cartes 3 fois et leur octroie +2 DGT de manière permanente."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Valet de trèfle",
+      "texts": [
+        "Après déclenchement : Obtient de manière permanente +1 DGT si en contact avec la Reine de Cœur.",
+        "Après déclenchement : Obtient de manière permanente +2 DGT si en contact avec la Reine de Cœur.",
+        "Après déclenchement : Obtient de manière permanente +4 DGT si en contact avec la Reine de Cœur.",
+        "Après déclenchement : Obtient de manière permanente +5 DGT et +5 % de chances de Crit si en contact avec la Reine de Cœur."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Reine de Cœur",
+      "texts": [
+        "Après déclenchement : Obtient de manière permanente +2 Soin si en contact avec le Valet de trèfle.",
+        "Après déclenchement : Obtient de manière permanente +4 Soin si en contact avec le Valet de trèfle.",
+        "Après déclenchement : Obtient de manière permanente +8 Soin si en contact avec le Valet de trèfle.",
+        "Après déclenchement : Obtient +8 Soin et +100 PV max de manière permanente, si en contact avec le Valet de trèfle."
+      ]
+    },
+    "blue_shard": {
+      "name": "Éclat bleu",
+      "texts": [
+        "Au moment du don : Octroie à votre acolyte +{stat} relances pas chères et s'autodétruit.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Éclat violet",
+      "texts": [
+        "Au moment du don : Octroie +{stat} EXP à votre acolyte et s'autodétruit.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Éclat vert",
+      "texts": [
+        "Au moment du don : Octroie +{stat} PV max. à votre acolyte et s'autodétruit.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Éclat orange",
+      "texts": [
+        "Au moment du don : Octroie +{stat} PO à votre acolyte et s'autodétruit.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Éclat sombre",
+      "texts": [
+        "Au moment du don : Octroie +{stat} DGT aux objets de votre acolyte et s'autodétruit.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "Bouclier royal",
+      "texts": [
+        "Au moment du don : Obtient +4 de Blindage de manière permanente.",
+        "Au moment du don : Obtient +8 de Blindage de manière permanente.",
+        "Au moment du don : Obtient +16 de Blindage de manière permanente.",
+        "Au moment du don : Obtient +16 de Blindage et +16 de Soin de manière permanente."
+      ]
+    },
+    "king_s_blade": {
+      "name": "Lame royale",
+      "texts": [
+        "Au moment du don : Obtient de manière permanente +2 DGT et +2 % de chances de Crit.",
+        "Au moment du don : Obtient de manière permanente +4 DGT et +4 % de chances de Crit.",
+        "Au moment du don : Obtient de manière permanente +8 DGT et +8 % de chances de Crit.",
+        "Au moment du don : Obtient de manière permanente des DGT supplémentaires équivalents à la moitié des chances de Crit de cet objet."
+      ]
+    },
+    "glass_knife": {
+      "name": "Couteau de verre",
+      "texts": [
+        "Au moment de l'obtention : Octroie une copie à votre acolyte.",
+        "Au moment de l'obtention : Octroie une copie à votre acolyte et déclenche les effets 'Au moment du don' 2 fois.",
+        "Au moment de l'obtention : Octroie une copie à votre acolyte et déclenche les effets 'Au moment du don' 4 fois.",
+        "Au moment de l'obtention : Octroie une copie à votre acolyte. Après déclenchement : Déclenche les effets 'Au moment du don'."
+      ]
+    },
+    "silver_ring": {
+      "name": "Anneau d'argent",
+      "texts": [
+        "Après déclenchement : Obtient +1 don pas cher et +1 relance pas chère.",
+        "Après déclenchement : Obtient +2 dons pas chers et +2 relances pas chères.",
+        "Après déclenchement : Obtient +1 don gratuit et +1 relance gratuite.",
+        "Après déclenchement : Obtient +2 dons gratuits et +2 relances gratuites."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "Anneau de SilverAkcel"
+    },
+    "king_s_bow": {
+      "name": "Arc royal",
+      "texts": [
+        "Au moment du don : Réduit le temps de recharge de cet objet de 0,1 s de manière permanente.",
+        "Au moment du don : Réduit le temps de recharge de cet objet de 0,2 s de manière permanente.",
+        "Au moment du don : Réduit le temps de recharge de cet objet de 0,5 s de manière permanente et octroie +1 DGT.",
+        "Au moment du don : Obtient de manière permanente +1 DGT à tous vos Arcs."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Sacoche à éclats",
+      "texts": [
+        "Après déclenchement : Obtient un Éclat aléatoire.",
+        "Après déclenchement : Obtient 2 Éclats aléatoires.",
+        "Après déclenchement : Obtient 3 Éclats aléatoires et +1 don pas cher.",
+        "Après déclenchement : Obtient 4 Éclats aléatoires et +1 don gratuit."
+      ]
+    },
+    "whetstone": {
+      "name": "Aiguiseur",
+      "texts": [
+        "Après déclenchement : Obtient un tas de pierres. Au moment du don : Utilise un tas pour octroyer +5 DGT à vos objets de manière permanente.",
+        "Après déclenchement : Obtient 2 tas de pierres. Au moment du don : Utilise un tas pour octroyer +5 DGT à vos objets de manière permanente.",
+        "Après déclenchement : Obtient 3 tas de pierres. Au moment du don : Utilise un tas pour octroyer +5 DGT à vos objets de manière permanente.",
+        "Au moment du don : Obtient +10 DGT à vos objets de manière permanente."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Éclat prismatique",
+      "texts": [
+        "Après déclenchement : Augmente de manière permanente les futurs Éclats que vous donnerez.",
+        "Après déclenchement : Augmente de manière permanente les futurs Éclats que vous donnerez deux fois.",
+        "Après déclenchement : Augmente de manière permanente les futurs Éclats que vous donnerez trois fois.",
+        "Après déclenchement : Augmente de manière permanente les futurs Éclats que vous donnerez quatre fois."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Fiole d'éclats",
+      "texts": [
+        "Utilisez ceci pour augmenter de manière permanente les futurs Éclats et gagner 3 Éclats aléatoires.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Bâton de Recharge",
+      "texts": [
+        "Déclenchement : Octroie +1 Charge bonus à l'objet à droite.",
+        "Déclenchement : Octroie +2 Charges bonus à l'objet à droite.",
+        "Déclenchement : Octroie +1 Charge max. à l'objet à droite de manière permanente.",
+        "L'objet à droite a des Charges infinies."
+      ]
+    },
+    "warbow": {
+      "name": "Arc de Guerre",
+      "texts": [
+        "En début de combat :                    Obtient de manière permanente +2 dégâts par Arc unique.",
+        "En début de combat :                    Obtient de manière permanente +4 dégâts par Arc unique.",
+        "En début de combat :                    Obtient de manière permanente +4 dégâts et chances de Crit par Arc unique.",
+        "En début de combat :                    Obtient de manière permanente +8 dégâts, chances de Crit et Multisort par Arc unique."
+      ]
+    },
+    "launcher": {
+      "name": "Lanceur",
+      "texts": [
+        "Déclenchement : Déclenche un autre Arc aléatoire.",
+        "Déclenchement : Déclenche 2 autres Arcs aléatoires.",
+        "Déclenchement : Déclenche 3 autres Arcs aléatoires et leur octroie +2 dégâts de manière permanente.",
+        "Déclenchement : Déclenche vos autres Arcs et leur octroie +10 dégâts de manière permanente."
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Grosse Bombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Déclenchement : Obtient +150 dégâts de manière permanente."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Bombe Biochimique",
+      "texts": [
+        "",
+        "",
+        "",
+        "Déclenchement : Obtient +20 Poison de manière permanente."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Pyrobombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Déclenchement : Obtient +20 Brûlure de manière permanente."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Hachoir Rouillé",
+      "texts": [
+        "Déclenchement : Obtient +3 dégâts bonus.",
+        "Déclenchement : Obtient +6 dégâts bonus.",
+        "Déclenchement : Obtient +12 dégâts bonus.",
+        "Déclenchement : Obtient +6 dégâts de manière permanente."
+      ]
+    },
+    "honing_steel": {
+      "name": "Fusil à Aiguiser",
+      "texts": [
+        "Déclenchement : Octroie +1 dégâts bonus à vos objets.",
+        "Déclenchement : Octroie +2 dégâts bonus à vos objets.",
+        "Déclenchement : Octroie +4 dégâts bonus à vos objets.",
+        "Déclenchement : Octroie +2 dégâts à vos objets de manière permanente."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Chariot de Bombes",
+      "texts": [
+        "Déclenchement : Octroie une bombe aléatoire et +1 Charge bonus à vos bombes.",
+        "Déclenchement : Octroie 2 bombes aléatoires et +1 Charge à vos bombes de manière permanente.",
+        "Déclenchement : Octroie 3 bombes aléatoires et +2 Charges à vos bombes de manière permanente.",
+        "Déclenchement : Octroie 5 bombes aléatoires, déclenche vos bombes et leur octroie +3 Charges de manière permanente."
+      ]
+    },
+    "wrench": {
+      "name": "Clé à Molette",
+      "texts": [
+        "Déclenchement : Octroie +1 Multisort bonus à l'objet Gobelin à droite.",
+        "Déclenchement : Octroie +2 Multisort bonus à l'objet Gobelin à droite.",
+        "Déclenchement : Octroie +3 Multisort bonus à l'objet Gobelin à droite.",
+        "Déclenchement : Octroie +1 Multisort à l'objet Gobelin à droite, de manière permanente."
+      ]
+    },
+    "cannon": {
+      "name": "Canon",
+      "texts": [
+        "Faites glisser vos bombes ici pour les consommer, obtenant +1 Charge et 30% de leurs stats de manière permanente.",
+        "Faites glisser vos bombes ici pour les consommer, obtenant +2 Charges et 50% de leurs stats de manière permanente.",
+        "Faites glisser vos bombes ici pour les consommer, obtenant +3 Charges et 70% de leurs stats de manière permanente.",
+        "Faites glisser vos bombes ici pour les consommer, obtenant +4 Charges et 100% de leurs stats de manière permanente."
+      ]
+    },
+    "multitool": {
+      "name": "Multi-Outil",
+      "texts": [
+        "Déclenchement : Retire 0,5 secondes du temps de recharge de vos autres objets Gobelin.",
+        "Déclenchement : Retire 1 seconde du temps de recharge de vos autres objets Gobelin.",
+        "Déclenchement : Retire 2 secondes du temps de recharge de vos autres objets Gobelin.",
+        "Déclenchement : Déclenche   vos autres objets Gobelin."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Appel du Dragon",
+      "texts": [
+        "Déclenchement : Si vous n'avez que des Arcs uniques, déclenche vos autres Arcs 1 fois.          (peut être Critique !)",
+        "Déclenchement : Si vous n'avez que des Arcs uniques, déclenche vos autres Arcs 2 fois.          (peut être Critique !)",
+        "Déclenchement : Déclenche vos autres Arcs 3 fois.                 (peut être Critique !)",
+        "Déclenchement : Déclenche vos autres Arcs 4 fois et leur octroie de manière permanente +4 dégâts  (peut être Critique !)"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Régicide",
+      "texts": [
+        "Déclenchement : Obtient +1 dégâts de manière permanente par objet Dragon. (peut être Critique !)",
+        "Déclenchement : Obtient +2 dégâts de manière permanente par objet Dragon. (peut être Critique !)",
+        "Déclenchement : Obtient +3 dégâts de manière permanente par objet Dragon. (peut être Critique !)",
+        "En début de combat et au déclenchement : Obtient +4 dégâts de manière permanente par objet Dragon. (peut être Critique !)"
+      ]
+    },
+    "talon": {
+      "name": "Serre",
+      "texts": [
+        "En début de combat : Octroie +10% de chances de Crit à vos objets de manière permanente.",
+        "En début de combat : Octroie +20% de chances de Crit à vos objets de manière permanente.",
+        "En début de combat : Octroie +40% de chances de Crit à vos objets de manière permanente.",
+        "En début de combat : Octroie +100% de chances de Crit et   +5 dégâts à vos objets de manière permanente."
+      ]
+    },
+    "hoard": {
+      "name": "Butin",
+      "texts": [
+        "Déclenchement : Octroie +2 PO et obtient +2 PO en valeur. (peut être Critique !)",
+        "Déclenchement : Octroie +4 PO et obtient +4 PO en valeur. (peut être Critique !)",
+        "Déclenchement : Octroie +8 PO et obtient +8 PO en valeur. (peut être Critique !)",
+        "Déclenchement : Octroie +16 PO et +2 revenus, obtient +16 PO en valeur. (peut être Critique !)"
+      ]
+    },
+    "cinder_bow": {
+      "name": "Tir de Wyrm",
+      "texts": [
+        "En cas de réussite Critique d'un objet, obtient +1 dégâts bonus.",
+        "En cas de réussite Critique d'un objet, obtient +2 dégâts bonus.",
+        "En cas de réussite Critique d'un objet, obtient +4 dégâts bonus.",
+        "En cas de réussite Critique d'un objet, obtient +6 dégâts de manière permanente."
+      ]
+    },
+    "dragonbone": {
+      "name": "Os de Dragon",
+      "texts": [
+        "Déclenchement : Inflige des dégâts bonus égaux à                 la chance de Crit.",
+        "Déclenchement : Inflige des dégâts bonus égaux à                 2x la chance de Crit.",
+        "Déclenchement : Inflige des dégâts bonus égaux à                 3x la chance de Crit.",
+        "Déclenchement : Inflige des dégâts bonus égaux à                 5x la chance de Crit."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Lance draconnique",
+      "texts": [
+        "En cas de réussite Critique : Transfère ses chances de Crit de manière permanente à un autre objet à droite.",
+        "En cas de réussite Critique : Transfère 2x ses chances de Crit de manière permanente à un autre objet à droite.",
+        "En cas de réussite Critique : Transfère 3x ses chances de Crit de manière permanente à un autre objet à droite.",
+        "En cas de réussite Critique : Octroie 3x    ses chances de Crit de manière permanente à un autre objet à droite."
+      ]
+    },
+    "marrow": {
+      "name": "Carr'os",
+      "texts": [
+        "En début de combat : Obtient +1 Multisort bonus                tous les 50% de chances de Crit.",
+        "En début de combat : Obtient +2 Multisort bonus                tous les 50% de chances de Crit.",
+        "En début de combat : Obtient +3 Multisort et +2 dégâts bonus tous les 50% de chances de Crit.",
+        "En début de combat : Obtient +3 Multisort et +2 dégâts     tous les 50% de chances de Crit, de manière permanente."
+      ]
+    },
+    "blue_present": {
+      "name": "Cadeau bleu",
+      "texts": [
+        "Contient quelque chose de bleu.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "leftover_package": {
+      "name": "Colis abandonné",
+      "texts": [
+        "Contient des objets aléatoires.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "shiny_present": {
+      "name": "Cadeau brillant",
+      "texts": [
+        "Contient quelque chose de brillant.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "special_present": {
+      "name": "Cadeau spécial",
+      "texts": [
+        "Contient quelque chose de spécial.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "green_present": {
+      "name": "Cadeau vert",
+      "texts": [
+        "Contient quelque chose de vert.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "purple_present": {
+      "name": "Cadeau violet",
+      "texts": [
+        "Contient quelque chose de violet.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "red_present": {
+      "name": "Cadeau rouge",
+      "texts": [
+        "Contient quelque chose de rouge.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "fragile_present": {
+      "name": "Cadeau fragile",
+      "texts": [
+        "Contient des Fioles aléatoires.",
+        "Haha ! Vous ne pouvez pas tripler les Cadeaux. Mais ça valait le coup d'essayer.",
+        "Ça devient pénible...",
+        "QU'EST-CE QUE TU VEUX ?"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Anneau Cœur de tour",
+      "texts": [
+        "Cet objet a toujours les mêmes Types que les objets dans votre tour.",
+        "Cet objet a toujours les mêmes Types que les objets dans votre tour. En début de journée : Octroie +5 DGT de manière permanente.",
+        "Cet objet a toujours les mêmes Types que les objets dans votre tour. En début de journée : Octroie +10 DGT de manière permanente.",
+        "Cet objet a toujours les mêmes Types que les objets dans votre tour. En début de journée : Octroie +20 DGT de manière permanente et +2 Multisort."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Boîte de Pandore",
+      "texts": [
+        "Déclenchement : Octroie un emplacement de Pandore ici. (Copie un objet)",
+        "Déclenchement : Octroie ou améliore un emplacement de Pandore ici.",
+        "Déclenchement : Octroie ou améliore un emplacement de Pandore ici deux fois.",
+        "Déclenchement : Octroie ou améliore un emplacement de Pandore ici trois fois."
+      ]
+    },
+    "crook": {
+      "name": "Crosse",
+      "texts": [
+        "En cas de réussite Critique, octroie une Potion mineure aléatoire.",
+        "En cas de réussite Critique, octroie 2 Potions mineures aléatoires.",
+        "En cas de réussite Critique, octroie une Fiole aléatoire et 2 Potions mineures aléatoires.",
+        "En cas de réussite Critique, octroie 2 Potions aléatoires."
+      ]
+    },
+    "nightbloom": {
+      "name": "Éclosion Nocturne",
+      "texts": [
+        "Obtient de manière permanente +1 Blindage lorsque vous utilisez une Potion.",
+        "Obtient de manière permanente +2 Blindage lorsque vous utilisez une Potion.",
+        "Obtient de manière permanente +3 Blindage et +1 Soin lorsque vous utilisez une Potion.",
+        "Obtient de manière permanente +10 Blindage et +10 Soin lorsque vous utilisez une Potion."
+      ]
+    },
+    "brew_today": {
+      "name": "Brassage du Jour",
+      "texts": [
+        "Déclenchement : Octroie une Fiole aléatoire.",
+        "Déclenchement : Octroie 2 Fioles aléatoires.",
+        "Déclenchement : Octroie 2 Potions aléatoires.",
+        "Déclenchement : Octroie 4 Potions aléatoires de n'importe quelle catégorie."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Bâton Maléfique",
+      "texts": [
+        "Obtient +5 dégâts de manière permanente chaque fois que vous lui appliquez une Potion.",
+        "Obtient +10 dégâts de manière permanente chaque fois que vous lui appliquez une Potion.",
+        "Obtient +20 dégâts de manière permanente chaque fois que vous lui appliquez une Potion.",
+        "Obtient +50 dégâts de manière permanente chaque fois que vous lui appliquez une Potion."
+      ]
+    },
+    "simple_curses": {
+      "name": "Simples Fléaux",
+      "texts": [
+        "Déclenchement : octroie une Potion mineure aléatoire par malus unique sur cet objet.",
+        "Déclenchement : octroie deux Potions mineures aléatoires par malus unique sur cet objet.",
+        "Déclenchement : octroie une Fiole aléatoire et deux Potions mineures aléatoires par malus unique sur cet objet.",
+        "Déclenchement : octroie une Potion aléatoire par malus unique sur cet objet."
+      ]
+    },
+    "candle": {
+      "name": "Bougie",
+      "texts": [
+        "Déclenchement : +1 cire. Consommée par les Potions : Autres obj. Sorcier +2 dégâts.",
+        "Déclenchement : +2 cire. Consommée par les Potions : Autres obj. Sorcier +4 dégâts.",
+        "Déclenchement : +3 cire. Consommée par les Potions : Autres obj. Sorcier +8 dégâts.",
+        "Les Potions octroient à vos autres objets Sorcier                        +20 dégâts."
+      ]
+    },
+    "potion_belt": {
+      "name": "Porte-Potions",
+      "texts": [
+        "En début de journée : Octroie     une Fiole aléatoire.",
+        "En début de journée : Octroie         2 Fioles aléatoires.",
+        "En début de journée : Octroie         3 Potions aléatoires.",
+        "En début de journée : Octroie       10 Potions aléatoires."
+      ]
+    },
+    "cauldron": {
+      "name": "Chaudron",
+      "texts": [
+        "Obtient +1 ingrédient par Potion reçue. Déclenchement : Consomme un ingrédient, octroie une Potion aléatoire.",
+        "Obtient +1 ingrédient par Potion reçue. Déclenchement : Consomme un ingrédient, octroie 2 Potions aléatoires.",
+        "Obtient +1 ingrédient par Potion reçue. Déclenchement : Consomme un ingrédient, octroie 3 Potions aléatoires.",
+        "Déclenchement : Octroie une Potion aléatoire par objet Sorcier."
+      ]
+    },
+    "wand": {
+      "name": "Baguette",
+      "texts": [
+        "Obtient de manière permanente +1 Multisort lorsque vous lui appliquez une Potion.",
+        "Obtient de manière permanente +2 Multisort lorsque vous lui appliquez une Potion.",
+        "Obtient de manière permanente +4 Multisort lorsque vous lui appliquez une Potion.",
+        "Obtient de manière permanente +4 Multisort et +15 dégâts lorsque vous lui appliquez une Potion."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Éclair de Poche",
+      "texts": [
+        "",
+        "",
+        "Applique 2 fois l'effet Électrocution.",
+        "Applique 4 fois l'effet Électrocution."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Couteau de Survie",
+      "texts": [
+        "En début de combat : obtient +3 dégâts bonus par objet Tempête.",
+        "En début de combat : obtient +6 dégâts bonus par objet Tempête.",
+        "En début de combat : obtient +9 dégâts et +6% de chances de Crit bonus par objet Tempête.",
+        "En début de combat : obtient +15 dégâts et +15% de chances de Crit par objet Tempête,       de manière permanente."
+      ]
+    },
+    "morning_star": {
+      "name": "Morgenstern",
+      "texts": [
+        "Tous les 2 déclenchements : Augmente les dégâts d'Électrocution de 2 de manière permanente.",
+        "Tous les 2 déclenchements : Augmente les dégâts d'Électrocution de 4 de manière permanente.",
+        "Déclenchement : Augmente les dégâts d'Électrocution de 4 de manière permanente.",
+        "Déclenchement : Augmente les dégâts d'Électrocution de 10 de manière permanente."
+      ]
+    },
+    "storm_pike": {
+      "name": "Foudrelance",
+      "texts": [
+        "Déclenchement : Obtient          +1 Électrocution de manière permanente.",
+        "Déclenchement : Obtient          +2 Électrocution de manière permanente.",
+        "Déclenchement : Obtient          +3 Électrocution et augmente de 5 les dégâts d'Électrocution de manière permanente.",
+        "Déclenchement : Obtient          +4 Électrocution et augmente de 20 les dégâts d'Électrocution de manière permanente."
+      ]
+    },
+    "storm_guard": {
+      "name": "Garde-Foudre",
+      "texts": [
+        "Déclenchement : Augmente de   2 les dégâts d'Électrocution de manière permanente.",
+        "Déclenchement : Augmente de   4 les dégâts d'Électrocution de manière permanente.",
+        "Déclenchement : Augmente de 8 les dégâts d'Électrocution de manière permanente.",
+        "Déclenchement et en début de combat : Augmente de 20 les dégâts d'Électrocution de manière permanente."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Bâton de Zeus",
+      "texts": [
+        "Brûlure se déclenche 25% plus rapidement. Électrocution double son déclenchement.",
+        "Brûlure se déclenche 50% plus rapidement. Électrocution triple son déclenchement.",
+        "Brûlure se déclenche 75% plus rapidement. Électrocution quadruple son déclenchement.",
+        "Brûlure se déclenche 150% plus rapidement. Électrocution se déclenche instantanément."
+      ]
+    },
+    "tempest": {
+      "name": "Tempête",
+      "texts": [
+        "Déclenchement : Déclenche une charge d'Électrocution sur l'ennemi.",
+        "Déclenchement : Déclenche 2 charges d'Électrocution sur l'ennemi.",
+        "Déclenchement : Déclenche 3 charges d'Électrocution sur l'ennemi.",
+        "Déclenchement : Déclenche 4 charges d'Électrocution sur l'ennemi."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Hache de Diamant",
+      "texts": [
+        "Tous les 7 déclenchements de l'objet ci-dessous : obtient          +2 Saignement bonus et          +2 Électrocution bonus.",
+        "Tous les 7 déclenchements de l'objet ci-dessous : obtient          +4 Saignement bonus et          +4 Électrocution bonus.",
+        "Tous les 7 déclenchements de l'objet ci-dessous : obtient          +6 Saignement bonus et          +6 Électrocution bonus.",
+        "Déclenchement de l'objet ci-dessous : obtient                    +1 Saignement +1 Électrocution de manière permanente."
+      ]
+    },
+    "skybolt": {
+      "name": "Éclair Céleste",
+      "texts": [
+        "Se déclenche lorsque l'ennemi subit Électrocution. Ne peut pas obtenir Électrocution.",
+        "Se déclenche 2 fois lorsque l'ennemi subit Électrocution. Ne peut pas obtenir Électrocution.",
+        "Se déclenche 3 fois lorsque l'ennemi subit Électrocution.",
+        "Se déclenche 6 fois lorsque l'ennemi subit Électrocution."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Masse Arcanique",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient de manière permanente                    un malus aléatoire.",
+        "Déclenchement : Obtient de manière permanente                    2 malus aléatoires."
+      ]
+    },
+    "voidspike": {
+      "name": "Pieu du Vide",
+      "texts": [
+        "Obtient +2 dégâts bonus quand vous appliquez un malus.",
+        "Obtient +4 dégâts bonus quand vous appliquez un malus.",
+        "Obtient +8 dégâts bonus quand vous appliquez un malus.",
+        "Obtient +8 dégâts de manière permanente quand vous appliquez un malus."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Hachoir Arcanique",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient de manière permanente 2 malus aléatoires.",
+        "Déclenchement : Obtient de manière permanente 4 malus aléatoires."
+      ]
+    },
+    "wild_magic": {
+      "name": "Magie Sauvage",
+      "texts": [
+        "En début de combat : Transforme l'objet à droite en un objet simple aléatoire.",
+        "En début de combat : Transforme l'objet à droite en un objet 1 étoile aléatoire.",
+        "En début de combat : Transforme l'objet à droite en un objet 2 étoiles aléatoire.",
+        "En début de combat : Transforme l'objet à droite en un objet 3 étoiles aléatoire."
+      ]
+    },
+    "runic_shield": {
+      "name": "Bouclier Runique",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient de manière permanente un malus aléatoire.",
+        "Déclenchement : Obtient de manière permanente un malus aléatoire par objet Arcane."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Orbe Arcanique",
+      "texts": [
+        "Déclenchement : Octroie          un malus aléatoire à l'objet Arcane ci-dessous de manière permanente.",
+        "Déclenchement : Octroie            2 malus aléatoires à l'objet Arcane ci-dessous de manière permanente.",
+        "Déclenchement : Octroie            4 malus aléatoires à l'objet Arcane ci-dessous de manière permanente.",
+        "Déclenchement : Octroie            6 malus aléatoires à l'objet Arcane ci-dessous de manière permanente et le déclenche."
+      ]
+    },
+    "void_stinger": {
+      "name": "Dard Abyssal",
+      "texts": [
+        "Obtient +1 dégâts de manière permanente quand vous appliquez un malus.",
+        "Obtient +2 dégâts de manière permanente quand vous appliquez un malus.",
+        "Obtient +4 dégâts de manière permanente quand vous appliquez un malus.",
+        "Obtient +5 dégâts et un malus aléatoire de manière permanente quand vous appliquez un malus."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Tranche-Âme",
+      "texts": [
+        "En début de combat : Obtient +1 Multisort bonus par malus unique sur cet objet.",
+        "En début de combat : Obtient +2 Multisort bonus par malus unique sur cet objet.",
+        "En début de combat : Obtient +4 Multisort et +5 dégâts bonus par malus unique sur cet objet.",
+        "En début de combat : Obtient +4 Multisort et +15 dégâts de manière permanente par malus unique sur cet objet."
+      ]
+    },
+    "snowflakes": {
+      "name": "Flocons de Neige",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Réduit le temps de recharge de 0,2 s de manière permanente.",
+        "En début de combat : Réduit le temps de recharge de 0,2 s de manière permanente.          Applique 2 fois Saignement."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Couteau de Rubis",
+      "texts": [
+        "",
+        "",
+        "Au 1er déclenchement : Obtient +3 Saignement de manière permanente.",
+        "Au 1er déclenchement : Obtient +6 Saignement de manière permanente."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Dague Empoisonnée",
+      "texts": [
+        "",
+        "Déclenchement : Obtient +1 Poison bonus.",
+        "Déclenchement : Obtient +1 Poison de manière permanente.",
+        "Déclenchement : Obtient +3 Poison de manière permanente. Cet objet applique les 2 fois les malus."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Arc d'Améthyste",
+      "texts": [
+        "",
+        "",
+        "Déclenchement :                    10% de chances d'appliquer   +12 Saignement.",
+        "Déclenchement : Obtient           +1 Saignement bonus et       10% de chances d'appliquer           +12 Saignement."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Lance de Topaze",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Applique 20 Saignement.",
+        "En début de combat : Applique 40 Saignement."
+      ]
+    },
+    "amber": {
+      "name": "Ambre",
+      "texts": [
+        "Déclenchement : Déclenche un autre objet Cristal à gauche.",
+        "Déclenchement : Déclenche       2 fois un autre objet Cristal à gauche.",
+        "Déclenchement : Déclenche       3 fois un autre objet Cristal à gauche.",
+        "Déclenchement : Déclenche       3 fois un autre objet Cristal à gauche et lui octroie +1 Saignement de manière permanente."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Épée Émeraude",
+      "texts": [
+        "En début de combat : Octroie  +1 Saignement bonus à vos objets Cristal.",
+        "En début de combat : Octroie +2 Saignement bonus à vos objets Cristal.",
+        "En début de combat : Octroie +4 Saignement bonus à vos objets Cristal.",
+        "En début de combat : Octroie +4 Saignement à vos objets Cristal de manière permanente."
+      ]
+    },
+    "shardfang": {
+      "name": "Croc Fractal",
+      "texts": [
+        "Se déclenche quand un autre objet applique Saignement. Ne peut pas obtenir Saignement.",
+        "Se déclenche 2 fois quand un autre objet applique Saignement. Ne peut pas obtenir Saignement.",
+        "Se déclenche 3 fois quand un autre objet applique Saignement.",
+        "Se déclenche 4 fois et applique 5 Saignement de plus quand un autre objet applique Saignement."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Lame Nocturne",
+      "texts": [
+        "En début de combat : Obtient +7 dégâts de manière permanente.",
+        "En début de combat : Obtient +14 dégâts de manière permanente.",
+        "En début de combat : Obtient +28 dégâts de manière permanente.",
+        "En début de combat : Obtient +100 dégâts de manière permanente."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Écu Ombreux",
+      "texts": [
+        "En début de combat : Octroie 100 Blindage.",
+        "En début de combat : Octroie 200 Blindage.",
+        "En début de combat : Octroie du Blindage à hauteur de 20% de vos PV max.",
+        "En début de combat et au déclenchement : Octroie du Blindage à hauteur de 20% de vos PV max."
+      ]
+    },
+    "trident": {
+      "name": "Trident",
+      "texts": [
+        "En début de combat : Applique 5 Saignement.",
+        "En début de combat : Applique 10 Saignement.",
+        "En début de combat : Applique 20 Saignement. À l'impact, déclenche 2 fois Saignement.",
+        "En début de combat : Applique 40 Saignement. À l'impact, déclenche 4 fois Saignement."
+      ]
+    },
+    "eclipse": {
+      "name": "Éclipse",
+      "texts": [
+        "En début de combat : Obtient +4 dégâts par objet Obscur, de manière permanente.",
+        "En début de combat : Obtient +8 dégâts par objet Obscur, de manière permanente.",
+        "En début de combat : Obtient +16 dégâts par objet Obscur, de manière permanente.",
+        "En début de combat : Octroie +30 dégâts à vos objets Obscur, de manière permanente."
+      ]
+    },
+    "executioner": {
+      "name": "Bourreau",
+      "texts": [
+        "Lorsque l'ennemi n'a plus que 15 % de PV ou moins,                 il est exécuté instantanément.",
+        "Lorsque l'ennemi n'a plus que 20 % de PV ou moins,                 il est exécuté instantanément.",
+        "Lorsque l'ennemi n'a plus que 25 % de PV ou moins,                 il est exécuté instantanément.",
+        "Lorsque l'ennemi n'a plus que 40 % de PV ou moins,                 il est exécuté instantanément."
+      ]
+    },
+    "decay": {
+      "name": "Décomposition",
+      "texts": [
+        "En début de combat :                    Inflige 300 dégâts.",
+        "En début de combat :                    Inflige 600 dégâts.",
+        "En début de combat :                    Inflige 1000 dégâts                     et 100 Poison.",
+        "En début de combat :                    Inflige 2000 dégâts                     et 200 Poison."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Sombre Collier",
+      "texts": [
+        "Déclenchement : Déclenche les effets de début de combat de vos objets.",
+        "Déclenchement : Déclenche les effets de début de combat de vos objets 2 fois.",
+        "Déclenchement : Déclenche les effets de début de combat de vos objets 3 fois.",
+        "Déclenchement : Déclenche les effets de début de combat de vos objets 4 fois."
+      ]
+    },
+    "bat_wing": {
+      "name": "Aile Noctule",
+      "texts": [
+        "En début de combat : Obtient +3 Multisort de manière permanente.",
+        "En début de combat : Obtient +6 Multisort de manière permanente.",
+        "En début de combat : Obtient +12 Multisort et +25 dégâts de manière permanente.",
+        "En début de combat : Obtient des dégâts supplémentaires équivalents au Multisort de cet objet, de manière permanente."
+      ]
+    },
+    "nightfall": {
+      "name": "Nuit Tombée",
+      "texts": [
+        "En début de combat : Obtient +25 dégâts et +15% de chances de Crit, de manière permanente.",
+        "En début de combat : Obtient +50 dégâts et +30% de chances de Crit, de manière permanente.",
+        "En début de combat : Obtient +75 dégâts et +45% de chances de Crit, de manière permanente.",
+        "En début de combat : Obtient +150 dégâts et +1 Multisort, de manière permanente."
+      ]
+    },
+    "elven_shield": {
+      "name": "Bouclier Elfique",
+      "texts": [
+        "",
+        "",
+        "En début de journée : gagne définitivement +8 Poison.",
+        "En début de journée : gagne définitivement +20 Poison."
+      ]
+    },
+    "refined_spear": {
+      "name": "Lance Affinée",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +12 dégâts de manière permanente.",
+        "En début de combat et au déclenchement : Obtient +12 dégâts de manière permanente."
+      ]
+    },
+    "petal_staff": {
+      "name": "Bâton à Pétales",
+      "texts": [
+        "Aux 2 premiers déclenchements Obtient +1 Poison de manière permanente.",
+        "Aux 2 premiers déclenchements Obtient +2 Poison de manière permanente.",
+        "Aux 2 premiers déclenchements Obtient +4 Poison de manière permanente.",
+        "Déclenchement : Obtient +5 Poison de manière permanente et déclenche les dégâts de Poison sur l'ennemi."
+      ]
+    },
+    "venomstrike": {
+      "name": "Frappe Venimeuse",
+      "texts": [
+        "",
+        "",
+        "Obtient +1 Poison de manière permanente lorsque l'ennemi subit des dégâts de Poison.",
+        "Obtient +3 Poison de manière permanente lorsque l'ennemi subit des dégâts de Poison."
+      ]
+    },
+    "refined_bow": {
+      "name": "Arc Raffiné",
+      "texts": [
+        "En début de combat : Obtient +1 Multisort par autre objet Elfique.",
+        "En début de combat : Obtient +2 Multisort par autre objet Elfique.",
+        "En début de combat : Obtient +4 Multisort par autre objet Elfique.",
+        "En début de combat :                    Se déclenche indéfiniment."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Orbe Elfique",
+      "texts": [
+        "Déclenchement : Octroie          +1 Multisort (permanent) à l'objet Elfique ci-dessus. Ne peut pas obtenir Multisort.",
+        "Déclenchement : Octroie          +2 Multisort (permanent) à l'objet Elfique ci-dessus. Ne peut pas obtenir Multisort.",
+        "Déclenchement : Octroie          +4 Multisort (permanent) à l'objet Elfique ci-dessus. Ne peut pas obtenir Multisort.",
+        "Déclenchement : Octroie          +5 Multisort (permanent) à l'objet Elfique ci-dessus, et le déclenche."
+      ]
+    },
+    "venom_ring": {
+      "name": "Bague Venin",
+      "texts": [
+        "Déclenchement : Obtient +1 Poison par objet Empoisonneur, de manière permanente.",
+        "Déclenchement : Obtient +2 Poison par objet Empoisonneur, de manière permanente.",
+        "Déclenchement : Obtient +16 Poison de manière permanente.",
+        "Déclenchement : Obtient +20 Poison de manière permanente. Applique Poison deux fois."
+      ]
+    },
+    "wildfire": {
+      "name": "Brasier",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient          +1 Brûlure de manière permanente.",
+        "Déclenchement : Obtient          +2 Brûlure de manière permanente."
+      ]
+    },
+    "flare": {
+      "name": "Éclat",
+      "texts": [
+        "Déclenchement : Octroie          +1 Brûlure bonus à vos objets Brûleurs.",
+        "Déclenchement : Octroie          +2 Brûlure bonus à vos objets Brûleurs.",
+        "Déclenchement : Octroie          +4 Brûlure bonus à vos objets Brûleurs.",
+        "Déclenchement : Octroie          +2 Brûlure à vos objets Brûleurs de manière permanente."
+      ]
+    },
+    "molten_bow": {
+      "name": "Arc en Fusion",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +2 Brûlure de manière permanente.",
+        "Déclenchement : Obtient          +1 Brûlure de manière permanente."
+      ]
+    },
+    "fire_mace": {
+      "name": "Masse Enflammée",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient          +3 Brûlure de manière permanente.",
+        "Déclenchement : Obtient          +6 Brûlure de manière permanente."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Taureau Flambant",
+      "texts": [
+        "Lorsque l'ennemi est Brûlé, obtient la même valeur en Blindage bonus.",
+        "Lorsque l'ennemi est Brûlé, obtient 2 fois la même valeur en Blindage bonus.",
+        "Lorsque l'ennemi est Brûlé, applique 5 Brûlure de plus et obtient 2 fois la même valeur en Blindage bonus.",
+        "Lorsque l'ennemi est Brûlé, obtient 2 fois la même valeur en Blindage de manière permanente."
+      ]
+    },
+    "fire_orb": {
+      "name": "Orbe de Feu",
+      "texts": [
+        "Déclenchement : Octroie          +1 Brûlure à l'objet Feu à droite de manière permanente.",
+        "Déclenchement : Octroie          +2 Brûlure à l'objet Feu à droite de manière permanente.",
+        "Déclenchement : Octroie          +2 Brûlure à un autre objet Feu à droite de manière permanente, et le déclenche. ",
+        "Déclenchement : Octroie          +4 Brûlure à l'objet Feu à droite de manière permanente, et le déclenche 2 fois."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Hache Ardente",
+      "texts": [
+        "Lorsque l'ennemi est Brûlé, obtient la même valeur en dégâts bonus.",
+        "Lorsque l'ennemi est Brûlé, obtient 2 fois la même valeur en dégâts bonus.",
+        "Lorsque l'ennemi est Brûlé, obtient la même valeur en dégâts de manière permanente.",
+        "Lorsque l'ennemi est Brûlé, obtient 2 fois la même valeur en dégâts de manière permanente."
+      ]
+    },
+    "doom_guide": {
+      "name": "Guide Funeste",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +500 Brûlure bonus.",
+        "En début de combat : Obtient +500 Brûlure de manière permanente."
+      ]
+    },
+    "icy_axe": {
+      "name": "Hache Glacée",
+      "texts": [
+        "",
+        "",
+        "Au 1er déclenchement :            Se déclenche 1 fois de plus.",
+        "Au 1er déclenchement :            Se déclenche 2 fois de plus."
+      ]
+    },
+    "ice_spear": {
+      "name": "Lance Verglas",
+      "texts": [
+        "Déclenchement : Obtient           +2% de chances de Crit de manière permanente.",
+        "Déclenchement : Obtient           +4% de chances de Crit de manière permanente.",
+        "Déclenchement : Obtient           +8% de chances de Crit et +4 dégâts de manière permanente.",
+        "Déclenchement : Obtient           +16% de chances de Crit et +8 dégâts de manière permanente."
+      ]
+    },
+    "coldshot": {
+      "name": "Trait Gelé",
+      "texts": [
+        "Au déclenchement d'un autre objet Givre, se déclenche.",
+        "Au déclenchement d'un autre objet Givre, se déclenche 2 fois.",
+        "Au déclenchement d'un autre objet Givre, se déclenche 4 fois.",
+        "Au déclenchement d'un autre objet Givre, se déclenche 5 fois et obtient +5 de dégâts bonus."
+      ]
+    },
+    "glacier": {
+      "name": "Glacier",
+      "texts": [
+        "Au déclenchement d'un objet Givre, obtient +2% de chances de Crit de manière permanente.",
+        "Au déclenchement d'un objet Givre, obtient +4% de chances de Crit de manière permanente.",
+        "Au déclenchement d'un objet Givre, obtient +8% de chances de Crit et +5 dégâts de manière permanente.",
+        "Au déclenchement d'un objet Givre, obtient +16% de chances de Crit et +10 dégâts de manière permanente."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Orbe de Givre",
+      "texts": [
+        "Déclenchement : Déclenche vos autres objets Givre.",
+        "Déclenchement : Déclenche vos autres objets Givre 2 fois.",
+        "Déclenchement : Déclenche vos autres objets Givre 3 fois.",
+        "Déclenchement : Déclenche vos autres objets Givre 4 fois et leur octroie +50% de chances de Crit bonus."
+      ]
+    },
+    "frostbound": {
+      "name": "Lien Polaire",
+      "texts": [
+        "En cas de coup Critique, obtient +2 dégâts de manière permanente.",
+        "En cas de coup Critique, obtient +4 dégâts de manière permanente.",
+        "En cas de coup Critique, obtient +8 dégâts de manière permanente.",
+        "En cas de coup Critique, octroie à tous vos objets +8 dégâts de manière permanente."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Amulette Saphir",
+      "texts": [
+        "Augmente vos dégâts de coup Critique de x2 à x2.5.",
+        "Augmente vos dégâts de coup Critique de x2 à x3.",
+        "Augmente vos dégâts de coup Critique de x2 à x3.5.",
+        "Augmente vos dégâts de coup Critique de x2 à x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Étreinte Hivernale",
+      "rarity": "légendaire",
+      "texts": [
+        "En cas de coup Critique, obtient +1 Multisort bonus.",
+        "En cas de coup Critique, obtient +2 Multisort bonus.",
+        "En cas de coup Critique, obtient +2 Multisort de manière permanente.",
+        "En cas de coup Critique, obtient +2 Multisort et +2 dégâts de manière permanente."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Marteau de Paladin",
+      "texts": [
+        "Déclenchement : Si vous avez 25 charges d'un malus, en supprime 5.",
+        "Déclenchement : Si vous avez 25 charges d'un malus, en supprime 10.",
+        "Déclenchement : Supprime 15 charges de chaque malus.",
+        "Déclenchement : Supprime 20 charges de chaque malus et obtient +5 Soin de manière permanente."
+      ]
+    },
+    "divine_axe": {
+      "name": "Hache Divine",
+      "texts": [
+        "Tous les 3 déclenchements : Supprime 5 charges de chaque malus.",
+        "Tous les 3 déclenchements : Supprime 10 charges de chaque malus.",
+        "Tous les 3 déclenchements : Supprime 20 charges de chaque malus.",
+        "Déclenchement : Supprime 20 charges de chaque malus."
+      ]
+    },
+    "healing_word": {
+      "name": "Mots de Soin",
+      "texts": [
+        "Déclenchement : Obtient          +3 Soin bonus.",
+        "Déclenchement : Obtient          +6 Soin bonus.",
+        "Déclenchement : Obtient          +12 Soin bonus.",
+        "Déclenchement : Obtient          +12 Soin de manière permanente."
+      ]
+    },
+    "lightblade": {
+      "name": "Lame Lumineuse",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Octroie          +200 PV max.",
+        "Déclenchement : Octroie          +400 PV max."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Vœu du Soigneur",
+      "texts": [
+        "Un autre objet applique Soin : se déclenche.",
+        "Un autre objet applique Soin : se déclenche 2 fois.",
+        "Un autre objet applique Soin : se déclenche 3 fois et obtient   +2 Soin bonus.",
+        "Un autre objet applique Soin : se déclenche 4 fois et obtient   +3 Soin de manière permanente"
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +1 Multisort et +10 Soin de manière permanente.",
+        "En début de combat : Obtient +2 Multisort et +20 Soin de manière permanente."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Emblème Sacré",
+      "texts": [
+        "Déclenchement : Déclenche un autre objet Sacré à gauche.",
+        "Déclenchement : Déclenche un autre objet Sacré à gauche deux fois.",
+        "Déclenchement : Déclenche un autre objet Sacré à gauche trois fois.",
+        "Déclenchement : Déclenche l'objet Sacré à gauche quatre fois et lui octroie +50 Soin de manière permanente."
+      ]
+    },
+    "redemption": {
+      "name": "Rédemption",
+      "texts": [
+        "Lorsqu'un Soin est appliqué, obtient +1 dégâts et +2 Soin de manière permanente.",
+        "Lorsqu'un Soin est appliqué, obtient +2 dégâts et +4 Soin de manière permanente.",
+        "Lorsqu'un Soin est appliqué, obtient +4 dégâts et +8 Soin de manière permanente.",
+        "Lorsqu'un Soin est appliqué, obtient +4 dégâts et +8 Soin de manière permanente, puis se déclenche."
+      ]
+    },
+    "protector": {
+      "name": "Protecteur",
+      "texts": [
+        "Déclenchement : Supprime 20% de vos malus.",
+        "Déclenchement : Supprime 40% de vos malus.",
+        "Déclenchement : Supprime 60% de vos malus.",
+        "Déclenchement : Supprime 80% de vos malus."
+      ]
+    },
+    "moon_knife": {
+      "name": "Couteau Lunaire",
+      "texts": [
+        "Au moment de l'obtention : Octroie également +16 EXP.",
+        "Au moment de l'obtention : Octroie également +24 EXP.",
+        "Au moment de l'obtention : Octroie également +32 EXP.",
+        "Au moment de l'obtention : Octroie également un niveau. Déclenchement : Obtient 2 fois le niveau en dégâts permanents."
+      ]
+    },
+    "silver_lance": {
+      "name": "Lance d'Argent",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Inflige           10 dégâts supplémentaires.",
+        "Déclenchement : Inflige           30 dégats supplémentaires."
+      ]
+    },
+    "crescentshot": {
+      "name": "Tir Croissant",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient          +1 dégâts bonus.",
+        "Déclenchement : Obtient          +2 dégâts de manière permanente."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Codex Lunaire",
+      "texts": [
+        "Quand vous montez de niveau, obtient +1 Multisort de  manière permanente.",
+        "Quand vous montez de niveau, obtient +2 Multisort de manière permanente.",
+        "Quand vous montez de niveau, obtient +4 Multisort de manière permanente.",
+        "Quand vous montez de niveau, obtient +4 Multisort et            25 dégâts de manière permanente."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lapis-Lazuli",
+      "texts": [
+        "Déclenchement : Octroie à vos autres objets Lunaire +2 dégâts de manière permanente.",
+        "Déclenchement : Octroie à vos autres objets Lunaire +4 dégâts de manière permanente.",
+        "Déclenchement : Octroie à vos autres objets Lunaire +6 dégâts de manière permanente.",
+        "Déclenchement : Octroie à vos autres objets Lunaire +6 dégâts et +3% de chances de Crit de manière permanente."
+      ]
+    },
+    "high_blade": {
+      "name": "Lame Supérieure",
+      "texts": [
+        "En début de combat : Réduit son temps de recharge de          0,2 secondes par objet Lunaire de manière permanente.",
+        "En début de combat : Réduit son temps de recharge de          0,4 secondes par objet Lunaire de manière permanente.",
+        "En début de combat : Obtient +5 dégâts par objet Lunaire de manière permanente.",
+        "En début de combat : Obtient +10 dégâts par objet Lunaire de manière permanente."
+      ]
+    },
+    "moonstone": {
+      "name": "Pierre de Lune",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +2 dégâts par objet Lunaire de manière permanente.",
+        "En début de combat : Obtient +4 dégâts par objet Lunaire de manière permanente."
+      ]
+    },
+    "moonveil": {
+      "name": "Voile Lunaire",
+      "texts": [
+        "En début de combat : Octroie à vos objets Lunaire +1 Multisort bonus.",
+        "En début de combat : Octroie à vos objets Lunaire +2 Multisort bonus.",
+        "En début de combat : Octroie à vos objets Lunaire +4 Multisort bonus.",
+        "En début de combat : Octroie à vos objets Lunaire +4 Multisort de manière permanente."
+      ]
+    },
+    "bone_club": {
+      "name": "Gourdin Osseux",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Obtient          +3 dégâts de manière permanente.",
+        "Déclenchement : Obtient          +6 dégâts de manière permanente."
+      ]
+    },
+    "regular_bow": {
+      "name": "Arc Commun",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +3 dégâts de manière permanente.",
+        "En début de combat : Si c'est votre seul objet, obtient             +10 dégâts et +3 Multisort de manière permanente."
+      ]
+    },
+    "regular_goat": {
+      "name": "Juste une légende"
+    },
+    "sturdy_shield": {
+      "name": "Bouclier Solide",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +10 Blindage de manière permanente.",
+        "En début de combat et au déclenchement : Obtient          +10 Blindage de manière permanente."
+      ]
+    },
+    "chopper": {
+      "name": "Trancheuse",
+      "texts": [
+        "En début de combat : Octroie +4 dégâts à vos Haches de manière permanente.",
+        "En début de combat : Octroie +8 dégâts à vos Haches de manière permanente.",
+        "En début de combat : Octroie +16 dégâts et +10% de chances de Crit à vos Haches de manière permanente.",
+        "Déclenchement : Octroie          +16 dégâts et +10% de chances de Crit à vos Haches de manière permanente."
+      ]
+    },
+    "novice_blade": {
+      "name": "Lame du Novice",
+      "texts": [
+        "",
+        "",
+        "Déclenchement : Détruit 40% du Blindage de l'ennemi.",
+        "Déclenchement : Détruit 80% du Blindage de l'ennemi."
+      ]
+    },
+    "spyglass": {
+      "name": "Longue-Vue",
+      "texts": [
+        "Déclenchement : Octroie          +5% de chances de Crit aux objets adjacents de manière permanente.                                                                                                                                                                                    ",
+        "Déclenchement : Octroie         +10% de chances de Crit aux objets adjacents de manière permanente.                                                                                                                                                                                    ",
+        "Déclenchement : Octroie         +20% de chances de Crit aux objets adjacents de manière permanente.                                                                                                                                                                                    ",
+        "Déclenchement : Octroie         +40% de chances de Crit et          +10 dégâts aux objets adjacents de manière permanente."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Acier Acéré",
+      "texts": [
+        "En cas de réussite Critique, obtient +1 dégâts de manière permanente.",
+        "En cas de réussite Critique, obtient +2 dégâts de manière permanente.",
+        "En cas de réussite Critique, obtient +4 dégâts de manière permanente.",
+        "En cas de réussite Critique, octroie +5 dégâts à vos objets de manière permanente."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Masse à Pointes",
+      "texts": [
+        "En début de combat : Obtient +5 dégâts par Masse de manière permanente.",
+        "En début de combat : Obtient +10 dégâts par Masse de manière permanente.",
+        "En début de combat : Obtient +15 dégâts et +3% de chances de Crit par Masse de manière permanente.",
+        "En début de combat : Obtient +20 dégâts et +6% de chances de Crit par Masse de manière permanente."
+      ]
+    },
+    "brass_knife": {
+      "name": "Couteau Cuivré",
+      "texts": [
+        "Déclenchement :                    Octroie +5 PO, puis réduit ce montant de 1.",
+        "Déclenchement :                    Octroie +8 PO, puis réduit ce montant de 1.",
+        "Déclenchement :                    Octroie +12 PO et +2 revenus, puis réduit ces montants de 1.",
+        "Déclenchement :                    Octroie +15 PO et +4 revenus, puis réduit ces montants de 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Recueil de Chasse",
+      "texts": [
+        "Déclenchement : Obtient          +1 dégâts de manière permanente.",
+        "Déclenchement : Obtient          +2 dégâts de manière permanente.",
+        "Déclenchement : Obtient          +3 dégâts et +5% de chances de Crit de manière permanente.",
+        "Déclenchement : Obtient          +6 dégâts et +10% de chances de Crit de manière permanente. "
+      ]
+    },
+    "sword_techniques": {
+      "name": "Arts de l'Épée",
+      "texts": [
+        "Déclenchement : Octroie à l'Épée ci-dessous +3 dégâts et +5% de chances de Crit de manière permanente.",
+        "Déclenchement : Octroie à l'Épée ci-dessous +6 dégâts et +10% de chances de Crit de manière permanente.",
+        "Déclenchement : Octroie à l'Épée ci-dessous +10 dégâts et +15% de chances de Crit de manière permanente.",
+        "Déclenchement : Octroie à toutes vos Épées +20 dégâts et +20% de chances de Crit de manière permanente."
+      ]
+    },
+    "how_to_grow": {
+      "name": "Guide de Croissance",
+      "texts": [
+        "Déclenchement : Octroie          +3 dégâts à l'objet Elfique à droite de manière permanente",
+        "Déclenchement : Octroie          +6 dégâts à l'objet Elfique à droite de manière permanente",
+        "Déclenchement : Octroie          +12 dégâts à l'objet Elfique à droite de manière permanente",
+        "Déclenchement : Octroie          +12 dégâts à tous vos objets Elfique de manière permanente"
+      ]
+    },
+    "modern_archery": {
+      "name": "Archerie Moderne",
+      "texts": [
+        "Déclenchement : Octroie          +1 Multisort à l'Arc à gauche de manière permanente.",
+        "Déclenchement : Octroie          +2 Multisort à l'Arc à gauche de manière permanente.",
+        "Déclenchement : Octroie          +3 Multisort à tous vos Arcs de manière permanente.",
+        "Déclenchement : Octroie          +6 Multisort et +10 dégâts à tous vos Arcs de manière permanente."
+      ]
+    },
+    "goblet": {
+      "name": "Coupe",
+      "texts": [
+        "En début de journée : Augmente sa valeur de 15 PO.",
+        "En début de journée : Augmente sa valeur de 30 PO.",
+        "En début de journée : Augmente sa valeur de 60 PO                           et octroie +15 PO.",
+        "En début de journée : Augmente sa valeur de 120 PO                         et octroie +30 PO."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Coupe de Midas",
+      "texts": [
+        "En début de jour : Augmente sa valeur de 15 PO. En début de combat : Obtient des dégâts équivalents à sa valeur.",
+        "En début de jour : Augmente sa valeur de 30 PO. En début de combat : Obtient des dégâts équivalents à sa valeur.",
+        "En début de jour : Augmente sa valeur de 60 PO. En début de combat : Obtient des dégâts équivalents à sa valeur.",
+        "En début de jour : Augmente sa valeur de 120 PO et octroie 30 PO. En début de combat : Obtient sa valeur en dégâts."
+      ]
+    },
+    "log": {
+      "name": "Bûche",
+      "rarity": "Commun",
+      "texts": [
+        "Juste une bûche",
+        "Une bûche de belle taille.",
+        "Une bûche sacrément GROSSE.",
+        "Déclenchement : Inflige      1000 dégâts bonus.                   Un bon coup de bûche."
+      ]
+    },
+    "mace_study": {
+      "name": "Traité de la Masse",
+      "texts": [
+        "Déclenchement : Octroie à la Masse ci-dessous +1 Multisort bonus.",
+        "Déclenchement : Octroie à la Masse ci-dessous +2 Multisort bonus .",
+        "Déclenchement : Octroie à la Masse ci-dessous +4 Multisort bonus et +3 dégâts de manière permanente.",
+        "Déclenchement : Octroie à toutes vos Masses +4 Multisort et +3 de dégâts de manière permanente."
+      ]
+    },
+    "lifeguard": {
+      "name": "Sauvetage",
+      "texts": [
+        "Déclenchement : Supprime        2 charges de chaque malus.",
+        "Déclenchement : Supprime        5 charges de chaque malus.",
+        "Déclenchement : Supprime      10 charges de chaque malus.",
+        "Déclenchement : Supprime      30 charges de chaque malus."
+      ]
+    },
+    "noble_spear": {
+      "name": "Lance Noble",
+      "texts": [
+        "",
+        "",
+        "En début de combat : Obtient +50 dégâts de manière permanente.",
+        "En début de combat et au déclenchement : Obtient +50 dégâts de manière permanente."
+      ]
+    },
+    "hook": {
+      "name": "Crochet",
+      "texts": [
+        "En cas de réussite Critique, octroie +2 PO.",
+        "En cas de réussite Critique, octroie +4 PO.",
+        "En cas de réussite Critique, octroie +6 PO.",
+        "En cas de réussite Critique, octroie 2 Coupes."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Tome des Lames",
+      "texts": [
+        "En début de combat : Si vous possédez au moins 3 Dagues, obtient +4 Multisort bonus.",
+        "En début de combat : Si vous possédez au moins 3 Dagues, obtient +8 Multisort bonus.",
+        "En début de combat : Si vous possédez au moins 3 Dagues, obtient +16 Multisort bonus.",
+        "En début de combat : Si vous possédez au moins 3 Dagues, se déclenche indéfiniment."
+      ]
+    },
+    "bulwark": {
+      "name": "Rempart",
+      "texts": [
+        "Déclenchement : Obtient          +1 Blindage de manière permanente.",
+        "Déclenchement : Obtient          +2 Blindage de manière permanente.",
+        "Déclenchement : Obtient          +4 Blindage de manière permanente.",
+        "Déclenchement : Obtient          +8 Blindage de manière permanente. En début de combat : Se déclenche 3 fois."
+      ]
+    },
+    "nugget": {
+      "name": "Bouclier de Laiton",
+      "texts": [
+        "Tous les 3 déclenchements : Octroie 2 PO.",
+        "Tous les 3 déclenchements : Octroie 4 PO.",
+        "Tous les 3 déclenchements : Octroie 4 PO et +1 revenus.",
+        "Déclenchement : Octroie 4 PO et +1 revenus."
+      ]
+    },
+    "woodchopping": {
+      "name": "Bûcheronnage",
+      "texts": [
+        "Déclenchement : Octroie          +3 dégâts à vos Haches par Hache unique, de manière permanente.",
+        "Déclenchement : Octroie          +6 dégâts à vos Haches par Hache unique, de manière permanente.",
+        "Déclenchement : Octroie          +12 dégâts à vos Haches par Hache unique, de manière permanente.",
+        "Déclenchement : Octroie          +24 dégâts et +5% de chances de Crit à vos Haches par Hache unique (permanent)."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Invocation de Lances",
+      "texts": [
+        "Déclenchement : Octroie          une copie simple de la Lance ci-dessous.",
+        "Déclenchement : Octroie             2 copies simples de la Lance ci-dessous.",
+        "Déclenchement : Octroie             3 copies simples de la Lance ci-dessous.",
+        "Déclenchement : Octroie             6 copies simples de la Lance ci-dessous."
+      ]
+    },
+    "midas_diary": {
+      "name": "Journal de Midas",
+      "texts": [
+        "Quand cet objet ou une Dague se déclenche : Octroie 1 PO.",
+        "Quand cet objet ou une Dague se déclenche : Octroie 2 PO.",
+        "Quand cet objet ou une Dague se déclenche : Octroie 3 PO              et +1 revenus.",
+        "Quand cet objet ou une Dague se déclenche : Octroie 6 PO              et +2 revenus."
+      ]
+    },
+    "razorleaf": {
+      "name": "Feuille-Rasoir",
+      "texts": [
+        "Un autre objet Elfique se déclenche : déduit 1 seconde du temps de recharge actuel.",
+        "Un autre objet Elfique se déclenche : déduit 2 secondes du temps de recharge actuel.",
+        "Un autre objet Elfique se déclenche : obtient +1 dégâts bonus et se déclenche.",
+        "Un autre objet Elfique se déclenche : obtient +1 dégâts de manière permanente et se déclenche."
+      ]
+    },
+    "toxins": {
+      "name": "Toxines",
+      "texts": [
+        "Déclenchement : Déclenche les dégâts de Poison sur l'ennemi.",
+        "Déclenchement : Déclenche 2 fois les dégâts de Poison sur l'ennemi.",
+        "Déclenchement : Déclenche 3 fois les dégâts de Poison sur l'ennemi.",
+        "Déclenchement : Déclenche 4 fois les dégâts de Poison sur l'ennemi."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Bâton Mythique",
+      "texts": [
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, obtient +5 dégâts de manière permanente.",
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, obtient +10 dégâts de manière permanente.",
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, obtient +15 dégâts de manière permanente.",
+        "Déclenchement : Obtient          +30 dégâts et +5% de chances de Crit de manière permanente."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Gourdin Mythique"
+    },
+    "time_pendant": {
+      "name": "Pendentif Temporel",
+      "texts": [
+        "Déclenchement : Retire 1 seconde du temps de recharge de l'objet ci-dessous.",
+        "Déclenchement : Retire 2 secondes du temps de recharge de l'objet ci-dessous.",
+        "Déclenchement : Retire 4 secondes du temps de recharge de l'objet ci-dessous.",
+        "Déclenchement : Déclenche l'objet ci-dessous."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Coffre au trésor",
+      "texts": [
+        "À la vente : Octroie 2 Coupes.",
+        "À la vente : Octroie 4 Coupes.",
+        "À la vente : Octroie 8 Coupes.",
+        "À la vente : Octroie 8 Coupes, +40 PO et +40 revenus."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Attrape-Rêves",
+      "texts": [
+        "Déclenchement : réduit définitivement le temps de recharge de l'objet au-dessus de 5 %.",
+        "Déclenchement : réduit définitivement le temps de recharge de l'objet au-dessus de 10 %.",
+        "Déclenchement : réduit définitivement le temps de recharge de l'objet au-dessus de 15 %.",
+        "Déclenchement : fixe définitivement le temps de recharge de l'objet au-dessus à 1 s."
+      ]
+    },
+    "wardbinder": {
+      "name": "Maître-Gardes",
+      "texts": [
+        "Déclenchement : Déclenche les Boucliers adjacents.",
+        "Déclenchement : Déclenche          2 fois les Boucliers adjacents.",
+        "Déclenchement : Déclenche          4 fois les Boucliers adjacents.",
+        "Déclenchement : Déclenche          6 fois tous les Boucliers."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Appel Naturel",
+      "texts": [
+        "Déclenchement : Octroie à l'objet ci-dessous +1 Multisort bonus.",
+        "Déclenchement : Octroie à l'objet ci-dessous +2 Multisort bonus.",
+        "Déclenchement : Octroie à l'objet ci-dessous +3 Multisort bonus.",
+        "Déclenchement : Octroie à l'objet ci-dessous +4 Multisort de manière permanente."
+      ]
+    },
+    "life_essence": {
+      "name": "Orbe Dragon",
+      "texts": [
+        "Déclenchement : Octroie           +50 PV Max.\n(peut être Critique !)",
+        "Déclenchement : Octroie           +100 PV Max.\n(peut être Critique !)",
+        "Déclenchement : Octroie           +200 PV Max.\n(peut être Critique !)",
+        "Déclenchement : Octroie           +400 PV Max et 8 PO.\n(peuvent être Critiques !)"
+      ]
+    },
+    "nightquill": {
+      "name": "Plume Nocturne",
+      "texts": [
+        "Les effets de début de combat se déclenchent une fois supplémentaire.",
+        "Les effets de début de combat se déclenchent 2 fois supplémentaires.",
+        "Les effets de début de combat se déclenchent 3 fois supplémentaires.",
+        "Les effets de début de combat se déclenchent 6 fois supplémentaires."
+      ]
+    },
+    "astral_hammer": {
+      "name": "Marteau Astral",
+      "texts": [
+        "En début de combat : Si vous possédez au moins 4 Masses, le temps de recharge est réduit à   1 seconde.",
+        "En début de combat : Si vous possédez au moins 4 Masses, le temps de recharge est réduit à 0,5 secondes.",
+        "En début de combat : Le temps de recharge est réduit à 0,5 secondes et obtient +3 dégâts par Masse.",
+        "En début de combat : Obtient +50 dégâts et se déclenche indéfiniment."
+      ]
+    },
+    "warhorn": {
+      "name": "Corne de Guerre",
+      "texts": [
+        "Déclenchement : Octroie aux objets adjacents des bonus de dégâts égaux à leurs chances de Crit.",
+        "Déclenchement : Octroie aux objets adjacents des bonus de dégâts égaux à 2x leurs chances de Crit.",
+        "Déclenchement : Octroie aux objets adjacents des bonus de dégâts égaux à 4x leurs chances de Crit.",
+        "Déclenchement : Octroie à tous vos objets des bonus de dégâts égaux à 6x leurs chances de Crit."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Fragment Perdu",
+      "texts": [
+        "Déclenchement : Octroie à l'objet ci-dessus +1 Multisort bonus, et augmente son propre temps de recharge +4 secondes.",
+        "Déclenchement : Octroie à l'objet ci-dessus +1 Multisort bonus, et augmente son propre temps de recharge +2 secondes.",
+        "Déclenchement : Octroie          +1 Multisort bonus à l'objet ci-dessus.",
+        "Déclenchement : Octroie          +1 Multisort à l'objet ci-dessus de manière permanente."
+      ]
+    },
+    "trigem": {
+      "name": "Tri-Gemmes",
+      "texts": [
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, octroie +5 dégâts à vos objets de manière permanente.",
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, octroie +10 dégâts à vos objets de manière permanente.",
+        "Déclenchement : Si vous n'avez que des Types d'objets uniques, octroie +20 dégâts à vos objets de manière permanente.",
+        "Déclenchement : Octroie          +40 dégâts et +15% de chances de Crit à vos objets de manière permanente."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Lance de Cobalt",
+      "texts": [
+        "Faites glisser vos Lances ici pour les consommer, obtenant leurs dégâts et chances de Crit.",
+        "Faites glisser vos Lances ici pour les consommer, obtenant 2 fois leurs dégâts et chances de Crit.",
+        "Faites glisser vos Lances ici pour les consommer, obtenant 4 fois leurs dégâts et chances de Crit.",
+        "Faites glisser vos Lances ici pour les consommer, obtenant 8 fois leurs dégâts et chances de Crit."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Bouclier Guerrier",
+      "texts": [
+        "Lorsque vous gagnez du Blindage, inflige 50 dégâts.",
+        "Lorsque vous gagnez du Blindage, inflige 100 dégâts.",
+        "Lorsque vous gagnez du Blindage, en octroie 50 de plus et inflige 200 dégâts.",
+        "Lorsque vous gagnez du Blindage, en octroie 200 de plus et inflige 400 dégâts."
+      ]
+    },
+    "anvil": {
+      "name": "Enclume",
+      "texts": [
+        "Déclenchement : Octroie           une unité de fer par Épée.          20 unités cumulées : Octroie une Lame Forgée aléatoire.",
+        "Déclenchement : Octroie              2 unités de fer par Épée.          20 unités cumulées : Octroie une Lame Forgée aléatoire.",
+        "Déclenchement : Octroie              3 unités de fer par Épée.          20 unités cumulées : Octroie une Lame Forgée aléatoire.",
+        "Déclenchement : Octroie une Lame Forgée aléatoire."
+      ]
+    },
+    "cutlass": {
+      "name": "Coutelas",
+      "texts": [
+        "Lorsque vous gagnez des PO en combat, obtient 2 fois cette quantité en dégâts de manière permanente.",
+        "Lorsque vous gagnez des PO en combat, obtient 4 fois cette quantité en dégâts de manière permanente.",
+        "Lorsque vous gagnez des PO en combat, obtient 4 fois cette quantité en dégâts de manière permanente et +2 PO.",
+        "Lorsque vous gagnez des PO en combat, obtient 6 fois cette quantité en dégâts de manière permanente et +4 PO."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "forgé",
+      "texts": [
+        "En début de combat : Octroie   +1 Multisort bonus à vos Épées.",
+        "En début de combat : Octroie +2 Multisort bonus à vos Épées.",
+        "En début de combat : Octroie +4 Multisort bonus à vos Épées.",
+        "En début de combat : Octroie +4 Multisort à vos Épées de manière permanente."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "Mille Tranchants",
+      "rarity": "forgé",
+      "texts": [
+        "Se déclenche lorsqu'une autre Épée se déclenche.",
+        "Se déclenche 2 fois lorsqu'une autre Épée se déclenche.",
+        "Se déclenche 4 fois lorsqu'une autre Épée se déclenche.",
+        "En début de combat : Obtient +10 dégâts de manière permanente et se déclenche indéfiniment."
+      ]
+    },
+    "black_rose": {
+      "name": "Rose noire",
+      "rarity": "forgé",
+      "texts": [
+        "En début de combat : Octroie à vos Épées +100% de chances de Crit et +20 dégâts bonus.",
+        "En début de combat : Octroie à vos Épées +200% de chances de Crit et +40 dégâts bonus.",
+        "En début de combat : Octroie à vos Épées +400% de chances de Crit et +80 dégâts bonus.",
+        "En début de combat : Octroie à vos Épées +400% de chances de Crit et +80 dégâts de manière permanente."
+      ]
+    },
+    "harbinger": {
+      "name": "Présage",
+      "rarity": "forgé",
+      "texts": [
+        "",
+        "",
+        "En début de combat :                    Se déclenche.",
+        "En début de combat :                    Se déclenche 2 fois."
+      ]
+    },
+    "molten_core": {
+      "name": "Cœur en Fusion",
+      "rarity": "forgé",
+      "texts": [
+        "En début de combat : Octroie +10 Brûlure bonus à vos Épées.",
+        "En début de combat : Octroie +20 Brûlure bonus à vos Épées.",
+        "En début de combat : Octroie +40 Brûlure bonus à vos Épées.",
+        "En début de combat : Octroie +40 Brûlure à vos Épées de manière permanente."
+      ]
+    },
+    "home_brew": {
+      "name": "Gnôle",
+      "rarity": "spéciale",
+      "texts": [
+        "Possède des statistiques aléatoires.",
+        "Possède des statistiques aléatoires.",
+        "Ça fait beaucoup de statistiques...",
+        "Cette liste de statistiques n'en finit pas..."
+      ]
+    },
+    "jade": {
+      "name": "Jade",
+      "rarity": "spécial",
+      "texts": [
+        "Déclenchement : Octroie          +1 Poison à vos objets Empoisonneurs de manière permanente.",
+        "Déclenchement : Octroie          +2 Poison à vos objets Empoisonneurs de manière permanente.",
+        "Déclenchement : Octroie          +4 Poison à vos objets Empoisonneurs de manière permanente.",
+        "Déclenchement : Octroie          +8 Poison à vos objets de manière permanente."
+      ]
+    },
+    "icicle": {
+      "name": "Stalactite",
+      "rarity": "spéciale",
+      "texts": [
+        "Déclenchement : Gèle un objet adverse aléatoire pendant 2 secondes.",
+        "Déclenchement : Gèle 2 objets adverses aléatoires pendant 2 secondes.",
+        "Déclenchement : Gèle 3 objets adverses aléatoires pendant 2 secondes.",
+        "Déclenchement : Gèle tous les objets adverses pendant 2 secondes."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Bâton Mimique",
+      "rarity": "spécial",
+      "texts": [
+        "Déclenchement : Octroie une copie simple de l'objet ci-dessus.",
+        "Déclenchement : Octroie 2 copies simples de l'objet ci-dessus.",
+        "Déclenchement : Octroie 3 copies simples de l'objet ci-dessus.",
+        "Déclenchement : Octroie 4 copies simples de l'objet ci-dessus."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Grenat Maudit",
+      "rarity": "maudit",
+      "texts": [
+        "En début de combat : Octroie 2 objets Obscurs aléatoires.",
+        "En début de combat : Octroie 4 objets Obscurs aléatoires.",
+        "En début de combat : Octroie 6 objets Obscurs aléatoires.",
+        "En début de combat : Octroie 6 objets Obscurs ou maudits aléatoires."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Tiare Maudite",
+      "rarity": "maudite",
+      "texts": [
+        "En début de combat : Obtient +5 Multisort bonus.",
+        "En début de combat : Obtient +10 Multisort bonus.",
+        "En début de combat : Obtient +15 Multisort bonus.",
+        "En début de combat : Obtient +15 Multisort de manière permanente."
+      ]
+    },
+    "dark_orb": {
+      "name": "Orbe Sombre",
+      "rarity": "maudit",
+      "texts": [
+        "En début de combat : Déclenche vos objets Obscurs (sauf le Sombre Collier).",
+        "En début de combat : Déclenche 2 fois vos objets Obscurs (sauf le Sombre Collier).",
+        "En début de combat : Déclenche 3 fois vos objets Obscurs (sauf le Sombre Collier).",
+        "En début de combat : Déclenche 4 fois vos objets Obscurs."
+      ]
+    },
+    "the_pyramid": {
+      "name": "Le Pyramidion",
+      "rarity": "maudite",
+      "texts": [
+        "En début de combat : Confère un malus aléatoire à l'objet à droite de manière permanente.",
+        "En début de combat : Confère    2 malus aléatoires à l'objet à droite de manière permanente.",
+        "En début de combat : Confère    4 malus aléatoires à l'objet à droite de manière permanente.",
+        "En début de combat : Confère    8 malus aléatoires à l'objet à droite de manière permanente."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Bouclier Maudit",
+      "rarity": "maudit",
+      "texts": [
+        "En début de combat : Obtient +4 Multisort de manière permanente.",
+        "En début de combat : Obtient +8 Multisort de manière permanente.",
+        "En début de combat : Obtient +16 Multisort et +30 Blindage de manière permanente.",
+        "En début de combat : Obtient du Blindage équivalent à la quantité Multisort de cet objet."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Bocal de charges",
+      "texts": [
+        "Octroie de manière permanente +1 Charge max à un objet."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Essence draconnique",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Dragon."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Essence de fée",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Fée."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Essence de vampire",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Vampire."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Essence de gobelin",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Gobelin."
+      ]
+    },
+    "luck_potion": {
+      "name": "Liquide de chance",
+      "texts": [
+        "Octroie +3% de chance."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Potion d'Éclat Stellaire",
+      "texts": [
+        "Améliorer un objet commun en objet 1 étoile."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Tonique de chance",
+      "texts": [
+        "Octroie +1% de chance."
+      ]
+    },
+    "holy_water": {
+      "name": "Eau Bénite",
+      "texts": [
+        "Octroie +15000 PV max."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Explosion de myrtille",
+      "texts": [
+        "Utiliser pour obtenir {stat} relances à bas coût et améliorer vos futurs Bonbons."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Caramel",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +{stat} Soin et améliorer vos futurs Bonbons."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Cerise Acidulée",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +{stat} dégâts et améliorer vos futurs Bonbons."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Réglisse",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +{stat} Blindage et améliorer vos futurs Bonbons."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Goutte de menthe",
+      "texts": [
+        "Utiliser pour gagner +{stat} PV max et améliorer vos futurs Bonbons."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Rayon de soleil",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +{stat} de chances de cri. et améliorer vos futurs Bonbons."
+      ]
+    },
+    "shock_vial": {
+      "name": "Fiole d'Électrocution",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Électrocution."
+      ]
+    },
+    "shock_potion": {
+      "name": "Potion d'Électrocution",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +3 Électrocution."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Potion de tonnerre",
+      "texts": [
+        "Utilisez ceci pour augmenter de +20 les dégâts d'Électrocution de manière permanente."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Potion de fureur",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +8 dégâts."
+      ]
+    },
+    "precision_flask": {
+      "name": "Flasque de précision",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +25% de chances de Crit."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Élixir Miroir",
+      "texts": [
+        "Utilisez ceci sur un objet pour en obtenir une copie simple."
+      ]
+    },
+    "ink": {
+      "name": "Encre",
+      "texts": [
+        "Utilisez ceci sur un objet : définit son temps de recharge à 100 secondes.                     Sur emplacement vide : efface le bonus d'emplacement."
+      ]
+    },
+    "time_tonic": {
+      "name": "Tonique du temps",
+      "texts": [
+        "Utilisez sur un objet pour réduire son temps de recharge de 0.5 s."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Flasque de venin",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +2 Poison."
+      ]
+    },
+    "fire_bottle": {
+      "name": "Feu en Bouteille",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +2 Brûlure."
+      ]
+    },
+    "blood_flask": {
+      "name": "Flasque de sang",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Saignement."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Breuvage Forge-Couronne",
+      "texts": [
+        "Utilisez ceci sur un objet 2 étoiles pour l'améliorer en objet 3 étoiles."
+      ]
+    },
+    "royal_drops": {
+      "name": "Gouttes Royales",
+      "texts": [
+        "Utilisez ceci sur un objet de la boutique pour en obtenir 3 copies."
+      ]
+    },
+    "fury_potion": {
+      "name": "Huile d'affûtage",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +4 dégâts et +15% de chances de Crit."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Potion d'apparition.",
+      "texts": [
+        "Utilisez ceci sur un objet pour augmenter les chances qu'il apparaisse en boutique."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Potion d'expérience.",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+20 EXP."
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Potion de vie mineure",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+30 PV max."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Potion de crit. mineure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +3% de chances de Crit."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Potion de dégâts mineure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 dégâts."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Potion de Soin mineure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Soin."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Potion de bouclier mineure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Blindage."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Potion d'EXP mineure",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+4 EXP."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Potion d'or mineure",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+4 PO."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Potion Nuage mineure",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+1 relance à prix réduit."
+      ]
+    },
+    "value_potion": {
+      "name": "Potion de valeur",
+      "texts": [
+        "Utilisez ceci sur un objet de la boutique pour l'obtenir en échange de la Potion."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Potion du gardien du coffre",
+      "texts": [
+        "Octroie +20 PO, +5 de revenus et +8 EXP."
+      ]
+    },
+    "gold_plating": {
+      "name": "Plaqué or",
+      "texts": [
+        "Utilisez ceci sur un objet pour doubler sa valeur de vente."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Fiole d'excellence",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+10 revenus."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Potion de fortitude",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+400 PV max."
+      ]
+    },
+    "burn_vial": {
+      "name": "Fiole de Brûlure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Brûlure."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Nuages en fiole",
+      "texts": [
+        "Utilisez ceci pour obtenir 3 relances gratuites."
+      ]
+    },
+    "crit_vial": {
+      "name": "Fiole de crit.",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +10% de chances de Crit."
+      ]
+    },
+    "damage_vial": {
+      "name": "Fiole de dégâts",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +3 dégâts."
+      ]
+    },
+    "experience_vial": {
+      "name": "Fiole d'expérience",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+12 EXP."
+      ]
+    },
+    "gold_vial": {
+      "name": "Fiole d'or",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+8 PO."
+      ]
+    },
+    "health_vial": {
+      "name": "Fiole de vie",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+150 PV max."
+      ]
+    },
+    "heal_vial": {
+      "name": "Fiole de Soin",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +3 Soin."
+      ]
+    },
+    "poison_vial": {
+      "name": "Fiole de Poison",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Poison."
+      ]
+    },
+    "shield_vial": {
+      "name": "Fiole de Blindage",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +3 Blindage."
+      ]
+    },
+    "time_vial": {
+      "name": "Fiole de temps",
+      "texts": [
+        "Utilisez sur un objet pour réduire son temps de recharge de 0.2s."
+      ]
+    },
+    "morph_vial": {
+      "name": "Fiole de métamorphose",
+      "texts": [
+        "Utilisez ceci sur un objet pour le transformer en un objet aléatoire du même niveau de rareté (conserve le nombre d'étoiles)."
+      ]
+    },
+    "morph_potion": {
+      "name": "Potion de métamorphose",
+      "texts": [
+        "Utilisez ceci sur un objet pour le transformer en un objet aléatoire (conserve le nombre d'étoiles)."
+      ]
+    },
+    "beetle_potion": {
+      "name": "Potion Scarabée",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+20 PO."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Nuage en Bouteille",
+      "texts": [
+        "Utilisez ceci pour obtenir\n8 relances gratuites."
+      ]
+    },
+    "iron_potion": {
+      "name": "Potion de fer",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +8 Blindage."
+      ]
+    },
+    "jungleblood": {
+      "name": "Sang de la jungle",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +8 Poison."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Savoir liquide",
+      "texts": [
+        "Utilisez ceci pour gagner un niveau."
+      ]
+    },
+    "mending_serum": {
+      "name": "Sérum apaisant",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +8 Soin."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Breuvage Fantôme",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer +1 Multisort."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Essence arcanique",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Arcane."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Essence cristalline",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Cristal."
+      ]
+    },
+    "elf_essence": {
+      "name": "Essence elfique",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Elfique."
+      ]
+    },
+    "flame_essence": {
+      "name": "Essence de feu",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Feu."
+      ]
+    },
+    "frost_essence": {
+      "name": "Essence de givre",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Givre."
+      ]
+    },
+    "holy_essence": {
+      "name": "Essence sacrée",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Sacré."
+      ]
+    },
+    "moon_essence": {
+      "name": "Essence lunaire",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Lunaire."
+      ]
+    },
+    "witch_essence": {
+      "name": "Essence de sorcier",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Sorcier."
+      ]
+    },
+    "storm_essence": {
+      "name": "Essence de tempête",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Tempête."
+      ]
+    },
+    "dark_essence": {
+      "name": "Essence obscure",
+      "texts": [
+        "Utilisez ceci sur un objet pour lui octroyer l'attribut Obscur."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Potion arc-en-ciel",
+      "texts": [
+        "Utilisez ceci pour obtenir\n+1 relance chanceuse."
+      ]
+    }
+  }
+}

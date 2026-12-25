@@ -1,0 +1,31 @@
+{
+  "id": "purple_present",
+  "display_name": "Purple Present",
+  "locale_key": "purple_present",
+  "price": 20,
+  "offers": 3,
+  "selections": 1,
+  "text": "Contains something purple.",
+  "base_pool": [
+    { "kind": "potion", "id": "arcane_essence" },
+    { "kind": "item", "id": "arcane_orb" },
+    { "kind": "potion", "id": "experience_vial" },
+    { "kind": "item", "id": "arcane_cleaver" },
+    { "kind": "item", "id": "soulsplitter" },
+    { "kind": "item", "id": "amethyst_bow" },
+    { "kind": "item", "id": "shardfang" },
+    { "kind": "item", "id": "arcane_mace" },
+    { "kind": "potion", "id": "crystal_essence" },
+    { "kind": "potion", "id": "morph_vial" },
+    { "kind": "potion", "id": "liquid_knowledge" },
+    { "kind": "potion", "id": "potion_of_appearance" },
+    { "kind": "item", "id": "runic_shield" },
+    { "kind": "item", "id": "wild_magic" },
+    { "kind": "item", "id": "eclipse" },
+    { "kind": "item", "id": "conjure_spear" },
+    { "kind": "item", "id": "mythic_rod" },
+    { "kind": "item", "id": "petal_staff" },
+    { "kind": "item", "id": "astralis" },
+    { "kind": "item", "id": "void_stinger" }
+  ]
+}

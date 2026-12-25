@@ -1,0 +1,11 @@
+{
+  "id": "gold_vial",
+  "display_name": "Gold Vial",
+  "locale_key": "gold_vial",
+  "consumable_class": "Vial",
+  "type": "Utility",
+  "cost": 5,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +8 gold."
+}

@@ -1,0 +1,42 @@
+{
+  "id": "tome_of_blades",
+  "display_name": "Tome of Blades",
+  "locale_key": "tome_of_blades",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 35,
+      "crit": 30,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 105,
+      "crit": 60,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 210,
+      "crit": 120,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 420,
+      "crit": 240,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: If you have at least 3 Daggers, gain +4 bonus Multicast.",
+    "1": "Start of Combat: If you have at least 3 Daggers, gain +8 bonus Multicast.",
+    "2": "Start of Combat: If you have at least 3 Daggers, gain +16 bonus Multicast.",
+    "3": "Start of Combat: If you have at least 3 Daggers, trigger this infinitely."
+  }
+}

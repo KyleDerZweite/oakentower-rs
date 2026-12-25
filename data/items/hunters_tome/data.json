@@ -1,0 +1,39 @@
+{
+  "id": "hunters_tome",
+  "aliases": ["hunter's_tome", "hunter_s_tome"],
+  "display_name": "Hunter's Tome",
+  "locale_key": "hunter_s_tome",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 20,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 60,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 120,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 240,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 damage.",
+    "1": "On Trigger: Permanently gain +2 damage.",
+    "2": "On Trigger: Permanently gain +3 damage and +5% Crit.",
+    "3": "On Trigger: Permanently gain +6 damage and +10% Crit."
+  }
+}

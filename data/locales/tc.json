@@ -1,0 +1,3340 @@
+﻿{
+  "early_access": {
+    "early_access": "搶先體驗",
+    "thank_you": "非常感謝支持《Oaken Tower》。",
+    "message": "搶先體驗期間， 歡迎各位玩家提供關於錯誤、 平衡與玩法的想法， 我們也鼓勵各位加入活躍的 Discord， 分享自己的意見。",
+    "new_packs": "全新組合",
+    "leaderboard": "排行榜",
+    "reset": "重設",
+    "endless": "無盡",
+    "mode": "模式",
+    "20": "20+",
+    "perks": "特長",
+    "new_content": "賽季 1 的全新內容",
+    "enjoy": "希望各位喜歡！ ——獨立開發者 Bocary"
+  },
+  "duos_info": {
+    "welcome_to_duos": "歡迎來到雙人模式！",
+    "duos_supporter_message2": "你購買了支持者組合包，因此獲得了雙人模式的搶先體驗資格！",
+    "beta": "測試版",
+    "tip1": "傳遞：你可以透過傳送門將物品和藥水傳給隊友。傳遞 3 次後，費用會提高。",
+    "tip2": "查看：你可以點擊傳送門，查看隊友的塔與商店。",
+    "tip3": "先知：第 3、8、11 天會發生特殊的雙人模式事件。",
+    "tip4": "戰鬥：系統會隨機選擇一座塔先開始戰鬥，之後另一座塔會加入並繼續戰鬥。",
+    "tip5": "若戰鬥不同步，遊戲一律會同步為主持人的結果。如發現任何錯誤，請至官方 Discord 通報。"
+  },
+  "pack_info": {
+    "difficulty": "難度",
+    "playstyle": "遊玩風格",
+    "moon": "有許多 連發與持續傷害。",
+    "flame": "以燃燒減益 為核心。施加越多燃燒， 火焰物品就 變得越強大。",
+    "arcane": "施加越多不同的 減益， 祕術物品的 表現就越好。",
+    "elven": "以中毒減益 為核心。也有具備 高爆發傷害的 節奏變體。",
+    "dark": "具高爆發傷害。擁有許多 「戰鬥開始時」的 效果， 並且能多次觸發 這些效果。",
+    "frosty": "具有 持續傷害與 暴擊屬性。物品會隨著暴擊 而變強， 並具有 暴擊成長。",
+    "dragon": "物品會擁有 可以暴擊的能力。同時也有 血量成長屬性， 以及弓之變體。",
+    "crystal": "以流血減益 為核心。在戰鬥中 能逐漸堆高 傷害輸出。",
+    "holy": "有大量治癒屬性。具備治癒成長 和除去減益的 能力。",
+    "storm": "以暈眩減益 為核心。暈眩傷害會 持續成長， 並且會 強制觸發 暈眩層數。",
+    "witch": "以藥水為核心。具備產生藥水的 能力， 且物品會隨 藥水的使用而 變強。",
+    "goblin": "具備在戰鬥中 堆高傷害的能力。同時也有 炸彈變體， 並且可產生 更多炸彈。",
+    "fairy": "在小仙子物品上 堆疊多個「類型」 來讓其數值 有所成長。同時也有 咒語書變體。",
+    "vampire": "以生命竊取 為核心。不只活得 比對手久， 傷害也能 持續成長。同時也有\"Dread\" variant."
+  },
+  "player_stats": {
+    "stats": "數值",
+    "general": "一般",
+    "favourite_packs": "最愛的組合",
+    "items_earned_10_with": "達到 10 {icon} 時曾用過的物品",
+    "longest_run": "最長通關紀錄： ",
+    "10_trophy_speedrun": "10 {icon} 最速通關紀錄：",
+    "damage_record": "非無盡橡木模式 紀錄：",
+    "ranked": "牌階單人模式",
+    "winrate": "10 {icon} 勝率：",
+    "average_trophies": "平均獎盃數：",
+    "10_trophy_runs": "10 {icon} 通關次數：",
+    "perfect_runs": "大三元完美 通關次數：",
+    "total_runs": "總通關次數： ",
+    "highest_rank": "最高牌階："
+  },
+  "duos_seer": {
+    "seer": "先知",
+    "visions": "預言",
+    "you_recieved": "你獲得了：",
+    "visions_1": "使隊友的物品獲得 +{stat} 傷害。",
+    "visions_2": "使隊友的物 品冷卻時間縮短 {stat} 秒。",
+    "visions_3": "使隊友的物品獲得 +{stat}% 暴擊機率。",
+    "visions_4": "讓隊友獲得 {stat} 瓶隨機一般藥水。",
+    "visions_5": "讓隊友獲得 +{stat} 血量上限。",
+    "visions_6": "讓隊友獲得 +{stat} 收入。",
+    "visions_7": "讓隊友獲得{item}。",
+    "visions_8": "讓隊友獲得 {stat} 件隨機{rarity}物品。",
+    "visions_9": "讓隊友獲得 {stat} 次三倍寶箱獎勵。",
+    "visions_10": "讓隊友獲得 {stat} 個高腳杯。",
+    "visions_11": "讓隊友獲得 {stat} 次免費重抽。",
+    "visions_12": "讓隊友獲得 +{stat} 運氣。",
+    "visions_13": "讓隊友獲得 {stat} 次保證幸運抽獎。",
+    "visions_14": "讓隊友獲得 {stat} 點經驗值。",
+    "visions_15": "讓隊友獲得 {stat} 金錢。",
+    "visions_16": "讓隊友獲得 {stat} 瓶變形藥水。",
+    "visions_17": "讓隊友獲得 1 件隨機的 {stat} 星普通物品。",
+    "visions_18": "讓隊友獲得 {stat} 份隨機禮物。",
+    "visions_19": "讓隊友獲得隨 機所持物品的 {stat} 份普通複製品。",
+    "visions_20": "讓隊友獲得{item}。",
+    "visions_21": "讓隊友獲得 {stat} 個隨機藥瓶。",
+    "visions_22": "讓隊友獲得 {stat} 顆隨機糖果。",
+    "visions_23": "給予隊友 {stat}。"
+  },
+  "tutorial": {
+    "acknowledge": "了解",
+    "info1": "歡迎來到《Oaken Tower》！ 進入商店。",
+    "info2": "你可以購買這些物品 並放入自己的塔樓。",
+    "info3": "你可以重抽物品， 也可以凍結物品， 留至下個回合。",
+    "info4": "你可以藉由訓練獲得經驗值， 進而提升等級。 右鍵點擊可以完全購買一級。",
+    "info5": "等級越高，商店物品的 稀有度就會更高。 滑鼠停留在此處 即可查看商店稀有度！",
+    "info6": "你的塔樓會自動戰鬥！ 獲勝即可得到 1 座獎盃。",
+    "info7": "在遊戲前期， 因輸掉而失去的愛心數量較少。",
+    "info7_1": "第 1-2 天：-1",
+    "info7_2": "第 3-4 天：-2",
+    "info7_3": "第 5 天以上：-3",
+    "info8": "三件相同的物品 會升級為 1 星物品。 獲得兩件 1 星物品 即可將其升級為 2 星物品。",
+    "info9": "還有特殊方式可以獲得 強大的 3 星物品升級……",
+    "info10": "新手，祝你好運",
+    "info13": "實用訣竅 - 滑鼠指向物品， 然後長按 Shift 即可查看物品的下一星級。 使用滾輪即可查看更多層級。"
+  },
+  "combat_log": {
+    "damage": "傷害： ",
+    "bleedDamage": "流血傷害： ",
+    "triggers": "觸發： ",
+    "crits": "暴擊： ",
+    "poison": "中毒： ",
+    "burn": "燃燒： ",
+    "shield": "護盾： ",
+    "bleed": "流血： ",
+    "heal": "治癒： ",
+    "shock": "暈眩： ",
+    "gold": "金錢： ",
+    "income": "收入： ",
+    "maxhp": "血量上限： ",
+    "shockDmg": "暈眩傷害： ",
+    "cleansed": "淨化： ",
+    "generated": "產生： ",
+    "total_debuff": "減益總傷害"
+  },
+  "player_titles": {
+    "oakling": "新手",
+    "veteran": "老手",
+    "developer": "開發者",
+    "alibi_games": "ALIBI",
+    "playtester": "試玩",
+    "supporter": "贊助",
+    "season_1_bronze": "賽季 1 銅牌",
+    "season_1_silver": "賽季 1 銀牌",
+    "season_1_gold": "賽季 1 金牌",
+    "season_1_emerald": "賽季 1 翡翠",
+    "season_1_diamond": "賽季 1 鑽石",
+    "season_1_master": "賽季 1 宗師",
+    "season_1_grandmaster": "賽季 1 至尊"
+  },
+  "tower_skins": {
+    "oaken_tower": "橡木塔樓",
+    "runic_tower": "符文塔樓",
+    "marble_tower": "大理石塔樓",
+    "birch_tower": "樺木塔樓"
+  },
+  "lucky_rolls": {
+    "roll1": "所有物品都是特價。",
+    "roll2": "商店僅有你擁有的物品。",
+    "roll3": "商店僅有傳說物品。",
+    "roll4": "商店僅有法球。",
+    "roll5": "商店僅有一件隨機物品。",
+    "roll6": "3 件隨機物品免費。",
+    "roll7": "商店僅有藥水。",
+    "roll8": "商店有鍛製刀刃。",
+    "roll9": "商店僅有咒語書。",
+    "roll10": "商店有隨機訂做建造方案。",
+    "roll11": "商店僅有護身符。",
+    "roll12": "你發現藏寶庫。",
+    "roll13": "商店有幻鏡靈藥。",
+    "roll14": "商店有魅影魔藥。",
+    "roll15": "商店有詛咒物品。",
+    "roll16": "商店僅有精華。",
+    "roll17": "時空巫師的商店。",
+    "roll18": "商店有皇煉魔藥。",
+    "roll19": "不給糖就搗蛋。",
+    "roll20": "你今年表現很好。",
+    "roll21": "商店有模擬棍。",
+    "roll22": "商店有外貌藥水。",
+    "roll23": "充能商店。",
+    "roll24": "電能商店。",
+    "roll25": "卡門的商店。",
+    "roll26": "商店有 1 星物品。",
+    "roll27": "商店有星光藥水。",
+    "roll28": "巨龍寶藏。",
+    "roll29": "物品擁有 +1 連發。",
+    "roll30": "物品擁有 +5 燃燒。",
+    "roll31": "物品擁有 +5 中毒。",
+    "roll32": "物品擁有 +25 治癒。",
+    "roll33": "物品擁有+2流血。",
+    "roll34": "商店中有潘朵拉魔盒",
+    "roll35": "撲克牌商店",
+    "roll100": "店主試圖騙你。"
+  },
+  "ui": {
+    "timer": "啟動計時器",
+    "loss_prevented": "已避免落敗",
+    "maintenance": "Steam 每週二晚間（週三凌晨）約 00:00 至 00:30 UTC 進行伺服器維護。在此期間，雙人模式可能不穩定。",
+    "add_friend": "新增",
+    "fan_made": "粉絲製作",
+    "three_star_names": "替代三星名稱。",
+    "three_star_names_tip": "為遊戲中的部分 三星物品顯示替代名稱， 以向內容創作者與 長期社群成員致敬。",
+    "bugphobia": "昆蟲恐懼症",
+    "type_specific_buffs": "類型加成",
+    "temp": "暫時",
+    "show_prices": "顯示價格",
+    "max_reached": "已達最高",
+    "favourite": "最愛",
+    "recent": "近期",
+    "10_percent": "評分獲得量 +20%",
+    "rating_rework": "評分系統重製",
+    "random_packs": "隨機卡包：+20%",
+    "random_perks": "隨機天賦：+20%",
+    "avg_enemy_bonus": "平均對手評分高於／低於你500：±20%",
+    "season_begins": "{stat}賽季開始！",
+    "rating_reset": "階級已重置。",
+    "rewards": "獎勵：",
+    "claim": "領取",
+    "solo": "單人模式",
+    "searching": "搜尋中",
+    "find_partner": "尋找隊友",
+    "need": "我需要",
+    "want": "你要嗎？",
+    "emote": "標記",
+    "unavailable_in_duos": "無法在雙人模式使用",
+    "synced": "已與主持人的結果同步……",
+    "pass": "传递",
+    "waiting": "等待中……",
+    "ready": "已就緒",
+    "not_ready": "未就緒",
+    "host": "主持人",
+    "text_field_input": "輸入大廳 ID",
+    "duos": "雙人模式",
+    "invite": "邀請",
+    "create": "建立",
+    "join": "加入",
+    "left_lobby": "隊友已離開大廳……",
+    "disconnected": "隊友已斷線。正在重試",
+    "reconnected": "隊友已重新連線",
+    "randomize_names": "隨機處理對手名稱",
+    "log": "紀錄",
+    "deep_freeze": "深度凍結",
+    "deep_freeze2": "獎池 +1 份複製品。",
+    "lucky_roll": "幸運抽獎！",
+    "executed": "處死！",
+    "keep_rerolling": "抽到走運為止？",
+    "season": "賽季",
+    "credits": "工作人員",
+    "pixel_artist": "像素繪師",
+    "vfx_artist": "視覺特效繪師",
+    "jack_gutmann": "動畫。",
+    "riverbird": "物品、介面、背景。",
+    "alberto": "遭遇、技能圖示。",
+    "developed_by": "獨立開發者：",
+    "published_by": "發行者：",
+    "packs_tip1": "至少需要選擇 8 個組合。",
+    "packs_tip2": "若你選擇少於 8 個， 遊戲會隨機選擇組合， 達到 8 個組合的下限。",
+    "packs_tip3": "你也可以選擇 超過 8 個組合， 讓遊戲更瘋狂。",
+    "perks_tip1": "選擇 4 項特長的配置。",
+    "perks_tip2": "每場遊戲都會 為你分配一項隨機特長。",
+    "perks_tip3": "解鎖所有特長後， 你可以選擇完全隨機的特長， 這會額外 +10% 評分。",
+    "hdr": "HDR",
+    "demo": "-試玩-",
+    "titles": "稱號",
+    "max": "上限",
+    "endless": "無盡模式",
+    "drag_item_here": "將物品拖曳至此處",
+    "top_filter": "最高",
+    "you_filter": "你",
+    "friends_filter": "好友",
+    "copy_code": "複製建造方案代碼",
+    "paste_code": "貼上建造方案代碼",
+    "copied": "已複製！",
+    "fight_oak": "對抗橡木",
+    "most_common": "最普通：",
+    "rating_change": "評分變更： ",
+    "promoted": "提升！",
+    "demoted": "降低。",
+    "avg_enemy_rating": "平均敵人評分： ",
+    "none_casual": "無（休閒）",
+    "none_endless": "無（無盡）",
+    "enter_shop": "進入商店",
+    "exit_shop": "離開商店",
+    "cursor_size": "游標大小",
+    "sort": "排序",
+    "ctrl": "(ctrl)",
+    "types_this_game": "包括： ",
+    "missing_types": "缺少： ",
+    "luck_info": "獲得幸運重抽的機率。",
+    "triple_reward": "三重寶箱獎勵：",
+    "lvl1-2": "等級 1-2",
+    "lvl3-4": "等級 3-4",
+    "lvl5+": "等級 5+",
+    "victory": "勝利",
+    "defeat": "失敗",
+    "packs_ui": "組合",
+    "perks_ui": "特長",
+    "hide": "隱藏",
+    "show": "顯示",
+    "use": "使用",
+    "sell": "販售",
+    "for": "價格：",
+    "sells_for": "販售價格： ",
+    "gold_coins": "金錢",
+    "inventory": "物品欄",
+    "pouch": "袋子",
+    "player": "玩家",
+    "rating": "評分",
+    "rank": "牌階",
+    "page": "頁面：",
+    "music": "音樂",
+    "sfx": "音效",
+    "general": "一般",
+    "video": "視訊",
+    "back": "返回",
+    "bronze": "銅牌",
+    "silver": "銀牌",
+    "gold": "金牌",
+    "emerald": "翡翠",
+    "diamond": "鑽石",
+    "master": "宗師",
+    "grandmaster": "至尊",
+    "game_by_bocary": "BOCARY STUDIOS 出品",
+    "published_by_alibi": "ALIBI GAMES 發行",
+    "casual": "休閒",
+    "ranked": "牌階",
+    "custom": "自訂",
+    "start": "開始",
+    "leaderboard": "排行榜",
+    "server": "伺服器： ",
+    "us_eu": "美國/歐洲",
+    "hong_kong": "香港",
+    "fullscreen": "全螢幕",
+    "fps": "影格率",
+    "showRarityTip": "這會用稀有度顏色 標示商店價格。",
+    "showRarity": "顯示稀有度",
+    "glow_strength": "稀有度發光強度",
+    "showTypes": "顯示類型",
+    "enable_hotkeys": "啟用快捷鍵",
+    "hotkeys_tip1": "[SPACE] 繼續 | [F] 凍結",
+    "hotkeys_tip2": "[R] 重抽 | [CTRL] 排序",
+    "hotkeys_tip3": "[T] 訓練 | [SHFT + T] 快速訓練",
+    "hotkeys_tip4": "[S+RMB] 快速販售物品和寶箱",
+    "hotkeys_tip5": "[S+LMB] 刪除物品欄的藥水",
+    "quick_use_potions": "快速使用藥水",
+    "quick_use_potions_tip": "右鍵點擊藥水， 即可對最近使用過藥水的物品 使用藥水。",
+    "force_carmen": "卡門在休閒模式中一定會出現",
+    "epilepsy_mode": "癲癇模式",
+    "epilepsy_mode_tip": "消除所有投射物和視覺特效， 讓癲癇患者玩起來更舒服。",
+    "level": "等級：",
+    "perk": "特長",
+    "day": "天",
+    "continue": "繼續",
+    "level_up": "升級",
+    "free": "免費",
+    "cheap": "便宜",
+    "increases_in": "漲價倒數：",
+    "lucky": "幸運",
+    "trophies": "獎盃",
+    "lives": "生命",
+    "fight": "戰鬥！",
+    "concede": "認輸",
+    "auto": "自動",
+    "sure": "確定？",
+    "resume": "繼續",
+    "settings": "設定",
+    "to_menu": "前往選單",
+    "end_run": "結束遊戲？",
+    "collection": "收藏",
+    "history": "紀錄",
+    "match_history": "配對紀錄",
+    "quit": "離開",
+    "other": "其他",
+    "gameplay": "遊戲",
+    "accessibility": "無障礙",
+    "colorblind": "色盲模式",
+    "colorblind0": "紅色盲",
+    "colorblind1": "綠色盲",
+    "colorblind2": "藍黃色盲",
+    "screenshake": "畫面搖晃",
+    "lucky_roll_effect": "幸運抽獎畫面效果",
+    "vsync": "垂直同步",
+    "custom_mode": "自訂模式",
+    "custom_mode_tip": "你可以藉由此功能 在休閒模式中自訂對戰。 用 CTRL+C 複製你的建造方案代碼 並用 CTRL+V 貼上好友的建造方案代碼， 即可在休閒模式迎戰他們！",
+    "game_cursor": "遊戲游標",
+    "items": "物品",
+    "perks": "特長",
+    "towers": "塔樓",
+    "leaders": "領袖",
+    "sigils": "印記",
+    "per_level": "每一級：",
+    "better_drop_chanes": "掉落機率更高。",
+    "increased_max_hp": "血量上限已提升。",
+    "income_plus_5": "+5 收入。",
+    "income": "收入： ",
+    "luck": "運氣： ",
+    "chest": "寶箱： ",
+    "connection_lost": "已斷線",
+    "retry": "重試",
+    "status_code_403": "狀態代碼：403",
+    "freeze": "凍結",
+    "train": "訓練",
+    "reroll": "重抽",
+    "all": "全部",
+    "clear": "清除"
+  },
+  "pouch_sorting": {
+    "pin": "將已生成的物品釘選至袋子。",
+    "move_chests": "移動所有寶箱。",
+    "split": "平均分配物品。",
+    "move_potions": "移動藥水。",
+    "move_items": "移動物品。"
+  },
+  "encounters": {
+    "available_in_full_version": "將於完整版開放。",
+    "unlockable_in_full_version": "可於完整版解鎖。",
+    "unlock": "解鎖條件： ",
+    "perk0Name": "隨機",
+    "perk0Text": "每場遊戲獲得一項隨機特長。",
+    "perk0Unlock": "解鎖剩下的特長。",
+    "perk1Name": "前期激增",
+    "perk1Text": "開局獲得 +15 金幣。",
+    "perk2Name": "燒灼",
+    "perk2Text": "遊戲開始時獲得野火。 第 3 天：獲得燃燒欄位。",
+    "perk3Name": "劇毒",
+    "perk3Text": "遊戲開始時獲得強化長矛。 第 4 天：獲得中毒欄位。",
+    "perk4Name": "選召",
+    "perk4Text": "遊戲開始時獲得治癒欄位。 被動：你的治癒可以 2x 暴擊。",
+    "perk5Name": "幸運",
+    "perk5Text": "遊戲開始時獲得一件 價格 15 金錢的隨機物品。 第 3 天和第 8 天：獲得 +2% 運氣。",
+    "perk5Unlock": "獲得 10 次幸運抽獎。",
+    "perk6Name": "烏龜",
+    "perk6Text": "遊戲開始時獲得護盾欄位。 被動：你的護盾可以 2x 暴擊。",
+    "perk6Unlock": "購買 30 個護盾。",
+    "perk7Name": "猛擊",
+    "perk7Text": "遊戲開始時獲得一把銀製長槍。 第 8 天：獲得連發欄位。",
+    "perk7Unlock": "擁有一件 99+ 連發的物品。",
+    "perk8Name": "黑暗",
+    "perk8Text": "遊戲開始時獲得暮光鋒刃。 第 7 天：獲得夜晚欄位。",
+    "perk8Unlock": "以完整黑暗建造方案 獲得第 10 座獎盃。",
+    "perk9Name": "嗜甜",
+    "perk9Text": "遊戲開始時 +5 金錢。 從第 4 天開始每天獲得一顆糖果。",
+    "perk9Unlock": "總共獲得 30 顆糖果。",
+    "perk10Name": "寶藏",
+    "perk10Text": "達到等級 5 時： 獲得一個史詩寶箱。 寶箱內含 4 件物品，而非 3 件。",
+    "perk10Unlock": "發現 50 件史詩寶箱物品。",
+    "perk11Name": "力量",
+    "perk11Text": "遊戲開始時獲得 傷害欄位與暴擊欄位。",
+    "perk11Unlock": "造成 1 次 10,000 傷害的暴擊。",
+    "perk12Name": "電能",
+    "perk12Text": "開局獲得 +5 金幣。 第3天： 獲得一個電擊槽位和 +5 電擊傷害。",
+    "perk12Unlock": "在單場遊戲中 將你的暈眩傷害 提高至總計 300。",
+    "perk13Name": "大法師",
+    "perk13Text": "遊戲開始時獲得 一本隨機普通咒語書。 第 3 天：獲得魔法欄位。",
+    "perk13Unlock": "塔樓中僅使用咒語或魔法物品 獲得第 10 座獎盃。",
+    "perk14Name": "集結",
+    "perk14Text": "遊戲開始時 獲得 3 次免費重抽。 你將擁有 3 個遭遇選項， 而非 2 個。",
+    "perk14Unlock": "與每個遭遇互動。",
+    "perk15Name": "咒縛",
+    "perk15Text": "遊戲開始時 獲得虛空尖刺。 第 7 天：獲得咒縛欄位。",
+    "perk15Unlock": "以完整祕術建造方案 獲得第 10 座獎盃。",
+    "perk16Name": "囤積",
+    "perk16Text": "遊戲開始時 +5 金錢。 商店會有 8 件物品，而非 7 件。",
+    "perk16Unlock": "購買 500 件物品。",
+    "perk17Name": "精油",
+    "perk17Text": "第 5 天：發現兩種精華的其中一種",
+    "perk17Unlock": "使用精華為物品賦予新標籤 3 次。",
+    "perk18Name": "近戰",
+    "perk18Text": "遊戲開始時獲得白骨棍棒。 第 3 天：獲得近戰欄位。",
+    "perk18Unlock": "以 6 件近戰物品 獲得第 10 座獎盃 5 次。",
+    "perk19Name": "射擊",
+    "perk19Text": "遊戲開始時獲得一般弓。 第 4 天：獲得射擊欄位。",
+    "perk19Unlock": "僅使用弓 獲得第 10 座獎盃。",
+    "perk20Name": "限時特賣",
+    "perk20Text": "遊戲開始時 +5 金錢。 第 3、8 與 11 天的第一間商店 將會特價。",
+    "perk20Unlock": "購買 50 件特價物品。",
+    "perk21Name": "合併",
+    "perk21Text": "獲得兩件 2 星物品時， 會將它們合成為 3 星物品。 僅會生效 1 次， 且自第 7 天起才能 使用（{used_unused}）。",
+    "perk21Unlock": "以 3 星物品 獲得第 10 座獎盃 2 次。",
+    "used": "已使用",
+    "unused": "未使用",
+    "perk22Name": "成長",
+    "perk22Text": "遊戲開始時 獲得時間欄位。",
+    "perk22Unlock": "使用時間藥劑 6 次。",
+    "perk23Name": "豪賭",
+    "perk23Text": "第 2 天：獲得一件隨機史詩物品。 遊戲開始時 -20% 血量且 -15 金錢。",
+    "perk23Unlock": "在只購買史詩物品的情況下 獲得 10 座獎盃。",
+    "perk24Name": "稀世珍寶",
+    "perk24Text": "第 3 天：發現 擁有 +1 連發的 稀有物品。",
+    "perk24Unlock": "購買 100 件稀有物品。",
+    "perk25Name": "大量生產",
+    "perk25Text": "第 3 天時， 前 3 間商店只會出現 7 件相同物品。",
+    "perk25Unlock": "在塔樓中擁有 3 件相同物品的 情況下 獲得第 10 座獎盃。",
+    "perk26Name": "預示",
+    "perk26Text": "第 1 天：發現一件 傳奇物品， 並於第 6 天 獲得該物品。",
+    "perk26Unlock": "僅使用傳奇物品 獲得第 10 座獎盃。",
+    "perk27Name": "邁達斯的致意",
+    "perk27Text": "遊戲開始時 +8 金錢。第 4 天：獲得一個 邁達斯欄位。",
+    "perk27Unlock": "第 9 天， 從彌達斯國王處選擇 「隨機祝福」。",
+    "perk28Name": "富貴險中求",
+    "perk28Text": "第 2 天：獲得一件 隨機 1 星 稀有物品。你在遊戲開始時 -20% 生命值、-15 金錢。",
+    "perk28Unlock": "在僅購買 稀有物品的情況下 獲得第 10 座獎盃。",
+    "perk29Name": "一招闖天下",
+    "perk29Text": "第 6 天和第 9 天：從你擁有最多的 物品類型 發現一個 隨機物品。",
+    "perk29Unlock": "在僅購買 單一組合之物品的 情況下 獲得第 10 座獎盃。",
+    "perk30Name": "沁涼飲品",
+    "perk30Text": "遊戲開始時 +10 金錢。第 5 天和第 8 天：發現一瓶 一般藥水。",
+    "perk30Unlock": "使用 10 瓶一般藥水。",
+    "perk31Name": "倒影",
+    "perk31Text": "購買 第一件物品時， 獲得該物品的 普通複製品。遊戲開始時 -20 金錢。",
+    "perk31Unlock": "使用幻鏡靈藥 3 次。",
+    "perk999Name": "待定",
+    "perk999Text": "待定",
+    "katya1Name": "長矛給你",
+    "katya1Text": "獲得一把具備 +10 傷害及 +5 隨機類型的 強化長矛。",
+    "katya2Name": "檸檬與萊姆",
+    "katya2Text": "切開檸檬與萊姆， 賺取金錢。將劍、匕首或斧頭 拖曳至此開始。",
+    "katya2Text2": "游標劃過水果 即可切開。",
+    "sirdrakk1Name": "巨龍寶藏",
+    "sirdrakk1Text": "1 天內： 找到一個藏寶庫。",
+    "sirdrakk2Name": "尖銳利爪",
+    "sirdrakk2Text": "物品獲得 +80% 暴擊機率。",
+    "backpack_girl1Name": "背包驚喜",
+    "backpack_girl1Text": "發現一件 《背包亂鬥》的 物品 （並將其加入 物品池中）。",
+    "backpack_girl2Name": "行李收納課",
+    "backpack_girl2Text": "允許你 在握持物品時 透過點按 滑鼠右鍵來轉動 具有指向能力的 物品的方向。",
+    "priest1Name": "治癒撫觸",
+    "priest1Text": "血量上限提高 85% ({hp})  並獲得 +10 金錢。",
+    "priest2Name": "祝福",
+    "priest2Text": "獲得 +300 血量上限 與 +10 收入。",
+    "blacksmith1Name": "重甲",
+    "blacksmith1Text": "每場戰鬥開始時， 獲得相當於 10% 血量上限的護盾。",
+    "blacksmith2Name": "升級！",
+    "blacksmith2Text": "一把武器獲得 +8 傷害 與 30% 暴擊機率。",
+    "homebrewer1Name": "隨機藥瓶",
+    "homebrewer1Text": "獲得 2 個隨機藥瓶。",
+    "homebrewer2Name": "自家熬製",
+    "homebrewer2Text": "獲得一瓶 擁有隨機數值的 自家熬製魔藥。",
+    "pirate1Name": "上鉤",
+    "pirate1Text": "獲得一把多 30% 暴擊機率的鉤子。",
+    "pirate2Name": "掠奪",
+    "pirate2Text": "獲得一個高腳杯 與 +10 金錢。",
+    "potionseller1Name": "一般庫存",
+    "potionseller1Text": "獲得一瓶隨機 武器增益藥水。",
+    "potionseller2Name": "特殊庫存",
+    "potionseller2Text": "獲得一瓶 價值藥水。 （可在商店中交易任意物品。）",
+    "shieldbearer1Name": "護盾給你",
+    "shieldbearer1Text": "獲得一面 擁有 +1 連發的救生盾。",
+    "shieldbearer2Name": "護盾精通",
+    "shieldbearer2Text": "使一面護盾 獲得 +1 連發與 +10 護盾。",
+    "traveller1Name": "免費重抽",
+    "traveller1Text": "獲得 2 次免費重抽， 且每天多獲得 +2 次免費重抽（可累積）。",
+    "traveller2Name": "旅者的存貨",
+    "traveller2Text": "獲得 4 個瓶中雲霧 （提供 +3 次免費重抽）。",
+    "warrior1Name": "磨利",
+    "warrior1Text": "你的武器永久獲得 +6 傷害。",
+    "warrior2Name": "武器戰利品",
+    "warrior2Text": "獲得 2 件隨機普通武器。",
+    "elvenarcher1Name": "精靈的恩惠",
+    "elvenarcher1Text": "獲得射擊欄位 （遠程物品獲得 +2 投射物， 且會造成 10 傷害）。",
+    "elvenarcher2Name": "弓給你",
+    "elvenarcher2Text": "獲得一把具備精靈 與 +4 連發的一般弓。",
+    "elder1Name": "瞬間知識",
+    "elder1Text": "獲得 40 經驗值。",
+    "elder2Name": "做中學",
+    "elder2Text": "獲得 16 經驗值。 永久增益：每天獲得 +16 經驗值。",
+    "enchanter1Name": "發現物品",
+    "enchanter1Text": "獲得一個史詩寶箱。",
+    "enchanter2Name": "附魔",
+    "enchanter2Text": "升級一件普通或稀有物品。 （最高至 2 星。）",
+    "mrspook1Name": "不給糖就搗蛋",
+    "mrspook1Text": "之後，糖果會出現在商店中。",
+    "mrspook2Name": "詭異交易",
+    "mrspook2Text": "獲得 2 件隨機女巫物品。",
+    "potionshop1Name": "偷竊",
+    "potionshop1Name2": "偷竊",
+    "potionshop1Text": "從奶奶的東西中 偷取 1 瓶藥水。",
+    "potionshop2Name": "查看她的東西",
+    "potionshop2Text": "內含 7 瓶藥水的商店。",
+    "sage1Name": "神聖贈禮",
+    "sage1Text": "獲得一瓶修復瓊漿 與一個擁有 +1 連發的治療術。",
+    "sage2Name": "神聖撫觸",
+    "sage2Text": "獲得活力欄位 （將治癒轉換為血量上限）。",
+    "salesman1Name": "交易契約",
+    "salesman1Text": "永久增益： 商店中的物品有機會特價。",
+    "salesman2Name": "折扣執照",
+    "salesman2Text": "獲得 15 金錢。 永久增益：重抽價格 降低 1 金錢。",
+    "chronomancer1Name": "索取神器",
+    "chronomancer1Text": "獲得一個冷卻時間 -0.2 秒的時間吊墜。",
+    "chronomancer2Name": "索取藥水",
+    "chronomancer2Text": "永久獲得一瓶時間藥劑 （一件物品的冷卻時間 永久減少 0.5 秒）。",
+    "cleric1Name": "生命湧現",
+    "cleric1Text": "獲得 +2000 血量上限 並恢復 2 生命。",
+    "cleric2Name": "活力",
+    "cleric2Text": "獲得 +2500 血量上限。",
+    "carmen1Name": "幸運重抽",
+    "carmen1Text": "獲得 +15% 運氣 （獲得幸運重抽的機率）。",
+    "carmen2Name": "踏水而行",
+    "carmen2Text": "所有物品的冷卻時間 減少 0.3 秒。",
+    "celestia1Name": "特殊禮物",
+    "celestia1Text": "獲得 15 金錢與一瓶 幻鏡靈藥（產生一件物品的普通複製品）。",
+    "celestia2Name": "願望",
+    "celestia2Text": "在 2 天後（第 11 天） 將一件 2 星物品 升級為 3 星物品。",
+    "vlado1Name": "詛咒物品",
+    "vlado1Text": "發現一件詛咒物品。",
+    "vlado2Name": "獲得護身符",
+    "vlado2Text": "獲得一件 1 星夜羽 （「戰鬥開始」效果 會多觸發 2 次）。",
+    "alderos1Name": "昇華",
+    "alderos1Text": "升級一件史詩以下品質的物品 （最高 2 星）。",
+    "alderos2Name": "智慧",
+    "alderos2Text": "以隨機欄位增益 填滿你的塔樓。",
+    "kingmidas1Name": "國王的餽贈",
+    "kingmidas1Text": "獲得一個藏寶箱。 （販售價格為 28 金錢， 且會提供 +2 高腳杯）",
+    "kingmidas2Name": "向國王致敬",
+    "kingmidas2Text": "支付國王 20 金錢， 從 2 種隨機祝福中選擇一種。",
+    "midasBlessing1Name": "國王的祝福",
+    "midasBlessing1Text": "每天獲得一瓶價值藥水。",
+    "midasBlessing2Name": "布羅達斯祝福",
+    "midasBlessing2Text": "獲得一瓶皇家雨露 （提供 3 個商店物品的複製品）。",
+    "midasBlessing3Name": "幸運祝福",
+    "midasBlessing3Text": "獲得 +10% 運氣 與 3 次保底幸運重抽。",
+    "midasBlessing4Name": "重擊祝福",
+    "midasBlessing4Text": "獲得一個高腳杯。 出現的機率會大幅提高， 且每天會獲得等同於販售價格的傷害。",
+    "midasBlessing5Name": "腐化祝福",
+    "midasBlessing5Text": "獲得一本擁有 500 燃燒的 末日指南。",
+    "midasBlessing6Name": "財富祝福",
+    "midasBlessing6Text": "獲得一個藏寶箱。 之後，它們會出現在商店中。",
+    "midasBlessing7Name": "回音祝福",
+    "midasBlessing7Text": "獲得一瓶魅影魔藥 （提供 +1 連發）。",
+    "midasBlessing8Name": "活力祝福",
+    "midasBlessing8Text": "立即獲得 +750 血量上限， 並在每天開始時再次獲得。",
+    "midasBlessing9Name": "銳利祝福",
+    "midasBlessing9Text": "所有物品獲得 +20% 暴擊機率。",
+    "midasBlessing10Name": "商人祝福",
+    "midasBlessing10Text": "獲得 2 個邁達斯欄位 （提高物品的販售價格）。",
+    "lyra1Name": "深度凍結",
+    "lyra1Text": "獲得能力：深度凍結。 拖曳即可凍結個別物品。 重抽後仍會保留， 且出現機率增加。",
+    "lyra2Name": "北境祝福",
+    "lyra2Text": "使一件物品變為冰霜 並獲得一顆冰凍法球。",
+    "nicholas1Name": "禮物！",
+    "nicholas1Text": "禮物將會出現在商店中。",
+    "nicholas2Name": "轉動輪盤",
+    "nicholas2Text": "價格：8 金錢。 每次轉動後增加 +3 金錢。",
+    "miriel1Name": "向你的天使 投一枚硬幣",
+    "miriel1Text": "以 2 點生命復活 並獲得 45 金錢。",
+    "miriel2Name": "聆聽召喚",
+    "miriel2Text": "以 2 點生命復活、 獲得 16 經驗值 並獲得一個史詩寶箱。",
+    "bishop1Name": "讚頌",
+    "bishop1Text": "獲得 +7000 血量上限， 且所有物品獲得 +15 傷害。",
+    "bishop2Name": "賜福",
+    "bishop2Text": "獲得 +6500 血量上限 與 3 次保底幸運重抽。",
+    "shadydealer1Name": "不了謝囉",
+    "shadydealer1Text": "拒絕提議，並從商人身上 扒走 5 金錢。",
+    "shadydealer2Name": "聽著，小鬼……",
+    "shadydealer2Text": "失去 15 點評分。 第 23 天：獲得 +30 點評分",
+    "priest": "祭司",
+    "blacksmith": "鐵匠",
+    "homebrewer": "自家熬製者",
+    "pirate": "海盜",
+    "potionseller": "藥水商",
+    "shieldbearer": "持盾者",
+    "traveller": "旅人",
+    "warrior": "戰士",
+    "elvenarcher": "精靈弓箭手",
+    "elder": "長者",
+    "enchanter": "附魔師",
+    "mrspook": "驚嚇先生",
+    "potionshop": "奶奶",
+    "sage": "賢者",
+    "salesman": "推銷員",
+    "chronomancer": "時空巫師",
+    "cleric": "僧侶",
+    "carmen": "卡門",
+    "celestia": "瑟蕾希雅",
+    "vlado": "佛拉多伯爵",
+    "alderos": "奧德羅斯大師",
+    "kingmidas": "邁達斯國王",
+    "lyra": "萊拉",
+    "nicholas": "尼可拉斯",
+    "miriel": "米瑞爾",
+    "bishop": "主教",
+    "sirdrakk": "達克札爾",
+    "katya": "卡提亞",
+    "shady_dealer": "可疑商人",
+    "backpack_girl": "背包女孩"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "拒絕",
+    "shadydealer2Tip": "可疑交易",
+    "backpack_girl1Tip": "發現物品",
+    "backpack_girl2Tip": "轉動方向",
+    "katya1Tip": "獲得長矛",
+    "katya2Tip": "檸檬與萊姆",
+    "sirdrakk1Tip": "巨龍寶藏",
+    "sirdrakk2Tip": "物品暴擊",
+    "priest1Tip": "+85% 血量上限",
+    "priest2Tip": "血量 + 收入",
+    "blacksmith1Tip": "獲得護盾",
+    "blacksmith2Tip": "增益武器",
+    "homebrewer1Tip": "隨機藥瓶",
+    "homebrewer2Tip": "獲得自家熬製魔藥",
+    "pirate1Tip": "獲得鉤子",
+    "pirate2Tip": "獲得高腳杯",
+    "potionseller1Tip": "武器增益藥水",
+    "potionseller2Tip": "價值藥水",
+    "shieldbearer1Tip": "獲得救生盾",
+    "shieldbearer2Tip": "護盾獲得連發",
+    "traveller1Tip": "免費重抽",
+    "traveller2Tip": "瓶中雲霧",
+    "warrior1Tip": "武器傷害",
+    "warrior2Tip": "武器戰利品",
+    "elvenarcher1Tip": "射擊欄位",
+    "elvenarcher2Tip": "獲得弓",
+    "elder1Tip": "立即獲得經驗值",
+    "elder2Tip": "成長經驗值",
+    "enchanter1Tip": "發現史詩",
+    "enchanter2Tip": "升級稀有物品",
+    "potionshop1Tip": "偷取藥水",
+    "potionshop2Tip": "藥水商店",
+    "sage1Tip": "獲得治癒",
+    "sage2Tip": "活力欄位",
+    "salesman1Tip": "特價物品",
+    "salesman2Tip": "更便宜的重抽",
+    "chronomancer1Tip": "時間吊墜",
+    "chronomancer2Tip": "時間藥劑",
+    "cleric1Tip": "恢復生命",
+    "cleric2Tip": "血量上限",
+    "carmen1Tip": "增加運氣",
+    "carmen2Tip": "減少冷卻時間",
+    "celestia1Tip": "複製物品",
+    "celestia2Tip": "升級 2 星物品",
+    "vlado1Tip": "詛咒物品",
+    "vlado2Tip": "獲得夜羽",
+    "alderos1Tip": "升級史詩以下的物品",
+    "alderos2Tip": "欄位增益",
+    "kingmidas1Tip": "獲得寶藏",
+    "kingmidas2Tip": "隨機祝福",
+    "lyra1Tip": "深度凍結",
+    "lyra2Tip": "冰霜贈禮",
+    "miriel1Tip": "金錢",
+    "miriel2Tip": "史詩物品",
+    "bishop1Tip": "增益物品",
+    "bishop2Tip": "幸運重抽"
+  },
+  "slot_buffs": {
+    "pandoraName": "潘朵拉欄位",
+    "pandoraText1": "一天開始時： 獲得這件物品的普通複製品 （潘朵拉魔盒除外）。",
+    "pandoraText2": "一天開始時： 獲得 {stat} 件這件物品的普通複製品（ 潘朵拉魔盒除外）。",
+    "lifestealName": "生命竊取欄位",
+    "lifestealText": "此欄位提供 生命竊取。",
+    "frogName": "青蛙欄位",
+    "frogText": "戰鬥開始時：提供 依類型而定的 增益。",
+    "bleedName": "流血欄位",
+    "bleedText": "此欄位提供 +{stat} 流血。",
+    "nightName": "夜晚欄位",
+    "nightText": "「戰鬥開始」效果會在此處觸發 2 次。",
+    "burnName": "燃燒欄位",
+    "burnText": "此欄位提供 +{stat} 燃燒。 （每 4 天額外 +2）",
+    "critName": "暴擊欄位",
+    "critText": "此欄位提供 +{stat}% 暴擊機率。",
+    "dmgName": "傷害欄位",
+    "dmgText": "此欄位提供 +{stat} 傷害。 （每 3 天額外 +3）",
+    "healName": "治癒欄位",
+    "healText": "此欄位提供 +{stat} 治癒。 （每 3 天額外 +5）",
+    "multicastName": "連發欄位",
+    "multicastText": "此欄位提供 +1 連發。",
+    "poisonName": "中毒欄位",
+    "poisonText": "此欄位提供 +{stat} 中毒。 （每 4 天額外 +2）",
+    "shieldName": "護盾欄位",
+    "shieldText": "此欄位提供 +{stat} 護盾。 （每 3 天額外 +5）",
+    "shockName": "暈眩欄位",
+    "shockText": "此欄位提供 +{stat} 暈眩。",
+    "magicName": "魔法欄位",
+    "magicText": "此處的咒語與魔法物品 冷卻時間減少 25%。",
+    "hexName": "咒縛欄位",
+    "hexText": "每天此欄位會永久獲得一種隨機減益。",
+    "meleeName": "近戰欄位",
+    "meleeText": "此處的近戰物品獲得 +25% 傷害。",
+    "vitalityName": "活力欄位",
+    "vitalityText": "前 3 次觸發：此處的治癒 也會提供血量上限。",
+    "artilleryName": "射擊欄位",
+    "artilleryText": "此處的遠程物品會額外發射 2 枚箭矢（10 傷害）。",
+    "midasSlotName": "邁達斯欄位",
+    "midasSlotText": "每天使這件物品的販售價格 提高 25。",
+    "wildSlotName": "狂野欄位",
+    "wildSlotText": "每天會將此處的物品 轉變為一件隨機物品。",
+    "timeSlotName": "時間欄位",
+    "timeSlotText": "每天，物品的冷卻時間 永久減少 5%。"
+  },
+  "rarities": {
+    "common": "普通",
+    "rare": "稀有",
+    "epic": "史詩",
+    "legendary": "傳說",
+    "cursed": "詛咒",
+    "forged": "鍛製",
+    "special": "特殊"
+  },
+  "types": {
+    "fairy": "小仙子",
+    "card": "卡牌",
+    "vampire": "吸血鬼",
+    "wind": "風",
+    "shard": "碎片",
+    "types": "類型",
+    "mixed": "混合",
+    "all": "全部",
+    "arcane": "祕術",
+    "crystal": "水晶",
+    "dark": "黑暗",
+    "elven": "精靈",
+    "flame": "火焰",
+    "frosty": "冰霜",
+    "holy": "神聖",
+    "moon": "月亮",
+    "neutral": "中性",
+    "other": "其他",
+    "random": "隨機",
+    "storm": "風暴",
+    "witch": "女巫",
+    "artifact": "神器",
+    "amulet": "護身符",
+    "warfare": "戰爭",
+    "axe": "斧頭",
+    "orb": "法球",
+    "bow": "弓",
+    "candy": "糖果",
+    "dagger": "匕首",
+    "light": "輕量",
+    "mace": "錘",
+    "material": "素材",
+    "medium": "中",
+    "potion": "藥水",
+    "vial": "藥瓶",
+    "essence": "精華",
+    "lesser_potion": "低階藥水",
+    "major_potion": "重要藥水",
+    "present": "禮物",
+    "relic": "聖物",
+    "shield": "護盾",
+    "spear": "長矛",
+    "spell": "咒語",
+    "magic": "魔法",
+    "sword": "劍",
+    "dragon": "龍",
+    "goblin": "哥布林",
+    "ring": "戒指"
+  },
+  "effects": {
+    "poison": "中毒：每秒造成 X 傷害。",
+    "crit": "暴擊：有 % 機率造成 2x 傷害。",
+    "burn": "燃燒：每 0.5 秒造成 X 傷害 （會逐漸減少）。",
+    "shield": "護盾：阻擋 X 傷害 （中毒除外）。",
+    "bleed": "流血： 敵人在被物品擊中時， 會受到*流血* 額外傷害。",
+    "heal": "治癒：恢復 X 血量。",
+    "multicast": "連發： 物品會多觸發 X 次。",
+    "shock": "暈眩：每秒造成 *{dmg}* 傷害 （會逐漸減少）。",
+    "charges": "次數： 物品只能觸發 X 次。",
+    "startofday": "「每日開始時」效果在背包中也會生效。",
+    "lifesteal": "生命竊取： 恢復等同 物理傷害50% 的生命值。",
+    "type": "類型： 神聖、 精靈等卡包 標籤。",
+    "other": "其他： 名稱與此物品 不同的物品。"
+  },
+  "effect_keywords": {
+    "poison": "中毒",
+    "crit": "暴擊|暴 擊",
+    "burn": "燃燒",
+    "shield": "護盾",
+    "bleed": "流血",
+    "heal": "治癒",
+    "multicast": "連發",
+    "shock": "暈眩",
+    "charges": "次數",
+    "startofday": "每日開始時|一天開始時",
+    "lifesteal": "生命竊取|竊取生命",
+    "type": "類型",
+    "ontrigger": "觸發時：",
+    "startofcombat": "戰鬥開始時：",
+    "oncrit": "暴擊時：",
+    "other": "其他|另一個|另外"
+  },
+  "type_keywords": {
+    "fairy": "小仙子",
+    "card": "卡牌",
+    "vampire": "吸血鬼",
+    "wind": "風",
+    "shard": "碎片",
+    "types": "類型",
+    "mixed": "混合",
+    "all": "全部",
+    "arcane": "祕術",
+    "crystal": "水晶",
+    "dark": "黑暗|黑 暗",
+    "elven": "精靈",
+    "flame": "火焰",
+    "frosty": "冰霜",
+    "holy": "神聖",
+    "moon": "月亮",
+    "neutral": "中性",
+    "other": "其他",
+    "random": "隨機",
+    "storm": "風暴",
+    "witch": "女巫",
+    "artifact": "神器",
+    "amulet": "護身符",
+    "warfare": "戰爭",
+    "axe": "斧頭",
+    "orb": "法球",
+    "bow": "弓",
+    "candy": "糖果",
+    "dagger": "匕首",
+    "light": "輕量",
+    "mace": "錘",
+    "material": "素材",
+    "medium": "中",
+    "potion": "藥水",
+    "vial": "藥瓶",
+    "essence": "精華",
+    "lesser_potion": "低階藥水",
+    "major_potion": "重要藥水",
+    "present": "禮物",
+    "relic": "聖物",
+    "shield": "護盾",
+    "spear": "長矛",
+    "spell": "咒語",
+    "magic": "魔法",
+    "sword": "劍",
+    "dragon": "龍",
+    "goblin": "哥布林",
+    "ring": "戒指"
+  },
+  "item": {
+    "air_blast": {
+      "name": "氣爆術",
+      "texts": [
+        "觸發時：獲得 +2 額外傷害。",
+        "觸發時：獲得 +4 額外傷害。",
+        "觸發時：獲得 +8 額外傷害。",
+        "觸發時：永久獲得 +15 傷害。"
+      ]
+    },
+    "stake": {
+      "name": "木樁",
+      "texts": [
+        "",
+        "",
+        "此物品 會竊取生命 2 次。",
+        "此物品 會竊取生命 5 次。"
+      ]
+    },
+    "dread": {
+      "name": "恐懼術",
+      "texts": [
+        "每觸發 2 次：永久獲得 +1 傷害。",
+        "每觸發 2 次：永久獲得 +2 傷害。",
+        "每觸發 2 次：你所有的恐懼術 永久獲得 +2 傷害。",
+        "觸發時：你所有的恐懼術 永久獲得 +2 傷害。"
+      ]
+    },
+    "sanguine_blade": {
+      "name": "血色刀刃",
+      "texts": [
+        "暴擊時：額外竊取生命 一次。",
+        "暴擊時：額外竊取生命 2 次。",
+        "暴擊時：額外竊取生命 3 次。",
+        "暴擊時：額外竊取生命 5 次。"
+      ]
+    },
+    "blood_pact": {
+      "name": "鮮血契約",
+      "texts": [
+        "觸發時：你的吸血鬼物品 永久獲得 +1 傷害。",
+        "觸發時：你的吸血鬼物品 永久獲得 +2 傷害。",
+        "觸發時：你的吸血鬼物品 永久獲得 +4 傷害。",
+        "觸發時：你的吸血鬼物品 永久獲得 +10 傷害。"
+      ]
+    },
+    "red_rose": {
+      "name": "紅玫瑰",
+      "texts": [
+        "被動效果：你的生命竊取有 20% 會永久增加 血量上限。",
+        "被動效果：你的生命竊取有 30% 會永久增加 血量上限。",
+        "被動效果：你的生命竊取有 40% 會永久增加 血量上限。",
+        "被動效果：你的生命竊取有 80% 會永久增加 血量上限。"
+      ]
+    },
+    "coffin": {
+      "name": "棺材",
+      "texts": [
+        "觸發時：獲得一次恐懼術。",
+        "觸發時：獲得 2 次恐懼術。",
+        "觸發時：獲得 3 次恐懼術， 且你的恐懼術 永久獲得 +2 傷害。",
+        "觸發時：獲得 4 次恐懼術， 觸發你的恐懼術， 且你的恐懼術 永久獲得 +5 傷害。"
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "佛拉多之鏡",
+      "texts": [
+        "觸發時：觸發你的恐懼術。",
+        "觸發時：觸發你的恐懼術 2 次。",
+        "觸發時：觸發 你的恐懼術 3 次， 且這些恐懼術 永久獲得 +2 傷害。",
+        "觸發時：觸發你的恐懼術 4 次， 且這些恐懼術 永久獲得 +10 傷害。"
+      ]
+    },
+    "hand_of_blood": {
+      "name": "血手",
+      "texts": [
+        "當你竊取生命時， 永久獲得 +2 傷害。",
+        "當你竊取生命時， 永久獲得 +4 傷害。",
+        "當你竊取生命時， 永久獲得 +8 傷害。",
+        "當你竊取生命時， 永久獲得 +12 傷害且 +50 血量上限。"
+      ]
+    },
+    "crimson_amulet": {
+      "name": "腥紅護身符",
+      "texts": [
+        "當其他物品 竊取生命時， 觸發此物品。",
+        "當其他物品 竊取生命時， 觸發此物品 2 次。",
+        "當其他物品 竊取生命時， 觸發此物品 3 次。",
+        "當其他物品 竊取生命時， 觸發此物品 4 次 並且永久獲得 +100 血量上限。"
+      ]
+    },
+    "piggy_bank": {
+      "name": "撲滿",
+      "texts": [
+        "觸發時：此物品的 販售價格 永久提高 3。",
+        "觸發時：此物品的 販售價格 永久提高 6。",
+        "觸發時：此物品的 販售價格 永久提高 12。",
+        "觸發時：此物品的 販售價格 永久提高 24。"
+      ]
+    },
+    "lucky_clover": {
+      "name": "幸運四葉草",
+      "texts": [
+        "觸發時：永久獲得一次 保底幸運重骰。",
+        "觸發時：永久獲得 2 次 保底幸運重骰。",
+        "觸發時：永久獲得 4 次 保底幸運重骰。",
+        "觸發時：永久獲得 8 次 保底幸運重骰。"
+      ]
+    },
+    "pan": {
+      "name": "平底鍋",
+      "texts": [
+        "觸發時：每有一個相鄰的 普通物品， 永久獲得 +4 傷害。",
+        "觸發時：每有一個相鄰的 普通物品， 永久獲得 +8 傷害。",
+        "觸發時：每有一個相鄰的 普通物品， 永久獲得 +16 傷害。",
+        "觸發時：每有一個相鄰的 普通物品， 永久獲得 +32 傷害。"
+      ]
+    },
+    "goobert": {
+      "name": "黏黏",
+      "texts": [
+        "左側的其他物品 觸發時， 觸發此物品。",
+        "左側的其他物品 觸發時， 觸發此物品 2 次。",
+        "左側的其他物品 觸發時， 觸發此物品 3 次。",
+        "當左側的其他物品 觸發時， 觸發此物品 4 次 並且永久獲得 +2 護盾。"
+      ]
+    },
+    "banana": {
+      "name": "香蕉",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "童話故事",
+      "texts": [
+        "當其他咒語 觸發時， 觸發此物品。",
+        "當其他咒語 觸發時， 觸發此物品。 每 2 次觸發， 獲得 +1 額外治癒。",
+        "當其他咒語 觸發時， 觸發此物品。 每 2 次觸發， 獲得 +2 額外治癒。",
+        "當其他咒語 觸發時， 觸發此物品 並且永久獲得 +2 治癒。"
+      ]
+    },
+    "butterflies": {
+      "name": "蝴蝶",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時：獲得 +2 額外連發。",
+        "戰鬥開始時：永久獲得 +3 連發。"
+      ]
+    },
+    "opal_knife": {
+      "name": "蛋白石小刀",
+      "texts": [
+        "",
+        "",
+        "首次觸發時：額外觸發此物品 一次。",
+        "首次觸發時：額外觸發此物品 4 次。"
+      ]
+    },
+    "harp": {
+      "name": "豎琴",
+      "texts": [
+        "觸發時：你擁有 2 種以上類型的物品 獲得 +1 額外傷害。",
+        "觸發時：你擁有 2 種以上類型的物品 獲得 +2 額外傷害。",
+        "觸發時：你擁有 2 種以上類型的物品 獲得 +3 額外傷害。",
+        "觸發時：你擁有 2 種以上類型的物品 永久獲得 +2 傷害。"
+      ]
+    },
+    "fairy_orb": {
+      "name": "小仙子寶珠",
+      "texts": [
+        "觸發時：上方的小仙子物品 永久獲得一個 尚未擁有的 隨機類型， 並且 -5% 冷卻時間。",
+        "觸發時：上方的小仙子物品 永久獲得一個 尚未擁有的 隨機類型， 並且 -10% 冷卻時間。",
+        "觸發時：上方的小仙子物品 永久獲得一個 尚未擁有的 隨機類型， 並且 -20% 冷卻時間。",
+        "觸發時：上方的小仙子物品 永久獲得 所有標籤， 並且 -25% 冷卻時間。"
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "荷葉護符",
+      "texts": [
+        "觸發時：觸發上方的 另一個小仙子物品。",
+        "觸發時：觸發上方的 另一個小仙子物品 2 次。",
+        "觸發時：觸發上方的 另一個小仙子物品 3 次， 且永久賦予 該物品 +10 治癒。",
+        "觸發時：觸發上方的 另一個小仙子物品 4 次， 且永久賦予 該物品 +30 治癒。"
+      ]
+    },
+    "wasps": {
+      "name": "黃蜂群",
+      "texts": [
+        "當其他咒語 觸發時， 永久獲得 +2 傷害。",
+        "當其他咒語 觸發時， 永久獲得 +4 傷害。",
+        "當其他咒語 觸發時， 永久獲得 +8 傷害。",
+        "當其他咒語 觸發時， 永久獲得 +8 傷害 並且觸發此物品。"
+      ]
+    },
+    "rainbow_rod": {
+      "name": "彩虹棍",
+      "texts": [
+        "戰鬥開始時：永久獲得 2 個新隨機類型。",
+        "戰鬥開始時：永久獲得 2 個新隨機類型， 並且獲得 依類型而定的 增益。",
+        "戰鬥開始時：永久獲得 2 個新隨機類型， 並且獲得 2 次 依類型而定的 增益。",
+        "觸發時：永久獲得 2 個新隨機類型， 並且獲得 依類型而定的 增益。"
+      ]
+    },
+    "frog_idol": {
+      "name": "青蛙神像",
+      "texts": [
+        "觸發時：永久賦予 你的小仙子物品 依類型而定的 增益。",
+        "觸發時：永久賦予 你的小仙子物品 依類型而定的 增益 2 次。",
+        "觸發時：永久賦予 你的小仙子物品 依類型而定的 增益 3 次。",
+        "觸發時：永久賦予你的物品 依類型而定的增益 5 次。"
+      ]
+    },
+    "enchanted_deck": {
+      "name": "附魔牌組",
+      "texts": [
+        "觸發時：獲得一張 隨機卡牌， 並且永久賦予 你的卡牌 +3 傷害。",
+        "觸發時：獲得 2 張隨機卡牌， 並且永久賦予 你的卡牌 +6 傷害。",
+        "觸發時：獲得 3 張隨機卡牌， 並且永久賦予 你的卡牌 +12 傷害。",
+        "觸發時：獲得 4 張隨機卡牌， 並且永久賦予 你的卡牌 +25 傷害。"
+      ]
+    },
+    "ace_of_spades": {
+      "name": "黑桃 A",
+      "texts": [
+        "當其他卡牌 觸發時， 觸發此卡牌。",
+        "當其他卡牌 觸發時， 觸發此卡牌 2 次。",
+        "當其他卡牌 觸發時， 觸發此卡牌 3 次。",
+        "當其他卡牌 觸發時， 觸發此卡牌 3 次 並且永久獲得 +1 傷害。"
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "方塊 2",
+      "texts": [
+        "觸發時：每擁有一張 獨特卡牌， 獲得 +1 額外護盾。",
+        "觸發時：每擁有一張 獨特卡牌， 獲得 +2 額外護盾。",
+        "觸發時：每擁有一張 獨特卡牌， 獲得 +4 額外護盾。",
+        "觸發時：每擁有一張 獨特卡牌， 永久獲得 +2 護盾。"
+      ]
+    },
+    "six_of_clubs": {
+      "name": "梅花 6",
+      "texts": [
+        "觸發時：觸發其他 相鄰卡牌。",
+        "觸發時：觸發其他相鄰卡牌 2 次。",
+        "觸發時：觸發其他相鄰卡牌 3 次。",
+        "觸發時：觸發其他卡牌 3 次， 且這些卡牌 永久獲得 +2 傷害。"
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "梅花 J",
+      "texts": [
+        "觸發時：若與紅心 Q 相鄰，永久獲得 +1 傷害。",
+        "觸發時：若與紅心 Q 相鄰，永久獲得 +2 傷害。",
+        "觸發時：若與紅心 Q 相鄰，永久獲得 +4 傷害。",
+        "觸發時：若與紅心 Q 相鄰，永久獲得 +5 傷害和 +5 暴擊機率。"
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "紅心 Q",
+      "texts": [
+        "觸發時：若與梅花 J 相鄰，永久獲得 +2 治癒。",
+        "觸發時：若與梅花 J 相鄰，永久獲得 +4 治癒。",
+        "觸發時：若與梅花 J 相鄰，永久獲得 +8 治癒。",
+        "觸發時：若與梅花 J 相鄰，永久獲得 +8 治癒並且 +100 血量上限。"
+      ]
+    },
+    "blue_shard": {
+      "name": "藍色碎片",
+      "texts": [
+        "此物品傳遞時： 讓隊友獲得 {stat} 次優惠重抽， 然後此物品銷毀。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "紫色碎片",
+      "texts": [
+        "此物品傳遞時： 讓隊友獲得 {stat} 點經驗值， 然後此物品銷毀。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "綠色碎片",
+      "texts": [
+        "此物品傳遞時： 讓隊友獲得 +{stat} 血量上限， 然後此物品銷毀。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "橘色碎片",
+      "texts": [
+        "此物品傳遞時： 讓隊友獲得 {stat} 金錢， 然後此物品銷毀。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "黑暗碎片",
+      "texts": [
+        "此物品傳遞時： 使隊友的物品獲得 +{stat} 傷害， 然後此物品銷毀。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "國王護盾",
+      "texts": [
+        "傳遞物品時： 永久獲得 +4 護盾。",
+        "傳遞物品時： 永久獲得 +8 護盾。",
+        "傳遞物品時： 永久獲得 +16 護盾。",
+        "傳遞物品時： 永久獲得 +16 護盾與 +16 治療量。"
+      ]
+    },
+    "king_s_blade": {
+      "name": "國王寶劍",
+      "texts": [
+        "傳遞物品時： 永久獲得 +2 傷害與 +2% 暴擊機率。",
+        "傳遞物品時： 永久獲得 +4 傷害與 +4% 暴擊機率。",
+        "傳遞物品時： 永久獲得 +8 傷害與 +8% 暴擊機率。",
+        "傳遞物品時： 永久獲得等 同於此物品暴 擊機率一半的傷害。"
+      ]
+    },
+    "glass_knife": {
+      "name": "玻璃刀",
+      "texts": [
+        "獲得時： 將 1 份複製品 傳給隊友。",
+        "獲得時： 將 1 份複製品 傳給隊友，並觸發兩次 「每次傳遞物品時」 效果。",
+        "獲得時： 將 1 份複製品 傳給隊友，並觸發 4 次 「每次傳遞物品時」 效果。",
+        "獲得時： 將 1 份複製品 傳給隊友。觸發時：觸發 「每次傳遞物品時」 效果。"
+      ]
+    },
+    "silver_ring": {
+      "name": "銀戒指",
+      "texts": [
+        "觸發時： 獲得 1 次優惠傳遞與 1 次優惠重抽。",
+        "觸發時： 獲得 2 次優惠傳遞與 2 次優惠重抽。",
+        "觸發時： 獲得 1 次免費傳遞與 1 次免費重抽。",
+        "觸發時： 獲得 2 次免費傳遞與 2 次免費重抽。"
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "SilverAkcel 的戒指"
+    },
+    "king_s_bow": {
+      "name": "國王戰弓",
+      "texts": [
+        "傳遞物品時： 使此物品的冷 卻時間永久減少 0.1 秒。",
+        "傳遞物品時： 使此物品的冷 卻時間永久減少 0.2 秒。",
+        "傳遞物品時： 使此物品的冷 卻時間永久減少 0.5 秒，並獲得 +1 傷害。",
+        "傳遞物品時： 使你所有的 弓永久獲得 +1 傷害。"
+      ]
+    },
+    "shard_pouch": {
+      "name": "碎片袋",
+      "texts": [
+        "觸發時： 獲得 1 塊隨機碎片。",
+        "觸發時： 獲得 2 塊隨機碎片。",
+        "觸發時： 獲得 3 塊隨機碎片與 1 次優惠傳遞。",
+        "觸發時： 獲得 4 塊隨機碎片與 1 次免費傳遞。"
+      ]
+    },
+    "whetstone": {
+      "name": "磨刀石",
+      "texts": [
+        "觸發時： 獲得 1 層磨利。 傳遞物品時： 消耗 1 層， 使你的物品 永久獲得 +5 傷害。",
+        "觸發時： 獲得 2 層磨利。 傳遞物品時： 消耗 1 層， 使你的物品 永久獲得 +5 傷害。",
+        "觸發時： 獲得 3 層磨利。 傳遞物品時： 消耗 1 層， 使你的物品 永久獲得 +5 傷害。",
+        "傳遞物品時： 使你的物 品永久獲得 +10 傷害。"
+      ]
+    },
+    "prismatic_shard": {
+      "name": "稜彩碎片",
+      "texts": [
+        "觸發時： 永久升級你 日後傳遞的碎片。",
+        "觸發時： 永久升級你 日後傳遞的碎片 2 次。",
+        "觸發時： 永久升級你 日後傳遞的碎片 3 次。",
+        "觸發時： 永久升級你 日後傳遞的碎片 4 次。"
+      ]
+    },
+    "flask_of_shards": {
+      "name": "碎片燒瓶",
+      "texts": [
+        "使用後， 永久升級你日後傳遞的碎片， 並獲得 3 塊隨機碎片。",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "重複棍",
+      "texts": [
+        "觸發時：右側物品獲得 +1 額外觸發次數。",
+        "觸發時：右側物品獲得 +2 額外觸發次數。",
+        "觸發時：右側物品觸發次數上限永久 +1。",
+        "右側物品觸發次數無限。"
+      ]
+    },
+    "warbow": {
+      "name": "戰爭弓",
+      "texts": [
+        "戰鬥開始時：每一把不同的弓永久獲得 +2 傷害。",
+        "戰鬥開始時：每一把不同的弓永久獲得 +4 傷害。",
+        "戰鬥開始時：每一把不同的弓永久獲得 +4 傷害和暴擊機率。",
+        "戰鬥開始時：每一把不同的弓永久獲得 +8 傷害、暴擊和連發。"
+      ]
+    },
+    "launcher": {
+      "name": "發射器",
+      "texts": [
+        "觸發時：觸發另外 1 把隨機弓。",
+        "觸發時：觸發另外 2 把隨機弓。",
+        "觸發時：觸發另外 3 把隨機弓，且這些弓獲得永久 +2 傷害。",
+        "觸發時：觸發其他的弓，且這些弓永久獲得 +10 傷害。"
+      ]
+    },
+    "heavy_bomb": {
+      "name": "重型砲彈",
+      "texts": [
+        "",
+        "",
+        "",
+        "觸發時：永久獲得 +150 傷害。"
+      ]
+    },
+    "bio_bomb": {
+      "name": "生物砲彈",
+      "texts": [
+        "",
+        "",
+        "",
+        "觸發時：永久獲得 +20 中毒。"
+      ]
+    },
+    "arson_bomb": {
+      "name": "烈火砲彈",
+      "texts": [
+        "",
+        "",
+        "",
+        "觸發時：永久獲得 +20 燃燒。"
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "鏽蝕劈刀",
+      "texts": [
+        "觸發時：獲得 +3 額外傷害。",
+        "觸發時：獲得 +6 額外傷害。",
+        "觸發時：獲得 +12 額外傷害。",
+        "觸發時：永久獲得 +6 傷害。"
+      ]
+    },
+    "honing_steel": {
+      "name": "磨刀棒",
+      "texts": [
+        "觸發時：你的物品 獲得 +1 額外傷害。",
+        "觸發時：你的物品 獲得 +2 額外傷害。",
+        "觸發時：你的物品 獲得 +4 額外傷害。",
+        "觸發時：你的物品 永久獲得 +2 傷害。"
+      ]
+    },
+    "bomb_wagon": {
+      "name": "載彈車",
+      "texts": [
+        "觸發時：隨機獲得 1 枚砲彈， 並使你的砲彈 獲得 +1 額外儲彈。",
+        "觸發時：隨機獲得 2 枚砲彈， 且砲彈的儲彈量上限 永久 +1。",
+        "觸發時：隨機獲得 3 枚砲彈， 且砲彈的儲彈量上限 永久 +2。",
+        "觸發時：隨機獲得 5 枚砲彈、 觸發砲彈， 並使儲彈量上限 永久 +3。"
+      ]
+    },
+    "wrench": {
+      "name": "扳手",
+      "texts": [
+        "觸發時：右側的哥布林物品 獲得 +1 額外連發。",
+        "觸發時：右側的哥布林物品 獲得 +2 額外連發。",
+        "觸發時：右側的哥布林物品 獲得 +3 額外連發。",
+        "觸發時：右側的哥布林物品 永久獲得 +1 連發。"
+      ]
+    },
+    "cannon": {
+      "name": "大砲",
+      "texts": [
+        "將砲彈拖曳至此， 使儲彈量永久 +1 且砲彈數值 永久提升 30%。",
+        "將砲彈拖曳至此， 使儲彈量永久 +2 且砲彈數值 永久提升 50%。",
+        "將砲彈拖曳至此， 使儲彈量永久 +3 且砲彈數值 永久提升 70%。",
+        "將砲彈拖曳至此， 使儲彈量永久 +4 且砲彈數值 永久提升 100%。"
+      ]
+    },
+    "multitool": {
+      "name": "萬用工具",
+      "texts": [
+        "觸發時：使其他哥布林物品 當下的冷卻時間 減少 0.5 秒。",
+        "觸發時：使其他哥布林物品 當下的冷卻時間 減少 1 秒。",
+        "觸發時：使其他哥布林物品 當下的冷卻時間 減少 2 秒。",
+        "觸發時：觸發你的 其他哥布林物品。"
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "巨龍召喚",
+      "texts": [
+        "觸發時：若你的弓並未重複， 則觸發其他的弓 1 次。（此效果可暴擊！）",
+        "觸發時：若你的弓並未重複， 則觸發其他的弓 2 次。（此效果可暴擊！）",
+        "觸發時：觸發其他的弓 3 次。（此效果可暴擊！）",
+        "觸發時：觸發其他的弓 4 次， 且這些弓 永久獲得 +4 傷害。（此效果可暴擊！）"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "弒君者",
+      "texts": [
+        "觸發時：每有 1 個巨龍物品， 永久獲得 +1 傷害。（此效果可暴擊！）",
+        "觸發時：每有 1 個巨龍物品， 永久獲得 +2 傷害。（此效果可暴擊！）",
+        "觸發時：每有 1 個巨龍物品， 永久獲得 +3 傷害。（此效果可暴擊！）",
+        "戰鬥開始與觸發時：每有 1 個巨龍物品， 永久獲得 +4 傷害。（此效果可暴擊！）"
+      ]
+    },
+    "talon": {
+      "name": "龍爪",
+      "texts": [
+        "戰鬥開始時：你的物品 永久獲得 +10% 暴擊機率。",
+        "戰鬥開始時：你的物品 永久獲得 +20% 暴擊機率。",
+        "戰鬥開始時：你的物品 永久獲得 +40% 暴擊機率。",
+        "戰鬥開始時：你的物品 永久獲得 +100% 暴擊機率 和 +5 傷害。"
+      ]
+    },
+    "hoard": {
+      "name": "寶藏",
+      "texts": [
+        "觸發時：獲得 +2 金錢與 +2 販售價格。（可打出暴擊！）",
+        "觸發時：獲得 +4 金錢與 +4 販售價格。（可打出暴擊！）",
+        "觸發時：獲得 +8 金錢與 +8 販售價格。（可打出暴擊！）",
+        "觸發時：獲得 +16 金錢、 +16 販售價格 與 +2 收入。（可打出暴擊！）"
+      ]
+    },
+    "cinder_bow": {
+      "name": "巨龍射擊",
+      "texts": [
+        "物品暴擊時， 獲得 +1 額外傷害。",
+        "物品暴擊時， 獲得 +2 額外傷害。",
+        "物品暴擊時， 獲得 +4 額外傷害。",
+        "每當物品暴擊時， 永久獲得 +6 傷害。"
+      ]
+    },
+    "dragonbone": {
+      "name": "巨龍骨",
+      "texts": [
+        "觸發時：造成額外傷害， 等於暴擊機率。",
+        "觸發時：造成額外傷害， 等於 2x 暴擊機率。",
+        "觸發時：造成額外傷害， 等於 3x 暴擊機率。",
+        "觸發時：造成額外傷害， 等於 5x 暴擊機率。"
+      ]
+    },
+    "draconic_spear": {
+      "name": "巨龍長矛",
+      "texts": [
+        "暴擊時：將此物品的暴擊機率 永久轉移至 右側的另一個物品。",
+        "暴擊時：將此物品的 2 倍暴擊機率 永久轉移至 右側的另一個物品。",
+        "暴擊時：將此物品的 3 倍暴擊機率 永久轉移至 右側的另一個物品。",
+        "暴擊時：永久將此物品的 3 倍暴擊機率給予右側的另一個物品。"
+      ]
+    },
+    "marrow": {
+      "name": "連發箭矢",
+      "texts": [
+        "戰鬥開始時：每具備 25% 暴擊機率， 連發便額外 +1。",
+        "戰鬥開始時：每具備 25% 暴擊機率， 連發便額外 +2。",
+        "戰鬥開始時：每具備 25% 暴擊機率， 連發便額外 +3 且獲得 +1 額外傷害。",
+        "戰鬥開始時：每具備 25% 暴擊機率， 連發便永久 +3 且獲得 +1 傷害。"
+      ]
+    },
+    "blue_present": {
+      "name": "藍色禮物",
+      "texts": [
+        "內含藍色的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "leftover_package": {
+      "name": "剩餘包裹",
+      "texts": [
+        "內含隨機物品。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "shiny_present": {
+      "name": "閃亮禮物",
+      "texts": [
+        "內含閃亮的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "special_present": {
+      "name": "特殊禮物",
+      "texts": [
+        "內含特別的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "green_present": {
+      "name": "綠色禮物",
+      "texts": [
+        "內含綠色的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "purple_present": {
+      "name": "紫色禮物",
+      "texts": [
+        "內含紫色的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "red_present": {
+      "name": "紅色禮物",
+      "texts": [
+        "內含紅色的東西。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "fragile_present": {
+      "name": "脆弱禮物",
+      "texts": [
+        "內含隨機藥瓶。",
+        "你沒辦法合成三樣禮物啦，笑死。 但你還特別確認，值得敬佩。",
+        "真是夠囉……",
+        "你到底想怎樣"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "武裝博奕戒",
+      "texts": [
+        "此物品必定擁有 和塔樓中物品 相同的類型。",
+        "此物品必定擁有 和塔樓中物品 相同的類型。一天開始時：永久獲得 +5 傷害。",
+        "此物品必定擁有 和塔樓中物品 相同的類型。一天開始時：永久獲得 +10 傷害。",
+        "此物品必定擁有 和塔樓中物品 相同的類型。一天開始時：永久獲得 +20 傷害並且 +2 連發。"
+      ]
+    },
+    "pandoras_box": {
+      "name": "潘朵拉魔盒",
+      "texts": [
+        "觸發時：在此處獲得潘朵拉欄位 （每天會複製一件物品）。",
+        "觸發時：在此處獲得或升級 潘朵拉欄位。",
+        "觸發時：在此處獲得或升級 潘朵拉欄位 2 次。",
+        "觸發時：在此處獲得或升級 潘朵拉欄位 3 次。"
+      ]
+    },
+    "crook": {
+      "name": "曲杖",
+      "texts": [
+        "每當此物品暴擊時， 獲得 1 瓶隨機低階藥水。",
+        "每當此物品暴擊時， 獲得 2 瓶隨機低階藥水。",
+        "每當此物品暴擊時， 獲得 1 個隨機藥瓶和 2 瓶隨機低階藥水。",
+        "每當此物品暴擊時， 獲得 2 瓶隨機藥水。"
+      ]
+    },
+    "nightbloom": {
+      "name": "夜綻",
+      "texts": [
+        "每當你使用藥水時， 永久獲得 +1 護盾。",
+        "每當你使用藥水時， 永久獲得 +2 護盾。",
+        "每當你使用藥水時， 永久獲得 +3 護盾與 +1 治癒。",
+        "每當你使用藥水時， 永久獲得 +10 護盾與 +10 治癒。"
+      ]
+    },
+    "brew_today": {
+      "name": "今日特別熬製",
+      "texts": [
+        "觸發時：獲得 1 個 隨機藥瓶。",
+        "觸發時：獲得 2 個 隨機藥瓶。",
+        "觸發時：獲得 2 瓶 隨機一般藥水。",
+        "觸發時：獲得 4 瓶 隨機藥水。"
+      ]
+    },
+    "wicked_staff": {
+      "name": "邪惡法杖",
+      "texts": [
+        "對此物品使用藥水時， 永久獲得 +5 傷害。",
+        "對此物品使用藥水時， 永久獲得 +10 傷害。",
+        "對此物品使用藥水時， 永久獲得 +20 傷害。",
+        "對此物品使用藥水時， 永久獲得 +50 傷害。"
+      ]
+    },
+    "simple_curses": {
+      "name": "簡易詛咒",
+      "texts": [
+        "觸發時： 此物品每有一種不同的減益， 便獲得 1 瓶隨機低階藥水。",
+        "觸發時： 此物品每有一種不同的減益， 便獲得 2 瓶隨機低階藥水。",
+        "觸發時： 此物品每有一種不同的減益， 便獲得 1 個隨機藥瓶和 2 瓶隨機低階藥水。",
+        "觸發時： 此物品每有一種不同的減益， 便獲得 1 瓶隨機藥水。"
+      ]
+    },
+    "candle": {
+      "name": "蠟燭",
+      "texts": [
+        "觸發時：獲得 1 層蠟。 藥水會消耗蠟， 使你的其他女巫物品 獲得 +2 傷害。",
+        "觸發時：獲得 2 層蠟。 藥水會消耗蠟， 使你的其他女巫物品 獲得 +4 傷害。",
+        "觸發時：獲得 3 層蠟。 藥水會消耗蠟， 使你的其他女巫物品 獲得 +8 傷害。",
+        "藥水會消耗蠟， 使你的其他女巫物品 獲得 +20 傷害。"
+      ]
+    },
+    "potion_belt": {
+      "name": "藥水腰帶",
+      "texts": [
+        "一天開始時： 獲得 1 個隨機藥瓶。",
+        "一天開始時： 獲得 2 個隨機藥瓶。",
+        "一天開始時： 獲得 3 個隨機藥水。",
+        "一天開始時： 獲得 10 個隨機藥水。"
+      ]
+    },
+    "cauldron": {
+      "name": "大鍋",
+      "texts": [
+        "對此使用藥水， 可疊加 1 層材料。觸發時： 消耗一層材料， 隨機獲得一種藥水。",
+        "對此使用藥水， 可疊加 1 層材料。觸發時： 消耗一層材料， 隨機獲得兩種藥水。",
+        "對此使用藥水， 可疊加 1 層材料。觸發時： 消耗一層材料， 隨機獲得三種藥水。",
+        "觸發時： 每有一件女巫物品 獲得一種隨機藥水。"
+      ]
+    },
+    "wand": {
+      "name": "魔杖",
+      "texts": [
+        "對此物品使用藥水時， 永久獲得 +1 連發。",
+        "對此物品使用藥水時， 永久獲得 +2 連發。",
+        "對此物品使用藥水時， 永久獲得 +4 連發。",
+        "對此物品使用藥水時， 永久獲得 +4 連發與 +15 傷害。"
+      ]
+    },
+    "lightning_to_go": {
+      "name": "隨身閃電",
+      "texts": [
+        "",
+        "",
+        "此物品會施加 2 次暈眩。",
+        "此物品會施加 4 次暈眩。"
+      ]
+    },
+    "outdoor_knife": {
+      "name": "戶外小刀",
+      "texts": [
+        "戰鬥開始時： 每有一件風暴物品， 獲得 +3 額外傷害。",
+        "戰鬥開始時： 每有一件風暴物品， 獲得 +6 額外傷害。",
+        "戰鬥開始時： 每有一件風暴物品， 獲得 +9 額外傷害 與 +6 額外暴擊機率。",
+        "戰鬥開始時： 每有一件風暴物品， 永久獲得 +15 傷害 與暴擊機率。"
+      ]
+    },
+    "morning_star": {
+      "name": "晨星",
+      "texts": [
+        "每 2 次觸發： 你的暈眩傷害 永久提高 2。",
+        "每 2 次觸發： 你的暈眩傷害 永久提高 4。",
+        "觸發時： 你的暈眩傷害 永久提高 4。",
+        "觸發時： 你的暈眩傷害 永久提高 10。"
+      ]
+    },
+    "storm_pike": {
+      "name": "風暴長槍",
+      "texts": [
+        "觸發時： 永久獲得 +1 暈眩。",
+        "觸發時： 永久獲得 +2 暈眩。",
+        "觸發時： 永久獲得 +3 暈眩 且暈眩傷害提高 +5。",
+        "觸發時： 永久獲得 +4 暈眩 且暈眩傷害提高 +20。"
+      ]
+    },
+    "storm_guard": {
+      "name": "風暴守衛",
+      "texts": [
+        "觸發時：暈眩傷害永久提高 +2。",
+        "觸發時：暈眩傷害永久提高 +4。",
+        "觸發時：暈眩傷害永久提高 +8。",
+        "觸發時與戰鬥開始時： 暈眩傷害永久提高 +20。"
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "宙斯法杖",
+      "texts": [
+        "燃燒的傷害速度提高 25%。 暈眩會觸發 2 次。",
+        "燃燒的傷害速度提高 50%。 暈眩會觸發 3 次。",
+        "燃燒的傷害速度提高 75%。 暈眩會觸發 4 次。",
+        "燃燒的傷害速度提高 150%。 立刻觸發暈眩。"
+      ]
+    },
+    "tempest": {
+      "name": "暴風雨",
+      "texts": [
+        "觸發時：對敵人觸發 1 層暈眩。",
+        "觸發時：對敵人觸發 2 層暈眩。",
+        "觸發時：對敵人觸發 3 層暈眩。",
+        "觸發時：對敵人觸發 4 層暈眩。"
+      ]
+    },
+    "diamond_axe": {
+      "name": "鑽石斧",
+      "texts": [
+        "下方物品每觸發 7 次： 獲得 +2 額外流血 與 +2 額外暈眩。",
+        "下方物品每觸發 7 次： 獲得 +4 額外流血 與 +4 額外暈眩。",
+        "下方物品每觸發 7 次： 獲得 +6 額外流血 與 +6 額外暈眩。",
+        "下方物品每次觸發時： 永久獲得 +1 流血 與暈眩。"
+      ]
+    },
+    "skybolt": {
+      "name": "天際雷擊",
+      "texts": [
+        "敵人的暈眩觸發時， 觸發此物品。 此物品無法獲得暈眩。",
+        "敵人的暈眩觸發時， 觸發此物品 2 次。 此物品無法獲得暈眩。",
+        "敵人的暈眩觸發時， 觸發此物品 3 次。",
+        "敵人的暈眩觸發時， 觸發此物品 6 次。"
+      ]
+    },
+    "arcane_mace": {
+      "name": "祕術錘",
+      "texts": [
+        "",
+        "",
+        "觸發時：永久獲得 一項隨機減益。",
+        "觸發時：永久獲得  2 項隨機減益。"
+      ]
+    },
+    "voidspike": {
+      "name": "虛空尖刺",
+      "texts": [
+        "每當你施加減益時， 獲得 +2 額外傷害。",
+        "每當你施加減益時， 獲得 +4 額外傷害。",
+        "每當你施加減益時， 獲得 +8 額外傷害。",
+        "每當你施加減益時， 永久獲得 +8 傷害。"
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "祕術劈刀",
+      "texts": [
+        "",
+        "",
+        "觸發時：永久獲得 2 項隨機減益。",
+        "觸發時：永久獲得 4 項隨機減益。"
+      ]
+    },
+    "wild_magic": {
+      "name": "狂野魔法",
+      "texts": [
+        "戰鬥開始時：永久將右側物品 轉變為一件隨機普通物品。",
+        "戰鬥開始時：永久將右側物品 轉變為一件隨機 1 星物品。",
+        "戰鬥開始時：永久將右側物品 轉變為一件隨機 2 星物品。",
+        "戰鬥開始時：永久將右側物品 轉變為一件隨機 3 星物品。"
+      ]
+    },
+    "runic_shield": {
+      "name": "符文護盾",
+      "texts": [
+        "",
+        "",
+        "觸發時：永久獲得 +1 項 隨機減益。",
+        "觸發時：每有一件祕術物品， 便永久獲得 +1 項隨機減益。"
+      ]
+    },
+    "arcane_orb": {
+      "name": "祕術法球",
+      "texts": [
+        "觸發時：下方的祕術物品 永久獲得 +1 種隨機減益。",
+        "觸發時：下方的祕術物品 永久獲得 +1 種隨機減益 2 次。",
+        "觸發時：下方的祕術物品 永久獲得 +1 種隨機減益 4 次。",
+        "觸發時：下方的祕術物品 永久獲得 +1 種隨機減益 6 次並觸發它。"
+      ]
+    },
+    "void_stinger": {
+      "name": "虛空毒刺",
+      "texts": [
+        "每當你施加減益時， 永久獲得 +1 傷害。",
+        "每當你施加減益時， 永久獲得 +2 傷害。",
+        "每當你施加減益時， 永久獲得 +4 傷害。",
+        "每當你施加減益時， 永久獲得 +5 傷害 以及一項隨機減益。"
+      ]
+    },
+    "soulsplitter": {
+      "name": "斬魂者",
+      "texts": [
+        "戰鬥開始時： 此物品每有一種不同的減益， 便獲得 +1 額外連發。",
+        "戰鬥開始時： 此物品每有一種不同的減益， 便獲得 +2 額外連發。",
+        "戰鬥開始時： 此物品每有一種不同的減益， 便獲得 +4 額外連發與 +5 額外傷害。",
+        "戰鬥開始時： 此物品每有一種不同的減益， 便永久獲得 +4 連發與 +15 傷害。"
+      ]
+    },
+    "snowflakes": {
+      "name": "雪花",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 冷卻時間永久減少 0.2 秒",
+        "戰鬥開始時： 冷卻時間永久減少 0.2 秒。 此物品會施加 2 次流血。"
+      ]
+    },
+    "ruby_knife": {
+      "name": "紅寶石小刀",
+      "texts": [
+        "",
+        "",
+        "首次觸發時： 永久獲得 +3 流血。",
+        "首次觸發時： 永久獲得 +6 流血。"
+      ]
+    },
+    "poison_dagger": {
+      "name": "中毒匕首",
+      "texts": [
+        "",
+        "觸發時：獲得 +1 額外中毒。",
+        "觸發時：永久獲得 +1 中毒。",
+        "觸發時：永久獲得 +3 中毒。此物品會施加減益 2 次。"
+      ]
+    },
+    "amethyst_bow": {
+      "name": "紫水晶弓",
+      "texts": [
+        "",
+        "",
+        "觸發時：有 10% 機率 施加 +12 流血。",
+        "觸發時：獲得 +1 額外流血， 且有 10% 機率施加 +12 流血。"
+      ]
+    },
+    "topaz_spear": {
+      "name": "黃玉長矛",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時：施加 20 流血。",
+        "戰鬥開始時：施加 40 流血。"
+      ]
+    },
+    "amber": {
+      "name": "琥珀",
+      "texts": [
+        "觸發時：觸發此物品左側的 另一個水晶物品。",
+        "觸發時：觸發此物品左側的 另一個水晶物品 2 次。",
+        "觸發時：觸發此物品左側的 另一個水晶物品 3 次。",
+        "觸發時：觸發左側的另一個水晶物品 3 次， 並讓它永久獲得 +1 流血。"
+      ]
+    },
+    "emerald_sword": {
+      "name": "翡翠劍",
+      "texts": [
+        "戰鬥開始時：你的水晶物品 獲得 +1 額外流血。",
+        "戰鬥開始時：你的水晶物品 獲得 +2 額外流血。",
+        "戰鬥開始時：你的水晶物品 獲得 +4 額外流血。",
+        "戰鬥開始時：你的水晶物品永久 獲得 +4 額外流血。"
+      ]
+    },
+    "shardfang": {
+      "name": "碎牙",
+      "texts": [
+        "當其他物品施加流血時， 觸發此物品。 此物品無法獲得流血。",
+        "當其他物品施加流血時， 觸發此物品 2 次。 此物品無法獲得流血。",
+        "當其他物品施加流血時， 觸發此物品 3 次。",
+        "當其他物品施加流血時， 多施加 5  且觸發此物品 4 次。"
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "暮光鋒刃",
+      "texts": [
+        "戰鬥開始時： 永久獲得 +7 傷害。",
+        "戰鬥開始時： 永久獲得 +14 傷害。",
+        "戰鬥開始時： 永久獲得 +28 傷害。",
+        "戰鬥開始時： 永久獲得 +100 傷害。"
+      ]
+    },
+    "dusk_shield": {
+      "name": "黃昏護盾",
+      "texts": [
+        "戰鬥開始時： 獲得 100 護盾。",
+        "戰鬥開始時： 獲得 200 護盾。",
+        "戰鬥開始時： 獲得等同於 20% 血量上限的護盾。",
+        "戰鬥開始與觸發時： 獲得等同於 20% 血量上限的護盾。"
+      ]
+    },
+    "trident": {
+      "name": "三叉戟",
+      "texts": [
+        "戰鬥開始時： 施加 5 流血。",
+        "戰鬥開始時： 施加 10 流血。",
+        "戰鬥開始時： 施加 20 流血。 此物品命中時會觸發 2 次流血傷害。",
+        "戰鬥開始時： 施加 40 流血。 此物品命中時會觸發 4 次流血傷害。"
+      ]
+    },
+    "eclipse": {
+      "name": "蝕影",
+      "texts": [
+        "戰鬥開始時： 每有一件黑暗物品， 永久獲得 +4 傷害。",
+        "戰鬥開始時： 每有一件黑暗物品， 永久獲得 +8 傷害。",
+        "戰鬥開始時： 每有一件黑暗物品， 永久獲得 +16 傷害。",
+        "戰鬥開始時： 你的黑暗物品 永久 +30 傷害。"
+      ]
+    },
+    "executioner": {
+      "name": "處刑者",
+      "texts": [
+        "當敵人的血量 降至 15% 以下時， 立即處決對方。",
+        "當敵人的血量 降至 20% 以下時， 立即處決對方。",
+        "當敵人的血量 降至 25% 以下時， 立即處決對方。",
+        "當敵人的血量 降至 40% 以下時， 立即處決對方。"
+      ]
+    },
+    "dexecutioner": {
+      "name": "反處刑者"
+    },
+    "decay": {
+      "name": "衰亡",
+      "texts": [
+        "戰鬥開始時： 造成 250 傷害。",
+        "戰鬥開始時： 造成 500 傷害。",
+        "戰鬥開始時： 造成 1000 傷害。",
+        "戰鬥開始時： 造成 2000 傷害。"
+      ]
+    },
+    "cursed_necklace": {
+      "name": "黑暗項鍊",
+      "texts": [
+        "觸發時：觸發你物品的 「戰鬥開始」效果。",
+        "觸發時：觸發你物品的 「戰鬥開始」效果 2 次。",
+        "觸發時：觸發你物品的 「戰鬥開始」效果 3 次。",
+        "觸發時：觸發你物品的 「戰鬥開始」效果 4 次。"
+      ]
+    },
+    "bat_wing": {
+      "name": "蝙蝠翅膀",
+      "texts": [
+        "戰鬥開始時： 永久獲得 +3 連發。",
+        "戰鬥開始時： 永久獲得 +6 連發。",
+        "戰鬥開始時： 永久獲得 +12 連發與 +25 傷害。",
+        "戰鬥開始時： 永久獲得等同於此物品 連發數值的傷害。"
+      ]
+    },
+    "nightfall": {
+      "name": "夜幕降臨",
+      "texts": [
+        "戰鬥開始時： 永久獲得 +25 傷害 與 +15% 暴擊機率。",
+        "戰鬥開始時： 永久獲得 +50 傷害 與 +30% 暴擊機率。",
+        "戰鬥開始時： 永久獲得 +75 傷害 與 +45% 暴擊機率。",
+        "戰鬥開始時： 永久獲得 +150 傷害 與 +1 連發。"
+      ]
+    },
+    "elven_shield": {
+      "name": "精靈護盾",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +1 連發。",
+        "戰鬥開始時： 永久獲得 +3 連發與 +8 中毒。"
+      ]
+    },
+    "refined_spear": {
+      "name": "強化長矛",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +12 傷害。",
+        "戰鬥開始與觸發時： 永久獲得 +12 傷害。"
+      ]
+    },
+    "petal_staff": {
+      "name": "花瓣法杖",
+      "texts": [
+        "前 2 次觸發時： 永久獲得 +1 中毒。",
+        "前 2 次觸發時： 永久獲得 +2 中毒。",
+        "前 2 次觸發時： 永久獲得 +4 中毒。",
+        "觸發時：永久獲得 +5 中毒 並觸發敵人的中毒傷害。"
+      ]
+    },
+    "venomstrike": {
+      "name": "毒擊",
+      "texts": [
+        "",
+        "",
+        "敵人的中毒觸發時， 永久獲得 +1 中毒。",
+        "敵人的中毒觸發時， 永久獲得 +3 中毒。"
+      ]
+    },
+    "refined_bow": {
+      "name": "強化弓",
+      "texts": [
+        "戰鬥開始時： 每有一件其他精靈物品， 獲得 +1 額外連發。",
+        "戰鬥開始時： 每有一件其他精靈物品， 獲得 +2 額外連發。",
+        "戰鬥開始時： 每有一件其他精靈物品， 獲得 +4 額外連發。",
+        "戰鬥開始時： 無限觸發此物品。"
+      ]
+    },
+    "elvish_orb": {
+      "name": "精靈法球",
+      "texts": [
+        "觸發時： 上方的精靈物品永久獲得 +1 連發。 此物品無法獲得連發。",
+        "觸發時： 上方的精靈物品永久獲得 +2 連發。 此物品無法獲得連發。",
+        "觸發時： 上方的精靈物品永久獲得 +4 連發。 此物品無法獲得連發。",
+        "觸發時： 上方的精靈物品永久獲得 +5 連發 並觸發它。"
+      ]
+    },
+    "venom_ring": {
+      "name": "劇毒之戒",
+      "texts": [
+        "觸發時：每有一件中毒物品， 永久獲得 +1 中毒。",
+        "觸發時：每有一件中毒物品， 永久獲得 +2 中毒。",
+        "觸發時：永久獲得 +16 中毒。",
+        "觸發時：永久獲得 +20 中毒。 此物品會施加 2 次中毒。"
+      ]
+    },
+    "wildfire": {
+      "name": "野火",
+      "texts": [
+        "",
+        "",
+        "觸發時：永久獲得 +1 燃燒。",
+        "觸發時：永久獲得 +2 燃燒。"
+      ]
+    },
+    "flare": {
+      "name": "耀焰",
+      "texts": [
+        "觸發時： 你的燃燒物品獲得 +1 額外燃燒。",
+        "觸發時： 你的燃燒物品獲得 +2 額外燃燒。",
+        "觸發時： 你的燃燒物品獲得 +4 額外燃燒。",
+        "觸發時： 你的燃燒物品永久獲得 +2 燃燒。"
+      ]
+    },
+    "molten_bow": {
+      "name": "熔岩弓",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時：永久獲得 +2 燃燒。",
+        "觸發時：永久獲得 +1 燃燒。"
+      ]
+    },
+    "fire_mace": {
+      "name": "火焰錘",
+      "texts": [
+        "",
+        "",
+        "觸發時：永久獲得 +3 燃燒。",
+        "觸發時：永久獲得 +6 燃燒。"
+      ]
+    },
+    "blazing_bull": {
+      "name": "烈焰巨牛",
+      "texts": [
+        "當你施加燃燒時， 獲得等量的額外護盾。",
+        "當你施加燃燒時， 獲得兩倍數值的額外護盾。",
+        "當你施加燃燒時， 額外施加 5 燃燒，並獲得兩倍數值的額外護盾。",
+        "當你施加燃燒時，永久獲得兩倍數值的護盾。"
+      ]
+    },
+    "fire_orb": {
+      "name": "火焰法球",
+      "texts": [
+        "觸發時： 右側的火焰物品 永久獲得 +2 燃燒。",
+        "觸發時： 右側的火焰物品 永久獲得 +4 燃燒。",
+        "觸發時： 右側的另一個火焰物品 永久獲得 +4 燃燒並觸發它。",
+        "觸發時： 右側的火焰物品 永久獲得 +8 燃燒並觸發它 2 次。"
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "烈焰戰斧",
+      "texts": [
+        "當你施加燃燒時， 獲得等量的額外傷害。",
+        "當你施加燃燒時， 獲得兩倍數值的額外傷害。",
+        "當你施加燃燒時， 永久獲得等量傷害。",
+        "當你施加燃燒時， 永久獲得兩倍數值的傷害。"
+      ]
+    },
+    "doom_guide": {
+      "name": "末日指南",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 獲得 +500 額外燃燒。",
+        "戰鬥開始時： 永久獲得 +500 燃燒。"
+      ]
+    },
+    "icy_axe": {
+      "name": "寒冰斧",
+      "texts": [
+        "",
+        "",
+        "首次觸發時： 多觸發此物品 1 次。",
+        "首次觸發時： 多觸發此物品 2 次。"
+      ]
+    },
+    "ice_spear": {
+      "name": "寒冰長矛",
+      "texts": [
+        "觸發時： 永久獲得 +2% 暴擊機率。",
+        "觸發時： 永久獲得 +4% 暴擊機率。",
+        "觸發時： 永久獲得 +8% 暴擊機率 與 +4 傷害。",
+        "觸發時： 永久獲得 +16% 暴擊機率 與 +8 傷害。"
+      ]
+    },
+    "coldshot": {
+      "name": "寒霜射擊",
+      "texts": [
+        "當其他冰霜物品觸發時， 觸發此物品。",
+        "當其他冰霜物品觸發時， 觸發此物品 2 次。",
+        "當其他冰霜物品觸發時， 觸發此物品 4 次。",
+        "當其他冰霜物品觸發時， 觸發此物品 5 次 並獲得 +5 額外傷害。"
+      ]
+    },
+    "glacier": {
+      "name": "冰川",
+      "texts": [
+        "每當冰霜物品觸發時， 永久獲得 +2% 暴擊機率。",
+        "每當冰霜物品觸發時， 永久獲得 +4% 暴擊機率。",
+        "每當冰霜物品觸發時， 永久獲得 +8% 暴擊與 +5 傷害。",
+        "每當冰霜物品觸發時， 永久獲得 +16% 暴擊與 +10 傷害。"
+      ]
+    },
+    "frozen_orb": {
+      "name": "冰凍法球",
+      "texts": [
+        "觸發時： 觸發你的其他冰霜物品。",
+        "觸發時： 觸發你的其他冰霜物品 2 次。",
+        "觸發時： 觸發你的其他冰霜物品 3 次。",
+        "觸發時： 觸發你的其他冰霜物品 4 次， 且它們獲得 +50% 額外暴擊。"
+      ]
+    },
+    "frostbound": {
+      "name": "冰霜束縛",
+      "texts": [
+        "每當物品暴擊時， 永久獲得 +2 傷害。",
+        "每當物品暴擊時， 永久獲得 +4 傷害。",
+        "每當物品暴擊時， 永久獲得 +8 傷害。",
+        "每當物品暴擊時， 你所有物品永久獲得 +8 傷害。"
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "藍寶石護身符",
+      "texts": [
+        "將你的暴擊傷害 從 x2 提高至 x2.5。",
+        "將你的暴擊傷害 從 x2 提高至 x3。",
+        "將你的暴擊傷害 從 x2 提高至 x3.5。",
+        "將你的暴擊傷害 從 x2 提高至 x6。"
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "冬日擁抱",
+      "rarity": "傳說",
+      "texts": [
+        "當你暴擊時， 獲得 +1 額外連發。",
+        "當你暴擊時， 獲得 +2 額外連發。",
+        "當你暴擊時， 永久獲得 +2 連發。",
+        "當你暴擊時， 永久獲得 +2 連發與 +2 傷害。"
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "聖騎士之鎚",
+      "texts": [
+        "觸發時： 若你身上有某種減益 25+， 將該減益淨化 5。",
+        "觸發時： 若你身上有某種減益 25+， 將該減益淨化 10。",
+        "觸發時： 將所有減益淨化 15。",
+        "觸發時： 將所有減益淨化 20， 且永久獲得 +5 治癒。"
+      ]
+    },
+    "divine_axe": {
+      "name": "神聖戰斧",
+      "texts": [
+        "每觸發 3 次： 各項減益淨化 5。",
+        "每觸發 3 次： 各項減益淨化 10。",
+        "每觸發 3 次： 各項減益淨化 20。",
+        "觸發時： 各項減益淨化 20。"
+      ]
+    },
+    "healing_word": {
+      "name": "治癒言詞",
+      "texts": [
+        "觸發時： 獲得 +3 額外治癒。",
+        "觸發時： 獲得 +6 額外治癒。",
+        "觸發時： 獲得 +12 額外治癒。",
+        "觸發時： 永久獲得 +12 治癒。"
+      ]
+    },
+    "lightblade": {
+      "name": "光刃",
+      "texts": [
+        "",
+        "",
+        "觸發時：獲得 +200 血量上限。",
+        "觸發時：獲得 +400 血量上限。"
+      ]
+    },
+    "healer_s_oath": {
+      "name": "治療者誓約",
+      "texts": [
+        "當其他物品施加治癒時， 觸發此物品。",
+        "當其他物品施加治癒時， 觸發此物品 2 次。",
+        "當其他物品施加治癒時， 獲得 +2 額外治癒 並觸發此物品 3 次。",
+        "當其他物品施加治癒時， 永久獲得 +3 治癒 並觸發此物品 4 次。"
+      ]
+    },
+    "solaris": {
+      "name": "索拉力斯",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +1 連發 與 +10 治癒。",
+        "戰鬥開始時： 永久獲得 +2 連發 與 +20 治癒。"
+      ]
+    },
+    "holy_sigil": {
+      "name": "神聖印記",
+      "texts": [
+        "觸發時： 觸發左側的另一個神聖物品。",
+        "觸發時： 觸發左側的另一個神聖物品 2 次。",
+        "觸發時： 觸發左側的另一個神聖物品 3 次。",
+        "觸發時： 觸發左側的神聖物品 4 次， 並讓它永久獲得 +50 治癒。"
+      ]
+    },
+    "redemption": {
+      "name": "救贖",
+      "texts": [
+        "每當你治癒時， 永久獲得 +1 傷害 與 +2 治癒。",
+        "每當你治癒時， 永久獲得 +2 傷害 與 +4 治癒。",
+        "每當你治癒時， 永久獲得 +4 傷害 與 +8 治癒。",
+        "每當你治癒時， 永久獲得 +4 傷害 與 +8 治癒。然後觸發此物品。"
+      ]
+    },
+    "protector": {
+      "name": "守護者",
+      "texts": [
+        "觸發時：淨化 20% 的減益。",
+        "觸發時：淨化 40% 的減益。",
+        "觸發時：淨化 60% 的減益。",
+        "觸發時：淨化 80% 的減益。"
+      ]
+    },
+    "moon_knife": {
+      "name": "月刃",
+      "texts": [
+        "獲得時：也會獲得 +16 經驗值。",
+        "獲得時：也會獲得 +24 經驗值。",
+        "獲得時：也會獲得 +32 經驗值。",
+        "獲得時：也會提升一級。 觸發時：永久獲得等同於等級 2 倍的傷害。"
+      ]
+    },
+    "silver_lance": {
+      "name": "銀製長槍",
+      "texts": [
+        "",
+        "",
+        "觸發時：造成 10 額外傷害。",
+        "觸發時：造成 30 額外傷害。"
+      ]
+    },
+    "crescentshot": {
+      "name": "新月射擊",
+      "texts": [
+        "",
+        "",
+        "觸發時：獲得 +1 額外傷害。",
+        "觸發時：永久獲得 +2 傷害。"
+      ]
+    },
+    "lunar_codex": {
+      "name": "明月法典",
+      "texts": [
+        "每當你升級時， 永久獲得 +1 連發。",
+        "每當你升級時， 永久獲得 +2 連發。",
+        "每當你升級時， 永久獲得 +4 連發。",
+        "每當你升級時， 永久獲得 +4 連發與 +25 傷害。"
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "青金石",
+      "texts": [
+        "觸發時： 你的其他月亮物品永久獲得 +2 傷害。",
+        "觸發時： 你的其他月亮物品永久獲得 +4 傷害。",
+        "觸發時： 你的其他月亮物品永久獲得 +6 傷害。",
+        "觸發時： 你的其他月亮物品永久獲得 +6 傷害 與 +3% 暴擊。"
+      ]
+    },
+    "high_blade": {
+      "name": "高刃",
+      "texts": [
+        "戰鬥開始時： 每有一件月亮物品， 冷卻時間永久減少 0.2 秒。",
+        "戰鬥開始時： 每有一件月亮物品， 冷卻時間永久減少 0.4 秒。",
+        "戰鬥開始時： 每有一件月亮物品， 永久獲得 +5 傷害。",
+        "戰鬥開始時： 每有一件月亮物品， 永久獲得 +10 傷害。"
+      ]
+    },
+    "moonstone": {
+      "name": "月光石",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 每有一件月亮物品， 永久獲得 +2 傷害。",
+        "戰鬥開始時： 每有一件月亮物品， 永久獲得 +4 傷害。"
+      ]
+    },
+    "moonveil": {
+      "name": "月幕",
+      "texts": [
+        "戰鬥開始時： 你的月亮物品獲得 +1 額外連發。",
+        "戰鬥開始時： 你的月亮物品獲得 +2 額外連發。",
+        "戰鬥開始時： 你的月亮物品獲得 +4 額外連發。",
+        "戰鬥開始時： 你的月亮物品永久獲得 +4 連發。"
+      ]
+    },
+    "bone_club": {
+      "name": "白骨棍棒",
+      "texts": [
+        "",
+        "",
+        "觸發時： 永久獲得 +3 傷害。",
+        "觸發時： 永久獲得 +6 傷害。"
+      ]
+    },
+    "regular_bow": {
+      "name": "一般弓",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +3 傷害。",
+        "戰鬥開始時： 若這是你唯一的物品， 永久獲得 +10 傷害與 +3 連發。"
+      ]
+    },
+    "regular_goat": {
+      "name": "一般山羊"
+    },
+    "sturdy_shield": {
+      "name": "堅固盾牌",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +10 護盾。",
+        "戰鬥開始與觸發時： 永久獲得 +10 護盾。"
+      ]
+    },
+    "chopper": {
+      "name": "劈砍者",
+      "texts": [
+        "戰鬥開始時： 你的斧頭永久獲得 +4 傷害。",
+        "戰鬥開始時： 你的斧頭永久獲得 +8 傷害。",
+        "戰鬥開始時： 你的斧頭永久獲得 +16 傷害與 +10% 暴擊。",
+        "觸發時： 你的斧頭永久獲得 +16 傷害 與 +10% 暴擊。"
+      ]
+    },
+    "novice_blade": {
+      "name": "新手之刃",
+      "texts": [
+        "",
+        "",
+        "觸發時：摧毀敵方 40% 的護盾。",
+        "觸發時：摧毀敵方 80% 的護盾。"
+      ]
+    },
+    "spyglass": {
+      "name": "望遠鏡",
+      "texts": [
+        "觸發時： 相鄰物品永久獲得 +5% 暴擊機率。",
+        "觸發時： 相鄰物品永久獲得 +10% 暴擊機率。",
+        "觸發時： 相鄰物品永久獲得 +20% 暴擊機率。",
+        "觸發時： 相鄰物品永久獲得 +40% 暴擊與 +10 傷害。"
+      ]
+    },
+    "sharpsteel": {
+      "name": "銳鋼",
+      "texts": [
+        "當此物品暴擊時， 永久獲得 +1 傷害。",
+        "當此物品暴擊時， 永久獲得 +2 傷害。",
+        "當此物品暴擊時， 永久獲得 +4 傷害。",
+        "當此物品暴擊時， 你的物品永久獲得 +5 傷害。"
+      ]
+    },
+    "spikey_mace": {
+      "name": "釘錘",
+      "texts": [
+        "戰鬥開始時：每有一把錘， 永久獲得 +5 傷害。",
+        "戰鬥開始時：每有一把錘， 永久獲得 +10 傷害。",
+        "戰鬥開始時：每有一把錘， 永久獲得 +15 傷害與 3% 暴擊。",
+        "戰鬥開始時：每有一把錘， 永久獲得 +20 傷害與 6% 暴擊。"
+      ]
+    },
+    "brass_knife": {
+      "name": "黃銅刀",
+      "texts": [
+        "觸發時：獲得 +5 金錢， 且此數值減少 1。",
+        "觸發時：獲得 +8 金錢， 且此數值減少 1。",
+        "觸發時：獲得 +12 金錢與 +2 收入， 然後這些數值減少 1。",
+        "觸發時：獲得 +15 金錢與 +4 收入， 然後這些數值減少 1。"
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "獵人寶典",
+      "texts": [
+        "觸發時：永久獲得 +1 傷害。",
+        "觸發時：永久獲得 +2 傷害。",
+        "觸發時：永久獲得 +3 傷害 與 +5% 暴擊。",
+        "觸發時：永久獲得 +6 傷害 與 +10% 暴擊。"
+      ]
+    },
+    "sword_techniques": {
+      "name": "劍技",
+      "texts": [
+        "觸發時： 下方的劍永久獲得 +3 傷害 與 +5% 暴擊機率。",
+        "觸發時： 下方的劍永久獲得 +6 傷害 與 +10% 暴擊機率。",
+        "觸發時： 下方的劍永久獲得 +10 傷害 與 +15% 暴擊機率。",
+        "觸發時： 你所有的劍永久獲得 +20 傷害 與 +20% 暴擊機率。"
+      ]
+    },
+    "how_to_grow": {
+      "name": "如何成長",
+      "texts": [
+        "觸發時： 右側的精靈物品 永久獲得 +3 傷害。",
+        "觸發時： 右側的精靈物品 永久獲得 +6 傷害。",
+        "觸發時： 右側的精靈物品 永久獲得 +12 傷害。",
+        "觸發時： 你所有的精靈物品 永久獲得 +12 傷害。"
+      ]
+    },
+    "modern_archery": {
+      "name": "現代弓術",
+      "texts": [
+        "觸發時： 左側的弓永久獲得 +1 連發。",
+        "觸發時： 左側的弓永久獲得 +2 連發。",
+        "觸發時： 你所有的弓 永久獲得 +3 連發。",
+        "觸發時： 你所有的弓 永久獲得 +6 連發與 +10 傷害。"
+      ]
+    },
+    "goblet": {
+      "name": "高腳杯",
+      "texts": [
+        "一天開始時： 販售價格提高 +15。",
+        "一天開始時： 販售價格提高 +30。",
+        "一天開始時： 販售價格提高 +60  並產生 +15 金錢。",
+        "一天開始時： 販售價格提高 +120  並產生 +30 金錢。"
+      ]
+    },
+    "goblet_midas": {
+      "name": "邁達斯高腳杯",
+      "texts": [
+        "每天販售價格提高 +15。 戰鬥開始時：獲得等同於販售價格的傷害。",
+        "每天販售價格提高 +30。 戰鬥開始時：獲得等同於販售價格的傷害。",
+        "每天販售價格提高 +60  並獲得 +15 金錢。 戰鬥開始時 獲得等同於販售價格的傷害。",
+        "每天販售價格提高 +120  並獲得 +30 金錢。 戰鬥開始時：獲得等同於販售價格的傷害。"
+      ]
+    },
+    "log": {
+      "name": "木頭",
+      "rarity": "普通",
+      "texts": [
+        "只是一根木頭。",
+        "這是一根相當粗大的木頭。",
+        "這是一根超級粗大的木頭。",
+        "觸發時：造成 1000 額外傷害。 小子，瞧瞧木頭的厲害。"
+      ]
+    },
+    "mace_study": {
+      "name": "錘研究",
+      "texts": [
+        "觸發時：下方的錘獲得 +1 額外連發。",
+        "觸發時：下方的錘獲得 +2 額外連發。",
+        "觸發時：下方的錘獲得 +3 永久傷害 與 +4 額外連發。",
+        "觸發時：你所有的錘 永久獲得 +4 連發與 +3 傷害。"
+      ]
+    },
+    "lifeguard": {
+      "name": "救生盾",
+      "texts": [
+        "觸發時：各項減益淨化 2。",
+        "觸發時：各項減益淨化 5。",
+        "觸發時：各項減益淨化 10。",
+        "觸發時：各項減益淨化 30。"
+      ]
+    },
+    "noble_spear": {
+      "name": "尊貴長矛",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時： 永久獲得 +50 傷害。",
+        "戰鬥開始與觸發時： 永久獲得 +50 傷害。"
+      ]
+    },
+    "hook": {
+      "name": "鉤刃",
+      "texts": [
+        "當此物品暴擊時， 獲得 +2 金錢。",
+        "當此物品暴擊時， 獲得 +4 金錢。",
+        "當此物品暴擊時， 獲得 +6 金錢。",
+        "當此物品暴擊時， 獲得 2 個高腳杯。"
+      ]
+    },
+    "tome_of_blades": {
+      "name": "刀刃寶典",
+      "texts": [
+        "戰鬥開始時： 若你至少擁有 3 把匕首， 獲得 +4 額外連發。",
+        "戰鬥開始時： 若你至少擁有 3 把匕首， 獲得 +8 額外連發。",
+        "戰鬥開始時： 若你至少擁有 3 把匕首， 獲得 +16 額外連發。",
+        "戰鬥開始時： 若你至少擁有 3 把匕首， 則無限觸發此物品。"
+      ]
+    },
+    "bulwark": {
+      "name": "壁壘",
+      "texts": [
+        "觸發時：永久獲得 +1 護盾。",
+        "觸發時：永久獲得 +2 護盾。",
+        "觸發時：永久獲得 +4 護盾。",
+        "觸發時：永久獲得 +8 護盾。 戰鬥開始時：觸發此物品 3 次。"
+      ]
+    },
+    "nugget": {
+      "name": "黃銅盾牌",
+      "texts": [
+        "每觸發 3 次：獲得 +2 金錢。",
+        "每觸發 3 次：獲得 +4 金錢。",
+        "每觸發 3 次：獲得 +4 金錢與 +1 收入。",
+        "觸發時：獲得 +4 金錢與 +1 收入。"
+      ]
+    },
+    "woodchopping": {
+      "name": "伐木",
+      "texts": [
+        "觸發時：每有一把不同的斧頭， 你的斧頭永久 +3 傷害。",
+        "觸發時：每有一把不同的斧頭， 你的斧頭永久 +6 傷害。",
+        "觸發時：每有一把不同的斧頭， 你的斧頭永久 +12 傷害。",
+        "觸發時：每有一把不同的斧頭， 你的斧頭永久 +24 傷害與 +5% 暴擊。"
+      ]
+    },
+    "conjure_spear": {
+      "name": "召喚長矛",
+      "texts": [
+        "觸發時： 獲得下方長矛的一件 普通複製品。",
+        "觸發時： 獲得下方長矛的 2 件 普通複製品。",
+        "觸發時： 獲得下方長矛的 3 件 普通複製品。",
+        "觸發時： 獲得下方長矛的 6 件 普通複製品。"
+      ]
+    },
+    "midas_diary": {
+      "name": "邁達斯日誌",
+      "texts": [
+        "當此物品或匕首觸發時： 獲得 +1 金錢。",
+        "當此物品或匕首觸發時： 獲得 +2 金錢。",
+        "當此物品或匕首觸發時： 獲得 +3 金錢與 +1 收入。",
+        "當此物品或匕首觸發時： 獲得 +6 金錢與 +2 收入。"
+      ]
+    },
+    "razorleaf": {
+      "name": "鋒葉",
+      "texts": [
+        "當其他精靈物品觸發時， 減少此物品目前冷卻時間 1 秒。",
+        "當其他精靈物品觸發時， 減少此物品目前冷卻時間 2 秒。",
+        "當其他精靈物品觸發時， 觸發此物品並獲得 +1 額外傷害。",
+        "當其他精靈物品觸發時， 觸發此物品並永久獲得 +1 傷害。"
+      ]
+    },
+    "toxins": {
+      "name": "毒素",
+      "texts": [
+        "觸發時：觸發敵人的中毒傷害。",
+        "觸發時：觸發敵人的中毒傷害 2 次。",
+        "觸發時：觸發敵人的中毒傷害 3 次。",
+        "觸發時：觸發敵人的中毒傷害 4 次。"
+      ]
+    },
+    "mythic_rod": {
+      "name": "秘法棍",
+      "texts": [
+        "觸發時：若你擁有的物品 類型皆不相同， 永久獲得 +5 傷害。",
+        "觸發時：若你擁有的物品 類型皆不相同， 永久獲得 +10 傷害。",
+        "觸發時：若你擁有的物品 類型皆不相同， 永久獲得 +15 傷害。",
+        "觸發時：永久獲得 +30 傷害 與 +5% 暴擊。"
+      ]
+    },
+    "mythic_bonk": {
+      "name": "米丘棍"
+    },
+    "time_pendant": {
+      "name": "時間吊墜",
+      "texts": [
+        "觸發時：減少下方物品 目前冷卻時間 1 秒。",
+        "觸發時：減少下方物品 目前冷卻時間 2 秒。",
+        "觸發時：減少下方物品 目前冷卻時間 4 秒。",
+        "觸發時：觸發下方物品。"
+      ]
+    },
+    "treasure_chest": {
+      "name": "藏寶箱。",
+      "texts": [
+        "販售後：獲得 2 個高腳杯。",
+        "販售後：獲得 4 個高腳杯。",
+        "販售後：獲得 8 個高腳杯。",
+        "販售後：獲得 8 個高腳杯、 40 金錢與 40 收入。"
+      ]
+    },
+    "dream_catcher": {
+      "name": "捕夢網",
+      "texts": [
+        "觸發時： 永久減少上方物品 5%的冷卻時間。",
+        "觸發時： 永久減少上方物品 10%的冷卻時間。",
+        "觸發時： 永久減少上方物品 15%的冷卻時間。",
+        "觸發時： 永久將上方物品 的冷卻時間設為1秒。"
+      ]
+    },
+    "wardbinder": {
+      "name": "守護相隨",
+      "texts": [
+        "觸發時：觸發相鄰的護盾。",
+        "觸發時：觸發相鄰的護盾 2 次。",
+        "觸發時：觸發相鄰的護盾 4 次。",
+        "觸發時：觸發你所有的護盾 6 次。"
+      ]
+    },
+    "nature_s_call": {
+      "name": "自然呼喚",
+      "texts": [
+        "觸發時：下方物品獲得 +1 額外連發。",
+        "觸發時：下方物品獲得 +2 額外連發。",
+        "觸發時：下方物品獲得 +3 額外連發。",
+        "觸發時：下方物品永久獲得 +4 額外連發。"
+      ]
+    },
+    "life_essence": {
+      "name": "巨龍法球",
+      "texts": [
+        "觸發時：永久獲得 +50 血量上限 （這也能暴擊！）。",
+        "觸發時：永久獲得 +100 血量上限 （這也能暴擊！）。",
+        "觸發時：永久獲得 +200 血量上限 （這也能暴擊！）。",
+        "觸發時：永久獲得 +400 血量上限與 +8 金錢 （這些都能暴擊！）。"
+      ]
+    },
+    "sagon_yorb": {
+      "name": "Sagon Yorb"
+    },
+    "nightquill": {
+      "name": "夜羽",
+      "texts": [
+        "你的「戰鬥開始」效果會多觸發 1 次。",
+        "你的「戰鬥開始」效果會多觸發 2 次。",
+        "你的「戰鬥開始」效果會多觸發 3 次。",
+        "你的「戰鬥開始」效果會多觸發 6 次。"
+      ]
+    },
+    "astral_hammer": {
+      "name": "星界鎚",
+      "texts": [
+        "戰鬥開始時：若你至少擁有 4 把錘， 冷卻時間減少至 1 秒。",
+        "戰鬥開始時：若你至少擁有 4 把錘， 冷卻時間減少至 0.5 秒。",
+        "戰鬥開始時：冷卻時間減少至 0.5 秒， 且每擁有一把錘就能獲得 +3 傷害。",
+        "戰鬥開始時：獲得 +50 傷害 並無限觸發此物品。"
+      ]
+    },
+    "warhorn": {
+      "name": "戰爭號角",
+      "texts": [
+        "觸發時：使相鄰物品獲得 等同於其暴擊機率的額外傷害。",
+        "觸發時：使相鄰物品獲得 等同於其 2 倍暴擊機率的額外傷害。",
+        "觸發時：使相鄰物品獲得 等同於其 4 倍暴擊機率的額外傷害。",
+        "觸發時：你所有的物品獲得 等同於其 6 倍暴擊機率的額外傷害。"
+      ]
+    },
+    "lost_fragment": {
+      "name": "遺失碎片",
+      "texts": [
+        "觸發時：上方物品獲得 +1 額外連發， 且此物品的冷卻時間增加 4 秒。",
+        "觸發時：上方物品獲得 +1 額外連發， 且此物品的冷卻時間增加 2 秒。",
+        "觸發時：上方物品獲得 +1 額外連發。",
+        "觸發時：上方物品永久獲得 +1 連發。"
+      ]
+    },
+    "trigem": {
+      "name": "三重寶石",
+      "texts": [
+        "觸發時： 若你擁有的物品類型皆不相同， 你的物品永久獲得 +5 傷害。",
+        "觸發時： 若你擁有的物品類型皆不相同， 你的物品永久獲得 +10 傷害。",
+        "觸發時： 若你擁有的物品類型皆不相同， 你的物品永久獲得 +20 傷害。",
+        "觸發時： 你的物品永久獲得 +40 傷害 與 +15% 暴擊。"
+      ]
+    },
+    "cobalt_spear": {
+      "name": "鈷藍長矛",
+      "texts": [
+        "將長矛拖曳至此處即可將其消耗， 並永久獲得其傷害與暴擊。",
+        "將長矛拖曳至此處即可將其消耗， 並永久獲得其雙倍傷害與暴擊。",
+        "將長矛拖曳至此處即可將其消耗， 並永久獲得其 4 倍傷害與暴擊。",
+        "將長矛拖曳至此處即可將其消耗， 並永久獲得其 8 倍傷害與暴擊。"
+      ]
+    },
+    "warrior_shield": {
+      "name": "戰士護盾",
+      "texts": [
+        "每當你獲得護盾時， 造成 50 傷害。",
+        "每當你獲得護盾時， 造成 100 傷害。",
+        "每當你獲得護盾時， 額外獲得 50 護盾並造成 200 傷害。",
+        "每當你獲得護盾時， 額外獲得 200 護盾並造成 400 傷害。"
+      ]
+    },
+    "anvil": {
+      "name": "鐵砧",
+      "texts": [
+        "觸發時：每有一把劍，獲得 +1 層鐵。 達到 20 層時：獲得一把隨機鍛製刀刃。",
+        "觸發時：每有一把劍，獲得 +2 層鐵。 達到 20 層時：獲得一把隨機鍛製刀刃。",
+        "觸發時：每有一把劍，獲得 +3 層鐵。 達到 20 層時：獲得一把隨機鍛製刀刃。",
+        "觸發時：獲得一把隨機鍛製刀刃。"
+      ]
+    },
+    "cutlass": {
+      "name": "彎刀",
+      "texts": [
+        "當你在戰鬥中獲得金錢時， 永久獲得等同於其 2 倍數值的傷害。",
+        "當你在戰鬥中獲得金錢時， 永久獲得 4 倍數值的傷害。",
+        "當你在戰鬥中獲得金錢時， 永久獲得 4 倍數值的傷害與 +2 金錢。",
+        "當你在戰鬥中獲得金錢時， 永久獲得 4 倍數值的傷害與 +4 金錢。"
+      ]
+    },
+    "astralis": {
+      "name": "星鑄",
+      "rarity": "鍛製",
+      "texts": [
+        "戰鬥開始時：你的劍獲得 +1 額外連發。",
+        "戰鬥開始時：你的劍獲得 +2 額外連發。",
+        "戰鬥開始時：你的劍獲得 +4 額外連發。",
+        "戰鬥開始時：你的劍永久獲得 +4 連發。"
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "千刀萬剮",
+      "rarity": "鍛製",
+      "texts": [
+        "當其他劍觸發時，觸發此物品。",
+        "當其他劍觸發時，觸發此物品 2 次。",
+        "當其他劍觸發時，觸發此物品 4 次。",
+        "戰鬥開始時：永久獲得 +10 傷害 並無限觸發此物品。"
+      ]
+    },
+    "black_rose": {
+      "name": "黑玫瑰",
+      "rarity": "鍛製",
+      "texts": [
+        "戰鬥開始時：你的劍獲得 +100% 額外暴擊機率 與 +20 額外傷害。",
+        "戰鬥開始時：你的劍獲得 +200% 額外暴擊機率 與 +40 額外傷害。",
+        "戰鬥開始時：你的劍獲得 +400% 額外暴擊機率 與 +80 額外傷害。",
+        "戰鬥開始時：你的劍永久獲得 +400% 暴擊機率 與 +80 傷害。"
+      ]
+    },
+    "harbinger": {
+      "name": "先驅",
+      "rarity": "鍛製",
+      "texts": [
+        "",
+        "",
+        "戰鬥開始時：觸發此物品。",
+        "戰鬥開始時：觸發此物品 2 次。"
+      ]
+    },
+    "molten_core": {
+      "name": "熔岩核心",
+      "rarity": "鍛製",
+      "texts": [
+        "戰鬥開始時： 你的劍獲得 +10 額外燃燒。",
+        "戰鬥開始時： 你的劍獲得 +20 額外燃燒。",
+        "戰鬥開始時： 你的劍獲得 +40 額外燃燒。",
+        "戰鬥開始時： 你的劍永久獲得 +40 燃燒。"
+      ]
+    },
+    "home_brew": {
+      "name": "自家熬製",
+      "rarity": "特殊",
+      "texts": [
+        "已隨機處理數值。",
+        "已隨機處理數值。",
+        "這有許多數值……",
+        "這有多到數不清的數值……"
+      ]
+    },
+    "jade": {
+      "name": "翠玉",
+      "rarity": "特殊",
+      "texts": [
+        "觸發時：你的中毒物品永久獲得 +1 中毒。",
+        "觸發時：你的中毒物品永久獲得 +2 中毒。",
+        "觸發時：你的中毒物品永久獲得 +4 中毒。",
+        "觸發時：你的物品永久獲得 +8 中毒。"
+      ]
+    },
+    "icicle": {
+      "name": "冰柱",
+      "rarity": "特殊",
+      "texts": [
+        "觸發時：凍結一件隨機敵方物品 2 秒。",
+        "觸發時：凍結 2 件隨機敵方物品 2 秒。",
+        "觸發時：凍結 3 件隨機敵方物品 2 秒。",
+        "觸發時：凍結所有敵方物品 2 秒。"
+      ]
+    },
+    "mimic_rod": {
+      "name": "模擬棍",
+      "rarity": "特殊",
+      "texts": [
+        "觸發時：獲得一件上方物品的普通複製品。",
+        "觸發時：獲得 2 件上方物品的普通複製品。",
+        "觸發時：獲得 3 件上方物品的普通複製品。",
+        "觸發時：獲得 4 件上方物品的普通複製品。"
+      ]
+    },
+    "cursed_garnet": {
+      "name": "詛咒石榴石",
+      "rarity": "詛咒",
+      "texts": [
+        "戰鬥開始時：獲得 2 件隨機黑暗物品。",
+        "戰鬥開始時：獲得 4 件隨機黑暗物品。",
+        "戰鬥開始時：獲得 6 件隨機黑暗物品。",
+        "戰鬥開始時：獲得 6 件隨機黑暗或詛咒物品。"
+      ]
+    },
+    "cursed_tiara": {
+      "name": "詛咒冠冕",
+      "rarity": "詛咒",
+      "texts": [
+        "戰鬥開始時：獲得 +5 額外連發。",
+        "戰鬥開始時：獲得 +10 額外連發。",
+        "戰鬥開始時：獲得 +15 額外連發。",
+        "戰鬥開始時：永久獲得 +15 連發。"
+      ]
+    },
+    "dark_orb": {
+      "name": "黑暗寶珠",
+      "rarity": "詛咒",
+      "texts": [
+        "戰鬥開始時： 觸發你的黑暗物品。 （黑暗項鍊除外）",
+        "戰鬥開始時： 觸發你的黑暗物品 2 次。 （黑暗項鍊除外）",
+        "戰鬥開始時： 觸發你的黑暗物品 3 次。 （黑暗項鍊除外）",
+        "戰鬥開始時： 觸發你的黑暗物品 4 次。"
+      ]
+    },
+    "the_pyramid": {
+      "name": "金字塔",
+      "rarity": "詛咒",
+      "texts": [
+        "戰鬥開始時：右側物品永久獲得 1 種隨機減益。",
+        "戰鬥開始時：右側物品永久獲得 2 種隨機減益。",
+        "戰鬥開始時：右側物品永久獲得 4 種隨機減益。",
+        "戰鬥開始時：右側物品永久獲得 8 種隨機減益。"
+      ]
+    },
+    "cursed_shield": {
+      "name": "詛咒護盾",
+      "rarity": "詛咒",
+      "texts": [
+        "戰鬥開始時：永久獲得 +4 連發。",
+        "戰鬥開始時：永久獲得 +8 連發。",
+        "戰鬥開始時：永久獲得 +16 連發與 +30 護盾。",
+        "戰鬥開始時：永久獲得 等同於此物品連發數值 2 倍的護盾。"
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "複多罐",
+      "texts": [
+        "使一件物品的觸發次數上限永久 +1。"
+      ]
+    },
+    "luck_potion": {
+      "name": "液態運氣",
+      "texts": [
+        "獲得 +3% 運氣。"
+      ]
+    },
+    "starlight_potion": {
+      "name": "星光藥水",
+      "texts": [
+        "將某個普通物品 升級為 1 星物品。"
+      ]
+    },
+    "luck_tonic": {
+      "name": "小型幸運藥水",
+      "texts": [
+        "獲得 +1% 運氣。"
+      ]
+    },
+    "holy_water": {
+      "name": "聖水",
+      "texts": [
+        "獲得 +15000 血量上限。"
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "藍莓爆發",
+      "texts": [
+        "使用後獲得 +{stat} 更便宜的重抽， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "candy_caramel": {
+      "name": "焦糖",
+      "texts": [
+        "對物品使用即可使其獲得 +{stat} 治癒， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "櫻桃滋味",
+      "texts": [
+        "對物品使用即可使其獲得 +{stat} 傷害， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "candy_liquorice": {
+      "name": "甘草糖",
+      "texts": [
+        "對物品使用即可使其獲得 +{stat} 護盾， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "薄荷糖",
+      "texts": [
+        "使用後獲得 +{stat} 血量上限， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "candy_sunburst": {
+      "name": "陽光爆發",
+      "texts": [
+        "對物品使用後，使其獲得 +{stat}% 暴擊機率， 並強化你之後獲得的糖果。"
+      ]
+    },
+    "shock_vial": {
+      "name": "暈眩藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +1 暈眩。"
+      ]
+    },
+    "shock_potion": {
+      "name": "暈眩藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +3 暈眩。"
+      ]
+    },
+    "thunder_potion": {
+      "name": "雷霆藥水",
+      "texts": [
+        "使用後暈眩傷害永久提高 +20。"
+      ]
+    },
+    "wrath_potion": {
+      "name": "憤怒藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +8 傷害。"
+      ]
+    },
+    "precision_flask": {
+      "name": "精準瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +25% 暴擊機率。"
+      ]
+    },
+    "mirror_elixir": {
+      "name": "幻鏡靈藥",
+      "texts": [
+        "對物品使用即可獲得其一件普通複製品。"
+      ]
+    },
+    "ink": {
+      "name": "墨水",
+      "texts": [
+        "對物品使用即可將其冷卻時間設為 100 秒。 若對空欄位使用，則移除其欄位增益。"
+      ]
+    },
+    "time_tonic": {
+      "name": "時間藥劑",
+      "texts": [
+        "對物品使用， 使其冷卻時間減少 0.5s。"
+      ]
+    },
+    "flask_of_venom": {
+      "name": "劇毒瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +2 中毒。"
+      ]
+    },
+    "fire_bottle": {
+      "name": "火焰瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +2 燃燒。"
+      ]
+    },
+    "blood_flask": {
+      "name": "鮮血瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +1 流血。"
+      ]
+    },
+    "crownforge_brew": {
+      "name": "皇煉魔藥",
+      "texts": [
+        "對 2 星物品使用即可將其升級為 3 星物品。"
+      ]
+    },
+    "royal_drops": {
+      "name": "皇家雨露",
+      "texts": [
+        "對商店中的物品使用 即可獲得 3 份該物品的複製品。"
+      ]
+    },
+    "fury_potion": {
+      "name": "銳利油",
+      "texts": [
+        "對物品使用即可使其獲得 +4 傷害 與 +15% 暴擊機率。"
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "外貌藥水",
+      "texts": [
+        "對物品使用即可 提高在商店中找到它的機率。"
+      ]
+    },
+    "potion_of_experience": {
+      "name": "經驗藥水",
+      "texts": [
+        "使用即可獲得 +20 經驗值。"
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "低階血量藥水",
+      "texts": [
+        "使用即可獲得 +30 血量上限。"
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "低階暴擊藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +3% 暴擊。"
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "低階傷害藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +1 傷害。"
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "低階治癒藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +1 治癒。"
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "低階護盾藥水",
+      "texts": [
+        "對物品使用即可使其獲得 +1 護盾。"
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "低階經驗值藥水",
+      "texts": [
+        "使用即可獲得 +4 經驗值。"
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "低階金錢藥水",
+      "texts": [
+        "使用即可獲得 +4 金錢。"
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "低階雲霧藥水",
+      "texts": [
+        "使用即可獲得 +1 更便宜的重抽。"
+      ]
+    },
+    "value_potion": {
+      "name": "價值藥水",
+      "texts": [
+        "對商店中的物品使用 即可用此藥水交換該物品。"
+      ]
+    },
+    "excellence_flask": {
+      "name": "卓越瓶",
+      "texts": [
+        "使用即可獲得 +10 收入。"
+      ]
+    },
+    "fortitude_potion": {
+      "name": "堅毅藥水",
+      "texts": [
+        "使用即可獲得 +400 血量上限。"
+      ]
+    },
+    "burn_vial": {
+      "name": "燃燒藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +1 燃燒。"
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "瓶中雲霧",
+      "texts": [
+        "使用即可獲得 3 次免費重抽。"
+      ]
+    },
+    "crit_vial": {
+      "name": "暴擊藥瓶",
+      "texts": [
+        "對物品使用即可 使其獲得 +10% 暴擊機率。"
+      ]
+    },
+    "damage_vial": {
+      "name": "傷害藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +3 傷害。"
+      ]
+    },
+    "experience_vial": {
+      "name": "經驗藥瓶",
+      "texts": [
+        "使用即可獲得 +12 經驗值。"
+      ]
+    },
+    "gold_vial": {
+      "name": "金錢藥瓶",
+      "texts": [
+        "使用即可獲得 +8 金錢。"
+      ]
+    },
+    "health_vial": {
+      "name": "生命藥瓶",
+      "texts": [
+        "使用即可獲得 +150 血量上限。"
+      ]
+    },
+    "heal_vial": {
+      "name": "治癒藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +3 治癒。"
+      ]
+    },
+    "poison_vial": {
+      "name": "中毒藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +1 中毒。"
+      ]
+    },
+    "shield_vial": {
+      "name": "護盾藥瓶",
+      "texts": [
+        "對物品使用即可使其獲得 +3 護盾。"
+      ]
+    },
+    "time_vial": {
+      "name": "時間藥瓶",
+      "texts": [
+        "對物品使用， 使其冷卻時間減少 0.2s。"
+      ]
+    },
+    "morph_vial": {
+      "name": "變形藥瓶",
+      "texts": [
+        "對物品使用即可將其 轉變為一件相同稀有度的隨機物品。 （保留星級）"
+      ]
+    },
+    "morph_potion": {
+      "name": "變形藥水",
+      "texts": [
+        "對物品使用即可將其 轉變為一件隨機物品。 （保留星級）"
+      ]
+    },
+    "beetle_potion": {
+      "name": "甲蟲藥水",
+      "texts": [
+        "使用即可獲得 +20 金錢。"
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "瓶中雲霧",
+      "texts": [
+        "使用即可獲得 8 次免費重抽。"
+      ]
+    },
+    "iron_potion": {
+      "name": "鋼鐵藥水",
+      "texts": [
+        "對物品使用即可 使其獲得 +8 護盾。"
+      ]
+    },
+    "jungleblood": {
+      "name": "叢林之血",
+      "texts": [
+        "對物品使用即可 使其獲得 +8 中毒。"
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "液態知識",
+      "texts": [
+        "獲得一個等級。"
+      ]
+    },
+    "mending_serum": {
+      "name": "修復瓊漿",
+      "texts": [
+        "對物品使用即可 使其獲得 +8 治癒。"
+      ]
+    },
+    "phantom_brew": {
+      "name": "魅影魔藥",
+      "texts": [
+        "對物品使用即可 使其獲得 +1 連發。"
+      ]
+    },
+    "arcane_essence": {
+      "name": "祕術精華",
+      "texts": [
+        "對物品使用即可 賦予其祕術標籤。"
+      ]
+    },
+    "crystal_essence": {
+      "name": "水晶精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予水晶標籤。"
+      ]
+    },
+    "elf_essence": {
+      "name": "精靈精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予精靈標籤。"
+      ]
+    },
+    "flame_essence": {
+      "name": "火焰精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予火焰標籤。"
+      ]
+    },
+    "frost_essence": {
+      "name": "冰霜精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予冰霜標籤。"
+      ]
+    },
+    "holy_essence": {
+      "name": "神聖精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予神聖標籤。"
+      ]
+    },
+    "moon_essence": {
+      "name": "月亮精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予月亮標籤。"
+      ]
+    },
+    "witch_essence": {
+      "name": "女巫精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予女巫標籤。"
+      ]
+    },
+    "storm_essence": {
+      "name": "風暴精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予風暴標籤。"
+      ]
+    },
+    "dark_essence": {
+      "name": "黑暗精華",
+      "texts": [
+        "對物品使用即可 為該物品賦予黑暗標籤。"
+      ]
+    },
+    "rainbow_potion": {
+      "name": "彩虹藥水",
+      "texts": [
+        "使用即可 獲得 1 次保底幸運重抽。"
+      ]
+    },
+    "dragon_essence": {
+      "name": "巨龍精華",
+      "texts": [
+        "對物品使用 即可為該物品賦予 巨龍標籤。"
+      ]
+    },
+    "fairy_essence": {
+      "name": "小仙子精華",
+      "texts": [
+        "對物品使用 即可為該物品 賦予小仙子標籤。"
+      ]
+    },
+    "vampire_essence": {
+      "name": "吸血鬼精華",
+      "texts": [
+        "對物品使用 即可為該物品 賦予吸血鬼標籤。"
+      ]
+    },
+    "goblin_essence": {
+      "name": "哥布林精華",
+      "texts": [
+        "對物品使用 即可為該物品賦予 哥布林標籤。"
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "寶庫守衛藥水",
+      "texts": [
+        "獲得 +20 金錢、 +5 收入 與 +8 經驗值。"
+      ]
+    },
+    "gold_plating": {
+      "name": "鍍金",
+      "texts": [
+        "對物品使用， 使其販售價格翻倍。"
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "winters_embrace",
+  "aliases": ["winter's_embrace", "winter_s_embrace"],
+  "display_name": "Winter's Embrace",
+  "locale_key": "winter_s_embrace",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Moon", "Frosty"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 6,
+      "cost": 50,
+      "crit": 20,
+      "damage": 40,
+      "multicast": 2
+    },
+    "1": {
+      "cooldown": 6,
+      "cost": 150,
+      "crit": 40,
+      "damage": 80,
+      "multicast": 4
+    },
+    "2": {
+      "cooldown": 6,
+      "cost": 300,
+      "crit": 80,
+      "damage": 160,
+      "multicast": 8
+    },
+    "3": {
+      "cooldown": 6,
+      "cost": 600,
+      "crit": 160,
+      "damage": 320,
+      "multicast": 16
+    }
+  },
+  "abilities": {
+    "0": "When you Crit, gain +1 bonus Multicast.",
+    "1": "When you Crit, gain +2 bonus Multicast.",
+    "2": "When you Crit, permanently gain +2 Multicast.",
+    "3": "When you Crit, gain +2 Multicast and +2 damage permanently."
+  }
+}

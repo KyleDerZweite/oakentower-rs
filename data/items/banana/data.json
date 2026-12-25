@@ -1,0 +1,37 @@
+{
+  "id": "banana",
+  "display_name": "Banana",
+  "locale_key": "banana",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Warfare"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.8,
+      "cost": 10,
+      "damage": 5,
+      "heal": 70
+    },
+    "1": {
+      "cooldown": 2.8,
+      "cost": 30,
+      "damage": 10,
+      "heal": 140
+    },
+    "2": {
+      "cooldown": 2.8,
+      "cost": 60,
+      "damage": 20,
+      "heal": 280
+    },
+    "3": {
+      "cooldown": 2.8,
+      "cost": 120,
+      "damage": 40,
+      "heal": 560
+    }
+  },
+  "abilities": {}
+}

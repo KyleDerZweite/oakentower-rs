@@ -1,0 +1,38 @@
+{
+  "id": "rusty_cleaver",
+  "display_name": "Rusty Cleaver",
+  "locale_key": "rusty_cleaver",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Goblin"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.6,
+      "cost": 25,
+      "damage": 12
+    },
+    "1": {
+      "cooldown": 2.6,
+      "cost": 75,
+      "damage": 24
+    },
+    "2": {
+      "cooldown": 2.6,
+      "cost": 150,
+      "damage": 48
+    },
+    "3": {
+      "cooldown": 2.6,
+      "cost": 300,
+      "damage": 96
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +3 bonus damage.",
+    "1": "On Trigger: Gain +6 bonus damage.",
+    "2": "On Trigger: Gain +12 bonus damage.",
+    "3": "On Trigger: Gain +6 damage permanently."
+  }
+}

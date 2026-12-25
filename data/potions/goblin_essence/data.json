@@ -1,0 +1,11 @@
+{
+  "id": "goblin_essence",
+  "display_name": "Goblin Essence",
+  "locale_key": "goblin_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Goblin"],
+  "ability": "Use on item to give it the Goblin tag."
+}

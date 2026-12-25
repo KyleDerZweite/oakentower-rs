@@ -1,0 +1,9 @@
+{
+  "id": "multicast",
+  "display_name": "Multicast Slot",
+  "category": "Stat grant",
+  "applies_to": "Any item",
+  "effect": "+1 Multicast",
+  "scaling": "None",
+  "description": "The Multicast Slot is a tower slot in Oaken Tower. It grants the item placed in it +1 Multicast, resolving its effect an extra time on every trigger."
+}

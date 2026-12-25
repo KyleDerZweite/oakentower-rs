@@ -1,0 +1,9 @@
+{
+  "id": "vitality",
+  "display_name": "Vitality Slot",
+  "category": "Field effect",
+  "applies_to": "Healing items",
+  "effect": "Healing also grants max HP",
+  "scaling": "First 4 triggers",
+  "description": "For the item's first 4 triggers, any healing it produces also grants an equal amount of max HP."
+}

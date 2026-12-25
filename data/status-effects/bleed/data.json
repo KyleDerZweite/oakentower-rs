@@ -1,0 +1,5 @@
+{
+  "id": "bleed",
+  "display_name": "Bleed",
+  "description": "Each item hit deals extra damage equal to the target’s Bleed stacks."
+}

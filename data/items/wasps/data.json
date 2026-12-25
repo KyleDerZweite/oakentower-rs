@@ -1,0 +1,42 @@
+{
+  "id": "wasps",
+  "display_name": "Wasps",
+  "locale_key": "wasps",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell", "Fairy"],
+  "packs": ["Fairy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 55,
+      "crit": 20,
+      "damage": 60
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 165,
+      "crit": 40,
+      "damage": 120
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 330,
+      "crit": 80,
+      "damage": 240
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 660,
+      "crit": 160,
+      "damage": 480
+    }
+  },
+  "abilities": {
+    "0": "When another Spell triggers, permanently gain +2 damage.",
+    "1": "When another Spell triggers, permanently gain +4 damage.",
+    "2": "When another Spell triggers, permanently gain +8 damage.",
+    "3": "When another Spell triggers, permanently gain +8 damage and trigger this."
+  }
+}

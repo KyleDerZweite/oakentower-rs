@@ -1,0 +1,9 @@
+{
+  "id": "magic",
+  "display_name": "Magic Slot",
+  "category": "Conditional",
+  "applies_to": "Spells and Magic items",
+  "effect": "25% reduced cooldown",
+  "scaling": "None",
+  "description": "The Magic Slot is a tower slot in Oaken Tower. A spell or magic item placed in it has its cooldown reduced by 25%, so it fires more often."
+}

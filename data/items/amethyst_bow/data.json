@@ -1,0 +1,44 @@
+{
+  "id": "amethyst_bow",
+  "display_name": "Amethyst Bow",
+  "locale_key": "amethyst_bow",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 1,
+      "cooldown": 3.9,
+      "cost": 35,
+      "damage": 8,
+      "multicast": 1
+    },
+    "1": {
+      "bleed": 2,
+      "cooldown": 3.9,
+      "cost": 105,
+      "damage": 16,
+      "multicast": 2
+    },
+    "2": {
+      "bleed": 4,
+      "cooldown": 3.9,
+      "cost": 210,
+      "damage": 32,
+      "multicast": 4
+    },
+    "3": {
+      "bleed": 8,
+      "cooldown": 3.9,
+      "cost": 420,
+      "damage": 64,
+      "multicast": 8
+    }
+  },
+  "abilities": {
+    "2": "On Trigger: 10% chance to apply +12 Bleed.",
+    "3": "On Trigger: Gain +1 bonus Bleed and 10% chance to apply +12 Bleed."
+  }
+}

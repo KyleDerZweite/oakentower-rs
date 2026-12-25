@@ -1,0 +1,13 @@
+{
+  "id": "forged",
+  "display_name": "Forged",
+  "order": 4,
+  "item_count": 5,
+  "items": [
+    "a_thousand_cuts",
+    "astralis",
+    "black_rose",
+    "harbinger",
+    "molten_core"
+  ]
+}

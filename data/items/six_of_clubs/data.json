@@ -1,0 +1,38 @@
+{
+  "id": "six_of_clubs",
+  "display_name": "Six of Clubs",
+  "locale_key": "six_of_clubs",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Card"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.1,
+      "cost": 10,
+      "damage": 45
+    },
+    "1": {
+      "cooldown": 2.1,
+      "cost": 30,
+      "damage": 90
+    },
+    "2": {
+      "cooldown": 2.1,
+      "cost": 60,
+      "damage": 180
+    },
+    "3": {
+      "cooldown": 2.1,
+      "cost": 120,
+      "damage": 360
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Trigger other adjacent Cards.",
+    "1": "On Trigger: Trigger other adjacent Cards twice.",
+    "2": "On Trigger: Trigger other adjacent Cards thrice.",
+    "3": "On Trigger: Trigger your other Cards thrice and permanently give them +2 damage."
+  }
+}

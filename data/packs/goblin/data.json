@@ -1,0 +1,17 @@
+{
+  "id": "goblin",
+  "display_name": "Goblin",
+  "item_count": 9,
+  "items": [
+    "arson_bomb",
+    "bio_bomb",
+    "bomb_wagon",
+    "cannon",
+    "heavy_bomb",
+    "honing_steel",
+    "multitool",
+    "rusty_cleaver",
+    "wrench"
+  ],
+  "description": "The Goblin pack in Oaken Tower contains 9 items."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "essence",
+  "display_name": "Essence Chest",
+  "consumable_class": "Essence",
+  "offers": 2,
+  "selections": 1,
+  "candidates": [
+    "arcane_essence",
+    "crystal_essence",
+    "dark_essence",
+    "dragon_essence",
+    "elf_essence",
+    "fairy_essence",
+    "flame_essence",
+    "frost_essence",
+    "goblin_essence",
+    "holy_essence",
+    "moon_essence",
+    "storm_essence",
+    "vampire_essence",
+    "witch_essence"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "harbinger",
+  "display_name": "Harbinger",
+  "locale_key": "harbinger",
+  "rarity": "Forged",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Dragon"],
+  "availability": "lucky_shop",
+  "star_stats": {
+    "0": {
+      "bleed": 3,
+      "burn": 10,
+      "cooldown": 1.8,
+      "cost": 40,
+      "crit": 50,
+      "damage": 50,
+      "heal": 25,
+      "multicast": 1,
+      "poison": 7
+    },
+    "1": {
+      "bleed": 6,
+      "burn": 20,
+      "cooldown": 1.8,
+      "cost": 120,
+      "crit": 100,
+      "damage": 100,
+      "heal": 50,
+      "multicast": 2,
+      "poison": 14
+    },
+    "2": {
+      "bleed": 12,
+      "burn": 40,
+      "cooldown": 1.8,
+      "cost": 240,
+      "crit": 200,
+      "damage": 200,
+      "heal": 100,
+      "multicast": 4,
+      "poison": 28
+    },
+    "3": {
+      "bleed": 24,
+      "burn": 80,
+      "cooldown": 1.8,
+      "cost": 480,
+      "crit": 400,
+      "damage": 400,
+      "heal": 200,
+      "multicast": 8,
+      "poison": 56
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Trigger this.",
+    "3": "Start of Combat: Trigger this twice."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "phantom_brew",
+  "display_name": "Phantom Brew",
+  "locale_key": "phantom_brew",
+  "consumable_class": "Major Potion",
+  "type": "Weapon-Buff",
+  "cost": 60,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +1 Multicast."
+}

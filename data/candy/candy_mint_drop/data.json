@@ -1,0 +1,8 @@
+{
+  "id": "candy_mint_drop",
+  "display_name": "Mint Drop",
+  "boosts": "Max Health",
+  "effect": "+(75 + 25 × C)",
+  "cost": 8,
+  "description": "Mint Drop is a candy in Oaken Tower that boosts Max Health (+(75 + 25 × C)), costing 8 gold."
+}

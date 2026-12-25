@@ -1,0 +1,44 @@
+{
+  "id": "snowflakes",
+  "display_name": "Snowflakes",
+  "locale_key": "snowflakes",
+  "rarity": "Common",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Frosty", "Crystal"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 1,
+      "cooldown": 2.4,
+      "cost": 25,
+      "crit": 25,
+      "damage": 8
+    },
+    "1": {
+      "bleed": 2,
+      "cooldown": 2.4,
+      "cost": 75,
+      "crit": 50,
+      "damage": 16
+    },
+    "2": {
+      "bleed": 4,
+      "cooldown": 2.4,
+      "cost": 150,
+      "crit": 100,
+      "damage": 32
+    },
+    "3": {
+      "bleed": 8,
+      "cooldown": 2.4,
+      "cost": 300,
+      "crit": 200,
+      "damage": 64
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently reduce cooldown by 0.2s",
+    "3": "Start of Combat: Permanently reduce cooldown by 0.2s. This applies Bleed twice."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "solaris",
+  "display_name": "Solaris",
+  "locale_key": "solaris",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 40,
+      "damage": 15,
+      "heal": 10,
+      "multicast": 2
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 120,
+      "damage": 30,
+      "heal": 20,
+      "multicast": 4
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 240,
+      "damage": 60,
+      "heal": 40,
+      "multicast": 8
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 480,
+      "damage": 120,
+      "heal": 80,
+      "multicast": 16
+    }
+  },
+  "abilities": {
+    "2": "Start of Combat: Permanently gain +1 Multicast and +10 Heal.",
+    "3": "Start of Combat: Permanently gain +2 Multicast and +20 Heal."
+  }
+}

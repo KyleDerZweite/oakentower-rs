@@ -1,0 +1,11 @@
+{
+  "id": "experience_vial",
+  "display_name": "Experience Vial",
+  "locale_key": "experience_vial",
+  "consumable_class": "Vial",
+  "type": "Utility",
+  "cost": 8,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +12 XP"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "bat_wing",
+  "display_name": "Bat Wing",
+  "locale_key": "bat_wing",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 5.2,
+      "cost": 50,
+      "damage": 50
+    },
+    "1": {
+      "cooldown": 5.2,
+      "cost": 150,
+      "damage": 100
+    },
+    "2": {
+      "cooldown": 5.2,
+      "cost": 300,
+      "damage": 200
+    },
+    "3": {
+      "cooldown": 5.2,
+      "cost": 600,
+      "damage": 400
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +3 Multicast.",
+    "1": "Start of Combat: Permanently gain +6 Multicast.",
+    "2": "Start of Combat: Permanently gain +12 Multicast and +25 damage.",
+    "3": "Start of Combat: Permanently gain damage equal to this item's Multicast."
+  }
+}

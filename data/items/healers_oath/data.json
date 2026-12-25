@@ -1,0 +1,39 @@
+{
+  "id": "healers_oath",
+  "aliases": ["healer's_oath", "healer_s_oath"],
+  "display_name": "Healer's Oath",
+  "locale_key": "healer_s_oath",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 40,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 120,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 240,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 480,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "When another item Heals, trigger this.",
+    "1": "When another item Heals, trigger this twice.",
+    "2": "When another item Heals, gain +2 bonus Heal and trigger this thrice.",
+    "3": "When another item Heals, permanently gain +3 Heal and trigger this 4 times."
+  }
+}

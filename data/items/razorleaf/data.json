@@ -1,0 +1,42 @@
+{
+  "id": "razorleaf",
+  "display_name": "Razorleaf",
+  "locale_key": "razorleaf",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Spell"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 10,
+      "cost": 55,
+      "damage": 40,
+      "multicast": 9
+    },
+    "1": {
+      "cooldown": 10,
+      "cost": 165,
+      "damage": 80,
+      "multicast": 18
+    },
+    "2": {
+      "cooldown": 10,
+      "cost": 330,
+      "damage": 160,
+      "multicast": 36
+    },
+    "3": {
+      "cooldown": 10,
+      "cost": 660,
+      "damage": 320,
+      "multicast": 72
+    }
+  },
+  "abilities": {
+    "0": "When another Elven item triggers, remove 1 second from this item's current cooldown.",
+    "1": "When another Elven item triggers, remove 2 seconds from this item's current cooldown.",
+    "2": "When another Elven item triggers, trigger this and gain +1 bonus damage.",
+    "3": "When another Elven item triggers, trigger this and gain +1 damage permanently."
+  }
+}

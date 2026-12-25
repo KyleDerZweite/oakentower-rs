@@ -1,0 +1,8 @@
+{
+  "id": "wind",
+  "display_name": "Wind",
+  "item_count": 1,
+  "items": [
+    "air_blast"
+  ]
+}

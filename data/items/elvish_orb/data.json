@@ -1,0 +1,38 @@
+{
+  "id": "elvish_orb",
+  "display_name": "Elvish Orb",
+  "locale_key": "elvish_orb",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Orb"],
+  "packs": ["Elven"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 13,
+      "cost": 50,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 13,
+      "cost": 150,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 13,
+      "cost": 300,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 13,
+      "cost": 600,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Give Elven item above +1 Multicast permanently. This can't get Multicast.",
+    "1": "On Trigger: Give Elven item above +2 Multicast permanently. This can't get Multicast.",
+    "2": "On Trigger: Give Elven item above +4 Multicast permanently. This can't get Multicast.",
+    "3": "On Trigger: Give Elven item above +5 Multicast permanently and trigger it."
+  }
+}

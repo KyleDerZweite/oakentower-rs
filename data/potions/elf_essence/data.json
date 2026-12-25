@@ -1,0 +1,11 @@
+{
+  "id": "elf_essence",
+  "display_name": "Elven Essence",
+  "locale_key": "elf_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Elven"],
+  "ability": "Use on item to give it the Elven tag."
+}

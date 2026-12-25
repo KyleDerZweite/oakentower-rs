@@ -1,0 +1,11 @@
+{
+  "id": "lesser_xp_potion",
+  "display_name": "Lesser XP Potion",
+  "locale_key": "lesser_xp_potion",
+  "consumable_class": "Lesser Potion",
+  "type": "Utility",
+  "cost": 3,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain +4 XP."
+}

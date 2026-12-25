@@ -1,0 +1,50 @@
+{
+  "id": "void_stinger",
+  "display_name": "Void Stinger",
+  "locale_key": "void_stinger",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Arcane"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 2,
+      "burn": 2,
+      "cooldown": 2.5,
+      "cost": 45,
+      "damage": 45,
+      "poison": 2
+    },
+    "1": {
+      "bleed": 4,
+      "burn": 4,
+      "cooldown": 2.5,
+      "cost": 135,
+      "damage": 90,
+      "poison": 4
+    },
+    "2": {
+      "bleed": 8,
+      "burn": 8,
+      "cooldown": 2.5,
+      "cost": 270,
+      "damage": 180,
+      "poison": 8
+    },
+    "3": {
+      "bleed": 16,
+      "burn": 16,
+      "cooldown": 2.5,
+      "cost": 540,
+      "damage": 360,
+      "poison": 16
+    }
+  },
+  "abilities": {
+    "0": "When you apply a debuff, permanently gain +1 damage.",
+    "1": "When you apply a debuff, permanently gain +2 damage.",
+    "2": "When you apply a debuff, permanently gain +4 damage.",
+    "3": "When you apply a debuff, permanently gain +5 damage and a random debuff."
+  }
+}

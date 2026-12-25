@@ -1,0 +1,38 @@
+{
+  "id": "time_pendant",
+  "display_name": "Time Pendant",
+  "locale_key": "time_pendant",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Amulet"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2,
+      "cost": 30,
+      "damage": 0
+    },
+    "1": {
+      "cooldown": 2,
+      "cost": 90,
+      "damage": 0
+    },
+    "2": {
+      "cooldown": 2,
+      "cost": 180,
+      "damage": 0
+    },
+    "3": {
+      "cooldown": 2,
+      "cost": 360,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Remove 1s current cooldown from item below.",
+    "1": "On Trigger: Remove 2s current cooldown from item below.",
+    "2": "On Trigger: Remove 4s current cooldown from item below.",
+    "3": "On Trigger: Trigger item below."
+  }
+}

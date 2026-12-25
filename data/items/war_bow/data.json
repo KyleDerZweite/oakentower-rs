@@ -1,0 +1,43 @@
+{
+  "id": "war_bow",
+  "aliases": ["warbow"],
+  "display_name": "War Bow",
+  "locale_key": "warbow",
+  "rarity": "Rare",
+  "damage_type": "Ranged",
+  "tags": ["Bow"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.5,
+      "cost": 30,
+      "damage": 10,
+      "multicast": 2
+    },
+    "1": {
+      "cooldown": 3.5,
+      "cost": 90,
+      "damage": 20,
+      "multicast": 4
+    },
+    "2": {
+      "cooldown": 3.5,
+      "cost": 180,
+      "damage": 40,
+      "multicast": 8
+    },
+    "3": {
+      "cooldown": 3.5,
+      "cost": 360,
+      "damage": 80,
+      "multicast": 16
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +2 Damage per unique Bow.",
+    "1": "Start of Combat: Permanently gain +4 Damage per unique Bow.",
+    "2": "Start of Combat: Permanently gain +4 Damage and Crit Chance per unique Bow.",
+    "3": "Start of Combat: Permanently gain +8 Damage, Crit and Multicast per unique Bow."
+  }
+}

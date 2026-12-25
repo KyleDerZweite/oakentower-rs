@@ -1,0 +1,11 @@
+{
+  "id": "flask_of_venom",
+  "display_name": "Flask of Venom",
+  "locale_key": "flask_of_venom",
+  "consumable_class": "Potion",
+  "type": "Weapon-Buff",
+  "cost": 25,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it +2 Poison"
+}

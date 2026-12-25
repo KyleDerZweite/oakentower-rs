@@ -1,0 +1,19 @@
+{
+  "id": "spear",
+  "display_name": "Spear",
+  "item_count": 12,
+  "items": [
+    "cobalt_spear",
+    "draconic_spear",
+    "ice_spear",
+    "nightfall",
+    "noble_spear",
+    "refined_spear",
+    "silver_lance",
+    "skybolt",
+    "stormpike",
+    "topaz_spear",
+    "trident",
+    "voidspike"
+  ]
+}

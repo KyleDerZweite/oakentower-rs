@@ -1,0 +1,39 @@
+{
+  "id": "mythic_rod",
+  "display_name": "Mythic Rod",
+  "streamer_renames": ["Michuu's Rod"],
+  "locale_key": "mythic_rod",
+  "rarity": "Epic",
+  "damage_type": "Ranged",
+  "tags": ["Magic"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.3,
+      "cost": 45,
+      "damage": 40
+    },
+    "1": {
+      "cooldown": 3.3,
+      "cost": 135,
+      "damage": 80
+    },
+    "2": {
+      "cooldown": 3.3,
+      "cost": 270,
+      "damage": 160
+    },
+    "3": {
+      "cooldown": 3.3,
+      "cost": 540,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: If you have only unique item Types, permanently gain +5 DMG.",
+    "1": "On Trigger: If you have only unique item Types, permanently gain +10 DMG.",
+    "2": "On Trigger: If you have only unique item Types, permanently gain +15 DMG.",
+    "3": "On Trigger: Permanently gain +30 DMG and +5% Crit."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "dread",
+  "display_name": "Dread",
+  "locale_key": "dread",
+  "rarity": "Common",
+  "damage_type": "Ranged",
+  "tags": ["Spell", "Vampire"],
+  "packs": ["Vampire"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.9,
+      "cost": 20,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 2.9,
+      "cost": 60,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 2.9,
+      "cost": 120,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 2.9,
+      "cost": 240,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "Every 2 Triggers: Permanently gain +1 damage.",
+    "1": "Every 2 Triggers: Permanently gain +2 damage.",
+    "2": "Every 2 Triggers: Permanently give all your Dreads +2 damage.",
+    "3": "On Trigger: Permanently give all your Dreads +2 damage."
+  }
+}

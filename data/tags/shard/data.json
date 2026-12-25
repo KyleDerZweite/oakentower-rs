@@ -1,0 +1,13 @@
+{
+  "id": "shard",
+  "display_name": "Shard",
+  "item_count": 6,
+  "items": [
+    "blue_shard",
+    "dark_shard",
+    "green_shard",
+    "orange_shard",
+    "prismatic_shard",
+    "purple_shard"
+  ]
+}

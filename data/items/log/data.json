@@ -1,0 +1,38 @@
+{
+  "id": "log",
+  "display_name": "Log",
+  "locale_key": "log",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Neutral"],
+  "availability": "lucky_override",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 20,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 60,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 120,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 240,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "0": "It's just a log.",
+    "1": "It's a pretty chunky log.",
+    "2": "It's a seriously MASSIVE LOG.",
+    "3": "On Trigger: Deal 1000 bonus damage. Get Logged son."
+  }
+}

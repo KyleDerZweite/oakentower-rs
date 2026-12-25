@@ -1,0 +1,38 @@
+{
+  "id": "outdoor_knife",
+  "display_name": "Outdoor Knife",
+  "locale_key": "outdoor_knife",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.3,
+      "cost": 15,
+      "damage": 10
+    },
+    "1": {
+      "cooldown": 2.3,
+      "cost": 45,
+      "damage": 20
+    },
+    "2": {
+      "cooldown": 2.3,
+      "cost": 90,
+      "damage": 40
+    },
+    "3": {
+      "cooldown": 2.3,
+      "cost": 180,
+      "damage": 80
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Gain +3 bonus damage per Storm item.",
+    "1": "Start of Combat: Gain +6 bonus damage per Storm item.",
+    "2": "Start of Combat: Gain +9 bonus damage and +6 bonus Crit chance per Storm item.",
+    "3": "Start of Combat: Gain +15 damage and Crit chance per Storm item permanently."
+  }
+}

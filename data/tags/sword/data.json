@@ -1,0 +1,23 @@
+{
+  "id": "sword",
+  "display_name": "Sword",
+  "item_count": 16,
+  "items": [
+    "a_thousand_cuts",
+    "astralis",
+    "black_rose",
+    "cutlass",
+    "emerald_sword",
+    "glacier",
+    "harbinger",
+    "high_blade",
+    "kings_blade",
+    "kingslayer",
+    "lightblade",
+    "molten_core",
+    "novice_blade",
+    "sanguine_blade",
+    "twilights_edge",
+    "void_stinger"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "nightbloom",
+  "display_name": "Nightbloom",
+  "locale_key": "nightbloom",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Shield"],
+  "packs": ["Witch"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.1,
+      "cost": 20,
+      "damage": 0,
+      "shield": 20
+    },
+    "1": {
+      "cooldown": 3.1,
+      "cost": 60,
+      "damage": 0,
+      "shield": 40
+    },
+    "2": {
+      "cooldown": 3.1,
+      "cost": 120,
+      "damage": 0,
+      "shield": 80
+    },
+    "3": {
+      "cooldown": 3.1,
+      "cost": 240,
+      "damage": 0,
+      "shield": 160
+    }
+  },
+  "abilities": {
+    "0": "Permanently gain +1 Shield whenever you use a Potion.",
+    "1": "Permanently gain +2 Shield whenever you use a Potion.",
+    "2": "Permanently gain +3 Shield and +1 Heal whenever you use a Potion.",
+    "3": "Permanently gain +10 Shield and +10 Heal whenever you use a Potion."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "healing_word",
+  "display_name": "Healing Word",
+  "locale_key": "healing_word",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Spell"],
+  "packs": ["Holy"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 25,
+      "damage": 0,
+      "heal": 10
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 75,
+      "damage": 0,
+      "heal": 20
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 150,
+      "damage": 0,
+      "heal": 40
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 300,
+      "damage": 0,
+      "heal": 80
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +3 bonus Heal.",
+    "1": "On Trigger: Gain +6 bonus Heal.",
+    "2": "On Trigger: Gain +12 bonus Heal.",
+    "3": "On Trigger: Permanently gain +12 Heal."
+  }
+}

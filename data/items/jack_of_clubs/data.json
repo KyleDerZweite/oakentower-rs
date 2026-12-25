@@ -1,0 +1,38 @@
+{
+  "id": "jack_of_clubs",
+  "display_name": "Jack of Clubs",
+  "locale_key": "jack_of_clubs",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Card"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 1.8,
+      "cost": 10,
+      "damage": 25
+    },
+    "1": {
+      "cooldown": 1.8,
+      "cost": 30,
+      "damage": 50
+    },
+    "2": {
+      "cooldown": 1.8,
+      "cost": 60,
+      "damage": 100
+    },
+    "3": {
+      "cooldown": 1.8,
+      "cost": 120,
+      "damage": 200
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 Damage if touching Queen of Hearts.",
+    "1": "On Trigger: Permanently gain +2 Damage if touching Queen of Hearts.",
+    "2": "On Trigger: Permanently gain +4 Damage if touching Queen of Hearts.",
+    "3": "On Trigger: Permanently gain +5 Damage and +5 Crit Chance if touching Queen of Hearts."
+  }
+}

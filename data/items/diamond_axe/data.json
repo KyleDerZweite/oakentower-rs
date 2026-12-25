@@ -1,0 +1,46 @@
+{
+  "id": "diamond_axe",
+  "display_name": "Diamond Axe",
+  "locale_key": "diamond_axe",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Crystal", "Storm"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "bleed": 1,
+      "cooldown": 2.9,
+      "cost": 30,
+      "damage": 10,
+      "shock": 1
+    },
+    "1": {
+      "bleed": 2,
+      "cooldown": 2.9,
+      "cost": 90,
+      "damage": 20,
+      "shock": 2
+    },
+    "2": {
+      "bleed": 4,
+      "cooldown": 2.9,
+      "cost": 180,
+      "damage": 40,
+      "shock": 4
+    },
+    "3": {
+      "bleed": 8,
+      "cooldown": 2.9,
+      "cost": 360,
+      "damage": 80,
+      "shock": 8
+    }
+  },
+  "abilities": {
+    "0": "Every 7 triggers of item below: gain +2 bonus Bleed and +2 bonus Shock.",
+    "1": "Every 7 triggers of item below: gain +4 bonus Bleed and +4 bonus Shock.",
+    "2": "Every 7 triggers of item below: gain +6 bonus Bleed +6 bonus Shock.",
+    "3": "On every trigger of item below: Permanently gain +1 Bleed and Shock."
+  }
+}

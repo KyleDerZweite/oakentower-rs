@@ -1,0 +1,26 @@
+{
+  "id": "dark_shard",
+  "display_name": "Dark Shard",
+  "locale_key": "dark_shard",
+  "rarity": "Rare",
+  "tags": ["Shard"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cost": 10
+    },
+    "1": {
+      "cost": 30
+    },
+    "2": {
+      "cost": 60
+    },
+    "3": {
+      "cost": 120
+    }
+  },
+  "abilities": {
+    "0": "When Passed: Give your teammate's items +{stat} damage and destroy this."
+  }
+}

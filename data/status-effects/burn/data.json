@@ -1,0 +1,5 @@
+{
+  "id": "burn",
+  "display_name": "Burn",
+  "description": "Deals damage equal to the current Burn stacks every 0.5 seconds. Burn decreases with each tick."
+}

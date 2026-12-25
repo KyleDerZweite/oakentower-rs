@@ -1,0 +1,18 @@
+{
+  "id": "crystal",
+  "display_name": "Crystal",
+  "item_count": 10,
+  "items": [
+    "amber",
+    "amethyst_bow",
+    "cursed_tiara",
+    "diamond_axe",
+    "emerald_sword",
+    "opal_knife",
+    "ruby_knife",
+    "shardfang",
+    "snowflakes",
+    "topaz_spear"
+  ],
+  "description": "The Crystal pack in Oaken Tower contains 10 items."
+}

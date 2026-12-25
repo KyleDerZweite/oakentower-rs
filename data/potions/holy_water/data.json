@@ -1,0 +1,11 @@
+{
+  "id": "holy_water",
+  "display_name": "Holy Water",
+  "locale_key": "holy_water",
+  "consumable_class": "Special Potion",
+  "type": "Utility",
+  "cost": 0,
+  "availability": "not_sold",
+  "packs": ["Neutral"],
+  "ability": "Gain +15000 Max HP."
+}

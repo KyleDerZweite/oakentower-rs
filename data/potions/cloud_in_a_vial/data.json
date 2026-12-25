@@ -1,0 +1,11 @@
+{
+  "id": "cloud_in_a_vial",
+  "display_name": "Cloud in a Vial",
+  "locale_key": "cloud_in_a_vial",
+  "consumable_class": "Vial",
+  "type": "Utility",
+  "cost": 5,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use to gain 3 free rerolls."
+}

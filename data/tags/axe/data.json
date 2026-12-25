@@ -1,0 +1,17 @@
+{
+  "id": "axe",
+  "display_name": "Axe",
+  "item_count": 10,
+  "items": [
+    "arcane_cleaver",
+    "chopper",
+    "diamond_axe",
+    "divine_axe",
+    "executioner",
+    "fiery_war_axe",
+    "icy_axe",
+    "rusty_cleaver",
+    "solaris",
+    "soulsplitter"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "moonveil",
+  "display_name": "Moonveil",
+  "locale_key": "moonveil",
+  "rarity": "Legendary",
+  "damage_type": "Ranged",
+  "tags": ["Magic"],
+  "packs": ["Moon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.2,
+      "cost": 60,
+      "damage": 20,
+      "multicast": 2
+    },
+    "1": {
+      "cooldown": 4.2,
+      "cost": 180,
+      "damage": 40,
+      "multicast": 4
+    },
+    "2": {
+      "cooldown": 4.2,
+      "cost": 360,
+      "damage": 80,
+      "multicast": 8
+    },
+    "3": {
+      "cooldown": 4.2,
+      "cost": 720,
+      "damage": 160,
+      "multicast": 16
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Give your Moon items +1 bonus Multicast.",
+    "1": "Start of Combat: Give your Moon items +2 bonus Multicast.",
+    "2": "Start of Combat: Give your Moon items +4 bonus Multicast.",
+    "3": "Start of Combat: Permanently give your Moon items +4 Multicast."
+  }
+}

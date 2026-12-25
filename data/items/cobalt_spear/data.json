@@ -1,0 +1,38 @@
+{
+  "id": "cobalt_spear",
+  "display_name": "Cobalt Spear",
+  "locale_key": "cobalt_spear",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Spear"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 50,
+      "damage": 40
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 150,
+      "damage": 80
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 300,
+      "damage": 160
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 600,
+      "damage": 320
+    }
+  },
+  "abilities": {
+    "0": "Drag Spears here to consume them and permanently gain their damage and Crit.",
+    "1": "Drag Spears here to consume them and permanently gain twice their damage and Crit.",
+    "2": "Drag Spears here to consume them and permanently gain 4 times their damage and Crit.",
+    "3": "Drag Spears here to consume them and permanently gain 8 times their damage and Crit."
+  }
+}

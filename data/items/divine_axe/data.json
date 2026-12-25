@@ -1,0 +1,42 @@
+{
+  "id": "divine_axe",
+  "display_name": "Divine Axe",
+  "locale_key": "divine_axe",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Axe"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3,
+      "cost": 25,
+      "damage": 10,
+      "heal": 15
+    },
+    "1": {
+      "cooldown": 3,
+      "cost": 75,
+      "damage": 20,
+      "heal": 30
+    },
+    "2": {
+      "cooldown": 3,
+      "cost": 150,
+      "damage": 40,
+      "heal": 60
+    },
+    "3": {
+      "cooldown": 3,
+      "cost": 300,
+      "damage": 80,
+      "heal": 120
+    }
+  },
+  "abilities": {
+    "0": "Every 3 Triggers: Cleanse 5 of each debuff.",
+    "1": "Every 3 Triggers: Cleanse 10 of each debuff.",
+    "2": "Every 3 Triggers: Cleanse 20 of each debuff.",
+    "3": "On Trigger: Cleanse 20 of each debuff."
+  }
+}

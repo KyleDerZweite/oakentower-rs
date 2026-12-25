@@ -1,0 +1,43 @@
+{
+  "id": "kingslayer",
+  "aliases": ["dragon_slayer"],
+  "display_name": "Kingslayer",
+  "locale_key": "dragon_slayer",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.4,
+      "cost": 55,
+      "crit": 15,
+      "damage": 100
+    },
+    "1": {
+      "cooldown": 3.4,
+      "cost": 165,
+      "crit": 30,
+      "damage": 200
+    },
+    "2": {
+      "cooldown": 3.4,
+      "cost": 330,
+      "crit": 60,
+      "damage": 400
+    },
+    "3": {
+      "cooldown": 3.4,
+      "cost": 660,
+      "crit": 120,
+      "damage": 800
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently gain +1 damage per Dragon item. (This effect can Crit!)",
+    "1": "On Trigger: Permanently gain +2 damage per Dragon item. (This effect can Crit!)",
+    "2": "On Trigger: Permanently gain +3 damage per Dragon item. (This effect can Crit!)",
+    "3": "Start of Combat and On Trigger: Permanently gain +4 damage per Dragon item. (This effect can Crit!)"
+  }
+}

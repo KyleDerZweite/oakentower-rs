@@ -1,0 +1,11 @@
+{
+  "id": "time_vial",
+  "display_name": "Time Vial",
+  "locale_key": "time_vial",
+  "consumable_class": "Vial",
+  "type": "Weapon-Buff",
+  "cost": 10,
+  "availability": "shop_pool",
+  "packs": ["Neutral"],
+  "ability": "Use on item to give it -0.2s cooldown."
+}

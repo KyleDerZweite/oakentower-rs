@@ -1,9 +1,9 @@
 # Load item stats
 
-Use the [catalog checkout linked in the README](../../README.md#game-data).
-Its root must contain `GAME_VERSION` and `data/`. Match the simulator's
-[GAME_VERSION](../../GAME_VERSION) and record the checkout revision if you
-need to reproduce a result.
+The game catalog lives directly in this repository under [`data/`](../../data/),
+matching [`GAME_VERSION`](../../GAME_VERSION). Pass the repository root (or any
+directory containing `GAME_VERSION` and `data/`) to `Catalog::load`, or set
+`OAKEN_DATA_DIR` to override the default location.
 
 From a Rust program that depends on the [API crate](../../crates/oakentower),
 pass the checkout root as the first argument.

@@ -1,0 +1,3346 @@
+{
+  "early_access": {
+    "early_access": "Tidlig Adgang",
+    "thank_you": "Thanks so much for supporting Oaken Tower.",
+    "message": "During early access we welcome your input on bugs, balance and gameplay and encourage you to join the active discord to share your feedback.",
+    "new_packs": "NEW PACKS",
+    "leaderboard": "LEADERBOARD",
+    "reset": "RESET",
+    "endless": "ENDLESS",
+    "mode": "MODE",
+    "20": "20+",
+    "perks": "PERKS",
+    "new_content": "NEW CONTENT FOR SEASON 1",
+    "enjoy": "I hope you enjoy!  -Solo Dev, Bocary"
+  },
+  "duos_info": {
+    "welcome_to_duos": "Velkommen til Duos!",
+    "duos_supporter_message2": "Som spiller der har købt supporterpakken, har du fået tidlig adgang til Duos!",
+    "beta": "Beta",
+    "tip1": "Sending: Du kan sende genstande og eliksirer til din holdkammerat gennem portalen. Efter 3 sendinger stiger prisen.",
+    "tip2": "Kig: Du kan klikke på portalen for at kigge på din holdkammerats tårn og butik.",
+    "tip3": "Seeren: På dag 3, 8 og 11 dukker et særligt duos-møde op.",
+    "tip4": "Kamp: Et tilfældigt tårn starter, og bagefter træder det andet tårn ind for at fortsætte kampen.",
+    "tip5": "Ved desynkronisering i kamp synkroniserer spillet altid til værtens resultat. Rapportér venligst fejl i den officielle Discord."
+  },
+  "pack_info": {
+    "difficulty": "Sværhedsgrad",
+    "playstyle": "Spillestil",
+    "moon": "Masser af multicast og vedvarende skade.",
+    "flame": "Bygger på Ild-svækkelsen. Flamme-genstande bliver stærkere, jo mere Ild du påfører.",
+    "arcane": "Arkan-genstande trives, når der påføres mange forskellige svækkelser.",
+    "elven": "Bygger på Gift-svækkelsen. Har også tempo-varianter med høj burst-skade.",
+    "dark": "Høj burst-skade. Har mange \"Kampstart\"-effekter og kan udløse dem flere gange.",
+    "frosty": "Vedvarende skade og kritiske træf. Genstande bliver stærkere med flere kritiske træf og har krit-skalering.",
+    "dragon": "Genstande har evner, der kan ramme kritisk. Har også livsskalering og en bue-variant.",
+    "crystal": "Bygger på Blødnings-svækkelsen. Øger DPS undervejs i kampen.",
+    "holy": "Masser af heling. Har helingsskalering og fjernelse af svækkelser.",
+    "storm": "Bygger på Stød-svækkelsen. Kan opskalere stødskade og tvinge stød-stakke til at udløse.",
+    "witch": "Bygger på eliksirer. Har eliksirgenerering, og genstande bliver stærkere, når eliksirer bruges.",
+    "goblin": "Har skadesopbygning under kamp. Har også en bombe-variant og kan generere flere bomber.",
+    "fairy": "Stabl flere \"typer\" på Fe-genstande for at opskalere deres statistikker. Har også en bog-variant.",
+    "vampire": "Bygger på Livssug. Overlev modstanderen og opskalér skade. Har også en \"Rædsel\"-variant."
+  },
+  "player_stats": {
+    "stats": "Statistik",
+    "general": "Generelt",
+    "favourite_packs": "Favoritpakker",
+    "items_earned_10_with": "Genstande der har nået 10 {icon} med",
+    "longest_run": "Længste gennemspilning: ",
+    "10_trophy_speedrun": "10 {icon} speedrun-rekord:",
+    "damage_record": "Ikke-uendelig Eg-rekord:",
+    "ranked": "Rangeret solo",
+    "winrate": "10 {icon} sejrsrate:",
+    "average_trophies": "Gennemsnitlige trofæer:",
+    "10_trophy_runs": "10 {icon} gennemspilninger:",
+    "perfect_runs": "Perfekte 10/10/10-gennemspilninger:",
+    "total_runs": "Gennemspilninger i alt: ",
+    "highest_rank": "Højeste rang:"
+  },
+  "duos_seer": {
+    "seer": "Seer",
+    "visions": "Visioner",
+    "you_recieved": "Du modtog:",
+    "visions_1": "Giv din holdkammerats genstande +{stat} skade.",
+    "visions_2": "Giv din holdkammerats genstande -{stat}s nedkøling.",
+    "visions_3": "Giv din holdkammerats genstande +{stat}% kritchance.",
+    "visions_4": "Giv din holdkammerat {stat} tilfældige normale potions.",
+    "visions_5": "Giv din holdkammerat +{stat} maks HP.",
+    "visions_6": "Giv din holdkammerat +{stat} indkomst.",
+    "visions_7": "Giv din holdkammerat en {item}.",
+    "visions_8": "Giv din holdkammerat {stat} tilfældige {rarity}-genstande.",
+    "visions_9": "Giv din holdkammerat {stat} tredobbelte kistebelønninger.",
+    "visions_10": "Giv din holdkammerat {stat} bægre.",
+    "visions_11": "Giv din holdkammerat +{stat} gratis rerolls.",
+    "visions_12": "Giv din holdkammerat +{stat} held.",
+    "visions_13": "Giv din holdkammerat +{stat} garanterede heldige rerolls.",
+    "visions_14": "Giv din holdkammerat +{stat} XP.",
+    "visions_15": "Giv din holdkammerat +{stat} guld.",
+    "visions_16": "Giv din holdkammerat +{stat} Morph Potions.",
+    "visions_17": "Giv din holdkammerat en tilfældig {stat}-stjernet almindelig genstand.",
+    "visions_18": "Giv din holdkammerat {stat} tilfældige gaver.",
+    "visions_19": "Giv din holdkammerat {stat} almindelige kopier af en tilfældig genstand, de ejer.",
+    "visions_20": "Giv din holdkammerat en {item}.",
+    "visions_21": "Giv din holdkammerat {stat} tilfældige flasker.",
+    "visions_22": "Giv din holdkammerat {stat} tilfældige stykker slik.",
+    "visions_23": "Giv din holdkammerat et {stat}."
+  },
+  "tutorial": {
+    "acknowledge": "OK",
+    "info1": "Velkommen! Træd ind i butikken.",
+    "info2": "Her finder du genstandene, du kan købe og lægge i tårnet.",
+    "info3": "Du kan genrulle udvalget eller fryse genstande til næste runde.",
+    "info4": "Træning giver XP, så du stiger i level. Højreklik for straks at købe et level.",
+    "info5": "Levels giver sjældnere genstande i butikken. Hold musen her for at se butikkens sjældenheder!",
+    "info6": "Dit tårn kæmper automatisk! En sejr giver 1 trofæ.",
+    "info7": "Du mister færre liv i begyndelsen.",
+    "info7_1": "Dag 1-2: -1",
+    "info7_2": "Dag 3-4: -2",
+    "info7_3": "Dag 5+: -3",
+    "info8": "Tre af den samme genstand smelter sammen til en 1-Stjernet genstand. To 1-Stjernede bliver til en 2-Stjernet.",
+    "info9": "Der er også særlige måder at få en 3-Stjernet opgradering på...",
+    "info10": "Held og lykke, Grønskolling!",
+    "info13": "TIP - Hold Shift over en genstand for at se næste stjerneniveau. Brug scrollhjulet for at se flere niveauer."
+  },
+  "combat_log": {
+    "damage": "Skade: ",
+    "bleedDamage": "Blødningsskade: ",
+    "triggers": "Aktiveringer: ",
+    "crits": "Kritiske træffere: ",
+    "poison": "Gift: ",
+    "burn": "Ild: ",
+    "shield": "Skjold: ",
+    "bleed": "Blødning: ",
+    "heal": "Heling: ",
+    "shock": "Stød: ",
+    "gold": "Guld: ",
+    "income": "Indkomst: ",
+    "maxhp": "Maks HP: ",
+    "shockDmg": "Stødskade: ",
+    "cleansed": "Svækkelser fjernet: ",
+    "generated": "Genereret: ",
+    "total_debuff": "Samlet skade fra svækkelser: "
+  },
+  "player_titles": {
+    "oakling": "Oakling",
+    "veteran": "Veteran",
+    "developer": "Udvikler",
+    "alibi_games": "Alibi Games",
+    "playtester": "Spiltester",
+    "supporter": "Støtte",
+    "season_1_bronze": "Sæson 1 Bronze",
+    "season_1_silver": "Sæson 1 Sølv",
+    "season_1_gold": "Sæson 1 Guld",
+    "season_1_emerald": "Sæson 1 Smaragd",
+    "season_1_diamond": "Sæson 1 Diamant",
+    "season_1_master": "Sæson 1 Mester",
+    "season_1_grandmaster": "Sæson 1 Stormester"
+  },
+  "tower_skins": {
+    "oaken_tower": "Egetårn",
+    "runic_tower": "Runetårn",
+    "marble_tower": "Marmortårn",
+    "birch_tower": "Birketårn"
+  },
+  "lucky_rolls": {
+    "roll1": "Alle genstande er på tilbud.",
+    "roll2": "Butikken har kun genstande, du ejer på lager.",
+    "roll3": "Butikken har kun legendariske genstande på lager.",
+    "roll4": "Butikken har kun kugler på lager.",
+    "roll5": "Butikken har kun én tilfældig genstand på lager.",
+    "roll6": "3 tilfældige genstande er gratis.",
+    "roll7": "Butikken har kun eliksirer på lager.",
+    "roll8": "Butikken har et Smedet Sværd på lager.",
+    "roll9": "Butikken har kun tryllebøger på lager.",
+    "roll10": "Butikken har et skræddersyet buildpå lager.",
+    "roll11": "Butikken har kun Amuletter på lager.",
+    "roll12": "Du snubler over et skjult skatkammer.",
+    "roll13": "Butikken har en Spejlelksir på lager.",
+    "roll14": "Butikken har en Fantombryg på lager.",
+    "roll15": "Butikken har en forbandet genstand på lager.",
+    "roll16": "Butikken har kun essenser på lager.",
+    "roll17": "Kronomantens butik åbner sig.",
+    "roll18": "Butikken har en Ultimativ Eliksir på lager.",
+    "roll19": "Slik eller Ballade.",
+    "roll20": "Du har været god i år.",
+    "roll21": "Butikken har en Mimikstav på lager.",
+    "roll22": "Butikken har en Fremkaldelses Eliksir på lager.",
+    "roll23": "Ladningsbutik.",
+    "roll24": "Elektrisk butik.",
+    "roll25": "Carmens butik.",
+    "roll26": "Butikken indeholder 1-stjernede genstande.",
+    "roll27": "Butikken indeholder en Stjernelys Eliksir.",
+    "roll28": "Dragens Samling.",
+    "roll29": "Genstande har +1 Multicast.",
+    "roll30": "Genstande har +5 Ild.",
+    "roll31": "Genstande har +5 Gift.",
+    "roll32": "Genstande har +25 Heling.",
+    "roll33": "Genstande har +2 Blødning.",
+    "roll34": "Butikken indeholder Pandoras æske",
+    "roll35": "Kortbutik",
+    "roll100": "Butiksejeren prøver sælge dig et stykke træ."
+  },
+  "ui": {
+    "timer": "Start timer",
+    "loss_prevented": "Nederlag Forhindret",
+    "maintenance": "Steam udfører servervedligeholdelse hver tirsdag nat (onsdag morgen) fra ca. 00:00 til 00:30 UTC. Duos kan være ustabil i dette tidsrum.",
+    "add_friend": "Tilføj",
+    "fan_made": "Lavet af fans",
+    "three_star_names": "Alternative 3-stjerne-navne.",
+    "three_star_names_tip": "Viser alternative navne på nogle få 3-stjernede genstande i spillet som en hyldest til indholdsskabere og mangeårige medlemmer af fællesskabet.",
+    "bugphobia": "Insektfobi",
+    "type_specific_buffs": "Typespecifikke buffs",
+    "temp": "midl.",
+    "show_prices": "vis priser",
+    "max_reached": "maks nået",
+    "favourite": "Favoritter",
+    "recent": "Seneste",
+    "10_percent": "+20% RATING",
+    "rating_rework": "Rating-omlægning",
+    "random_packs": "Tilfældige pakker: +20%",
+    "random_perks": "Tilfældige perks: +20%",
+    "avg_enemy_bonus": "Gns. fjenderating 500 over/under din: +/- 20%",
+    "season_begins": "Sæson {stat} begynder!",
+    "rating_reset": "Rangene er blevet nulstillet.",
+    "rewards": "Belønninger:",
+    "claim": "Indløs",
+    "left_lobby": "Holdkammeraten forlod lobbyen...",
+    "disconnected": "Holdkammeraten mistede forbindelsen. Prøver igen",
+    "reconnected": "Holdkammeraten er forbundet igen",
+    "solo": "Solo",
+    "searching": "Søger",
+    "find_partner": "Find makker",
+    "need": "Behøver",
+    "want": "Vil have?",
+    "emote": "Ping",
+    "unavailable_in_duos": "Ikke tilgængelig i Duos",
+    "synced": "SYNKRONISERET MED VÆRTENS RESULTAT...",
+    "pass": "Send",
+    "waiting": "Venter...",
+    "ready": "Klar",
+    "not_ready": "Ikke klar",
+    "host": "Vært",
+    "text_field_input": "Indtast lobby-ID",
+    "duos": "Duos",
+    "invite": "Inviter",
+    "create": "Opret",
+    "join": "Deltag",
+    "randomize_names": "Tilfældige modstandernavne",
+    "log": "Log",
+    "deep_freeze": "Dybfrys",
+    "deep_freeze2": "+1 kopi i puljen",
+    "lucky_roll": "Heldigt Rul!",
+    "executed": "HENRETTET!",
+    "keep_rerolling": "Rul indtil du får et heldigt rul?",
+    "season": "Sæson",
+    "credits": "Credits",
+    "pixel_artist": "Pixelkunstner",
+    "vfx_artist": "VFX-kunstner",
+    "jack_gutmann": "Animationer.",
+    "riverbird": "Genstande, UI, baggrunde.",
+    "alberto": "Møder, færdighedsikoner.",
+    "developed_by": "Solo-udvikler:",
+    "published_by": "Udgivet af:",
+    "packs_tip1": "Mindst 8 valgte pakker kræves.",
+    "packs_tip2": "Hvis du vælger færre end 8, udfylder spillet med tilfældige pakker op til mindst 8.",
+    "packs_tip3": "Du kan også vælge mere end 8 pakker for et mere kaotisk spil.",
+    "perks_tip1": "Vælg 4 fordele.",
+    "perks_tip2": "Du får tilfældigt tildelt én af dem hver kamp.",
+    "perks_tip3": "Når alle fordele er låst op, kan du vælge en helt tilfældig fordele, hvilket giver +10% bonusrating.",
+    "hdr": "HDR",
+    "demo": "-DEMO-",
+    "titles": "Titler",
+    "max": "maks",
+    "endless": "Endeløst Spil",
+    "drag_item_here": "TRÆK GENSTAND HER",
+    "top_filter": "Top",
+    "you_filter": "Dig",
+    "friends_filter": "Venner",
+    "copy_code": "Kopiér buildkode",
+    "paste_code": "Indsæt buildkode",
+    "copied": "Kopieret!",
+    "fight_oak": "Kæmp imod Egetræet",
+    "most_common": "Hyppigste:",
+    "rating_change": "Ratingændring: ",
+    "promoted": "Forfremmet!",
+    "demoted": "Nedrykket.",
+    "avg_enemy_rating": "Gns. modstanderrating: ",
+    "none_casual": "Ingen (Casual)",
+    "none_endless": "Ingen (Endeløst)",
+    "enter_shop": "Ind i butik",
+    "exit_shop": "Forlad butik",
+    "cursor_size": "Markørstørrelse",
+    "sort": "Sorter",
+    "ctrl": "(ctrl)",
+    "types_this_game": "Inkluderet: ",
+    "missing_types": "Mangler: ",
+    "luck_info": "Chance for heldige genrulninger.",
+    "triple_reward": "Kistebelønning:",
+    "lvl1-2": "Level 1-2",
+    "lvl3-4": "Level 3-4",
+    "lvl5+": "Level 5+",
+    "victory": "SEJR",
+    "defeat": "NEDERLAG",
+    "packs_ui": "Pakker",
+    "perks_ui": "Fordele",
+    "hide": "Skjul",
+    "show": "Vis",
+    "use": "Brug",
+    "sell": "Sælg",
+    "for": "For:",
+    "sells_for": "Sælges for: ",
+    "gold_coins": "Guld",
+    "inventory": "Inventar",
+    "pouch": "Pung",
+    "player": "Spiller",
+    "rating": "Rating",
+    "rank": "Rang",
+    "page": "SIDE:",
+    "music": "MUSIK",
+    "sfx": "LYD",
+    "general": "Generelt",
+    "video": "Grafik",
+    "back": "TILBAGE",
+    "bronze": "Bronze",
+    "silver": "Sølv",
+    "gold": "Guld",
+    "emerald": "Smaragd",
+    "diamond": "Diamant",
+    "master": "Mester",
+    "grandmaster": "Stormester",
+    "game_by_bocary": "ET SPIL AF BOCARY STUDIOS",
+    "published_by_alibi": "UDGIVET AF ALIBI GAMES",
+    "casual": "Uformelt",
+    "ranked": "Rangeret",
+    "custom": "Custom",
+    "start": "START",
+    "leaderboard": "RANGLISTE",
+    "server": "Server:",
+    "us_eu": "US/EU",
+    "hong_kong": "HONG KONG",
+    "fullscreen": "Fuldskærm",
+    "fps": "FPS",
+    "showRarityTip": "Farver butikpriser efter sjældenhed.",
+    "showRarity": "Vis sjældenhed",
+    "glow_strength": "Styrke af sjældenhedsglød",
+    "showTypes": "Vis typer",
+    "enable_hotkeys": "Genvejstaster",
+    "hotkeys_tip1": "[SPACE] fortsæt | [F] frys",
+    "hotkeys_tip2": "[R] genrul | [CTRL] sorter",
+    "hotkeys_tip3": "[T] træn | [SHIFT + T] hurtigtræn",
+    "hotkeys_tip4": "[S+RMB] hurtigsælg genstande og kister",
+    "hotkeys_tip5": "[S+LMB] fjern eliksir fra inventar",
+    "quick_use_potions": "Hurtigbrug eliksirer",
+    "quick_use_potions_tip": "Højreklik for at bruge eliksirer på sidst brugte genstand.",
+    "force_carmen": "Tving Carmen i Casual",
+    "epilepsy_mode": "Epilepsitilstand",
+    "epilepsy_mode_tip": "Skjuler visuelle effekter for en roligere oplevelse",
+    "level": "Level:",
+    "perk": "Fordel",
+    "day": "Dag",
+    "continue": "FORTSÆT",
+    "level_up": "Level op",
+    "free": "Gratis",
+    "cheap": "Billig",
+    "increases_in": "Stiger om",
+    "lucky": "Heldig",
+    "trophies": "Trofæer",
+    "lives": "Liv",
+    "fight": "KÆMP!",
+    "concede": "Overgiv",
+    "auto": "auto",
+    "sure": "Sikker?",
+    "resume": "Fortsæt",
+    "settings": "INDSTILL.",
+    "to_menu": "Til menu",
+    "end_run": "Afslut spil?",
+    "collection": "SAMLING",
+    "history": "HISTORIK",
+    "match_history": "Kamphistorik",
+    "quit": "AFSLUT",
+    "other": "Andet",
+    "gameplay": "Gameplay",
+    "accessibility": "Tilgængelighed",
+    "colorblind": "Farveblind-tilstand",
+    "colorblind0": "Protanopi",
+    "colorblind1": "Deuteranopi",
+    "colorblind2": "Tritanopi",
+    "screenshake": "Skærmrystelse",
+    "lucky_roll_effect": "Skærmeffekt for heldigt rul",
+    "vsync": "VSYNC",
+    "custom_mode": "Custom Mode",
+    "custom_mode_tip": "Aktiverer \"custom kampe\" i uformelle spil. Kopiér dit tårns kode med CTRL+C og indsæt en anden spiller's kode med CTRL+V.",
+    "game_cursor": "Spilmarkør",
+    "items": "Genstande",
+    "perks": "Fordele",
+    "towers": "Tårne",
+    "leaders": "Ledere",
+    "sigils": "SIGILER",
+    "per_level": "Per level:",
+    "better_drop_chanes": "Bedre dropchance.",
+    "increased_max_hp": "Øget maks HP.",
+    "income_plus_5": "+5 indkomst.",
+    "income": "Indkomst:",
+    "luck": "Held:",
+    "chest": "Kiste:",
+    "connection_lost": "Forbindelse mistet",
+    "retry": "Prøv igen",
+    "status_code_403": "Statuskode: 403",
+    "freeze": "Frys",
+    "train": "Træn",
+    "reroll": "Genrul",
+    "all": "alle",
+    "clear": "ryd"
+  },
+  "pouch_sorting": {
+    "pin": "Fastgør genererede genstande",
+    "move_chests": "Flyt kister",
+    "split": "Fordel ligeligt",
+    "move_potions": "Flyt potions",
+    "move_items": "Flyt genstande"
+  },
+  "encounters": {
+    "available_in_full_version": "Tilgængelig i den fulde version.",
+    "unlockable_in_full_version": "Kan låses op i den fulde version.",
+    "unlock": "For at låse op:",
+    "perk0Name": "SKÆBNENS VALG",
+    "perk0Text": "Få en tilfældig fordel hver kamp. Giver en lille bonus til din rating i rangeret.",
+    "perk0Unlock": "Lås alle andre fordele op.",
+    "perk1Name": "TEMPO",
+    "perk1Text": "Start med +15 guld.",
+    "perk2Name": "ILDSJÆL",
+    "perk2Text": "Start med en Skovbrand. Dag 3: Få et Ildfelt.",
+    "perk3Name": "GIFTIG ED",
+    "perk3Text": "Start med et Raffineret Spyd. Dag 4: Få et giftfelt.",
+    "perk4Name": "UDVALGT",
+    "perk4Text": "Start med et helingsfelt. Din heling kan ramme kritisk og give dobbelt effekt.",
+    "perk5Name": "HELD I SPIL",
+    "perk5Text": "Start med en tilfældig genstand til 15g. Dag 3 og 8: Få +2% held.",
+    "perk5Unlock": "Få 10 heldige genrulninger.",
+    "perk6Name": "SKILDPADDE",
+    "perk6Text": "Start med et skjoldfelt. Dit skjold kan ramme kritisk og blive dobbelt så stærkt.",
+    "perk6Unlock": "Køb 30 skjolde.",
+    "perk7Name": "SLAGKRAFT",
+    "perk7Text": "Start med en Sølvlance. Dag 8: Få et multicast-felt.",
+    "perk7Unlock": "Hav en genstand med 99+ multicast.",
+    "perk8Name": "MØRKETS KALD",
+    "perk8Text": "Start med et Tusmørkesværd. Dag 7: Få et nat-felt.",
+    "perk8Unlock": "Opnå det 10. trofæ med et fuldt mørke-build.",
+    "perk9Name": "SUKKERCHOK",
+    "perk9Text": "Start med +5 guld. Fra dag 4 og frem: Få slik hver dag.",
+    "perk9Unlock": "Saml i alt 30 stykker slik.",
+    "perk10Name": "SKATTEJÆGER",
+    "perk10Text": "Når du når level 5: Få en episk kiste. Kister indeholder 4 genstande i stedet for 3.",
+    "perk10Unlock": "Opdag 50 genstande fra episke kister.",
+    "perk11Name": "REN KRAFT",
+    "perk11Text": "Start med et skadefelt og et krit-felt.",
+    "perk11Unlock": "Udfør et kritisk slag på 10.000 skade.",
+    "perk12Name": "LYNSTORM",
+    "perk12Text": "Start med +5 guld. Dag 3: Få et Stød-felt og +5 Stødskade.",
+    "perk12Unlock": "Opnå 300 stødskade i ét spil.",
+    "perk13Name": "ÆRKETROLDMAND",
+    "perk13Text": "Start med en tilfældig almindelig tryllebog. Dag 3: Få et magifelt.",
+    "perk13Unlock": "Opnå det 10. trofæ med kun besværgelser eller magiske genstande i dit tårn.",
+    "perk14Name": "SAMLER",
+    "perk14Text": "Start med 3 gratis rerolls. Du vil have 3 encounter-muligheder i stedet for 2.",
+    "perk14Unlock": "Prøv alle encounter-valg.",
+    "perk15Name": "FORBANNELSE",
+    "perk15Text": "Start med et Tomhedsspyd. Dag 7: Få et hex-felt.",
+    "perk15Unlock": "Opnå det 10. trofæ med et fuldt arkan-build.",
+    "perk16Name": "OVERFLOD",
+    "perk16Text": "Start med +5 guld. Butikken viser 8 genstande i stedet for 7.",
+    "perk16Unlock": "Køb 500 genstande.",
+    "perk17Name": "ESSENSKUNST",
+    "perk17Text": "Dag 5: Få tilbudt en af to essenser.",
+    "perk17Unlock": "Brug en Essens til at give en genstand et nyt tag 3 gange.",
+    "perk18Name": "NÆRKAMP",
+    "perk18Text": "Start med en Knoglekølle. Dag 3: Få et nærkampsfelt.",
+    "perk18Unlock": "Opnå 10 trofæer med 6 nærkampsgenstande 5 gange.",
+    "perk19Name": "ARTILLERI",
+    "perk19Text": "Start med en Almindelig Bue. Dag 4: Få et artillerifelt.",
+    "perk19Unlock": "Opnå det 10. trofæ kun med buer.",
+    "perk20Name": "UDSALG",
+    "perk20Text": "Start med +5 guld. Den første butik på dag 3, 8 og 11 vil være på tilbud.",
+    "perk20Unlock": "Køb 50 genstande på tilbud.",
+    "perk21Name": "SAMMENSMELTNING",
+    "perk21Text": "To 2-stjernede genstande smelter sammen til én 3-stjernet. Virker kun én gang og fra dag 7+ ({used_unused}).",
+    "perk21Unlock": "Opnå 10 trofæer med en 3-stjernet genstand 2 gange.",
+    "used": "brugt",
+    "unused": "ubrugt",
+    "perk22Name": "VÆKST",
+    "perk22Text": "Start med et Tidsfelt.",
+    "perk22Unlock": "Brug Tidstonic 6 gange.",
+    "perk23Name": "GAMBIT",
+    "perk23Text": "Dag 2: Få en tilfældig episk genstand. Du starter med -20% liv og -15 guld.",
+    "perk23Unlock": "Opnå 10 trofæer kun ved at købe episke genstande.",
+    "perk24Name": "SJÆLDENT FUND",
+    "perk24Text": "Dag 3: Opdag en sjælden genstand med +1 Multicast.",
+    "perk24Unlock": "Køb 100 sjældne genstande.",
+    "perk25Name": "MASSEPRODUKTION",
+    "perk25Text": "På dag 3 indeholder de første 3 butikker kun 7 af den samme genstand.",
+    "perk25Unlock": "Opnå det 10. trofæ med 3 af den samme genstand i dit tårn.",
+    "perk26Name": "FORVARSEL",
+    "perk26Text": "Dag 1: Opdag en legendarisk genstand, som du får på dag 6.",
+    "perk26Unlock": "Opnå det 10. trofæ med kun legendariske genstande.",
+    "perk27Name": "MIDAS' HILSEN",
+    "perk27Text": "Start med +8 Guld. Dag 4: Få et Midas-felt.",
+    "perk27Unlock": "Vælg \"Tilfældig velsignelse\" fra Kong Midas på dag 9.",
+    "perk28Name": "RISIKABEL FORRETNING",
+    "perk28Text": "Dag 2: Få en tilfældig, 1-stjernet sjælden genstand. Du starter med -20% HP og -15 Guld.",
+    "perk28Unlock": "Opnå det 10. trofæ, mens du kun køber sjældne genstande.",
+    "perk29Name": "ÉT TRICK",
+    "perk29Text": "Dag 6 og 9: Opdag en tilfældig genstand fra din mest ejede type.",
+    "perk29Unlock": "Opnå det 10. trofæ, mens du kun køber genstande fra én enkelt pakke.",
+    "perk30Name": "FORFRISKNINGER",
+    "perk30Text": "Start med +10 Guld. Dag 5 og 8: Opdag en almindelig eliksir.",
+    "perk30Unlock": "Brug 10 almindelige eliksirer.",
+    "perk31Name": "SPEJLING",
+    "perk31Text": "Få en ren kopi af den første genstand, du køber. Du starter med -20 Guld.",
+    "perk31Unlock": "Brug Spejleliksir 3 gange.",
+    "perk999Name": "TBA",
+    "perk999Text": "TBA.",
+    "priest1Name": "Helende Berøring",
+    "priest1Text": "Forøg dit maks HP med 85% ({hp}) og få +10 guld.",
+    "priest2Name": "Velsignelse",
+    "priest2Text": "Få +300 maks HP og +10 indkomst.",
+    "katya1Name": "Tag mit spyd",
+    "katya1Text": "Få et Raffineret Spyd med +10 skade og +5 tilfældige typer.",
+    "katya2Name": "Citroner & limefrugter",
+    "katya2Text": "Skær citroner og limefrugter for at tjene guld. Træk et sværd, en dolk eller en økse herhen for at starte.",
+    "katya2Text2": "Hold musen over frugterne for at skære dem.",
+    "blacksmith1Name": "Tung Rustning",
+    "blacksmith1Text": "Kampstart: Få skjold svarende til 10% af dit maks HP.",
+    "blacksmith2Name": "Opgradering!",
+    "blacksmith2Text": "Giv et våben +8 skade og +30% kritisk træf-chance.",
+    "homebrewer1Name": "Tilfældige Flasker",
+    "homebrewer1Text": "Få 2 tilfældige flasker.",
+    "homebrewer2Name": "Hjemmebryg",
+    "homebrewer2Text": "Få et hjemmebryg med tilfældige egenskaber.",
+    "pirate1Name": "På Krogen",
+    "pirate1Text": "Få en Krog med +30% kritisk træf-chance.",
+    "pirate2Name": "Plyndring",
+    "pirate2Text": "Få et Bæger og +10 guld.",
+    "potionseller1Name": "Almindeligt Sortiment",
+    "potionseller1Text": "Få en tilfældig våbenforstærkende eliksir.",
+    "potionseller2Name": "Særligt Sortiment",
+    "potionseller2Text": "Få en Værdieliksir. (kan byttes til enhver genstand i butikken).",
+    "shieldbearer1Name": "Tag mit Skjold",
+    "shieldbearer1Text": "Få en Livredder med +1 multicast.",
+    "shieldbearer2Name": "Skjoldmestring",
+    "shieldbearer2Text": "Giv et skjold +1 multicast og +10 skjold.",
+    "traveller1Name": "Gratis Genrulninger",
+    "traveller1Text": "Få 2 gratis genrulninger og +2 hver dag (kan akkumuleres).",
+    "traveller2Name": "Vandrerens Lager",
+    "traveller2Text": "Få 4x Sky på Flaske (giver +3 gratis genrulninger).",
+    "warrior1Name": "Slibning",
+    "warrior1Text": "Giv dine våben permanent +6 skade.",
+    "warrior2Name": "Krigsbytte",
+    "warrior2Text": "Få 2 tilfældige almindelige våben.",
+    "elvenarcher1Name": "Elvergunst",
+    "elvenarcher1Text": "Få et Artillerifelt (Giver genstande med rækkevidde +2 projektiler á 10 skade).",
+    "elvenarcher2Name": "Tag min Bue",
+    "elvenarcher2Text": "Få en Almindelig Bue med Elver og +4 multicast.",
+    "elder1Name": "Øjeblikkelig Indsigt",
+    "elder1Text": "Få 40 XP.",
+    "elder2Name": "Lær ved Handling",
+    "elder2Text": "Få 16 XP. Permanent effekt: Få +16 XP hver dag.",
+    "enchanter1Name": "Opdag Genstand",
+    "enchanter1Text": "Få en episk kiste.",
+    "enchanter2Name": "Fortryllelse",
+    "enchanter2Text": "Opgradér en almindelig eller sjælden genstand for 15g (maks. 2 stjerner).",
+    "mrspook1Name": "Slik eller Ballade",
+    "mrspook1Text": "Slik kan nu dukke op i butikken.",
+    "mrspook2Name": "Uhyggelig Handel",
+    "mrspook2Text": "Få 2 tilfældige Heksegenstande.",
+    "potionshop1Name": "Stjæl",
+    "potionshop1Name2": "Stjæl",
+    "potionshop1Text": "Stjæl 1 eliksir fra Bedstes udvalg.",
+    "potionshop2Name": "Se hendes udvalg",
+    "potionshop2Text": "En butik med 7 eliksirer.",
+    "sage1Name": "Hellig Gave",
+    "sage1Text": "Få et Helende Serum og et Helende Ord med +1 multicast.",
+    "sage2Name": "Hellig Berøring",
+    "sage2Text": "Få et Vitalitetsfelt (omdanner heling til maks HP).",
+    "salesman1Name": "Handelsaftale",
+    "salesman1Text": "Permanent effekt: Genstande i butikken kan være på tilbud.",
+    "salesman2Name": "Rabatlicens",
+    "salesman2Text": "Få 15 guld. Permanent effekt: Genrulninger koster 1 guld mindre.",
+    "chronomancer1Name": "Anmod om Artefakt",
+    "chronomancer1Text": "Få en Tidspendant med -0,2 sek. nedkøling.",
+    "chronomancer2Name": "Anmod om Eliksir",
+    "chronomancer2Text": "Få en Tidstonic (reducerer permanent en genstands nedkøling med 0,5 sek.).",
+    "cleric1Name": "Livsbølge",
+    "cleric1Text": "Få +2000 maks HP og genvind 2 liv.",
+    "cleric2Name": "Vitalitet",
+    "cleric2Text": "Få +2500 maks HP.",
+    "sirdrakk1Name": "Dragens skat",
+    "sirdrakk1Text": "I morgen: Find dragens skat.",
+    "sirdrakk2Name": "Skarpe kløer",
+    "sirdrakk2Text": "Giv en genstand +80% kritisk chance.",
+    "carmen1Name": "Heldige Genrulninger",
+    "carmen1Text": "Få +15% held (chance for heldige genrulninger).",
+    "carmen2Name": "Gå på Vandet",
+    "carmen2Text": "Reducer nedkølingstiden på alle dine genstande med 0.3s.",
+    "celestia1Name": "Særlig Gave",
+    "celestia1Text": "Få 15 guld og en Spejleliksir (giver en kopi af en genstand).",
+    "celestia2Name": "Ønske",
+    "celestia2Text": "Opgradér en 2-stjernet genstand til 3 stjerner om 2 dage (dag 11).",
+    "vlado1Name": "Forbandet Genstand",
+    "vlado1Text": "Opdag en forbandet genstand.",
+    "vlado2Name": "Få Amulet",
+    "vlado2Text": "Få en 1-stjernet Nattefjer (dine Kampstart-effekter aktiveres 2 ekstra gange).",
+    "alderos1Name": "Forfremmelse",
+    "alderos1Text": "Opgradér en episk genstand eller lavere for 25g (maks. 2 stjerner).",
+    "alderos2Name": "Visdom",
+    "alderos2Text": "Fyld dit tårn med tilfældige felter.",
+    "kingmidas1Name": "Kongens Gave",
+    "kingmidas1Text": "Få en Skattekiste. (sælges for 28 guld og giver +2 bægre)",
+    "kingmidas2Name": "Hyld Kongen",
+    "kingmidas2Text": "Betal kongen 20 guld for at vælge mellem 2 tilfældige velsignelser.",
+    "midasBlessing1Name": "Kongens Velsignelse",
+    "midasBlessing1Text": "Få en Værdieliksir hver dag.",
+    "midasBlessing2Name": "Brodas Velsignelse",
+    "midasBlessing2Text": "Få Kongelige Dråber (giver 3 kopier af en genstand i butikken).",
+    "midasBlessing3Name": "Heldig Velsignelse",
+    "midasBlessing3Text": "Få +10% held og 3 garanterede heldige genrulninger.",
+    "midasBlessing4Name": "Knusende Velsignelse",
+    "midasBlessing4Text": "Få et Bæger. De dukker oftere op og får skade svarende til deres salgsværdi hver dag.",
+    "midasBlessing5Name": "Ondsindet Velsignelse",
+    "midasBlessing5Text": "Få en Skærsild med 500 ild.",
+    "midasBlessing6Name": "Formuens Velsignelse",
+    "midasBlessing6Text": "Få en Skattekiste. De kan nu dukke op i butikken.",
+    "midasBlessing7Name": "Ekkoets Velsignelse",
+    "midasBlessing7Text": "Få et Fantombryg (+1 multicast).",
+    "midasBlessing8Name": "Vital Velsignelse",
+    "midasBlessing8Text": "Få +750 maks HP nu og hver dag fremadrettet.",
+    "midasBlessing9Name": "Skarphedens Velsignelse",
+    "midasBlessing9Text": "Giv alle dine genstande +20% kritisk træf-chance.",
+    "midasBlessing10Name": "Handelsvelsignelse",
+    "midasBlessing10Text": "Få 2 Midasfelter (øger genstandes salgsværdi).",
+    "lyra1Name": "Dybfrys",
+    "lyra1Text": "Passiv: Træk fryseknappen for at fryse enkelte genstande. Få evnen: Dybfrys (øger genstandes chance for at dukke op).",
+    "lyra2Name": "Nordens Gave",
+    "lyra2Text": "Gør en genstand til Frost og få en Frossen Kugle.",
+    "nicholas1Name": "Gaver!",
+    "nicholas1Text": "Gaver kan nu dukke op i butikken.",
+    "nicholas2Name": "Drej Hjulet",
+    "nicholas2Text": "Pris: 8 guld. Stiger med +3 guld pr. drej.",
+    "miriel1Name": "Kast en mønt til din engel",
+    "miriel1Text": "Genopstå med 2 liv og få 45 guld.",
+    "miriel2Name": "Svar på kaldet",
+    "miriel2Text": "Genopstå med 2 liv, få 16 XP og en episk kiste.",
+    "bishop1Name": "Ophøjelse",
+    "bishop1Text": "Få +7000 maks HP og giv alle dine genstande +15 skade.",
+    "bishop2Name": "Lykke",
+    "bishop2Text": "Få +6500 maks HP og 3 garanterede heldige genrulninger.",
+    "shadydealer1Name": "Nej tak",
+    "shadydealer1Text": "Afvis tilbuddet og nap 5 guldmønter fra hans baglomme.",
+    "shadydealer2Name": "Hør her, knægt..",
+    "shadydealer2Text": "Mist {stat1} ratingpoint. Dag 23: Få +{stat2} ratingpoint.",
+    "backpack_girl1Name": "Rygsæk-overraskelse",
+    "backpack_girl1Text": "Opdag en genstand fra Backpack Battles (og føj den til genstandspuljen).",
+    "backpack_girl2Name": "Pakkelektion",
+    "backpack_girl2Text": "Giver dig mulighed for at rotere genstande med retningsbestemte evner. (højreklik mens du holder genstanden).",
+    "priest": "Præst",
+    "blacksmith": "Smed",
+    "homebrewer": "Brygmester",
+    "pirate": "Pirat",
+    "potionseller": "Eliksirhandler",
+    "shieldbearer": "Skjoldbærer",
+    "traveller": "Vandrer",
+    "warrior": "Kriger",
+    "elvenarcher": "Elverbueskytte",
+    "elder": "Ældre Herre",
+    "enchanter": "Fortryller",
+    "mrspook": "Hr. Spøg",
+    "potionshop": "Bedstemor",
+    "sage": "Vismand",
+    "salesman": "Handelsmand",
+    "chronomancer": "Kronomant",
+    "cleric": "Klerk",
+    "carmen": "Carmen",
+    "celestia": "Celestia",
+    "vlado": "Vampyren Vlado",
+    "alderos": "Alderos",
+    "kingmidas": "Kong Midas",
+    "lyra": "Lyra",
+    "nicholas": "Nicholas",
+    "miriel": "Miriel",
+    "bishop": "Biskop",
+    "shady_dealer": "Lusket handler",
+    "sirdrakk": "Drakk'Zar",
+    "katya": "Katya",
+    "backpack_girl": "Rygsækpigen"
+  },
+  "encounter_tips": {
+    "shadydealer1Tip": "Afvis",
+    "shadydealer2Tip": "Lusket handel",
+    "priest1Tip": "+85% Max HP",
+    "priest2Tip": "HP + indkomst",
+    "katya1Tip": "Få spyd",
+    "katya2Tip": "Citroner & limefrugter",
+    "blacksmith1Tip": "Få skjold",
+    "blacksmith2Tip": "Forstærk våben",
+    "homebrewer1Tip": "Tilfældige flasker",
+    "homebrewer2Tip": "Få bryg",
+    "pirate1Tip": "Få krog",
+    "pirate2Tip": "Få bæger",
+    "potionseller1Tip": "Våbenforstærkning",
+    "potionseller2Tip": "Værdipotion",
+    "shieldbearer1Tip": "Få livredder",
+    "shieldbearer2Tip": "Multicast til skjold",
+    "traveller1Tip": "Gratis rul",
+    "traveller2Tip": "Skyflasker",
+    "warrior1Tip": "Forstærk våben",
+    "warrior2Tip": "Våbenloot",
+    "elvenarcher1Tip": "Artilleriplads",
+    "elvenarcher2Tip": "Få bue",
+    "elder1Tip": "Hurtig XP",
+    "elder2Tip": "Skalerende XP",
+    "enchanter1Tip": "Find episk",
+    "enchanter2Tip": "Opgrader genstand",
+    "potionshop1Tip": "Stjæl potion",
+    "potionshop2Tip": "Potionbutik",
+    "sage1Tip": "Få heling",
+    "sage2Tip": "Vitalitetsplads",
+    "salesman1Tip": "Tilbud i butik",
+    "salesman2Tip": "Billigere rul",
+    "chronomancer1Tip": "Amulet",
+    "chronomancer2Tip": "Tidseliksir",
+    "cleric1Tip": "Gendan liv",
+    "cleric2Tip": "Max HP",
+    "sirdrakk1Tip": "Dragens skat",
+    "sirdrakk2Tip": "Krit til genstand",
+    "carmen1Tip": "Mere held",
+    "carmen2Tip": "Kortere cooldown",
+    "celestia1Tip": "Kopiér genstand",
+    "celestia2Tip": "Opgradér 2-stjernet genstand",
+    "vlado1Tip": "Forbandet genstand",
+    "vlado2Tip": "Få Nightquill",
+    "alderos1Tip": "Opgrader episk",
+    "alderos2Tip": "Felter",
+    "kingmidas1Tip": "Få skat",
+    "kingmidas2Tip": "Tilfældig velsignelse",
+    "lyra1Tip": "Dyb-Frys",
+    "lyra2Tip": "Frostgave",
+    "miriel1Tip": "Guld",
+    "miriel2Tip": "Episk genstand",
+    "bishop1Tip": "Forstærk genstande",
+    "bishop2Tip": "Heldige rul",
+    "backpack_girl1Tip": "Opdag genstand",
+    "backpack_girl2Tip": "Rotér retninger"
+  },
+  "slot_buffs": {
+    "pandoraName": "Pandoras Felt",
+    "pandoraText1": "Ved daggry: Få en ren kopi af denne genstand (undtagen Pandoras Æske).",
+    "pandoraText2": "Ved daggry: Få {stat} rene kopier af denne genstand (undtagen Pandoras Æske).",
+    "lifestealName": "Livssugsfelt",
+    "lifestealText": "Dette felt giver Livssug.",
+    "frogName": "Frøfelt",
+    "frogText": "Kampstart: Giv denne genstand typespecifikke buffs.",
+    "bleedName": "Blodfelt",
+    "bleedText": "Dette felt giver +{stat} blødning.",
+    "nightName": "Natfelt",
+    "nightText": "Dette felt giver: \"Kampstartseffekter aktiveres to gange.\"",
+    "burnName": "Ildfelt",
+    "burnText": "Dette felt giver +{stat} Ild. (+2 hver 4. dag)",
+    "critName": "Kritfelt",
+    "critText": "Dette felt giver +{stat}% kritisk chance.",
+    "dmgName": "Skadefelt",
+    "dmgText": "Dette felt giver +{stat} skade. (+3 hver 3. dag)",
+    "healName": "Helingsfelt",
+    "healText": "Dette felt giver +{stat} heling. (+5 hver 3. dag)",
+    "multicastName": "Multicastfelt",
+    "multicastText": "Dette felt giver +1 multicast.",
+    "poisonName": "Giftfelt",
+    "poisonText": "Dette felt giver +{stat} gift. (+2 hver 4. dag)",
+    "shieldName": "Skjoldfelt",
+    "shieldText": "Dette felt giver +{stat} skjold. (+5 hver 3. dag)",
+    "shockName": "Stødfelt",
+    "shockText": "Dette felt giver +{stat} stød.",
+    "magicName": "Magifelt",
+    "magicText": "Magiske genstande her har 25% lavere nedkøling.",
+    "hexName": "Hexfelt",
+    "hexText": "Ved Daggry: Dette felt giver en tilfældig svækkelse.",
+    "meleeName": "Nærkampsfelt",
+    "meleeText": "Nærkampsgenstand her får +25% skade.",
+    "vitalityName": "Vitalitetsfelt",
+    "vitalityText": "De første 3 aktiveringer: Heling her giver også maks HP.",
+    "artilleryName": "Artillerifelt",
+    "artilleryText": "Fjernkampsgenstand her affyrer 2 ekstra projektiler (10 skade).",
+    "midasSlotName": "Midasfelt",
+    "midasSlotText": "Ved Daggry: Øg denne genstands salgsværdi med 25.",
+    "wildSlotName": "Vildfelt",
+    "wildSlotText": "Ved Daggry: Forvandl genstanden her til en tilfældig genstand.",
+    "timeSlotName": "Tidsfelt",
+    "timeSlotText": "Ved Daggry: Reducér genstands nedkøling med 5% permanent."
+  },
+  "rarities": {
+    "common": "Almindelig",
+    "rare": "Sjælden",
+    "epic": "Episk",
+    "legendary": "Legendarisk",
+    "cursed": "Forbandet",
+    "forged": "Smedet",
+    "special": "Særlig"
+  },
+  "types": {
+    "shard": "Skår",
+    "types": "Typer",
+    "mixed": "Blandet",
+    "all": "Alle",
+    "arcane": "Arkan",
+    "crystal": "Krystal",
+    "dark": "Mørke",
+    "elven": "Elver",
+    "flame": "Flamme",
+    "frosty": "Frost",
+    "holy": "Hellig",
+    "moon": "Måne",
+    "neutral": "Neutral",
+    "other": "Andet",
+    "random": "Tilfældig",
+    "storm": "Storm",
+    "witch": "Heks",
+    "artifact": "Artefakt",
+    "amulet": "Amulet",
+    "warfare": "Krig",
+    "axe": "Økse",
+    "orb": "Kugle",
+    "bow": "Bue",
+    "candy": "Slik",
+    "dagger": "Dolk",
+    "light": "Lys",
+    "mace": "Kølle",
+    "material": "Materiale",
+    "medium": "Medium",
+    "potion": "Eliksir",
+    "vial": "Flaske",
+    "essence": "Essens",
+    "lesser_potion": "Mindre eliksir",
+    "major_potion": "Større eliksir",
+    "present": "Gave",
+    "relic": "Relikvie",
+    "shield": "Skjold",
+    "spear": "Spyd",
+    "spell": "Bog",
+    "magic": "Magi",
+    "sword": "Sværd",
+    "dragon": "Drage",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Fe",
+    "card": "Kort",
+    "vampire": "Vampyr",
+    "wind": "Vind"
+  },
+  "effects": {
+    "poison": "Gift: Giver X skade pr. sekund.",
+    "crit": "Kritisk træf: % chance for 2x skade.",
+    "burn": "Ild: Giver X skade hver 0,5 sek. (aftager).",
+    "shield": "Skjold: Blokerer X skade (undtagen gift).",
+    "bleed": "Blødning: Fjender tager *blødning* ekstra skade, når de rammes af genstande.",
+    "heal": "Heling: Genskaber X HP.",
+    "multicast": "Multicast: Aktiverer X ekstra gange.",
+    "shock": "Stød: Giver *{dmg}* skade pr. sekund (aftager).",
+    "charges": "Ladninger: Genstanden kan kun aktiveres X gange.",
+    "startofday": "'Ved Daggry' effekter virker også fra inventaret.",
+    "lifesteal": "Livssug: Genskaber HP svarende til 50% af fysisk skade.",
+    "type": "Type: Pakke-tags som Hellig, Elver osv.",
+    "other": "Anden: Genstande med et andet navn end denne."
+  },
+  "effect_keywords": {
+    "poison": "Gift|Giftgenstande|Giftskade",
+    "crit": "Kritisk træf|Kritiske|Kritisk",
+    "burn": "Ild",
+    "shield": "Skjold|Skjolde",
+    "bleed": "Blødning",
+    "heal": "Heling",
+    "multicast": "Multicast",
+    "shock": "Stød|Stødskaden|Stødstakke|Stødskade|Stødstak",
+    "charges": "Ladninger|Ladning",
+    "startofday": "Ved daggry|Ved Daggry",
+    "lifesteal": "Livssug",
+    "type": "Type|Typespecifikke|Typer",
+    "ontrigger": "Ved aktivering",
+    "startofcombat": "Kampstart",
+    "oncrit": "Ved Kritisk træf",
+    "other": "Anden|Andet|Andre"
+  },
+  "type_keywords": {
+    "shard": "Skår",
+    "types": "Typer",
+    "mixed": "Blandet",
+    "all": "Alle",
+    "arcane": "Arkan|Arkangenstand|Arkangenstanden",
+    "crystal": "Krystal|Krystalgenstand|Krystalgenstande",
+    "dark": "Mørke",
+    "elven": "Elver|Elvergenstanden|Elvergenstande",
+    "flame": "Flamme",
+    "frosty": "Frost",
+    "holy": "Hellig",
+    "moon": "Måne",
+    "neutral": "Neutral",
+    "other": "Andet",
+    "random": "Tilfældig",
+    "storm": "Storm",
+    "witch": "Heks|Hekse|Heksegenstande",
+    "artifact": "Artefakt",
+    "amulet": "Amulet",
+    "warfare": "Krig",
+    "axe": "Økse|Økser",
+    "orb": "Kugle",
+    "bow": "Bue|Buer|Buen",
+    "candy": "Slik",
+    "dagger": "Dolk|Dolke",
+    "light": "Lys",
+    "mace": "Kølle|Køllen|Køller",
+    "material": "Materiale",
+    "medium": "Medium",
+    "potion": "Eliksir|Eliksirer",
+    "vial": "Flaske|Flasker",
+    "essence": "Essens",
+    "lesser_potion": "Mindre eliksir|Mindre Eliksirer",
+    "major_potion": "Større eliksir",
+    "present": "Gave|Gaver",
+    "relic": "Relikvie",
+    "shield": "Skjold|Skjolde",
+    "spear": "Spyd|Spyddet",
+    "spell": "Bog",
+    "magic": "Magi",
+    "sword": "Sværd|Sværdet",
+    "dragon": "Drage",
+    "goblin": "Goblin",
+    "ring": "Ring",
+    "fairy": "Fe",
+    "card": "Kort",
+    "vampire": "Vampyr",
+    "wind": "Vind"
+  },
+  "item": {
+    "air_blast": {
+      "name": "Luftstød",
+      "texts": [
+        "Ved aktivering: Få +2 bonusskade.",
+        "Ved aktivering: Få +4 bonusskade.",
+        "Ved aktivering: Få +8 bonusskade.",
+        "Ved aktivering: Få +15 skade permanent."
+      ]
+    },
+    "stake": {
+      "name": "Pæl",
+      "texts": [
+        "",
+        "",
+        "Denne udfører Livssug 2 gange.",
+        "Denne udfører Livssug 5 gange."
+      ]
+    },
+    "dread": {
+      "name": "Rædsel",
+      "texts": [
+        "Hver 2. aktivering: Få +1 skade permanent.",
+        "Hver 2. aktivering: Få +2 skade permanent.",
+        "Hver 2. aktivering: Giv alle dine Rædsler +2 skade permanent.",
+        "Ved aktivering: Giv alle dine Rædsler +2 skade permanent."
+      ]
+    },
+    "sanguine_blade": {
+      "name": "Blodklinge",
+      "texts": [
+        "Ved Kritisk træf: Udfør Livssug en ekstra gang.",
+        "Ved Kritisk træf: Udfør Livssug 2 ekstra gange.",
+        "Ved Kritisk træf: Udfør Livssug 3 ekstra gange.",
+        "Ved Kritisk træf: Udfør Livssug 5 ekstra gange."
+      ]
+    },
+    "blood_pact": {
+      "name": "Blodpagt",
+      "texts": [
+        "Ved aktivering: Giv dine Vampyr-genstande +1 skade permanent.",
+        "Ved aktivering: Giv dine Vampyr-genstande +2 skade permanent.",
+        "Ved aktivering: Giv dine Vampyr-genstande +4 skade permanent.",
+        "Ved aktivering: Giv dine Vampyr-genstande +10 skade permanent."
+      ]
+    },
+    "red_rose": {
+      "name": "Rød Rose",
+      "texts": [
+        "Dit Livssug giver 20% som permanent maks. liv.",
+        "Dit Livssug giver 30% som permanent maks. liv.",
+        "Dit Livssug giver 40% som permanent maks. liv.",
+        "Dit Livssug giver 80% som permanent maks. liv."
+      ]
+    },
+    "coffin": {
+      "name": "Kiste",
+      "texts": [
+        "Ved aktivering: Få en Rædsel.",
+        "Ved aktivering: Få 2 Rædsler.",
+        "Ved aktivering: Få 3 Rædsler og giv dine Rædsler +2 skade permanent.",
+        "Ved aktivering: Få 4 Rædsler, aktivér dine Rædsler og giv dem +5 skade permanent."
+      ]
+    },
+    "vlado_s_mirror": {
+      "name": "Vlados Spejl",
+      "texts": [
+        "Ved aktivering: Aktivér dine Rædsler.",
+        "Ved aktivering: Aktivér dine Rædsler to gange.",
+        "Ved aktivering: Aktivér dine Rædsler 3 gange og giv dem +2 skade permanent.",
+        "Ved aktivering: Aktivér dine Rædsler 4 gange og giv dem +10 skade permanent."
+      ]
+    },
+    "hand_of_blood": {
+      "name": "Blodets Hånd",
+      "texts": [
+        "Når du udfører Livssug, få +2 skade permanent.",
+        "Når du udfører Livssug, få +4 skade permanent.",
+        "Når du udfører Livssug, få +8 skade permanent.",
+        "Når du udfører Livssug, få +12 skade og +50 maks. liv permanent."
+      ]
+    },
+    "crimson_amulet": {
+      "name": "Blodrød Amulet",
+      "texts": [
+        "Når en anden genstand udfører Livssug, aktivér denne.",
+        "Når en anden genstand udfører Livssug, aktivér denne to gange.",
+        "Når en anden genstand udfører Livssug, aktivér denne 3 gange.",
+        "Når en anden genstand udfører Livssug, aktivér denne 4 gange og få +100 maks. liv permanent."
+      ]
+    },
+    "piggy_bank": {
+      "name": "Sparegris",
+      "texts": [
+        "Ved aktivering: Øg denne genstands salgsværdi med 3.",
+        "Ved aktivering: Øg denne genstands salgsværdi med 6.",
+        "Ved aktivering: Øg denne genstands salgsværdi med 12.",
+        "Ved aktivering: Øg denne genstands salgsværdi med 24."
+      ]
+    },
+    "lucky_clover": {
+      "name": "Lykkekløver",
+      "texts": [
+        "Ved aktivering: Få en garanteret heldig genrulning.",
+        "Ved aktivering: Få 2 garanterede heldige genrulninger.",
+        "Ved aktivering: Få 4 garanterede heldige genrulninger.",
+        "Ved aktivering: Få 8 garanterede heldige genrulninger."
+      ]
+    },
+    "pan": {
+      "name": "Pande",
+      "texts": [
+        "Ved aktivering: Få +4 skade permanent for hver tilstødende almindelig genstand.",
+        "Ved aktivering: Få +8 skade permanent for hver tilstødende almindelig genstand.",
+        "Ved aktivering: Få +16 skade permanent for hver tilstødende almindelig genstand.",
+        "Ved aktivering: Få +32 skade permanent for hver tilstødende almindelig genstand."
+      ]
+    },
+    "goobert": {
+      "name": "Goobert",
+      "texts": [
+        "Når en anden genstand til venstre aktiveres, aktivér denne.",
+        "Når en anden genstand til venstre aktiveres, aktivér denne to gange.",
+        "Når en anden genstand til venstre aktiveres, aktivér denne 3 gange.",
+        "Når en anden genstand til venstre aktiveres, aktivér denne 4 gange og få +2 Skjold permanent."
+      ]
+    },
+    "banana": {
+      "name": "Banan",
+      "texts": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "fairytale": {
+      "name": "Eventyr",
+      "texts": [
+        "Når en anden Bog aktiveres, aktivér denne.",
+        "Når en anden Bog aktiveres, aktivér denne. Ved hver 2. aktivering: få +1 bonus-Heling.",
+        "Når en anden Bog aktiveres, aktivér denne. Ved hver 2. aktivering: få +2 bonus-Heling.",
+        "Når en anden Bog aktiveres, aktivér denne og få +2 Heling permanent."
+      ]
+    },
+    "butterflies": {
+      "name": "Sommerfugle",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +2 bonus-Multicast.",
+        "Kampstart: Få +3 Multicast permanent."
+      ]
+    },
+    "opal_knife": {
+      "name": "Opalkniv",
+      "texts": [
+        "",
+        "",
+        "Ved første aktivering: Aktivér denne en ekstra gang.",
+        "Ved første aktivering: Aktivér denne 4 ekstra gange."
+      ]
+    },
+    "harp": {
+      "name": "Harpe",
+      "texts": [
+        "Ved aktivering: Giv dine genstande med 2 eller flere Typer +1 bonusskade.",
+        "Ved aktivering: Giv dine genstande med 2 eller flere Typer +2 bonusskade.",
+        "Ved aktivering: Giv dine genstande med 2 eller flere Typer +3 bonusskade.",
+        "Ved aktivering: Giv dine genstande med 2 eller flere Typer +2 skade permanent."
+      ]
+    },
+    "fairy_orb": {
+      "name": "Fekugle",
+      "texts": [
+        "Ved aktivering: Giv Fe-genstanden ovenover en tilfældig Type, den ikke allerede har, og -5% nedkøling permanent.",
+        "Ved aktivering: Giv Fe-genstanden ovenover en tilfældig Type, den ikke allerede har, og -10% nedkøling permanent.",
+        "Ved aktivering: Giv Fe-genstanden ovenover en tilfældig Type, den ikke allerede har, og -20% nedkøling permanent.",
+        "Ved aktivering: Giv Fe-genstanden ovenover Alle-tagget og -25% nedkøling permanent."
+      ]
+    },
+    "lily_pad_charm": {
+      "name": "Åkandeamulet",
+      "texts": [
+        "Ved aktivering: Aktivér en anden Fe-genstand ovenover.",
+        "Ved aktivering: Aktivér en anden Fe-genstand ovenover to gange.",
+        "Ved aktivering: Aktivér en anden Fe-genstand ovenover 3 gange og giv den +10 Heling permanent.",
+        "Ved aktivering: Aktivér en anden Fe-genstand ovenover 4 gange og giv den +30 Heling permanent."
+      ]
+    },
+    "wasps": {
+      "name": "Hvepse",
+      "texts": [
+        "Når en anden Bog aktiveres, få +2 skade permanent.",
+        "Når en anden Bog aktiveres, få +4 skade permanent.",
+        "Når en anden Bog aktiveres, få +8 skade permanent.",
+        "Når en anden Bog aktiveres, få +8 skade permanent og aktivér denne."
+      ]
+    },
+    "rainbow_rod": {
+      "name": "Regnbuestav",
+      "texts": [
+        "Kampstart: Få 2 nye tilfældige Typer permanent.",
+        "Kampstart: Få 2 nye tilfældige Typer permanent og få Typespecifikke buffs.",
+        "Kampstart: Få 2 nye tilfældige Typer permanent og få Typespecifikke buffs to gange.",
+        "Ved aktivering: Få 2 nye tilfældige Typer permanent og få Typespecifikke buffs."
+      ]
+    },
+    "frog_idol": {
+      "name": "Frøidol",
+      "texts": [
+        "Ved aktivering: Giv permanent* dine Fe-genstande Typespecifikke buffs.",
+        "Ved aktivering: Giv permanent* dine Fe-genstande Typespecifikke buffs to gange.",
+        "Ved aktivering: Giv permanent* dine Fe-genstande Typespecifikke buffs 3 gange.",
+        "Ved aktivering: Giv permanent* dine genstande Typespecifikke buffs 5 gange."
+      ]
+    },
+    "enchanted_deck": {
+      "name": "Fortryllet Kortspil",
+      "texts": [
+        "Ved aktivering: Få et tilfældigt Kort og giv dine Kort +3 skade permanent.",
+        "Ved aktivering: Få 2 tilfældige Kort og giv dine Kort +6 skade permanent.",
+        "Ved aktivering: Få 3 tilfældige Kort og giv dine Kort +12 skade permanent.",
+        "Ved aktivering: Få 4 tilfældige Kort og giv dine Kort +25 skade permanent."
+      ]
+    },
+    "ace_of_spades": {
+      "name": "Spar Es",
+      "texts": [
+        "Når et andet Kort aktiveres, aktivér denne.",
+        "Når et andet Kort aktiveres, aktivér denne to gange.",
+        "Når et andet Kort aktiveres, aktivér denne 3 gange.",
+        "Når et andet Kort aktiveres, aktivér denne 3 gange og få +1 skade permanent."
+      ]
+    },
+    "two_of_diamonds": {
+      "name": "Ruder To",
+      "texts": [
+        "Ved aktivering: Få +1 bonus-Skjold for hvert unikt Kort.",
+        "Ved aktivering: Få +2 bonus-Skjold for hvert unikt Kort.",
+        "Ved aktivering: Få +4 bonus-Skjold for hvert unikt Kort.",
+        "Ved aktivering: Få +2 Skjold permanent for hvert unikt Kort."
+      ]
+    },
+    "six_of_clubs": {
+      "name": "Klør Seks",
+      "texts": [
+        "Ved aktivering: Aktivér andre tilstødende Kort.",
+        "Ved aktivering: Aktivér andre tilstødende Kort to gange.",
+        "Ved aktivering: Aktivér andre tilstødende Kort 3 gange.",
+        "Ved aktivering: Aktivér dine andre Kort 3 gange og giv dem +2 skade permanent."
+      ]
+    },
+    "jack_of_clubs": {
+      "name": "Klør Knægt",
+      "texts": [
+        "Ved aktivering: Få +1 skade permanent, hvis den rører Hjerter Dame.",
+        "Ved aktivering: Få +2 skade permanent, hvis den rører Hjerter Dame.",
+        "Ved aktivering: Få +4 skade permanent, hvis den rører Hjerter Dame.",
+        "Ved aktivering: Få +5 skade og +5 Kritisk træf-chance permanent, hvis den rører Hjerter Dame."
+      ]
+    },
+    "queen_of_hearts": {
+      "name": "Hjerter Dame",
+      "texts": [
+        "Ved aktivering: Få +2 Heling permanent, hvis den rører Klør Knægt.",
+        "Ved aktivering: Få +4 Heling permanent, hvis den rører Klør Knægt.",
+        "Ved aktivering: Få +8 Heling permanent, hvis den rører Klør Knægt.",
+        "Ved aktivering: Hvis den rører Klør Knægt, få +8 Heling og +100 maks. liv permanent."
+      ]
+    },
+    "blue_shard": {
+      "name": "Blåt Skår",
+      "texts": [
+        "Når den sendes: Giv din holdkammerat +{stat} billige genrulninger og ødelæg denne.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "purple_shard": {
+      "name": "Lilla Skår",
+      "texts": [
+        "Når den sendes: Giv din holdkammerat +{stat} XP og ødelæg denne.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "green_shard": {
+      "name": "Grønt Skår",
+      "texts": [
+        "Når den sendes: Giv din holdkammerat +{stat} maks. HP og ødelæg denne.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "orange_shard": {
+      "name": "Orange Skår",
+      "texts": [
+        "Når den sendes: Giv din holdkammerat +{stat} Guld og ødelæg denne.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "dark_shard": {
+      "name": "Mørkt Skår",
+      "texts": [
+        "Når den sendes: Giv din holdkammerats genstande +{stat} skade og ødelæg denne.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "king_s_shield": {
+      "name": "Kongens Skjold",
+      "texts": [
+        "Når du sender: Få +4 Skjold permanent.",
+        "Når du sender: Få +8 Skjold permanent.",
+        "Når du sender: Få +16 Skjold permanent.",
+        "Når du sender: Få +16 Skjold og +16 Heling permanent."
+      ]
+    },
+    "king_s_blade": {
+      "name": "Kongens Klinge",
+      "texts": [
+        "Når du sender: Få +2 skade og +2% Kritisk træf-chance permanent.",
+        "Når du sender: Få +4 skade og +4% Kritisk træf-chance permanent.",
+        "Når du sender: Få +8 skade og +8% Kritisk træf-chance permanent.",
+        "Når du sender: Få permanent skade svarende til halvdelen af denne genstands Kritisk træf-chance."
+      ]
+    },
+    "glass_knife": {
+      "name": "Glaskniv",
+      "texts": [
+        "Når den fås: Send en kopi til din holdkammerat.",
+        "Når den fås: Send en kopi til din holdkammerat og aktivér 'Når du sender'-effekter to gange.",
+        "Når den fås: Send en kopi til din holdkammerat og aktivér 'Når du sender'-effekter 4 gange.",
+        "Når den fås: Send en kopi til din holdkammerat. Ved aktivering: Aktivér 'Når du sender'-effekter."
+      ]
+    },
+    "silver_ring": {
+      "name": "Sølvring",
+      "texts": [
+        "Ved aktivering: Få +1 billig sending og +1 billig genrulning.",
+        "Ved aktivering: Få +2 billige sendinger og +2 billige genrulninger.",
+        "Ved aktivering: Få +1 gratis sending og +1 gratis genrulning.",
+        "Ved aktivering: Få +2 gratis sendinger og +2 gratis genrulninger."
+      ]
+    },
+    "silver_akcel_ring": {
+      "name": "SilverAkcel's Ring"
+    },
+    "king_s_bow": {
+      "name": "Kongens Bue",
+      "texts": [
+        "Når du sender: Reducér denne genstands nedkøling med 0,1 sek. permanent.",
+        "Når du sender: Reducér denne genstands nedkøling med 0,2 sek. permanent.",
+        "Når du sender: Reducér denne genstands nedkøling med 0,5 sek. permanent og få +1 skade.",
+        "Når du sender: Giv alle dine Buer +1 skade permanent."
+      ]
+    },
+    "shard_pouch": {
+      "name": "Skårpung",
+      "texts": [
+        "Ved aktivering: Få et tilfældigt Skår.",
+        "Ved aktivering: Få 2 tilfældige Skår.",
+        "Ved aktivering: Få 3 tilfældige Skår og +1 billig sending.",
+        "Ved aktivering: Få 4 tilfældige Skår og +1 gratis sending."
+      ]
+    },
+    "whetstone": {
+      "name": "Slibesten",
+      "texts": [
+        "Ved aktivering: Få en sten-stak. Når du sender: Forbrug en stak for at give dine genstande +5 skade permanent.",
+        "Ved aktivering: Få 2 sten-stakke. Når du sender: Forbrug en stak for at give dine genstande +5 skade permanent.",
+        "Ved aktivering: Få 3 sten-stakke. Når du sender: Forbrug en stak for at give dine genstande +5 skade permanent.",
+        "Når du sender: Giv dine genstande +10 skade permanent."
+      ]
+    },
+    "prismatic_shard": {
+      "name": "Prismatisk Skår",
+      "texts": [
+        "Ved aktivering: Opgradér permanent fremtidige Skår, du sender.",
+        "Ved aktivering: Opgradér permanent fremtidige Skår, du sender, to gange.",
+        "Ved aktivering: Opgradér permanent fremtidige Skår, du sender, 3 gange.",
+        "Ved aktivering: Opgradér permanent fremtidige Skår, du sender, 4 gange."
+      ]
+    },
+    "flask_of_shards": {
+      "name": "Flaske med Skår",
+      "texts": [
+        "Brug for permanent at opgradere fremtidige Skår og få 3 tilfældige Skår.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "recharge_rod": {
+      "name": "Genopladningsstav",
+      "texts": [
+        "Ved aktivering: Giv genstanden til højre +1 bonus-Ladning.",
+        "Ved aktivering: Giv genstanden til højre +2 bonus-Ladninger.",
+        "Ved aktivering: Giv genstanden til højre +1 maks-Ladning permanent.",
+        "Genstanden til højre har ubegrænsede Ladninger."
+      ]
+    },
+    "warbow": {
+      "name": "Krigsbue",
+      "texts": [
+        "Kampstart: Få +2 skade permanent for hver unik Bue.",
+        "Kampstart: Få +4 skade permanent for hver unik Bue.",
+        "Kampstart: Få +4 skade permanent og Kritisk træf-chance for hver unik Bue.",
+        "Kampstart: Få +8 skade permanent, Kritisk træf og Multicast for hver unik Bue."
+      ]
+    },
+    "launcher": {
+      "name": "Affyrer",
+      "texts": [
+        "Ved aktivering: Aktivér en anden tilfældig Bue.",
+        "Ved aktivering: Aktivér 2 andre tilfældige Buer.",
+        "Ved aktivering: Aktivér 3 andre tilfældige Buer og giv dem +2 skade permanent.",
+        "Ved aktivering: Aktivér dine andre Buer og giv dem +10 skade permanent."
+      ]
+    },
+    "heavy_bomb": {
+      "name": "Tung Bombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Ved aktivering: Få +150 skade permanent."
+      ]
+    },
+    "bio_bomb": {
+      "name": "Biobombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Ved aktivering: Få +20 Gift permanent."
+      ]
+    },
+    "arson_bomb": {
+      "name": "Brandbombe",
+      "texts": [
+        "",
+        "",
+        "",
+        "Ved aktivering: Få +20 Ild permanent."
+      ]
+    },
+    "rusty_cleaver": {
+      "name": "Rusten Kødøkse",
+      "texts": [
+        "Ved aktivering: Få +3 bonusskade.",
+        "Ved aktivering: Få +6 bonusskade.",
+        "Ved aktivering: Få +12 bonusskade.",
+        "Ved aktivering: Få +6 skade permanent."
+      ]
+    },
+    "honing_steel": {
+      "name": "Hvæssestål",
+      "texts": [
+        "Ved aktivering: Giv dine genstande +1 bonusskade.",
+        "Ved aktivering: Giv dine genstande +2 bonusskade.",
+        "Ved aktivering: Giv dine genstande +4 bonusskade.",
+        "Ved aktivering: Giv dine genstande +2 skade permanent."
+      ]
+    },
+    "bomb_wagon": {
+      "name": "Bombevogn",
+      "texts": [
+        "Ved aktivering: Få en tilfældig bombe og giv dine bomber +1 bonus-Ladning.",
+        "Ved aktivering: Få 2 tilfældige bomber og giv dine bomber +1 Ladning permanent.",
+        "Ved aktivering: Få 3 tilfældige bomber og giv dine bomber +2 Ladninger permanent.",
+        "Ved aktivering: Få 5 tilfældige bomber, aktivér dine bomber og giv dem +3 Ladninger permanent."
+      ]
+    },
+    "wrench": {
+      "name": "Skruenøgle",
+      "texts": [
+        "Ved aktivering: Giv Goblin-genstanden til højre +1 bonus-Multicast.",
+        "Ved aktivering: Giv Goblin-genstanden til højre +2 bonus-Multicast.",
+        "Ved aktivering: Giv Goblin-genstanden til højre +3 bonus-Multicast.",
+        "Ved aktivering: Giv Goblin-genstanden til højre +1 Multicast permanent."
+      ]
+    },
+    "cannon": {
+      "name": "Kanon",
+      "texts": [
+        "Træk bomber hertil for permanent at få +1 Ladning og 30% af bombens statistikker.",
+        "Træk bomber hertil for permanent at få +2 Ladninger og 50% af bombens statistikker.",
+        "Træk bomber hertil for permanent at få +3 Ladninger og 70% af bombens statistikker.",
+        "Træk bomber hertil for permanent at få +4 Ladninger og 100% af bombens statistikker."
+      ]
+    },
+    "multitool": {
+      "name": "Multiværktøj",
+      "texts": [
+        "Ved aktivering: Reducér den nuværende nedkøling på dine andre Goblin-genstande med 0,5 sek.",
+        "Ved aktivering: Reducér den nuværende nedkøling på dine andre Goblin-genstande med 1 sek.",
+        "Ved aktivering: Reducér den nuværende nedkøling på dine andre Goblin-genstande med 2 sek.",
+        "Ved aktivering: Aktivér dine andre Goblin-genstande."
+      ]
+    },
+    "dragon_s_edge": {
+      "name": "Dragens Kald",
+      "texts": [
+        "Ved aktivering: Hvis du kun har unikke Buer, aktivér dine andre Buer 1 gang. (Denne effekt kan ramme Kritisk!)",
+        "Ved aktivering: Hvis du kun har unikke Buer, aktivér dine andre Buer 2 gange. (Denne effekt kan ramme Kritisk!)",
+        "Ved aktivering: Aktivér dine andre Buer 3 gange. (Denne effekt kan ramme Kritisk!)",
+        "Ved aktivering: Aktivér dine andre Buer 4 gange og giv dem +4 skade permanent. (Denne effekt kan ramme Kritisk!)"
+      ]
+    },
+    "dragon_slayer": {
+      "name": "Kongedræber",
+      "texts": [
+        "Ved aktivering: Få +1 skade permanent for hver Drage-genstand. (Denne effekt kan ramme Kritisk!)",
+        "Ved aktivering: Få +2 skade permanent for hver Drage-genstand. (Denne effekt kan ramme Kritisk!)",
+        "Ved aktivering: Få +3 skade permanent for hver Drage-genstand. (Denne effekt kan ramme Kritisk!)",
+        "Kampstart og ved aktivering: Få +4 skade permanent for hver Drage-genstand. (Denne effekt kan ramme Kritisk!)"
+      ]
+    },
+    "talon": {
+      "name": "Klo",
+      "texts": [
+        "Kampstart: Giv dine genstande +10% Kritisk træf-chance permanent.",
+        "Kampstart: Giv dine genstande +20% Kritisk træf-chance permanent.",
+        "Kampstart: Giv dine genstande +40% Kritisk træf-chance permanent.",
+        "Kampstart: Giv dine genstande +100% Kritisk træf-chance og +5 skade permanent."
+      ]
+    },
+    "hoard": {
+      "name": "Skattehob",
+      "texts": [
+        "Ved aktivering: Få +2 guld og +2 salgsværdi. (Disse kan ramme Kritisk!)",
+        "Ved aktivering: Få +4 guld og +4 salgsværdi. (Disse kan ramme Kritisk!)",
+        "Ved aktivering: Få +8 guld og +8 salgsværdi. (Disse kan ramme Kritisk!)",
+        "Ved aktivering: Få +16 guld, +16 salgsværdi og +2 indkomst. (Disse kan ramme Kritisk!)"
+      ]
+    },
+    "cinder_bow": {
+      "name": "Ormeskud",
+      "texts": [
+        "Når en genstand rammer Kritisk, få +1 bonusskade.",
+        "Når en genstand rammer Kritisk, få +2 bonusskade.",
+        "Når en genstand rammer Kritisk, få +4 bonusskade.",
+        "Når en genstand rammer Kritisk, få +6 skade permanent."
+      ]
+    },
+    "dragonbone": {
+      "name": "Drageben",
+      "texts": [
+        "Ved aktivering: Giv bonusskade svarende til Kritisk træf-chance.",
+        "Ved aktivering: Giv bonusskade svarende til 2x Kritisk træf-chance.",
+        "Ved aktivering: Giv bonusskade svarende til 3x Kritisk træf-chance.",
+        "Ved aktivering: Giv bonusskade svarende til 5x Kritisk træf-chance."
+      ]
+    },
+    "draconic_spear": {
+      "name": "Dragespyd",
+      "texts": [
+        "Ved Kritisk træf: Overfør permanent denne genstands Kritisk træf-chance til en anden genstand til højre.",
+        "Ved Kritisk træf: Overfør permanent 2x denne genstands Kritisk træf-chance til en anden genstand til højre.",
+        "Ved Kritisk træf: Overfør permanent 3x denne genstands Kritisk træf-chance til en anden genstand til højre.",
+        "Ved Kritisk træf: Giv permanent 3x denne genstands Kritisk træf-chance til en anden genstand til højre."
+      ]
+    },
+    "marrow": {
+      "name": "M'Pil",
+      "texts": [
+        "Kampstart: Få +1 bonus-Multicast for hver 50% Kritisk træf-chance.",
+        "Kampstart: Få +2 bonus-Multicast for hver 50% Kritisk træf-chance.",
+        "Kampstart: Få +2 bonus-Multicast og +2 bonusskade for hver 50% Kritisk træf-chance.",
+        "Kampstart: Få +3 Multicast og +2 skade permanent for hver 50% Kritisk træf-chance."
+      ]
+    },
+    "blue_present": {
+      "name": "Blå Gave",
+      "texts": [
+        "Indeholder noget blåt.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "leftover_package": {
+      "name": "Restepakke",
+      "texts": [
+        "Indeholder tilfældige genstande.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "shiny_present": {
+      "name": "Skinnende Gave",
+      "texts": [
+        "Indeholder noget skinnende.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "special_present": {
+      "name": "Særlig Gave",
+      "texts": [
+        "Indeholder noget særligt.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "green_present": {
+      "name": "Grøn Gave",
+      "texts": [
+        "Indeholder noget grønt.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "purple_present": {
+      "name": "Lilla Gave",
+      "texts": [
+        "Indeholder noget lilla.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "red_present": {
+      "name": "Rød Gave",
+      "texts": [
+        "Indeholder noget rødt.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "fragile_present": {
+      "name": "Skrøbelig Gave",
+      "texts": [
+        "Indeholder tilfældige flasker.",
+        "Du kan altså ikke slå Gaver sammen til en triple. Men respekt for at tjekke.",
+        "Det her bliver efterhånden lidt anstrengende...",
+        "HVAD VIL DU EGENTLIG?"
+      ]
+    },
+    "turnbound_ring": {
+      "name": "Tidsbundet Ring",
+      "texts": [
+        "Denne genstand har altid de samme Typer som genstandene i dit tårn.",
+        "Denne genstand har altid de samme Typer som genstandene i dit tårn. Ved Daggry: Få +5 skade permanent.",
+        "Denne genstand har altid de samme Typer som genstandene i dit tårn. Ved Daggry: Få +10 skade permanent.",
+        "Denne genstand har altid de samme Typer som genstandene i dit tårn. Ved Daggry: Få +20 skade og +2 Multicast permanent."
+      ]
+    },
+    "pandoras_box": {
+      "name": "Pandoras Æske",
+      "texts": [
+        "Ved aktivering: Få Pandoras Felt her. (Kopierer en genstand).",
+        "Ved aktivering: Få eller opgrader Pandoras Felt her.",
+        "Ved aktivering: Få eller opgrader Pandoras Felt her to gange.",
+        "Ved aktivering: Få eller opgrader Pandoras Felt her tre gange."
+      ]
+    },
+    "crook": {
+      "name": "Stok",
+      "texts": [
+        "Ved Kritisk træf, få en tilfældig Mindre Eliksir.",
+        "Ved Kritisk træf, få 2 tilfældige Mindre Eliksirer.",
+        "Ved Kritisk træf, få 1 tilfældig Flaske og 2 Mindre Eliksirer.",
+        "Ved Kritisk træf, få 2 tilfældige Eliksirer."
+      ]
+    },
+    "fluffehs_crook": {
+      "name": "Fluffeh's Crook"
+    },
+    "nightbloom": {
+      "name": "Natteblomst",
+      "texts": [
+        "Få +1 Skjold permanent, når du bruger en Eliksir.",
+        "Få +2 Skjold permanent, når du bruger en Eliksir.",
+        "Få +3 Skjold og +1 Heling permanent, når du bruger en Eliksir.",
+        "Få +10 Skjold og +10 Heling permanent, når du bruger en Eliksir."
+      ]
+    },
+    "brew_today": {
+      "name": "Bryg i Dag",
+      "texts": [
+        "Ved aktivering: Få en tilfældig Flaske.",
+        "Ved aktivering: Få 2 tilfældige Flasker.",
+        "Ved aktivering: Få 2 tilfældige almindelige Eliksirer.",
+        "Ved aktivering: Få 4 tilfældige Eliksirer."
+      ]
+    },
+    "wicked_staff": {
+      "name": "Ond stav",
+      "texts": [
+        "Når du bruger en Eliksir på denne, få +5 skade permanent.",
+        "Når du bruger en Eliksir på denne, få +10 skade permanent.",
+        "Når du bruger en Eliksir på denne, få +20 skade permanent.",
+        "Når du bruger en Eliksir på denne, få +50 skade permanent."
+      ]
+    },
+    "simple_curses": {
+      "name": "Simple forbandelser",
+      "texts": [
+        "Ved aktivering: Få 1 tilfældig Mindre Eliksir for hver unik svækkelse på denne.",
+        "Ved aktivering: Få 2 tilfældige Mindre Eliksirer for hver unik svækkelse på denne.",
+        "Ved aktivering: Få 1 tilfældig Flaske og 2 tilfældige Mindre Eliksirer for hver unik svækkelse på denne.",
+        "Ved aktivering: Få 1 tilfældige Eliksirer for hver unik svækkelse på denne."
+      ]
+    },
+    "candle": {
+      "name": "Stearinlys",
+      "texts": [
+        "Ved aktivering: Få en Voks-stak. Eliksirer bruger Voks til at give dine andre Heksegenstande +2 skade.",
+        "Ved aktivering: Få 2 Voks-stakke. Eliksirer bruger Voks til at give dine andre Heksegenstande +4 skade.",
+        "Ved aktivering: Få 3 Voks-stakke. Eliksirer bruger Voks til at give dine andre Heksegenstande +8 skade.",
+        "Eliksirer giver dine andre Heksegenstande +20 skade."
+      ]
+    },
+    "potion_belt": {
+      "name": "Eliksirbælte",
+      "texts": [
+        "Ved Daggry: Få en tilfældig Flaske.",
+        "Ved Daggry: Få 2 tilfældige Flasker.",
+        "Ved Daggry: Få 3 tilfældige Eliksirer.",
+        "Ved Daggry: Få 10 tilfældige Eliksirer."
+      ]
+    },
+    "cauldron": {
+      "name": "Kedel",
+      "texts": [
+        "Brug Eliksirer på denne for at få en ingrediens-stak. Ved aktivering: Forbrug en ingrediens-stak for at få en tilfældig Eliksir.",
+        "Brug Eliksirer på denne for at få en ingrediens-stak. Ved aktivering: Forbrug en ingrediens-stak for at få 2 tilfældige Eliksirer.",
+        "Brug Eliksirer på denne for at få en ingrediens-stak. Ved aktivering: Forbrug en ingrediens-stak for at få 3 tilfældige Eliksirer.",
+        "Ved aktivering: Få en tilfældig Eliksir for hver Hekse-genstand."
+      ]
+    },
+    "wand": {
+      "name": "Tryllestav",
+      "texts": [
+        "Når du bruger en Eliksir på denne, få +1 Multicast permanent.",
+        "Når du bruger en Eliksir på denne, få +2 Multicast permanent.",
+        "Når du bruger en Eliksir på denne, få +4 Multicast permanent.",
+        "Når du bruger en Eliksir på denne, få +4 Multicast permanent og +15 skade."
+      ]
+    },
+    "lightning_to_go": {
+      "name": "Stød på Farten",
+      "texts": [
+        "",
+        "",
+        "Denne påfører Stød to gange.",
+        "Denne påfører Stød 4 gange."
+      ]
+    },
+    "outdoor_knife": {
+      "name": "Outdoor-kniv",
+      "texts": [
+        "Kampstart: Få +3 bonus-skade per Storm-genstand.",
+        "Kampstart: Få +6 bonus-skade per Storm-genstand.",
+        "Kampstart: Få +9 bonus-skade og +6 bonus-Kritisk træf-chance per Storm-genstand.",
+        "Kampstart: Få permanent +15 skade og Kritisk træf-chance per Storm-genstand."
+      ]
+    },
+    "morning_star": {
+      "name": "Morgenstjerne",
+      "texts": [
+        "Hver 2. aktivering: Øg din Stødskade permanent med 2.",
+        "Hver 2. aktivering: Øg din Stødskade permanent med 4.",
+        "Ved aktivering: Øg din Stødskade permanent med 4.",
+        "Ved aktivering: Øg din Stødskade permanent med 10."
+      ]
+    },
+    "storm_pike": {
+      "name": "Stormspyd",
+      "texts": [
+        "Ved aktivering: Få +1 Stød permanent.",
+        "Ved aktivering: Få +2 Stød permanent.",
+        "Ved aktivering: Få +3 Stød permanent og øg Stødskade med +5.",
+        "Ved aktivering: Få +4 Stød permanent og øg Stødskade med +20."
+      ]
+    },
+    "storm_guard": {
+      "name": "Stormvogter",
+      "texts": [
+        "Ved aktivering: Forøg Stødskaden med +2 permanent.",
+        "Ved aktivering: Forøg Stødskaden med +4 permanent.",
+        "Ved aktivering: Forøg Stødskaden med +8 permanent.",
+        "Ved aktivering og Kampstart: Forøg Stødskaden med +20 permanent."
+      ]
+    },
+    "staff_of_zeus": {
+      "name": "Zeus' Stav",
+      "texts": [
+        "Ild tikker 25% hurtigere. Stød aktiveres to gange.",
+        "Ild tikker 50% hurtigere. Stød aktiveres tre gange.",
+        "Ild tikker 75% hurtigere. Stød aktiveres 4 gange.",
+        "Ild tikker 150% hurtigere. Stød aktiveres øjeblikkeligt."
+      ]
+    },
+    "tempest": {
+      "name": "Orkanens Øje",
+      "texts": [
+        "Ved aktivering: Aktivér én Stødstak på fjenden.",
+        "Ved aktivering: Aktivér 2 Stødstakke på fjenden.",
+        "Ved aktivering: Aktivér 3 Stødstakke på fjenden.",
+        "Ved aktivering: Aktivér 4 Stødstakke på fjenden."
+      ]
+    },
+    "diamond_axe": {
+      "name": "Diamantøkse",
+      "texts": [
+        "For hver 7 aktiveringer af genstanden nedenunder: Få +2 bonus-Blødning og +2 bonus-Stød.",
+        "For hver 7 aktiveringer af genstanden nedenunder: Få +4 bonus-Blødning og +4 bonus-Stød.",
+        "For hver 7 aktiveringer af genstanden nedenunder: Få +6 bonus-Blødning og +6 bonus-Stød.",
+        "Ved hver aktivering af genstanden nedenunder: Få permanent +1 Blødning og +1 Stød."
+      ]
+    },
+    "skybolt": {
+      "name": "Himmellyn",
+      "texts": [
+        "Når Stød aktiveres på fjenden, aktivér denne. Denne kan ikke få Stød.",
+        "Når Stød aktiveres på fjenden, aktivér denne to gange. Denne kan ikke få Stød.",
+        "Når Stød aktiveres på fjenden, aktivér denne 3 gange.",
+        "Når Stød aktiveres på fjenden, aktivér denne 6 gange."
+      ]
+    },
+    "arcane_mace": {
+      "name": "Arkan Kølle",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få en tilfældig svækkelse permanent.",
+        "Ved aktivering: Få 2 tilfældige svækkelser permanent."
+      ]
+    },
+    "voidspike": {
+      "name": "Spyd fra Hinsides",
+      "texts": [
+        "Når du påfører en svækkelse, få +2 bonusskade.",
+        "Når du påfører en svækkelse, få +4 bonusskade.",
+        "Når du påfører en svækkelse, få +8 bonusskade.",
+        "Når du påfører en svækkelse, få +8 skade permanent."
+      ]
+    },
+    "arcane_cleaver": {
+      "name": "Arkan Kløver",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få 2 tilfældige svækkelser permanent.",
+        "Ved aktivering: Få 4 tilfældige svækkelser permanent."
+      ]
+    },
+    "wild_magic": {
+      "name": "Vild Magi",
+      "texts": [
+        "Kampstart: Forvandl genstanden til højre til en tilfældig 0-stjernet genstand permanent.",
+        "Kampstart: Forvandl genstanden til højre til en tilfældig 1-stjernet genstand permanent.",
+        "Kampstart: Forvandl genstanden til højre til en tilfældig 2-stjernet genstand permanent.",
+        "Kampstart: Forvandl genstanden til højre til en tilfældig 3-stjernet genstand permanent."
+      ]
+    },
+    "runic_shield": {
+      "name": "Runeskjold",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +1 tilfældig svækkelse.",
+        "Ved aktivering: Få +1 tilfældig svækkelse for hver Arkangenstand."
+      ]
+    },
+    "arcane_orb": {
+      "name": "Arkan Kugle",
+      "texts": [
+        "Ved aktivering: Giv Arkangenstanden nedenunder +1 tilfældig svækkelse permanent.",
+        "Ved aktivering: Giv Arkangenstanden nedenunder +1 tilfældig svækkelse permanent to gange.",
+        "Ved aktivering: Giv Arkangenstanden nedenunder +1 tilfældig svækkelse permanent 4 gange.",
+        "Ved aktivering: Giv Arkangenstanden nedenunder +1 tilfældig svækkelse permanent 6 gange og aktivér den."
+      ]
+    },
+    "void_stinger": {
+      "name": "Urbrod",
+      "texts": [
+        "Når du påfører en svækkelse, få +1 skade permanent.",
+        "Når du påfører en svækkelse, få +2 skade permanent.",
+        "Når du påfører en svækkelse, få +4 skade permanent.",
+        "Når du påfører en svækkelse, få +5 skade permanent og en tilfældig svækkelse."
+      ]
+    },
+    "soulsplitter": {
+      "name": "Sjælehøster",
+      "texts": [
+        "Kampstart: Få +1 bonus-Multicast for hver unik svækkelse denne har.",
+        "Kampstart: Få +2 bonus-Multicast for hver unik svækkelse denne har.",
+        "Kampstart: Få +4 bonus-Multicast og +5 bonusskade for hver unik svækkelse denne har.",
+        "Kampstart: Få +4 Multicast permanent og +15 skade for hver unik svækkelse denne har."
+      ]
+    },
+    "snowflakes": {
+      "name": "Snefnug",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Reducér nedkølingen med 0,2 sek permanent.",
+        "Kampstart: Reducér nedkølingen med 0,2 sek permanent. Denne påfører Blødning to gange."
+      ]
+    },
+    "ruby_knife": {
+      "name": "Rubinkniv",
+      "texts": [
+        "",
+        "",
+        "Ved første aktivering: Få +3 Blødning permanent.",
+        "Ved første aktivering: Få +6 Blødning permanent."
+      ]
+    },
+    "poison_dagger": {
+      "name": "Giftdolk",
+      "texts": [
+        "",
+        "Ved aktivering: Få +1 bonus-Gift.",
+        "Ved aktivering: Få +1 Gift permanent.",
+        "Ved aktivering: Få +3 Gift permanent. Denne påfører svækkelser 2 gange."
+      ]
+    },
+    "amethyst_bow": {
+      "name": "Ametystbue",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: 10% chance for at påføre +12 Blødning.",
+        "Ved aktivering: Få +1 bonus-Blødning og 10% chance for at påføre +12 Blødning."
+      ]
+    },
+    "topaz_spear": {
+      "name": "Topazspyd",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Påfør 20 Blødning.",
+        "Kampstart: Påfør 40 Blødning."
+      ]
+    },
+    "amber": {
+      "name": "Rav",
+      "texts": [
+        "Ved aktivering: Aktivér en anden Krystalgenstand til venstre.",
+        "Ved aktivering: Aktivér en anden Krystalgenstand til venstre to gange.",
+        "Ved aktivering: Aktivér en anden Krystalgenstand til venstre 3 gange.",
+        "Ved aktivering: Aktivér en anden Krystalgenstand til venstre 3 gange og giv den permanent +1 Blødning."
+      ]
+    },
+    "emerald_sword": {
+      "name": "Smaragdsværd",
+      "texts": [
+        "Kampstart: Giv dine Krystalgenstande +1 bonus-Blødning.",
+        "Kampstart: Giv dine Krystalgenstande +2 bonus-Blødning.",
+        "Kampstart: Giv dine Krystalgenstande +4 bonus-Blødning.",
+        "Kampstart: Giv dine Krystalgenstande permanent +4 Blødning."
+      ]
+    },
+    "shardfang": {
+      "name": "Skæbnens Tand",
+      "texts": [
+        "Når en anden genstand påfører Blødning, aktivér denne. Denne kan ikke få Blødning.",
+        "Når en anden genstand påfører Blødning, aktivér denne to gange. Denne kan ikke få Blødning.",
+        "Når en anden genstand påfører Blødning, aktivér denne 3 gange.",
+        "Når en anden genstand påfører Blødning, påfør 5 ekstra og aktivér denne 4 gange."
+      ]
+    },
+    "twilight_s_edge": {
+      "name": "Tusmørkesværd",
+      "texts": [
+        "Kampstart: Få +7 skade permanent.",
+        "Kampstart: Få +14 skade permanent.",
+        "Kampstart: Få +28 skade permanent.",
+        "Kampstart: Få +100 skade permanent."
+      ]
+    },
+    "dusk_shield": {
+      "name": "Skumringsskjold",
+      "texts": [
+        "Kampstart: Få 100 Skjold.",
+        "Kampstart: Få 200 Skjold.",
+        "Kampstart: Få Skjold svarende til 20% af dit maks HP.",
+        "Kampstart og ved aktivering: Få Skjold svarende til 20% af dit maks HP."
+      ]
+    },
+    "trident": {
+      "name": "Trefork",
+      "texts": [
+        "Kampstart: Påfør 5 Blødning.",
+        "Kampstart: Påfør 10 Blødning.",
+        "Kampstart: Påfør 20 Blødning. Denne aktiverer Blødning to gange ved træf.",
+        "Kampstart: Påfør 40 Blødning. Denne aktiverer Blødning 4 gange ved træf."
+      ]
+    },
+    "eclipse": {
+      "name": "Formørkelse",
+      "texts": [
+        "Kampstart: Få +4 skade permanent for hver Mørke-genstand.",
+        "Kampstart: Få +8 skade permanent for hver Mørke-genstand.",
+        "Kampstart: Få +16 skade permanent for hver Mørke-genstand.",
+        "Kampstart: Giv dine Mørke-genstande +30 skade."
+      ]
+    },
+    "executioner": {
+      "name": "Bøddel",
+      "texts": [
+        "Når modstanderen når 15% liv eller mindre, bliver de henrettet.",
+        "Når modstanderen når 20% liv eller mindre, bliver de henrettet.",
+        "Når modstanderen når 25% liv eller mindre, bliver de henrettet.",
+        "Når modstanderen når 40% liv eller mindre, bliver de henrettet."
+      ]
+    },
+    "dexecutioner": {
+      "name": "Dexecutioner"
+    },
+    "decay": {
+      "name": "Forfald",
+      "texts": [
+        "Kampstart: Giv 300 skade.",
+        "Kampstart: Giv 600 skade.",
+        "Kampstart: Giv 1000 skade og påfør 100 Gift.",
+        "Kampstart: Giv 2000 skade og påfør 200 Gift."
+      ]
+    },
+    "cursed_necklace": {
+      "name": "Mørk Halskæde",
+      "texts": [
+        "Ved aktivering: Aktivér dine genstandes Kampstartseffekter.",
+        "Ved aktivering: Aktivér dine genstandes Kampstartseffekter to gange.",
+        "Ved aktivering: Aktivér dine genstandes Kampstartseffekter 3 gange.",
+        "Ved aktivering: Aktivér dine genstandes Kampstartseffekter 4 gange."
+      ]
+    },
+    "bat_wing": {
+      "name": "Flagermusvinge",
+      "texts": [
+        "Kampstart: Få +3 Multicast permanent.",
+        "Kampstart: Få +6 Multicast permanent.",
+        "Kampstart: Få +12 Multicast permanent og +25 skade.",
+        "Kampstart: Få skade permanent svarende til denne genstands Multicast."
+      ]
+    },
+    "nightfall": {
+      "name": "Nattens Klinge",
+      "texts": [
+        "Kampstart: Få +25 skade og +15% Kritisk træf-chance permanent.",
+        "Kampstart: Få +50 skade og +30% Kritisk træf-chance permanent.",
+        "Kampstart: Få +75 skade og +45% Kritisk træf-chance permanent.",
+        "Kampstart: Få +150 skade og +1 Multicast permanent."
+      ]
+    },
+    "elven_shield": {
+      "name": "Elverskjold",
+      "texts": [
+        "",
+        "",
+        "Ved Daggry: Få +8 Gift permanent.",
+        "Ved Daggry: Få +20 Gift permanent."
+      ]
+    },
+    "refined_spear": {
+      "name": "Raffineret Spyd",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +12 skade permanent.",
+        "Kampstart og ved aktivering: Få +12 skade permanent."
+      ]
+    },
+    "petal_staff": {
+      "name": "Kronbladsstav",
+      "texts": [
+        "Ved Første 2 Aktiveringer: Få +1 Gift permanent.",
+        "Ved Første 2 Aktiveringer: Få +2 Gift permanent.",
+        "Ved Første 2 Aktiveringer: Få +4 Gift permanent.",
+        "Ved aktivering: Få +5 Gift permanent og aktivér Giftskade på fjenden."
+      ]
+    },
+    "venomstrike": {
+      "name": "Hugorm",
+      "texts": [
+        "",
+        "",
+        "Når Gift aktiveres på fjenden, få +1 Gift permanent.",
+        "Når Gift aktiveres på fjenden, få +3 Gift permanent."
+      ]
+    },
+    "refined_bow": {
+      "name": "Raffineret Bue",
+      "texts": [
+        "Kampstart: Få +1 Multicast for hver af dine andre Elver-genstande.",
+        "Kampstart: Få +2 Multicast for hver af dine andre Elver-genstande.",
+        "Kampstart: Få +4 Multicast for hver af dine andre Elver-genstande.",
+        "Kampstart: Aktivér denne uden ende."
+      ]
+    },
+    "elvish_orb": {
+      "name": "Elverkugle",
+      "texts": [
+        "Ved aktivering: Giv Elver-genstanden ovenover +1 Multicast permanent. Denne kan ikke få Multicast.",
+        "Ved aktivering: Giv Elver-genstanden ovenover +2 Multicast permanent. Denne kan ikke få Multicast.",
+        "Ved aktivering: Giv Elver-genstanden ovenover +4 Multicast permanent. Denne kan ikke få Multicast.",
+        "Ved aktivering: Giv Elver-genstanden ovenover +5 Multicast permanent og aktivér den."
+      ]
+    },
+    "venom_ring": {
+      "name": "Giftring",
+      "texts": [
+        "Ved aktivering: Få +1 Gift permanent for hver Gift-genstand.",
+        "Ved aktivering: Få +2 Gift permanent for hver Gift-genstand.",
+        "Ved aktivering: Få +16 Gift permanent.",
+        "Ved aktivering: Få +20 Gift permanent. Denne genstand påfører Gift 2 gange."
+      ]
+    },
+    "wildfire": {
+      "name": "Skovbrand",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +1 Ild permanent.",
+        "Ved aktivering: Få +2 Ild permanent."
+      ]
+    },
+    "flare": {
+      "name": "Glød",
+      "texts": [
+        "Ved aktivering: Giv dine Ild-genstande +1 bonus-Ild.",
+        "Ved aktivering: Giv dine Ild-genstande +2 bonus-Ild.",
+        "Ved aktivering: Giv dine Ild-genstande +4 bonus-Ild.",
+        "Ved aktivering: Giv dine Ild-genstande +2 Ild permanent."
+      ]
+    },
+    "molten_bow": {
+      "name": "Lavabue",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +2 Ild permanent.",
+        "Ved aktivering: Få +1 Ild permanent."
+      ]
+    },
+    "fire_mace": {
+      "name": "Ildkølle",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +3 Ild permanent.",
+        "Ved aktivering: Få +6 Ild permanent."
+      ]
+    },
+    "blazing_bull": {
+      "name": "Flammende Tyr",
+      "texts": [
+        "Når du påfører Ild, få tilsvarende bonus-Skjold.",
+        "Når du påfører Ild, få dobbelt så meget bonus-Skjold.",
+        "Når du påfører Ild, påfør 5 ekstra og få dobbelt så meget bonus-Skjold.",
+        "Når du påfører Ild, få dobbelt så meget Skjold permanent."
+      ]
+    },
+    "fire_orb": {
+      "name": "Ildkugle",
+      "texts": [
+        "Ved aktivering: Giv Flamme-genstanden til højre +1 Ild permanent.",
+        "Ved aktivering: Giv Flamme-genstanden til højre +2 Ild permanent.",
+        "Ved aktivering: Giv en anden Flamme-genstand til højre +2 Ild permanent og aktivér den.",
+        "Ved aktivering: Giv Flamme-genstanden til højre +4 Ild permanent og aktivér den to gange."
+      ]
+    },
+    "flamy_war_axe": {
+      "name": "Flammekrigsøkse",
+      "texts": [
+        "Når du påfører Ild, få tilsvarende bonusskade.",
+        "Når du påfører Ild, få dobbelt så meget bonusskade.",
+        "Når du påfører Ild, få tilsvarende skade permanent.",
+        "Når du påfører Ild, få dobbelt så meget skade permanent."
+      ]
+    },
+    "doom_guide": {
+      "name": "Skærsilden",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +500 bonus-Ild.",
+        "Kampstart: Få +500 Ild permanent."
+      ]
+    },
+    "icy_axe": {
+      "name": "Isøkse",
+      "texts": [
+        "",
+        "",
+        "Ved første aktivering: Aktivér denne én ekstra gang.",
+        "Ved første aktivering: Aktivér denne 2 ekstra gange."
+      ]
+    },
+    "ice_spear": {
+      "name": "Isspyd",
+      "texts": [
+        "Ved aktivering: Få +2% Kritisk træf-chance permanent.",
+        "Ved aktivering: Få +4% Kritisk træf-chance permanent.",
+        "Ved aktivering: Få +8% Kritisk træf-chance permanent og +4 skade.",
+        "Ved aktivering: Få +16% Kritisk træf-chance permanent og +8 skade."
+      ]
+    },
+    "coldshot": {
+      "name": "Kuldeskud",
+      "texts": [
+        "Når en anden Frost-genstand aktiveres, aktivér denne.",
+        "Når en anden Frost-genstand aktiveres, aktivér denne to gange.",
+        "Når en anden Frost-genstand aktiveres, aktivér denne 4 gange.",
+        "Når en anden Frost-genstand aktiveres, aktivér denne 5 gange og få +5 bonusskade."
+      ]
+    },
+    "glacier": {
+      "name": "Gletsjer",
+      "texts": [
+        "Når en Frost-genstand aktiveres, få +2% Kritisk træf-chance permanent.",
+        "Når en Frost-genstand aktiveres, få +4% Kritisk træf-chance permanent.",
+        "Når en Frost-genstand aktiveres, få +8% Kritisk træf-chance permanent og +5 skade.",
+        "Når en Frost-genstand aktiveres, få +16% Kritisk træf-chance permanent og +10 skade."
+      ]
+    },
+    "frozen_orb": {
+      "name": "Frossen Kugle",
+      "texts": [
+        "Ved aktivering: Aktivér dine andre Frost-genstande.",
+        "Ved aktivering: Aktivér dine andre Frost-genstande to gange.",
+        "Ved aktivering: Aktivér dine andre Frost-genstande 3 gange.",
+        "Ved aktivering: Aktivér dine andre Frost-genstande 4 gange og giv dem +50% bonus-Kritisk træf-chance."
+      ]
+    },
+    "frostbound": {
+      "name": "Frostbundet",
+      "texts": [
+        "Når en genstand laver et Kritisk træf, få +2 skade permanent.",
+        "Når en genstand laver et Kritisk træf, få +4 skade permanent.",
+        "Når en genstand laver et Kritisk træf, få +8 skade permanent.",
+        "Når en genstand laver et Kritisk træf, giv alle dine genstande +8 skade permanent."
+      ]
+    },
+    "sapphire_amulet": {
+      "name": "Frostkæbe",
+      "texts": [
+        "Øger din Kritiske træfskade fra x2 til x2.5.",
+        "Øger din Kritiske træfskade fra x2 til x3.",
+        "Øger din Kritiske træfskade fra x2 til x3.5.",
+        "Øger din Kritiske træfskade fra x2 til x6."
+      ]
+    },
+    "winter_s_embrace": {
+      "name": "Vinterens Favntag",
+      "rarity": "legendarisk",
+      "texts": [
+        "Når du laver et Kritisk træf, få +1 bonus-Multicast.",
+        "Når du laver et Kritisk træf, få +2 bonus-Multicast.",
+        "Når du laver et Kritisk træf, få +2 Multicast permanent.",
+        "Når du laver et Kritisk træf, få +2 Multicast permanent og +2 skade."
+      ]
+    },
+    "paladin_s_hammer": {
+      "name": "Paladinens Hammer",
+      "texts": [
+        "Ved aktivering: Hvis du har 25+ svækkelser, fjern 5 af dem.",
+        "Ved aktivering: Hvis du har 25+ svækkelser, fjern 10 af dem.",
+        "Ved aktivering: Fjern 15 af alle svækkelser.",
+        "Ved aktivering: Fjern 20 af alle svækkelser og få +5 Heling permanent."
+      ]
+    },
+    "divine_axe": {
+      "name": "Guddommelig Økse",
+      "texts": [
+        "For hver 3 aktiveringer: Fjern 5 af hver svækkelse.",
+        "For hver 3 aktiveringer: Fjern 10 af hver svækkelse.",
+        "For hver 3 aktiveringer: Fjern 20 af hver svækkelse.",
+        "Ved aktivering: Fjern 20 af hver svækkelse."
+      ]
+    },
+    "healing_word": {
+      "name": "Helende Ord",
+      "texts": [
+        "Ved aktivering: Få +3 bonus-Heling.",
+        "Ved aktivering: Få +6 bonus-Heling.",
+        "Ved aktivering: Få +12 bonus-Heling.",
+        "Ved aktivering: Få +12 Heling permanent."
+      ]
+    },
+    "lightblade": {
+      "name": "Lysblad",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +200 maks HP.",
+        "Ved aktivering: Få +400 maks HP."
+      ]
+    },
+    "healer_s_oath": {
+      "name": "Helerens Ed",
+      "texts": [
+        "Når en anden genstand giver Heling, aktivér denne.",
+        "Når en anden genstand giver Heling, aktivér denne to gange.",
+        "Når en anden genstand giver Heling, få +2 bonus-Heling og aktivér denne 3 gange.",
+        "Når en anden genstand giver Heling, få +3 Heling permanent og aktivér denne 4 gange."
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +1 Multicast permanent og +10 Heling.",
+        "Kampstart: Få +2 Multicast permanent og +20 Heling."
+      ]
+    },
+    "holy_sigil": {
+      "name": "Hellig Segl",
+      "texts": [
+        "Ved aktivering: Aktivér en anden Hellig genstand til venstre.",
+        "Ved aktivering: Aktivér en anden Hellig genstand til venstre to gange.",
+        "Ved aktivering: Aktivér en anden Hellig genstand til venstre 3 gange.",
+        "Ved aktivering: Aktivér en Hellig genstand til venstre 4 gange og giv den +50 Heling permanent."
+      ]
+    },
+    "redemption": {
+      "name": "Forløsning",
+      "texts": [
+        "Når du får Heling, få +1 skade permanent og +2 Heling.",
+        "Når du får Heling, få +2 skade permanent og +4 Heling.",
+        "Når du får Heling, få +4 skade permanent og +8 Heling.",
+        "Når du får Heling, få +4 skade permanent og +8 Heling, og aktivér denne."
+      ]
+    },
+    "protector": {
+      "name": "Beskytter",
+      "texts": [
+        "Ved aktivering: Fjern 20% af dine svækkelser.",
+        "Ved aktivering: Fjern 40% af dine svækkelser.",
+        "Ved aktivering: Fjern 60% af dine svækkelser.",
+        "Ved aktivering: Fjern 80% af dine svækkelser."
+      ]
+    },
+    "moon_knife": {
+      "name": "Månekniv",
+      "texts": [
+        "Når du får denne: Få +16 XP.",
+        "Når du får denne: Få +24 XP.",
+        "Når du får denne: Få +32 XP.",
+        "Når du får denne: Få et level. Ved aktivering: Få skade permanent svarende til 2x dit level."
+      ]
+    },
+    "silver_lance": {
+      "name": "Sølvlance",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Giv 10 bonusskade.",
+        "Ved aktivering: Giv 30 bonusskade."
+      ]
+    },
+    "crescentshot": {
+      "name": "Halvmåneskud",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +1 bonusskade.",
+        "Ved aktivering: Få +2 skade permanent."
+      ]
+    },
+    "lunar_codex": {
+      "name": "Månekodeks",
+      "texts": [
+        "Når du stiger i level, få +1 Multicast permanent.",
+        "Når du stiger i level, få +2 Multicast permanent.",
+        "Når du stiger i level, få +4 Multicast permanent.",
+        "Når du stiger i level, få +4 Multicast permanent og +25 skade."
+      ]
+    },
+    "lapis_lazuli": {
+      "name": "Lapis Lazuli",
+      "texts": [
+        "Ved aktivering: Giv dine andre Måne-genstande +2 skade permanent.",
+        "Ved aktivering: Giv dine andre Måne-genstande +4 skade permanent.",
+        "Ved aktivering: Giv dine andre Måne-genstande +6 skade permanent.",
+        "Ved aktivering: Giv dine andre Måne-genstande +6 skade permanent og +3% Kritisk træf-chance."
+      ]
+    },
+    "high_blade": {
+      "name": "Højklinge",
+      "texts": [
+        "Kampstart: Reducér nedkøling med 0,2 sek permanent for hver Måne-genstand.",
+        "Kampstart: Reducér nedkøling med 0,4 sek permanent for hver Måne-genstand.",
+        "Kampstart: Få +5 skade permanent for hver Måne-genstand.",
+        "Kampstart: Få +10 skade permanent for hver Måne-genstand."
+      ]
+    },
+    "moonstone": {
+      "name": "Månesten",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +2 skade permanent for hver Måne-genstand.",
+        "Kampstart: Få +4 skade permanent for hver Måne-genstand."
+      ]
+    },
+    "moonveil": {
+      "name": "Måneslør",
+      "texts": [
+        "Kampstart: Giv dine Måne-genstande +1 bonus-Multicast.",
+        "Kampstart: Giv dine Måne-genstande +2 bonus-Multicast.",
+        "Kampstart: Giv dine Måne-genstande +4 bonus-Multicast.",
+        "Kampstart: Giv dine Måne-genstande +4 Multicast permanent."
+      ]
+    },
+    "bone_club": {
+      "name": "Knoglekølle",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Få +3 skade permanent.",
+        "Ved aktivering: Få +6 skade permanent."
+      ]
+    },
+    "regular_bow": {
+      "name": "Almindelig Bue",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +3 skade.",
+        "Kampstart: Hvis dette er din eneste genstand, få +10 skade og +3 Multicast permanent."
+      ]
+    },
+    "regular_goat": {
+      "name": "Uovervindelig Bue"
+    },
+    "sturdy_shield": {
+      "name": "Solidt Skjold",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få +10 Skjold permanent.",
+        "Kampstart og ved aktivering: Få +10 Skjold permanent."
+      ]
+    },
+    "chopper": {
+      "name": "Hugger",
+      "texts": [
+        "Kampstart: Giv dine Økser +4 skade permanent.",
+        "Kampstart: Giv dine Økser +8 skade permanent.",
+        "Kampstart: Giv dine Økser +16 skade permanent og +10% Kritisk træf-chance.",
+        "Ved aktivering: Giv dine Økser +16 skade og +10% Kritisk træf-chance permanent."
+      ]
+    },
+    "novice_blade": {
+      "name": "Begyndersværd",
+      "texts": [
+        "",
+        "",
+        "Ved aktivering: Ødelæg 40% af fjendens Skjold.",
+        "Ved aktivering: Ødelæg 80% af fjendens Skjold."
+      ]
+    },
+    "spyglass": {
+      "name": "Kikkert",
+      "texts": [
+        "Ved aktivering: Giv tilstødende genstande +5% Kritisk træf-chance permanent.",
+        "Ved aktivering: Giv tilstødende genstande +10% Kritisk træf-chance permanent.",
+        "Ved aktivering: Giv tilstødende genstande +20% Kritisk træf-chance permanent.",
+        "Ved aktivering: Giv tilstødende genstande +40% Kritisk træf-chance permanent og +10 skade."
+      ]
+    },
+    "sharpsteel": {
+      "name": "Hærdet Stål",
+      "texts": [
+        "Ved Kritisk træf: Få +1 skade permanent.",
+        "Ved Kritisk træf: Få +2 skade permanent.",
+        "Ved Kritisk træf: Få +4 skade permanent.",
+        "Ved Kritisk træf: Giv dine genstande +5 skade permanent."
+      ]
+    },
+    "spikey_mace": {
+      "name": "Pigget Kølle",
+      "texts": [
+        "Kampstart: Få +5 skade permanent for hver Kølle.",
+        "Kampstart: Få +10 skade permanent for hver Kølle.",
+        "Kampstart: Få +15 skade permanent og +3% Kritisk træf-chance for hver Kølle.",
+        "Kampstart: Få +20 skade permanent og +6% Kritisk træf-chance for hver Kølle."
+      ]
+    },
+    "brass_knife": {
+      "name": "Messingkniv",
+      "texts": [
+        "Ved aktivering: Få +5 guld og reducer dette med 1.",
+        "Ved aktivering: Få +8 guld og reducer dette med 1.",
+        "Ved aktivering: Få +12 guld og +2 indkomst, reducer derefter værdierne med 1.",
+        "Ved aktivering: Få +15 guld og +4 indkomst, reducer derefter værdierne med 1."
+      ]
+    },
+    "hunter_s_tome": {
+      "name": "Jægerens Bog",
+      "texts": [
+        "Ved aktivering: Få +1 skade permanent.",
+        "Ved aktivering: Få +2 skade permanent.",
+        "Ved aktivering: Få +3 skade permanent og +5% Kritisk træf-chance.",
+        "Ved aktivering: Få +6 skade permanent og +10% Kritisk træf-chance."
+      ]
+    },
+    "sword_techniques": {
+      "name": "Sværdteknikker",
+      "texts": [
+        "Ved aktivering: Giv Sværdet nedenunder +3 skade permanent og +5% Kritisk træf-chance.",
+        "Ved aktivering: Giv Sværdet nedenunder +6 skade permanent og +10% Kritisk træf-chance.",
+        "Ved aktivering: Giv Sværdet nedenunder +10 skade permanent og +15% Kritisk træf-chance.",
+        "Ved aktivering: Giv alle dine Sværd +20 skade permanent og +20% Kritisk træf-chance."
+      ]
+    },
+    "how_to_grow": {
+      "name": "Vækstens Kunst",
+      "texts": [
+        "Ved aktivering: Giv Elvergenstanden til højre +3 skade permanent.",
+        "Ved aktivering: Giv Elvergenstanden til højre +6 skade permanent.",
+        "Ved aktivering: Giv Elvergenstanden til højre +12 skade permanent.",
+        "Ved aktivering: Giv alle dine Elvergenstande +12 skade permanent."
+      ]
+    },
+    "modern_archery": {
+      "name": "Moderne Bueskydning",
+      "texts": [
+        "Ved aktivering: Giv Buen til venstre +1 Multicast permanent.",
+        "Ved aktivering: Giv Buen til venstre +2 Multicast permanent.",
+        "Ved aktivering: Giv alle dine Buer +3 Multicast permanent.",
+        "Ved aktivering: Giv alle dine Buer +6 Multicast permanent og +10 skade."
+      ]
+    },
+    "goblet": {
+      "name": "Bæger",
+      "texts": [
+        "Ved Daggry: Øg salgsværdien med +15.",
+        "Ved Daggry: Øg salgsværdien med +30.",
+        "Ved Daggry: Øg salgsværdien med +60 og få +15 guld.",
+        "Ved Daggry: Øg salgsværdien med +120 og få +30 guld."
+      ]
+    },
+    "goblet_midas": {
+      "name": "Midas' Bæger",
+      "texts": [
+        "Hver dag: Øg salgsværdien med +15. Kampstart: Få skade svarende til salgsværdien.",
+        "Hver dag: Øg salgsværdien med +30. Kampstart: Få skade svarende til salgsværdien.",
+        "Hver dag: Øg salgsværdien med +60 og få +15 guld. Kampstart: Få skade svarende til salgsværdien.",
+        "Hver dag: Øg salgsværdien med +120 og få +30 guld. Kampstart: Få skade svarende til salgsværdien."
+      ]
+    },
+    "log": {
+      "name": "Træstamme",
+      "rarity": "almindelig",
+      "texts": [
+        "Det er bare en træstamme.",
+        "Det er en ret tyk træstamme.",
+        "Det er en seriøst KÆMPE TRÆSTAMME.",
+        "Ved aktivering: Giv 1000 bonus-skade. Bliv stammet, knægt."
+      ]
+    },
+    "mace_study": {
+      "name": "Køllestudier",
+      "texts": [
+        "Ved aktivering: Giv Køllen nedenunder +1 bonus-Multicast.",
+        "Ved aktivering: Giv Køllen nedenunder +2 bonus-Multicast.",
+        "Ved aktivering: Giv Køllen nedenunder +4 bonus-Multicast og +3 skade permanent.",
+        "Ved aktivering: Giv alle dine Køller +4 Multicast og +3 skade permanent."
+      ]
+    },
+    "lifeguard": {
+      "name": "Livvagt",
+      "texts": [
+        "Ved aktivering: Fjern 2 af hver svækkelse.",
+        "Ved aktivering: Fjern 5 af hver svækkelse.",
+        "Ved aktivering: Fjern 10 af hver svækkelse.",
+        "Ved aktivering: Fjern 30 af hver svækkelse."
+      ]
+    },
+    "noble_spear": {
+      "name": "Adelsspyd",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Få permanent +50 skade.",
+        "Kampstart og ved aktivering: Få permanent +50 skade."
+      ]
+    },
+    "hook": {
+      "name": "Krog",
+      "texts": [
+        "Ved Kritisk træf: Få +2 guld.",
+        "Ved Kritisk træf: Få +4 guld.",
+        "Ved Kritisk træf: Få +6 guld.",
+        "Ved Kritisk træf: Få 2 bægre."
+      ]
+    },
+    "tome_of_blades": {
+      "name": "Dolkens Testamente",
+      "texts": [
+        "Kampstart: Hvis du har mindst 3 Dolke, få +4 bonus-Multicast.",
+        "Kampstart: Hvis du har mindst 3 Dolke, få +8 bonus-Multicast.",
+        "Kampstart: Hvis du har mindst 3 Dolke, få +16 bonus-Multicast.",
+        "Kampstart: Hvis du har mindst 3 Dolke, aktivér denne uendeligt."
+      ]
+    },
+    "bulwark": {
+      "name": "Bolværk",
+      "texts": [
+        "Ved aktivering: Få +1 Skjold permanent.",
+        "Ved aktivering: Få +2 Skjold permanent.",
+        "Ved aktivering: Få +4 Skjold permanent.",
+        "Ved aktivering: Få +8 Skjold permanent. Kampstart: Aktivér denne 3 gange."
+      ]
+    },
+    "nugget": {
+      "name": "Messingskjold",
+      "texts": [
+        "For hver 3 aktiveringer: Få +2 guld.",
+        "For hver 3 aktiveringer: Få +4 guld.",
+        "For hver 3 aktiveringer: Få +4 guld og +1 indkomst.",
+        "Ved aktivering: Få +4 guld og +1 indkomst."
+      ]
+    },
+    "woodchopping": {
+      "name": "Brændehugning",
+      "texts": [
+        "Ved aktivering: Giv dine Økser +3 skade permanent for hver unik Økse.",
+        "Ved aktivering: Giv dine Økser +6 skade permanent for hver unik Økse.",
+        "Ved aktivering: Giv dine Økser +12 skade permanent for hver unik Økse.",
+        "Ved aktivering: Giv dine Økser +24 skade permanent og +5% Kritisk træf-chance for hver unik Økse."
+      ]
+    },
+    "conjure_spear": {
+      "name": "Fremkald Spyd",
+      "texts": [
+        "Ved aktivering: Få 1 ren kopi af Spyddet nedenunder.",
+        "Ved aktivering: Få 2 rene kopier af Spyddet nedenunder.",
+        "Ved aktivering: Få 3 rene kopier af Spyddet nedenunder.",
+        "Ved aktivering: Få 6 rene kopier af Spyddet nedenunder."
+      ]
+    },
+    "midas_diary": {
+      "name": "Midas' Dagbog",
+      "texts": [
+        "Når denne eller en Dolk aktiveres: Få +1 guld.",
+        "Når denne eller en Dolk aktiveres: Få +2 guld.",
+        "Når denne eller en Dolk aktiveres: Få +3 guld og +1 indkomst.",
+        "Når denne eller en Dolk aktiveres: Få +6 guld og +2 indkomst."
+      ]
+    },
+    "razorleaf": {
+      "name": "Razorblad",
+      "texts": [
+        "Når en anden Elver-genstand aktiveres, fjern 1 sekund fra denne genstands nuværende nedkøling.",
+        "Når en anden Elver-genstand aktiveres, fjern 2 sekunder fra denne genstands nuværende nedkøling.",
+        "Når en anden Elver-genstand aktiveres, aktivér denne og få +1 bonusskade.",
+        "Når en anden Elver-genstand aktiveres, aktivér denne og få +1 skade permanent."
+      ]
+    },
+    "toxins": {
+      "name": "Giftstoffer",
+      "texts": [
+        "Ved aktivering: Aktivér Gift på fjenden.",
+        "Ved aktivering: Aktivér Gift på fjenden to gange.",
+        "Ved aktivering: Påfør Gift-skade på fjenden tre gange.",
+        "Ved aktivering: Påfør Gift-skade på fjenden fire gange."
+      ]
+    },
+    "mythic_rod": {
+      "name": "Mytisk Stav",
+      "texts": [
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, få +5 skade permanent.",
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, få +10 skade permanent.",
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, få +15 skade permanent.",
+        "Ved aktivering: Få +30 skade permanent og +5% Kritisk træf-chance."
+      ]
+    },
+    "mythic_bonk": {
+      "name": "Smadringsstav"
+    },
+    "time_pendant": {
+      "name": "Tidspendant",
+      "texts": [
+        "Ved aktivering: Fjern 1 sek. nedkøling fra genstanden nedenunder.",
+        "Ved aktivering: Fjern 2 sek. nedkøling fra genstanden nedenunder.",
+        "Ved aktivering: Fjern 4 sek. nedkøling fra genstanden nedenunder.",
+        "Ved aktivering: Aktivér genstanden nedenunder."
+      ]
+    },
+    "treasure_chest": {
+      "name": "Skattekiste",
+      "texts": [
+        "Når solgt: Få 2 bægre.",
+        "Når solgt: Få 4 bægre.",
+        "Når solgt: Få 8 bægre.",
+        "Når solgt: Få 8 bægre, 40 guld og 40 indkomst."
+      ]
+    },
+    "dream_catcher": {
+      "name": "Drømmefanger",
+      "texts": [
+        "Ved aktivering: Reducér nedkølingen på genstanden ovenover med 5% permanent.",
+        "Ved aktivering: Reducér nedkølingen på genstanden ovenover med 10% permanent.",
+        "Ved aktivering: Reducér nedkølingen på genstanden ovenover med 15% permanent.",
+        "Ved aktivering: Sæt permanent nedkølingen på genstanden ovenover til 1 sek."
+      ]
+    },
+    "wardbinder": {
+      "name": "Forsegler",
+      "texts": [
+        "Ved aktivering: Aktivér tilstødende Skjolde.",
+        "Ved aktivering: Aktivér tilstødende Skjolde to gange.",
+        "Ved aktivering: Aktivér tilstødende Skjolde 4 gange.",
+        "Ved aktivering: Aktivér alle dine Skjolde 6 gange."
+      ]
+    },
+    "nature_s_call": {
+      "name": "Naturens Kald",
+      "texts": [
+        "Ved aktivering: Giv genstanden nedenunder +1 bonus-Multicast.",
+        "Ved aktivering: Giv genstanden nedenunder +2 bonus-Multicast.",
+        "Ved aktivering: Giv genstanden nedenunder +3 bonus-Multicast.",
+        "Ved aktivering: Giv genstanden nedenunder +4 Multicast permanent."
+      ]
+    },
+    "life_essence": {
+      "name": "Dragekugle",
+      "texts": [
+        "Ved aktivering: Få +50 maks HP permanent. (Kan give Kritisk træf!)",
+        "Ved aktivering: Få +100 maks HP permanent. (Kan give Kritisk træf!)",
+        "Ved aktivering: Få +200 maks HP permanent. (Kan give Kritisk træf!)",
+        "Ved aktivering: Få +400 maks HP permanent og +8 guld. (Kan give Kritisk træf!)"
+      ]
+    },
+    "sagon_yorb": {
+      "name": "Sagon Yorb"
+    },
+    "nightquill": {
+      "name": "Nattefjer",
+      "texts": [
+        "Dine Kampstartseffekter aktiveres 1 ekstra gang.",
+        "Dine Kampstartseffekter aktiveres 2 ekstra gange.",
+        "Dine Kampstartseffekter aktiveres 3 ekstra gange.",
+        "Dine Kampstartseffekter aktiveres 6 ekstra gange."
+      ]
+    },
+    "grindquill": {
+      "name": "Grindquill"
+    },
+    "astral_hammer": {
+      "name": "Astralhammer",
+      "texts": [
+        "Kampstart: Hvis du har mindst 4 Køller, sænk nedkølingen til 1 sekund.",
+        "Kampstart: Hvis du har mindst 4 Køller, sænk nedkølingen til 0,5 sek.",
+        "Kampstart: Sænk nedkølingen til 0,5 sek. og få +3 skade pr. Kølle.",
+        "Kampstart: Få +50 skade og aktivér denne uendeligt."
+      ]
+    },
+    "warhorn": {
+      "name": "Krigshorn",
+      "texts": [
+        "Ved aktivering: Giv tilstødende genstande bonusskade svarende til deres Kritisk træf-chance.",
+        "Ved aktivering: Giv tilstødende genstande bonusskade svarende til det dobbelte af deres Kritisk træf-chance.",
+        "Ved aktivering: Giv tilstødende genstande bonusskade svarende til 4 gange deres Kritisk træf-chance.",
+        "Ved aktivering: Giv alle dine genstande bonusskade svarende til 6 gange deres Kritisk træf-chance."
+      ]
+    },
+    "lost_fragment": {
+      "name": "Prisme",
+      "texts": [
+        "Ved aktivering: Giv genstanden ovenover +1 bonus-Multicast og forøg denne genstands nedkøling med 4 sek.",
+        "Ved aktivering: Giv genstanden ovenover +1 bonus-Multicast og forøg denne genstands nedkøling med 2 sek.",
+        "Ved aktivering: Giv genstanden ovenover +1 bonus-Multicast.",
+        "Ved aktivering: Giv genstanden ovenover +1 Multicast permanent."
+      ]
+    },
+    "trigem": {
+      "name": "Mangfoldighedens Sten",
+      "texts": [
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, giv dine genstande +5 skade permanent.",
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, giv dine genstande +10 skade permanent.",
+        "Ved aktivering: Hvis alle dine genstandes Typer er unikke, giv dine genstande +20 skade permanent.",
+        "Ved aktivering: Giv dine genstande +40 skade permanent og +15% Kritisk træf-chance."
+      ]
+    },
+    "cobalt_spear": {
+      "name": "Koboltspyd",
+      "texts": [
+        "Træk Spyd hertil for at fortære dem og få deres skade og Kritisk træf permanent.",
+        "Træk Spyd hertil for at fortære dem og få det dobbelte af deres skade og Kritisk træf permanent.",
+        "Træk Spyd hertil for at fortære dem og få 4 gange deres skade og Kritisk træf permanent.",
+        "Træk Spyd hertil for at fortære dem og få 8 gange deres skade og Kritisk træf permanent."
+      ]
+    },
+    "warrior_shield": {
+      "name": "Krigerskjold",
+      "texts": [
+        "Når du får Skjold, giv 50 skade.",
+        "Når du får Skjold, giv 100 skade.",
+        "Når du får Skjold, få 50 ekstra Skjold og giv 200 skade.",
+        "Når du får Skjold, få 200 ekstra Skjold og giv 400 skade."
+      ]
+    },
+    "anvil": {
+      "name": "Ambolt",
+      "texts": [
+        "Ved aktivering: Få +1 jernstak pr. Sværd. Ved 20 stakke: Få et tilfældigt Smedet Sværd.",
+        "Ved aktivering: Få +2 jernstakke pr. Sværd. Ved 20 stakke: Få et tilfældigt Smedet Sværd.",
+        "Ved aktivering: Få +3 jernstakke pr. Sværd. Ved 20 stakke: Få et tilfældigt Smedet Sværd.",
+        "Ved aktivering: Få et tilfældigt Smedet Sværd."
+      ]
+    },
+    "cutlass": {
+      "name": "Huggert",
+      "texts": [
+        "Når du får guld under kamp, få dobbelt så meget skade permanent.",
+        "Når du får guld under kamp, få 4 gange så meget skade permanent.",
+        "Når du får guld under kamp, få 4 gange så meget skade permanent og +2 guld.",
+        "Når du får guld under kamp, få 6 gange så meget skade permanent og +4 guld."
+      ]
+    },
+    "astralis": {
+      "name": "Astralis",
+      "rarity": "smedet",
+      "texts": [
+        "Kampstart: Giv dine Sværd +1 bonus-Multicast.",
+        "Kampstart: Giv dine Sværd +2 bonus-Multicast.",
+        "Kampstart: Giv dine Sværd +4 bonus-Multicast.",
+        "Kampstart: Giv dine Sværd +4 Multicast permanent."
+      ]
+    },
+    "a_thousand_cuts": {
+      "name": "Tusind Snit",
+      "rarity": "smedet",
+      "texts": [
+        "Når et andet Sværd aktiveres, aktivér denne.",
+        "Når et andet Sværd aktiveres, aktivér denne to gange.",
+        "Når et andet Sværd aktiveres, aktivér denne 4 gange.",
+        "Kampstart: Få +10 skade permanent og aktivér denne uendeligt."
+      ]
+    },
+    "black_rose": {
+      "name": "Sort Rose",
+      "rarity": "smedet",
+      "texts": [
+        "Kampstart: Giv dine Sværd +100% bonus-Kritisk træf-chance og +20 bonusskade.",
+        "Kampstart: Giv dine Sværd +200% bonus-Kritisk træf-chance og +40 bonusskade.",
+        "Kampstart: Giv dine Sværd +400% bonus-Kritisk træf-chance og +80 bonusskade.",
+        "Kampstart: Giv dine Sværd +80 skade permanent og +400% Kritisk træf-chance."
+      ]
+    },
+    "harbinger": {
+      "name": "Varsleren",
+      "rarity": "smedet",
+      "texts": [
+        "",
+        "",
+        "Kampstart: Aktivér denne.",
+        "Kampstart: Aktivér denne to gange."
+      ]
+    },
+    "molten_core": {
+      "name": "Jordens Kerne",
+      "rarity": "smedet",
+      "texts": [
+        "Kampstart: Giv dine Sværd +10 bonus-Ild.",
+        "Kampstart: Giv dine Sværd +20 bonus-Ild.",
+        "Kampstart: Giv dine Sværd +40 bonus-Ild.",
+        "Kampstart: Giv dine Sværd permanent +40 Ild."
+      ]
+    },
+    "home_brew": {
+      "name": "Hjemmebryg",
+      "rarity": "særlig",
+      "texts": [
+        "Har tilfældige egenskaber.",
+        "Har tilfældige egenskaber.",
+        "Har enormt mange egenskaber...",
+        "Har helt ufatteligt mange egenskaber..."
+      ]
+    },
+    "jade": {
+      "name": "Jade",
+      "rarity": "særlig",
+      "texts": [
+        "Ved aktivering: Giv dine Giftgenstande +1 Gift permanent.",
+        "Ved aktivering: Giv dine Giftgenstande +2 Gift permanent.",
+        "Ved aktivering: Giv dine Giftgenstande +4 Gift permanent.",
+        "Ved aktivering: Giv dine genstande +8 Gift permanent."
+      ]
+    },
+    "icicle": {
+      "name": "Istap",
+      "rarity": "særlig",
+      "texts": [
+        "Ved aktivering: Frys en tilfældig fjendtlig genstand i 2 sek.",
+        "Ved aktivering: Frys 2 tilfældige fjendtlige genstande i 2 sek.",
+        "Ved aktivering: Frys 3 tilfældige fjendtlige genstande i 2 sek.",
+        "Ved aktivering: Frys alle fjendtlige genstande i 2 sek."
+      ]
+    },
+    "mimic_rod": {
+      "name": "Mimikstav",
+      "rarity": "særlig",
+      "texts": [
+        "Ved aktivering: Få en kopi af genstanden ovenover.",
+        "Ved aktivering: Få 2 kopier af genstanden ovenover.",
+        "Ved aktivering: Få 3 kopier af genstanden ovenover.",
+        "Ved aktivering: Få 4 kopier af genstanden ovenover."
+      ]
+    },
+    "cursed_garnet": {
+      "name": "Forbandet Ædelsten",
+      "rarity": "forbandet",
+      "texts": [
+        "Kampstart: Få 2 tilfældige Mørke-genstande.",
+        "Kampstart: Få 4 tilfældige Mørke-genstande.",
+        "Kampstart: Få 6 tilfældige Mørke-genstande.",
+        "Kampstart: Få 6 tilfældige Mørke- eller Forbandede genstande."
+      ]
+    },
+    "cursed_tiara": {
+      "name": "Forbandet Tiara",
+      "rarity": "forbandet",
+      "texts": [
+        "Kampstart: Få +5 bonus-Multicast.",
+        "Kampstart: Få +10 bonus-Multicast.",
+        "Kampstart: Få +15 bonus-Multicast.",
+        "Kampstart: Få permanent +15 Multicast."
+      ]
+    },
+    "dark_orb": {
+      "name": "Forbandet kugle",
+      "rarity": "forbandet",
+      "texts": [
+        "Kampstart: Aktivér dine Mørke-genstande. (undtagen Mørk Halskæde)",
+        "Kampstart: Aktivér dine Mørke-genstande to gange. (undtagen Mørk Halskæde)",
+        "Kampstart: Aktivér dine Mørke-genstande 3 gange. (undtagen Mørk Halskæde)",
+        "Kampstart: Aktivér dine Mørke-genstande 4 gange."
+      ]
+    },
+    "the_pyramid": {
+      "name": "Forbandet artefakt",
+      "rarity": "forbandet",
+      "texts": [
+        "Kampstart: Giv genstanden til højre permanent en tilfældig svækkelse.",
+        "Kampstart: Giv genstanden til højre permanent 2 tilfældige svækkelser.",
+        "Kampstart: Giv genstanden til højre permanent 4 tilfældige svækkelser.",
+        "Kampstart: Giv genstanden til højre permanent 8 tilfældige svækkelser."
+      ]
+    },
+    "cursed_shield": {
+      "name": "Forbandet Skjold",
+      "rarity": "forbandet",
+      "texts": [
+        "Kampstart: Få permanent +4 Multicast.",
+        "Kampstart: Få permanent +8 Multicast.",
+        "Kampstart: Få permanent +16 Multicast og +30 Skjold.",
+        "Kampstart: Få Skjold svarende til denne genstands Multicast."
+      ]
+    }
+  },
+  "potions": {
+    "charge_potion": {
+      "name": "Opladningseliksir",
+      "texts": [
+        "Giv en genstand +1 maks-Ladning permanent."
+      ]
+    },
+    "luck_potion": {
+      "name": "Flydende held",
+      "texts": [
+        "Få +3% held."
+      ]
+    },
+    "starlight_potion": {
+      "name": "Stjernelys",
+      "texts": [
+        "Opgradér en 0-stjernet genstand til en 1-stjernet genstand."
+      ]
+    },
+    "luck_tonic": {
+      "name": "Heldig Drik",
+      "texts": [
+        "Få +1% held."
+      ]
+    },
+    "vaultkeeper_potion": {
+      "name": "Skatmesterens Eliksir",
+      "texts": [
+        "Få +20 guld, +10 indkomst og +8 XP."
+      ]
+    },
+    "gold_plating": {
+      "name": "Forgyldning",
+      "texts": [
+        "Brug på en genstand for at fordoble dens salgsværdi."
+      ]
+    },
+    "holy_water": {
+      "name": "Helligt Vand",
+      "texts": [
+        "Få +15000 maks HP."
+      ]
+    },
+    "candy_blueberry_burst": {
+      "name": "Blåbær-Eksplosion",
+      "texts": [
+        "Brug for at få {stat} billigere rerolls og forbedre dit fremtidige Slik."
+      ]
+    },
+    "candy_caramel": {
+      "name": "Karamel",
+      "texts": [
+        "Brug på en genstand for at give den +{stat} Heling og forbedre dit fremtidige Slik."
+      ]
+    },
+    "candy_cherry_bite": {
+      "name": "Kirsebærslik",
+      "texts": [
+        "Brug på en genstand for at give den +{stat} skade og forbedre dit fremtidige Slik."
+      ]
+    },
+    "candy_liquorice": {
+      "name": "Lakridsbolche",
+      "texts": [
+        "Brug på en genstand for at give den +{stat} Skjold og forbedre dit fremtidige Slik."
+      ]
+    },
+    "candy_mint_drop": {
+      "name": "Pebermynte",
+      "texts": [
+        "Brug på livsbjælken for at få +{stat} maks HP og forbedre dit fremtidige Slik."
+      ]
+    },
+    "candy_sunburst": {
+      "name": "Appelsinslik",
+      "texts": [
+        "Brug på en genstand for at give den +{stat}% Kritisk træf-chance og forbedre dit fremtidige Slik."
+      ]
+    },
+    "shock_vial": {
+      "name": "Stødflaske",
+      "texts": [
+        "Brug på en genstand for at give den +1 Stød."
+      ]
+    },
+    "shock_potion": {
+      "name": "Stød Eliksir",
+      "texts": [
+        "Brug på en genstand for at give den +3 Stød."
+      ]
+    },
+    "thunder_potion": {
+      "name": "Torden Eliksir",
+      "texts": [
+        "Brug for permanent at øge Stødskade med +20."
+      ]
+    },
+    "wrath_potion": {
+      "name": "Vredeseliksir",
+      "texts": [
+        "Brug på en genstand for at give den +8 skade."
+      ]
+    },
+    "precision_flask": {
+      "name": "Præcisions- kolbe",
+      "texts": [
+        "Brug på en genstand for at give den +25% Kritisk træf-chance."
+      ]
+    },
+    "mirror_elixir": {
+      "name": "Spejleliksir",
+      "texts": [
+        "Brug på en genstand for at få en almindelig kopi af den."
+      ]
+    },
+    "ink": {
+      "name": "Blæk",
+      "texts": [
+        "Brug på en genstand for at sætte dens nedkøling til 100 sekunder. Hvis den bruges på et tomt felt, fjernes dens felt-bonus."
+      ]
+    },
+    "time_tonic": {
+      "name": "Tidstonic",
+      "texts": [
+        "Brug på en genstand for at give den -0,5 sek. nedkøling."
+      ]
+    },
+    "flask_of_venom": {
+      "name": "Giftflaske",
+      "texts": [
+        "Brug på en genstand for at give den +2 Gift."
+      ]
+    },
+    "fire_bottle": {
+      "name": "Ildflaske",
+      "texts": [
+        "Brug på en genstand for at give den +2 Ild."
+      ]
+    },
+    "blood_flask": {
+      "name": "Blod",
+      "texts": [
+        "Brug på en genstand for at give den +1 Blødning."
+      ]
+    },
+    "crownforge_brew": {
+      "name": "Ultimativ Eliksir",
+      "texts": [
+        "Brug på en 2-stjernet genstand for at opgradere den til 3 stjerner."
+      ]
+    },
+    "royal_drops": {
+      "name": "Kongelige Dråber",
+      "texts": [
+        "Brug på en genstand i butikken for at få tre kopier af den."
+      ]
+    },
+    "fury_potion": {
+      "name": "Skarphedsolie",
+      "texts": [
+        "Brug på en genstand for at give den +4 skade og +15% Kritisk træf-chance."
+      ]
+    },
+    "potion_of_appearance": {
+      "name": "Fremkaldelses- eliksir",
+      "texts": [
+        "Brug på en genstand for at øge chancen for at finde den i butikken."
+      ]
+    },
+    "potion_of_experience": {
+      "name": "Erfaringseliksir",
+      "texts": [
+        "Brug for at få +20 XP."
+      ]
+    },
+    "lesser_health_potion": {
+      "name": "Mindre Livseliksir",
+      "texts": [
+        "Brug for at få +30 maks HP."
+      ]
+    },
+    "lesser_crit_potion": {
+      "name": "Mindre Kritisk Eliksir",
+      "texts": [
+        "Brug på en genstand for at give den +3% Kritisk træf-chance."
+      ]
+    },
+    "lesser_damage_potion": {
+      "name": "Mindre Skadeeliksir",
+      "texts": [
+        "Brug på en genstand for at give den +1 skade."
+      ]
+    },
+    "lesser_heal_potion": {
+      "name": "Mindre Helingseliksir",
+      "texts": [
+        "Brug på en genstand for at give den +1 Heling."
+      ]
+    },
+    "lesser_shield_potion": {
+      "name": "Mindre Skjoldeliksir",
+      "texts": [
+        "Brug på en genstand for at give den +1 Skjold."
+      ]
+    },
+    "lesser_xp_potion": {
+      "name": "Mindre XP-eliksir",
+      "texts": [
+        "Brug for at få +4 XP."
+      ]
+    },
+    "lesser_gold_potion": {
+      "name": "Mindre Guldeliksir",
+      "texts": [
+        "Brug for at få +4 guld."
+      ]
+    },
+    "lesser_cloud_potion": {
+      "name": "Mindre Skyeliksir",
+      "texts": [
+        "Brug for at få +1 billigere genrulning."
+      ]
+    },
+    "value_potion": {
+      "name": "Værdieliksir",
+      "texts": [
+        "Brug på en genstand i butikken for at bytte denne Eliksir til den genstand."
+      ]
+    },
+    "excellence_flask": {
+      "name": "Enestående Væske",
+      "texts": [
+        "Brug for at få +10 indkomst."
+      ]
+    },
+    "fortitude_potion": {
+      "name": "Styrkeeliksir",
+      "texts": [
+        "Brug for at få +400 maks HP."
+      ]
+    },
+    "burn_vial": {
+      "name": "Ildflaske",
+      "texts": [
+        "Brug på en genstand for at give den +1 Ild."
+      ]
+    },
+    "cloud_in_a_vial": {
+      "name": "Sky på Flaske",
+      "texts": [
+        "Brug for at få 3 gratis genrulninger."
+      ]
+    },
+    "crit_vial": {
+      "name": "Kritflaske",
+      "texts": [
+        "Brug på en genstand for at give den +10% Kritisk træf-chance."
+      ]
+    },
+    "damage_vial": {
+      "name": "Skadeflaske",
+      "texts": [
+        "Brug på en genstand for at give den +3 skade."
+      ]
+    },
+    "experience_vial": {
+      "name": "Erfaringsflaske",
+      "texts": [
+        "Brug for at få +12 XP."
+      ]
+    },
+    "gold_vial": {
+      "name": "Guldflaske",
+      "texts": [
+        "Brug for at få +8 guld."
+      ]
+    },
+    "health_vial": {
+      "name": "Livsflaske",
+      "texts": [
+        "Brug for at få +150 maks HP."
+      ]
+    },
+    "heal_vial": {
+      "name": "Helingsflaske",
+      "texts": [
+        "Brug på en genstand for at give den +3 Heling."
+      ]
+    },
+    "poison_vial": {
+      "name": "Giftflaske",
+      "texts": [
+        "Brug på en genstand for at give den +1 Gift."
+      ]
+    },
+    "shield_vial": {
+      "name": "Skjoldflaske",
+      "texts": [
+        "Brug på en genstand for at give den +3 Skjold."
+      ]
+    },
+    "time_vial": {
+      "name": "Tidsflaske",
+      "texts": [
+        "Brug på en genstand for at give den -0,2 sek. nedkøling."
+      ]
+    },
+    "morph_vial": {
+      "name": "Forvandlingsflaske",
+      "texts": [
+        "Brug på en genstand for at forvandle den til en tilfældig genstand af samme sjældenhed. (bevarer stjerneniveau)"
+      ]
+    },
+    "morph_potion": {
+      "name": "Forvandlingseliksir",
+      "texts": [
+        "Brug på en genstand for at forvandle den til en tilfældig genstand. (bevarer stjerneniveau)"
+      ]
+    },
+    "beetle_potion": {
+      "name": "Billeeliksir",
+      "texts": [
+        "Brug for at få +20 guld."
+      ]
+    },
+    "cloud_in_a_bottle": {
+      "name": "Sky i en Beholder",
+      "texts": [
+        "Brug for at få 8 gratis genrulninger."
+      ]
+    },
+    "iron_potion": {
+      "name": "Jerneliksir",
+      "texts": [
+        "Brug på en genstand for at give den +8 Skjold."
+      ]
+    },
+    "jungleblood": {
+      "name": "Jungleblod",
+      "texts": [
+        "Brug på en genstand for at give den +8 Gift."
+      ]
+    },
+    "liquid_knowledge": {
+      "name": "Flydende Viden",
+      "texts": [
+        "Brug for at få et level."
+      ]
+    },
+    "mending_serum": {
+      "name": "Helende Serum",
+      "texts": [
+        "Brug på en genstand for at give den +8 Heling."
+      ]
+    },
+    "phantom_brew": {
+      "name": "Fantombryg",
+      "texts": [
+        "Brug på en genstand for at give den +1 Multicast."
+      ]
+    },
+    "arcane_essence": {
+      "name": "Arkan Essens",
+      "texts": [
+        "Brug på en genstand for at give den Arkan-tagget."
+      ]
+    },
+    "crystal_essence": {
+      "name": "Krystalessens",
+      "texts": [
+        "Brug på en genstand for at give den Krystal-tagget."
+      ]
+    },
+    "elf_essence": {
+      "name": "Elveressens",
+      "texts": [
+        "Brug på en genstand for at give den Elver-tagget."
+      ]
+    },
+    "flame_essence": {
+      "name": "Flammeessens",
+      "texts": [
+        "Brug på en genstand for at give den Flamme-tagget."
+      ]
+    },
+    "dragon_essence": {
+      "name": "Drageessens",
+      "texts": [
+        "Brug på en genstand for at give den Drage-tagget."
+      ]
+    },
+    "fairy_essence": {
+      "name": "Feessens",
+      "texts": [
+        "Brug på en genstand for at give den Fe-tagget."
+      ]
+    },
+    "vampire_essence": {
+      "name": "Vampyressens",
+      "texts": [
+        "Brug på en genstand for at give den Vampyr-tagget."
+      ]
+    },
+    "goblin_essence": {
+      "name": "Goblinessens",
+      "texts": [
+        "Brug på en genstand for at give den Goblin-tagget."
+      ]
+    },
+    "frost_essence": {
+      "name": "Frostessens",
+      "texts": [
+        "Brug på en genstand for at give den Frost-tagget."
+      ]
+    },
+    "holy_essence": {
+      "name": "Hellig Essens",
+      "texts": [
+        "Brug på en genstand for at give den Hellig-tagget."
+      ]
+    },
+    "moon_essence": {
+      "name": "Måneessens",
+      "texts": [
+        "Brug på en genstand for at give den Måne-tagget."
+      ]
+    },
+    "witch_essence": {
+      "name": "Hekseessens",
+      "texts": [
+        "Brug på en genstand for at give den Hekse-tagget."
+      ]
+    },
+    "storm_essence": {
+      "name": "Stormessens",
+      "texts": [
+        "Brug på en genstand for at give den Storm-tagget."
+      ]
+    },
+    "dark_essence": {
+      "name": "Mørkeessens",
+      "texts": [
+        "Brug på en genstand for at give den Mørke-tagget."
+      ]
+    },
+    "rainbow_potion": {
+      "name": "Regnbueeliksir",
+      "texts": [
+        "Brug for at få en garanteret heldig genrulning."
+      ]
+    }
+  }
+}

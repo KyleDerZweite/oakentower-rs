@@ -1,0 +1,26 @@
+{
+  "id": "purple_shard",
+  "display_name": "Purple Shard",
+  "locale_key": "purple_shard",
+  "rarity": "Rare",
+  "tags": ["Shard"],
+  "packs": ["Neutral"],
+  "availability": "duos_only",
+  "star_stats": {
+    "0": {
+      "cost": 5
+    },
+    "1": {
+      "cost": 15
+    },
+    "2": {
+      "cost": 30
+    },
+    "3": {
+      "cost": 60
+    }
+  },
+  "abilities": {
+    "0": "When Passed: Give your teammate +{stat} XP and destroy this."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "astral_hammer",
+  "display_name": "Astral Hammer",
+  "locale_key": "astral_hammer",
+  "rarity": "Legendary",
+  "damage_type": "Melee",
+  "tags": ["Mace"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.5,
+      "cost": 55,
+      "damage": 35,
+      "multicast": 4
+    },
+    "1": {
+      "cooldown": 3.5,
+      "cost": 165,
+      "damage": 70,
+      "multicast": 8
+    },
+    "2": {
+      "cooldown": 3.5,
+      "cost": 330,
+      "damage": 140,
+      "multicast": 16
+    },
+    "3": {
+      "cooldown": 3.5,
+      "cost": 660,
+      "damage": 280,
+      "multicast": 32
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: If you have at least 4 Maces, reduce cooldown to 1 second.",
+    "1": "Start of Combat: If you have at least 4 Maces, reduce cooldown to 0.5 seconds.",
+    "2": "Start of Combat: Reduce cooldown to 0.5 seconds and gain +3 damage per Mace.",
+    "3": "Start of Combat: Gain +50 damage and trigger this infinitely."
+  }
+}

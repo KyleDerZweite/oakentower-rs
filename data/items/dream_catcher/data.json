@@ -1,0 +1,42 @@
+{
+  "id": "dream_catcher",
+  "display_name": "Dream Catcher",
+  "locale_key": "dream_catcher",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "charges": 4,
+      "cooldown": 5.4,
+      "cost": 35,
+      "damage": 0
+    },
+    "1": {
+      "charges": 4,
+      "cooldown": 5.4,
+      "cost": 105,
+      "damage": 0
+    },
+    "2": {
+      "charges": 4,
+      "cooldown": 5.4,
+      "cost": 210,
+      "damage": 0
+    },
+    "3": {
+      "charges": 4,
+      "cooldown": 5.4,
+      "cost": 420,
+      "damage": 0
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Permanently reduce item above's cooldown by 5%.",
+    "1": "On Trigger: Permanently reduce item above's cooldown by 10%.",
+    "2": "On Trigger: Permanently reduce item above's cooldown by 15%.",
+    "3": "On Trigger: Permanently set item above's cooldown to 1s."
+  }
+}

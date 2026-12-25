@@ -1,0 +1,39 @@
+{
+  "id": "twilights_edge",
+  "aliases": ["twilight's_edge", "twilight_s_edge"],
+  "display_name": "Twilight's Edge",
+  "locale_key": "twilight_s_edge",
+  "rarity": "Common",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Dark"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 4.9,
+      "cost": 25,
+      "damage": 45
+    },
+    "1": {
+      "cooldown": 4.9,
+      "cost": 75,
+      "damage": 90
+    },
+    "2": {
+      "cooldown": 4.9,
+      "cost": 150,
+      "damage": 180
+    },
+    "3": {
+      "cooldown": 4.9,
+      "cost": 300,
+      "damage": 360
+    }
+  },
+  "abilities": {
+    "0": "Start of Combat: Permanently gain +7 damage.",
+    "1": "Start of Combat: Permanently gain +14 damage.",
+    "2": "Start of Combat: Permanently gain +28 damage.",
+    "3": "Start of Combat: Permanently gain +100 damage."
+  }
+}

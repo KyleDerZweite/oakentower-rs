@@ -1,0 +1,38 @@
+{
+  "id": "piggy_bank",
+  "display_name": "Piggy Bank",
+  "locale_key": "piggy_bank",
+  "rarity": "Special",
+  "damage_type": "Melee",
+  "tags": ["Artifact"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.2,
+      "cost": 20,
+      "damage": 1
+    },
+    "1": {
+      "cooldown": 3.2,
+      "cost": 60,
+      "damage": 2
+    },
+    "2": {
+      "cooldown": 3.2,
+      "cost": 120,
+      "damage": 4
+    },
+    "3": {
+      "cooldown": 3.2,
+      "cost": 240,
+      "damage": 8
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Increase this item's sell value by 3.",
+    "1": "On Trigger: Increase this item's sell value by 6.",
+    "2": "On Trigger: Increase this item's sell value by 12.",
+    "3": "On Trigger: Increase this item's sell value by 24."
+  }
+}

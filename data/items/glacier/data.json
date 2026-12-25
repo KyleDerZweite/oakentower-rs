@@ -1,0 +1,38 @@
+{
+  "id": "glacier",
+  "display_name": "Glacier",
+  "locale_key": "glacier",
+  "rarity": "Epic",
+  "damage_type": "Melee",
+  "tags": ["Sword"],
+  "packs": ["Frosty"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 2.4,
+      "cost": 35,
+      "damage": 45
+    },
+    "1": {
+      "cooldown": 2.4,
+      "cost": 105,
+      "damage": 90
+    },
+    "2": {
+      "cooldown": 2.4,
+      "cost": 210,
+      "damage": 180
+    },
+    "3": {
+      "cooldown": 2.4,
+      "cost": 420,
+      "damage": 360
+    }
+  },
+  "abilities": {
+    "0": "When a Frosty item triggers, permanently gain +2% Crit chance.",
+    "1": "When a Frosty item triggers, permanently gain +4% Crit chance.",
+    "2": "When a Frosty item triggers, permanently gain +8% Crit and +5 DMG.",
+    "3": "When a Frosty item triggers, permanently gain +16% Crit and +10 DMG."
+  }
+}

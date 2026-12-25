@@ -1,0 +1,42 @@
+{
+  "id": "dragonbone",
+  "display_name": "Dragonbone",
+  "locale_key": "dragonbone",
+  "rarity": "Rare",
+  "damage_type": "Melee",
+  "tags": ["Dagger"],
+  "packs": ["Dragon"],
+  "availability": "shop_pool",
+  "star_stats": {
+    "0": {
+      "cooldown": 3.3,
+      "cost": 35,
+      "crit": 10,
+      "damage": 15
+    },
+    "1": {
+      "cooldown": 3.3,
+      "cost": 105,
+      "crit": 20,
+      "damage": 30
+    },
+    "2": {
+      "cooldown": 3.3,
+      "cost": 210,
+      "crit": 40,
+      "damage": 60
+    },
+    "3": {
+      "cooldown": 3.3,
+      "cost": 420,
+      "crit": 80,
+      "damage": 120
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Deal bonus damage equal to Crit chance.",
+    "1": "On Trigger: Deal bonus damage equal to 2x Crit chance.",
+    "2": "On Trigger: Deal bonus damage equal to 3x Crit chance.",
+    "3": "On Trigger: Deal bonus damage equal to 5x Crit chance."
+  }
+}

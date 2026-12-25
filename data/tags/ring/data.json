@@ -1,0 +1,10 @@
+{
+  "id": "ring",
+  "display_name": "Ring",
+  "item_count": 3,
+  "items": [
+    "silver_ring",
+    "turnbound_ring",
+    "venom_ring"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "dragon_essence",
+  "display_name": "Dragon Essence",
+  "locale_key": "dragon_essence",
+  "consumable_class": "Essence",
+  "type": "Weapon-Buff",
+  "cost": 15,
+  "availability": "shop_pool",
+  "packs": ["Dragon"],
+  "ability": "Use on item to give it the Dragon tag."
+}

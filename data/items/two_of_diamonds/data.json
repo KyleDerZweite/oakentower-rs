@@ -1,0 +1,42 @@
+{
+  "id": "two_of_diamonds",
+  "display_name": "Two of Diamonds",
+  "locale_key": "two_of_diamonds",
+  "rarity": "Special",
+  "damage_type": "Ranged",
+  "tags": ["Card"],
+  "packs": ["Neutral"],
+  "availability": "special",
+  "star_stats": {
+    "0": {
+      "cooldown": 1.6,
+      "cost": 10,
+      "damage": 5,
+      "shield": 30
+    },
+    "1": {
+      "cooldown": 1.6,
+      "cost": 30,
+      "damage": 10,
+      "shield": 60
+    },
+    "2": {
+      "cooldown": 1.6,
+      "cost": 60,
+      "damage": 20,
+      "shield": 120
+    },
+    "3": {
+      "cooldown": 1.6,
+      "cost": 120,
+      "damage": 40,
+      "shield": 240
+    }
+  },
+  "abilities": {
+    "0": "On Trigger: Gain +1 bonus Shield per unique Card.",
+    "1": "On Trigger: Gain +2 bonus Shield per unique Card.",
+    "2": "On Trigger: Gain +4 bonus Shield per unique Card.",
+    "3": "On Trigger: Permanently gain +2 Shield per unique Card."
+  }
+}
