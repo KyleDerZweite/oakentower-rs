@@ -211,6 +211,15 @@ fn build_tower(
         });
     }
 
+    let has_perk = |id: &str| {
+        board
+            .perks
+            .iter()
+            .any(|p| p.trim().eq_ignore_ascii_case(id))
+    };
+    tower.heal_can_crit = has_perk("perk4");
+    tower.shield_can_crit = has_perk("perk6");
+
     // Turnbound Ring has every Type of the items in its tower.
     let tower_types: Vec<String> = board
         .items

@@ -170,7 +170,7 @@ fn warnings_list_everything_the_score_leaves_out() {
     ]);
     board.slots[1] = SlotKind::Frog;
     board.slots[2] = SlotKind::Time;
-    board.perks = ["perk1", "perk4", "perk99"].map(str::to_owned).to_vec();
+    board.perks = ["perk1", "perk12", "perk99"].map(str::to_owned).to_vec();
     let config = SearchConfig {
         seeds: 1,
         finalists: 1,
@@ -190,7 +190,7 @@ fn warnings_list_everything_the_score_leaves_out() {
             "mystery: not in the catalog, only its stats are simulated",
             "slot 1 (frog): effect is not simulated",
             "slot 2 (time): works between fights and is not scored",
-            "perk4: combat effect is not simulated",
+            "perk12: combat effect is not simulated",
             "perk99: unknown perk, ignored",
         ]
     );
@@ -241,13 +241,13 @@ fn invalid_boards_are_rejected() {
 #[test]
 fn a_rotation_perk_still_warns_about_its_other_effects() {
     let mut board = board(vec![item(1, "bone_club", 0, 3.0, 5.0)]);
-    board.perks = ["perk4", "turn_items"].map(str::to_owned).to_vec();
+    board.perks = ["perk12", "turn_items"].map(str::to_owned).to_vec();
     let config = SearchConfig {
         rotation_perks: board.perks.clone(),
         ..quick()
     };
     let found = optimize(&board, &catalog(), &config).unwrap().warnings;
-    let perk = "perk4".to_owned();
+    let perk = "perk12".to_owned();
     assert_eq!(found, [Warning::UnmodelledPerk { perk }]);
 }
 

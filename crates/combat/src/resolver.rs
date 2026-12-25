@@ -17,7 +17,7 @@ use crate::mechanics::cooldown::{
     clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
-    crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
+    BASE_CRIT_MULTIPLIER, crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
 };
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
 use crate::mechanics::healing::{
@@ -1051,6 +1051,24 @@ impl CombatEngine {
         }
     }
 
+    /// Shield of a hit. It can only Crit with the Turtle perk.
+    fn shield_with_crit(&self, owner: Side, shield: f64, is_crit: bool) -> f64 {
+        if is_crit && self.state.tower(owner).shield_can_crit {
+            scale_crit_value(shield, BASE_CRIT_MULTIPLIER)
+        } else {
+            shield
+        }
+    }
+
+    /// Heal of a cast. It can only Crit with the Chosen perk.
+    fn heal_with_crit(&self, owner: Side, heal: f64, is_crit: bool) -> f64 {
+        if is_crit && self.state.tower(owner).heal_can_crit {
+            scale_crit_value(heal, BASE_CRIT_MULTIPLIER)
+        } else {
+            heal
+        }
+    }
+
     /// Launches the projectiles of one cast and returns the cast's Crit multiplier.
     fn execute_ranged_cast(&mut self, payload: &CastPayload) -> f64 {
         let clock = self.state.clock;
@@ -1225,20 +1243,16 @@ impl CombatEngine {
             1.0
         };
 
-        let scale = |v: f64| {
-            if crit.is_crit {
-                scale_crit_value(v, mult)
-            } else {
-                v
-            }
+        // A Crit multiplies damage only. Debuffs, Shield and Heal keep their values.
+        let eff_damage = if crit.is_crit {
+            scale_crit_value(payload.damage, mult)
+        } else {
+            payload.damage
         };
-        let eff_damage = scale(payload.damage);
-        let eff_shield = scale(payload.shield);
-        let eff_heal = scale(payload.heal);
-        let eff_bleed = scale(payload.bleed);
-        let eff_burn = scale(payload.burn);
-        let eff_poison = scale(payload.poison);
-        let eff_shock = scale(payload.shock);
+        let eff_shield = self.shield_with_crit(payload.owner, payload.shield, crit.is_crit);
+        let eff_heal = self.heal_with_crit(payload.owner, payload.heal, crit.is_crit);
+        let (eff_bleed, eff_burn) = (payload.bleed, payload.burn);
+        let (eff_poison, eff_shock) = (payload.poison, payload.shock);
 
         // Bleed applies before reading target bleed for direct damage.
         if eff_bleed > 0.0 {
@@ -1542,20 +1556,15 @@ impl CombatEngine {
             1.0
         };
 
-        let scale = |v: f64| {
-            if crit.is_crit {
-                scale_crit_value(v, mult)
-            } else {
-                v
-            }
+        let eff_damage = if crit.is_crit {
+            scale_crit_value(proj.damage, mult)
+        } else {
+            proj.damage
         };
-        let eff_damage = scale(proj.damage);
-        let eff_bleed = scale(proj.bleed);
-        let eff_burn = scale(proj.burn);
-        let eff_poison = scale(proj.poison);
-        let eff_shock = scale(proj.shock);
-        let eff_shield = scale(proj.shield);
-        let eff_heal = scale(proj.heal);
+        let eff_shield = self.shield_with_crit(proj.owner, proj.shield, crit.is_crit);
+        let eff_heal = self.heal_with_crit(proj.owner, proj.heal, crit.is_crit);
+        let (eff_bleed, eff_burn) = (proj.bleed, proj.burn);
+        let (eff_poison, eff_shock) = (proj.poison, proj.shock);
 
         // Apply Bleed before reading target bleed
         if eff_bleed > 0.0 {

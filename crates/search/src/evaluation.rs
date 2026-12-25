@@ -229,7 +229,10 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
             saved_seed: Observed::Observed(seed),
             ..PrngSnapshot::default()
         },
-        player: tower(TOWER_HP, slots, items),
+        player: BoardSnapshot {
+            perks: board.perks.clone(),
+            ..tower(TOWER_HP, slots, items)
+        },
         opponent: tower(TARGET_HP, Vec::new(), Vec::new()),
     }
 }

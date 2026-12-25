@@ -262,8 +262,8 @@ pub(crate) fn warnings(
         let id = perk.trim().to_ascii_lowercase();
         let number = id.strip_prefix("perk").and_then(|n| n.parse::<u8>().ok());
         match number {
-            // Healing Crits, Shield Crits and bonus Shock damage.
-            Some(4 | 6 | 12) => push(Warning::UnmodelledPerk { perk: perk.clone() }),
+            // Bonus Shock damage.
+            Some(12) => push(Warning::UnmodelledPerk { perk: perk.clone() }),
             Some(0..=31) => {}
             _ if config.is_rotation_perk(perk) => {}
             _ => push(Warning::UnknownPerk { perk: perk.clone() }),

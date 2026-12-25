@@ -105,6 +105,14 @@ fn item(slug: &str, slot: u16, star: u8, cooldown: f64, stats: &[(&str, f64)]) -
 
 /// Slots: `0 1`, `2 3`, `4 5`. Items without a cooldown only act when triggered.
 fn fight_against(items: Vec<ItemSnapshot>, enemies: Vec<ItemSnapshot>) -> CombatEngine {
+    fight_with(items, enemies, &[])
+}
+
+fn fight_with(
+    items: Vec<ItemSnapshot>,
+    enemies: Vec<ItemSnapshot>,
+    perks: &[&str],
+) -> CombatEngine {
     let tower = |items| BoardSnapshot {
         hp: 10_000.0,
         max_hp: 10_000.0,
@@ -129,7 +137,10 @@ fn fight_against(items: Vec<ItemSnapshot>, enemies: Vec<ItemSnapshot>) -> Combat
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
         },
-        player: tower(items),
+        player: BoardSnapshot {
+            perks: perks.iter().map(|&perk| perk.to_owned()).collect(),
+            ..tower(items)
+        },
         opponent: tower(enemies),
     };
     CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap()
@@ -757,4 +768,41 @@ fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
         ability_support("rainbow_rod", 1),
         AbilitySupport::Unmodelled
     );
+}
+
+/// A stat line with every debuff, Shield and Heal, and a guaranteed Crit.
+const FULL_CRIT: &[(&str, f64)] = &[
+    ("damage", 10.0),
+    ("crit", 100.0),
+    ("bleed", 1.0),
+    ("burn", 3.0),
+    ("poison", 5.0),
+    ("shock", 7.0),
+    ("shield", 11.0),
+    ("heal", 13.0),
+];
+
+#[test]
+fn a_crit_multiplies_only_damage() {
+    // (perks, Shield, HP after a heal from 5000)
+    let cases: [(&[&str], f64, f64); 3] = [
+        (&[], 11.0, 5013.0),
+        (&["perk4"], 11.0, 5026.0),
+        (&["perk6"], 22.0, 5013.0),
+    ];
+    for (perks, shield, hp) in cases {
+        let mut engine = fight_with(vec![item("bone_club", 0, 0, 1.0, FULL_CRIT)], vec![], perks);
+        engine.state.player.health.hp = 5000.0;
+        let end = run(engine, 60);
+        let enemy = &end.state.opponent;
+        let pools = enemy.statuses;
+        assert_eq!(
+            (pools.bleed, pools.burn, pools.poison, pools.shock),
+            (1.0, 3.0, 5.0, 7.0)
+        );
+        // Twice 10 damage plus 1 Bleed.
+        assert_eq!(enemy.health.hp, 10_000.0 - 21.0);
+        assert_eq!(end.state.player.health.shield, shield, "{perks:?}");
+        assert_eq!(end.state.player.health.hp, hp, "{perks:?}");
+    }
 }
