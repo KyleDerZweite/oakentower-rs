@@ -1025,23 +1025,43 @@ fn a_kill_counts_on_the_same_tick_only_before_the_result_check() {
 }
 
 #[test]
-fn a_projectile_only_drifts_if_its_kind_already_had_its_turn() {
-    let launched = |slug: &str| {
+fn a_projectile_launched_by_an_item_only_drifts_on_that_tick() {
+    // Both act before their projectile kind, which still does not move a second time or slow down.
+    // Speeds are per 1/120 s, so a tick covers twice as much.
+    for (slug, distance) in [("dread", 34.0), ("banana", 36.0), ("launcher", 0.2)] {
         let stats = [("damage", 1.0), ("ranged", 1.0)];
         let end = run(fight(vec![item(slug, 0, 0, 1.0, &stats)]), 60);
-        let projectile = end.state.projectiles[0].active.clone();
-        let ProjectileMotion::Curve(curve) = projectile.motion else {
-            panic!("{slug} does not launch a curve");
-        };
-        (curve.t(), projectile.position)
+        let shot = &end.state.projectiles[0].active;
+        let moved = (shot.position.x - 165.0).hypot(shot.position.y - 237.0);
+        assert!((moved - distance).abs() < 1e-9, "{slug} moved {moved}");
+        if let ProjectileMotion::Curve(curve) = &shot.motion {
+            assert_eq!(curve.t(), 0.0, "{slug}");
+        }
+    }
+}
+
+#[test]
+fn a_projectile_of_a_multicast_beat_moves_normally_on_that_tick() {
+    let beat = |slug: &str| {
+        let stats = [("damage", 1.0), ("ranged", 1.0), ("multicast", 2.0)];
+        let mut engine = fight(vec![item(slug, 0, 0, 1.0, &stats)]);
+        for tick in 1..=100 {
+            engine.step_tick(tick);
+            if let [_, second] = &engine.state.projectiles[..] {
+                return second.active.clone();
+            }
+        }
+        panic!("{slug} has no second cast");
     };
-    // Razorleaf acts before its projectile, which already follows its curve.
-    assert!(launched("razorleaf").0 > 0.0);
-    // Launcher acts after its projectile: it moves by the launch speed alone.
-    let (progress, position) = launched("launcher");
-    let moved = (position.x - 165.0).hypot(position.y - 237.0);
-    assert_eq!(progress, 0.0);
-    assert!((moved - 0.03).abs() < 1e-9, "moved {moved}");
+    // Dread's shot slows from 34 toward 6 by 6% per tick: 34 - 0.06 * 28.
+    let shot = beat("dread");
+    let moved = (shot.position.x - 165.0).hypot(shot.position.y - 237.0);
+    assert!((moved - 32.32).abs() < 1e-9, "moved {moved}");
+    // A curve starts on the next tick.
+    let ProjectileMotion::Curve(curve) = beat("razorleaf").motion else {
+        panic!("razorleaf launches a curve");
+    };
+    assert_eq!(curve.t(), 0.0);
 }
 
 #[test]

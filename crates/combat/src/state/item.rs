@@ -39,6 +39,7 @@ pub struct CombatItem {
     pub projectile_kind: Option<ProjectileKind>,
     pub projectile_base_speed: f64,
     pub projectile_scale: f64,
+    pub projectile_hit_distance: f64,
 
     // Base + per-combat temp stats
     pub base_cooldown: f64,

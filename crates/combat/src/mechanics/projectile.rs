@@ -707,16 +707,13 @@ impl ProjectileKind {
     pub const fn default_speed(self) -> f64 {
         match self.curve_kind() {
             Some(curve) => curve.base_increment(),
-            None if matches!(self, Self::FlippingShot) => 17.0,
-            None if matches!(self, Self::BatShot) => 18.0,
             None => 22.0,
         }
     }
 
+    /// Hit distance of a kind when an item does not set its own.
     pub const fn collision_radius(self) -> f64 {
         match self {
-            // Calibrated with the flight times of recorded Dread hits from both columns.
-            Self::FlippingShot => 74.0,
             Self::HomeBrew | Self::ThrownBottle | Self::SpinningBomb => 10.0,
             Self::StraightSkybolt | Self::HomingOrb => 20.0,
             Self::HeavyArrow => 40.0,
@@ -871,6 +868,8 @@ pub struct ActiveProjectile {
     pub draw_angle: f64,
     pub launch_timer: Option<u32>,
     pub bbox: Option<SpriteBBox>,
+    /// The projectile hits once its center, or its outline if it has one, is this close to the target.
+    pub hit_distance: f64,
     pub motion: ProjectileMotion,
 }
 
@@ -917,6 +916,7 @@ impl ActiveProjectile {
                     draw_angle: direction_deg,
                     launch_timer: Some(1),
                     bbox: None,
+                    hit_distance: kind.collision_radius(),
                     motion: ProjectileMotion::Curve(curve),
                 }
             }
@@ -934,6 +934,7 @@ impl ActiveProjectile {
                     draw_angle: direction_deg,
                     launch_timer: None,
                     bbox: None,
+                    hit_distance: kind.collision_radius(),
                     motion: ProjectileMotion::Linear {
                         slows_while_spinning: kind == ProjectileKind::SpinningBomb,
                     },
@@ -971,6 +972,7 @@ impl ActiveProjectile {
                     draw_angle,
                     launch_timer: Some(1),
                     bbox: None,
+                    hit_distance: kind.collision_radius(),
                     motion: ProjectileMotion::Wave(WaveMotion {
                         base_direction: direction_deg,
                         elapsed: 0.0,
@@ -1023,6 +1025,7 @@ impl ActiveProjectile {
                     draw_angle: direction_deg,
                     launch_timer: None,
                     bbox: None,
+                    hit_distance: kind.collision_radius(),
                     motion: ProjectileMotion::Lerp(lerp_motion),
                 }
             }
@@ -1090,6 +1093,7 @@ impl ActiveProjectile {
                     draw_angle: direction_deg,
                     launch_timer: None,
                     bbox: None,
+                    hit_distance: kind.collision_radius(),
                     motion: ProjectileMotion::DragAccel(drag_accel),
                 }
             }
@@ -1255,10 +1259,7 @@ impl ActiveProjectile {
         }
 
         // A projectile hits when its outline touches the circle around the target.
-        if self
-            .bounds()
-            .intersects(self.target, self.kind.collision_radius())
-        {
+        if self.bounds().intersects(self.target, self.hit_distance) {
             let (impact_variant, impact_effect_x) = self.run_collision_impact_rng(rng);
             return StepResult::Impact {
                 impact_position: self.position,

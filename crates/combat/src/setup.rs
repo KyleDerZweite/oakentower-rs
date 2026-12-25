@@ -20,6 +20,7 @@ use crate::mechanics::activation::{
     SlotBuffKind, day_scaled_slot_stat, opening_result_guard_frames, setup_item_for_combat,
 };
 use crate::mechanics::cooldown::FreezeState;
+use crate::mechanics::flight::{FlightProfile, flight_profile};
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::overtime::SuddenDeathState;
 use crate::mechanics::projectile::{Point, ProjectileKind};
@@ -324,21 +325,30 @@ fn build_item(
 
     let is_astral_hammer = snap.slug == "astral_hammer";
 
-    let (projectile_kind, projectile_base_speed, projectile_scale) = if is_ranged {
-        let cat_proj = def.and_then(|d| d.projectile.as_ref());
-        let kind = cat_proj
+    let mut projectile_kind = None;
+    let mut projectile_base_speed = 0.0;
+    let mut projectile_scale = DEFAULT_RANGED_SCALE;
+    let mut projectile_hit_distance = 0.0;
+    if is_ranged {
+        let metadata = def.and_then(|d| d.projectile.as_ref());
+        let calibrated = flight_profile(&snap.slug);
+        let kind = metadata
             .and_then(|p| ProjectileKind::from_slug(&p.kind))
-            .unwrap_or_else(|| infer_projectile_kind(&snap.slug));
-        let speed = tag_val("projectile_speed")
-            .or_else(|| cat_proj.map(|p| p.base_speed))
-            .unwrap_or_else(|| infer_projectile_speed(&snap.slug, kind));
-        let scale = tag_val("projectile_scale")
-            .or_else(|| cat_proj.map(|p| p.scale))
-            .unwrap_or_else(|| infer_projectile_scale(&snap.slug));
-        (Some(kind), speed, scale)
-    } else {
-        (None, 0.0, 1.0)
-    };
+            .or(calibrated.map(|p| p.kind))
+            .unwrap_or(ProjectileKind::Arrow);
+        // The calibration only holds for its own kind of projectile.
+        let profile = calibrated
+            .filter(|p| p.kind == kind)
+            .unwrap_or_else(|| FlightProfile::of_kind(kind));
+        projectile_kind = Some(kind);
+        projectile_base_speed = tag_val("projectile_speed")
+            .or_else(|| metadata.map(|p| p.base_speed))
+            .unwrap_or(profile.speed);
+        projectile_scale = tag_val("projectile_scale")
+            .or_else(|| metadata.map(|p| p.scale))
+            .unwrap_or(DEFAULT_RANGED_SCALE);
+        projectile_hit_distance = profile.hit_distance;
+    }
 
     let base_cooldown = if snap.base_cooldown > 0.0 {
         snap.base_cooldown
@@ -418,6 +428,7 @@ fn build_item(
         projectile_kind,
         projectile_base_speed,
         projectile_scale,
+        projectile_hit_distance,
         base_cooldown,
         active_cooldown: setup.active_cooldown,
         base_damage,
@@ -470,61 +481,5 @@ fn slot_kind_to_buff(kind: &SlotKind, day: u16) -> SlotBuffKind {
         SlotKind::Night => SlotBuffKind::Night,
         SlotKind::Time => SlotBuffKind::Time,
         _ => SlotBuffKind::None,
-    }
-}
-
-fn infer_projectile_kind(slug: &str) -> ProjectileKind {
-    match slug {
-        "razorleaf" => ProjectileKind::Razorleaf,
-        "skybolt" => ProjectileKind::Skybolt,
-        "wicked_staff" => ProjectileKind::WickedStaff,
-        "launcher" => ProjectileKind::ArcingArrow,
-        "heavy_bomb" => ProjectileKind::Bomb,
-        "arson_bomb" => ProjectileKind::ArsonBomb,
-        "bio_bomb" => ProjectileKind::BioBomb,
-        "home_brew" => ProjectileKind::HomeBrew,
-        "dread" => ProjectileKind::FlippingShot,
-        "bat_wing" => ProjectileKind::BatShot,
-        _ => ProjectileKind::Arrow,
-    }
-}
-
-fn infer_projectile_speed(slug: &str, kind: ProjectileKind) -> f64 {
-    match slug {
-        "war_bow" => 20.0,
-        _ => kind.default_speed(),
-    }
-}
-
-fn infer_projectile_scale(slug: &str) -> f64 {
-    match slug {
-        "war_bow" | "bat_wing" => 1.2,
-        _ => DEFAULT_RANGED_SCALE,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn war_bow_and_bat_wing_projectile_defaults() {
-        let war_bow_kind = infer_projectile_kind("war_bow");
-        assert_eq!(war_bow_kind, ProjectileKind::Arrow);
-        assert_eq!(infer_projectile_speed("war_bow", war_bow_kind), 20.0);
-        assert_eq!(infer_projectile_scale("war_bow"), 1.2);
-
-        let bat_wing_kind = infer_projectile_kind("bat_wing");
-        assert_eq!(bat_wing_kind, ProjectileKind::BatShot);
-        assert_eq!(infer_projectile_speed("bat_wing", bat_wing_kind), 18.0);
-        assert_eq!(infer_projectile_scale("bat_wing"), 1.2);
-
-        let regular_bow_kind = infer_projectile_kind("regular_bow");
-        assert_eq!(regular_bow_kind, ProjectileKind::Arrow);
-        assert_eq!(
-            infer_projectile_speed("regular_bow", regular_bow_kind),
-            22.0
-        );
-        assert_eq!(infer_projectile_scale("regular_bow"), DEFAULT_RANGED_SCALE);
     }
 }

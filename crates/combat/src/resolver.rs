@@ -34,7 +34,7 @@ use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 use crate::timeline::tick::whole_frames;
-use crate::timeline::turns::{Turn, TurnActor, build_turns, projectile_rank};
+use crate::timeline::turns::{Turn, TurnActor, build_turns};
 use crate::trace::EventRecorder;
 
 /// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
@@ -51,6 +51,7 @@ struct CastPayload {
     projectile_kind: Option<ProjectileKind>,
     projectile_base_speed: f64,
     projectile_scale: f64,
+    projectile_hit_distance: f64,
     damage: f64,
     crit: f64,
     shield: f64,
@@ -393,7 +394,9 @@ impl CombatEngine {
     /// Advances projectile launch timers.
     fn on_projectile_launch(&mut self) {
         let clock = self.state.clock;
-        for proj in &mut self.state.projectiles {
+        let tick = self.state.tick;
+        let flying = self.state.projectiles.iter_mut();
+        for proj in flying.filter(|proj| proj.first_step <= tick) {
             proj.active.advance_launch_timer(clock);
         }
     }
@@ -772,6 +775,7 @@ impl CombatEngine {
                 projectile_kind: item.projectile_kind,
                 projectile_base_speed: item.projectile_base_speed,
                 projectile_scale: item.projectile_scale,
+                projectile_hit_distance: item.projectile_hit_distance,
                 damage: item.effective_damage(),
                 crit: item.effective_crit(),
                 shield: item.effective_shield(),
@@ -1043,7 +1047,7 @@ impl CombatEngine {
         mut active: ActiveProjectile,
         damage: f64,
     ) {
-        self.drift_if_turn_passed(&mut active);
+        let first_step = self.launch(&mut active);
         let id = self.state.next_projectile_id;
         self.state.next_projectile_id = id.saturating_add(1);
         let target_side = CombatState::opposing_side(owner);
@@ -1062,6 +1066,7 @@ impl CombatEngine {
             shield: 0.0,
             has_lifesteal: false,
             parent_pos: Some(origin),
+            first_step,
         });
         let vitals = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -1248,7 +1253,8 @@ impl CombatEngine {
             ),
         };
 
-        self.drift_if_turn_passed(&mut active);
+        active.hit_distance = payload.projectile_hit_distance;
+        let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
@@ -1268,6 +1274,7 @@ impl CombatEngine {
             shield: payload.shield,
             has_lifesteal: payload.intrinsic_lifesteal || payload.lifesteal > 0.0,
             parent_pos: Some(payload.position),
+            first_step,
         });
 
         let vitals = self.state.vital_snapshot();
@@ -1513,7 +1520,7 @@ impl CombatEngine {
         let mut survivors = Vec::with_capacity(projectiles.len());
 
         for mut proj in projectiles {
-            if proj.active.kind != kind {
+            if proj.active.kind != kind || proj.first_step > self.state.tick {
                 survivors.push(proj);
                 continue;
             }
@@ -1552,15 +1559,23 @@ impl CombatEngine {
             }
         }
 
+        // Keep projectiles launched by the hits.
+        survivors.append(&mut self.state.projectiles);
         self.state.projectiles = survivors;
     }
 
-    /// A projectile whose kind already had its turn only drifts on the tick of its launch.
-    fn drift_if_turn_passed(&self, projectile: &mut ActiveProjectile) {
-        let kind_rank = projectile_rank(projectile.kind);
-        if self.current_rank.is_some_and(|rank| rank > kind_rank) {
-            projectile.drift();
+    /// Handles the launch tick and returns the first tick on which the projectile moves normally.
+    ///
+    /// A projectile launched during the turns of a tick drifts once at launch speed, even if its
+    /// kind would still have a turn. One launched by a timer moves normally on the same tick.
+    /// Curved projectiles never advance on their curve on the launch tick.
+    fn launch(&self, projectile: &mut ActiveProjectile) -> u32 {
+        let curved = projectile.kind.curve_kind().is_some();
+        if self.current_rank.is_none() && !curved {
+            return self.state.tick;
         }
+        projectile.drift();
+        self.state.tick + 1
     }
 
     /// Resolves projectile impact damage and secondary effects.

@@ -14,6 +14,10 @@
 
 - **Cooldown** is the interval between activations. Catalog values use seconds. The benchmark API uses milliseconds.
 - **Hit** is a damage event. A projectile can land later than the activation that launched it.
+- **Hit distance** is how close the center of a projectile must be to its target to hit, in pixels.
+- **Launch tick** is the tick on which a projectile appears. If an item launches it during its turn, it
+  only drifts straight ahead at launch speed. If a Multicast timer launches it, it moves normally.
+  Curved projectiles start their curve on the next tick in both cases.
 - **Start of Combat** effects run once on the first tick, or twice on a Night Slot.
 - **Bonus** stats last for one fight. **Permanent** stats stay on the item afterwards.
 - **Trigger** is one cast of an item. Every Multicast cast and every cast caused by another item counts.
