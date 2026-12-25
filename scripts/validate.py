@@ -2,7 +2,8 @@
 """Local validation gate for oakentower-data (no CI required).
 
 Checks JSON validity, id == directory name, pack/item cross-references,
-relative markdown links, em-dash bans, and literal game version placement.
+fixture cross-references, top-level data/ allowlist, relative markdown links,
+em-dash bans, and literal game version placement.
 """
 import json
 import re
@@ -25,6 +26,17 @@ SUBDIR_COLLECTIONS = [
     "status-effects",
     "tags",
 ]
+REQUIRED_DATA_DIRS = set(SUBDIR_COLLECTIONS) | {
+    "build-codes",
+    "fixtures",
+    "locales",
+    "schema",
+}
+ALLOWED_DATA_DIRS = REQUIRED_DATA_DIRS | {
+    "patch-notes",
+    "ui",
+}
+ALLOWED_DATA_FILES = {"LICENSE"}
 VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
 
@@ -118,19 +130,116 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
     return errors
 
 
+def check_fixtures(items: dict, slots: dict, perks: dict) -> list[str]:
+    errors = []
+    valid_slot_kinds = set(slots) | {"normal"}
+
+    schema_file = DATA / "schema" / "fixture.schema.json"
+    if not schema_file.is_file():
+        errors.append("missing required schema: data/schema/fixture.schema.json")
+    else:
+        try:
+            text = schema_file.read_text(encoding="utf-8")
+            obj = json.loads(text)
+            if not isinstance(obj, dict):
+                errors.append("expected object in data/schema/fixture.schema.json")
+            if "—" in text:
+                errors.append("em-dash in data/schema/fixture.schema.json")
+        except Exception as exc:
+            errors.append(f"invalid JSON data/schema/fixture.schema.json: {exc}")
+
+    fixtures_dir = DATA / "fixtures"
+    if not fixtures_dir.is_dir():
+        errors.append("missing required directory: data/fixtures")
+        return errors
+
+    for jf in sorted(fixtures_dir.glob("*.json")):
+        rel = jf.relative_to(ROOT)
+        try:
+            text = jf.read_text(encoding="utf-8")
+            obj = json.loads(text)
+        except Exception as exc:
+            errors.append(f"invalid JSON {rel}: {exc}")
+            continue
+        if not isinstance(obj, dict):
+            errors.append(f"expected object in {rel}")
+            continue
+        if "—" in text:
+            errors.append(f"em-dash in {rel}")
+        for side_name in ("player", "opponent"):
+            side = obj.get(side_name)
+            if not isinstance(side, dict):
+                errors.append(f"{rel}: missing or invalid {side_name} object")
+                continue
+            for perk_id in side.get("perks") or []:
+                if not isinstance(perk_id, str) or perk_id not in perks:
+                    errors.append(f"{rel}: {side_name} references unknown perk {perk_id!r}")
+            side_slots = side.get("slots")
+            if not isinstance(side_slots, list):
+                errors.append(f"{rel}: {side_name}.slots must be a list")
+                continue
+            seen_indices: set[int] = set()
+            for idx, slot in enumerate(side_slots):
+                if not isinstance(slot, dict):
+                    errors.append(f"{rel}: {side_name}.slots[{idx}] must be an object")
+                    continue
+                slot_index = slot.get("slot_index")
+                if isinstance(slot_index, int) and not isinstance(slot_index, bool):
+                    if slot_index in seen_indices:
+                        errors.append(f"{rel}: {side_name} has duplicate slot_index {slot_index}")
+                    seen_indices.add(slot_index)
+                slot_kind = slot.get("slot_kind")
+                if slot_kind is not None:
+                    if not isinstance(slot_kind, str) or slot_kind not in valid_slot_kinds:
+                        errors.append(
+                            f"{rel}: {side_name}.slots[{idx}] has unknown slot_kind {slot_kind!r}"
+                        )
+                item = slot.get("item")
+                if isinstance(item, dict):
+                    slug = item.get("slug")
+                    if not isinstance(slug, str) or slug not in items:
+                        errors.append(
+                            f"{rel}: {side_name}.slots[{idx}] references unknown item {slug!r}"
+                        )
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
+
+    if not DATA.is_dir():
+        print("ERROR: missing data/ directory", file=sys.stderr)
+        return 1
+
+    # 0. Top-level data/ allowlist and required directories
+    for entry in sorted(DATA.iterdir()):
+        if entry.is_dir():
+            if entry.name not in ALLOWED_DATA_DIRS:
+                errors.append(f"unexpected directory under data/: {entry.relative_to(ROOT)}")
+        else:
+            if entry.name not in ALLOWED_DATA_FILES:
+                errors.append(f"unexpected file under data/: {entry.relative_to(ROOT)}")
+
+    for req_dir in sorted(REQUIRED_DATA_DIRS):
+        if not (DATA / req_dir).is_dir():
+            errors.append(f"missing required directory: data/{req_dir}")
 
     # 1. Subdir collections: valid JSON and id == dir.name
     items = {}
     packs = {}
     tags = {}
     rarities = {}
+    slots = {}
+    perks = {}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
             continue
-        for entry_dir in sorted(p for p in col_dir.iterdir() if p.is_dir()):
+        entry_dirs = sorted(p for p in col_dir.iterdir() if p.is_dir())
+        if not entry_dirs:
+            errors.append(f"empty collection directory: data/{col}")
+            continue
+        for entry_dir in entry_dirs:
             data_file = entry_dir / "data.json"
             if not data_file.is_file():
                 errors.append(f"missing data.json: {entry_dir.relative_to(ROOT)}")
@@ -156,6 +265,10 @@ def main() -> int:
                 tags[entry_dir.name] = obj
             elif col == "rarities":
                 rarities[entry_dir.name] = obj
+            elif col == "slots":
+                slots[entry_dir.name] = obj
+            elif col == "perks":
+                perks[entry_dir.name] = obj
 
     # 2. Build codes: valid UTF-8 JSON
     bc_dir = DATA / "build-codes"
@@ -175,7 +288,9 @@ def main() -> int:
             except Exception as exc:
                 errors.append(f"invalid locale JSON {jf.relative_to(ROOT)}: {exc}")
 
+    # 4. Cross-checks for items and fixtures
     errors.extend(check_items(items, packs, tags, rarities))
+    errors.extend(check_fixtures(items, slots, perks))
 
     # 5. Markdown links, em-dashes, and version literals
     md_files = (

@@ -11,17 +11,15 @@ via OCR. They complement binary [OTFR](./02_otfr.md) captures:
 
 Formal JSON Schema: [`data/schema/fixture.schema.json`](../../data/schema/fixture.schema.json).
 
-Public PvP Fixtures live under [`data/fixtures/`](../../data/fixtures/)
-(`fight_01.json` .. `fight_31.json`), separated cleanly from the Rust crates,
-and are verified by [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs).
+Public PvP Fixtures live under [`data/fixtures/`](../../data/fixtures/),
+separated cleanly from the Rust crates, and are verified by
+[`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs).
 
 ## Required vs. Optional Fields
 
-Only the starting state and final HP are required for a useful fixture.
-Fixtures do not record rotations. The test infers one for fight 10 from the
-observed tick and Shield and documents the reasoning in the test file.
-Every unobserved or unavailable field should be omitted or set to `null` (never
-guessed):
+Only the starting state and final HP (including negative overkill values) are
+required for a useful fixture. Every unobserved or unavailable field should be
+omitted or set to `null` (never guessed):
 
 | Area | Required | Optional (nice-to-have) |
 | --- | --- | --- |

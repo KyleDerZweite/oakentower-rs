@@ -32,10 +32,9 @@ mod tests {
 
     #[test]
     fn load_real_sibling_oakentower_data_items_and_slots() {
-        let Some(data_dir) = resolve_data_dir() else {
-            eprintln!("skipping real data test: ../oakentower-data not found");
-            return;
-        };
+        let data_dir = resolve_data_dir()
+            .expect("failed to resolve catalog directory")
+            .expect("catalog data directory not found");
 
         let catalog = Catalog::load(&data_dir).expect("load sibling oakentower-data");
         let mut items = TypedItemCatalog::from_catalog(&catalog).expect("parse typed items");
@@ -116,9 +115,6 @@ mod tests {
 
     #[test]
     fn load_from_env_or_sibling_succeeds_when_data_present() {
-        if resolve_data_dir().is_none() {
-            return;
-        }
         let catalog = Catalog::load_from_env_or_sibling().expect("load_from_env_or_sibling");
         assert_eq!(catalog.collection("items").map(|m| m.len()), Some(206));
         assert_eq!(catalog.collection("slots").map(|m| m.len()), Some(21));
@@ -126,10 +122,9 @@ mod tests {
 
     #[test]
     fn load_real_sibling_oakentower_data_packs_and_perks() {
-        let Some(data_dir) = resolve_data_dir() else {
-            eprintln!("skipping real data test: ../oakentower-data not found");
-            return;
-        };
+        let data_dir = resolve_data_dir()
+            .expect("failed to resolve catalog directory")
+            .expect("catalog data directory not found");
 
         let catalog = Catalog::load(&data_dir).expect("load sibling oakentower-data");
         let packs = TypedPackCatalog::from_catalog(&catalog).expect("parse typed packs");
