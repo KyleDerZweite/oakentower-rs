@@ -2,12 +2,12 @@
 
 use oakentower_otfr::Side;
 
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
 use crate::status::StatusKind;
 use crate::timeline::tick::Clock;
 
 use super::gain::{BONUS, PERMANENT, StatGain, by_star, give_random_debuffs, lasting};
-use super::modifier::find_facing_item;
 use super::trigger::{cut_running_cooldown, queue_item_trigger};
 
 /// Something a tower did that its items can respond to.
@@ -54,8 +54,6 @@ pub struct ReactionOutcome {
 #[derive(Debug, Clone, Copy)]
 struct Reaction {
     gain: StatGain,
-    /// Applies `gain` only on every Nth signal.
-    every: u32,
     /// Gives `gain` to all friendly items instead of the reacting one.
     to_all: bool,
     /// How often the reacting item triggers.
@@ -70,7 +68,6 @@ struct Reaction {
 
 const NOTHING: Reaction = Reaction {
     gain: BONUS,
-    every: 1,
     to_all: false,
     casts: 0,
     cooldown_cut: 0.0,
@@ -83,9 +80,9 @@ const NOTHING: Reaction = Reaction {
 /// Slugs that respond to a [`CombatSignal`] at star level `star`.
 pub(super) fn has_reaction(slug: &str, star: u8) -> bool {
     match slug {
-        "ace_of_spades" | "coldshot" | "crimson_amulet" | "diamond_axe" | "fairytale"
-        | "fiery_war_axe" | "frostbound" | "glacier" | "hand_of_blood" | "healers_oath"
-        | "razorleaf" | "redemption" | "shardfang" | "skybolt" | "void_stinger" | "voidspike"
+        "ace_of_spades" | "coldshot" | "crimson_amulet" | "fairytale" | "fiery_war_axe"
+        | "frostbound" | "glacier" | "hand_of_blood" | "healers_oath" | "razorleaf"
+        | "redemption" | "shardfang" | "skybolt" | "void_stinger" | "voidspike"
         | "warrior_shield" | "wasps" | "winters_embrace" => true,
         "a_thousand_cuts" => star < 3,
         "venomstrike" => star >= 2,
@@ -104,6 +101,7 @@ fn reaction(
         return None;
     }
     let star = it.tier;
+    let quirks = state.clock.quirks;
     let stars = |values: [f64; 4]| by_star(star, values);
     let casts = |values: [u32; 4]| Reaction {
         casts: by_star(star, values),
@@ -164,7 +162,11 @@ fn reaction(
         } => Some(match it.slug.as_str() {
             "fiery_war_axe" if kind == StatusKind::Burn => gains(StatGain {
                 damage: stacks * stars([1.0, 2.0, 1.0, 2.0]),
-                bonus_damage: stacks * stars([0.0, 0.0, 0.0, 1.0]),
+                bonus_damage: if star >= 3 && quirks.has(GameQuirk::FieryWarAxeGainsBonusDamage) {
+                    stacks
+                } else {
+                    0.0
+                },
                 permanent: star >= 2,
                 ..BONUS
             }),
@@ -235,15 +237,6 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
             gain: damage([0.0, 0.0, 0.0, 5.0], BONUS),
             ..casts([1, 2, 4, 5])
         },
-        "diamond_axe" if find_facing_item(state, owner, idx) == Some(source_idx) => Reaction {
-            every: by_star(star, [7, 7, 7, 1]),
-            gain: StatGain {
-                bleed: stars([2.0, 4.0, 6.0, 1.0]),
-                shock: stars([2.0, 4.0, 6.0, 1.0]),
-                ..lasting(star)
-            },
-            ..NOTHING
-        },
         "fairytale" if other && source.has_tag("Spell") => Reaction {
             // Stars 1 and 2 gain Heal from their own triggers. See `self_gain`.
             gain: StatGain {
@@ -289,26 +282,19 @@ pub fn apply_reactions(
         };
         let it = &mut state.tower_mut(owner).items[idx];
         let source_instance_id = it.instance_id;
-        let mut gain_now = true;
-        if reaction.every > 1 {
-            it.trigger_count += 1;
-            gain_now = it.trigger_count.is_multiple_of(reaction.every);
-        }
         if reaction.cooldown_cut > 0.0 {
             cut_running_cooldown(it, reaction.cooldown_cut, clock);
         }
-        if gain_now {
-            if reaction.to_all {
-                for it in &mut state.tower_mut(owner).items {
-                    if it.active {
-                        reaction.gain.give(it);
-                    }
+        if reaction.to_all {
+            for it in &mut state.tower_mut(owner).items {
+                if it.active {
+                    reaction.gain.give(it);
                 }
-            } else {
-                reaction.gain.give(&mut state.tower_mut(owner).items[idx]);
             }
-            reaction.gain.give_tower(state, owner);
+        } else {
+            reaction.gain.give(&mut state.tower_mut(owner).items[idx]);
         }
+        reaction.gain.give_tower(state, owner);
         give_random_debuffs(state, owner, idx, reaction.random_debuffs);
         if reaction.casts > 0 {
             queue_item_trigger(state, owner, idx, reaction.casts);

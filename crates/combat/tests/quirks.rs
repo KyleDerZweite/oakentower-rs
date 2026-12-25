@@ -377,17 +377,6 @@ fn arcane_mace_can_give_nothing() {
 }
 
 #[test]
-fn lightning_to_go_extra_shock_never_crits() {
-    let quirk = GameQuirk::LightningToGoExtraShockNeverCrits;
-    let stats = [("shock", 8.0), ("crit", 100.0)];
-    let fight = Fight::new(vec![item(("lightning_to_go", 0, 2, 1.0), &stats)], 1);
-    for (on, shock) in [(true, 8.0 + 8.0), (false, 8.0 + 16.0)] {
-        let end = fight.after(60, quirk, on);
-        assert_eq!(end.state.opponent.statuses.shock, shock);
-    }
-}
-
-#[test]
 fn stake_multiplies_without_crit() {
     let quirk = GameQuirk::StakeMultipliesWithoutCrit;
     // Each Lifesteal heals half of its damage: 10 for the hit, then 20 or 10.
@@ -569,5 +558,82 @@ fn moon_knife_uses_player_level() {
         let end = fight.after(60, GameQuirk::MoonKnifeUsesPlayerLevel, on);
         assert_eq!(at(&end, Side::Player, 0).base_damage, 24.0);
         assert_eq!(at(&end, Side::Opponent, 0).base_damage, opponent);
+    }
+}
+
+#[test]
+fn red_rose_shares_are_higher() {
+    // A hit of 200 heals 100.
+    for (star, on, gain) in [
+        (0, true, 20.0),
+        (1, true, 40.0),
+        (2, true, 60.0),
+        (3, true, 80.0),
+        (0, false, 20.0),
+        (1, false, 30.0),
+        (2, false, 40.0),
+        (3, false, 80.0),
+    ] {
+        let stats = [("damage", 200.0), ("lifesteal", 1.0)];
+        let club = item(("bone_club", 0, 0, 1.0), &stats);
+        let rose = item(("red_rose", 1, star, 0.0), &[]);
+        let end = Fight::new(vec![club, rose], 1).after(60, GameQuirk::RedRoseSharesAreHigher, on);
+        assert_eq!(end.state.player.max_hp, 100_000.0 + gain, "star {star}");
+    }
+}
+
+#[test]
+fn fiery_war_axe_gains_bonus_damage() {
+    let axe = item(("fiery_war_axe", 0, 3, 0.0), &[]);
+    let club = item(("bone_club", 1, 0, 1.0), &[("burn", 7.0)]);
+    let fight = Fight::new(vec![axe, club], 1);
+    for (on, bonus) in [(true, 7.0), (false, 0.0)] {
+        let end = fight.after(60, GameQuirk::FieryWarAxeGainsBonusDamage, on);
+        let axe = at(&end, Side::Player, 0);
+        assert_eq!((axe.base_damage, axe.damage_bonus), (14.0, bonus));
+    }
+}
+
+#[test]
+fn mug_of_bock_counts_as_enemy_poison() {
+    let spike = |slot| item(("voidspike", slot, 0, 0.0), &[]);
+    let mug = item(("mug_of_bock", 0, 0, 1.0), &[("charges", 1.0)]);
+    let fight = Fight::new(vec![mug, spike(1)], 1).against(vec![spike(1)]);
+    for (on, damage) in [(true, 2.0), (false, 0.0)] {
+        let end = fight.after(60, GameQuirk::MugOfBockCountsAsEnemyPoison, on);
+        assert_eq!(at(&end, Side::Opponent, 1).damage_bonus, damage);
+        assert_eq!(at(&end, Side::Player, 1).damage_bonus, 0.0);
+        assert_eq!(end.state.player.statuses.poison, 150.0);
+    }
+}
+
+#[test]
+fn diamond_axe_skips_triggers() {
+    let quirk = GameQuirk::DiamondAxeSkipsTriggers;
+    // The axe has seen `casts` casts of its item, which then makes two more on one tick.
+    for (star, casts, on, gain) in [
+        (0, 6, true, 0.0),
+        (0, 6, false, 2.0),
+        (0, 5, true, 2.0),
+        (0, 5, false, 2.0),
+        (3, 6, true, 1.0),
+        (3, 6, false, 2.0),
+    ] {
+        let axe = item(("diamond_axe", 0, star, 0.0), &[]);
+        let club = item(("bone_club", 2, 0, 0.0), &[]);
+        let mut engine = Fight::new(vec![axe, club], 1).engine(quirk, on);
+        for item in &mut engine.state.player.items {
+            if item.slug == "bone_club" {
+                item.casts = casts + 2;
+            } else {
+                item.seen_casts = casts;
+            }
+        }
+        engine.step_tick(1);
+        engine.step_tick(2);
+        let axe = at(&engine, Side::Player, 0);
+        let gained = (axe.effective_bleed(), axe.effective_shock());
+        assert_eq!(gained, (gain, gain), "star {star}, {casts} casts, {on}");
+        assert_eq!(axe.bleed_bonus > 0.0, star == 0 && gain > 0.0);
     }
 }

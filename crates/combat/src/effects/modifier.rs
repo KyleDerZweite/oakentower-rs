@@ -5,10 +5,11 @@ use oakentower_otfr::Side;
 
 use crate::state::{CombatItem, CombatState};
 
-/// Thematic Types that abilities can hand out. Classes such as `Sword` are never handed out.
+/// Thematic Types that abilities can hand out, in the order random picks use. Classes such as
+/// `Sword` are never handed out.
 pub(super) const THEMES: [&str; 14] = [
-    "Arcane", "Crystal", "Dark", "Dragon", "Elven", "Fairy", "Flame", "Frosty", "Goblin", "Holy",
-    "Moon", "Storm", "Vampire", "Witch",
+    "Arcane", "Crystal", "Dark", "Elven", "Flame", "Frosty", "Holy", "Moon", "Witch", "Storm",
+    "Dragon", "Goblin", "Fairy", "Vampire",
 ];
 
 /// Pack of an item whose abilities depend on it. Used without a catalog.

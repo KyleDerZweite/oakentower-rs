@@ -9,7 +9,7 @@ use crate::state::CombatState;
 use crate::status::StatusKind;
 
 use super::gain::{ANY_DEBUFF, by_star, give_debuffs_from, give_random_debuffs};
-use super::{cleanse, gift, self_gain, start_of_combat, trigger};
+use super::{cleanse, gift, self_gain, start_of_combat, trigger, type_buffs};
 
 /// Results of an on-trigger ability that the engine applies and records.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -28,8 +28,6 @@ pub struct TriggerOutcome {
     pub shield: f64,
     /// Debuffs the item applies again, each with its current stat.
     pub repeated_debuffs: &'static [StatusKind],
-    /// Multiplies repeated Shock.
-    pub shock_multiplier: Option<f64>,
     /// Lifesteals after the one of the hit.
     pub extra_lifesteals: u32,
     /// Damage each of them counts with.
@@ -177,9 +175,6 @@ pub fn apply_on_trigger_effect(
                 2 => &[StatusKind::Shock; 1],
                 _ => &[StatusKind::Shock; 3],
             };
-            if !quirks.has(GameQuirk::LightningToGoExtraShockNeverCrits) {
-                outcome.shock_multiplier = Some(crit_mult);
-            }
         }
         "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
         "moon_knife" if tier >= 3 => {
@@ -207,7 +202,8 @@ pub fn apply_on_trigger_effect(
                 StatusKind::Shock,
             ];
         }
-        "rainbow_rod" if tier >= 3 => trigger::give_random_types(state, owner, source_idx, 2),
+        "frog_idol" => type_buffs::trigger_frog_idol(state, owner, tier),
+        "rainbow_rod" if tier >= 3 => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
         "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
         "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
         "sanguine_blade" if crit_mult > 1.0 => {

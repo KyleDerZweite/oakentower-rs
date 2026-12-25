@@ -33,6 +33,9 @@ use crate::timeline::tick::{Clock, Speed};
 use crate::timeline::turns::item_rank;
 use crate::trace::EventRecorder;
 
+/// `extra_tags` key holding the stone-stacks Whetstone kept from earlier fights.
+const STONE_STACKS_TAG: &str = "stone_stacks";
+
 /// Default projectile scale when not specified by catalog metadata or `extra_tags`.
 const DEFAULT_RANGED_SCALE: f64 = 1.0;
 
@@ -413,6 +416,7 @@ fn build_item(
         Observed::Unavailable => crate::effects::default_rotation(&snap.slug),
     };
 
+    let stone_stacks = tag_val(STONE_STACKS_TAG).filter(|_| snap.slug == "whetstone");
     let vitality_charges = if slot_kind == SlotKind::Vitality {
         4
     } else {
@@ -477,7 +481,7 @@ fn build_item(
         freeze: FreezeState::new(),
         multicast_cast_index: 0,
         brass_knife_gold: None,
-        trigger_count: 0,
+        trigger_count: stone_stacks.unwrap_or(0.0) as u32,
         casts: 0,
         seen_casts: 0,
         buy_price: tag_val(BUY_PRICE_TAG),

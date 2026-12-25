@@ -51,6 +51,8 @@ const ITEMS: &[(&str, &[&str], &str, &str)] = &[
     ("executioner", &["Axe"], "Dark", "Legendary"),
     ("fairy_orb", &["Orb", "Fairy"], "Fairy", "Epic"),
     ("fairytale", &["Spell", "Fairy"], "Fairy", "Common"),
+    ("frog_idol", &["Artifact", "Fairy"], "Fairy", "Legendary"),
+    ("rainbow_rod", &["Magic", "Fairy"], "Fairy", "Legendary"),
     ("fiery_war_axe", &["Axe"], "Flame", "Legendary"),
     ("flare", &["Artifact"], "Flame", "Common"),
     ("frostbound", &["Spell"], "Frosty", "Epic"),
@@ -718,11 +720,25 @@ fn special_hits_change_the_damage_of_a_cast() {
 
 #[test]
 fn executioner_kills_at_its_threshold() {
-    for (hp, dead) in [(1501.0, false), (1500.0, true)] {
+    // 15% of 9990 are 1498.5 and round to 1498, the even number.
+    for (max_hp, hp, dead) in [
+        (10_000.0, 1501.0, false),
+        (10_000.0, 1500.0, true),
+        (9_990.0, 1498.2, false),
+        (9_990.0, 1498.0, true),
+    ] {
         let mut engine = fight(vec![item("executioner", 0, 0, 0.0, &[])]);
+        engine.state.opponent.max_hp = max_hp;
         engine.state.opponent.health.hp = hp;
-        assert_eq!(run(engine, 30).state.winner.is_some(), dead);
+        assert_eq!(run(engine, 30).state.winner.is_some(), dead, "{hp}");
     }
+    // It works once per fight, so a tower that heals before the result check survives.
+    let mut engine = fight(vec![item("executioner", 0, 0, 0.0, &[])]);
+    engine.state.opponent.health.hp = 1000.0;
+    engine.step_tick(1);
+    assert_eq!(engine.state.opponent.health.hp, 0.0);
+    engine.state.opponent.health.hp = 1000.0;
+    assert_eq!(run(engine, 30).state.opponent.health.hp, 1000.0);
 }
 
 #[test]
@@ -864,7 +880,7 @@ fn mug_of_bock_poisons_its_own_tower() {
 #[test]
 fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
     for star in 0..4 {
-        for slug in ["frog_idol", "midas_goblet", "wild_magic"] {
+        for slug in ["midas_goblet", "wild_magic"] {
             assert_eq!(ability_support(slug, star), AbilitySupport::Unmodelled);
         }
         for (slug, ..) in ITEMS {
@@ -888,10 +904,6 @@ fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
         }
     }
     assert_eq!(ability_support("moon_knife", 3), AbilitySupport::Unmodelled);
-    assert_eq!(
-        ability_support("rainbow_rod", 1),
-        AbilitySupport::Unmodelled
-    );
 }
 
 /// A stat line with every debuff, Shield and Heal, and a guaranteed Crit.
@@ -1197,7 +1209,7 @@ fn dusk_shield_gives_a_flat_bonus_only_at_the_start_of_combat() {
 }
 
 #[test]
-fn lifesteal_extras_follow_frozen_jaw_and_every_red_rose() {
+fn lifesteal_extras_follow_frozen_jaw_and_the_last_red_rose() {
     let stake = item("stake", 0, 2, 1.0, &[("damage", 10.0), ("lifesteal", 1.0)]);
     let hp = |others: Vec<ItemSnapshot>| {
         let mut items = vec![stake.clone()];
@@ -1211,9 +1223,9 @@ fn lifesteal_extras_follow_frozen_jaw_and_every_red_rose() {
     assert_eq!(hp(vec![]), (5015.0, 10_000.0));
     let jaw = item("frozen_jaw", 1, 0, 0.0, &[]);
     assert_eq!(hp(vec![jaw]), (5018.0, 10_000.0));
-    // 80% and 20% of heals of 5 and 10. A higher maximum does not heal.
+    // Only the last Rose counts, with 20% of heals of 5 and 10. A higher maximum does not heal.
     let roses = [(1, 3), (2, 0)].map(|(slot, star)| item("red_rose", slot, star, 0.0, &[]));
-    assert_eq!(hp(roses.to_vec()), (5015.0, 10_015.0));
+    assert_eq!(hp(roses.to_vec()), (5015.0, 10_003.0));
 }
 
 #[test]
@@ -1631,5 +1643,133 @@ fn projectiles_after_the_result_check_only_change_shield() {
         assert_eq!(player.health.shield, 0.0, "{slug}");
         assert_eq!((opponent.health.hp, opponent.health.shield), (0.0, 7.0));
         assert!(engine.state.projectiles.is_empty());
+    }
+}
+
+#[test]
+fn projectiles_in_the_air_hit_when_the_fight_ends() {
+    // The arrow leaves on tick 60 and needs more than ten ticks to arrive.
+    let stats = [("ranged", 1.0), ("damage", 50.0), ("shield", 7.0)];
+    let mut engine = fight_against(vec![], vec![item("coldshot", 0, 0, 1.0, &stats)]);
+    engine.state.player.health.shield = 60.0;
+    let mut engine = run(engine, 62);
+    assert_eq!(engine.state.projectiles.len(), 1);
+    engine.state.opponent.health.hp = 0.0;
+    assert!(engine.step_tick(63));
+    let (player, opponent) = (&engine.state.player, &engine.state.opponent);
+    assert_eq!((player.health.hp, player.health.shield), (10_000.0, 10.0));
+    assert_eq!((opponent.health.hp, opponent.health.shield), (0.0, 7.0));
+}
+
+#[test]
+fn the_orb_of_warrior_shield_covers_30_px_per_tick_and_adds_bleed() {
+    let mut engine = fight(vec![
+        item("warrior_shield", 0, 0, 0.0, &[]),
+        item("bone_club", 1, 0, 1.0, &[("shield", 1.0), ("charges", 1.0)]),
+    ]);
+    engine.state.opponent.statuses.bleed = 4.0;
+    let mut engine = run(engine, 60);
+    let orb = &engine.state.projectiles[0].active;
+    let moved = (orb.position.x - 165.0).hypot(orb.position.y - 237.0);
+    assert!((moved - 30.0).abs() < 1e-9, "moved {moved}");
+    for tick in 61..=120 {
+        engine.step_tick(tick);
+    }
+    assert_eq!(engine.state.opponent.health.hp, 10_000.0 - 54.0);
+}
+
+#[test]
+fn frog_idol_gives_type_specific_buffs() {
+    let idol = |star| {
+        run(
+            fight(vec![
+                item("frog_idol", 0, star, 1.0, &[("charges", 1.0)]),
+                item("fairytale", 1, 0, 0.0, &[]),
+                item("dragons_call", 2, 0, 0.0, &[]),
+                item("stake", 3, 0, 0.0, &[]),
+                item("silver_lance", 4, 0, 0.0, &[]),
+                item("arcane_mace", 5, 0, 0.0, &[]),
+            ]),
+            180,
+        )
+    };
+    for (star, times) in [(0, 1.0), (1, 2.0), (2, 3.0)] {
+        let end = idol(star);
+        // The idol is a Fairy item itself.
+        assert_eq!(at(&end, 0).base_heal, 2.0 * times);
+        assert_eq!(at(&end, 1).base_heal, 2.0 * times);
+        assert_eq!(at(&end, 2).base_damage, 0.0);
+    }
+    let end = idol(3);
+    assert_eq!(at(&end, 1).base_heal, 10.0);
+    let dragon = at(&end, 2);
+    assert_eq!((dragon.base_crit, dragon.base_damage), (25.0, 15.0));
+    let vampire = at(&end, 3);
+    assert_eq!((vampire.base_damage, vampire.lifesteal), (5.0, 1.0));
+    let moon = at(&end, 4);
+    assert_eq!((moon.multicast_bonus, moon.base_multicast), (5, 0));
+    let mace = at(&end, 5);
+    let debuffs = mace.base_poison + mace.base_burn + mace.base_bleed + mace.base_shock;
+    assert_eq!(debuffs, 5.0);
+}
+
+#[test]
+fn rainbow_rod_gains_its_types_before_the_buffs() {
+    // Fairy gives 2 Heal per round. Both new Types add at least one more stat.
+    for (star, rounds) in [(0, 0.0), (1, 1.0), (2, 2.0)] {
+        let end = run(fight(vec![item("rainbow_rod", 0, star, 0.0, &[])]), 1);
+        let rod = at(&end, 0);
+        assert_eq!(rod.type_count(), 4);
+        let heal = if rod.in_pack("Holy") { 7.0 } else { 2.0 };
+        assert_eq!(rod.base_heal, heal * rounds, "star {star}");
+        let others = rod.base_damage
+            + rod.base_crit
+            + rod.base_poison
+            + rod.base_burn
+            + rod.base_bleed
+            + rod.base_shock
+            + f64::from(rod.multicast_bonus);
+        assert_eq!(others > 0.0, star > 0, "star {star}");
+    }
+}
+
+#[test]
+fn lower_stars_of_poison_dagger_gain_one_poison() {
+    for (star, bonus, base) in [(0, 0.0, 3.0), (1, 1.0, 3.0), (2, 0.0, 4.0)] {
+        let dagger = item("poison_dagger", 0, star, 1.0, &[("poison", 3.0)]);
+        let end = run(fight(vec![dagger]), 60);
+        let dagger = at(&end, 0);
+        assert_eq!((dagger.poison_bonus, dagger.base_poison), (bonus, base));
+        assert_eq!(end.state.opponent.statuses.poison, bonus + base);
+    }
+}
+
+#[test]
+fn dream_catcher_rounds_half_steps_to_the_even_number() {
+    // 5% of 5 s and 7 s are 0.25 s and 0.35 s.
+    for (cooldown, left) in [(5.0, 4.8), (7.0, 6.6)] {
+        let end = run(
+            fight(vec![
+                item("bone_club", 0, 0, cooldown, &[]),
+                item("dream_catcher", 2, 0, 1.0, &[("charges", 1.0)]),
+            ]),
+            60,
+        );
+        let base = at(&end, 0).base_cooldown;
+        assert!((base - left).abs() < 1e-9, "{cooldown}: {base}");
+    }
+}
+
+#[test]
+fn whetstone_starts_with_the_stacks_it_kept() {
+    let board = |stacks| {
+        fight(vec![
+            item("glass_knife", 0, 3, 1.0, &[]),
+            item("whetstone", 1, 0, 0.0, &[("stone_stacks", stacks)]),
+        ])
+    };
+    for (stacks, damage) in [(0.0, 0.0), (2.0, 10.0)] {
+        let end = run(board(stacks), 180);
+        assert_eq!(at(&end, 1).base_damage, damage);
     }
 }

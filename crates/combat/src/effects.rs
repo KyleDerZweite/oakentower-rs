@@ -8,6 +8,7 @@ mod self_gain;
 mod start_of_combat;
 mod support;
 mod trigger;
+mod type_buffs;
 
 pub use item::{
     TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,

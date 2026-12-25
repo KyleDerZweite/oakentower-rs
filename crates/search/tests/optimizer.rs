@@ -24,7 +24,7 @@ fn catalog() -> TypedItemCatalog {
         record("twilights_edge", "Sword", Some("Start of Combat.")),
         record("nightquill", "Amulet", Some("Start of Combat.")),
         record("hunters_tome", "Spell", Some("Permanent damage.")),
-        record("frog_idol", "Artifact", Some("Type-specific buffs.")),
+        record("wild_magic", "Artifact", Some("Replaces an item.")),
         record("piggy_bank", "Artifact", Some("Sell value.")),
     ];
     TypedItemCatalog::from_records(records.iter().map(String::as_str)).unwrap()
@@ -162,8 +162,8 @@ fn equal_layouts_keep_the_current_one_and_results_repeat() {
 #[test]
 fn warnings_list_everything_the_score_leaves_out() {
     let mut board = board(vec![
-        item(1, "frog_idol", 0, 3.0, 5.0),
-        item(2, "frog_idol", 1, 3.0, 5.0),
+        item(1, "wild_magic", 0, 3.0, 5.0),
+        item(2, "wild_magic", 1, 3.0, 5.0),
         item(3, "piggy_bank", 2, 3.0, 5.0),
         item(4, "mystery", 3, 3.0, 5.0),
         item(5, "bone_club", 4, 3.0, 5.0),
@@ -185,7 +185,7 @@ fn warnings_list_everything_the_score_leaves_out() {
     assert_eq!(
         found,
         [
-            "frog_idol (star 0): ability is not simulated",
+            "wild_magic (star 0): ability is not simulated",
             "piggy_bank (star 0): ability works outside combat and is not scored",
             "mystery: not in the catalog, only its stats are simulated",
             "slot 1 (frog): effect is not simulated",

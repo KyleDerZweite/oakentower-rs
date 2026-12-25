@@ -40,10 +40,8 @@ pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
 
 /// Items with only a part of their combat effect simulated.
 fn is_incomplete(slug: &str, star: u8) -> bool {
-    // Rainbow Rod lacks its Type-specific buffs. Midas' Goblet and Moon Knife need a buy price
-    // and a level, which most callers do not know.
+    // They need a buy price and a level, which most callers do not know.
     match slug {
-        "rainbow_rod" => star >= 1,
         "midas_goblet" => true,
         "moon_knife" => star >= 3,
         _ => false,
@@ -54,16 +52,17 @@ fn is_modelled(slug: &str, star: u8) -> bool {
     match slug {
         "arcane_cleaver" | "arcane_mace" | "arcane_orb" | "arson_bomb" | "bio_bomb"
         | "blazing_bull" | "blood_pact" | "bomb_wagon" | "brass_knife" | "chopper" | "cutlass"
-        | "dark_necklace" | "draconic_spear" | "dragonbone" | "dread" | "dream_catcher"
-        | "elvish_orb" | "executioner" | "fairy_orb" | "fire_orb" | "frozen_jaw" | "goobert"
-        | "how_to_grow" | "icicle" | "icy_axe" | "launcher" | "lightning_to_go" | "log"
-        | "lost_fragment" | "midas_diary" | "modern_archery" | "multitool" | "natures_call"
-        | "nightquill" | "novice_blade" | "opal_knife" | "recharge_rod" | "red_rose"
-        | "runic_shield" | "sanguine_blade" | "sharpsteel" | "silver_lance" | "staff_of_zeus"
-        | "stake" | "tempest" | "time_pendant" | "toxins" | "turnbound_ring" | "warhorn"
-        | "wildfire" | "wrench" => true,
+        | "dark_necklace" | "diamond_axe" | "draconic_spear" | "dragonbone" | "dread"
+        | "dream_catcher" | "elvish_orb" | "executioner" | "fairy_orb" | "fire_orb"
+        | "frog_idol" | "frozen_jaw" | "goobert" | "how_to_grow" | "icicle" | "icy_axe"
+        | "launcher" | "lightning_to_go" | "log" | "lost_fragment" | "midas_diary"
+        | "modern_archery" | "multitool" | "natures_call" | "nightquill" | "novice_blade"
+        | "opal_knife" | "rainbow_rod" | "recharge_rod" | "red_rose" | "runic_shield"
+        | "sanguine_blade" | "sharpsteel" | "silver_lance" | "staff_of_zeus" | "stake"
+        | "tempest" | "time_pendant" | "toxins" | "turnbound_ring" | "warhorn" | "wildfire"
+        | "wrench" => true,
         "amethyst_bow" | "glass_knife" => star >= 2,
-        "poison_dagger" => star >= 3,
+        "poison_dagger" => star >= 1,
         "hook" => star < 3,
         _ => false,
     }

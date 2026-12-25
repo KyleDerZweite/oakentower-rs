@@ -27,6 +27,7 @@ Some abilities depend on stats without a field of their own. They are stored in
 | --- | --- | --- |
 | `buy_price` | Purchase price of the item | Midas' Goblet gains no damage |
 | `level` | Level of the tower | Moon Knife gains no damage at star 3 |
+| `stone_stacks` | Whetstone stacks kept from earlier fights | 0 |
 | `shock_damage` | Total damage of each Shock trigger the side causes | 20, or 25 with Electric from day 3 onward |
 
 `level` and `shock_damage` belong to the tower and are stored on each of its

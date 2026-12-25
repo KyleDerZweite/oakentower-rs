@@ -65,6 +65,9 @@ struct CastPayload {
     lifesteal: f64,
 }
 
+/// Launch speed of Warrior Shield's orb in pixels per 1/120 s.
+const ORB_SPEED: f64 = 15.0;
+
 /// Share of max HP at which Executioner kills the enemy.
 fn execute_threshold(star: u8) -> f64 {
     match star {
@@ -902,6 +905,15 @@ impl CombatEngine {
                 vitals,
                 cursor,
             );
+            let quirks = self.state.clock.quirks;
+            if quirks.has(GameQuirk::MugOfBockCountsAsEnemyPoison) {
+                let signal = CombatSignal::DebuffApplied {
+                    kind: StatusKind::Poison,
+                    stacks: outcome.self_poison,
+                    source: SELF_INFLICTED,
+                };
+                self.signal(EventPhase::Trigger, target_side, signal);
+            }
         }
         for _ in 0..outcome.poison_triggers {
             self.trigger_poison_damage(owner, target_side);
@@ -939,9 +951,7 @@ impl CombatEngine {
                     self.apply_poison(phase, owner, source, it.effective_poison());
                 }
                 StatusKind::Shock => {
-                    let mult = outcome.shock_multiplier.unwrap_or(1.0);
-                    let stacks = scale_crit_value(it.effective_shock(), mult);
-                    self.apply_shock(phase, owner, source, stacks);
+                    self.apply_shock(phase, owner, source, it.effective_shock());
                 }
             }
         }
@@ -1060,7 +1070,7 @@ impl CombatEngine {
             team,
             origin,
             target,
-            kind.default_speed(),
+            ORB_SPEED,
             1.0,
             self.state.clock,
             &mut self.state.rng,
@@ -1189,18 +1199,21 @@ impl CombatEngine {
         );
     }
 
-    /// Executioner kills an enemy tower whose HP fell to its threshold.
+    /// Executioner kills an enemy tower whose HP fell to its threshold, once per fight.
     fn step_executioner(&mut self, item_ref: ItemRef) {
         let owner = item_ref.side;
         let it = &self.state.tower(owner).items[item_ref.index];
-        if !it.active || it.slug != "executioner" {
+        if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
             return;
         }
         let threshold = execute_threshold(it.tier);
         let before = self.state.vital_snapshot();
         let target = self.state.tower_mut(CombatState::opposing_side(owner));
-        if target.health.hp > 0.0 && target.health.hp <= target.max_hp * threshold {
+        if target.health.hp > 0.0
+            && target.health.hp <= (target.max_hp * threshold).round_ties_even()
+        {
             target.health.hp = 0.0;
+            self.state.tower_mut(owner).items[item_ref.index].trigger_count = 1;
             self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
         }
     }
@@ -1457,18 +1470,17 @@ impl CombatEngine {
         if ls <= 0.0 {
             return;
         }
-        // Every Red Rose counts and rounds on its own.
-        let roses = self.state.tower(owner).items.iter();
-        let new_max_hp: f64 = roses
-            .filter(|i| i.active && i.slug == "red_rose")
-            .map(|i| match i.tier {
-                0 => 0.20,
-                1 => 0.30,
-                2 => 0.40,
-                _ => 0.80,
-            })
-            .map(|share: f64| (ls * share).round())
-            .sum();
+        // Of several Red Roses only the last one in turn order counts, even if another is stronger.
+        let quirks = self.state.clock.quirks;
+        let shares = if quirks.has(GameQuirk::RedRoseSharesAreHigher) {
+            [0.2, 0.4, 0.6, 0.8]
+        } else {
+            [0.2, 0.3, 0.4, 0.8]
+        };
+        let mut roses = self.state.tower(owner).items.iter().rev();
+        let rose = roses.find(|it| it.active && it.slug == "red_rose");
+        let share = rose.map_or(0.0, |it| shares[usize::from(it.tier)]);
+        let new_max_hp = (ls * share).round_ties_even();
         let before = self.state.vital_snapshot();
         let tower = self.state.tower_mut(owner);
         // The heal comes first, so the higher maximum only helps later ones.
@@ -1921,8 +1933,14 @@ impl CombatEngine {
             return false;
         };
         self.stop_all_items();
-        self.state.projectiles.clear();
-        // Projectiles that hit after the result check only change Shield.
+        // Every projectile still in the air hits now, wherever it is.
+        for proj in std::mem::take(&mut self.state.projectiles) {
+            // Homing orbs never deal damage on impact.
+            if proj.active.kind != ProjectileKind::HomingOrb {
+                self.resolve_projectile_impact(&proj);
+            }
+        }
+        // Hits after the result check only change Shield.
         if let Some([player, opponent]) = self.final_hp {
             self.state.player.health.hp = player;
             self.state.opponent.health.hp = opponent;

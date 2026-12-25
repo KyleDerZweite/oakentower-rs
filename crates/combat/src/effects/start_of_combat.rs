@@ -11,7 +11,7 @@ use crate::timeline::tick::Clock;
 
 use super::gain::{by_star, give_random_debuffs};
 use super::modifier::find_facing_item;
-use super::trigger;
+use super::{trigger, type_buffs};
 
 /// Tower-level results of one Start-of-Combat execution. The engine applies and records these.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -398,7 +398,7 @@ pub fn apply_start_of_combat_effect(
                 it.crit_bonus += crit;
             }
         }
-        "rainbow_rod" => trigger::give_random_types(state, owner, source_idx, 2),
+        "rainbow_rod" => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
         "refined_bow" => {
             let others = count_items(state, owner, |it| {
                 it.in_pack("Elven") && it.slug != "refined_bow"

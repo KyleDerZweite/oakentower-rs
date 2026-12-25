@@ -115,12 +115,6 @@ game_quirks! {
         intended: "It gains Shock instead of nothing.",
         confirmed_in: "0.6.5.6",
     }
-    LightningToGoExtraShockNeverCrits {
-        slug: "lightning_to_go_extra_shock_never_crits",
-        current: "A Crit does not multiply the extra Shock applications of Lightning To-Go.",
-        intended: "A Crit multiplies them.",
-        confirmed_in: "0.6.5.6",
-    }
     StakeMultipliesWithoutCrit {
         slug: "stake_multiplies_without_crit",
         current: "The extra Lifesteals of Stake use the Crit multiplier even without a Crit.",
@@ -173,6 +167,30 @@ game_quirks! {
         slug: "moon_knife_uses_player_level",
         current: "An opponent's star 3 Moon Knife gains damage from the player's level.",
         intended: "It gains damage from the opponent's level.",
+        confirmed_in: "0.6.5.6",
+    }
+    RedRoseSharesAreHigher {
+        slug: "red_rose_shares_are_higher",
+        current: "Red Rose turns 20, 40, 60 or 80% of each Lifesteal into max HP, depending on the star level.",
+        intended: "It turns 20, 30, 40 or 80% into max HP, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    FieryWarAxeGainsBonusDamage {
+        slug: "fiery_war_axe_gains_bonus_damage",
+        current: "A star 3 Fiery War Axe also gains the applied Burn as damage for the fight, on top of twice the Burn as permanent damage.",
+        intended: "It only gains the permanent damage, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    MugOfBockCountsAsEnemyPoison {
+        slug: "mug_of_bock_counts_as_enemy_poison",
+        current: "The Poison that Mug of Bock inflicts on its own tower counts as applied by the enemy, so enemy items react to it.",
+        intended: "Enemy items do not react to it.",
+        confirmed_in: "0.6.5.6",
+    }
+    DiamondAxeSkipsTriggers {
+        slug: "diamond_axe_skips_triggers",
+        current: "Diamond Axe checks the trigger count of the item it faces once per tick. If the count skips a multiple of 7, that gain is lost. At star 3, several triggers in one tick give one gain.",
+        intended: "Every seventh trigger gives its gain, and at star 3 every trigger does.",
         confirmed_in: "0.6.5.6",
     }
     LilyPadCharmHealIsTemporary {

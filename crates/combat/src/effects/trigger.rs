@@ -11,7 +11,7 @@ use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
 use crate::timeline::tick::Clock;
 
-use super::gain::{by_star, give_random_debuffs};
+use super::gain::{StatGain, by_star, give_random_debuffs, lasting};
 use super::modifier::{THEMES, find_adjacent_items, find_facing_item, is_bomb_item};
 
 /// Credits a qualifying combat gold payout to active friendly Cutlass copies.
@@ -555,7 +555,7 @@ fn shorten_cooldown_by_share(it: &mut CombatItem, share: f64, clock: Clock) {
     if it.base_cooldown <= 0.0 {
         return;
     }
-    let reduction = ((it.base_cooldown * share * 10.0).round() / 10.0).max(0.1);
+    let reduction = ((it.base_cooldown * share * 10.0).round_ties_even() / 10.0).max(0.1);
     it.base_cooldown = clamp_base_cooldown(it.base_cooldown - reduction);
     it.active_cooldown = clamp_active_cooldown(
         it.active_cooldown - reduction / clock.speedup(),
@@ -658,13 +658,14 @@ pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize
     }
 }
 
-/// Goobert watches the casts of the item it faces and triggers itself on its own turn.
+/// Goobert and Diamond Axe check the casts of the item they face on their own turn.
 pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
-    let goobert = &state.tower(owner).items[source_idx];
-    if !goobert.active || goobert.slug != "goobert" {
+    let watcher = &state.tower(owner).items[source_idx];
+    let is_axe = watcher.slug == "diamond_axe";
+    if !watcher.active || !(is_axe || watcher.slug == "goobert") {
         return;
     }
-    let (star, seen) = (goobert.tier, goobert.seen_casts);
+    let (star, seen) = (watcher.tier, watcher.seen_casts);
     let Some(idx) = find_facing_item(state, owner, source_idx) else {
         return;
     };
@@ -672,7 +673,26 @@ pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize)
     if casts == seen {
         return;
     }
-    let reactions = if state.clock.quirks.has(GameQuirk::GoobertBatchesTriggers) {
+    let quirks = state.clock.quirks;
+    if is_axe {
+        let axe = &mut state.tower_mut(owner).items[source_idx];
+        axe.seen_casts = casts;
+        let gains = match (star, quirks.has(GameQuirk::DiamondAxeSkipsTriggers)) {
+            (0..=2, true) => u32::from(casts.is_multiple_of(7)),
+            (0..=2, false) => casts / 7 - seen / 7,
+            (_, true) => 1,
+            (_, false) => casts - seen,
+        };
+        let stacks = by_star(star, [2.0, 4.0, 6.0, 1.0]) * f64::from(gains);
+        let gain = StatGain {
+            bleed: stacks,
+            shock: stacks,
+            ..lasting(star)
+        };
+        gain.give(axe);
+        return;
+    }
+    let reactions = if quirks.has(GameQuirk::GoobertBatchesTriggers) {
         1
     } else {
         casts - seen
