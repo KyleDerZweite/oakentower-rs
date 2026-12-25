@@ -6,7 +6,8 @@ use crate::tests::{sample_board, sample_fight};
 use crate::wire::{ENVELOPE_HEADER_LEN, crc32};
 use crate::{
     BuildHeader, CaptureSource, EncounterChoice, FightRecord, Observed, PrngSnapshot, Record,
-    SectionReader, SectionWriter, WireError, decode, encode, read_from_path, write_to_path,
+    SectionReader, SectionWriter, SlotSnapshot, WireError, decode, encode, read_from_path,
+    write_to_path,
 };
 
 fn seen<T>(value: T) -> Observed<T> {
@@ -32,7 +33,20 @@ fn offer(index: u16, item: RunItem, price: f64) -> ShopOffer {
         price: seen(price),
         on_sale: seen(false),
         frozen: seen(false),
+        deep_frozen: seen(true),
     }
+}
+
+fn option(value: ChoiceValue, picked: bool) -> ChoiceOption {
+    ChoiceOption {
+        value,
+        picked: seen(picked),
+    }
+}
+
+fn named(slug: &str, picked: bool) -> ChoiceOption {
+    let slug = slug.to_owned();
+    option(ChoiceValue::Named { slug }, picked)
 }
 
 fn inventory(index: u16) -> ItemLocation {
@@ -51,6 +65,15 @@ fn progress(gold: f64, lives: u16, trophies: u16) -> ProgressSnapshot {
         free_rerolls: seen(3),
         cheap_rerolls: seen(1),
         lucky_rerolls: seen(0),
+        income: seen(5.0),
+        max_hp: seen(300.0),
+        pass_cost: seen(2.0),
+        free_passes: seen(0),
+        cheap_passes: seen(1),
+        extra: seen(vec![NumericTag {
+            key: "candy_level".to_owned(),
+            value: 2.0,
+        }]),
     }
 }
 
@@ -64,6 +87,8 @@ fn sample_run() -> RunRecord {
     };
     let first_shop = ShopSnapshot {
         lucky: seen(false),
+        lucky_roll: Observed::Unavailable,
+        complete: true,
         offers: vec![
             offer(0, RunItem::new(RunItemKind::Item, "iron_sword"), 5.0),
             offer(2, potion.clone(), 3.0),
@@ -71,6 +96,8 @@ fn sample_run() -> RunRecord {
     };
     let second_shop = ShopSnapshot {
         lucky: seen(true),
+        lucky_roll: seen("roll19".to_owned()),
+        complete: true,
         offers: vec![offer(1, RunItem::new(RunItemKind::Chest, "rare"), 10.0)],
     };
 
@@ -78,10 +105,16 @@ fn sample_run() -> RunRecord {
         RunAction::Choose {
             kind: ChoiceKind::Perk,
             source: Observed::Unavailable,
-            options: slugs(&["perk4", "perk14"]),
-            picked: slugs(&["perk4"]),
+            source_instance_id: Observed::Unavailable,
+            options: vec![named("perk4", true), named("perk14", false)],
+            complete: true,
+            cost: Observed::Unavailable,
+            target: Observed::Unavailable,
         },
-        RunAction::ShowShop { shop: first_shop },
+        RunAction::ShowShop {
+            source: Observed::Unavailable,
+            shop: first_shop,
+        },
         RunAction::Buy {
             offer: seen(0),
             item: item("iron_sword", 11),
@@ -90,6 +123,7 @@ fn sample_run() -> RunRecord {
         },
         RunAction::Freeze {
             target: FreezeTarget::Offer { index: 2 },
+            deep: true,
             frozen: true,
         },
         RunAction::Move {
@@ -102,6 +136,8 @@ fn sample_run() -> RunRecord {
             to: Rotation::Left,
         },
         RunAction::Reroll {
+            kind: seen(CostKind::Free),
+            guaranteed_lucky: seen(true),
             cost: seen(0.0),
             shop: seen(second_shop),
         },
@@ -111,6 +147,8 @@ fn sample_run() -> RunRecord {
     ];
     let day_2 = [
         RunAction::Reroll {
+            kind: seen(CostKind::Normal),
+            guaranteed_lucky: seen(false),
             cost: seen(2.0),
             shop: Observed::Unavailable,
         },
@@ -134,6 +172,7 @@ fn sample_run() -> RunRecord {
                 }]),
                 ..item("iron_sword", 11)
             },
+            to: seen(ItemLocation::Board { slot: 3 }),
         },
         RunAction::Use {
             item: potion.clone(),
@@ -151,14 +190,45 @@ fn sample_run() -> RunRecord {
             cost: seen(4.0),
             xp: seen(4.0),
         },
-        RunAction::Gain {
-            item: RunItem::new(RunItemKind::Present, "present"),
-            source: seen("nicholas".to_owned()),
-            to: Observed::Unavailable,
+        RunAction::Use {
+            item: RunItem::new(RunItemKind::Potion, "royal_drops"),
+            target: seen(UseTarget::Offer { index: 1 }),
+        },
+        RunAction::Choose {
+            kind: ChoiceKind::Discover,
+            source: seen("blue_present".to_owned()),
+            source_instance_id: seen(20),
+            options: vec![
+                option(
+                    ChoiceValue::Reward {
+                        item: item("icy_axe", 21),
+                    },
+                    true,
+                ),
+                option(
+                    ChoiceValue::Reward {
+                        item: RunItem::new(RunItemKind::Candy, "candy_caramel"),
+                    },
+                    false,
+                ),
+            ],
+            complete: false,
+            cost: seen(8.0),
+            target: seen(UseTarget::Item { instance_id: 11 }),
+        },
+        RunAction::Effect {
+            source: seen("potion_belt".to_owned()),
+        },
+        RunAction::Pass {
+            item: item("blue_shard", 22),
+            kind: seen(CostKind::Cheap),
+            cost: seen(1.0),
+            from: seen(inventory(2)),
         },
         RunAction::Remove { item: potion },
         RunAction::Freeze {
             target: FreezeTarget::Shop,
+            deep: false,
             frozen: true,
         },
         RunAction::Sell {
@@ -179,15 +249,34 @@ fn sample_run() -> RunRecord {
         },
     ];
 
+    // Only the first step of a day is fully observed. That keeps the record small.
     let steps = |actions: Vec<RunAction>| -> Vec<RunStep> {
-        actions
-            .into_iter()
-            .map(|action| RunStep {
-                prng: prng.clone(),
-                after: progress(10.0, 5, 1),
-                ..RunStep::new(action)
-            })
-            .collect()
+        let mut steps: Vec<RunStep> = actions.into_iter().map(RunStep::new).collect();
+        steps[0] = RunStep {
+            prng: prng.clone(),
+            changes: seen(vec![
+                ItemChange::Added {
+                    item: RunItem::new(RunItemKind::Potion, "crit_vial"),
+                    to: seen(inventory(1)),
+                },
+                ItemChange::Updated {
+                    item: item("icy_axe", 11),
+                },
+                ItemChange::Removed {
+                    item: item("bomb", 30),
+                },
+                ItemChange::Slot {
+                    slot: SlotSnapshot {
+                        index: 3,
+                        slot_kind: seen("damage".to_owned()),
+                        ..SlotSnapshot::default()
+                    },
+                },
+            ]),
+            after: progress(10.0, 5, 1),
+            ..steps[0].clone()
+        };
+        steps
     };
 
     RunRecord {
@@ -200,7 +289,8 @@ fn sample_run() -> RunRecord {
             notes: String::new(),
         },
         start: RunStart {
-            mode: seen("solo".to_owned()),
+            mode: seen("duos".to_owned()),
+            teammate_run_id: seen("run-002".to_owned()),
             packs: slugs(&["fairy", "moon"]),
             choices: seen(vec![EncounterChoice::new("perk14")]),
             prng: prng.clone(),
@@ -213,6 +303,7 @@ fn sample_run() -> RunRecord {
             RunDay {
                 day: 1,
                 start: RunState::default(),
+                teammate: Observed::Unavailable,
                 steps: steps(day_1.into()),
             },
             RunDay {
@@ -224,7 +315,17 @@ fn sample_run() -> RunRecord {
                         index: seen(0),
                         item: item("rusty_dagger", 13),
                     }]),
+                    effects: seen(vec![RunEffect {
+                        source: "celestia2".to_owned(),
+                        due_day: seen(4),
+                        instance_id: seen(11),
+                        value: seen(1.0),
+                    }]),
                 },
+                teammate: seen(RunState {
+                    progress: progress(3.0, 5, 1),
+                    ..RunState::default()
+                }),
                 steps: steps(day_2.into()),
             },
         ],
@@ -275,7 +376,7 @@ fn round_trip_covers_every_action() {
         .collect();
     tags.sort_unstable();
     tags.dedup();
-    assert_eq!(tags, (0..=14).collect::<Vec<u8>>());
+    assert_eq!(tags, (0..=15).collect::<Vec<u8>>());
 
     let path = std::env::temp_dir().join(format!(
         "oakentower_records_test_{}.otrr",
@@ -398,16 +499,17 @@ fn rejects_unknown_tags_and_oversized_counts() {
         Err(WireError::UnexpectedEof { .. })
     ));
 
-    // Day (2), empty state (10 counters, board, inventory), step count (4), random state (3).
-    let action_tag = day_count + 4 + 2 + 12 + 4 + 3;
-    assert_eq!(bytes[action_tag], 12);
+    // Day (2), empty state (16 counters, board, inventory, effects), teammate (1), step count (4),
+    // random state (3).
+    let action_tag = day_count + 4 + 2 + 19 + 1 + 4 + 3;
+    assert_eq!(bytes[action_tag], 13);
     let mut unknown = bytes.clone();
-    unknown[action_tag] = 15;
+    unknown[action_tag] = 16;
     assert!(matches!(
         decode::<RunRecord>(&with_valid_checksum(unknown)),
         Err(WireError::InvalidEnumTag {
             kind: "RunAction",
-            tag: 15
+            tag: 16
         })
     ));
 
@@ -440,6 +542,11 @@ fn fight_reference_identifies_its_fight() {
     let fields: Vec<&str> = issues.iter().map(|issue| issue.field.as_str()).collect();
     assert_eq!(fields, ["fight_id", "otfr_crc32", "outcome.player_hp"]);
 
+    fight.header.match_id.clear();
+    let issue = FightReference::from_fight(&fight).expect_err("fight without ID");
+    assert_eq!(issue.field, "header.match_id");
+    fight.header.match_id = "match-009".to_owned();
+
     let id_only = FightReference {
         fight_id: "match-009".to_owned(),
         ..FightReference::default()
@@ -460,7 +567,27 @@ fn validation_checks_purchases_against_the_current_shop() {
         *offer = seen(1);
     }
     record.days[0].steps[8].action = buy;
-    assert_eq!(issue_fields(&record), ["days[0].steps[8].action.item"]);
+    assert_eq!(
+        issue_fields(&record),
+        [
+            "days[0].steps[8].action.item",
+            "days[0].steps[8].action.price"
+        ]
+    );
+
+    // Other price and star level than offered.
+    let mut record = sample_run();
+    if let RunAction::ShowShop { shop, .. } = action(&mut record, 0, 1) {
+        shop.offers[0].item.tier = seen(2);
+        shop.offers[0].price = seen(7.0);
+    }
+    assert_eq!(
+        issue_fields(&record),
+        [
+            "days[0].steps[2].action.item.tier",
+            "days[0].steps[2].action.price"
+        ]
+    );
 
     // Buying the same offer twice.
     let mut record = sample_run();
@@ -472,11 +599,70 @@ fn validation_checks_purchases_against_the_current_shop() {
     let mut record = sample_run();
     *action(&mut record, 0, 3) = RunAction::Freeze {
         target: FreezeTarget::Offer { index: 0 },
+        deep: false,
         frozen: true,
     };
     assert_eq!(
         issue_fields(&record),
         ["days[0].steps[3].action.target.index"]
+    );
+}
+
+#[test]
+fn validation_accepts_purchases_from_partly_observed_shops() {
+    let mut record = sample_run();
+    if let RunAction::ShowShop { shop, .. } = action(&mut record, 0, 1) {
+        shop.offers.remove(0);
+    }
+    assert_eq!(issue_fields(&record), ["days[0].steps[2].action.offer"]);
+    if let RunAction::ShowShop { shop, .. } = action(&mut record, 0, 1) {
+        shop.complete = false;
+    }
+    assert_eq!(record.validate(), Ok(()));
+}
+
+#[test]
+fn validation_covers_changes_effects_and_counters() {
+    let mut record = sample_run();
+    let day = &mut record.days[1];
+    if let Observed::Observed(effects) = &mut day.start.effects {
+        effects[0].source.clear();
+    }
+    if let Observed::Observed(teammate) = &mut day.teammate {
+        teammate.progress.income = seen(f64::NAN);
+    }
+    let step = &mut day.steps[0];
+    if let Observed::Observed(changes) = &mut step.changes {
+        changes[0] = ItemChange::Added {
+            item: item("icy_axe", 40),
+            to: seen(ItemLocation::Board { slot: 6 }),
+        };
+        changes[1] = ItemChange::Updated {
+            item: RunItem {
+                tier: seen(5),
+                ..item("icy_axe", 11)
+            },
+        };
+        changes[3] = ItemChange::Slot {
+            slot: SlotSnapshot {
+                index: 6,
+                ..SlotSnapshot::default()
+            },
+        };
+    }
+    if let Observed::Observed(extra) = &mut step.after.extra {
+        extra.push(extra[0].clone());
+    }
+    assert_eq!(
+        issue_fields(&record),
+        [
+            "days[1].start.effects[0].source",
+            "days[1].teammate.progress.income",
+            "days[1].steps[0].changes[0].to.slot",
+            "days[1].steps[0].changes[1].item.tier",
+            "days[1].steps[0].changes[3].slot.index",
+            "days[1].steps[0].after.extra[1].key",
+        ]
     );
 }
 
@@ -501,8 +687,8 @@ fn validation_reports_every_violation() {
         copy.item.tier = seen(0);
         inventory.push(copy);
     }
-    if let RunAction::Choose { picked, .. } = action(&mut record, 0, 0) {
-        *picked = slugs(&["perk9"]);
+    if let RunAction::Choose { options, .. } = action(&mut record, 0, 0) {
+        options[1] = named("", false);
     }
     if let RunAction::Move { to, .. } = action(&mut record, 0, 4) {
         *to = ItemLocation::Board { slot: 6 };
@@ -510,10 +696,13 @@ fn validation_reports_every_violation() {
     if let RunAction::Merge { sources, .. } = action(&mut record, 1, 2) {
         *sources = seen(vec![11, 11]);
     }
-    if let RunAction::Sell { price, .. } = action(&mut record, 1, 10) {
+    if let RunAction::Choose { target, .. } = action(&mut record, 1, 8) {
+        *target = seen(UseTarget::Slot { index: 6 });
+    }
+    if let RunAction::Sell { price, .. } = action(&mut record, 1, 13) {
         *price = seen(f64::INFINITY);
     }
-    if let RunAction::Fight { fight } = action(&mut record, 1, 12) {
+    if let RunAction::Fight { fight } = action(&mut record, 1, 15) {
         fight.fight_id = "match-001".to_owned();
         fight.outcome.player_hp = seen(f64::NAN);
     }
@@ -527,7 +716,7 @@ fn validation_reports_every_violation() {
             "start.prng.cursor",
             "start.state.progress.gold",
             "start.state.progress.luck",
-            "days[0].steps[0].action.picked[0]",
+            "days[0].steps[0].action.options[1].value.slug",
             "days[0].steps[4].action.to.slot",
             "days[1].day",
             "days[1].start.board.items[1].slot_index",
@@ -536,9 +725,10 @@ fn validation_reports_every_violation() {
             "days[1].start.inventory[1].item.tier",
             "days[1].start.inventory[1].item.instance_id",
             "days[1].steps[2].action.sources[1]",
-            "days[1].steps[10].action.price",
-            "days[1].steps[12].action.fight.outcome.player_hp",
-            "days[1].steps[12].action.fight.fight_id",
+            "days[1].steps[8].action.target.index",
+            "days[1].steps[13].action.price",
+            "days[1].steps[15].action.fight.outcome.player_hp",
+            "days[1].steps[15].action.fight.fight_id",
             "outcome.final_day",
         ]
     );
@@ -555,7 +745,7 @@ fn diff_skips_unavailable_values_at_every_depth() {
         board.level = Observed::Unavailable;
         board.items[0].stats.poison = Observed::Unavailable;
     }
-    if let RunAction::ShowShop { shop } = action(&mut expected, 0, 1) {
+    if let RunAction::ShowShop { shop, .. } = action(&mut expected, 0, 1) {
         shop.offers[0].price = Observed::Unavailable;
     }
     assert_eq!(diff_runs(&expected, &actual, 0.0), None);
@@ -579,7 +769,7 @@ fn diff_reports_the_first_divergence_with_its_location() {
 
     actual.days[1].steps.pop();
     let div = diff_runs(&expected, &actual, 0.0).expect("missing step");
-    assert_eq!(div.location, RunLocation::Step { day: 2, step: 12 });
+    assert_eq!(div.location, RunLocation::Step { day: 2, step: 15 });
     assert_eq!(div.field, "days[1].steps.len");
 
     actual.days[1].start.progress.lives = seen(4);
@@ -601,6 +791,7 @@ fn diff_reports_the_first_divergence_with_its_location() {
 
     *action(&mut actual, 0, 1) = RunAction::Freeze {
         target: FreezeTarget::Shop,
+        deep: false,
         frozen: false,
     };
     let div = diff_runs(&expected, &actual, 0.0).expect("other action");

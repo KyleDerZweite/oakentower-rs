@@ -29,10 +29,11 @@ pub use fight::{
 pub use observed::Observed;
 pub use provenance::{BuildHeader, CaptureSource};
 pub use run::{
-    ChoiceKind, FightReference, FreezeTarget, InventoryItem, ItemLocation, OTRR_FORMAT_VERSION,
-    OTRR_MAGIC, ProgressSnapshot, RunAction, RunDay, RunDivergence, RunItem, RunItemKind,
-    RunLocation, RunOutcome, RunRecord, RunResult, RunSection, RunStart, RunState, RunStep,
-    ShopOffer, ShopSnapshot, UseTarget, diff_runs, validate_run,
+    ChoiceKind, ChoiceOption, ChoiceValue, CostKind, FightReference, FreezeTarget, InventoryItem,
+    ItemChange, ItemLocation, OTRR_FORMAT_VERSION, OTRR_MAGIC, ProgressSnapshot, RunAction, RunDay,
+    RunDivergence, RunEffect, RunItem, RunItemKind, RunLocation, RunOutcome, RunRecord, RunResult,
+    RunSection, RunStart, RunState, RunStep, ShopOffer, ShopSnapshot, UseTarget, diff_runs,
+    validate_run,
 };
 pub use wire::{
     BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, CHECKSUM_LEN, ENVELOPE_HEADER_LEN,

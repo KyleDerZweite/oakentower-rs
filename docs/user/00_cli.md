@@ -97,7 +97,7 @@ without one. To add or remove a quirk, see [Game quirks](../internals/04_quirks.
 
 ```sh
 cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr>
-# OK run.otrr (game_version=<version>, days=2, steps=21, fights=2, result=Abandoned)
+# OK run.otrr (game_version=<version>, days=2, steps=24, fights=2, result=Abandoned)
 ```
 
 Reads a binary [`.otrr` run record](../internals/07_otrr.md), checks it for

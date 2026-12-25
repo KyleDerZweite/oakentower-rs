@@ -4,7 +4,7 @@ use std::fmt;
 
 use oakentower_model::Rotation;
 
-use crate::board::{BoardSnapshot, EncounterChoice, NumericTag, PrngSnapshot};
+use crate::board::{BoardSnapshot, EncounterChoice, NumericTag, PrngSnapshot, SlotSnapshot};
 use crate::check::Issue;
 use crate::fight::{FightRecord, FinalState, diff_outcome};
 use crate::observed::Observed;
@@ -55,10 +55,13 @@ impl fmt::Display for RunSection {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ProgressSnapshot {
     pub gold: Observed<f64>,
+    /// Gold gained each day.
+    pub income: Observed<f64>,
     /// XP gathered towards the next level.
     pub xp: Observed<f64>,
     /// Level of the tower.
     pub level: Observed<u16>,
+    pub max_hp: Observed<f64>,
     pub lives: Observed<u16>,
     pub trophies: Observed<u16>,
     /// Chance of a lucky reroll in percent.
@@ -69,12 +72,20 @@ pub struct ProgressSnapshot {
     pub cheap_rerolls: Observed<u32>,
     /// Guaranteed lucky rerolls that are left.
     pub lucky_rerolls: Observed<u32>,
+    /// Gold cost of the next pass to the teammate that is neither free nor cheaper.
+    pub pass_cost: Observed<f64>,
+    pub free_passes: Observed<u32>,
+    pub cheap_passes: Observed<u32>,
+    /// Counters without a field of their own, e.g. the candy level.
+    pub extra: Observed<Vec<NumericTag>>,
 }
 
 record_struct!(ProgressSnapshot {
     gold,
+    income,
     xp,
     level,
+    max_hp,
     lives,
     trophies,
     luck,
@@ -82,6 +93,10 @@ record_struct!(ProgressSnapshot {
     free_rerolls,
     cheap_rerolls,
     lucky_rerolls,
+    pass_cost,
+    free_passes,
+    cheap_passes,
+    extra,
 });
 
 /// Catalog collection that the slug of a [`RunItem`] belongs to.
@@ -171,25 +186,49 @@ pub struct InventoryItem {
 
 record_struct!(InventoryItem { index, item });
 
+/// Lasting or pending effect that is not tied to a board slot.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct RunEffect {
+    /// Slug of what caused the effect, e.g. `elder2`.
+    pub source: String,
+    /// Day on which a pending effect happens. Unavailable for a lasting effect.
+    pub due_day: Observed<u16>,
+    /// Item the effect applies to, e.g. for a delayed upgrade.
+    pub instance_id: Observed<u64>,
+    pub value: Observed<f64>,
+}
+
+record_struct!(RunEffect {
+    source,
+    due_day,
+    instance_id,
+    value,
+});
+
 /// Everything the player has at one moment of the run.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunState {
     pub progress: ProgressSnapshot,
     pub board: Observed<BoardSnapshot>,
     pub inventory: Observed<Vec<InventoryItem>>,
+    /// Active and pending effects. An effect that is used up is left out.
+    pub effects: Observed<Vec<RunEffect>>,
 }
 
 record_struct!(RunState {
     progress,
     board,
     inventory,
+    effects,
 });
 
 /// State in which the recording starts.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunStart {
-    /// Game mode, e.g. `solo`.
+    /// Game mode, e.g. `solo` or `duos`.
     pub mode: Observed<String>,
+    /// `match_id` of the run record of the teammate in Duos.
+    pub teammate_run_id: Observed<String>,
     /// Slugs of the item packs in this run, e.g. `fairy`.
     pub packs: Observed<Vec<String>>,
     /// Perks and encounter options chosen before the first recorded day.
@@ -200,6 +239,7 @@ pub struct RunStart {
 
 record_struct!(RunStart {
     mode,
+    teammate_run_id,
     packs,
     choices,
     prng,
@@ -215,7 +255,10 @@ pub struct ShopOffer {
     /// Price to pay, including a sale.
     pub price: Observed<f64>,
     pub on_sale: Observed<bool>,
+    /// Whether the offer stays for the next day.
     pub frozen: Observed<bool>,
+    /// Whether the Deep Freeze ability holds the offer. It then survives rerolls too.
+    pub deep_frozen: Observed<bool>,
 }
 
 record_struct!(ShopOffer {
@@ -224,17 +267,41 @@ record_struct!(ShopOffer {
     price,
     on_sale,
     frozen,
+    deep_frozen,
 });
 
-/// All offers of one shop. Empty positions are left out.
+/// Offers of one shop. Empty positions are left out.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ShopSnapshot {
     /// Whether the shop came from a lucky reroll.
     pub lucky: Observed<bool>,
+    /// Slug of the lucky roll, e.g. `roll19`.
+    pub lucky_roll: Observed<String>,
+    /// Whether `offers` holds every offer. `false` when some may have been missed.
+    pub complete: bool,
     pub offers: Vec<ShopOffer>,
 }
 
-record_struct!(ShopSnapshot { lucky, offers });
+record_struct!(ShopSnapshot {
+    lucky,
+    lucky_roll,
+    complete,
+    offers,
+});
+
+/// How a reroll or pass was paid.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CostKind {
+    Normal,
+    Cheap,
+    Free,
+}
+
+record_enum!(CostKind {
+    0 => Normal {},
+    1 => Cheap {},
+    2 => Free {},
+});
 
 /// What a [`RunAction::Freeze`] applies to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -248,7 +315,7 @@ record_enum!(FreezeTarget {
     1 => Offer { index },
 });
 
-/// What a [`RunAction::Use`] applies to.
+/// What a [`RunAction::Use`] or [`RunAction::Choose`] applies to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UseTarget {
     /// The effect has no target, e.g. more gold.
@@ -260,12 +327,17 @@ pub enum UseTarget {
     Slot {
         index: u16,
     },
+    /// Position in the current shop.
+    Offer {
+        index: u16,
+    },
 }
 
 record_enum!(UseTarget {
     0 => Player {},
     1 => Item { instance_id },
     2 => Slot { index },
+    3 => Offer { index },
 });
 
 /// Kind of a [`RunAction::Choose`] decision.
@@ -284,6 +356,59 @@ record_enum!(ChoiceKind {
     1 => Perk {},
     2 => Encounter {},
     3 => Discover {},
+});
+
+/// What an option of a [`RunAction::Choose`] stands for.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ChoiceValue {
+    /// Slug of a pack, perk or encounter option.
+    Named {
+        slug: String,
+    },
+    Reward {
+        item: RunItem,
+    },
+}
+
+record_enum!(ChoiceValue {
+    0 => Named { slug },
+    1 => Reward { item },
+});
+
+/// Single option of a [`RunAction::Choose`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChoiceOption {
+    pub value: ChoiceValue,
+    pub picked: Observed<bool>,
+}
+
+record_struct!(ChoiceOption { value, picked });
+
+/// Change to the items or slots of the player during a step.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ItemChange {
+    Added {
+        item: RunItem,
+        to: Observed<ItemLocation>,
+    },
+    /// The item after an upgrade, transformation or new stats. It keeps its `instance_id`.
+    Updated {
+        item: RunItem,
+    },
+    Removed {
+        item: RunItem,
+    },
+    /// Slot of the player's tower after the change.
+    Slot {
+        slot: SlotSnapshot,
+    },
+}
+
+record_enum!(ItemChange {
+    0 => Added { item, to },
+    1 => Updated { item },
+    2 => Removed { item },
+    3 => Slot { slot },
 });
 
 /// Link to a fight of the run together with its result.
@@ -308,11 +433,19 @@ record_struct!(FightReference {
 });
 
 impl FightReference {
-    /// Links to `fight` and copies its outcome.
-    pub fn from_fight(fight: &FightRecord) -> Result<Self, WireError> {
+    /// Links to `fight` and copies its outcome. Fails when the fight has no `match_id`.
+    pub fn from_fight(fight: &FightRecord) -> Result<Self, Issue> {
+        if fight.header.match_id.trim().is_empty() {
+            return Err(Issue::new(
+                "header.match_id",
+                "a fight needs a match_id to be linked",
+            ));
+        }
+        let checksum =
+            otfr_crc32(fight).map_err(|err| Issue::new("otfr_crc32", err.to_string()))?;
         Ok(Self {
             fight_id: fight.header.match_id.clone(),
-            otfr_crc32: Observed::Observed(otfr_crc32(fight)?),
+            otfr_crc32: Observed::Observed(checksum),
             outcome: fight.outcome.clone(),
         })
     }
@@ -369,9 +502,14 @@ pub enum RunAction {
     ///
     /// Also recorded when the offers change for another reason than a purchase.
     ShowShop {
+        /// Slug of an encounter that opened the shop. Unavailable for the regular shop.
+        source: Observed<String>,
         shop: ShopSnapshot,
     },
     Reroll {
+        kind: Observed<CostKind>,
+        /// Whether a guaranteed lucky reroll was used up.
+        guaranteed_lucky: Observed<bool>,
         /// Gold paid. `0` for a free reroll.
         cost: Observed<f64>,
         /// Offers after the reroll.
@@ -379,6 +517,8 @@ pub enum RunAction {
     },
     Freeze {
         target: FreezeTarget,
+        /// Whether the player used the Deep Freeze ability.
+        deep: bool,
         /// `false` when the player lifts the freeze.
         frozen: bool,
     },
@@ -416,8 +556,11 @@ pub enum RunAction {
         /// Instance IDs of all copies used, including one that lives on as `result`.
         sources: Observed<Vec<u64>>,
         result: RunItem,
+        /// Where the result ends up.
+        to: Observed<ItemLocation>,
     },
-    /// The player uses a consumable, opens a chest or places a slot.
+    /// The player uses a consumable, opens a chest or present, places a slot or feeds an item to
+    /// another one.
     Use {
         item: RunItem,
         target: Observed<UseTarget>,
@@ -426,19 +569,33 @@ pub enum RunAction {
         kind: ChoiceKind,
         /// Slug of what offers the choice, e.g. the encounter `priest` or the chest `rare`.
         source: Observed<String>,
-        /// Slugs of all options in the order shown.
-        options: Observed<Vec<String>>,
-        /// Slugs of the chosen options. Empty when the player skipped.
-        picked: Observed<Vec<String>>,
+        /// Instance ID of the opened chest or present.
+        source_instance_id: Observed<u64>,
+        /// Options in the order shown. None is picked when the player skipped.
+        options: Vec<ChoiceOption>,
+        /// Whether `options` holds every option. `false` when some may have been missed.
+        complete: bool,
+        /// Gold paid for the choice.
+        cost: Observed<f64>,
+        /// What the player applied the picked option to, e.g. the item to upgrade.
+        target: Observed<UseTarget>,
     },
-    /// The player gains an item without buying it.
-    Gain {
-        item: RunItem,
-        /// Slug of what granted the item.
+    /// Something happens without a decision, e.g. at the start of a day.
+    ///
+    /// The result is in the `changes` and `after` of the step.
+    Effect {
+        /// Slug of the cause, e.g. the item `potion_belt`. `teammate` for a received pass.
         source: Observed<String>,
-        to: Observed<ItemLocation>,
     },
-    /// An item is removed without being sold, e.g. a deleted potion.
+    /// The player passes an item to the teammate in Duos.
+    Pass {
+        item: RunItem,
+        kind: Observed<CostKind>,
+        /// Gold paid. `0` for a free pass.
+        cost: Observed<f64>,
+        from: Observed<ItemLocation>,
+    },
+    /// The player deletes an item without selling it.
     Remove {
         item: RunItem,
     },
@@ -453,21 +610,22 @@ pub enum RunAction {
 }
 
 record_enum!(RunAction {
-    0 => ShowShop { shop },
-    1 => Reroll { cost, shop },
-    2 => Freeze { target, frozen },
+    0 => ShowShop { source, shop },
+    1 => Reroll { kind, guaranteed_lucky, cost, shop },
+    2 => Freeze { target, deep, frozen },
     3 => Buy { offer, item, price, to },
     4 => Sell { item, price, from },
     5 => Train { cost, xp },
     6 => Move { item, from, to },
     7 => Rotate { item, to },
-    8 => Merge { sources, result },
+    8 => Merge { sources, result, to },
     9 => Use { item, target },
-    10 => Choose { kind, source, options, picked },
-    11 => Gain { item, source, to },
-    12 => Remove { item },
-    13 => Fight { fight },
-    14 => Custom { name, value, note },
+    10 => Choose { kind, source, source_instance_id, options, complete, cost, target },
+    11 => Effect { source },
+    12 => Pass { item, kind, cost, from },
+    13 => Remove { item },
+    14 => Fight { fight },
+    15 => Custom { name, value, note },
 });
 
 /// One [`RunAction`] with the state around it.
@@ -476,6 +634,8 @@ pub struct RunStep {
     /// Random state before the action.
     pub prng: PrngSnapshot,
     pub action: RunAction,
+    /// Changes to items and slots that the action itself does not state, in order.
+    pub changes: Observed<Vec<ItemChange>>,
     /// Counters after the action.
     pub after: ProgressSnapshot,
 }
@@ -486,6 +646,7 @@ impl RunStep {
         Self {
             prng: PrngSnapshot::default(),
             action,
+            changes: Observed::Unavailable,
             after: ProgressSnapshot::default(),
         }
     }
@@ -494,6 +655,7 @@ impl RunStep {
 record_struct!(RunStep {
     prng,
     action,
+    changes,
     after,
 });
 
@@ -502,12 +664,19 @@ record_struct!(RunStep {
 pub struct RunDay {
     /// 1-based day of the run.
     pub day: u16,
-    /// State before the first step.
+    /// State before the first step, and so before any effect at the start of the day.
     pub start: RunState,
+    /// Last known state of the teammate in Duos at that time.
+    pub teammate: Observed<RunState>,
     pub steps: Vec<RunStep>,
 }
 
-record_struct!(RunDay { day, start, steps });
+record_struct!(RunDay {
+    day,
+    start,
+    teammate,
+    steps,
+});
 
 /// How a run ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

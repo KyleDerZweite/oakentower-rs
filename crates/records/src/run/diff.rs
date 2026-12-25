@@ -88,6 +88,9 @@ fn diff_day(expected: &RunDay, actual: &RunDay, tol: f64, path: &str) -> Result<
     expected
         .start
         .diff(&actual.start, &day_ctx, &format!("{path}.start"))?;
+    expected
+        .teammate
+        .diff(&actual.teammate, &day_ctx, &format!("{path}.teammate"))?;
 
     let step_ctx = |step| DiffCtx {
         location: RunLocation::Step { day, step },
