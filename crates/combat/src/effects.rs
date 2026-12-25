@@ -14,7 +14,7 @@ pub use item::{
     TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,
     shock_events_on_hit,
 };
-pub use modifier::{default_rotation, is_directional, known_pack};
+pub use modifier::{default_rotation, is_directional, known_pack, theme};
 pub use reaction::{CombatSignal, ReactionOutcome, apply_reactions};
 pub use self_gain::apply_gain_before_cast;
 pub use start_of_combat::{

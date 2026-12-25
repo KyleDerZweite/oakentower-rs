@@ -3,9 +3,10 @@ use std::fmt;
 
 use oakentower_model::SLOT_COUNT;
 
+use crate::board::{BoardSnapshot, RecordedStats};
 use crate::format::OTFR_FORMAT_VERSION;
 use crate::metadata::Observed;
-use crate::record::{BoardSnapshot, CombatFixture, EventKind, VitalSnapshot};
+use crate::record::{CombatFixture, EventKind, VitalSnapshot};
 
 /// Structural or semantic validation issue found in a [`CombatFixture`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -173,6 +174,17 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
         ));
     }
 
+    let shock_field = format!("{prefix}.shock_damage");
+    check_observed_finite(&shock_field, board.shock_damage, issues);
+    if let Observed::Observed(damage) = board.shock_damage
+        && damage < 0.0
+    {
+        issues.push(ValidationIssue::new(
+            shock_field,
+            format!("shock_damage must be >= 0, found {damage}"),
+        ));
+    }
+
     let mut seen_slots = HashSet::new();
     for (idx, slot) in board.slots.iter().enumerate() {
         check_slot(&format!("{prefix}.slots[{idx}].index"), slot.index, issues);
@@ -182,6 +194,7 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
                 format!("duplicate slot index {}", slot.index),
             ));
         }
+        check_observed_finite(&format!("{prefix}.slots[{idx}].stat"), slot.stat, issues);
         if let Observed::Observed((x, y)) = slot.position {
             check_finite(&format!("{prefix}.slots[{idx}].position.x"), x, issues);
             check_finite(&format!("{prefix}.slots[{idx}].position.y"), y, issues);
@@ -216,6 +229,13 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
         if let Observed::Observed((x, y)) = item.position {
             check_finite(&format!("{item_prefix}.position.x"), x, issues);
             check_finite(&format!("{item_prefix}.position.y"), y, issues);
+        }
+        for key in RecordedStats::KEYS {
+            check_observed_finite(
+                &format!("{item_prefix}.stats.{key}"),
+                item.stat(key),
+                issues,
+            );
         }
         for (tag_idx, tag) in item.extra_tags.iter().enumerate() {
             check_finite(

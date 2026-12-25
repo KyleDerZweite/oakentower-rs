@@ -3,8 +3,8 @@
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{CombatEngine, CombatItem, GameQuirk, QuirkSet, SimConfig};
 use oakentower_otfr::{
-    BoardSnapshot, CombatEvent, EventKind, InitialState, ItemSnapshot, NumericTag, Observed,
-    PrngSnapshot, Side, SlotSnapshot,
+    BoardSnapshot, CombatEvent, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
+    Side, SlotSnapshot,
 };
 
 /// Items whose pack matters here.
@@ -36,16 +36,14 @@ fn item((slug, slot, star, cooldown): (&str, u16, u8, f64), stats: &[(&str, f64)
         base_cooldown: cooldown,
         damage: stat("damage"),
         crit_percent: stat("crit"),
-        position: Observed::Unavailable,
-        extra_tags: stats
-            .iter()
-            .filter(|(key, _)| !matches!(*key, "damage" | "crit"))
-            .map(|&(key, value)| NumericTag {
-                key: key.to_owned(),
-                value,
-            })
-            .collect(),
+        ..ItemSnapshot::default()
     }
+    .with_stats(
+        stats
+            .iter()
+            .copied()
+            .filter(|(key, _)| !matches!(*key, "damage" | "crit")),
+    )
 }
 
 /// Two boards at one speed, with a single quirk on or off.
@@ -55,6 +53,8 @@ struct Fight {
     opponent: Vec<ItemSnapshot>,
     speedup: u8,
     seed: u32,
+    /// Tower levels of the player and the opponent.
+    levels: [Observed<u16>; 2],
 }
 
 impl Fight {
@@ -64,6 +64,7 @@ impl Fight {
             opponent: vec![],
             speedup,
             seed: 3,
+            levels: [Observed::Unavailable; 2],
         }
     }
 
@@ -75,29 +76,28 @@ impl Fight {
     fn engine(&self, quirk: GameQuirk, on: bool) -> CombatEngine {
         let slot = |index| SlotSnapshot {
             index,
-            slot_kind: "normal".to_owned(),
-            position: Observed::Unavailable,
+            ..SlotSnapshot::default()
         };
-        let tower = |items: &[ItemSnapshot]| BoardSnapshot {
+        let tower = |items: &[ItemSnapshot], level| BoardSnapshot {
+            level,
             hp: 100_000.0,
             max_hp: 100_000.0,
-            shield: 0.0,
             slots: (0..6).map(slot).collect(),
             items: items.to_vec(),
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         };
         let initial = InitialState {
             room_speed: 60,
             speedup: self.speedup,
             day: Observed::Observed(1),
             encounter_kind: Observed::Unavailable,
+            packs: Observed::Unavailable,
             prng: PrngSnapshot {
                 saved_seed: Observed::Observed(self.seed),
                 ..PrngSnapshot::default()
             },
-            player: tower(&self.player),
-            opponent: tower(&self.opponent),
+            player: tower(&self.player, self.levels[0]),
+            opponent: tower(&self.opponent, self.levels[1]),
         };
         let all = QuirkSet::default();
         let config = SimConfig {
@@ -548,12 +548,13 @@ fn dusk_shield_opening_adds_100() {
 
 #[test]
 fn moon_knife_uses_player_level() {
-    let knife = |level: f64| {
-        let mut knife = item(("moon_knife", 0, 3, 1.0), &[("level", level)]);
+    let knife = || {
+        let mut knife = item(("moon_knife", 0, 3, 1.0), &[]);
         knife.damage = 10.0;
         vec![knife]
     };
-    let fight = Fight::new(knife(7.0), 1).against(knife(4.0));
+    let mut fight = Fight::new(knife(), 1).against(knife());
+    fight.levels = [7, 4].map(Observed::Observed);
     for (on, opponent) in [(true, 24.0), (false, 18.0)] {
         let end = fight.after(60, GameQuirk::MoonKnifeUsesPlayerLevel, on);
         assert_eq!(at(&end, Side::Player, 0).base_damage, 24.0);

@@ -117,13 +117,15 @@ fixture into an `oakentower_otfr::CombatFixture`:
   [Average over several seeds](../user/00_cli.md#average-over-several-seeds).
 - `player` and `opponent` map `start_hp` to `BoardSnapshot.hp` and `max_hp`,
   and `end_hp` / `end_shield` / `winner` to `FinalState`.
-- Item `debuffs` are attached as numeric `extra_tags` using the same stat key
-  (e.g. `poison`, `burn`).
-- `perks` are preserved in `BoardSnapshot.perks`. The simulator applies Chosen
-  (`perk4`), Turtle (`perk6`) and Electric (`perk12`, +5 Shock damage from day 3 onward).
-- `shock_damage`, `level` and `buy_price` become
-  [tags](./02_otfr.md#optional-stats). A recorded `shock_damage` is the total and
-  replaces both the default of 20 and the Electric bonus.
+- Item `debuffs` set the item `stats` of the same name (e.g. `poison`, `burn`).
+  Other names are stored as `extra_tags`.
+- `perks` become `BoardSnapshot.encounters` without a day. The simulator applies
+  Chosen (`perk4`), Turtle (`perk6`) and Electric (`perk12`, +5 Shock damage from
+  day 3 onward).
+- `shock_damage`, `level` and `buy_price` fill the
+  [fields](./02_otfr.md#starting-state) `shock_damage`, `level` and `price`. A
+  recorded `shock_damage` is the total and replaces both the default of 20 and the
+  Electric bonus.
 - `verify_fixture_file()` / `verify_fixture()` run the simulator with
   the supplied `SimConfig` (including its `strict_unavailable` setting) and
   diff the observed `FinalState` (`end_hp`, and optional `end_shield` /

@@ -3,6 +3,7 @@ use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;
 
+use crate::board::BoardSnapshot;
 use crate::format::{
     BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, OTFR_FORMAT_VERSION, OTFR_MAGIC,
     OtfrError, SectionTag, crc32,
@@ -160,151 +161,15 @@ impl BinaryDecode for PrngSnapshot {
     }
 }
 
-/// Snapshot of a single board slot at combat start.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SlotSnapshot {
-    pub index: u16,
-    pub slot_kind: String,
-    pub position: Observed<(f64, f64)>,
-}
-
-impl BinaryEncode for SlotSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        writer.write_u16(self.index);
-        writer.write_str(&self.slot_kind)?;
-        self.position.encode(writer)?;
-        Ok(())
-    }
-}
-
-impl BinaryDecode for SlotSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        Ok(Self {
-            index: reader.read_u16()?,
-            slot_kind: reader.read_str()?,
-            position: Observed::decode(reader)?,
-        })
-    }
-}
-
-/// Key/value numeric metadata tag attached to an item snapshot.
-#[derive(Debug, Clone, PartialEq)]
-pub struct NumericTag {
-    pub key: String,
-    pub value: f64,
-}
-
-impl BinaryEncode for NumericTag {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        writer.write_str(&self.key)?;
-        writer.write_f64(self.value);
-        Ok(())
-    }
-}
-
-impl BinaryDecode for NumericTag {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        Ok(Self {
-            key: reader.read_str()?,
-            value: reader.read_f64()?,
-        })
-    }
-}
-
-/// Snapshot of an equipped item instance at combat start.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ItemSnapshot {
-    pub instance_id: u64,
-    pub slug: String,
-    pub slot_index: u16,
-    pub tier: u8,
-    pub cooldown: f64,
-    pub base_cooldown: f64,
-    pub damage: f64,
-    pub crit_percent: f64,
-    pub position: Observed<(f64, f64)>,
-    pub extra_tags: Vec<NumericTag>,
-}
-
-impl BinaryEncode for ItemSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        writer.write_u64(self.instance_id);
-        writer.write_str(&self.slug)?;
-        writer.write_u16(self.slot_index);
-        writer.write_u8(self.tier);
-        writer.write_f64(self.cooldown);
-        writer.write_f64(self.base_cooldown);
-        writer.write_f64(self.damage);
-        writer.write_f64(self.crit_percent);
-        self.position.encode(writer)?;
-        writer.write_vec(&self.extra_tags)?;
-        Ok(())
-    }
-}
-
-impl BinaryDecode for ItemSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        Ok(Self {
-            instance_id: reader.read_u64()?,
-            slug: reader.read_str()?,
-            slot_index: reader.read_u16()?,
-            tier: reader.read_u8()?,
-            cooldown: reader.read_f64()?,
-            base_cooldown: reader.read_f64()?,
-            damage: reader.read_f64()?,
-            crit_percent: reader.read_f64()?,
-            position: Observed::decode(reader)?,
-            extra_tags: reader.read_vec()?,
-        })
-    }
-}
-
-/// Snapshot of one side's board and vitals at combat start.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BoardSnapshot {
-    pub hp: f64,
-    pub max_hp: f64,
-    pub shield: f64,
-    pub slots: Vec<SlotSnapshot>,
-    pub items: Vec<ItemSnapshot>,
-    pub perks: Vec<String>,
-    pub potions: Vec<String>,
-}
-
-impl BinaryEncode for BoardSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        writer.write_f64(self.hp);
-        writer.write_f64(self.max_hp);
-        writer.write_f64(self.shield);
-        writer.write_vec(&self.slots)?;
-        writer.write_vec(&self.items)?;
-        writer.write_vec(&self.perks)?;
-        writer.write_vec(&self.potions)?;
-        Ok(())
-    }
-}
-
-impl BinaryDecode for BoardSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        Ok(Self {
-            hp: reader.read_f64()?,
-            max_hp: reader.read_f64()?,
-            shield: reader.read_f64()?,
-            slots: reader.read_vec()?,
-            items: reader.read_vec()?,
-            perks: reader.read_vec()?,
-            potions: reader.read_vec()?,
-        })
-    }
-}
-
 /// Complete initial state passed to a replay simulator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct InitialState {
     pub room_speed: u32,
     pub speedup: u8,
     pub day: Observed<u16>,
     pub encounter_kind: Observed<String>,
+    /// Slugs of the item packs in this run, e.g. `fairy`. Both towers share them.
+    pub packs: Observed<Vec<String>>,
     pub prng: PrngSnapshot,
     pub player: BoardSnapshot,
     pub opponent: BoardSnapshot,
@@ -316,6 +181,7 @@ impl BinaryEncode for InitialState {
         writer.write_u8(self.speedup);
         self.day.encode(writer)?;
         self.encounter_kind.encode(writer)?;
+        self.packs.encode(writer)?;
         self.prng.encode(writer)?;
         self.player.encode(writer)?;
         self.opponent.encode(writer)?;
@@ -330,6 +196,7 @@ impl BinaryDecode for InitialState {
             speedup: reader.read_u8()?,
             day: Observed::decode(reader)?,
             encounter_kind: Observed::decode(reader)?,
+            packs: Observed::decode(reader)?,
             prng: PrngSnapshot::decode(reader)?,
             player: BoardSnapshot::decode(reader)?,
             opponent: BoardSnapshot::decode(reader)?,

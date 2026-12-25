@@ -5,8 +5,8 @@ use oakentower_combat::effects::{AbilitySupport, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SetupError, SimConfig};
 use oakentower_otfr::{
-    BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, Side,
-    SlotSnapshot,
+    BoardSnapshot, EncounterChoice, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
+    Side, SlotSnapshot,
 };
 
 /// `(slug, types, pack, rarity)` of the items on the test boards.
@@ -121,33 +121,28 @@ fn item(slug: &str, slot: u16, star: u8, cooldown: f64, stats: &[(&str, f64)]) -
         base_cooldown: cooldown,
         damage: stat("damage"),
         crit_percent: stat("crit"),
-        position: Observed::Unavailable,
-        extra_tags: stats
-            .iter()
-            .filter(|(key, _)| !matches!(*key, "damage" | "crit"))
-            .map(|(key, value)| NumericTag {
-                key: (*key).to_owned(),
-                value: *value,
-            })
-            .collect(),
+        ..ItemSnapshot::default()
     }
+    .with_stats(
+        stats
+            .iter()
+            .copied()
+            .filter(|(key, _)| !matches!(*key, "damage" | "crit")),
+    )
 }
 
 fn board(items: Vec<ItemSnapshot>) -> BoardSnapshot {
     BoardSnapshot {
         hp: 10_000.0,
         max_hp: 10_000.0,
-        shield: 0.0,
         slots: (0..6)
             .map(|index| SlotSnapshot {
                 index,
-                slot_kind: "normal".to_owned(),
-                position: Observed::Unavailable,
+                ..SlotSnapshot::default()
             })
             .collect(),
         items,
-        perks: vec![],
-        potions: vec![],
+        ..BoardSnapshot::default()
     }
 }
 
@@ -176,12 +171,18 @@ fn fight_from(
         speedup: 1,
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
+        packs: Observed::Unavailable,
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
         },
         player: BoardSnapshot {
-            perks: perks.iter().map(|&perk| perk.to_owned()).collect(),
+            encounters: Observed::Observed(
+                perks
+                    .iter()
+                    .map(|&perk| EncounterChoice::new(perk))
+                    .collect(),
+            ),
             ..board(items)
         },
         opponent: board(enemies),
@@ -1558,7 +1559,7 @@ fn a_vitality_slot_raises_max_hp_by_the_first_four_heals_of_its_item() {
             item("bone_club", 1, 0, 1.0, &[("heal", 100.0)]),
         ];
         let engine = fight_from(items, vec![], &[], |initial| {
-            initial.player.slots[0].slot_kind = "vitality".to_owned();
+            initial.player.slots[0].slot_kind = Observed::Observed("vitality".to_owned());
         });
         run(engine, ticks).state.player.max_hp
     };
@@ -1586,7 +1587,9 @@ fn shock_damage_is_a_stat_of_the_side_that_applies_the_stacks() {
     };
     assert_eq!(lost(&[], |_| ()), (20.0, 20.0));
     assert_eq!(
-        lost(&[], |initial| initial.player.set_shock_damage(33.0)),
+        lost(&[], |initial| {
+            initial.player.shock_damage = Observed::Observed(33.0);
+        }),
         (33.0, 20.0)
     );
     // The Electric perk adds 5 from day 3, unless the total is known.
@@ -1597,7 +1600,7 @@ fn shock_damage_is_a_stat_of_the_side_that_applies_the_stacks() {
     assert_eq!(
         lost(&electric, |initial| {
             initial.day = Observed::Observed(3);
-            initial.player.set_shock_damage(40.0);
+            initial.player.shock_damage = Observed::Observed(40.0);
         }),
         (40.0, 20.0)
     );
@@ -1768,7 +1771,7 @@ fn whetstone_starts_with_the_stacks_it_kept() {
     let board = |stacks| {
         fight(vec![
             item("glass_knife", 0, 3, 1.0, &[]),
-            item("whetstone", 1, 0, 0.0, &[("stone_stacks", stacks)]),
+            item("whetstone", 1, 0, 0.0, &[("stacks", stacks)]),
         ])
     };
     for (stacks, damage) in [(0.0, 0.0), (2.0, 10.0)] {
@@ -1805,6 +1808,7 @@ fn a_board_with_another_slot_numbering_is_rejected() {
             speedup: 1,
             day: Observed::Unavailable,
             encounter_kind: Observed::Unavailable,
+            packs: Observed::Unavailable,
             prng: PrngSnapshot::default(),
             player: board(vec![item("dread", 5, 0, 1.0, &[])]),
             opponent: board(vec![item("dread", 1, 0, 1.0, &[])]),

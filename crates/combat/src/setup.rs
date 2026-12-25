@@ -10,15 +10,14 @@ use oakentower_model::{
     BoardSlot, SLOT_COUNT, SlotKind, Team, slot_position as model_slot_pos, tower_position,
 };
 use oakentower_otfr::{
-    BUY_PRICE_TAG, BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed,
-    PrngSnapshot, Side,
+    BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed, PrngSnapshot, Side,
 };
 use oakentower_rng::Well512;
 
 use crate::accounting::PermanentStats;
 use crate::config::SimConfig;
 use crate::mechanics::activation::{
-    SlotBuffKind, day_scaled_slot_stat, opening_result_guard_frames, setup_item_for_combat,
+    SlotBuffKind, opening_result_guard_frames, setup_item_for_combat,
 };
 use crate::mechanics::cooldown::FreezeState;
 use crate::mechanics::flight::{FlightProfile, flight_profile};
@@ -32,9 +31,6 @@ use crate::timeline::ordering::sort_tower_items;
 use crate::timeline::tick::{Clock, Speed};
 use crate::timeline::turns::item_rank;
 use crate::trace::EventRecorder;
-
-/// `extra_tags` key holding the stone-stacks Whetstone kept from earlier fights.
-const STONE_STACKS_TAG: &str = "stone_stacks";
 
 /// Default projectile scale when not specified by catalog metadata or `extra_tags`.
 const DEFAULT_RANGED_SCALE: f64 = 1.0;
@@ -159,17 +155,12 @@ pub fn build_combat_state(
     Ok((state, recorder))
 }
 
-fn has_perk(board: &BoardSnapshot, id: &str) -> bool {
-    let mut perks = board.perks.iter();
-    perks.any(|perk| perk.trim().eq_ignore_ascii_case(id))
-}
-
 /// Damage of each Shock trigger `board` causes. Without a recorded value, the Electric perk
 /// (`perk12`) adds 5 from day 3.
 fn starting_shock_damage(board: &BoardSnapshot, day: u16) -> f64 {
-    let electric = has_perk(board, "perk12") && day >= 3;
+    let electric = board.has_encounter("perk12") && day >= 3;
     let bonus = if electric { 5.0 } else { 0.0 };
-    board.shock_damage().unwrap_or(BASE_SHOCK_DAMAGE + bonus)
+    board.shock_damage.unwrap_or(BASE_SHOCK_DAMAGE + bonus)
 }
 
 fn restore_prng(prng: &PrngSnapshot, strict_unavailable: bool) -> Result<Well512, SetupError> {
@@ -244,7 +235,10 @@ fn build_tower(
     let mut tower = TowerCombatState::new(side, board.hp, board.max_hp, board.shield);
 
     for slot in &board.slots {
-        let kind = SlotKind::parse(&slot.slot_kind);
+        let kind = match &slot.slot_kind {
+            Observed::Observed(kind) => SlotKind::parse(kind),
+            Observed::Unavailable => SlotKind::Normal,
+        };
         let pos = match slot.position {
             Observed::Observed(p) => p,
             Observed::Unavailable => {
@@ -258,15 +252,20 @@ fn build_tower(
         });
     }
 
-    tower.level = board.level().into_option();
-    tower.heal_can_crit = has_perk(board, "perk4");
-    tower.shield_can_crit = has_perk(board, "perk6");
+    tower.level = board.level.map(f64::from).into_option();
+    tower.heal_can_crit = board.has_encounter("perk4");
+    tower.shield_can_crit = board.has_encounter("perk6");
 
     for (item, &order) in board.items.iter().zip(creation_order) {
+        let mut slots = board.slots.iter();
+        let slot_stat = slots
+            .find(|slot| slot.index == item.slot_index)
+            .and_then(|slot| slot.stat.into_option());
         let combat_item = build_item(
             side,
             team,
             item,
+            slot_stat,
             &tower.slots,
             day,
             clock,
@@ -290,6 +289,7 @@ fn build_item(
     side: Side,
     team: Team,
     snap: &ItemSnapshot,
+    slot_stat: Option<f64>,
     slots: &[BoardSlot],
     day: u16,
     clock: Clock,
@@ -318,40 +318,51 @@ fn build_item(
         }
     };
 
-    let tag_val = |key: &str| snap.tag(key).into_option();
+    let stat = |key: &str| snap.stat(key).into_option();
 
     // ItemSnapshot::tier is 1-based (1..=4 => stars 0..=3); clamp 0 safely to 0.
     let tier = snap.tier.saturating_sub(1).min(3);
     let star_stats = def.map(|d| &d.star_stats[usize::from(tier)]);
 
-    let activation_priority = tag_val("activation_priority")
+    let activation_priority = stat("activation_priority")
         .map(|v| v.max(0.0) as u32)
         .or_else(|| def.and_then(|d| d.activation_priority.map(|idx| idx.get())))
         .unwrap_or(u32::MAX);
 
-    let is_ranged = tag_val("ranged")
+    let is_ranged = stat("ranged")
         .map(|v| v > 0.0)
         .or_else(|| def.map(|d| d.is_ranged()))
         .unwrap_or(false);
 
-    let tags = def.map(|d| d.tags.clone()).unwrap_or_default();
-    let packs = match def {
+    let mut tags = def.map(|d| d.tags.clone()).unwrap_or_default();
+    let mut packs = match def {
         Some(def) => def.packs.clone(),
         None => crate::effects::known_pack(&snap.slug)
             .map(|pack| vec![pack.to_owned()])
             .unwrap_or_default(),
     };
+    // Thematic Types are kept with the packs, classes with the tags.
+    let granted = snap.granted_tags.as_ref().into_option();
+    for tag in granted.into_iter().flatten() {
+        if let Some(theme) = crate::effects::theme(tag) {
+            if !packs.iter().any(|pack| pack == theme) {
+                packs.push(theme.to_owned());
+            }
+        } else if !tags.iter().any(|t| t.eq_ignore_ascii_case(tag)) {
+            tags.push(tag.clone());
+        }
+    }
     let has_type = |tag: &str| tags.iter().any(|t| t.eq_ignore_ascii_case(tag));
     let has_magic_tag = has_type("Magic") || has_type("Spell");
     let has_bow_tag = has_type("Bow");
     let has_dagger_tag = has_type("Dagger");
 
     let intrinsic_lifesteal =
-        def.is_some_and(|d| d.intrinsic_lifesteal) || tag_val("lifesteal").is_some_and(|v| v > 0.0);
+        def.is_some_and(|d| d.intrinsic_lifesteal) || stat("lifesteal").is_some_and(|v| v > 0.0);
 
     let has_start_of_combat = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
         || def.is_some_and(|d| d.has_start_of_combat)
-        || tag_val("has_start_of_combat").is_some_and(|v| v > 0.0);
+        || stat("has_start_of_combat").is_some_and(|v| v > 0.0);
 
     let is_astral_hammer = snap.slug == "astral_hammer";
 
@@ -371,10 +382,10 @@ fn build_item(
             .filter(|p| p.kind == kind)
             .unwrap_or_else(|| FlightProfile::of_kind(kind));
         projectile_kind = Some(kind);
-        projectile_base_speed = tag_val("projectile_speed")
+        projectile_base_speed = stat("projectile_speed")
             .or_else(|| metadata.map(|p| p.base_speed))
             .unwrap_or(profile.speed);
-        projectile_scale = tag_val("projectile_scale")
+        projectile_scale = stat("projectile_scale")
             .or_else(|| metadata.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
         projectile_hit_distance = profile.hit_distance;
@@ -395,21 +406,19 @@ fn build_item(
 
     let base_damage = snap.damage;
     let base_crit = snap.crit_percent;
-    let base_shield = tag_val("shield").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shield));
-    let base_heal = tag_val("heal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.heal));
-    let base_bleed = tag_val("bleed").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.bleed));
-    let base_burn = tag_val("burn").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.burn));
-    let base_poison = tag_val("poison")
-        .or_else(|| tag_val("poison_stacks"))
-        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.poison));
-    let base_shock = tag_val("shock").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shock));
-    let base_multicast = tag_val("multicast")
+    let base_shield = stat("shield").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shield));
+    let base_heal = stat("heal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.heal));
+    let base_bleed = stat("bleed").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.bleed));
+    let base_burn = stat("burn").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.burn));
+    let base_poison = stat("poison").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.poison));
+    let base_shock = stat("shock").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shock));
+    let base_multicast = stat("multicast")
         .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.multicast))
         .max(0.0) as u32;
-    let charges_left = tag_val("charges").or_else(|| star_stats.and_then(|s| s.charges));
-    let lifesteal = tag_val("lifesteal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
+    let charges_left = stat("charges").or_else(|| star_stats.and_then(|s| s.charges));
+    let lifesteal = stat("lifesteal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
 
-    let slot_buff = slot_kind_to_buff(&slot_kind, day);
+    let slot_buff = slot_kind_to_buff(&slot_kind, day, slot_stat);
     let setup = setup_item_for_combat(
         starting_cooldown,
         base_damage,
@@ -425,12 +434,12 @@ fn build_item(
         None
     };
 
-    let rotation = match snap.rotation() {
+    let rotation = match snap.rotation {
         Observed::Observed(rotation) => rotation,
         Observed::Unavailable => crate::effects::default_rotation(&snap.slug),
     };
 
-    let stone_stacks = tag_val(STONE_STACKS_TAG).filter(|_| snap.slug == "whetstone");
+    let stone_stacks = stat("stacks").filter(|_| snap.slug == "whetstone");
     let vitality_charges = if slot_kind == SlotKind::Vitality {
         4
     } else {
@@ -498,7 +507,7 @@ fn build_item(
         trigger_count: stone_stacks.unwrap_or(0.0) as u32,
         casts: 0,
         seen_casts: 0,
-        buy_price: tag_val(BUY_PRICE_TAG),
+        buy_price: stat("price"),
         vitality_charges,
         starting_stats: PermanentStats::default(),
     };
@@ -506,16 +515,18 @@ fn build_item(
     Ok(item)
 }
 
-fn slot_kind_to_buff(kind: &SlotKind, day: u16) -> SlotBuffKind {
+/// An observed `stat` replaces the usual bonus of the slot.
+fn slot_kind_to_buff(kind: &SlotKind, day: u16, stat: Option<f64>) -> SlotBuffKind {
+    let bonus = stat.or_else(|| kind.stat_value(day)).unwrap_or(0.0);
     match kind {
-        SlotKind::Bleed => SlotBuffKind::Bleed(2.0),
-        SlotKind::Crit => SlotBuffKind::Crit(25.0),
-        SlotKind::Burn => SlotBuffKind::Burn(day_scaled_slot_stat(day)),
-        SlotKind::Poison => SlotBuffKind::Poison(day_scaled_slot_stat(day)),
-        SlotKind::Heal => SlotBuffKind::Heal(kind.stat_value(day).unwrap_or(10.0)),
-        SlotKind::Shield => SlotBuffKind::Shield(kind.stat_value(day).unwrap_or(10.0)),
-        SlotKind::Shock => SlotBuffKind::Shock(2.0),
-        SlotKind::Damage => SlotBuffKind::Damage(kind.stat_value(day).unwrap_or(8.0)),
+        SlotKind::Bleed => SlotBuffKind::Bleed(bonus),
+        SlotKind::Crit => SlotBuffKind::Crit(bonus),
+        SlotKind::Burn => SlotBuffKind::Burn(bonus),
+        SlotKind::Poison => SlotBuffKind::Poison(bonus),
+        SlotKind::Heal => SlotBuffKind::Heal(bonus),
+        SlotKind::Shield => SlotBuffKind::Shield(bonus),
+        SlotKind::Shock => SlotBuffKind::Shock(bonus),
+        SlotKind::Damage => SlotBuffKind::Damage(bonus),
         SlotKind::Multicast => SlotBuffKind::Multicast,
         SlotKind::Melee => SlotBuffKind::Melee,
         SlotKind::Magic => SlotBuffKind::Magic,

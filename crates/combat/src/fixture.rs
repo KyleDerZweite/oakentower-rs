@@ -11,9 +11,9 @@ use std::path::Path;
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SLOT_COUNT;
 use oakentower_otfr::{
-    BUY_PRICE_TAG, BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, FinalState,
-    InitialState, ItemSnapshot, NumericTag, OTFR_FORMAT_VERSION, Observed, OutcomeWinner,
-    PrngSnapshot, ReplaySummary, SlotSnapshot, diff_outcome,
+    BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EncounterChoice, FinalState,
+    InitialState, ItemSnapshot, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
+    ReplaySummary, SlotSnapshot, diff_outcome,
 };
 use serde::{Deserialize, Serialize};
 
@@ -126,7 +126,7 @@ pub struct FixtureSide {
     pub shock_damage: Option<f64>,
     /// Level of the tower. Moon Knife needs it.
     #[serde(default)]
-    pub level: Option<u32>,
+    pub level: Option<u16>,
     #[serde(default)]
     pub perks: Vec<String>,
     pub slots: Vec<FixtureSlot>,
@@ -249,6 +249,7 @@ impl Fixture {
                 speedup: self.meta.speedup.unwrap_or(1),
                 day: Observed::from_option(self.meta.day),
                 encounter_kind: Observed::Observed("pvp".to_owned()),
+                packs: Observed::Unavailable,
                 prng,
                 player: player_board,
                 opponent: opponent_board,
@@ -345,27 +346,13 @@ fn side_to_board(
     for slot in &side.slots {
         slots.push(SlotSnapshot {
             index: slot.slot_index,
-            slot_kind: slot
-                .slot_kind
-                .clone()
-                .unwrap_or_else(|| "normal".to_owned()),
-            position: Observed::Unavailable,
+            slot_kind: Observed::from_option(slot.slot_kind.clone()),
+            ..SlotSnapshot::default()
         });
 
         if let Some(item) = &slot.item {
             let instance_id = *next_instance_id;
             *next_instance_id += 1;
-
-            let mut extra_tags = Vec::new();
-            if let Some(debuffs) = &item.debuffs {
-                for (name, &value) in debuffs {
-                    // Match the simulator's extra-tag stat keys (e.g. "poison", "burn").
-                    extra_tags.push(NumericTag {
-                        key: name.clone(),
-                        value,
-                    });
-                }
-            }
 
             let star_stats = catalog
                 .and_then(|c| c.item_def(&item.slug))
@@ -393,32 +380,28 @@ fn side_to_board(
                 base_cooldown: cooldown,
                 damage,
                 crit_percent,
-                position: Observed::Unavailable,
-                extra_tags,
+                ..ItemSnapshot::default()
             };
+            for (name, &value) in item.debuffs.iter().flatten() {
+                snapshot.set_stat(name, value);
+            }
             if let Some(price) = item.buy_price {
-                snapshot.set_tag(BUY_PRICE_TAG, price);
+                snapshot.set_stat("price", price);
             }
             items.push(snapshot);
         }
     }
 
-    let mut board = BoardSnapshot {
+    BoardSnapshot {
         hp: side.start_hp,
         max_hp: side.start_hp,
         shield: 0.0,
+        level: side.level.into(),
+        shock_damage: side.shock_damage.into(),
         slots,
         items,
-        perks: side.perks.clone(),
-        potions: Vec::new(),
-    };
-    if let Some(damage) = side.shock_damage {
-        board.set_shock_damage(damage);
+        encounters: Observed::Observed(side.perks.iter().map(EncounterChoice::new).collect()),
     }
-    if let Some(level) = side.level {
-        board.set_level(f64::from(level));
-    }
-    board
 }
 
 /// Simulates a parsed [`Fixture`] and diffs its observed outcome (`end_hp`, optional
@@ -534,8 +517,10 @@ mod tests {
         assert_eq!(otfr.initial.day, Observed::Observed(10));
         assert_eq!(otfr.initial.player.hp, 100.0);
         assert_eq!(otfr.initial.opponent.hp, 100.0);
-        assert_eq!(otfr.initial.opponent.items[0].extra_tags.len(), 1);
-        assert_eq!(otfr.initial.opponent.items[0].extra_tags[0].key, "poison");
+        assert_eq!(
+            otfr.initial.opponent.items[0].stats.poison,
+            Observed::Observed(2.0)
+        );
         assert_eq!(otfr.outcome.player_hp, Observed::Observed(40.0));
         assert_eq!(otfr.outcome.opponent_hp, Observed::Observed(0.0));
         assert_eq!(
@@ -553,11 +538,10 @@ mod tests {
             .and_then(|fixture| fixture.to_otfr_fixture())
             .expect("valid fixture");
         let (player, opponent) = (&otfr.initial.player, &otfr.initial.opponent);
-        assert_eq!(player.shock_damage(), Observed::Observed(25.0));
-        assert_eq!(player.level(), Observed::Observed(6.0));
-        let price = player.items[0].tag(BUY_PRICE_TAG);
-        assert_eq!(price, Observed::Observed(90.0));
-        assert_eq!(opponent.shock_damage(), Observed::Unavailable);
+        assert_eq!(player.shock_damage, Observed::Observed(25.0));
+        assert_eq!(player.level, Observed::Observed(6));
+        assert_eq!(player.items[0].stats.price, Observed::Observed(90.0));
+        assert_eq!(opponent.shock_damage, Observed::Unavailable);
     }
 
     #[test]
