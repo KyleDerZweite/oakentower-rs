@@ -6,7 +6,7 @@ use crate::mechanics::critical::scale_crit_value;
 use crate::state::{CombatItem, CombatState};
 
 use super::gain::{BONUS, PERMANENT, StatGain, by_star, lasting};
-use super::modifier::{find_adjacent_items, find_facing_item, has_only_unique_types, is_fairy};
+use super::modifier::{find_adjacent_items, find_facing_item, has_only_unique_types};
 use super::trigger::queue_item_trigger;
 
 type Filter = fn(&CombatItem) -> bool;
@@ -18,6 +18,7 @@ enum Targets {
     Adjacent(Filter),
     /// Every friendly item, including the source.
     All(Filter),
+    /// Every friendly item except the source and its copies.
     Others(Filter),
 }
 
@@ -57,10 +58,8 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
         "dragons_call" => (
             Others(|it| it.has_bow_tag),
             by_star(star, [1, 2, 3, 4]),
-            StatGain {
-                damage: stars([0.0, 0.0, 0.0, 4.0]),
-                ..PERMANENT
-            },
+            // Star 3 also gives damage. See `apply_gift`.
+            PERMANENT,
         ),
         "enchanted_deck" => (
             All(card),
@@ -87,7 +86,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
             },
         ),
         "harp" => (
-            All(|it| it.tags.len() >= 2),
+            All(|it| it.type_count() >= 3),
             0,
             StatGain {
                 damage: stars([1.0, 2.0, 3.0, 2.0]),
@@ -132,7 +131,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
             },
         ),
         "lily_pad_charm" => (
-            Facing(is_fairy),
+            Facing(|it| it.in_pack("Fairy")),
             by_star(star, [1, 2, 3, 4]),
             StatGain {
                 heal: stars([0.0, 0.0, 10.0, 30.0]),
@@ -157,7 +156,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
             if star >= 3 {
                 Others(card)
             } else {
-                Adjacent(card)
+                Adjacent(|it| it.has_tag("Card") && it.slug != "six_of_clubs")
             },
             by_star(star, [1, 2, 3, 3]),
             StatGain {
@@ -266,8 +265,13 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
             if star < 2 && count_unique(state, owner, |it| it.has_bow_tag) < total {
                 return;
             }
-            gift.casts = scale_crit_value(f64::from(gift.casts), crit_mult) as u32;
+            let casts = scale_crit_value(f64::from(gift.casts), crit_mult);
+            gift.casts = casts as u32;
+            if star >= 3 {
+                gift.gain.damage = casts;
+            }
         }
+        "spyglass" if star >= 3 && owner == Side::Opponent => gift.gain.damage = 20.0,
         "trigem" if star < 3 && !has_only_unique_types(state, owner) => return,
         "woodchopping" => {
             let axes = count_unique(state, owner, |it| it.has_tag("Axe")) as f64;
@@ -294,13 +298,28 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         Targets::All(filter) => pick(filter),
         Targets::Others(filter) => pick(filter)
             .into_iter()
-            .filter(|&i| i != source_idx)
+            .filter(|&i| items[i].slug != source.slug)
             .collect(),
     };
-    for idx in targets {
+    // These items can strengthen a copy of themselves, but never trigger one.
+    let spares_copies = matches!(
+        source.slug.as_str(),
+        "amber" | "holy_sigil" | "lily_pad_charm"
+    );
+    let casts: Vec<u32> = targets
+        .iter()
+        .map(|&i| {
+            if spares_copies && items[i].slug == source.slug {
+                0
+            } else {
+                gift.casts
+            }
+        })
+        .collect();
+    for (idx, casts) in targets.into_iter().zip(casts) {
         gift.gain.give(&mut state.tower_mut(owner).items[idx]);
-        if gift.casts > 0 {
-            queue_item_trigger(state, owner, idx, gift.casts);
+        if casts > 0 {
+            queue_item_trigger(state, owner, idx, casts);
         }
     }
 }

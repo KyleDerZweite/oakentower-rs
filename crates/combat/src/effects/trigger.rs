@@ -11,10 +11,7 @@ use crate::state::{CombatItem, CombatState};
 use crate::timeline::tick::Clock;
 
 use super::gain::{by_star, give_random_debuffs};
-use super::modifier::{
-    find_adjacent_items, find_facing_item, is_bomb_item, is_elven_item, is_fairy, is_flame_item,
-    is_vampire_item,
-};
+use super::modifier::{THEMES, find_adjacent_items, find_facing_item, is_bomb_item};
 
 /// Credits a qualifying combat gold payout to active friendly Cutlass copies.
 pub(super) fn grant_combat_gold(state: &mut CombatState, owner: Side, amount: f64) {
@@ -95,10 +92,10 @@ pub(super) fn trigger_bomb_wagon(state: &mut CombatState, owner: Side, tier: u8)
         .collect();
     for idx in targets {
         let it = &mut state.tower_mut(owner).items[idx];
-        if let Some(c) = it.charges_left.as_mut() {
-            *c += charges_added;
+        if tier == 0 {
+            *it.charges_left.get_or_insert(0.0) += charges_added;
         } else {
-            it.charges_left = Some(charges_added);
+            it.add_max_charges(charges_added);
         }
         if trigger_after {
             let bonus_mc = it.bonus_multicast();
@@ -115,7 +112,7 @@ pub(super) fn trigger_multitool(state: &mut CombatState, owner: Side, tier: u8) 
         .items
         .iter()
         .enumerate()
-        .filter(|(_, it)| it.active && it.is_goblin && it.slug != "multitool")
+        .filter(|(_, it)| it.active && it.in_pack("Goblin") && it.slug != "multitool")
         .map(|(i, _)| i)
         .collect();
     if tier >= 3 {
@@ -352,7 +349,7 @@ pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, source_idx:
     let in_combat = state.in_combat;
     if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
-        if is_flame_item(&target.slug) {
+        if target.in_pack("Flame") {
             let burn_add = match tier {
                 0 => 1.0,
                 1 | 2 => 2.0,
@@ -377,7 +374,7 @@ pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, source_idx:
 pub(super) fn trigger_wrench(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
     if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
-        if target.is_goblin {
+        if target.in_pack("Goblin") {
             match tier {
                 0 => target.multicast_bonus = target.multicast_bonus.saturating_add(1),
                 1 => target.multicast_bonus = target.multicast_bonus.saturating_add(2),
@@ -400,7 +397,7 @@ pub(super) fn trigger_how_to_grow(
             .items
             .iter()
             .enumerate()
-            .filter(|(_, it)| it.active && is_elven_item(&it.slug))
+            .filter(|(_, it)| it.active && it.in_pack("Elven"))
             .map(|(i, _)| i)
             .collect();
         for idx in targets {
@@ -408,7 +405,7 @@ pub(super) fn trigger_how_to_grow(
         }
     } else if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
-        if is_elven_item(&target.slug) {
+        if target.in_pack("Elven") {
             let dmg = match tier {
                 0 => 3.0,
                 1 => 6.0,
@@ -436,7 +433,7 @@ pub(super) fn trigger_elvish_orb(
     }
     if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
-        if is_elven_item(&target.slug) {
+        if target.in_pack("Elven") {
             if target.slug != "elvish_orb" || target.tier >= 3 {
                 let mc = match tier {
                     0 => 1,
@@ -464,7 +461,7 @@ pub(super) fn trigger_blood_pact(state: &mut CombatState, owner: Side, tier: u8)
         _ => 10.0,
     };
     for target in &mut state.tower_mut(owner).items {
-        if target.active && is_vampire_item(&target.slug) {
+        if target.active && target.in_pack("Vampire") {
             target.base_damage += bonus;
         }
     }
@@ -570,40 +567,38 @@ pub(super) fn cut_running_cooldown(it: &mut CombatItem, seconds: f64, clock: Clo
     }
 }
 
-/// Item Types that abilities can hand out. Potions and Shards are not tower items.
-const ITEM_TYPES: [&str; 19] = [
-    "Amulet", "Artifact", "Axe", "Bow", "Card", "Dagger", "Fairy", "Mace", "Magic", "Orb", "Relic",
-    "Ring", "Shield", "Spear", "Spell", "Sword", "Vampire", "Warfare", "Wind",
-];
-
-/// Gives an item `count` random Types it does not have yet.
+/// Gives an item `count` random thematic Types it does not have yet.
 pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize, count: usize) {
     for _ in 0..count {
         let it = &state.tower(owner).items[idx];
-        let missing: Vec<&str> = ITEM_TYPES
+        let missing: Vec<&str> = THEMES
             .into_iter()
-            .filter(|tag| !it.has_tag(tag))
+            .filter(|theme| !it.in_pack(theme))
             .collect();
         if missing.is_empty() {
             break;
         }
         let pick = draws::int_up_to(&mut state.rng, (missing.len() - 1) as i64) as usize;
-        state.tower_mut(owner).items[idx].add_type(missing[pick]);
+        state.tower_mut(owner).items[idx].add_theme(missing[pick]);
     }
-    share_types_with_turnbound_rings(state, owner);
+    share_types_with_turnbound_rings(&mut state.tower_mut(owner).items);
 }
 
-/// Turnbound Ring always has every Type of the items in its tower.
-fn share_types_with_turnbound_rings(state: &mut CombatState, owner: Side) {
-    let items = &mut state.tower_mut(owner).items;
-    if !items.iter().any(|it| it.slug == "turnbound_ring") {
-        return;
-    }
-    let tags: Vec<String> = items.iter().flat_map(|it| it.tags.clone()).collect();
-    for ring in items.iter_mut().filter(|it| it.slug == "turnbound_ring") {
-        for tag in &tags {
-            ring.add_type(tag);
+/// Turnbound Ring borrows the thematic Types of all other items in its tower.
+///
+/// It replaces the Types it had, including ones another item gave it directly.
+pub fn share_types_with_turnbound_rings(items: &mut [CombatItem]) {
+    let is_ring = |it: &CombatItem| it.slug == "turnbound_ring";
+    let mut themes: Vec<String> = Vec::new();
+    for it in items.iter().filter(|it| it.active && !is_ring(it)) {
+        for theme in it.themes() {
+            if !themes.iter().any(|known| known.as_str() == theme) {
+                themes.push(theme.to_owned());
+            }
         }
+    }
+    for ring in items.iter_mut().filter(|it| is_ring(it)) {
+        ring.packs.clone_from(&themes);
     }
 }
 
@@ -611,15 +606,12 @@ fn share_types_with_turnbound_rings(state: &mut CombatState, owner: Side) {
 pub(super) fn trigger_fairy_orb(state: &mut CombatState, owner: Side, source_idx: usize, star: u8) {
     let clock = state.clock;
     let Some(idx) = find_facing_item(state, owner, source_idx)
-        .filter(|&idx| is_fairy(&state.tower(owner).items[idx]))
+        .filter(|&idx| state.tower(owner).items[idx].in_pack("Fairy"))
     else {
         return;
     };
     if star >= 3 {
-        for tag in ITEM_TYPES {
-            state.tower_mut(owner).items[idx].add_type(tag);
-        }
-        share_types_with_turnbound_rings(state, owner);
+        give_random_types(state, owner, idx, THEMES.len());
     } else {
         give_random_types(state, owner, idx, 1);
     }
@@ -627,17 +619,35 @@ pub(super) fn trigger_fairy_orb(state: &mut CombatState, owner: Side, source_idx
     shorten_cooldown_by_share(it, by_star(star, [0.05, 0.1, 0.2, 0.25]), clock);
 }
 
-/// Recharge Rod adds Charges to the item it faces. Star 3 works through its Start of Combat.
+/// Recharge Rod adds Charges to the item it faces. Star 3 works through [`refill_faced_item`].
 pub(super) fn trigger_recharge_rod(
     state: &mut CombatState,
     owner: Side,
     source_idx: usize,
     star: u8,
 ) {
-    if let Some(idx) = find_facing_item(state, owner, source_idx)
-        && let Some(charges) = state.tower_mut(owner).items[idx].charges_left.as_mut()
-    {
-        *charges += by_star(star, [1.0, 2.0, 1.0, 0.0]);
+    let Some(idx) = find_facing_item(state, owner, source_idx) else {
+        return;
+    };
+    let it = &mut state.tower_mut(owner).items[idx];
+    if let Some(charges) = it.charges_left.as_mut() {
+        match star {
+            0 | 1 => *charges += by_star(star, [1.0, 2.0, 0.0, 0.0]),
+            2 => it.add_max_charges(1.0),
+            _ => {}
+        }
+    }
+}
+
+/// Recharge Rod star 3 sets the item it faces to its full Charges on every tick.
+pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
+    let rod = &state.tower(owner).items[source_idx];
+    if !rod.active || rod.slug != "recharge_rod" || rod.tier < 3 {
+        return;
+    }
+    if let Some(idx) = find_facing_item(state, owner, source_idx) {
+        let it = &mut state.tower_mut(owner).items[idx];
+        it.charges_left = it.max_charges;
     }
 }
 
@@ -675,29 +685,21 @@ pub(super) fn trigger_runic_shield(
     give_random_debuffs(state, owner, source_idx, count);
 }
 
-/// Freezes random enemy items, unfrozen ones first.
+/// Freezes random enemy items, unfrozen ones first. Further picks refresh a random item.
 pub(super) fn trigger_icicle(state: &mut CombatState, owner: Side, star: u8) {
     let clock = state.clock;
     let enemy = CombatState::opposing_side(owner);
-    let items = &state.tower(enemy).items;
-    let with_state = |frozen: bool| -> Vec<usize> {
-        (0..items.len())
-            .filter(|&i| items[i].active && items[i].freeze.is_frozen() == frozen)
-            .collect()
-    };
-    let (mut unfrozen, mut frozen) = (with_state(false), with_state(true));
-    if star >= 3 {
-        for it in &mut state.tower_mut(enemy).items {
-            it.freeze.apply_or_refresh(clock);
-        }
-        return;
-    }
     for _ in 0..icicle_target_count(star) {
+        let items = &state.tower(enemy).items;
+        let with_state = |frozen: bool| -> Vec<usize> {
+            (0..items.len())
+                .filter(|&i| items[i].active && items[i].freeze.is_frozen() == frozen)
+                .collect()
+        };
+        let (unfrozen, frozen) = (with_state(false), with_state(true));
         let Some((idx, _)) = pick_icicle_target(&mut state.rng, &unfrozen, &frozen) else {
             return;
         };
-        unfrozen.retain(|&i| i != idx);
-        frozen.retain(|&i| i != idx);
         state.tower_mut(enemy).items[idx]
             .freeze
             .apply_or_refresh(clock);
@@ -721,8 +723,9 @@ pub(super) fn trigger_first_cast_again(
 /// Novice Blade destroys a share of the enemy Shield.
 pub(super) fn trigger_novice_blade(state: &mut CombatState, owner: Side, star: u8) {
     let health = &mut state.tower_mut(CombatState::opposing_side(owner)).health;
-    let destroyed = (health.shield * by_star(star, [0.0, 0.0, 0.4, 0.8])).round_ties_even();
-    health.shield = (health.shield - destroyed).max(0.0);
+    if star >= 2 {
+        health.shield = (health.shield * by_star(star, [1.0, 1.0, 0.6, 0.2])).round_ties_even();
+    }
 }
 
 /// Glass Knife star 3 runs the "When you pass" abilities of all friendly items.
@@ -736,15 +739,21 @@ pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
         }
         let star = it.tier;
         match it.slug.as_str() {
-            "kings_blade" if star >= 3 => it.base_damage += (it.effective_crit() / 2.0).floor(),
+            "kings_blade" if star >= 3 => {
+                it.base_damage += (it.effective_crit() / 2.0).round_ties_even();
+            }
             "kings_blade" => {
                 let gain = by_star(star, [2.0, 4.0, 8.0, 0.0]);
                 it.base_damage += gain;
                 it.base_crit += gain;
             }
             "kings_bow" if star >= 3 => {
-                for bow in items.iter_mut().filter(|it| it.active && it.has_bow_tag) {
-                    bow.base_damage += 1.0;
+                // Reaches the Bows of both towers.
+                for side in [Side::Player, Side::Opponent] {
+                    let bows = state.tower_mut(side).items.iter_mut();
+                    for bow in bows.filter(|it| it.has_bow_tag) {
+                        bow.base_damage += 1.0;
+                    }
                 }
             }
             "kings_bow" => {
@@ -755,9 +764,11 @@ pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
                 it.base_shield += by_star(star, [4.0, 8.0, 16.0, 16.0]);
                 it.base_heal += by_star(star, [0.0, 0.0, 0.0, 16.0]);
             }
-            "whetstone" if star >= 3 => {
+            "whetstone" if star >= 3 || it.trigger_count > 0 => {
+                it.trigger_count = it.trigger_count.saturating_sub(1);
+                let damage = if star >= 3 { 10.0 } else { 5.0 };
                 for it in items.iter_mut().filter(|it| it.active) {
-                    it.base_damage += 10.0;
+                    it.base_damage += damage;
                 }
             }
             _ => {}
@@ -778,20 +789,24 @@ pub(super) fn trigger_sharpsteel_crit(state: &mut CombatState, owner: Side, idx:
     }
 }
 
-/// Draconic Spear moves its permanent Crit to the item it faces. Star 3 keeps its own.
+/// Draconic Spear moves all of its Crit to the item it faces. Star 3 keeps its own.
+/// Another Draconic Spear gets nothing and costs nothing.
 pub(super) fn trigger_draconic_spear_crit(
     state: &mut CombatState,
     owner: Side,
     source_idx: usize,
     star: u8,
 ) {
-    let Some(target_idx) = find_facing_item(state, owner, source_idx) else {
+    let Some(target_idx) = find_facing_item(state, owner, source_idx)
+        .filter(|&idx| state.tower(owner).items[idx].slug != "draconic_spear")
+    else {
         return;
     };
     let items = &mut state.tower_mut(owner).items;
-    let crit = items[source_idx].base_crit;
+    let crit = items[source_idx].effective_crit();
     items[target_idx].base_crit += crit * by_star(star, [1.0, 2.0, 3.0, 3.0]);
     if star < 3 {
         items[source_idx].base_crit = 0.0;
+        items[source_idx].crit_bonus = 0.0;
     }
 }

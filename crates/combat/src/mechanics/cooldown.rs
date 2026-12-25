@@ -50,8 +50,8 @@ pub fn shorten_cooldown_timer(cooldown_timer: f64, frames: f64) -> f64 {
     whole_frames(cooldown_timer - frames).max(0.0)
 }
 
-/// Freeze duration in frames.
-pub fn freeze_duration(clock: Clock) -> f64 {
+/// Duration of a refreshed Freeze in frames.
+pub fn freeze_refresh_duration(clock: Clock) -> f64 {
     whole_frames(2.0 * clock.rate() / clock.speedup())
 }
 
@@ -73,9 +73,13 @@ impl FreezeState {
         }
     }
 
-    /// Applies Freeze or refreshes its duration.
+    /// Applies Freeze or refreshes its duration. Only a refresh gets shorter at 2x speed.
     pub fn apply_or_refresh(&mut self, clock: Clock) {
-        self.remaining_frames = Some(freeze_duration(clock));
+        self.remaining_frames = Some(if self.is_frozen() {
+            freeze_refresh_duration(clock)
+        } else {
+            whole_frames(2.0 * clock.rate())
+        });
     }
 
     pub fn is_frozen(&self) -> bool {
@@ -156,8 +160,15 @@ mod tests {
     fn freeze_pauses_cooldown_only_and_leaves_multicast_running() {
         let c1 = clock(Speed::Normal);
         let c2 = clock(Speed::Double);
-        assert_eq!(freeze_duration(c1), 120.0);
-        assert_eq!(freeze_duration(c2), 60.0);
+        assert_eq!(freeze_refresh_duration(c1), 120.0);
+        assert_eq!(freeze_refresh_duration(c2), 60.0);
+
+        // A new Freeze lasts 120 frames at both speeds. A refresh replaces the rest of it.
+        let mut fast = FreezeState::new();
+        fast.apply_or_refresh(c2);
+        assert_eq!(fast.remaining_frames, Some(120.0));
+        fast.apply_or_refresh(c2);
+        assert_eq!(fast.remaining_frames, Some(60.0));
 
         let mut freeze = FreezeState::new();
         freeze.apply_or_refresh(c1);

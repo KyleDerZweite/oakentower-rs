@@ -57,6 +57,7 @@ fn is_modelled(slug: &str, star: u8) -> bool {
         | "stake" | "tempest" | "time_pendant" | "toxins" | "turnbound_ring" | "warhorn"
         | "wildfire" | "wrench" => true,
         "amethyst_bow" | "glass_knife" => star >= 2,
+        "poison_dagger" => star >= 3,
         "hook" => star < 3,
         _ => false,
     }

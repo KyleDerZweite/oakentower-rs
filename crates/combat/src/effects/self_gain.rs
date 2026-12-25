@@ -88,14 +88,6 @@ fn self_gain(slug: &str, star: u8) -> Option<SelfGain> {
             poison: stars([1.0, 2.0, 4.0, 5.0]),
             ..PERMANENT
         },
-        "poison_dagger" if star == 1 => StatGain {
-            poison: 1.0,
-            ..BONUS
-        },
-        "poison_dagger" if star >= 2 => StatGain {
-            poison: stars([0.0, 0.0, 1.0, 3.0]),
-            ..PERMANENT
-        },
         "ruby_knife" if star >= 2 => StatGain {
             bleed: stars([0.0, 0.0, 3.0, 6.0]),
             ..PERMANENT

@@ -315,35 +315,16 @@ impl StatusTimers {
         if frozen || pools.shock < 1.0 {
             return None;
         }
-        let (max_triggers, has_three_star) = shock_triggers_per_tick(opposing_zeus_stars);
-        let mut triggers_fired = 0u32;
-        let mut trigger_damage_total = 0.0;
-        for _ in 0..max_triggers {
-            if pools.shock < 1.0 {
-                break;
-            }
-            apply_direct_damage(health, shock_damage, true);
-            pools.shock = (pools.shock - 1.0).max(0.0);
-            triggers_fired += 1;
-            trigger_damage_total += shock_damage;
-        }
-        let detonation_damage = if has_three_star && pools.shock > 0.0 {
-            let det = shock_damage * pools.shock;
-            apply_direct_damage(health, det, true);
-            pools.shock = 0.0;
-            det
-        } else {
-            0.0
-        };
+        let result = discharge_shock(pools, health, shock_damage, opposing_zeus_stars);
         if pools.shock >= 1.0 {
             self.shock_timer = Some(poison_or_shock_interval(clock));
         }
-        Some(ShockTickResult {
-            triggers_fired,
-            trigger_damage_total,
-            detonation_damage,
-            remaining_shock: pools.shock,
-        })
+        Some(result)
+    }
+
+    /// Starts the Shock interval again if stacks are left.
+    pub fn restart_shock(&mut self, pools: &StatusPools, clock: Clock) {
+        self.shock_timer = (pools.shock >= 1.0).then(|| poison_or_shock_interval(clock));
     }
 
     /// Rescales armed HP debuff timers on 1× ↔ 2× speed toggles.
@@ -362,6 +343,41 @@ impl StatusTimers {
         if let Some(a) = self.shock_timer.as_mut() {
             *a = whole_frames(*a * factor);
         }
+    }
+}
+
+/// Runs one Shock event: the triggers and, with a star 3 Staff of Zeus, the detonation.
+pub fn discharge_shock(
+    pools: &mut StatusPools,
+    health: &mut Health,
+    shock_damage: f64,
+    opposing_zeus_stars: impl IntoIterator<Item = u8>,
+) -> ShockTickResult {
+    let (max_triggers, has_three_star) = shock_triggers_per_tick(opposing_zeus_stars);
+    let mut triggers_fired = 0u32;
+    let mut trigger_damage_total = 0.0;
+    for _ in 0..max_triggers {
+        if pools.shock < 1.0 {
+            break;
+        }
+        apply_direct_damage(health, shock_damage, true);
+        pools.shock = (pools.shock - 1.0).max(0.0);
+        triggers_fired += 1;
+        trigger_damage_total += shock_damage;
+    }
+    let detonation_damage = if has_three_star && pools.shock > 0.0 {
+        let det = shock_damage * pools.shock;
+        apply_direct_damage(health, det, true);
+        pools.shock = 0.0;
+        det
+    } else {
+        0.0
+    };
+    ShockTickResult {
+        triggers_fired,
+        trigger_damage_total,
+        detonation_damage,
+        remaining_shock: pools.shock,
     }
 }
 

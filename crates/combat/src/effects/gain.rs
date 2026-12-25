@@ -4,6 +4,7 @@ use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
 use crate::state::{CombatItem, CombatState};
+use crate::status::StatusKind;
 
 use super::trigger;
 
@@ -23,6 +24,8 @@ pub(super) struct StatGain {
     pub multicast: u32,
     /// Multicast that lasts for the fight even if the other stats are permanent.
     pub bonus_multicast: u32,
+    /// Damage that lasts for the fight even if the other stats are permanent.
+    pub bonus_damage: f64,
     /// Damage added to every Shock trigger on the enemy.
     pub shock_damage: f64,
     pub max_hp: f64,
@@ -41,6 +44,7 @@ pub(super) const BONUS: StatGain = StatGain {
     shock: 0.0,
     multicast: 0,
     bonus_multicast: 0,
+    bonus_damage: 0.0,
     shock_damage: 0.0,
     max_hp: 0.0,
     gold: 0.0,
@@ -71,6 +75,7 @@ impl StatGain {
             burn: f(self.burn),
             poison: f(self.poison),
             shock: f(self.shock),
+            bonus_damage: f(self.bonus_damage),
             shock_damage: f(self.shock_damage),
             max_hp: f(self.max_hp),
             gold: f(self.gold),
@@ -102,6 +107,7 @@ impl StatGain {
             it.multicast_bonus = it.multicast_bonus.saturating_add(self.multicast);
         }
         it.multicast_bonus = it.multicast_bonus.saturating_add(self.bonus_multicast);
+        it.damage_bonus += self.bonus_damage;
     }
 
     /// Adds the tower stats of this gain.
@@ -110,29 +116,43 @@ impl StatGain {
             trigger::raise_shock_damage(state, owner, self.shock_damage);
         }
         if self.max_hp > 0.0 {
-            raise_max_hp(state, owner, self.max_hp);
+            // The current HP stay as they are. Only later heals use the new space.
+            state.tower_mut(owner).max_hp += self.max_hp;
         }
         trigger::grant_combat_gold(state, owner, self.gold);
     }
 }
 
-/// Permanently raises max HP and heals by the same amount.
-pub(super) fn raise_max_hp(state: &mut CombatState, owner: Side, amount: f64) {
-    let tower = state.tower_mut(owner);
-    tower.max_hp += amount;
-    tower.health.hp += amount;
-}
+/// Every debuff in the order random picks use.
+pub(super) const ANY_DEBUFF: &[Option<StatusKind>] = &[
+    Some(StatusKind::Burn),
+    Some(StatusKind::Poison),
+    Some(StatusKind::Bleed),
+    Some(StatusKind::Shock),
+];
 
 /// Permanently gives an item one stack of a random debuff, `count` times.
 pub(super) fn give_random_debuffs(state: &mut CombatState, owner: Side, idx: usize, count: u32) {
+    give_debuffs_from(state, owner, idx, ANY_DEBUFF, count);
+}
+
+/// Like [`give_random_debuffs`] with its own set of outcomes. `None` gives nothing.
+pub(super) fn give_debuffs_from(
+    state: &mut CombatState,
+    owner: Side,
+    idx: usize,
+    outcomes: &[Option<StatusKind>],
+    count: u32,
+) {
     for _ in 0..count {
-        let pick = draws::int_up_to(&mut state.rng, 3);
+        let pick = draws::int_up_to(&mut state.rng, outcomes.len() as i64 - 1) as usize;
         let it = &mut state.tower_mut(owner).items[idx];
-        match pick {
-            0 => it.base_burn += 1.0,
-            1 => it.base_poison += 1.0,
-            2 => it.base_bleed += 1.0,
-            _ => it.base_shock += 1.0,
+        match outcomes[pick] {
+            Some(StatusKind::Burn) => it.base_burn += 1.0,
+            Some(StatusKind::Poison) => it.base_poison += 1.0,
+            Some(StatusKind::Bleed) => it.base_bleed += 1.0,
+            Some(StatusKind::Shock) => it.base_shock += 1.0,
+            None => {}
         }
     }
 }

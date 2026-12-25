@@ -2,7 +2,7 @@
 
 use oakentower_otfr::Side;
 
-use crate::mechanics::critical::{crit_roll, sapphire_crit_multiplier, scale_crit_value};
+use crate::mechanics::critical::{crit_roll, opening_growth_multiplier, scale_crit_value};
 use crate::state::{CombatItem, CombatState};
 
 use super::gain::{by_star, give_random_debuffs};
@@ -23,15 +23,15 @@ pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
     match slug {
         "astral_hammer" | "astralis" | "bat_wing" | "black_rose" | "cursed_shield"
         | "cursed_tiara" | "dark_orb" | "decay" | "dusk_shield" | "eclipse" | "emerald_sword"
-        | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "outdoor_knife"
-        | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon" | "the_pyramid"
-        | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
+        | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "nightquill"
+        | "outdoor_knife" | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon"
+        | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
         "chopper" | "rainbow_rod" => star < 3,
         "molten_bow" => star == 2,
         "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
         | "refined_spear" | "regular_bow" | "snowflakes" | "solaris" | "sturdy_shield"
         | "topaz_spear" => star >= 2,
-        "a_thousand_cuts" | "bulwark" | "kingslayer" | "recharge_rod" | "stormguard" => star >= 3,
+        "a_thousand_cuts" | "bulwark" | "kingslayer" | "stormguard" => star >= 3,
         _ => false,
     }
 }
@@ -41,19 +41,23 @@ pub fn repeats_on_trigger(slug: &str, star: u8) -> bool {
     star >= 3
         && matches!(
             slug,
-            "dusk_shield" | "noble_spear" | "refined_spear" | "stormguard" | "sturdy_shield"
+            "noble_spear" | "refined_spear" | "stormguard" | "sturdy_shield"
         )
 }
 
-/// Extra Start-of-Combat executions granted by friendly Nightquills.
-pub fn nightquill_extra_executions(state: &CombatState, owner: Side) -> u32 {
-    state
-        .tower(owner)
-        .items
-        .iter()
-        .filter(|it| it.active && it.slug == "nightquill")
-        .map(|it| by_star(it.tier, [1, 2, 3, 6]))
-        .sum()
+/// Extra ticks before an item's own Start of Combat. Nightquill repeats what the others did.
+pub fn start_of_combat_delay(slug: &str) -> f64 {
+    if slug == "nightquill" { 1.0 } else { 0.0 }
+}
+
+/// Rounds of Start-of-Combat effects that one Nightquill execution adds.
+pub fn nightquill_rounds(star: u8) -> u32 {
+    by_star(star, [1, 2, 3, 6])
+}
+
+/// Shield of an upgraded Dusk Shield.
+pub(super) fn max_hp_share(state: &CombatState, owner: Side) -> f64 {
+    (state.tower(owner).max_hp * 0.2).round()
 }
 
 /// Rounds of Start-of-Combat effects triggered by one Dark Necklace activation.
@@ -130,10 +134,10 @@ pub fn apply_start_of_combat_effect(
                 1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
                 2 => {
                     trigger::set_fight_cooldown(it, 0.5, clock);
-                    it.damage_bonus += 3.0 * f64::from(maces);
+                    it.base_damage += 3.0 * f64::from(maces);
                 }
                 3.. => {
-                    it.damage_bonus += 50.0;
+                    it.base_damage += 50.0;
                     it.cast_queue.queue_endless(clock, in_combat);
                 }
                 _ => {}
@@ -250,7 +254,8 @@ pub fn apply_start_of_combat_effect(
             outcome.shield = match star {
                 0 => 100.0,
                 1 => 200.0,
-                _ => (state.tower(owner).max_hp * 0.2).round(),
+                // 100 more than the ability text says.
+                _ => 100.0 + max_hp_share(state, owner),
             };
         }
         "eclipse" => {
@@ -298,7 +303,7 @@ pub fn apply_start_of_combat_effect(
         "kingslayer" => {
             let crit = state.tower(owner).items[source_idx].effective_crit();
             let mult = if crit_roll(&mut state.rng, crit).is_crit {
-                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
+                opening_growth_multiplier(state.tower(owner).active_sapphire_stars())
             } else {
                 1.0
             };
@@ -362,15 +367,10 @@ pub fn apply_start_of_combat_effect(
             }
         }
         "rainbow_rod" => trigger::give_random_types(state, owner, source_idx, 2),
-        "recharge_rod" => {
-            if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
-                state.tower_mut(owner).items[target_idx].unlimited_charges = true;
-            }
-        }
         "refined_bow" => {
-            let others = count_items(state, owner, |it| it.in_pack("Elven")).saturating_sub(
-                u32::from(state.tower(owner).items[source_idx].in_pack("Elven")),
-            );
+            let others = count_items(state, owner, |it| {
+                it.in_pack("Elven") && it.slug != "refined_bow"
+            });
             let it = &mut state.tower_mut(owner).items[source_idx];
             if star >= 3 {
                 it.cast_queue.queue_endless(clock, in_combat);

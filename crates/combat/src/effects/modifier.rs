@@ -5,54 +5,25 @@ use oakentower_otfr::Side;
 
 use crate::state::{CombatItem, CombatState};
 
-/// Returns `true` for items belonging to the Goblin pack.
-pub fn is_goblin_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "arson_bomb"
-            | "bio_bomb"
-            | "bomb_wagon"
-            | "cannon"
-            | "heavy_bomb"
-            | "honing_steel"
-            | "multitool"
-            | "rusty_cleaver"
-            | "wrench"
-    )
-}
+/// Thematic Types that abilities can hand out. Classes such as `Sword` are never handed out.
+pub(super) const THEMES: [&str; 14] = [
+    "Arcane", "Crystal", "Dark", "Dragon", "Elven", "Fairy", "Flame", "Frosty", "Goblin", "Holy",
+    "Moon", "Storm", "Vampire", "Witch",
+];
 
-/// Returns `true` for items belonging to the Flame pack.
-pub fn is_flame_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "blazing_bull"
-            | "doom_guide"
-            | "fiery_war_axe"
-            | "fire_mace"
-            | "fire_orb"
-            | "flare"
-            | "molten_bow"
-            | "molten_core"
-            | "staff_of_zeus"
-            | "wildfire"
-    )
-}
-
-/// Returns `true` for items belonging to the Elven pack.
-pub fn is_elven_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "elven_shield"
-            | "elvish_orb"
-            | "how_to_grow"
-            | "jade"
-            | "petal_staff"
-            | "poison_dagger"
-            | "razorleaf"
-            | "refined_bow"
-            | "refined_spear"
-            | "venom_ring"
-    )
+/// Pack of an item whose abilities depend on it. Used without a catalog.
+pub fn known_pack(slug: &str) -> Option<&'static str> {
+    Some(match slug {
+        "arson_bomb" | "bio_bomb" | "bomb_wagon" | "cannon" | "heavy_bomb" | "honing_steel"
+        | "multitool" | "rusty_cleaver" | "wrench" => "Goblin",
+        "blazing_bull" | "doom_guide" | "fiery_war_axe" | "fire_mace" | "fire_orb" | "flare"
+        | "molten_bow" | "molten_core" | "staff_of_zeus" | "wildfire" => "Flame",
+        "elven_shield" | "elvish_orb" | "how_to_grow" | "jade" | "petal_staff"
+        | "poison_dagger" | "razorleaf" | "refined_bow" | "refined_spear" | "venom_ring" => "Elven",
+        "blood_pact" | "coffin" | "crimson_amulet" | "dread" | "hand_of_blood" | "red_rose"
+        | "sanguine_blade" | "stake" | "vlado_s_mirror" => "Vampire",
+        _ => return None,
+    })
 }
 
 /// Returns `true` for active Bomb items eligible for Bomb Wagon refills.
@@ -61,41 +32,22 @@ pub fn is_bomb_item(slug: &str) -> bool {
     matches!(slug, "heavy_bomb" | "arson_bomb" | "bio_bomb")
 }
 
-/// Returns `true` for items belonging to the Vampire pack.
-pub fn is_vampire_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "blood_pact"
-            | "coffin"
-            | "crimson_amulet"
-            | "dread"
-            | "hand_of_blood"
-            | "red_rose"
-            | "sanguine_blade"
-            | "stake"
-            | "vlado_s_mirror"
-    )
-}
-
-/// Returns `true` for items of the Fairy type or pack.
-pub(super) fn is_fairy(it: &CombatItem) -> bool {
-    it.has_tag("Fairy") || it.in_pack("Fairy")
-}
-
-/// Returns `true` if no two friendly items share a Type.
+/// Returns `true` if no two friendly items share a thematic Type.
+///
+/// An item's class is not compared, so two Bows of different packs pass.
 pub(super) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
     let mut seen: Vec<&str> = Vec::new();
-    for tag in state
+    for theme in state
         .tower(owner)
         .items
         .iter()
         .filter(|it| it.active)
-        .flat_map(|it| &it.tags)
+        .flat_map(CombatItem::themes)
     {
-        if seen.contains(&tag.as_str()) {
+        if seen.contains(&theme) {
             return false;
         }
-        seen.push(tag);
+        seen.push(theme);
     }
     true
 }

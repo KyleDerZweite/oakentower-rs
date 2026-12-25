@@ -4,9 +4,10 @@ use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
 use crate::state::CombatState;
+use crate::status::StatusKind;
 
-use super::gain::{by_star, give_random_debuffs};
-use super::{cleanse, gift, self_gain, trigger};
+use super::gain::{ANY_DEBUFF, by_star, give_debuffs_from, give_random_debuffs};
+use super::{cleanse, gift, self_gain, start_of_combat, trigger};
 
 /// Results of an on-trigger ability that the engine applies and records.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -15,19 +16,24 @@ pub struct TriggerOutcome {
     pub bleed: f64,
     /// Poison stacks for the item's own tower.
     pub self_poison: f64,
-    /// Extra Shock triggers on the enemy.
-    pub shock_triggers: u32,
     /// Extra Poison damage ticks on the enemy.
     pub poison_triggers: u32,
+    /// Fixed damage of a separate hit after the normal one.
+    pub bonus_damage: f64,
+    /// Separate hits for the Bleed on the enemy.
+    pub bleed_hits: u32,
+    /// Extra Shield for the item's own tower.
+    pub shield: f64,
+    /// Debuffs the item applies again, each with its current stat.
+    pub repeated_debuffs: &'static [StatusKind],
 }
 
-/// Damage an item adds to each of its hits before a Crit.
-pub fn bonus_hit_damage(slug: &str, star: u8, crit: f64) -> f64 {
-    match slug {
-        "dragonbone" => crit * by_star(star, [1.0, 2.0, 3.0, 5.0]),
-        "log" if star >= 3 => 1000.0,
-        "silver_lance" => by_star(star, [0.0, 0.0, 10.0, 30.0]),
-        _ => 0.0,
+/// Shock events each hit of an item causes on the enemy.
+pub fn shock_events_on_hit(slug: &str, star: u8) -> u32 {
+    if slug == "tempest" {
+        by_star(star, [1, 2, 3, 4])
+    } else {
+        0
     }
 }
 
@@ -116,19 +122,46 @@ pub fn apply_on_trigger_effect(
             outcome.bleed = if roll <= 10 { 12.0 } else { 0.0 };
         }
         "arcane_cleaver" => {
-            give_random_debuffs(state, owner, source_idx, by_star(tier, [0, 0, 2, 4]));
+            // Star 2 never gives Shock.
+            let outcomes = &ANY_DEBUFF[..by_star(tier, [3, 3, 3, 4])];
+            let count = by_star(tier, [0, 0, 2, 4]);
+            give_debuffs_from(state, owner, source_idx, outcomes, count);
         }
         "arcane_mace" => {
-            give_random_debuffs(state, owner, source_idx, by_star(tier, [0, 0, 1, 2]));
+            // Star 2 gives nothing in one of four cases, and never Shock.
+            let burn_poison_bleed_or_nothing = [ANY_DEBUFF[0], ANY_DEBUFF[1], ANY_DEBUFF[2], None];
+            match tier {
+                0 | 1 => {}
+                2 => give_debuffs_from(state, owner, source_idx, &burn_poison_bleed_or_nothing, 1),
+                _ => give_random_debuffs(state, owner, source_idx, 2),
+            }
         }
         "arcane_orb" => trigger::trigger_arcane_orb(state, owner, source_idx, tier),
         "fairy_orb" => trigger::trigger_fairy_orb(state, owner, source_idx, tier),
-        "glass_knife" if tier >= 3 => trigger::trigger_pass_effects(state, owner),
+        "dragonbone" => {
+            let crit = state.tower(owner).items[source_idx].effective_crit();
+            outcome.bonus_damage = crit * by_star(tier, [1.0, 2.0, 3.0, 5.0]);
+        }
+        "dusk_shield" if tier >= 3 => {
+            outcome.shield = start_of_combat::max_hp_share(state, owner);
+        }
+        // An opponent's Glass Knife never runs pass effects.
+        "glass_knife" if tier >= 3 && owner == Side::Player => {
+            trigger::trigger_pass_effects(state, owner)
+        }
         "icicle" => trigger::trigger_icicle(state, owner, tier),
         "icy_axe" => {
             let casts = by_star(tier, [0, 0, 1, 2]);
             trigger::trigger_first_cast_again(state, owner, source_idx, casts);
         }
+        "lightning_to_go" => {
+            outcome.repeated_debuffs = match tier {
+                0 | 1 => &[],
+                2 => &[StatusKind::Shock; 1],
+                _ => &[StatusKind::Shock; 3],
+            };
+        }
+        "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
         "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
         "novice_blade" => trigger::trigger_novice_blade(state, owner, tier),
         "opal_knife" => {
@@ -136,11 +169,26 @@ pub fn apply_on_trigger_effect(
             trigger::trigger_first_cast_again(state, owner, source_idx, casts);
         }
         "petal_staff" if tier >= 3 => outcome.poison_triggers = 1,
+        "poison_dagger" if tier >= 3 => {
+            outcome.repeated_debuffs = &[
+                StatusKind::Poison,
+                StatusKind::Bleed,
+                StatusKind::Burn,
+                StatusKind::Shock,
+            ];
+        }
         "rainbow_rod" if tier >= 3 => trigger::give_random_types(state, owner, source_idx, 2),
         "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
         "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
-        "tempest" => outcome.shock_triggers = by_star(tier, [1, 2, 3, 4]),
+        "silver_lance" => outcome.bonus_damage = by_star(tier, [0.0, 0.0, 15.0, 30.0]),
+        "snowflakes" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Bleed],
         "toxins" => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
+        "trident" => outcome.bleed_hits = by_star(tier, [0, 0, 1, 3]),
+        "venom_ring" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Poison],
+        "whetstone" => {
+            let stones = by_star(tier, [1, 2, 3, 0]);
+            state.tower_mut(owner).items[source_idx].trigger_count += stones;
+        }
         _ => {}
     }
     outcome

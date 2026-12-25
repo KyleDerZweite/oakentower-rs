@@ -17,7 +17,8 @@
 - **Start of Combat** effects run once on the first tick, or twice on a Night Slot.
 - **Bonus** stats last for one fight. **Permanent** stats stay on the item afterwards.
 - **Trigger** is one cast of an item. Every Multicast cast and every cast caused by another item counts.
-- **Type** is an item tag such as `Sword`. Fairy Orb and Rainbow Rod can add Types during a fight.
+- **Type** is an item's class, such as `Sword`, or a thematic Type, such as `Frosty`. The thematic
+  Types are the item's packs except `Neutral`. Only these can be added during a fight.
 - **Frame** is one tick at 60 FPS. Timers store whole frames and cut off the rest on every change, so
   a 4.1 s cooldown at 2x speed runs for 122 frames.
 - **Turn** is the moment an item, projectile kind or step of the fight acts within a tick. Timers run

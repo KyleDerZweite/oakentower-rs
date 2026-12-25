@@ -33,7 +33,6 @@ pub struct CombatItem {
     pub has_magic_tag: bool,
     pub has_bow_tag: bool,
     pub has_dagger_tag: bool,
-    pub is_goblin: bool,
     pub intrinsic_lifesteal: bool,
     pub has_start_of_combat: bool,
     pub is_astral_hammer: bool,
@@ -63,8 +62,8 @@ pub struct CombatItem {
     pub base_multicast: u32,
     pub multicast_bonus: u32,
     pub charges_left: Option<f64>,
-    /// Set while a star 3 Recharge Rod faces this item. Casts then use no Charges.
-    pub unlimited_charges: bool,
+    /// Charge capacity. `None` for items without Charges.
+    pub max_charges: Option<f64>,
     pub lifesteal: f64,
 
     // Runtime timers & queues
@@ -95,20 +94,37 @@ impl CombatItem {
         self.packs.iter().any(|p| p.eq_ignore_ascii_case(pack))
     }
 
-    /// Adds a Type unless the item already has it.
-    pub fn add_type(&mut self, tag: &str) {
-        if self.has_tag(tag) {
-            return;
+    /// Thematic Types, i.e. every pack except `Neutral`.
+    pub fn themes(&self) -> impl Iterator<Item = &str> {
+        self.packs
+            .iter()
+            .map(String::as_str)
+            .filter(|pack| !pack.eq_ignore_ascii_case("Neutral"))
+    }
+
+    /// Adds a thematic Type unless the item already has it.
+    pub fn add_theme(&mut self, theme: &str) {
+        if !self.in_pack(theme) {
+            self.packs.push(theme.to_owned());
         }
-        self.tags.push(tag.to_owned());
-        self.has_bow_tag = self.has_tag("Bow");
-        self.has_dagger_tag = self.has_tag("Dagger");
-        self.has_magic_tag = self.has_tag("Magic") || self.has_tag("Spell");
+    }
+
+    /// Number of Types: the item's own class, such as `Bow`, and its thematic Types.
+    pub fn type_count(&self) -> usize {
+        let classes = self.tags.iter().filter(|tag| !self.in_pack(tag)).count();
+        classes + self.themes().count()
     }
 
     /// Whether the item can be cast.
     pub fn has_charge(&self) -> bool {
-        self.unlimited_charges || check_charge_gate(self.charges_left)
+        check_charge_gate(self.charges_left)
+    }
+
+    /// Permanently raises the Charge capacity and adds the new Charges.
+    pub fn add_max_charges(&mut self, count: f64) {
+        for charges in [&mut self.charges_left, &mut self.max_charges] {
+            *charges = Some(charges.unwrap_or(0.0) + count);
+        }
     }
 
     pub fn effective_damage(&self) -> f64 {

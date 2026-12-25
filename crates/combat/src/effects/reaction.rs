@@ -7,7 +7,7 @@ use crate::status::StatusKind;
 use crate::timeline::tick::Clock;
 
 use super::gain::{BONUS, PERMANENT, StatGain, by_star, give_random_debuffs, lasting};
-use super::modifier::{find_facing_item, is_elven_item};
+use super::modifier::find_facing_item;
 use super::trigger::{cut_running_cooldown, queue_item_trigger};
 
 /// Something a tower did that its items can respond to.
@@ -17,12 +17,13 @@ pub enum CombatSignal {
     Triggered {
         source_idx: usize,
     },
-    /// A friendly hit was critical.
+    /// A friendly cast was critical. The separate roll of a projectile's impact does not count.
     Crit,
     /// An item healed the tower. Lifesteal does not count.
     Healed {
         source: u64,
     },
+    /// An item ability gave Shield. Shield from a reaction does not count.
     ShieldGained,
     /// Stacks of one debuff were applied to the enemy.
     DebuffApplied {
@@ -43,7 +44,8 @@ pub enum CombatSignal {
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ReactionOutcome {
     pub source_instance_id: u64,
-    pub damage: f64,
+    /// Damage of an orb that flies to the enemy.
+    pub orb_damage: f64,
     pub shield: f64,
     pub bleed: f64,
 }
@@ -61,7 +63,7 @@ struct Reaction {
     /// Seconds removed from the running cooldown.
     cooldown_cut: f64,
     random_debuffs: u32,
-    damage: f64,
+    orb_damage: f64,
     shield: f64,
     bleed: f64,
 }
@@ -73,7 +75,7 @@ const NOTHING: Reaction = Reaction {
     casts: 0,
     cooldown_cut: 0.0,
     random_debuffs: 0,
-    damage: 0.0,
+    orb_damage: 0.0,
     shield: 0.0,
     bleed: 0.0,
 };
@@ -108,6 +110,11 @@ fn reaction(
         ..NOTHING
     };
     let gains = |gain: StatGain| Reaction { gain, ..NOTHING };
+    // Copies of an item never trigger each other.
+    let from_copy = |source: u64| {
+        let mut items = state.tower(owner).items.iter();
+        items.any(|other| other.instance_id == source && other.slug == it.slug)
+    };
     match signal {
         CombatSignal::Triggered { source_idx } => triggered(state, owner, idx, source_idx),
         CombatSignal::Crit => Some(match it.slug.as_str() {
@@ -127,7 +134,7 @@ fn reaction(
             _ => return None,
         }),
         CombatSignal::Healed { source } => Some(match it.slug.as_str() {
-            "healers_oath" if source != it.instance_id => Reaction {
+            "healers_oath" if !from_copy(source) => Reaction {
                 gain: StatGain {
                     heal: stars([0.0, 0.0, 2.0, 3.0]),
                     ..lasting(star)
@@ -140,12 +147,13 @@ fn reaction(
                     heal: stars([2.0, 4.0, 8.0, 8.0]),
                     ..PERMANENT
                 },
-                ..casts([0, 0, 0, 1])
+                casts: u32::from(star >= 3 && !from_copy(source)),
+                ..NOTHING
             },
             _ => return None,
         }),
         CombatSignal::ShieldGained => (it.slug == "warrior_shield").then(|| Reaction {
-            damage: stars([50.0, 100.0, 200.0, 400.0]),
+            orb_damage: stars([50.0, 100.0, 200.0, 400.0]),
             shield: stars([0.0, 0.0, 50.0, 200.0]),
             ..NOTHING
         }),
@@ -156,10 +164,11 @@ fn reaction(
         } => Some(match it.slug.as_str() {
             "fiery_war_axe" if kind == StatusKind::Burn => gains(StatGain {
                 damage: stacks * stars([1.0, 2.0, 1.0, 2.0]),
+                bonus_damage: stacks * stars([0.0, 0.0, 0.0, 1.0]),
                 permanent: star >= 2,
                 ..BONUS
             }),
-            "shardfang" if kind == StatusKind::Bleed && source != it.instance_id => Reaction {
+            "shardfang" if kind == StatusKind::Bleed && !from_copy(source) => Reaction {
                 bleed: stars([0.0, 0.0, 0.0, 5.0]),
                 ..casts([1, 2, 3, 4])
             },
@@ -177,7 +186,7 @@ fn reaction(
             _ => return None,
         }),
         CombatSignal::Lifestole { source } => Some(match it.slug.as_str() {
-            "crimson_amulet" if source != it.instance_id => Reaction {
+            "crimson_amulet" if !from_copy(source) => Reaction {
                 gain: StatGain {
                     max_hp: stars([0.0, 0.0, 0.0, 100.0]),
                     ..PERMANENT
@@ -206,7 +215,7 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
     let items = &state.tower(owner).items;
     let (it, source): (&CombatItem, &CombatItem) = (&items[idx], &items[source_idx]);
     let star = it.tier;
-    let other = idx != source_idx;
+    let other = it.slug != source.slug;
     let stars = |values: [f64; 4]| by_star(star, values);
     let casts = |values: [u32; 4]| Reaction {
         casts: by_star(star, values),
@@ -257,13 +266,11 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
             },
             ..casts([1, 2, 3, 4])
         },
-        "razorleaf" if other && (source.in_pack("Elven") || is_elven_item(&source.slug)) => {
-            Reaction {
-                cooldown_cut: stars([1.0, 2.0, 0.0, 0.0]),
-                gain: damage([0.0, 0.0, 1.0, 1.0], lasting(star)),
-                ..casts([0, 0, 1, 1])
-            }
-        }
+        "razorleaf" if other && source.in_pack("Elven") => Reaction {
+            cooldown_cut: stars([1.0, 2.0, 0.0, 0.0]),
+            gain: damage([0.0, 0.0, 1.0, 1.0], lasting(star)),
+            ..casts([0, 0, 1, 1])
+        },
         "wasps" if other && source.has_tag("Spell") => Reaction {
             gain: damage([2.0, 4.0, 8.0, 8.0], PERMANENT),
             ..casts([0, 0, 0, 1])
@@ -313,10 +320,10 @@ pub fn apply_reactions(
         if reaction.casts > 0 {
             queue_item_trigger(state, owner, idx, reaction.casts);
         }
-        if reaction.damage > 0.0 || reaction.shield > 0.0 || reaction.bleed > 0.0 {
+        if reaction.orb_damage > 0.0 || reaction.shield > 0.0 || reaction.bleed > 0.0 {
             outcomes.push(ReactionOutcome {
                 source_instance_id,
-                damage: reaction.damage,
+                orb_damage: reaction.orb_damage,
                 shield: reaction.shield,
                 bleed: reaction.bleed,
             });

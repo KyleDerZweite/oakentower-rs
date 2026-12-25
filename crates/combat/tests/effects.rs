@@ -130,7 +130,7 @@ fn start_of_combat_runs_once_and_twice_on_a_night_slot() {
 }
 
 #[test]
-fn nightquill_adds_executions_to_the_night_slot() {
+fn nightquill_repeats_the_tower_in_full_passes() {
     let mut fight = engine(
         vec![
             item("twilights_edge", 0, 0, 3.0, 0.0),
@@ -139,7 +139,22 @@ fn nightquill_adds_executions_to_the_night_slot() {
         Some(0),
     );
     run(&mut fight, 1);
-    assert_eq!(at(&fight, 0).base_damage, 4.0 * 7.0);
+    assert_eq!(at(&fight, 0).base_damage, 2.0 * 7.0);
+    // Star 1 adds two passes, and the Night Slot doubles each of them.
+    run(&mut fight, 2);
+    assert_eq!(at(&fight, 0).base_damage, 6.0 * 7.0);
+
+    // Two copies add their passes, and neither repeats the other. A Night Slot changes nothing.
+    let mut fight = engine(
+        vec![
+            item("twilights_edge", 0, 0, 3.0, 0.0),
+            item("nightquill", 1, 0, 0.0, 0.0),
+            item("nightquill", 2, 0, 0.0, 0.0),
+        ],
+        Some(1),
+    );
+    run(&mut fight, 3);
+    assert_eq!(at(&fight, 0).base_damage, 3.0 * 7.0);
 }
 
 #[test]
@@ -153,8 +168,9 @@ fn dark_necklace_repeats_start_of_combat_effects_on_trigger() {
     );
     run(&mut fight, 59);
     assert_eq!(at(&fight, 0).base_damage, 14.0);
+    // Two passes at star 1, each doubled by the Night Slot.
     fight.step_tick(60);
-    assert_eq!(at(&fight, 0).base_damage, 28.0);
+    assert_eq!(at(&fight, 0).base_damage, 14.0 + 28.0);
 }
 
 #[test]

@@ -11,12 +11,13 @@ mod trigger;
 
 pub use item::{
     TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,
-    bonus_hit_damage,
+    shock_events_on_hit,
 };
-pub use modifier::{default_rotation, is_directional, is_goblin_item};
+pub use modifier::{default_rotation, is_directional, known_pack};
 pub use reaction::{CombatSignal, ReactionOutcome, apply_reactions};
 pub use start_of_combat::{
     StartOfCombatOutcome, apply_start_of_combat_effect, dark_necklace_rounds,
-    has_start_of_combat_effect, nightquill_extra_executions, repeats_on_trigger,
+    has_start_of_combat_effect, nightquill_rounds, repeats_on_trigger, start_of_combat_delay,
 };
 pub use support::{AbilitySupport, ability_support};
+pub use trigger::{refill_faced_item, share_types_with_turnbound_rings};

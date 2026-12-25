@@ -1,4 +1,4 @@
-//! Item ability tests on synthetic boards. Expected values follow the ability texts.
+//! Item ability tests on synthetic boards. Expected values follow observed fights and the ability texts.
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{AbilitySupport, ability_support};
@@ -11,6 +11,25 @@ use oakentower_otfr::{
 
 /// `(slug, types, pack, rarity)` of the items on the test boards.
 const ITEMS: &[(&str, &[&str], &str, &str)] = &[
+    ("ace_of_spades", &["Card"], "Neutral", "Rare"),
+    ("arcane_cleaver", &["Axe"], "Arcane", "Common"),
+    ("arcane_mace", &["Mace"], "Arcane", "Rare"),
+    ("dragons_call", &["Bow"], "Dragon", "Legendary"),
+    ("dusk_shield", &["Shield"], "Dark", "Rare"),
+    ("frozen_jaw", &["Amulet"], "Frosty", "Legendary"),
+    ("glass_knife", &["Dagger"], "Neutral", "Common"),
+    ("kings_blade", &["Sword"], "Neutral", "Rare"),
+    ("lightblade", &["Sword"], "Holy", "Epic"),
+    ("log", &["Mace"], "Neutral", "Common"),
+    ("red_rose", &["Artifact", "Vampire"], "Vampire", "Epic"),
+    ("redemption", &["Mace"], "Holy", "Legendary"),
+    ("refined_bow", &["Bow"], "Elven", "Legendary"),
+    ("silver_lance", &["Spear"], "Moon", "Common"),
+    ("snowflakes", &["Spell"], "Frosty", "Epic"),
+    ("staff_of_zeus", &["Magic"], "Flame", "Legendary"),
+    ("stake", &["Dagger", "Vampire"], "Vampire", "Common"),
+    ("trident", &["Spear"], "Dark", "Epic"),
+    ("whetstone", &["Artifact"], "Neutral", "Rare"),
     ("amber", &["Amulet"], "Crystal", "Epic"),
     ("arcane_orb", &["Orb"], "Arcane", "Epic"),
     ("bone_club", &["Mace"], "Neutral", "Common"),
@@ -359,6 +378,21 @@ fn draconic_spear_moves_its_crit_to_the_right() {
         assert_eq!(at(&end, 0).base_crit, own, "star {star}");
         assert_eq!(at(&end, 1).base_crit, given, "star {star}");
     }
+    // Crit that lasts for the fight moves too, and another Draconic Spear gets nothing.
+    let transfer = |target: &str| {
+        let mut engine = fight(vec![
+            item("draconic_spear", 0, 0, 1.0, &[("crit", 60.0)]),
+            item(target, 1, 0, 0.0, &[]),
+        ]);
+        let spear = engine.state.player.items.iter_mut();
+        spear
+            .filter(|it| it.slot_index == 0)
+            .for_each(|it| it.crit_bonus = 40.0);
+        let end = run(engine, 60);
+        (at(&end, 0).effective_crit(), at(&end, 1).base_crit)
+    };
+    assert_eq!(transfer("bone_club"), (0.0, 100.0));
+    assert_eq!(transfer("draconic_spear"), (100.0, 0.0));
 }
 
 #[test]
@@ -367,7 +401,9 @@ fn dragon_orb_raises_max_hp_and_can_crit() {
         let orb = item("dragon_orb", 0, star, 1.0, &[("crit", crit)]);
         let cutlass = item("cutlass", 1, 0, 0.0, &[]);
         let end = run(fight(vec![orb, cutlass]), 60);
+        // The current HP do not grow with the maximum.
         assert_eq!(end.state.player.max_hp, 10_000.0 + gain);
+        assert_eq!(end.state.player.health.hp, 10_000.0);
         // Cutlass gains 2 damage per Gold: 8 Gold, doubled by the Crit.
         assert_eq!(at(&end, 1).base_damage, if star == 3 { 32.0 } else { 0.0 });
     }
@@ -422,11 +458,23 @@ fn items_strengthen_the_matching_items_of_their_tower() {
         ]),
         60,
     );
+    // Artifact and Fairy are two Types. Harp helps items with one more than that.
     assert_eq!(
         (at(&end, 0).damage_bonus, at(&end, 1).damage_bonus),
-        (3.0, 3.0)
+        (0.0, 0.0)
     );
-    assert_eq!(at(&end, 2).damage_bonus, 0.0);
+    let end = run(
+        fight(vec![
+            item("harp", 0, 2, 1.0, &[]),
+            item("turnbound_ring", 1, 0, 0.0, &[]),
+            item("cutlass", 2, 0, 0.0, &[]),
+            item("glacier", 3, 0, 0.0, &[]),
+        ]),
+        60,
+    );
+    // The Ring borrows Fairy and Frosty.
+    let gains: Vec<f64> = (0..4).map(|slot| at(&end, slot).damage_bonus).collect();
+    assert_eq!(gains, [0.0, 3.0, 0.0, 0.0]);
 
     let end = run(
         fight(vec![
@@ -531,7 +579,7 @@ fn shardfang_and_skybolt_ignore_their_blocked_debuff_below_star_two() {
 #[test]
 fn applied_debuffs_raise_damage() {
     let source = || item("bone_club", 1, 0, 1.0, &[("burn", 7.0), ("poison", 3.0)]);
-    for (star, bonus, base) in [(0, 7.0, 0.0), (1, 14.0, 0.0), (2, 0.0, 7.0), (3, 0.0, 14.0)] {
+    for (star, bonus, base) in [(0, 7.0, 0.0), (1, 14.0, 0.0), (2, 0.0, 7.0), (3, 7.0, 14.0)] {
         let end = run(
             fight(vec![item("fiery_war_axe", 0, star, 0.0, &[]), source()]),
             60,
@@ -566,7 +614,11 @@ fn shield_and_lifesteal_reactions() {
             60,
         );
         assert_eq!(end.state.player.health.shield, shield);
-        assert_eq!(end.state.opponent.health.hp, 10_000.0 - damage);
+        // The damage travels in an orb.
+        assert_eq!(end.state.opponent.health.hp, 10_000.0);
+        assert_eq!(end.state.projectiles.len(), 1);
+        assert_eq!(end.state.projectiles[0].damage, damage);
+        assert_eq!(end.state.projectiles[0].crit_percent, 0.0);
     }
     let end = run(
         fight(vec![item(
@@ -584,16 +636,32 @@ fn shield_and_lifesteal_reactions() {
 
 #[test]
 fn shock_and_poison_can_be_triggered_early() {
-    let mut engine = fight(vec![
-        item("tempest", 0, 2, 1.0, &[]),
-        item("skybolt", 1, 0, 0.0, &[]),
-    ]);
-    engine.state.opponent.statuses.shock = 2.0;
-    let end = run(engine, 60);
-    // Three triggers, but only two stacks of 20 damage each.
-    assert_eq!(end.state.opponent.health.hp, 10_000.0 - 40.0);
-    assert_eq!(end.state.opponent.statuses.shock, 0.0);
-    assert!(at(&end, 1).cast_queue.is_armed());
+    // (stacks, damage, stacks left) after one arrow of a star 3 Tempest, which asks for 4 events.
+    // With few stacks the events stop early.
+    for (stacks, damage, left) in [(4.0, 40.0, 2.0), (3.0, 40.0, 1.0), (10.0, 80.0, 6.0)] {
+        let stats = [("ranged", 1.0), ("charges", 1.0)];
+        let mut engine = fight(vec![
+            item("tempest", 0, 3, 1.0, &stats),
+            item("skybolt", 1, 0, 0.0, &[]),
+        ]);
+        engine.state.opponent.statuses.shock = stacks;
+        engine = run(engine, 60);
+        assert_eq!(
+            engine.state.opponent.health.hp, 10_000.0,
+            "{stacks} on cast"
+        );
+        let mut tick = 60;
+        while !engine.state.projectiles.is_empty() {
+            tick += 1;
+            engine.step_tick(tick);
+        }
+        assert_eq!(engine.state.opponent.health.hp, 10_000.0 - damage);
+        assert_eq!(engine.state.opponent.statuses.shock, left);
+        assert!(at(&engine, 1).cast_queue.is_armed());
+        // Only the branch with enough stacks starts the regular timer.
+        let timer = engine.state.opponent.status_timers.shock_timer;
+        assert_eq!(timer.is_some(), stacks > 4.0);
+    }
 
     // Petal Staff star 3 applies its Poison, then triggers all of it.
     let staff = item("petal_staff", 0, 3, 1.0, &[("poison", 8.0)]);
@@ -612,9 +680,21 @@ fn shock_and_poison_can_be_triggered_early() {
 #[test]
 fn special_hits_change_the_damage_of_a_cast() {
     let hp = |engine: CombatEngine| run(engine, 60).state.opponent.health.hp;
-    // 15 damage plus 3x 10% Crit chance.
-    let bone = item("dragonbone", 0, 2, 1.0, &[("damage", 15.0), ("crit", 10.0)]);
-    assert!([10_000.0 - 45.0, 10_000.0 - 90.0].contains(&hp(fight(vec![bone]))));
+    // A Crit doubles the hit, but not the separate bonus damage.
+    for (slug, star, bonus) in [
+        ("dragonbone", 2, 300.0),
+        ("silver_lance", 2, 15.0),
+        ("silver_lance", 3, 30.0),
+        ("log", 3, 1000.0),
+    ] {
+        let source = item(slug, 0, star, 1.0, &[("damage", 15.0), ("crit", 100.0)]);
+        assert_eq!(hp(fight(vec![source])), 10_000.0 - 30.0 - bonus, "{slug}");
+    }
+    // Extra Bleed hits of Trident follow the normal one.
+    let mut engine = fight(vec![item("trident", 0, 3, 1.0, &[("damage", 10.0)])]);
+    engine.state.opponent.statuses.bleed = 5.0;
+    // 40 more Bleed at the start of combat.
+    assert_eq!(hp(engine), 10_000.0 - 10.0 - 4.0 * 45.0);
 
     let mut engine = fight(vec![item("novice_blade", 0, 2, 1.0, &[])]);
     engine.state.opponent.health.shield = 100.0;
@@ -646,8 +726,18 @@ fn unique_types_and_neighbors_scale_gains() {
             60,
         )
     };
+    // Two Maces of different packs pass. Only thematic Types have to be unique.
     assert_eq!(at(&trigem("cutlass"), 1).base_damage, 10.0);
-    assert_eq!(at(&trigem("morning_star"), 1).base_damage, 0.0);
+    assert_eq!(at(&trigem("morning_star"), 1).base_damage, 10.0);
+    let end = run(
+        fight(vec![
+            item("trigem", 0, 1, 1.0, &[]),
+            item("coldshot", 1, 0, 0.0, &[]),
+            item("ice_spear", 2, 0, 0.0, &[]),
+        ]),
+        60,
+    );
+    assert_eq!(at(&end, 1).base_damage, 0.0);
 
     // Bone Club and Spyglass are Common, Cutlass is not a neighbor.
     let end = run(
@@ -690,7 +780,7 @@ fn razorleaf_shortens_only_its_running_cooldown() {
 
 #[test]
 fn fairy_orb_shortens_the_cooldown_and_adds_types() {
-    for (star, cooldown, types) in [(0, 3.8, 3), (1, 3.6, 3), (2, 3.2, 3), (3, 3.0, 19)] {
+    for (star, cooldown, types) in [(0, 3.8, 3), (1, 3.6, 3), (2, 3.2, 3), (3, 3.0, 15)] {
         let end = run(
             fight(vec![
                 item("fairytale", 0, 0, 4.0, &[]),
@@ -700,12 +790,13 @@ fn fairy_orb_shortens_the_cooldown_and_adds_types() {
         );
         let tale = at(&end, 0);
         assert!((tale.base_cooldown - cooldown).abs() < 1e-9, "star {star}");
-        assert_eq!(tale.tags.len(), types, "star {star}");
+        // Its class, Fairy and the new thematic Types, 14 in all.
+        assert_eq!(tale.type_count(), types, "star {star}");
     }
 }
 
 #[test]
-fn turnbound_ring_shares_the_types_of_its_tower() {
+fn turnbound_ring_borrows_thematic_types_but_no_classes() {
     let end = run(
         fight(vec![
             item("turnbound_ring", 0, 0, 0.0, &[]),
@@ -715,7 +806,9 @@ fn turnbound_ring_shares_the_types_of_its_tower() {
         1,
     );
     let ring = at(&end, 0);
-    assert!(ring.has_tag("Ring") && ring.has_tag("Sword") && ring.has_bow_tag);
+    assert!(ring.has_tag("Ring") && ring.in_pack("Frosty"));
+    assert!(!ring.has_tag("Sword") && !ring.has_bow_tag);
+    assert_eq!(ring.type_count(), 2);
 }
 
 #[test]
@@ -765,8 +858,19 @@ fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
         }
         for (slug, ..) in ITEMS {
             // Without an ability text at that star level there is nothing to simulate.
-            let silent = matches!((*slug, star), ("bone_club", 0 | 1));
-            if !silent {
+            let silent = matches!(
+                (*slug, star),
+                (
+                    "bone_club" | "arcane_cleaver" | "arcane_mace" | "lightblade",
+                    0 | 1
+                ) | (
+                    "silver_lance" | "snowflakes" | "stake" | "novice_blade",
+                    0 | 1
+                ) | ("log", 0..=2)
+            );
+            let outside = matches!((*slug, star), ("whetstone" | "kings_blade", _))
+                || matches!((*slug, star), ("glass_knife", 0..=2));
+            if !silent && !outside {
                 let support = ability_support(slug, star);
                 assert_eq!(support, AbilitySupport::Modelled, "{slug} star {star}");
             }
@@ -858,13 +962,15 @@ fn effects_of_a_hit_run_in_a_fixed_order() {
 }
 
 #[test]
-fn abilities_that_respond_to_a_cast_run_before_its_hit() {
-    // Glacier counts its own cast: +10 damage and +16% Crit chance at star 3.
+fn glacier_counts_its_own_cast_after_the_hit() {
+    // +10 damage and +16% Crit chance at star 3.
     let end = run(
-        fight(vec![item("glacier", 0, 3, 1.0, &[("crit", -16.0)])]),
+        fight(vec![item("glacier", 0, 3, 1.0, &[("damage", 5.0)])]),
         60,
     );
-    assert_eq!(end.state.opponent.health.hp, 10_000.0 - 10.0);
+    assert_eq!(end.state.opponent.health.hp, 10_000.0 - 5.0);
+    let glacier = at(&end, 0);
+    assert_eq!((glacier.base_damage, glacier.base_crit), (15.0, 16.0));
 }
 
 #[test]
@@ -936,4 +1042,292 @@ fn a_projectile_only_drifts_if_its_kind_already_had_its_turn() {
     let moved = (position.x - 165.0).hypot(position.y - 237.0);
     assert_eq!(progress, 0.0);
     assert!((moved - 0.03).abs() < 1e-9, "moved {moved}");
+}
+
+#[test]
+fn copies_of_a_reacting_item_never_trigger_each_other() {
+    // One cast of the source queues one cast of each copy, and nothing after that.
+    let sources = [
+        ("ace_of_spades", "ace_of_spades", &[][..], 0),
+        ("coldshot", "ice_spear", &[], 1),
+        ("razorleaf", "venom_ring", &[], 0),
+        ("healers_oath", "bone_club", &[("heal", 5.0)], 1),
+        ("shardfang", "bone_club", &[("bleed", 1.0)], 1),
+        ("fairytale", "toxins", &[], 1),
+    ];
+    for (slug, source, stats, expected) in sources {
+        let copy_stats: &[(&str, f64)] = &[("heal", 5.0), ("bleed", 1.0)];
+        let board = || {
+            let star = if slug == "shardfang" { 2 } else { 0 };
+            let mut once = stats.to_vec();
+            once.push(("charges", 1.0));
+            fight(vec![
+                item(slug, 0, star, 0.0, copy_stats),
+                item(slug, 1, star, 0.0, copy_stats),
+                item(source, 2, 0, 1.0, &once),
+            ])
+        };
+        let expected = if slug == "shardfang" { 3 } else { expected };
+        for slot in [0, 1] {
+            assert_eq!(casts(board(), slot, 400), expected, "{slug} slot {slot}");
+        }
+    }
+    // Redemption grows from the heal of a copy, but only other heals trigger it.
+    let board = || {
+        fight(vec![
+            item("redemption", 0, 3, 0.0, &[("heal", 1.0)]),
+            item("redemption", 1, 3, 1.0, &[("heal", 1.0), ("charges", 1.0)]),
+        ])
+    };
+    assert_eq!(casts(board(), 0, 200), 0);
+    let end = run(board(), 60);
+    assert_eq!((at(&end, 0).base_damage, at(&end, 0).base_heal), (4.0, 9.0));
+}
+
+#[test]
+fn trigger_items_skip_their_own_copies() {
+    // Holy Sigil faces left. A copy still gets the Heal at star 3.
+    let board = || {
+        fight(vec![
+            item("holy_sigil", 0, 0, 0.0, &[]),
+            item("holy_sigil", 1, 3, 2.0, &[]),
+        ])
+    };
+    assert_eq!(casts(board(), 0, 200), 0);
+    assert_eq!(at(&run(board(), 120), 0).base_heal, 50.0);
+    for slug in ["amber", "lily_pad_charm"] {
+        let (slot, target) = if slug == "amber" { (1, 0) } else { (2, 0) };
+        let board = fight(vec![
+            item(slug, target, 0, 0.0, &[]),
+            item(slug, slot, 0, 2.0, &[]),
+        ]);
+        assert_eq!(casts(board, u64::from(target), 200), 0, "{slug}");
+    }
+}
+
+#[test]
+fn ranged_items_answer_the_crit_of_their_cast() {
+    let stats = [
+        ("damage", 10.0),
+        ("crit", 100.0),
+        ("ranged", 1.0),
+        ("charges", 1.0),
+    ];
+    let board = || fight(vec![item("frostbound", 0, 0, 1.0, &stats)]);
+    // The projectile already carries the 2 damage of its own Crit.
+    let end = run(board(), 60);
+    assert_eq!(at(&end, 0).base_damage, 12.0);
+    assert_eq!(end.state.projectiles[0].damage, 12.0);
+    // The Crit of the impact does not count again.
+    let end = run(board(), 300);
+    assert_eq!(end.state.opponent.health.hp, 10_000.0 - 24.0);
+    assert_eq!(at(&end, 0).base_damage, 12.0);
+}
+
+#[test]
+fn dragons_call_gives_as_much_damage_as_it_asks_for_casts() {
+    for (crit, amount) in [(0.0, 4.0), (100.0, 8.0)] {
+        let end = run(
+            fight(vec![
+                item("dragons_call", 0, 3, 1.0, &[("crit", crit)]),
+                item("coldshot", 1, 0, 0.0, &[]),
+                item("dragons_call", 2, 3, 0.0, &[]),
+            ]),
+            60,
+        );
+        assert_eq!(at(&end, 1).base_damage, amount);
+        assert_eq!(at(&end, 2).base_damage, 0.0);
+    }
+}
+
+#[test]
+fn dusk_shield_gives_a_flat_bonus_only_at_the_start_of_combat() {
+    // 20% of 10,000 max HP, plus 100 at the start.
+    for (star, opening, cast) in [(0, 100.0, 5.0), (2, 2100.0, 5.0), (3, 2100.0, 2005.0)] {
+        let board = || fight(vec![item("dusk_shield", 0, star, 1.0, &[("shield", 5.0)])]);
+        assert_eq!(run(board(), 1).state.player.health.shield, opening);
+        assert_eq!(run(board(), 60).state.player.health.shield, opening + cast);
+    }
+    // Warrior Shield answers the opening, the cast and its bonus one by one.
+    let end = run(
+        fight(vec![
+            item("dusk_shield", 0, 3, 1.0, &[("shield", 5.0)]),
+            item("warrior_shield", 1, 0, 0.0, &[]),
+        ]),
+        1,
+    );
+    assert_eq!(end.state.projectiles.len(), 1);
+    let mut end = end;
+    end.state.projectiles.clear();
+    for tick in 2..=60 {
+        end.step_tick(tick);
+    }
+    assert_eq!(end.state.projectiles.len(), 2);
+}
+
+#[test]
+fn lifesteal_extras_follow_frozen_jaw_and_the_best_red_rose() {
+    let stake = item("stake", 0, 2, 1.0, &[("damage", 10.0), ("lifesteal", 1.0)]);
+    let hp = |others: Vec<ItemSnapshot>| {
+        let mut items = vec![stake.clone()];
+        items.extend(others);
+        let mut engine = fight(items);
+        engine.state.player.health.hp = 5000.0;
+        let end = run(engine, 60);
+        (end.state.player.health.hp, end.state.player.max_hp)
+    };
+    // Two heals of 5. Frozen Jaw multiplies the damage behind the second one by 2.5.
+    assert_eq!(hp(vec![]), (5010.0, 10_000.0));
+    let jaw = item("frozen_jaw", 1, 0, 0.0, &[]);
+    assert_eq!(hp(vec![jaw]), (5018.0, 10_000.0));
+    // 80% of two heals of 5. The second Rose adds nothing, and max HP do not heal.
+    let roses = [(1, 3), (2, 0)].map(|(slot, star)| item("red_rose", slot, star, 0.0, &[]));
+    assert_eq!(hp(roses.to_vec()), (5010.0, 10_008.0));
+}
+
+#[test]
+fn repeated_debuffs_are_separate_applications() {
+    let counted = |source: ItemSnapshot| {
+        let end = run(fight(vec![item("voidspike", 5, 0, 0.0, &[]), source]), 60);
+        let pools = end.state.opponent.statuses;
+        (
+            at(&end, 5).damage_bonus / 2.0,
+            pools.poison + pools.bleed + pools.shock,
+        )
+    };
+    // (applications, stacks)
+    let lightning = item("lightning_to_go", 0, 3, 1.0, &[("shock", 16.0)]);
+    assert_eq!(counted(lightning), (4.0, 64.0));
+    // Venom Ring gains 20 Poison before its second application.
+    let ring = item("venom_ring", 0, 3, 1.0, &[("poison", 100.0)]);
+    assert_eq!(counted(ring), (2.0, 220.0));
+    // Snowflakes applies Bleed when it fires and again on impact.
+    let flakes = item("snowflakes", 0, 3, 1.0, &[("bleed", 8.0), ("ranged", 1.0)]);
+    assert_eq!(counted(flakes), (1.0, 8.0));
+}
+
+#[test]
+fn arcane_items_draw_from_their_own_debuffs() {
+    for seed in 0..20 {
+        for (slug, star, lowest, highest, shock) in [
+            ("arcane_cleaver", 2, 2.0, 2.0, false),
+            ("arcane_cleaver", 3, 4.0, 4.0, true),
+            ("arcane_mace", 2, 0.0, 1.0, false),
+            ("arcane_mace", 3, 2.0, 2.0, true),
+        ] {
+            let mut engine = fight(vec![item(slug, 0, star, 1.0, &[])]);
+            engine.state.rng = oakentower_rng::Well512::seeded(seed);
+            let end = run(engine, 60);
+            let it = at(&end, 0);
+            let sum = it.base_bleed + it.base_burn + it.base_poison + it.base_shock;
+            assert!((lowest..=highest).contains(&sum), "{slug} {star}: {sum}");
+            assert!(shock || it.base_shock == 0.0, "{slug} {star}");
+        }
+    }
+}
+
+#[test]
+fn refined_bow_does_not_count_other_refined_bows() {
+    let end = run(
+        fight(vec![
+            item("refined_bow", 0, 1, 0.0, &[]),
+            item("refined_bow", 1, 0, 0.0, &[]),
+            item("razorleaf", 2, 0, 0.0, &[]),
+            item("venom_ring", 3, 0, 0.0, &[]),
+        ]),
+        1,
+    );
+    let casts = |slot| at(&end, slot).multicast_bonus;
+    assert_eq!((casts(0), casts(1)), (4, 2));
+}
+
+#[test]
+fn spyglass_gives_opponents_twice_the_damage_at_star_three() {
+    let end = run(
+        fight_against(
+            vec![],
+            vec![
+                item("spyglass", 0, 3, 1.0, &[]),
+                item("bone_club", 1, 0, 0.0, &[]),
+            ],
+        ),
+        60,
+    );
+    let club = end
+        .state
+        .opponent
+        .items
+        .iter()
+        .find(|it| it.slot_index == 1);
+    let club = club.unwrap();
+    assert_eq!((club.base_damage, club.base_crit), (20.0, 40.0));
+}
+
+#[test]
+fn glass_knife_passes_only_for_the_player_and_spends_whetstone_stacks() {
+    let board = || {
+        vec![
+            item("glass_knife", 0, 3, 2.0, &[]),
+            item("whetstone", 1, 0, 1.5, &[("charges", 1.0)]),
+            item("kings_blade", 2, 3, 0.0, &[("crit", 5.0)]),
+        ]
+    };
+    // One stone pays for the first pass only. Half of 5% Crit chance rounds to 2.
+    let end = run(fight(board()), 240);
+    assert_eq!(at(&end, 2).base_damage, 5.0 + 2.0 + 2.0);
+    let end = run(fight_against(vec![], board()), 240);
+    assert!(
+        end.state
+            .opponent
+            .items
+            .iter()
+            .all(|it| it.base_damage == 0.0)
+    );
+}
+
+#[test]
+fn a_heal_does_not_fill_new_max_hp_from_lightblade() {
+    let mut engine = fight(vec![item("lightblade", 0, 2, 1.0, &[("heal", 30.0)])]);
+    engine.state.player.health.hp = 5000.0;
+    let end = run(engine, 60);
+    assert_eq!(end.state.player.health.hp, 5030.0);
+    assert_eq!(end.state.player.max_hp, 10_200.0);
+}
+
+#[test]
+fn new_burn_on_the_opponent_starts_with_the_interval_of_its_own_staff() {
+    let burn_ticks = |player_staff: bool| {
+        let burn = item("bone_club", 0, 0, 1.0, &[("burn", 9.0), ("charges", 1.0)]);
+        let staff = || item("staff_of_zeus", 1, 3, 0.0, &[]);
+        let (mut items, mut enemies) = (vec![burn], vec![]);
+        if player_staff {
+            items.push(staff());
+        } else {
+            enemies.push(staff());
+        }
+        let mut engine = fight_against(items, enemies);
+        engine.config.max_ticks = 110;
+        let events = engine.run().events.into_iter();
+        let ticks = events.filter(|e| matches!(e.kind, EventKind::StatusTick { .. }));
+        ticks.map(|e| e.tick).take(2).collect::<Vec<_>>()
+    };
+    // Burn ticks every 30 frames, or every 12 with a star 3 Staff of Zeus. The cast lands on
+    // tick 60, after the timers of that tick.
+    assert_eq!(burn_ticks(true), [90, 102]);
+    assert_eq!(burn_ticks(false), [72, 102]);
+}
+
+#[test]
+fn a_critical_opening_of_kingslayer_uses_its_own_frozen_jaw_multipliers() {
+    for (jaw, gain) in [
+        (None, 8.0),
+        (Some(0), 12.0),
+        (Some(2), 20.0),
+        (Some(3), 24.0),
+    ] {
+        let mut items = vec![item("kingslayer", 0, 3, 0.0, &[("crit", 100.0)])];
+        items.extend(jaw.map(|star| item("frozen_jaw", 1, star, 0.0, &[])));
+        // 4 damage for the one Dragon item.
+        assert_eq!(at(&run(fight(items), 1), 0).base_damage, gain);
+    }
 }
