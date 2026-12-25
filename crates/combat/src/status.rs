@@ -1,7 +1,7 @@
 //! Status effects and cleanse pipeline.
 
 use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage, apply_poison_damage};
-use crate::timeline::tick::{Clock, Speed, whole_frames};
+use crate::timeline::tick::{Clock, Speed};
 use oakentower_rng::{Random, draws};
 
 /// Default per-trigger Shock damage.
@@ -26,13 +26,13 @@ pub const CLEANSE_ORDER: [StatusKind; 4] = [
 
 /// Poison and Shock tick interval in whole frames.
 pub fn poison_or_shock_interval(clock: Clock) -> f64 {
-    whole_frames(clock.rate() / clock.speedup())
+    clock.timer_frames(clock.rate() / clock.speedup())
 }
 
 /// Burn tick interval in whole frames.
 pub fn burn_interval(clock: Clock, staff_periods: impl IntoIterator<Item = f64>) -> f64 {
     let period = staff_periods.into_iter().fold(clock.rate() / 2.0, f64::min);
-    whole_frames(period / clock.speedup())
+    clock.timer_frames(period / clock.speedup())
 }
 
 /// Staff of Zeus Burn interval divisor for `star`.
@@ -249,6 +249,7 @@ impl StatusTimers {
         opposing_zeus_stars: impl IntoIterator<Item = u8>,
     ) -> Option<BurnTickResult> {
         let rem = self.burn_timer?;
+        // Below 0 only if timers keep partial frames. The next interval is shorter by that much.
         let next = rem - 1.0;
         if next > 0.0 {
             self.burn_timer = Some(next);
@@ -261,7 +262,7 @@ impl StatusTimers {
         let dmg = apply_direct_damage(health, pools.burn, true);
         pools.burn = (pools.burn - 1.0).max(0.0);
         if pools.burn >= 1.0 {
-            self.burn_timer = Some(burn_interval_with_staffs(clock, opposing_zeus_stars));
+            self.burn_timer = Some(burn_interval_with_staffs(clock, opposing_zeus_stars) + next);
         }
         Some(BurnTickResult {
             damage: dmg,
@@ -328,20 +329,20 @@ impl StatusTimers {
     }
 
     /// Rescales armed HP debuff timers on 1× ↔ 2× speed toggles.
-    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Speed) {
-        let factor = match (from, to) {
+    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Clock) {
+        let factor = match (from, to.speed) {
             (Speed::Normal, Speed::Double) => 0.5,
             (Speed::Double, Speed::Normal) => 2.0,
             _ => return,
         };
         if let Some(a) = self.burn_timer.as_mut() {
-            *a = whole_frames(*a * factor);
+            *a = to.timer_frames(*a * factor);
         }
         if let Some(a) = self.poison_timer.as_mut() {
-            *a = whole_frames(*a * factor);
+            *a = to.timer_frames(*a * factor);
         }
         if let Some(a) = self.shock_timer.as_mut() {
-            *a = whole_frames(*a * factor);
+            *a = to.timer_frames(*a * factor);
         }
     }
 }
@@ -389,12 +390,14 @@ pub fn status_vfx_draw(rng: &mut impl Random) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::quirks::QuirkSet;
     use std::num::NonZeroU32;
 
     fn clock(speed: Speed) -> Clock {
         Clock {
             room_speed: NonZeroU32::new(60).unwrap(),
             speed,
+            quirks: QuirkSet::default(),
         }
     }
 

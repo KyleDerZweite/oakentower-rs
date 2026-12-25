@@ -131,7 +131,7 @@ pub(super) fn trigger_multitool(state: &mut CombatState, owner: Side, tier: u8) 
         for idx in targets {
             let it = &mut state.tower_mut(owner).items[idx];
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = shorten_cooldown_timer(*rem, reduction);
+                *rem = shorten_cooldown_timer(*rem, reduction, clock);
             }
         }
     }
@@ -229,7 +229,7 @@ pub(super) fn trigger_time_pendant(
             };
             let reduction = seconds * (clock.rate() / clock.speedup());
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = shorten_cooldown_timer(*rem, reduction);
+                *rem = shorten_cooldown_timer(*rem, reduction, clock);
             }
         }
     }
@@ -291,7 +291,7 @@ pub(super) fn trigger_lost_fragment(
         // The penalty ends with the fight, so the base cooldown stays unchanged.
         src.active_cooldown += slow;
         if let Some(rem) = src.cooldown_timer.as_mut() {
-            *rem = shorten_cooldown_timer(*rem, -slow * clock.rate());
+            *rem = shorten_cooldown_timer(*rem, -slow * clock.rate(), clock);
         }
     }
 }
@@ -539,7 +539,7 @@ pub(super) fn reduce_permanent_cooldown(it: &mut CombatItem, seconds: f64, clock
     it.active_cooldown =
         clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
     if let Some(rem) = it.cooldown_timer.as_mut() {
-        *rem = shorten_cooldown_timer(*rem, step * clock.rate());
+        *rem = shorten_cooldown_timer(*rem, step * clock.rate(), clock);
     }
 }
 
@@ -556,14 +556,14 @@ fn shorten_cooldown_by_share(it: &mut CombatItem, share: f64, clock: Clock) {
         it.is_astral_hammer,
     );
     if let Some(rem) = it.cooldown_timer.as_mut() {
-        *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup());
+        *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup(), clock);
     }
 }
 
 /// Removes `seconds` of game time from a running cooldown only.
 pub(super) fn cut_running_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
     if let Some(rem) = it.cooldown_timer.as_mut() {
-        *rem = shorten_cooldown_timer(*rem, seconds * clock.rate() / clock.speedup());
+        *rem = shorten_cooldown_timer(*rem, seconds * clock.rate() / clock.speedup(), clock);
     }
 }
 

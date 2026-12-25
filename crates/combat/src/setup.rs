@@ -73,7 +73,11 @@ pub fn build_combat_state(
         2 => Speed::Double,
         other => return Err(SetupError::InvalidSpeedup(other)),
     };
-    let clock = Clock { room_speed, speed };
+    let clock = Clock {
+        room_speed,
+        speed,
+        quirks: config.quirks,
+    };
     let rng = restore_prng(&initial.prng, config.strict_unavailable)?;
     let day = initial.day.unwrap_or(1);
 

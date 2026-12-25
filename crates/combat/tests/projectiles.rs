@@ -1,4 +1,5 @@
 use oakentower_combat::{
+    QuirkSet,
     mechanics::{damage::*, flight::flight_profile, projectile::*},
     status,
     timeline::tick::{Clock, Speed},
@@ -27,6 +28,7 @@ fn clock(rate: u32, speed: Speed) -> Clock {
     Clock {
         room_speed: rate.try_into().unwrap(),
         speed,
+        quirks: QuirkSet::default(),
     }
 }
 

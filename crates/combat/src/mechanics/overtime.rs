@@ -147,12 +147,14 @@ impl SuddenDeathState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::quirks::QuirkSet;
     use std::num::NonZeroU32;
 
     fn clock(speed: Speed) -> Clock {
         Clock {
             room_speed: NonZeroU32::new(60).unwrap(),
             speed,
+            quirks: QuirkSet::default(),
         }
     }
 

@@ -7,7 +7,7 @@ binary `.otfr` format types, codec, and replay verifier.
 You can verify a capture with the `oaken-rs` CLI:
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>]
+cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
 ```
 
 Raw binary `.otfr` captures are used for internal validation and are not

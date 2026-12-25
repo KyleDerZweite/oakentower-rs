@@ -3,15 +3,15 @@ use std::process::ExitCode;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
-    CombatReplaySimulator, Estimate, Fixture, SimConfig, simulate_seeds, verify_otfr_file,
-    verify_otfr_file_with_catalog,
+    CombatReplaySimulator, Estimate, Fixture, GameQuirk, QuirkSet, SimConfig, simulate_seeds,
+    verify_otfr_file, verify_otfr_file_with_catalog,
 };
 use oakentower_otfr::{
     CombatFixture, Observed, OutcomeWinner, ReplaySimulator, diff_outcome, read_fixture_from_path,
     validate_fixture,
 };
 
-const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>]";
+const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -27,9 +27,13 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("replay") => run_replay(&args[1..]),
+        Some("--list-quirks") => {
+            list_quirks();
+            ExitCode::SUCCESS
+        }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -43,6 +47,7 @@ fn run_replay(args: &[String]) -> ExitCode {
     let mut outcome_only = false;
     let mut seeds: u32 = 1;
     let mut start_seed: Option<u32> = None;
+    let mut quirks = QuirkSet::default();
 
     let mut i = 0;
     while i < args.len() {
@@ -68,6 +73,22 @@ fn run_replay(args: &[String]) -> ExitCode {
                         return ExitCode::from(2);
                     }
                 }
+            }
+            "--list-quirks" => {
+                list_quirks();
+                return ExitCode::SUCCESS;
+            }
+            "--without-quirk" => {
+                i += 1;
+                let Some(slug) = args.get(i) else {
+                    eprintln!("error: missing value for --without-quirk");
+                    return ExitCode::from(2);
+                };
+                let Some(quirk) = GameQuirk::from_slug(slug) else {
+                    eprintln!("error: unknown quirk '{slug}', see --list-quirks");
+                    return ExitCode::from(2);
+                };
+                quirks = quirks.without(quirk);
             }
             "--outcome-only" => {
                 outcome_only = true;
@@ -121,7 +142,10 @@ fn run_replay(args: &[String]) -> ExitCode {
         None => None,
     };
 
-    let config = SimConfig::default();
+    let config = SimConfig {
+        quirks,
+        ..SimConfig::default()
+    };
     let is_json = path.extension().is_some_and(|ext| ext == "json");
     // JSON fixtures hold no events to compare.
     if outcome_only || is_json || seeds > 1 || start_seed.is_some() {
@@ -198,6 +222,16 @@ fn run_replay(args: &[String]) -> ExitCode {
             eprintln!("DIVERGENCE {err}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Prints every game quirk the simulator reproduces.
+fn list_quirks() {
+    for quirk in GameQuirk::ALL {
+        let info = quirk.info();
+        println!("{} (confirmed in {})", info.slug, info.confirmed_in);
+        println!("  current:  {}", info.current);
+        println!("  intended: {}", info.intended);
     }
 }
 

@@ -1,6 +1,7 @@
 //! Simulation configuration for [`crate::resolver::CombatEngine`].
 
 use crate::mechanics::projectile::FrameTiming;
+use crate::quirks::QuirkSet;
 
 /// Default maximum combat ticks (`60 FPS * 120 seconds`).
 pub const DEFAULT_MAX_TICKS: u32 = 60 * 120;
@@ -22,6 +23,8 @@ pub struct SimConfig {
     pub emit_projectile_steps: bool,
     /// When `false`, no events are recorded. Outcomes and damage totals are unaffected.
     pub record_events: bool,
+    /// Unintended game behavior to reproduce. Read once when the fight is set up.
+    pub quirks: QuirkSet,
 }
 
 impl Default for SimConfig {
@@ -37,6 +40,7 @@ impl Default for SimConfig {
             strict_unavailable: false,
             emit_projectile_steps: false,
             record_events: true,
+            quirks: QuirkSet::default(),
         }
     }
 }

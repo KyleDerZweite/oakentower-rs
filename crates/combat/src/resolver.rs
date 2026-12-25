@@ -26,6 +26,7 @@ use crate::mechanics::projectile::{
 };
 use crate::mechanics::shield::apply_shield;
 use crate::mechanics::targeting::draw_projectile_y_target;
+use crate::quirks::GameQuirk;
 use crate::result::CombatResult;
 use crate::setup::{SetupError, build_combat_state};
 use crate::state::{CombatProjectile, CombatState};
@@ -33,7 +34,8 @@ use crate::status::{ShockTickResult, StatusKind, discharge_shock, status_vfx_dra
 use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
-use crate::timeline::tick::whole_frames;
+
+use crate::timeline::tick::Speed;
 use crate::timeline::turns::{Turn, TurnActor, build_turns};
 use crate::trace::EventRecorder;
 
@@ -601,7 +603,11 @@ impl CombatEngine {
         };
         self.state.winner = Some(winner);
         self.state.in_combat = false;
-        self.state.freeze_combat_timer = Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
+        self.state.freeze_combat_timer = Some(
+            self.state
+                .clock
+                .timer_frames(5.0 * (self.state.clock.rate() / 60.0)),
+        );
         self.stop_all_items();
     }
 
@@ -692,7 +698,11 @@ impl CombatEngine {
                 item.cooldown_timer = Some(0.0);
                 return;
             }
-            item.cooldown_timer = Some(restart_cooldown_timer(item.active_cooldown, clock));
+            // The timer ends below 0 only if it keeps partial frames. The next cooldown is shorter
+            // by that much. A timer that was already at 0 waited for a charge.
+            let overshoot = if rem > 0.0 { next } else { 0.0 };
+            item.cooldown_timer =
+                Some(restart_cooldown_timer(item.active_cooldown, clock) + overshoot);
             let bonus_mc = item.bonus_multicast();
             let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
             if fire_now {
@@ -1516,6 +1526,12 @@ impl CombatEngine {
         }
         let clock = self.state.clock;
         let timing = self.config.frame_timing;
+        let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
+        let steps = if ignores_speed || clock.speed == Speed::Normal {
+            1
+        } else {
+            2
+        };
         let projectiles = std::mem::take(&mut self.state.projectiles);
         let mut survivors = Vec::with_capacity(projectiles.len());
 
@@ -1524,9 +1540,15 @@ impl CombatEngine {
                 survivors.push(proj);
                 continue;
             }
-            let result = proj
-                .active
-                .step(clock, timing, proj.parent_pos, &mut self.state.rng);
+            let mut result = StepResult::Flying;
+            for _ in 0..steps {
+                result = proj
+                    .active
+                    .step(clock, timing, proj.parent_pos, &mut self.state.rng);
+                if result != StepResult::Flying {
+                    break;
+                }
+            }
             match result {
                 StepResult::Flying => {
                     if self.config.emit_projectile_steps {

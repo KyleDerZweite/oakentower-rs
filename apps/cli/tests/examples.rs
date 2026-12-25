@@ -59,3 +59,24 @@ fn replay_rejects_invalid_seed_counts() {
         assert_eq!(output.status.code(), Some(2), "{value}");
     }
 }
+
+#[test]
+fn listed_quirks_can_be_turned_off() {
+    let list = run(["--list-quirks"]);
+    assert_eq!(list, run(["replay", "--list-quirks"]));
+    let slugs: Vec<&str> = list
+        .lines()
+        .filter(|line| !line.starts_with(' '))
+        .map(|line| line.split_whitespace().next().unwrap())
+        .collect();
+    assert!(slugs.contains(&"projectile_speed_ignores_2x"));
+    assert!(slugs.contains(&"timers_truncate_to_frames"));
+    for slug in slugs {
+        run(["replay", FIGHT, "--seeds", "2", "--without-quirk", slug]);
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_oaken-rs"))
+        .args(["replay", FIGHT, "--without-quirk", "unknown"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+}
