@@ -1,9 +1,5 @@
 //! Shop rarity odds and scheduled Luck gains.
 
-mod offers;
-mod purchase;
-mod reroll;
-
 /// Percentages in Common, Rare, Epic, Legendary order.
 pub fn shop_odds(level: i32) -> [u8; 4] {
     const ODDS: [[u8; 4]; 7] = [

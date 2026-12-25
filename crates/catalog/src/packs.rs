@@ -1,8 +1,9 @@
+use crate::error::CatalogError;
 use crate::loader::Catalog;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Typed definition of a shop pack loaded from `oakentower-data/data/packs/*/data.json`.
+/// Typed definition of a shop pack loaded from `data/packs/*/data.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackDef {
     pub id: String,
@@ -21,15 +22,15 @@ pub struct TypedPackCatalog {
 
 impl TypedPackCatalog {
     /// Parse all pack definitions from an untyped [`Catalog`].
-    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, CatalogError> {
         let raw_packs = catalog
             .collection("packs")
-            .ok_or_else(|| "catalog missing 'packs' collection".to_owned())?;
+            .ok_or_else(|| CatalogError::missing_collection("packs"))?;
         let mut packs = BTreeMap::new();
         let mut item_to_pack = BTreeMap::new();
         for (id, value) in raw_packs {
             let def = parse_pack_def(id, value)
-                .map_err(|e| format!("failed to parse pack '{id}': {e}"))?;
+                .map_err(|msg| CatalogError::invalid_record(format!("pack '{id}'"), msg))?;
             for item_slug in &def.items {
                 item_to_pack.insert(item_slug.clone(), def.id.clone());
             }
@@ -41,9 +42,9 @@ impl TypedPackCatalog {
         })
     }
 
-    /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedPackCatalog`].
-    pub fn load_from_env_or_sibling() -> Result<Self, String> {
-        let catalog = Catalog::load_from_env_or_sibling()?;
+    /// Load `Catalog` from the default data directory and build a [`TypedPackCatalog`].
+    pub fn load_default() -> Result<Self, CatalogError> {
+        let catalog = Catalog::load_default()?;
         Self::from_catalog(&catalog)
     }
 

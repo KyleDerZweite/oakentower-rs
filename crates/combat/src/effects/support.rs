@@ -1,4 +1,6 @@
-//! Which item abilities the simulator covers.
+//! Which item abilities and slot effects the simulator covers.
+
+use oakentower_model::SlotKind;
 
 use super::cleanse::has_cleanse;
 use super::gift::has_gift;
@@ -35,6 +37,17 @@ pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
         AbilitySupport::Modelled
     } else {
         AbilitySupport::Unmodelled
+    }
+}
+
+/// Reports whether the effect of `kind` is simulated.
+pub fn slot_support(kind: &SlotKind) -> AbilitySupport {
+    match kind {
+        SlotKind::Frog | SlotKind::Lifesteal | SlotKind::Unknown(_) => AbilitySupport::Unmodelled,
+        SlotKind::Hex | SlotKind::Midas | SlotKind::Pandora | SlotKind::Time | SlotKind::Wild => {
+            AbilitySupport::OutOfCombat
+        }
+        _ => AbilitySupport::Modelled,
     }
 }
 

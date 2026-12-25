@@ -1,7 +1,7 @@
 //! Targeting and item iteration ordering helpers.
 
 pub use crate::mechanics::projectile::{
-    ENEMY_TOWER_POS, PLAYER_TOWER_POS, Point, ProjectileTeam, slot_position,
+    ENEMY_TOWER_POS, PLAYER_TOWER_POS, Point, Team, slot_position,
 };
 use oakentower_rng::{Random, draws};
 

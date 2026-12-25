@@ -1,37 +1,3 @@
-use std::fmt;
-
-/// Canonical item slug matching `oakentower-data` item directory IDs and `otfr::ItemSnapshot::slug`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ItemSlug(pub String);
-
-impl ItemSlug {
-    pub fn new(slug: impl Into<String>) -> Self {
-        Self(slug.into())
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-impl From<&str> for ItemSlug {
-    fn from(value: &str) -> Self {
-        Self(value.to_owned())
-    }
-}
-
-impl From<String> for ItemSlug {
-    fn from(value: String) -> Self {
-        Self(value)
-    }
-}
-
-impl fmt::Display for ItemSlug {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
 /// Item activation priority index used to order simultaneous item triggers.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ActivationPriority(pub u32);
@@ -42,34 +8,6 @@ impl ActivationPriority {
     }
 
     pub const fn get(self) -> u32 {
-        self.0
-    }
-}
-
-/// Runtime instance identifier matching `otfr::ItemSnapshot::instance_id`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct InstanceId(pub u64);
-
-impl InstanceId {
-    pub const fn new(id: u64) -> Self {
-        Self(id)
-    }
-
-    pub const fn get(self) -> u64 {
-        self.0
-    }
-}
-
-/// Monotonic runtime identifier for spawned projectiles.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ProjectileId(pub u64);
-
-impl ProjectileId {
-    pub const fn new(id: u64) -> Self {
-        Self(id)
-    }
-
-    pub const fn get(self) -> u64 {
         self.0
     }
 }

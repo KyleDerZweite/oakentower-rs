@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local validation gate for oakentower-data (no CI required).
+"""Local validation gate for oakentower-rs catalog and docs.
 
 Checks JSON validity, id == directory name, pack/item cross-references,
 fixture cross-references, top-level data/ allowlist, relative markdown links,

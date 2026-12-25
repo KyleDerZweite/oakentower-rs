@@ -3,7 +3,7 @@
 use std::fmt;
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::effects::{AbilitySupport, ability_support};
+use oakentower_combat::effects::{AbilitySupport, ability_support, slot_support};
 use oakentower_model::{ItemStats, Rotation, SLOT_COUNT, SlotKind};
 
 use crate::optimizer::SearchConfig;
@@ -39,7 +39,7 @@ impl PlacedItem {
         slot: u8,
         catalog: &TypedItemCatalog,
     ) -> Option<Self> {
-        let stats = *catalog.item_def(slug)?.stats_for_star(star)?;
+        let stats = *catalog.get(slug)?.stats_for_star(star)?;
         Some(Self {
             id,
             slug: slug.to_owned(),
@@ -226,7 +226,7 @@ pub(crate) fn warnings(
 
     for item in &board.items {
         let (slug, star) = (item.slug.clone(), item.star);
-        let Some(def) = catalog.item_def(&slug) else {
+        let Some(def) = catalog.get(&slug) else {
             push(Warning::UnknownItem { slug });
             continue;
         };
@@ -242,16 +242,10 @@ pub(crate) fn warnings(
 
     for (slot, kind) in (0u8..).zip(&board.slots) {
         let name = kind.as_slug().to_owned();
-        match kind {
-            SlotKind::Frog | SlotKind::Lifesteal | SlotKind::Unknown(_) => {
-                push(Warning::UnmodelledSlot { slot, kind: name });
-            }
-            SlotKind::Hex
-            | SlotKind::Midas
-            | SlotKind::Pandora
-            | SlotKind::Time
-            | SlotKind::Wild => push(Warning::OutOfCombatSlot { slot, kind: name }),
-            _ => {}
+        match slot_support(kind) {
+            AbilitySupport::Modelled => {}
+            AbilitySupport::Unmodelled => push(Warning::UnmodelledSlot { slot, kind: name }),
+            AbilitySupport::OutOfCombat => push(Warning::OutOfCombatSlot { slot, kind: name }),
         }
     }
 

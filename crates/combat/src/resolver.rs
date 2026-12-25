@@ -22,7 +22,7 @@ use crate::mechanics::critical::{
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
 use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
 use crate::mechanics::projectile::{
-    ActiveProjectile, Point, ProjectileKind, ProjectileTeam, StepResult,
+    ActiveProjectile, Point, ProjectileKind, StepResult, Team, linear_target_x,
 };
 use crate::mechanics::shield::apply_shield;
 use crate::mechanics::targeting::draw_projectile_y_target;
@@ -78,10 +78,10 @@ fn execute_threshold(star: u8) -> f64 {
     }
 }
 
-const fn projectile_team(owner: Side) -> ProjectileTeam {
+const fn projectile_team(owner: Side) -> Team {
     match owner {
-        Side::Opponent => ProjectileTeam::Enemy,
-        _ => ProjectileTeam::Player,
+        Side::Opponent => Team::Enemy,
+        _ => Team::Player,
     }
 }
 
@@ -1061,7 +1061,7 @@ impl CombatEngine {
         let origin = item.position;
         let team = projectile_team(owner);
         let target = Point {
-            x: team.linear_target_x(),
+            x: linear_target_x(team),
             y: draw_projectile_y_target(&mut self.state.rng) as f64,
         };
         let kind = ProjectileKind::GlowingOrb;
@@ -1266,7 +1266,7 @@ impl CombatEngine {
         }
 
         let team = projectile_team(payload.owner);
-        let target_x = team.linear_target_x();
+        let target_x = linear_target_x(team);
         let target_y = draw_projectile_y_target(&mut self.state.rng) as f64;
         let target = Point {
             x: target_x,

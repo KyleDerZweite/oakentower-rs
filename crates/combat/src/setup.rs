@@ -297,7 +297,7 @@ fn build_item(
     strict_unavailable: bool,
     creation_order: u64,
 ) -> Result<CombatItem, SetupError> {
-    let def = catalog.and_then(|c| c.item_def(&snap.slug));
+    let def = catalog.and_then(|c| c.get(&snap.slug));
     if catalog.is_some() && def.is_none() && strict_unavailable {
         return Err(SetupError::UnknownItem(snap.slug.clone()));
     }

@@ -3,7 +3,7 @@ use std::fmt;
 use std::io;
 use std::string::FromUtf8Error;
 
-/// Four-byte file magic identifying an Oaken Tower Fixture Recording (`.otfr`).
+/// Four-byte file magic identifying an Oaken Tower Fight Record (`.otfr`).
 pub const OTFR_MAGIC: [u8; 4] = *b"OTFR";
 
 /// Current binary format version.

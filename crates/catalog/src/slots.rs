@@ -1,9 +1,10 @@
+use crate::error::CatalogError;
 use crate::loader::Catalog;
 use oakentower_model::SlotKind;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Typed definition of a tower slot loaded from `oakentower-data/data/slots/*/data.json`.
+/// Typed definition of a tower slot loaded from `data/slots/*/data.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SlotDef {
     pub id: String,
@@ -22,7 +23,7 @@ impl SlotDef {
     }
 }
 
-/// Typed catalog of tower slots parsed from `oakentower-data/data/slots/*/data.json`.
+/// Typed catalog of tower slots parsed from `data/slots/*/data.json`.
 #[derive(Debug, Clone, Default)]
 pub struct TypedSlotCatalog {
     slots: BTreeMap<String, SlotDef>,
@@ -30,22 +31,22 @@ pub struct TypedSlotCatalog {
 
 impl TypedSlotCatalog {
     /// Parse all slot definitions from an untyped [`Catalog`].
-    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, CatalogError> {
         let raw_slots = catalog
             .collection("slots")
-            .ok_or_else(|| "catalog missing 'slots' collection".to_owned())?;
+            .ok_or_else(|| CatalogError::missing_collection("slots"))?;
         let mut slots = BTreeMap::new();
         for (id, value) in raw_slots {
             let def = parse_slot_def(id, value)
-                .map_err(|e| format!("failed to parse slot '{id}': {e}"))?;
+                .map_err(|msg| CatalogError::invalid_record(format!("slot '{id}'"), msg))?;
             slots.insert(id.clone(), def);
         }
         Ok(Self { slots })
     }
 
-    /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedSlotCatalog`].
-    pub fn load_from_env_or_sibling() -> Result<Self, String> {
-        let catalog = Catalog::load_from_env_or_sibling()?;
+    /// Load `Catalog` from the default data directory and build a [`TypedSlotCatalog`].
+    pub fn load_default() -> Result<Self, CatalogError> {
+        let catalog = Catalog::load_default()?;
         Self::from_catalog(&catalog)
     }
 

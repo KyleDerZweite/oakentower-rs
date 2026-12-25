@@ -2,27 +2,11 @@
 
 use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage, apply_poison_damage};
 use crate::timeline::tick::{Clock, Speed};
+pub use oakentower_model::{CLEANSE_ORDER, StatusKind};
 use oakentower_rng::{Random, draws};
 
 /// Default per-trigger Shock damage.
 pub const BASE_SHOCK_DAMAGE: f64 = 20.0;
-
-/// Status kinds eligible for cleanse.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StatusKind {
-    Burn,
-    Poison,
-    Bleed,
-    Shock,
-}
-
-/// Cleanse processing order.
-pub const CLEANSE_ORDER: [StatusKind; 4] = [
-    StatusKind::Burn,
-    StatusKind::Poison,
-    StatusKind::Bleed,
-    StatusKind::Shock,
-];
 
 /// Poison and Shock tick interval in whole frames.
 pub fn poison_or_shock_interval(clock: Clock) -> f64 {

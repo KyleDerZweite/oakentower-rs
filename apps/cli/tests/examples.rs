@@ -143,7 +143,7 @@ fn replay_matches_exact_overkill_fixture() {
 fn replay_fails_loudly_on_invalid_oaken_data_dir() {
     let fixture = TempFixture::new("bad_env", EXACT_OVERKILL_FIXTURE_JSON);
     let output = Command::new(env!("CARGO_BIN_EXE_oaken-rs"))
-        .env("OAKEN_DATA_DIR", "/nonexistent/oakentower-data-dir")
+        .env("OAKEN_DATA_DIR", "/nonexistent/catalog-data-dir")
         .args(["replay", fixture.as_str()])
         .output()
         .unwrap();

@@ -1,3 +1,4 @@
+use crate::error::CatalogError;
 use crate::loader::Catalog;
 use oakentower_model::{
     ActivationPriority, DamageType, ItemDef, ItemStats, ProjectileDescriptor, SpriteBBox,
@@ -6,7 +7,7 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// Typed catalog of items parsed from `oakentower-data/data/items/*/data.json`,
+/// Typed catalog of items parsed from `data/items/*/data.json`,
 /// with optional metadata overlay.
 #[derive(Debug, Clone, Default)]
 pub struct TypedItemCatalog {
@@ -15,68 +16,81 @@ pub struct TypedItemCatalog {
 
 impl TypedItemCatalog {
     /// Parse all item definitions from an untyped [`Catalog`].
-    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, CatalogError> {
         let raw_items = catalog
             .collection("items")
-            .ok_or_else(|| "catalog missing 'items' collection".to_owned())?;
+            .ok_or_else(|| CatalogError::missing_collection("items"))?;
         let mut items = BTreeMap::new();
         for (slug, value) in raw_items {
             let def = parse_item_def(slug, value)
-                .map_err(|e| format!("failed to parse item '{slug}': {e}"))?;
+                .map_err(|msg| CatalogError::invalid_record(format!("item '{slug}'"), msg))?;
             items.insert(slug.clone(), def);
         }
         Ok(Self { items })
     }
 
     /// Parse item records held in memory, for hosts without file access such as WASM.
-    pub fn from_records<'a>(records: impl IntoIterator<Item = &'a str>) -> Result<Self, String> {
+    pub fn from_records<'a>(
+        records: impl IntoIterator<Item = &'a str>,
+    ) -> Result<Self, CatalogError> {
         let mut items = BTreeMap::new();
         for json in records {
-            let value: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+            let value: Value =
+                serde_json::from_str(json).map_err(|e| CatalogError::json("item record", e))?;
             let slug = value["id"].as_str().unwrap_or("<missing id>").to_owned();
             let def = parse_item_def(&slug, &value)
-                .map_err(|e| format!("failed to parse item '{slug}': {e}"))?;
+                .map_err(|msg| CatalogError::invalid_record(format!("item '{slug}'"), msg))?;
             items.insert(slug, def);
         }
         Ok(Self { items })
     }
 
-    /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedItemCatalog`].
-    pub fn load_from_env_or_sibling() -> Result<Self, String> {
-        let catalog = Catalog::load_from_env_or_sibling()?;
+    /// Load `Catalog` from the default data directory and build a [`TypedItemCatalog`].
+    pub fn load_default() -> Result<Self, CatalogError> {
+        let catalog = Catalog::load_default()?;
         Self::from_catalog(&catalog)
     }
 
     /// Overlay optional item metadata (`activation_priority`,
     /// `has_start_of_combat`, `projectile` bbox/speed) from a JSON file.
-    pub fn load_item_metadata_json(&mut self, path: &Path) -> Result<(), String> {
-        let raw = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    pub fn load_item_metadata_json(&mut self, path: &Path) -> Result<(), CatalogError> {
+        let raw = std::fs::read_to_string(path).map_err(|e| CatalogError::io(path, e))?;
         self.load_item_metadata_str(&raw)
-            .map_err(|e| format!("{}: {e}", path.display()))
     }
 
     /// Overlay optional item metadata from a JSON string.
     ///
     /// Accepts either a top-level map `{ "<slug>": { ... } }` or a wrapped
     /// `{ "items": { "<slug>": { ... } } }` object.
-    pub fn load_item_metadata_str(&mut self, json: &str) -> Result<(), String> {
-        let root: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        let obj = root
-            .as_object()
-            .ok_or_else(|| "metadata overlay root must be a JSON object".to_owned())?;
+    pub fn load_item_metadata_str(&mut self, json: &str) -> Result<(), CatalogError> {
+        let root: Value =
+            serde_json::from_str(json).map_err(|e| CatalogError::json("metadata overlay", e))?;
+        let obj = root.as_object().ok_or_else(|| {
+            CatalogError::invalid_record(
+                "metadata overlay",
+                "metadata overlay root must be a JSON object",
+            )
+        })?;
         let entries = obj.get("items").and_then(Value::as_object).unwrap_or(obj);
 
         for (slug, meta) in entries {
             let Some(def) = self.items.get_mut(slug) else {
                 continue;
             };
-            let meta_obj = meta
-                .as_object()
-                .ok_or_else(|| format!("metadata for '{slug}' must be a JSON object"))?;
+            let meta_obj = meta.as_object().ok_or_else(|| {
+                CatalogError::invalid_record(
+                    format!("metadata for '{slug}'"),
+                    "must be a JSON object",
+                )
+            })?;
 
             if let Some(id) = meta_obj.get("activation_priority").and_then(Value::as_u64) {
-                let id_u32 = u32::try_from(id)
-                    .map_err(|_| format!("activation_priority out of u32 range for '{slug}'"))?;
+                let id_u32 = u32::try_from(id).map_err(|_| {
+                    CatalogError::invalid_record(
+                        format!("metadata for '{slug}'"),
+                        "activation_priority out of u32 range",
+                    )
+                })?;
                 def.activation_priority = Some(ActivationPriority::new(id_u32));
             }
             if let Some(soc) = meta_obj.get("has_start_of_combat").and_then(Value::as_bool) {
@@ -87,8 +101,11 @@ impl TypedItemCatalog {
                     def.projectile = None;
                 } else {
                     def.projectile =
-                        Some(parse_projectile_descriptor(proj_val).map_err(|e| {
-                            format!("invalid projectile metadata for '{slug}': {e}")
+                        Some(parse_projectile_descriptor(proj_val).map_err(|msg| {
+                            CatalogError::invalid_record(
+                                format!("projectile metadata for '{slug}'"),
+                                msg,
+                            )
                         })?);
                 }
             }
@@ -97,18 +114,13 @@ impl TypedItemCatalog {
         Ok(())
     }
 
-    pub fn get(&self, slug: &str) -> Option<&ItemDef> {
-        self.items.get(slug)
+    pub fn get(&self, id: &str) -> Option<&ItemDef> {
+        self.items.get(id)
     }
 
-    /// Alias for [`Self::get`] matching the simulator engine lookup signature.
-    pub fn item_def(&self, slug: &str) -> Option<&ItemDef> {
-        self.get(slug)
-    }
-
-    /// Return the activation priority for `slug` (from metadata overlay).
-    pub fn activation_priority(&self, slug: &str) -> Option<ActivationPriority> {
-        self.items.get(slug).and_then(|def| def.activation_priority)
+    /// Return the activation priority for `id` (from metadata overlay).
+    pub fn activation_priority(&self, id: &str) -> Option<ActivationPriority> {
+        self.items.get(id).and_then(|def| def.activation_priority)
     }
 
     pub fn len(&self) -> usize {

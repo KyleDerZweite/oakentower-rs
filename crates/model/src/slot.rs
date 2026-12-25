@@ -38,7 +38,7 @@ pub enum SlotKind {
 }
 
 impl SlotKind {
-    /// Parse a canonical `oakentower-data` slot slug (case-insensitive).
+    /// Parse a canonical catalog slot slug (case-insensitive).
     pub fn parse(raw: &str) -> Self {
         let trimmed = raw.trim();
         let lower = trimmed.to_ascii_lowercase();
@@ -74,7 +74,7 @@ impl SlotKind {
         }
     }
 
-    /// Canonical `oakentower-data` slug for this slot kind.
+    /// Canonical catalog slug for this slot kind.
     pub fn as_slug(&self) -> &str {
         match self {
             Self::Normal => "normal",

@@ -41,8 +41,8 @@ Replays a binary [`.otfr` fight record](../internals/02_otfr.md) or a JSON
 any differences. JSON fixtures contain no events, so only their final outcome
 is compared.
 
-- `--data-dir <dir>`: Path to a local `oakentower-data` checkout for loading
-  item metadata.
+- `--data-dir <dir>`: Path to a local catalog root (`GAME_VERSION` + `data/`)
+  for loading item metadata.
 - `--tol <f64>`: Floating-point comparison tolerance.
 - `--outcome-only`: Compare only the final outcome instead of per-tick events.
 - `--seeds <n>`: Simulate the fight with `n` different seeds and print averages

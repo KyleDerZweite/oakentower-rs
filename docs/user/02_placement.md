@@ -5,7 +5,7 @@ and returns the layout with the best score. It is a Rust library without file
 access or threads, so it also compiles to WASM.
 
 ```rust
-let catalog = TypedItemCatalog::load_from_env_or_sibling()?;
+let catalog = TypedItemCatalog::load_default()?;
 let mut slots = std::array::from_fn(|_| SlotKind::Normal);
 slots[3] = SlotKind::Night;
 let board = Board {

@@ -1,38 +1,48 @@
 # Workspace architecture
 
-The [CLI](../../apps/cli) calls the [Rust API](../../crates/oakentower).
-Its Cargo package is `oakentower-rs` and its Rust import is `oakentower_rs`.
+The workspace contains the `oaken-rs` [CLI](../../apps/cli) and seven library
+crates under `crates/`.
 
-## Available today
+## Crate map
 
-- [Combat](../../crates/combat) simulates one periodic attacker. The benchmark
-  passes a seeded SplitMix64 stream from [RNG](../../crates/rng). The
-  `simulate_with_hits` callback exposes the time, draw, crit and damage of each hit.
-- [Shop](../../crates/shop) provides rarity odds and scheduled Luck gains.
-- [Catalog](../../crates/catalog) reads local records for [GAME_VERSION](../../GAME_VERSION).
-  Neither CLI example loads them.
+- [`oakentower-model`](../../crates/model): Shared domain types with no
+  external dependencies, including `BoardSlot`, the 3x2 slot grid and arena
+  coordinates, `Rotation`, `ItemDef`, `ItemStats`, `SpriteBBox`, `Team`,
+  `StatusKind`, and `CLEANSE_ORDER`.
+- [`oakentower-rng`](../../crates/rng): Deterministic PRNGs (`Well512` for full
+  combat simulation and `Seeded` SplitMix64 for the standalone benchmark) plus
+  game draw helpers.
+- [`oakentower-catalog`](../../crates/catalog): Loads static game records from
+  `GAME_VERSION` and `data/` via `Catalog::load` or `Catalog::load_default`,
+  and parses typed views (`TypedItemCatalog`, `TypedSlotCatalog`,
+  `TypedPackCatalog`, `TypedPerkCatalog`) with `CatalogError`.
+- [`oakentower-otfr`](../../crates/otfr): Binary `.otfr`
+  [Fight Record](02_otfr.md) reader, validation, and event/outcome diffing.
+- [`oakentower-combat`](../../crates/combat): Full WELL512 frame-based combat
+  simulator covering item activations, calibrated projectile flight, status
+  effects, abilities, perks, slots, [game quirks](04_quirks.md), per-source
+  damage accounting, multi-seed averaging (`simulate_seeds`), and `.otfr` /
+  JSON [fixture](03_fixtures.md) replay. Also provides the independent
+  SplitMix64 synthetic benchmark.
+- [`oakentower-search`](../../crates/search): Two-stage exhaustive placement
+  optimizer that scores layouts by [simulated damage](../user/02_placement.md)
+  using `CombatEngine` and `CombatSummary`. It has no filesystem or threading
+  dependencies and compiles to `wasm32-unknown-unknown`.
+- [`oakentower-shop`](../../crates/shop): Shop rarity odds and scheduled Luck
+  gains.
+- [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
+  directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
+  `oaken-rs replay <fight.otfr|fight.json>`, and `oaken-rs --list-quirks`.
 
-## Experimental combat mechanics
+## Simulation boundaries
 
-The Rust modules expose WELL512 state and draws, timers, projectile
-motion and damage calculations. The [projectile tests](../../crates/combat/tests/projectiles.rs)
-cover projectile motion and hits. The launch speed and hit distance of each ranged item are
-[calibrated](../../crates/combat/src/mechanics/flight.rs) with flight times
-measured in recorded fights.
-The CLI benchmark still uses SplitMix64.
+A standalone fight takes two boards and an explicit WELL512 random state. The
+order of RNG draws matters even when probabilities stay the same. Replaying a
+recorded fight requires enough timing information to distinguish activation,
+projectile arrival, and damage, because a final damage total alone cannot
+identify the first divergence.
 
-## Intended boundaries
-
-A standalone fight takes two boards and an explicit random state. The order
-of RNG draws matters even when probabilities stay the same. A replay needs
-enough timing information to distinguish activation, projectile arrival and
-damage. A final damage total alone cannot identify the first divergence.
-
-[Model](../../crates/model) holds the shared board types, including the slot
-grid. [OTFR](02_otfr.md) replay and [search](../../crates/search) use the same
-resolver. Search scores layouts by [simulated damage](../user/02_placement.md)
-and reads damage per item and permanent gains from `CombatSummary`.
-
-The remaining crates are scaffolding. [Environment](../../crates/environment) will handle
-decisions and progression between fights. The [WASM adapter](../../crates/wasm)
-has no browser API yet.
+Both `.otfr` replay and `oakentower-search` run the same `CombatEngine`
+resolver. Search reads per-item damage and permanent stat gains from
+`CombatSummary` and applies permanent gains with `PermanentGain::apply` when
+estimating carry-over value.

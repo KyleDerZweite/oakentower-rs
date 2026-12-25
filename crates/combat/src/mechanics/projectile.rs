@@ -8,6 +8,7 @@
 //! `tick_scale` converts speeds given per 1/120 s to one tick.
 
 use crate::timeline::tick::Clock;
+pub use oakentower_model::{SpriteBBox, Team};
 use oakentower_rng::{Random, draws};
 
 /// Arena dimensions (`1366 x 768`).
@@ -16,20 +17,14 @@ pub const ARENA_HEIGHT: f64 = 768.0;
 pub const ARENA_MID_X: f64 = ARENA_WIDTH / 2.0;
 
 /// Tower center positions in the arena.
-pub const PLAYER_TOWER_POS: Point = Point { x: 232.0, y: 425.0 };
-pub const ENEMY_TOWER_POS: Point = Point {
-    x: 1134.0,
-    y: 426.0,
+pub const PLAYER_TOWER_POS: Point = {
+    let (x, y) = oakentower_model::tower_position(Team::Player);
+    Point { x, y }
 };
-
-/// Arena slot column X coordinates.
-pub const PLAYER_BACK_X: f64 = 165.0;
-pub const PLAYER_FRONT_X: f64 = 305.0;
-pub const ENEMY_FRONT_X: f64 = 1060.0;
-pub const ENEMY_BACK_X: f64 = 1200.0;
-
-/// Arena slot row Y coordinates (`140 px` spacing).
-pub const SLOT_YS: [f64; 3] = [237.0, 377.0, 517.0];
+pub const ENEMY_TOWER_POS: Point = {
+    let (x, y) = oakentower_model::tower_position(Team::Enemy);
+    Point { x, y }
+};
 
 /// Target X of projectiles that fly straight.
 pub const PLAYER_LINEAR_TARGET_X: f64 = 1005.0;
@@ -39,49 +34,28 @@ pub const ENEMY_LINEAR_TARGET_X: f64 = 350.0;
 pub const PLAYER_CURVE_TARGET_X: f64 = 1025.0;
 pub const ENEMY_CURVE_TARGET_X: f64 = 330.0;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ProjectileTeam {
-    Player = 1,
-    Enemy = 2,
+/// Target X of projectiles that fly straight.
+pub const fn linear_target_x(team: Team) -> f64 {
+    match team {
+        Team::Player => PLAYER_LINEAR_TARGET_X,
+        Team::Enemy => ENEMY_LINEAR_TARGET_X,
+    }
 }
 
-impl ProjectileTeam {
-    /// Target X of projectiles that fly straight.
-    pub const fn linear_target_x(self) -> f64 {
-        match self {
-            Self::Player => PLAYER_LINEAR_TARGET_X,
-            Self::Enemy => ENEMY_LINEAR_TARGET_X,
-        }
-    }
-
-    /// Target X of projectiles that fly in an arc, except `ThrownBottle`.
-    pub const fn curve_target_x(self) -> f64 {
-        match self {
-            Self::Player => PLAYER_CURVE_TARGET_X,
-            Self::Enemy => ENEMY_CURVE_TARGET_X,
-        }
+/// Target X of projectiles that fly in an arc, except `ThrownBottle`.
+pub const fn curve_target_x(team: Team) -> f64 {
+    match team {
+        Team::Player => PLAYER_CURVE_TARGET_X,
+        Team::Enemy => ENEMY_CURVE_TARGET_X,
     }
 }
 
 /// Static arena slot coordinates for indices `0..6`.
-///
-/// - Player even slots (`0, 2, 4`) are the back column (`x = 165`).
-/// - Player odd slots (`1, 3, 5`) are the front column (`x = 305`).
-/// - Enemy even slots (`0, 2, 4`) are the front column (`x = 1060`).
-/// - Enemy odd slots (`1, 3, 5`) are the back column (`x = 1200`).
-pub const fn slot_position(team: ProjectileTeam, slot_index: u16) -> Option<Point> {
-    if slot_index >= 6 {
-        return None;
+pub const fn slot_position(team: Team, slot_index: u16) -> Option<Point> {
+    match oakentower_model::slot_position(team, slot_index) {
+        Some((x, y)) => Some(Point { x, y }),
+        None => None,
     }
-    let row = (slot_index / 2) as usize;
-    let is_odd = (slot_index % 2) == 1;
-    let x = match (team, is_odd) {
-        (ProjectileTeam::Player, false) => PLAYER_BACK_X,
-        (ProjectileTeam::Player, true) => PLAYER_FRONT_X,
-        (ProjectileTeam::Enemy, false) => ENEMY_FRONT_X,
-        (ProjectileTeam::Enemy, true) => ENEMY_BACK_X,
-    };
-    Some(Point { x, y: SLOT_YS[row] })
 }
 
 /// Frame duration used for acceleration, drag and spin.
@@ -123,68 +97,53 @@ impl Bounds {
     }
 }
 
-/// Rectangular outline of a projectile image.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SpriteBBox {
-    pub width: u32,
-    pub height: u32,
-    pub left: i32,
-    pub top: i32,
-    pub right: i32,
-    pub bottom: i32,
-    pub origin_x: i32,
-    pub origin_y: i32,
-}
+/// Axis-aligned box around the scaled and rotated outline of `bbox`.
+pub fn world_bounds(
+    bbox: SpriteBBox,
+    position: Point,
+    xscale: f64,
+    yscale: f64,
+    draw_angle_deg: f64,
+) -> Bounds {
+    let l = f64::from(bbox.left - bbox.origin_x) * xscale;
+    let r = f64::from(bbox.right - bbox.origin_x) * xscale;
+    let t = f64::from(bbox.top - bbox.origin_y) * yscale;
+    let b = f64::from(bbox.bottom - bbox.origin_y) * yscale;
 
-impl SpriteBBox {
-    /// Axis-aligned box around the scaled and rotated outline.
-    pub fn world_bounds(
-        self,
-        position: Point,
-        xscale: f64,
-        yscale: f64,
-        draw_angle_deg: f64,
-    ) -> Bounds {
-        let l = f64::from(self.left - self.origin_x) * xscale;
-        let r = f64::from(self.right - self.origin_x) * xscale;
-        let t = f64::from(self.top - self.origin_y) * yscale;
-        let b = f64::from(self.bottom - self.origin_y) * yscale;
+    if draw_angle_deg == 0.0 {
+        return Bounds {
+            min: Point {
+                x: position.x + l.min(r),
+                y: position.y + t.min(b),
+            },
+            max: Point {
+                x: position.x + l.max(r),
+                y: position.y + t.max(b),
+            },
+        };
+    }
 
-        if draw_angle_deg == 0.0 {
-            return Bounds {
-                min: Point {
-                    x: position.x + l.min(r),
-                    y: position.y + t.min(b),
-                },
-                max: Point {
-                    x: position.x + l.max(r),
-                    y: position.y + t.max(b),
-                },
-            };
-        }
-
-        // Counter-clockwise rotation in screen-space, Y down:
-        // x' =  x * cos(a) + y * sin(a)
-        // y' = -x * sin(a) + y * cos(a)
-        let rad = draw_angle_deg.to_radians();
-        let (sin_a, cos_a) = rad.sin_cos();
-        let corners = [(l, t), (r, t), (l, b), (r, b)];
-        let mut min_x = f64::INFINITY;
-        let mut max_x = f64::NEG_INFINITY;
-        let mut min_y = f64::INFINITY;
-        let mut max_y = f64::NEG_INFINITY;
-        for (cx, cy) in corners {
-            let rx = position.x + cx * cos_a + cy * sin_a;
-            let ry = position.y - cx * sin_a + cy * cos_a;
-            min_x = min_x.min(rx);
-            max_x = max_x.max(rx);
-            min_y = min_y.min(ry);
-            max_y = max_y.max(ry);
-        }
-        Bounds {
-            min: Point { x: min_x, y: min_y },
-            max: Point { x: max_x, y: max_y },
-        }
+    // Counter-clockwise rotation in screen-space, Y down:
+    // x' =  x * cos(a) + y * sin(a)
+    // y' = -x * sin(a) + y * cos(a)
+    let rad = draw_angle_deg.to_radians();
+    let (sin_a, cos_a) = rad.sin_cos();
+    let corners = [(l, t), (r, t), (l, b), (r, b)];
+    let mut min_x = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for (cx, cy) in corners {
+        let rx = position.x + cx * cos_a + cy * sin_a;
+        let ry = position.y - cx * sin_a + cy * cos_a;
+        min_x = min_x.min(rx);
+        max_x = max_x.max(rx);
+        min_y = min_y.min(ry);
+        max_y = max_y.max(ry);
+    }
+    Bounds {
+        min: Point { x: min_x, y: min_y },
+        max: Point { x: max_x, y: max_y },
     }
 }
 
@@ -480,10 +439,10 @@ impl Curve {
     }
 
     /// Switches from launch speed to flight speed and restarts the curve at `current_pos`.
-    pub fn apply_launch_timer(&mut self, current_pos: Point, team: ProjectileTeam, clock: Clock) {
+    pub fn apply_launch_timer(&mut self, current_pos: Point, team: Team, clock: Clock) {
         self.start = current_pos;
         if self.kind.retargets_on_launch() {
-            self.target.x = team.curve_target_x();
+            self.target.x = curve_target_x(team);
         }
         let s = clock.tick_scale();
         match self.kind {
@@ -858,7 +817,7 @@ pub enum StepResult {
 #[derive(Clone, Debug)]
 pub struct ActiveProjectile {
     pub kind: ProjectileKind,
-    pub team: ProjectileTeam,
+    pub team: Team,
     pub position: Point,
     pub target: Point,
     pub speed: f64,
@@ -881,7 +840,7 @@ impl ActiveProjectile {
     #[allow(clippy::too_many_arguments)]
     pub fn spawn(
         kind: ProjectileKind,
-        team: ProjectileTeam,
+        team: Team,
         origin: Point,
         mut target: Point,
         base_speed: f64,
@@ -898,7 +857,7 @@ impl ActiveProjectile {
                 let strength = Curve::draw_strength(rng);
                 let bend = Curve::draw_dir(ckind, rng);
                 if ckind.retargets_on_launch() {
-                    target.x = team.curve_target_x();
+                    target.x = curve_target_x(team);
                 }
                 let mut curve = Curve::with_dir(ckind, origin, target, strength, bend, clock)
                     .expect("draw_strength in [0.5, 1.0) and valid bend");
@@ -1102,7 +1061,7 @@ impl ActiveProjectile {
 
     /// Launches a `Razorleaf`. Its launch speed grows with the square of the tick scale.
     pub fn spawn_razorleaf(
-        team: ProjectileTeam,
+        team: Team,
         origin: Point,
         target: Point,
         clock: Clock,
@@ -1123,7 +1082,7 @@ impl ActiveProjectile {
 
     /// Launches a `ThrownBottle`, which is faster on its first tick.
     pub fn spawn_thrown_bottle(
-        team: ProjectileTeam,
+        team: Team,
         origin: Point,
         target: Point,
         clock: Clock,
@@ -1143,7 +1102,7 @@ impl ActiveProjectile {
 
     /// Launches the bonus projectile of an Artillery Slot, which is faster on its first tick.
     pub fn spawn_artillery_slot(
-        team: ProjectileTeam,
+        team: Team,
         origin: Point,
         target: Point,
         clock: Clock,
@@ -1182,7 +1141,7 @@ impl ActiveProjectile {
             ProjectileMotion::Curve(curve) => {
                 curve.apply_launch_timer(self.position, self.team, clock);
                 if curve.kind.retargets_on_launch() {
-                    self.target.x = self.team.curve_target_x();
+                    self.target.x = curve_target_x(self.team);
                 }
                 self.speed = curve.speed();
             }
@@ -1205,9 +1164,13 @@ impl ActiveProjectile {
     /// Current outline for hit checks.
     pub fn bounds(&self) -> Bounds {
         match self.bbox {
-            Some(bbox) => {
-                bbox.world_bounds(self.position, self.scale_x, self.scale_y, self.draw_angle)
-            }
+            Some(bbox) => world_bounds(
+                bbox,
+                self.position,
+                self.scale_x,
+                self.scale_y,
+                self.draw_angle,
+            ),
             None => Bounds {
                 min: self.position,
                 max: self.position,

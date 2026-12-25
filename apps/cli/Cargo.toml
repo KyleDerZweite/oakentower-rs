@@ -10,7 +10,8 @@ name = "oaken-rs"
 path = "src/main.rs"
 
 [dependencies]
-oakentower-rs = { path = "../../crates/oakentower" }
-oakentower-catalog = { path = "../../crates/catalog" }
-oakentower-combat = { path = "../../crates/combat" }
-oakentower-otfr = { path = "../../crates/otfr" }
+oakentower-catalog.workspace = true
+oakentower-combat.workspace = true
+oakentower-otfr.workspace = true
+oakentower-rng.workspace = true
+oakentower-shop.workspace = true
