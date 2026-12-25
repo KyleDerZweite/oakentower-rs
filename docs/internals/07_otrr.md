@@ -6,7 +6,15 @@ It is implemented as `RunRecord` in the `run` module of the
 [`oakentower-records` crate](../../crates/records) and shares its envelope,
 `Observed<T>`, `BuildHeader` and board snapshots with [OTFR](02_otfr.md).
 
-The simulator does not replay runs yet. Check a file with the
+## Status
+
+The format is defined and tested with synthetic runs only. Testing it further
+and implementing run capture or run replay are deferred until
+[OTFR](02_otfr.md) is confirmed and verified against real captures. A run links
+to its fights and shares its board snapshots with them, so problems in OTFR
+would affect every recorded run.
+
+Until then, no tool writes `.otrr` files. Check a file with the
 [CLI](../user/00_cli.md#check-a-run-record):
 
 ```sh
@@ -53,7 +61,7 @@ the end:
   happens in two days. An effect that is used up is left out.
 
 A value that was not observed is stored as `Unavailable`, never as a guess. A
-`BoardSnapshot` requires some values, such as `hp` and the `damage` and
+`BoardSnapshot` [requires some values](02_otfr.md#missing-values), such as `hp` and the `damage` and
 `cooldown` of each item. If they are unknown, store the whole `board` as
 `Unavailable`.
 
@@ -149,8 +157,8 @@ all contradictions it finds, among them:
   is missing from a complete shop. After an unobserved reroll or at the start of
   a day, the shop counts as unknown until the next observed shop
 - a merge of fewer than two copies, or an item with more than 3 stars
-- slot indices above 5, two items in one slot, or duplicate instance IDs in one
-  state
+- slot indices above 5, two items in one slot, or instance IDs that are 0 or used
+  twice in one state
 - duplicate fight IDs, negative prices and numbers that are not finite
 
 It does not look up slugs, because the crate has no access to the catalog. It
@@ -162,4 +170,4 @@ player owns, because a recording can have gaps.
 `diff_runs` compares the start, every day and the outcome, and returns the first
 divergence with its day and 0-based step. Fields that are `Unavailable` in the
 expected run are skipped, including inside boards and offers. Lists are compared in
-order, floats within a tolerance. The headers are not compared.
+order, the item totals of a fight by `instance_id`, and floats within a tolerance. The headers are not compared.

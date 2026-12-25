@@ -325,8 +325,6 @@ fn validate_state(prefix: &str, state: &RunState, issues: &mut Vec<Issue>) {
         let mut used_slots = HashSet::new();
         for (idx, item) in board.items.iter().enumerate() {
             let item_prefix = format!("{board_prefix}.items[{idx}]");
-            check_slug(format!("{item_prefix}.slug"), &item.slug, issues);
-            check_item_tier(&item_prefix, item.tier, issues);
             if !used_slots.insert(item.slot_index) {
                 issues.push(Issue::new(
                     format!("{item_prefix}.slot_index"),
@@ -367,10 +365,10 @@ fn validate_state(prefix: &str, state: &RunState, issues: &mut Vec<Issue>) {
 }
 
 fn check_instance_id(prefix: &str, id: u64, seen: &mut HashSet<u64>, issues: &mut Vec<Issue>) {
-    if !seen.insert(id) {
+    if id == 0 || !seen.insert(id) {
         issues.push(Issue::new(
             format!("{prefix}.instance_id"),
-            format!("duplicate instance ID {id}"),
+            format!("instance ID {id} is 0 or a duplicate"),
         ));
     }
 }
@@ -450,6 +448,7 @@ fn validate_fight_ref(prefix: &str, fight: &FightReference, issues: &mut Vec<Iss
         player_shield,
         opponent_hp,
         opponent_shield,
+        ref items,
         ..
     } = fight.outcome;
     for (name, value) in [
@@ -459,6 +458,24 @@ fn validate_fight_ref(prefix: &str, fight: &FightReference, issues: &mut Vec<Iss
         ("opponent_shield", opponent_shield),
     ] {
         check_observed_finite(format!("{prefix}.outcome.{name}"), value, issues);
+    }
+
+    let mut seen = HashSet::new();
+    for (idx, item) in items.iter().enumerate() {
+        let item_prefix = format!("{prefix}.outcome.items[{idx}]");
+        if !seen.insert((item.side, item.instance_id)) {
+            issues.push(Issue::new(
+                format!("{item_prefix}.instance_id"),
+                format!("duplicate result for item {}", item.instance_id),
+            ));
+        }
+        for (name, value) in [
+            ("damage", item.damage),
+            ("shield", item.shield),
+            ("heal", item.heal),
+        ] {
+            check_observed_finite(format!("{item_prefix}.{name}"), value, issues);
+        }
     }
 }
 

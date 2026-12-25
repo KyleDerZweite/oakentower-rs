@@ -9,7 +9,7 @@ use crate::board::{
     SlotSnapshot,
 };
 use crate::check::{Divergence, diff_eq, floats_match};
-use crate::fight::{FinalState, OutcomeWinner};
+use crate::fight::{FinalState, ItemResult, OutcomeWinner, Side};
 use crate::observed::Observed;
 use crate::run::record::{RunDay, RunRecord};
 
@@ -174,7 +174,8 @@ diff_by_eq!(
     String,
     [u32; 16],
     Rotation,
-    OutcomeWinner
+    OutcomeWinner,
+    Side,
 );
 
 impl DiffValue for f64 {
@@ -272,12 +273,56 @@ diff_struct!(BoardSnapshot {
     items,
     encounters,
 });
-diff_struct!(FinalState {
-    winner,
-    final_tick,
-    tie_breaker_used,
-    player_hp,
-    player_shield,
-    opponent_hp,
-    opponent_shield,
+diff_struct!(ItemResult {
+    side,
+    instance_id,
+    triggers,
+    damage,
+    shield,
+    heal,
 });
+
+impl DiffValue for FinalState {
+    fn diff(&self, actual: &Self, ctx: &DiffCtx, path: &str) -> Result<(), RunDivergence> {
+        let Self {
+            winner,
+            final_tick,
+            tie_breaker_used,
+            player_hp,
+            player_shield,
+            opponent_hp,
+            opponent_shield,
+            items,
+        } = self;
+        let at = |field: &str| format!("{path}.{field}");
+        winner.diff(&actual.winner, ctx, &at("winner"))?;
+        final_tick.diff(&actual.final_tick, ctx, &at("final_tick"))?;
+        tie_breaker_used.diff(&actual.tie_breaker_used, ctx, &at("tie_breaker_used"))?;
+        player_hp.diff(&actual.player_hp, ctx, &at("player_hp"))?;
+        player_shield.diff(&actual.player_shield, ctx, &at("player_shield"))?;
+        opponent_hp.diff(&actual.opponent_hp, ctx, &at("opponent_hp"))?;
+        opponent_shield.diff(&actual.opponent_shield, ctx, &at("opponent_shield"))?;
+
+        // The list only holds observed items, so an item missing from `self` is skipped.
+        for expected in items {
+            let id = expected.instance_id;
+            let item_path = at(&format!("items[id={id}]"));
+            let found = actual
+                .items
+                .iter()
+                .find(|item| (item.side, item.instance_id) == (expected.side, id));
+            match found {
+                Some(found) => expected.diff(found, ctx, &item_path)?,
+                None => {
+                    return Err(Divergence::new(
+                        ctx.location,
+                        item_path,
+                        "a result",
+                        "no result",
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+}

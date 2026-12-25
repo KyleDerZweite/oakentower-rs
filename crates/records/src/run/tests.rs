@@ -5,9 +5,9 @@ use crate::board::NumericTag;
 use crate::tests::{sample_board, sample_fight};
 use crate::wire::{ENVELOPE_HEADER_LEN, crc32};
 use crate::{
-    BuildHeader, CaptureSource, EncounterChoice, FightRecord, Observed, PrngSnapshot, Record,
-    SectionReader, SectionWriter, SlotSnapshot, WireError, decode, encode, read_from_path,
-    write_to_path,
+    BuildHeader, CaptureSource, EncounterChoice, FightRecord, ItemResult, Observed, PrngSnapshot,
+    Record, SectionReader, SectionWriter, Side, SlotSnapshot, WireError, decode, encode,
+    read_from_path, write_to_path,
 };
 
 fn seen<T>(value: T) -> Observed<T> {
@@ -755,6 +755,48 @@ fn diff_skips_unavailable_values_at_every_depth() {
     assert_eq!(div.location, RunLocation::Start);
     assert_eq!(div.field, "start.state.progress.gold");
     assert_eq!((&*div.expected, &*div.actual), ("15.0", "Unavailable"));
+}
+
+#[test]
+fn item_results_are_compared_by_id_and_validated() {
+    let result = |instance_id, damage| ItemResult {
+        side: Side::Player,
+        instance_id,
+        triggers: seen(3),
+        damage: seen(damage),
+        shield: Observed::Unavailable,
+        heal: Observed::Unavailable,
+    };
+    let with_items = |items: Vec<ItemResult>| {
+        let mut record = sample_run();
+        if let RunAction::Fight { fight } = action(&mut record, 0, 7) {
+            fight.outcome.items = items;
+        }
+        record
+    };
+    let expected = with_items(vec![result(11, 40.0)]);
+
+    // The order and items that were not observed in the expected run do not matter.
+    let actual = with_items(vec![result(12, 5.0), result(11, 40.0)]);
+    assert_eq!(diff_runs(&expected, &actual, 0.0), None);
+
+    let actual = with_items(vec![result(11, 41.0)]);
+    let div = diff_runs(&expected, &actual, 0.0).expect("other damage");
+    assert_eq!(
+        div.field,
+        "days[0].steps[7].action.fight.outcome.items[id=11].damage"
+    );
+    let div = diff_runs(&expected, &with_items(vec![]), 0.0).expect("missing item");
+    assert_eq!(div.actual, "no result");
+
+    let invalid = with_items(vec![result(11, 40.0), result(11, f64::NAN)]);
+    assert_eq!(
+        issue_fields(&invalid),
+        [
+            "days[0].steps[7].action.fight.outcome.items[1].instance_id",
+            "days[0].steps[7].action.fight.outcome.items[1].damage"
+        ]
+    );
 }
 
 #[test]
