@@ -15,7 +15,14 @@ pub struct TowerCombatState {
     pub max_hp: f64,
     pub statuses: StatusPools,
     pub status_timers: StatusTimers,
+    /// Damage of each Shock trigger on this tower, a stat of the enemy.
     pub shock_damage: f64,
+    /// Level of the tower. `None` if unknown.
+    pub level: Option<f64>,
+    /// Set by the Chosen perk (`perk4`).
+    pub heal_can_crit: bool,
+    /// Set by the Turtle perk (`perk6`).
+    pub shield_can_crit: bool,
     pub frozen: bool,
     pub slots: Vec<BoardSlot>,
     /// Equipped items sorted by ascending [`crate::mechanics::targeting::ItemOrderKey`].
@@ -40,6 +47,9 @@ impl TowerCombatState {
             statuses: StatusPools::default(),
             status_timers: StatusTimers::new(),
             shock_damage: BASE_SHOCK_DAMAGE,
+            level: None,
+            heal_can_crit: false,
+            shield_can_crit: false,
             frozen: false,
             slots: Vec::new(),
             items: Vec::new(),

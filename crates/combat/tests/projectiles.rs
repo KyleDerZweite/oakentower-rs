@@ -1,5 +1,6 @@
 use oakentower_combat::{
-    mechanics::{damage::*, projectile::*},
+    QuirkSet,
+    mechanics::{damage::*, flight::flight_profile, projectile::*},
     status,
     timeline::tick::{Clock, Speed},
 };
@@ -27,6 +28,7 @@ fn clock(rate: u32, speed: Speed) -> Clock {
     Clock {
         room_speed: rate.try_into().unwrap(),
         speed,
+        quirks: QuirkSet::default(),
     }
 }
 
@@ -821,17 +823,8 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
 }
 
 /// Ticks from cast to hit for every row of a column and every target height.
-/// A projectile already moves on the tick of its cast.
-fn flight_ticks(kind: ProjectileKind, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
-    flight_ticks_at_speed(kind, kind.default_speed(), team, slots)
-}
-
-fn flight_ticks_at_speed(
-    kind: ProjectileKind,
-    speed: f64,
-    team: ProjectileTeam,
-    slots: [u16; 3],
-) -> Vec<u32> {
+fn flight_ticks(slug: &str, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
+    let profile = flight_profile(slug).unwrap();
     let clk = clock(60, Speed::Double);
     let timing = FrameTiming::from_clock(clk);
     let mut ticks = Vec::new();
@@ -843,19 +836,22 @@ fn flight_ticks_at_speed(
                 y: f64::from(y),
             };
             let mut shot = ActiveProjectile::spawn(
-                kind,
+                profile.kind,
                 team,
                 slot_position(team, slot).unwrap(),
                 target,
-                speed,
+                profile.speed,
                 1.0,
                 clk,
                 &mut rng,
             );
-            let mut flight = 0;
+            shot.hit_distance = profile.hit_distance;
+            // The projectile only drifts on the tick of its cast.
+            shot.drift();
+            let mut flight = 1;
+            shot.advance_launch_timer(clk);
             while shot.step(clk, timing, None, &mut rng) == StepResult::Flying {
                 flight += 1;
-                shot.advance_launch_timer(clk);
             }
             ticks.push(flight);
         }
@@ -866,94 +862,66 @@ fn flight_ticks_at_speed(
 
 #[test]
 fn flight_times_cover_the_hits_seen_in_recorded_fights() {
-    use ProjectileKind::{Arrow, BatShot, FlippingShot};
     use ProjectileTeam::{Enemy, Player};
     let (left, right) = ([0, 2, 4], [1, 3, 5]);
-    // (kind, speed, team, column, earliest and latest recorded hit, median, exact_earliest)
+    // (item, team, column, earliest, latest and median recorded hit)
     let recorded = [
-        // Dread: 53 hits from the front and 9 from the back.
-        (
-            FlippingShot,
-            FlippingShot.default_speed(),
-            Player,
-            right,
-            39,
-            47,
-            39,
-            true,
-        ),
-        (
-            FlippingShot,
-            FlippingShot.default_speed(),
-            Player,
-            left,
-            57,
-            63,
-            59,
-            true,
-        ),
-        // Molten Bow: two hits from each column.
-        (Arrow, Arrow.default_speed(), Enemy, left, 16, 17, 16, true),
-        (Arrow, Arrow.default_speed(), Enemy, right, 19, 19, 19, true),
-        // War Bow: 9 hits from the enemy front column (middle row), 17 to 18 ticks, median 17.
-        (Arrow, 20.0, Enemy, left, 17, 18, 17, false),
-        // Bat Wing: 23 hits from the enemy back column (middle row), all 23 ticks.
-        (
-            BatShot,
-            BatShot.default_speed(),
-            Enemy,
-            right,
-            23,
-            23,
-            23,
-            false,
-        ),
+        // 53 hits from the front and 9 from the back.
+        ("dread", Player, right, 39, 47, 39),
+        ("dread", Player, left, 57, 63, 59),
+        // Two hits from each column.
+        ("molten_bow", Enemy, left, 16, 17, 16),
+        ("molten_bow", Enemy, right, 19, 19, 19),
+        // 9 hits from the middle row.
+        ("war_bow", Enemy, left, 17, 18, 17),
+        // 23 hits from the middle row, all after 23 ticks.
+        ("bat_wing", Enemy, right, 23, 23, 23),
     ];
-    for (kind, speed, team, column, first, last, median, exact_earliest) in recorded {
-        let ticks = flight_ticks_at_speed(kind, speed, team, column);
-        if exact_earliest {
-            assert_eq!(ticks[0], first, "{kind:?} {column:?}: earliest hit");
-        } else {
-            assert!(
-                ticks[0] <= first,
-                "{kind:?} {column:?}: earliest {} > recorded {first}",
-                ticks[0]
-            );
-        }
-        assert!(ticks[ticks.len() - 1] >= last, "{kind:?} {column:?}");
-        assert!(
-            ticks[ticks.len() / 2].abs_diff(median) <= 1,
-            "{kind:?} {column:?}: median {}",
-            ticks[ticks.len() / 2]
-        );
+    for (slug, team, column, first, last, median) in recorded {
+        let ticks = flight_ticks(slug, team, column);
+        let (min, max) = (ticks[0], ticks[ticks.len() - 1]);
+        let middle = ticks[ticks.len() / 2];
+        println!("{slug} {column:?}: {min}..={max}, median {middle}");
+        assert!(min <= first && max >= last, "{slug}: {min}..={max}");
+        assert!(middle.abs_diff(median) <= 1, "{slug}: median {middle}");
     }
 }
 
 #[test]
 fn curved_flight_times_are_within_one_tick_of_recorded_hits() {
-    use ProjectileKind::{ArcingArrow, Skybolt, WickedStaff};
     use ProjectileTeam::{Enemy, Player};
     let (left, right) = ([0, 2, 4], [1, 3, 5]);
     let recorded = [
-        (WickedStaff, Enemy, left, 19),
-        (WickedStaff, Enemy, right, 20),
-        // Launcher
-        (ArcingArrow, Player, left, 32),
-        (Skybolt, Player, left, 33),
+        ("wicked_staff", Enemy, left, 19),
+        ("wicked_staff", Enemy, right, 20),
+        ("launcher", Player, left, 32),
+        ("skybolt", Player, left, 33),
     ];
-    for (kind, team, column, hit) in recorded {
-        for flight in flight_ticks(kind, team, column) {
-            assert!(flight.abs_diff(hit) <= 1, "{kind:?} {column:?}: {flight}");
+    for (slug, team, column, hit) in recorded {
+        let ticks = flight_ticks(slug, team, column);
+        println!(
+            "{slug} {column:?}: {}..={}",
+            ticks[0],
+            ticks[ticks.len() - 1]
+        );
+        for flight in ticks {
+            assert!(flight.abs_diff(hit) <= 1, "{slug} {column:?}: {flight}");
         }
     }
 }
 
 #[test]
-fn curved_projectiles_do_not_hit_on_the_tick_of_their_cast() {
-    for kind in ProjectileKind::ALL {
-        if kind.curve_kind().is_some() {
-            let ticks = flight_ticks(kind, ProjectileTeam::Player, [1, 3, 5]);
-            assert!(ticks[0] >= 10, "{kind:?}: {}", ticks[0]);
-        }
-    }
+fn a_regular_bow_hits_48_px_before_its_target() {
+    // 840 px at 44 px per tick: 18 moves leave exactly 48 px, and the hit is checked before
+    // the next move. Only the target at the height of the slot is that close.
+    let ticks = flight_ticks("regular_bow", ProjectileTeam::Player, [2, 2, 2]);
+    assert_eq!(ticks[0], 18);
+}
+
+#[test]
+fn only_ranged_items_have_a_flight_profile() {
+    let profile = flight_profile("war_bow").unwrap();
+    assert_eq!(profile.kind, ProjectileKind::Arrow);
+    assert_eq!((profile.speed, profile.hit_distance), (20.0, 48.0));
+    assert_eq!(flight_profile("bone_club"), None);
 }

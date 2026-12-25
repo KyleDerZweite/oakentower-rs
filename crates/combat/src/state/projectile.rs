@@ -13,13 +13,15 @@ pub struct CombatProjectile {
     pub active: ActiveProjectile,
     pub damage: f64,
     pub crit_percent: f64,
+    /// Whether the cast that launched it was critical.
+    pub cast_is_crit: bool,
     pub bleed: f64,
     pub burn: f64,
     pub poison: f64,
     pub shock: f64,
     pub shield: f64,
-    pub heal: f64,
-    pub lifesteal: f64,
     pub has_lifesteal: bool,
     pub parent_pos: Option<Point>,
+    /// First tick on which it moves normally. It only drifts before that.
+    pub first_step: u32,
 }

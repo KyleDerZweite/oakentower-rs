@@ -1,6 +1,7 @@
 //! Per-item combat runtime state.
 
 use crate::accounting::PermanentStats;
+use crate::mechanics::activation::check_charge_gate;
 use crate::mechanics::cooldown::FreezeState;
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::projectile::{Point, ProjectileKind};
@@ -25,18 +26,20 @@ pub struct CombatItem {
     pub tags: Vec<String>,
     /// Catalog packs, e.g. `Dark`. Empty without a catalog.
     pub packs: Vec<String>,
+    /// Catalog rarity, e.g. `Common`. Empty without a catalog.
+    pub rarity: String,
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
     pub has_bow_tag: bool,
     pub has_dagger_tag: bool,
-    pub is_goblin: bool,
     pub intrinsic_lifesteal: bool,
     pub has_start_of_combat: bool,
     pub is_astral_hammer: bool,
     pub projectile_kind: Option<ProjectileKind>,
     pub projectile_base_speed: f64,
     pub projectile_scale: f64,
+    pub projectile_hit_distance: f64,
 
     // Base + per-combat temp stats
     pub base_cooldown: f64,
@@ -60,6 +63,8 @@ pub struct CombatItem {
     pub base_multicast: u32,
     pub multicast_bonus: u32,
     pub charges_left: Option<f64>,
+    /// Charge capacity. `None` for items without Charges.
+    pub max_charges: Option<f64>,
     pub lifesteal: f64,
 
     // Runtime timers & queues
@@ -77,6 +82,14 @@ pub struct CombatItem {
     pub brass_knife_gold: Option<u32>,
     /// Casts counted by "every N triggers" abilities.
     pub trigger_count: u32,
+    /// Casts in this fight.
+    pub casts: u32,
+    /// Casts of the faced item that Goobert already reacted to.
+    pub seen_casts: u32,
+    /// Price the item is bought for. `None` if unknown.
+    pub buy_price: Option<f64>,
+    /// Heals of this item that still raise max HP. Only a Vitality Slot gives any.
+    pub vitality_charges: u32,
     /// Permanent stats at the start of combat.
     pub starting_stats: PermanentStats,
 }
@@ -88,6 +101,39 @@ impl CombatItem {
 
     pub fn in_pack(&self, pack: &str) -> bool {
         self.packs.iter().any(|p| p.eq_ignore_ascii_case(pack))
+    }
+
+    /// Thematic Types, i.e. every pack except `Neutral`.
+    pub fn themes(&self) -> impl Iterator<Item = &str> {
+        self.packs
+            .iter()
+            .map(String::as_str)
+            .filter(|pack| !pack.eq_ignore_ascii_case("Neutral"))
+    }
+
+    /// Adds a thematic Type unless the item already has it.
+    pub fn add_theme(&mut self, theme: &str) {
+        if !self.in_pack(theme) {
+            self.packs.push(theme.to_owned());
+        }
+    }
+
+    /// Number of Types: the item's own class, such as `Bow`, and its thematic Types.
+    pub fn type_count(&self) -> usize {
+        let classes = self.tags.iter().filter(|tag| !self.in_pack(tag)).count();
+        classes + self.themes().count()
+    }
+
+    /// Whether the item can be cast.
+    pub fn has_charge(&self) -> bool {
+        check_charge_gate(self.charges_left)
+    }
+
+    /// Permanently raises the Charge capacity and adds the new Charges.
+    pub fn add_max_charges(&mut self, count: f64) {
+        for charges in [&mut self.charges_left, &mut self.max_charges] {
+            *charges = Some(charges.unwrap_or(0.0) + count);
+        }
     }
 
     pub fn effective_damage(&self) -> f64 {
@@ -106,7 +152,11 @@ impl CombatItem {
         self.base_heal + self.heal_bonus
     }
 
+    /// Shardfang cannot get Bleed below star 2.
     pub fn effective_bleed(&self) -> f64 {
+        if self.tier < 2 && self.slug == "shardfang" {
+            return 0.0;
+        }
         self.base_bleed + self.bleed_bonus
     }
 
@@ -118,7 +168,11 @@ impl CombatItem {
         self.base_poison + self.poison_bonus
     }
 
+    /// Skybolt cannot gain Shock below star 2.
     pub fn effective_shock(&self) -> f64 {
+        if self.tier < 2 && self.slug == "skybolt" {
+            return 0.0;
+        }
         self.base_shock + self.shock_bonus
     }
 

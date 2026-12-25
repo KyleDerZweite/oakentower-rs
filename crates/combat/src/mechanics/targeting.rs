@@ -44,7 +44,11 @@ pub fn pick_icicle_target<T: Copy>(
 /// Sort key for item iteration order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ItemOrderKey {
+    /// Position in the fixed order of a tick. See [`crate::timeline::turns`].
+    pub turn_rank: u32,
+    /// Catalog priority. Only separates items with the same rank.
     pub activation_priority: u32,
+    /// Copies of an item count from the oldest one, other items in list order.
     pub creation_order: u64,
 }
 
@@ -80,14 +84,17 @@ mod tests {
     fn item_order_key_sorts_by_priority_then_creation() {
         let mut keys = [
             ItemOrderKey {
+                turn_rank: 7,
                 activation_priority: 100,
                 creation_order: 1,
             },
             ItemOrderKey {
+                turn_rank: 7,
                 activation_priority: 50,
                 creation_order: 5,
             },
             ItemOrderKey {
+                turn_rank: 7,
                 activation_priority: 50,
                 creation_order: 2,
             },
@@ -97,14 +104,17 @@ mod tests {
             keys,
             [
                 ItemOrderKey {
+                    turn_rank: 7,
                     activation_priority: 50,
                     creation_order: 2
                 },
                 ItemOrderKey {
+                    turn_rank: 7,
                     activation_priority: 50,
                     creation_order: 5
                 },
                 ItemOrderKey {
+                    turn_rank: 7,
                     activation_priority: 100,
                     creation_order: 1
                 },

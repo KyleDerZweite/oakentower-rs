@@ -3,56 +3,35 @@
 use oakentower_model::{Rotation, adjacent_slot, slot_grid_position};
 use oakentower_otfr::Side;
 
-use crate::state::CombatState;
+use crate::state::{CombatItem, CombatState};
 
-/// Returns `true` for items belonging to the Goblin pack.
-pub fn is_goblin_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "arson_bomb"
-            | "bio_bomb"
-            | "bomb_wagon"
-            | "cannon"
-            | "heavy_bomb"
-            | "honing_steel"
-            | "multitool"
-            | "rusty_cleaver"
-            | "wrench"
-    )
+/// Thematic Types that abilities can hand out, in the order random picks use. Classes such as
+/// `Sword` are never handed out.
+pub(super) const THEMES: [&str; 14] = [
+    "Arcane", "Crystal", "Dark", "Elven", "Flame", "Frosty", "Holy", "Moon", "Witch", "Storm",
+    "Dragon", "Goblin", "Fairy", "Vampire",
+];
+
+/// Canonical name of the thematic Type `tag`, or `None` for a class such as `bow`.
+pub fn theme(tag: &str) -> Option<&'static str> {
+    THEMES
+        .into_iter()
+        .find(|theme| theme.eq_ignore_ascii_case(tag))
 }
 
-/// Returns `true` for items belonging to the Flame pack.
-pub fn is_flame_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "blazing_bull"
-            | "doom_guide"
-            | "fiery_war_axe"
-            | "fire_mace"
-            | "fire_orb"
-            | "flare"
-            | "molten_bow"
-            | "molten_core"
-            | "staff_of_zeus"
-            | "wildfire"
-    )
-}
-
-/// Returns `true` for items belonging to the Elven pack.
-pub fn is_elven_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "elven_shield"
-            | "elvish_orb"
-            | "how_to_grow"
-            | "jade"
-            | "petal_staff"
-            | "poison_dagger"
-            | "razorleaf"
-            | "refined_bow"
-            | "refined_spear"
-            | "venom_ring"
-    )
+/// Pack of an item whose abilities depend on it. Used without a catalog.
+pub fn known_pack(slug: &str) -> Option<&'static str> {
+    Some(match slug {
+        "arson_bomb" | "bio_bomb" | "bomb_wagon" | "cannon" | "heavy_bomb" | "honing_steel"
+        | "multitool" | "rusty_cleaver" | "wrench" => "Goblin",
+        "blazing_bull" | "doom_guide" | "fiery_war_axe" | "fire_mace" | "fire_orb" | "flare"
+        | "molten_bow" | "molten_core" | "staff_of_zeus" | "wildfire" => "Flame",
+        "elven_shield" | "elvish_orb" | "how_to_grow" | "jade" | "petal_staff"
+        | "poison_dagger" | "razorleaf" | "refined_bow" | "refined_spear" | "venom_ring" => "Elven",
+        "blood_pact" | "coffin" | "crimson_amulet" | "dread" | "hand_of_blood" | "red_rose"
+        | "sanguine_blade" | "stake" | "vlado_s_mirror" => "Vampire",
+        _ => return None,
+    })
 }
 
 /// Returns `true` for active Bomb items eligible for Bomb Wagon refills.
@@ -61,28 +40,34 @@ pub fn is_bomb_item(slug: &str) -> bool {
     matches!(slug, "heavy_bomb" | "arson_bomb" | "bio_bomb")
 }
 
-/// Returns `true` for items belonging to the Vampire pack.
-pub fn is_vampire_item(slug: &str) -> bool {
-    matches!(
-        slug,
-        "blood_pact"
-            | "coffin"
-            | "crimson_amulet"
-            | "dread"
-            | "hand_of_blood"
-            | "red_rose"
-            | "sanguine_blade"
-            | "stake"
-            | "vlado_s_mirror"
-    )
+/// Returns `true` if no two friendly items share a thematic Type.
+///
+/// An item's class is not compared, so two Bows of different packs pass.
+pub(super) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
+    let mut seen: Vec<&str> = Vec::new();
+    for theme in state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active)
+        .flat_map(CombatItem::themes)
+    {
+        if seen.contains(&theme) {
+            return false;
+        }
+        seen.push(theme);
+    }
+    true
 }
 
 /// Direction an item faces unless it was rotated.
 pub fn default_rotation(slug: &str) -> Rotation {
     match slug {
-        "time_pendant" | "natures_call" => Rotation::Down,
-        "modern_archery" => Rotation::Left,
-        "fire_orb" | "how_to_grow" | "the_pyramid" | "wrench" => Rotation::Right,
+        "arcane_orb" | "diamond_axe" | "mace_study" | "natures_call" | "sword_techniques"
+        | "time_pendant" => Rotation::Down,
+        "amber" | "goobert" | "holy_sigil" | "modern_archery" => Rotation::Left,
+        "draconic_spear" | "fire_orb" | "how_to_grow" | "recharge_rod" | "the_pyramid"
+        | "wrench" => Rotation::Right,
         _ => Rotation::Up,
     }
 }
@@ -90,9 +75,11 @@ pub fn default_rotation(slug: &str) -> Rotation {
 /// Returns `true` when the simulated ability of `slug` targets the slot it faces.
 pub fn is_directional(slug: &str, star: u8) -> bool {
     match slug {
-        "dream_catcher" | "elvish_orb" | "fire_orb" | "lost_fragment" | "natures_call"
-        | "the_pyramid" | "time_pendant" | "wrench" => true,
-        "how_to_grow" => star < 3,
+        "amber" | "arcane_orb" | "diamond_axe" | "draconic_spear" | "dream_catcher"
+        | "elvish_orb" | "fairy_orb" | "fire_orb" | "goobert" | "holy_sigil" | "lily_pad_charm"
+        | "lost_fragment" | "natures_call" | "recharge_rod" | "the_pyramid" | "time_pendant"
+        | "wrench" => true,
+        "how_to_grow" | "mace_study" | "sword_techniques" => star < 3,
         "modern_archery" => star < 2,
         _ => false,
     }

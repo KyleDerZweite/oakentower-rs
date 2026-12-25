@@ -8,8 +8,8 @@
 use oakentower_combat::{CombatReplaySimulator, SimConfig, verify_otfr_file};
 use oakentower_otfr::{
     BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EventKind, EventPhase, InitialState,
-    ItemSnapshot, NumericTag, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
-    ReplaySimulator, SlotSnapshot, decode_fixture, encode_fixture, validate_fixture, verify_replay,
+    ItemSnapshot, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator,
+    SlotSnapshot, decode_fixture, encode_fixture, validate_fixture, verify_replay,
     write_fixture_to_path,
 };
 use oakentower_rng::Well512;
@@ -61,6 +61,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
         speedup: 1,
         day: Observed::Observed(4),
         encounter_kind: Observed::Observed("synthetic_melee".to_owned()),
+        packs: Observed::Unavailable,
         prng: prng_from_seed(42),
         player: BoardSnapshot {
             hp: 120.0,
@@ -68,40 +69,31 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
             shield: 10.0,
             slots: vec![SlotSnapshot {
                 index: 0,
-                slot_kind: "normal".to_owned(),
+                slot_kind: Observed::Observed("normal".to_owned()),
+                stat: Observed::Unavailable,
                 position: Observed::Observed((165.0, 237.0)),
             }],
-            items: vec![ItemSnapshot {
-                instance_id: 1001,
-                slug: "synthetic_blade".to_owned(),
-                slot_index: 0,
-                tier: 1,
-                cooldown: 1.5,
-                base_cooldown: 1.5,
-                damage: 18.0,
-                crit_percent: 35.0,
-                position: Observed::Observed((165.0, 237.0)),
-                extra_tags: vec![
-                    NumericTag {
-                        key: "bleed".to_owned(),
-                        value: 3.0,
-                    },
-                    NumericTag {
-                        key: "poison".to_owned(),
-                        value: 4.0,
-                    },
-                    NumericTag {
-                        key: "burn".to_owned(),
-                        value: 5.0,
-                    },
-                    NumericTag {
-                        key: "shield".to_owned(),
-                        value: 6.0,
-                    },
-                ],
-            }],
-            perks: vec![],
-            potions: vec![],
+            items: vec![
+                ItemSnapshot {
+                    instance_id: 1001,
+                    slug: "synthetic_blade".to_owned(),
+                    slot_index: 0,
+                    tier: 1,
+                    cooldown: 1.5,
+                    base_cooldown: 1.5,
+                    damage: 18.0,
+                    crit_percent: 35.0,
+                    position: Observed::Observed((165.0, 237.0)),
+                    ..ItemSnapshot::default()
+                }
+                .with_stats([
+                    ("bleed", 3.0),
+                    ("poison", 4.0),
+                    ("burn", 5.0),
+                    ("shield", 6.0),
+                ]),
+            ],
+            ..BoardSnapshot::default()
         },
         opponent: BoardSnapshot {
             hp: 110.0,
@@ -109,26 +101,26 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
             shield: 15.0,
             slots: vec![SlotSnapshot {
                 index: 0,
-                slot_kind: "normal".to_owned(),
+                slot_kind: Observed::Observed("normal".to_owned()),
+                stat: Observed::Unavailable,
                 position: Observed::Observed((1060.0, 237.0)),
             }],
-            items: vec![ItemSnapshot {
-                instance_id: 2001,
-                slug: "synthetic_club".to_owned(),
-                slot_index: 0,
-                tier: 1,
-                cooldown: 2.0,
-                base_cooldown: 2.0,
-                damage: 14.0,
-                crit_percent: 15.0,
-                position: Observed::Observed((1060.0, 237.0)),
-                extra_tags: vec![NumericTag {
-                    key: "shield".to_owned(),
-                    value: 4.0,
-                }],
-            }],
-            perks: vec![],
-            potions: vec![],
+            items: vec![
+                ItemSnapshot {
+                    instance_id: 2001,
+                    slug: "synthetic_club".to_owned(),
+                    slot_index: 0,
+                    tier: 1,
+                    cooldown: 2.0,
+                    base_cooldown: 2.0,
+                    damage: 14.0,
+                    crit_percent: 15.0,
+                    position: Observed::Observed((1060.0, 237.0)),
+                    ..ItemSnapshot::default()
+                }
+                .with_stats([("shield", 4.0)]),
+            ],
+            ..BoardSnapshot::default()
         },
     };
 
@@ -203,6 +195,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
         speedup,
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_ranged".to_owned()),
+        packs: Observed::Unavailable,
         prng: prng_from_seed(1337),
         player: BoardSnapshot {
             hp: 200.0,
@@ -210,7 +203,8 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
             shield: 0.0,
             slots: vec![SlotSnapshot {
                 index: slot_index,
-                slot_kind: "normal".to_owned(),
+                slot_kind: Observed::Observed("normal".to_owned()),
+                stat: Observed::Unavailable,
                 position: Observed::Observed((x, 237.0)),
             }],
             items: vec![
@@ -225,11 +219,9 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
                     damage: 1.0,
                     crit_percent: 0.0,
                     position: Observed::Observed((x, 237.0)),
-                    extra_tags: vec![NumericTag {
-                        key: "burn".to_owned(),
-                        value: 5.0,
-                    }],
-                },
+                    ..ItemSnapshot::default()
+                }
+                .with_stats([("burn", 5.0)]),
                 // Ranged bow fires at tick 60 (1x) / tick 30 (2x) with slow arrow speed
                 // so flight takes ~21-25 frames regardless of 1x vs 2x!
                 ItemSnapshot {
@@ -242,20 +234,11 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
                     damage: 25.0,
                     crit_percent: 0.0,
                     position: Observed::Observed((x, 237.0)),
-                    extra_tags: vec![
-                        NumericTag {
-                            key: "ranged".to_owned(),
-                            value: 1.0,
-                        },
-                        NumericTag {
-                            key: "projectile_speed".to_owned(),
-                            value: 18.0,
-                        },
-                    ],
-                },
+                    ..ItemSnapshot::default()
+                }
+                .with_stats([("ranged", 1.0), ("projectile_speed", 18.0)]),
             ],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
         opponent: BoardSnapshot {
             hp: 150.0,
@@ -263,8 +246,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
             shield: 0.0,
             slots: vec![],
             items: vec![],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
     };
 
@@ -336,6 +318,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
         speedup,
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_sudden_death".to_owned()),
+        packs: Observed::Unavailable,
         prng: prng_from_seed(7),
         player: BoardSnapshot {
             hp,
@@ -343,8 +326,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
             shield: 0.0,
             slots: vec![],
             items: vec![],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
         opponent: BoardSnapshot {
             hp,
@@ -352,8 +334,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
             shield: 0.0,
             slots: vec![],
             items: vec![],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
     };
 
@@ -399,6 +380,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
         speedup: 1,
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_divergence".to_owned()),
+        packs: Observed::Unavailable,
         prng: prng_from_seed(99),
         player: BoardSnapshot {
             hp: 80.0,
@@ -415,10 +397,9 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
                 damage: 20.0,
                 crit_percent: 25.0,
                 position: Observed::Observed((165.0, 237.0)),
-                extra_tags: vec![],
+                ..ItemSnapshot::default()
             }],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
         opponent: BoardSnapshot {
             hp: 80.0,
@@ -426,8 +407,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
             shield: 0.0,
             slots: vec![],
             items: vec![],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
     };
 
@@ -476,6 +456,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
         speedup: 1,
         day: Observed::Unavailable,
         encounter_kind: Observed::Unavailable,
+        packs: Observed::Unavailable,
         prng: prng_from_seed(2026),
         player: BoardSnapshot {
             hp: 60.0,
@@ -492,10 +473,9 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
                 damage: 25.0,
                 crit_percent: 0.0,
                 position: Observed::Unavailable,
-                extra_tags: vec![],
+                ..ItemSnapshot::default()
             }],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
         opponent: BoardSnapshot {
             hp: 50.0,
@@ -503,8 +483,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
             shield: 0.0,
             slots: vec![],
             items: vec![],
-            perks: vec![],
-            potions: vec![],
+            ..BoardSnapshot::default()
         },
     };
 

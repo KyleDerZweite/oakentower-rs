@@ -41,6 +41,14 @@ pub fn sapphire_crit_multiplier(stars: impl IntoIterator<Item = u8>) -> f64 {
         .fold(BASE_CRIT_MULTIPLIER, f64::max)
 }
 
+/// Multiplier of a critical Kingslayer opening. Weaker Sapphires count for more here.
+pub fn opening_growth_multiplier(stars: impl IntoIterator<Item = u8>) -> f64 {
+    stars
+        .into_iter()
+        .map(|star| 3.0 + f64::from(star.min(3)))
+        .fold(BASE_CRIT_MULTIPLIER, f64::max)
+}
+
 /// Rounds `value * multiplier` using round-to-nearest-even.
 pub fn scale_crit_value(value: f64, multiplier: f64) -> f64 {
     (value * multiplier).round_ties_even()

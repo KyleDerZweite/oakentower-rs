@@ -4,8 +4,8 @@ use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
 use oakentower_model::Rotation;
 use oakentower_otfr::{
-    BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot,
-    SlotSnapshot, decode_fixture, encode_fixture,
+    BoardSnapshot, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
+    decode_fixture, encode_fixture,
 };
 
 fn catalog() -> TypedItemCatalog {
@@ -45,40 +45,25 @@ fn item(slug: &str, slot: u16, star: u8, cooldown: f64, damage: f64) -> ItemSnap
         cooldown,
         base_cooldown: cooldown,
         damage,
-        crit_percent: 0.0,
-        position: Observed::Unavailable,
-        extra_tags: Vec::new(),
+        ..ItemSnapshot::default()
     }
-}
-
-fn with_tag(mut item: ItemSnapshot, key: &str, value: f64) -> ItemSnapshot {
-    item.extra_tags.push(NumericTag {
-        key: key.to_owned(),
-        value,
-    });
-    item
 }
 
 fn initial(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> InitialState {
     let tower = |slots, items| BoardSnapshot {
         hp: 100_000.0,
         max_hp: 100_000.0,
-        shield: 0.0,
         slots,
         items,
-        perks: vec![],
-        potions: vec![],
+        ..BoardSnapshot::default()
     };
     let slots = (0..6)
         .map(|index| SlotSnapshot {
             index,
-            slot_kind: if Some(index) == night_slot {
-                "night"
-            } else {
-                "normal"
-            }
-            .to_owned(),
-            position: Observed::Unavailable,
+            slot_kind: Observed::from_option(
+                (Some(index) == night_slot).then(|| "night".to_owned()),
+            ),
+            ..SlotSnapshot::default()
         })
         .collect();
     InitialState {
@@ -86,6 +71,7 @@ fn initial(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> InitialState {
         speedup: 1,
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
+        packs: Observed::Unavailable,
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
@@ -130,7 +116,7 @@ fn start_of_combat_runs_once_and_twice_on_a_night_slot() {
 }
 
 #[test]
-fn nightquill_adds_executions_to_the_night_slot() {
+fn nightquill_repeats_the_tower_in_full_passes() {
     let mut fight = engine(
         vec![
             item("twilights_edge", 0, 0, 3.0, 0.0),
@@ -139,6 +125,22 @@ fn nightquill_adds_executions_to_the_night_slot() {
         Some(0),
     );
     run(&mut fight, 1);
+    assert_eq!(at(&fight, 0).base_damage, 2.0 * 7.0);
+    // Star 1 adds two passes on tick 7, and the Night Slot doubles each of them.
+    run(&mut fight, 6);
+    assert_eq!(at(&fight, 0).base_damage, 6.0 * 7.0);
+
+    // Two copies add their passes, and neither repeats the other. The one on a Night Slot
+    // runs its pass twice.
+    let mut fight = engine(
+        vec![
+            item("twilights_edge", 0, 0, 3.0, 0.0),
+            item("nightquill", 1, 0, 0.0, 0.0),
+            item("nightquill", 2, 0, 0.0, 0.0),
+        ],
+        Some(1),
+    );
+    run(&mut fight, 7);
     assert_eq!(at(&fight, 0).base_damage, 4.0 * 7.0);
 }
 
@@ -153,8 +155,9 @@ fn dark_necklace_repeats_start_of_combat_effects_on_trigger() {
     );
     run(&mut fight, 59);
     assert_eq!(at(&fight, 0).base_damage, 14.0);
+    // Two passes at star 1, each doubled by the Night Slot.
     fight.step_tick(60);
-    assert_eq!(at(&fight, 0).base_damage, 28.0);
+    assert_eq!(at(&fight, 0).base_damage, 14.0 + 28.0);
 }
 
 #[test]
@@ -215,6 +218,41 @@ fn astral_hammer_needs_four_maces_below_star_two() {
 }
 
 #[test]
+fn a_repeat_restarts_the_short_cooldown_of_astral_hammer() {
+    let mut fight = engine(
+        vec![
+            item("astral_hammer", 0, 2, 5.0, 10.0),
+            item("nightquill", 1, 0, 0.0, 0.0),
+        ],
+        None,
+    );
+    run(&mut fight, 6);
+    // 0.5 s are 30 frames. The hammer is the only Mace.
+    let hammer = at(&fight, 0);
+    assert_eq!(
+        (hammer.cooldown_timer, hammer.base_damage),
+        (Some(24.0), 13.0)
+    );
+    fight.step_tick(7);
+    let hammer = at(&fight, 0);
+    assert_eq!(
+        (hammer.cooldown_timer, hammer.base_damage),
+        (Some(29.0), 16.0)
+    );
+}
+
+#[test]
+fn midas_goblet_gains_half_of_a_known_price() {
+    let goblet = item("midas_goblet", 0, 0, 0.0, 1.0);
+    let priced = goblet.clone().with_stats([("price", 61.0)]);
+    for (goblet, damage) in [(goblet, 1.0), (priced, 32.0)] {
+        let mut fight = engine(vec![goblet], None);
+        run(&mut fight, 1);
+        assert_eq!(at(&fight, 0).base_damage, damage);
+    }
+}
+
+#[test]
 fn start_of_combat_damage_is_recorded_and_credited() {
     let mut fight = engine(vec![item("decay", 0, 2, 0.0, 0.0)], None);
     run(&mut fight, 1);
@@ -256,9 +294,7 @@ fn time_pendant_follows_its_rotation() {
     ];
     for (rotation, target) in cases {
         let mut pendant = item("time_pendant", 2, 0, 2.0, 0.0);
-        if let Some(rotation) = rotation {
-            pendant.set_rotation(rotation);
-        }
+        pendant.rotation = rotation.into();
         let mut items = vec![pendant];
         items.extend([0, 1, 3, 4, 5].map(|slot| item("bone_club", slot, 0, 10.0, 1.0)));
         let mut fight = engine(items, None);
@@ -298,14 +334,11 @@ fn dream_catcher_shortens_the_running_cooldown_by_game_time_at_both_speeds() {
 }
 
 #[test]
-fn rotation_survives_the_binary_format_and_rejects_invalid_values() {
+fn rotation_survives_the_binary_format() {
     let mut pendant = item("time_pendant", 2, 0, 2.0, 0.0);
-    assert_eq!(pendant.rotation(), Observed::Unavailable);
-    pendant.set_rotation(Rotation::Left);
-    pendant.set_rotation(Rotation::Right);
-    assert_eq!(pendant.extra_tags.len(), 1);
+    pendant.rotation = Observed::Observed(Rotation::Right);
 
-    let state = initial(vec![pendant.clone()], None);
+    let state = initial(vec![pendant], None);
     let (result, _) = CombatEngine::from_initial(&state, None, SimConfig::default())
         .unwrap()
         .run_with_summary();
@@ -325,22 +358,19 @@ fn rotation_survives_the_binary_format_and_rejects_invalid_values() {
     };
     let decoded = decode_fixture(&encode_fixture(&fixture).unwrap()).unwrap();
     assert_eq!(
-        decoded.initial.player.items[0].rotation(),
+        decoded.initial.player.items[0].rotation,
         Observed::Observed(Rotation::Right)
     );
-
-    pendant.extra_tags[0].value = 1.5;
-    assert_eq!(pendant.rotation(), Observed::Unavailable);
 }
 
 #[test]
 fn damage_sources_add_up_to_all_damage_without_sudden_death() {
     let items = vec![
-        with_tag(item("bone_club", 0, 0, 1.0, 7.0), "bleed", 2.0),
-        with_tag(item("log", 1, 0, 1.5, 11.0), "burn", 9.0),
-        with_tag(item("log", 2, 0, 2.0, 0.0), "poison", 3.0),
-        with_tag(item("bone_club", 3, 0, 2.5, 5.0), "burn", 4.0),
-        with_tag(item("stormguard", 4, 3, 3.0, 0.0), "shock", 5.0),
+        item("bone_club", 0, 0, 1.0, 7.0).with_stats([("bleed", 2.0)]),
+        item("log", 1, 0, 1.5, 11.0).with_stats([("burn", 9.0)]),
+        item("log", 2, 0, 2.0, 0.0).with_stats([("poison", 3.0)]),
+        item("bone_club", 3, 0, 2.5, 5.0).with_stats([("burn", 4.0)]),
+        item("stormguard", 4, 3, 3.0, 0.0).with_stats([("shock", 5.0)]),
     ];
     let mut fight = engine(items, None);
     run(&mut fight, 1900);
@@ -401,7 +431,7 @@ fn simultaneous_death_goes_to_the_player_and_marks_the_tie() {
 fn elvish_orb_ignores_multicast_from_its_first_cast_below_star_three() {
     // Each cast gives the bow above permanent Multicast: 1 at star 0, 5 at star 3.
     for (star, casts, per_cast) in [(0, 1, 1), (3, 2, 5)] {
-        let orb = with_tag(item("elvish_orb", 2, star, 3.0, 0.0), "multicast", 1.0);
+        let orb = item("elvish_orb", 2, star, 3.0, 0.0).with_stats([("multicast", 1.0)]);
         let mut fight = engine(vec![item("refined_bow", 0, 0, 60.0, 1.0), orb], None);
         run(&mut fight, 200);
         assert_eq!(
@@ -419,4 +449,59 @@ fn lost_fragment_slows_itself_only_for_the_fight() {
     let fragment = at(&fight, 2);
     assert_eq!(fragment.active_cooldown, 8.0);
     assert_eq!(fragment.base_cooldown, 4.0);
+}
+
+#[test]
+fn a_fractional_cooldown_is_cut_down_to_whole_frames() {
+    let staff = item("petal_staff", 0, 2, 4.1, 0.0).with_stats([("poison", 5.0)]);
+    let mut state = initial(vec![staff], None);
+    state.speedup = 2;
+    let events = CombatEngine::from_initial(&state, None, SimConfig::default())
+        .unwrap()
+        .run()
+        .events;
+    let ticks = |apply: bool| -> Vec<u32> {
+        events
+            .iter()
+            .filter(|e| match e.kind {
+                EventKind::StatusApply { .. } => apply,
+                EventKind::StatusTick { .. } => !apply,
+                _ => false,
+            })
+            .map(|e| e.tick)
+            .collect()
+    };
+    // 4.1 s at 2x is 123 frames minus the fraction that is cut off.
+    assert_eq!(ticks(true)[..2], [122, 244]);
+    assert_eq!(ticks(false)[..2], [152, 182]);
+}
+
+#[test]
+fn an_observed_slot_bonus_replaces_the_usual_one() {
+    // A Damage slot adds 8 on day 1.
+    for (stat, damage) in [
+        (Observed::Unavailable, 18.0),
+        (Observed::Observed(11.0), 21.0),
+    ] {
+        let mut state = initial(vec![item("bone_club", 0, 0, 1.0, 10.0)], None);
+        state.player.slots[0].slot_kind = Observed::Observed("damage".to_owned());
+        state.player.slots[0].stat = stat;
+        let mut fight =
+            CombatEngine::from_initial(&state, Some(&catalog()), SimConfig::default()).unwrap();
+        run(&mut fight, 60);
+        assert_eq!(100_000.0 - fight.state.opponent.health.hp, damage);
+    }
+}
+
+#[test]
+fn granted_types_join_those_of_the_catalog() {
+    let mut club = item("bone_club", 0, 0, 1.0, 10.0);
+    let granted = ["fairy", "bow", "mace"].map(str::to_owned).to_vec();
+    club.granted_tags = Observed::Observed(granted);
+    let fight = engine(vec![club, item("bone_club", 1, 0, 1.0, 10.0)], None);
+    let (granted, plain) = (at(&fight, 0), at(&fight, 1));
+    assert!(granted.in_pack("Fairy") && !plain.in_pack("Fairy"));
+    assert!(granted.has_bow_tag && !plain.has_bow_tag);
+    // The club already is a Mace.
+    assert_eq!(granted.type_count(), plain.type_count() + 2);
 }

@@ -6,9 +6,11 @@ pub mod config;
 pub mod effects;
 pub mod fixture;
 pub mod mechanics;
+pub mod quirks;
 pub mod replay;
 pub mod resolver;
 pub mod result;
+pub mod seeds;
 pub mod setup;
 pub mod state;
 pub mod status;
@@ -21,9 +23,11 @@ pub use fixture::{
     Fixture, FixtureItem, FixtureItemStats, FixtureMeta, FixtureSide, FixtureSlot, FixtureSource,
     FixtureWinner, verify_fixture, verify_fixture_file,
 };
+pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};
 pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};
 pub use resolver::CombatEngine;
 pub use result::CombatResult;
+pub use seeds::{Estimate, SeedSummary, simulate_seeds};
 pub use setup::SetupError;
 pub use state::{CombatItem, CombatProjectile, CombatState, TowerCombatState};
 

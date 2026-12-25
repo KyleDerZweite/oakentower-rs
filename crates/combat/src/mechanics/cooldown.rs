@@ -1,5 +1,6 @@
 //! Cooldown floors, Time Slot step, and Freeze pause mechanics.
 
+use crate::quirks::GameQuirk;
 use crate::timeline::tick::{Clock, Speed};
 
 /// Lower floor for base cooldown.
@@ -8,9 +9,23 @@ pub const BASE_COOLDOWN_FLOOR: f64 = 1.0;
 /// Lower floor for Time Slot cooldown reduction.
 pub const SLOT_TIME_FLOOR: f64 = 0.1;
 
+/// The game treats cooldowns as equal if they differ by no more than this.
+const COOLDOWN_TOLERANCE: f64 = 0.000_01;
+
+/// Raises `cd` to `floor` unless it is already that close to it.
+///
+/// A cooldown a rounding error below the floor stays there, which costs its timer a whole frame.
+fn raise_to_floor(cd: f64, floor: f64) -> f64 {
+    if floor - cd > COOLDOWN_TOLERANCE {
+        floor
+    } else {
+        cd
+    }
+}
+
 /// Enforces the minimum base cooldown.
 pub fn clamp_base_cooldown(cd: f64) -> f64 {
-    cd.max(BASE_COOLDOWN_FLOOR)
+    raise_to_floor(cd, BASE_COOLDOWN_FLOOR)
 }
 
 /// Enforces the active cooldown floor.
@@ -21,7 +36,7 @@ pub fn clamp_active_cooldown(cd: f64, speed: Speed, astral_hammer_stay_05: bool)
         (Speed::Normal, true) => 0.5,
         (Speed::Double, true) => 0.25,
     };
-    cd.max(floor)
+    raise_to_floor(cd, floor)
 }
 
 /// Time Slot per-step cooldown reduction.
@@ -31,18 +46,28 @@ pub fn slot_time_step(cd: f64) -> f64 {
 
 /// Computes initial `(cooldown_timer, active_cooldown)`.
 pub fn initial_cooldown_setup(active_cooldown: f64, clock: Clock) -> (f64, f64) {
-    let mut cooldown_timer = active_cooldown * clock.rate();
+    let mut cooldown_timer = clock.timer_frames(active_cooldown * clock.rate());
     let mut active = active_cooldown;
     if clock.speed == Speed::Double {
-        cooldown_timer /= 2.0;
+        cooldown_timer = clock.timer_frames(cooldown_timer / 2.0);
         active /= 2.0;
     }
     (cooldown_timer, active)
 }
 
-/// Freeze duration in frames.
-pub fn freeze_duration(clock: Clock) -> f64 {
-    2.0 * clock.rate() / clock.speedup()
+/// Cooldown timer value after an activation.
+pub fn restart_cooldown_timer(active_cooldown: f64, clock: Clock) -> f64 {
+    clock.timer_frames(active_cooldown * clock.rate())
+}
+
+/// Shortens a running cooldown timer by `frames`. Negative values extend it.
+pub fn shorten_cooldown_timer(cooldown_timer: f64, frames: f64, clock: Clock) -> f64 {
+    clock.timer_frames(cooldown_timer - frames).max(0.0)
+}
+
+/// Duration of a refreshed Freeze in frames.
+pub fn freeze_refresh_duration(clock: Clock) -> f64 {
+    clock.timer_frames(2.0 * clock.rate() / clock.speedup())
 }
 
 /// Pauses an active cooldown timer for one frame while frozen.
@@ -65,7 +90,12 @@ impl FreezeState {
 
     /// Applies Freeze or refreshes its duration.
     pub fn apply_or_refresh(&mut self, clock: Clock) {
-        self.remaining_frames = Some(freeze_duration(clock));
+        let ignores_speed = !self.is_frozen() && clock.quirks.has(GameQuirk::FreshFreezeIgnores2x);
+        self.remaining_frames = Some(if ignores_speed {
+            clock.timer_frames(2.0 * clock.rate())
+        } else {
+            freeze_refresh_duration(clock)
+        });
     }
 
     pub fn is_frozen(&self) -> bool {
@@ -88,10 +118,10 @@ impl FreezeState {
     }
 
     /// Scales remaining Freeze frames on speed toggles.
-    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Speed) {
+    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Clock) {
         if let Some(rem) = self.remaining_frames.as_mut() {
-            match (from, to) {
-                (Speed::Normal, Speed::Double) => *rem /= 2.0,
+            match (from, to.speed) {
+                (Speed::Normal, Speed::Double) => *rem = to.timer_frames(*rem / 2.0),
                 (Speed::Double, Speed::Normal) => *rem *= 2.0,
                 _ => {}
             }
@@ -103,12 +133,14 @@ impl FreezeState {
 mod tests {
     use super::*;
     use crate::mechanics::multicast::CastQueue;
+    use crate::quirks::QuirkSet;
     use std::num::NonZeroU32;
 
     fn clock(speed: Speed) -> Clock {
         Clock {
             room_speed: NonZeroU32::new(60).unwrap(),
             speed,
+            quirks: QuirkSet::default(),
         }
     }
 
@@ -125,6 +157,37 @@ mod tests {
     }
 
     #[test]
+    fn a_cooldown_just_below_the_floor_stays_and_runs_one_frame_shorter() {
+        let almost = 0.999_999_999_999_998_2;
+        assert_eq!(clamp_base_cooldown(almost), almost);
+        assert_eq!(clamp_base_cooldown(0.999_98), 1.0);
+
+        let running = clamp_active_cooldown(almost / 2.0, Speed::Double, false);
+        assert_eq!(running, almost / 2.0);
+        assert_eq!(restart_cooldown_timer(running, clock(Speed::Double)), 29.0);
+        assert_eq!(restart_cooldown_timer(0.5, clock(Speed::Double)), 30.0);
+    }
+
+    #[test]
+    fn cooldown_timer_changes_cut_off_partial_frames() {
+        assert_eq!(
+            shorten_cooldown_timer(100.0, 30.4, clock(Speed::Normal)),
+            69.0
+        );
+        assert_eq!(
+            shorten_cooldown_timer(100.0, -30.4, clock(Speed::Normal)),
+            130.0
+        );
+        assert_eq!(
+            shorten_cooldown_timer(10.0, 30.0, clock(Speed::Normal)),
+            0.0
+        );
+        let (timer, active) = initial_cooldown_setup(4.1, clock(Speed::Double));
+        assert_eq!((timer, active), (122.0, 2.05));
+        assert_eq!(restart_cooldown_timer(active, clock(Speed::Double)), 122.0);
+    }
+
+    #[test]
     fn slot_time_step_reduces_and_floors_at_point_one() {
         // 4.0 - round(2.0)/10 = 3.8
         assert!((slot_time_step(4.0) - 3.8).abs() < 1e-12);
@@ -136,8 +199,15 @@ mod tests {
     fn freeze_pauses_cooldown_only_and_leaves_multicast_running() {
         let c1 = clock(Speed::Normal);
         let c2 = clock(Speed::Double);
-        assert_eq!(freeze_duration(c1), 120.0);
-        assert_eq!(freeze_duration(c2), 60.0);
+        assert_eq!(freeze_refresh_duration(c1), 120.0);
+        assert_eq!(freeze_refresh_duration(c2), 60.0);
+
+        // A new Freeze lasts 120 frames at both speeds. A refresh replaces the rest of it.
+        let mut fast = FreezeState::new();
+        fast.apply_or_refresh(c2);
+        assert_eq!(fast.remaining_frames, Some(120.0));
+        fast.apply_or_refresh(c2);
+        assert_eq!(fast.remaining_frames, Some(60.0));
 
         let mut freeze = FreezeState::new();
         freeze.apply_or_refresh(c1);
@@ -151,7 +221,7 @@ mod tests {
 
         let mut multicast_fired = false;
         for _ in 0..6 {
-            if queue.tick_multicast_beat(c1) {
+            if queue.tick_multicast_beat() {
                 multicast_fired = true;
             }
             if freeze.is_frozen() {

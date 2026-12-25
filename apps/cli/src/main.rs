@@ -1,11 +1,17 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
-    CombatReplaySimulator, SimConfig, verify_otfr_file, verify_otfr_file_with_catalog,
+    CombatReplaySimulator, Estimate, Fixture, GameQuirk, QuirkSet, SimConfig, simulate_seeds,
+    verify_otfr_file, verify_otfr_file_with_catalog,
 };
-use oakentower_otfr::{ReplaySimulator, diff_outcome, read_fixture_from_path, validate_fixture};
+use oakentower_otfr::{
+    CombatFixture, Observed, OutcomeWinner, ReplaySimulator, diff_outcome, read_fixture_from_path,
+    validate_fixture,
+};
+
+const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -21,9 +27,13 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("replay") => run_replay(&args[1..]),
+        Some("--list-quirks") => {
+            list_quirks();
+            ExitCode::SUCCESS
+        }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  oaken-rs replay <file.otfr> [--data-dir <dir>] [--tol <f64>]"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -35,6 +45,9 @@ fn run_replay(args: &[String]) -> ExitCode {
     let mut data_dir: Option<PathBuf> = None;
     let mut float_tol: f64 = 1e-6;
     let mut outcome_only = false;
+    let mut seeds: u32 = 1;
+    let mut start_seed: Option<u32> = None;
+    let mut quirks = QuirkSet::default();
 
     let mut i = 0;
     while i < args.len() {
@@ -61,8 +74,39 @@ fn run_replay(args: &[String]) -> ExitCode {
                     }
                 }
             }
+            "--list-quirks" => {
+                list_quirks();
+                return ExitCode::SUCCESS;
+            }
+            "--without-quirk" => {
+                i += 1;
+                let Some(slug) = args.get(i) else {
+                    eprintln!("error: missing value for --without-quirk");
+                    return ExitCode::from(2);
+                };
+                let Some(quirk) = GameQuirk::from_slug(slug) else {
+                    eprintln!("error: unknown quirk '{slug}', see --list-quirks");
+                    return ExitCode::from(2);
+                };
+                quirks = quirks.without(quirk);
+            }
             "--outcome-only" => {
                 outcome_only = true;
+            }
+            flag @ ("--seeds" | "--start-seed") => {
+                i += 1;
+                let Some(value) = args.get(i).and_then(|v| v.parse::<u32>().ok()) else {
+                    eprintln!("error: {flag} needs a whole number");
+                    return ExitCode::from(2);
+                };
+                if flag == "--start-seed" {
+                    start_seed = Some(value);
+                } else if value == 0 {
+                    eprintln!("error: --seeds must be at least 1");
+                    return ExitCode::from(2);
+                } else {
+                    seeds = value;
+                }
             }
             flag if flag.starts_with('-') => {
                 eprintln!("error: unknown flag '{flag}'");
@@ -80,9 +124,7 @@ fn run_replay(args: &[String]) -> ExitCode {
     }
 
     let Some(path) = fixture_path else {
-        eprintln!(
-            "Usage: oaken-rs replay <file.otfr> [--data-dir <dir>] [--tol <f64>] [--outcome-only]"
-        );
+        eprintln!("Usage: {REPLAY_USAGE}");
         return ExitCode::from(2);
     };
 
@@ -100,26 +142,25 @@ fn run_replay(args: &[String]) -> ExitCode {
         None => None,
     };
 
-    let config = SimConfig::default();
-    if outcome_only {
-        let fixture = match read_fixture_from_path(&path) {
-            Ok(f) => f,
+    let config = SimConfig {
+        quirks,
+        ..SimConfig::default()
+    };
+    let is_json = path.extension().is_some_and(|ext| ext == "json");
+    // JSON fixtures hold no events to compare.
+    if outcome_only || is_json || seeds > 1 || start_seed.is_some() {
+        let fixture = match load_fight(&path, is_json, catalog.as_ref()) {
+            Ok(fixture) => fixture,
             Err(err) => {
-                eprintln!("error: decode failed for '{}': {err}", path.display());
+                eprintln!("error: {}: {err}", path.display());
                 return ExitCode::FAILURE;
             }
         };
-        if let Err(issues) = validate_fixture(&fixture) {
-            let joined = issues
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join("; ");
-            eprintln!(
-                "error: validation failed for '{}': {joined}",
-                path.display()
-            );
-            return ExitCode::FAILURE;
+        if seeds > 1 || start_seed.is_some() {
+            let start_seed = start_seed
+                .or(fixture.initial.prng.saved_seed.into_option())
+                .unwrap_or(0);
+            return report_seeds(&fixture, catalog.as_ref(), config, start_seed, seeds);
         }
         let mut sim = CombatReplaySimulator {
             catalog: catalog.as_ref(),
@@ -182,4 +223,103 @@ fn run_replay(args: &[String]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Prints every game quirk the simulator reproduces.
+fn list_quirks() {
+    for quirk in GameQuirk::ALL {
+        let info = quirk.info();
+        println!("{} (confirmed in {})", info.slug, info.confirmed_in);
+        println!("  current:  {}", info.current);
+        println!("  intended: {}", info.intended);
+    }
+}
+
+fn load_fight(
+    path: &Path,
+    is_json: bool,
+    catalog: Option<&TypedItemCatalog>,
+) -> Result<CombatFixture, String> {
+    if is_json {
+        let fixture = Fixture::from_path(path)?;
+        let mut fight = match catalog {
+            Some(catalog) => fixture.to_otfr_fixture_with_catalog(catalog)?,
+            None => fixture.to_otfr_fixture()?,
+        };
+        let room_speed = f64::from(fight.initial.room_speed);
+        let final_tick = fixture
+            .duration_sec
+            .map(|s| (s * room_speed).round() as u32);
+        fight.outcome.final_tick = Observed::from_option(final_tick);
+        return Ok(fight);
+    }
+    let fixture = read_fixture_from_path(path).map_err(|err| format!("decode failed: {err}"))?;
+    validate_fixture(&fixture).map_err(|issues| {
+        let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
+        format!("validation failed: {}", issues.join("; "))
+    })?;
+    Ok(fixture)
+}
+
+/// Prints the average result over several seeds next to the recorded one.
+fn report_seeds(
+    fight: &CombatFixture,
+    catalog: Option<&TypedItemCatalog>,
+    config: SimConfig,
+    start_seed: u32,
+    seeds: u32,
+) -> ExitCode {
+    let summary = match simulate_seeds(&fight.initial, catalog, config, start_seed, seeds) {
+        Ok(summary) => summary,
+        Err(err) => {
+            eprintln!("error: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let recorded = &fight.outcome;
+    let hp = |value: Observed<f64>| value.into_option().map(|hp| hp.max(0.0));
+    let win = |side| {
+        let winner = recorded.winner.into_option()?;
+        Some(if winner == side { 100.0 } else { 0.0 })
+    };
+    let percent = |rate: Estimate| Estimate {
+        mean: rate.mean * 100.0,
+        std_dev: rate.std_dev * 100.0,
+        std_error: rate.std_error * 100.0,
+    };
+    let room_speed = f64::from(fight.initial.room_speed);
+    let seconds = recorded
+        .final_tick
+        .into_option()
+        .map(|t| f64::from(t) / room_speed);
+    let rows = [
+        (
+            "player_win_%",
+            percent(summary.player_win_rate),
+            win(OutcomeWinner::Player),
+        ),
+        (
+            "opponent_win_%",
+            percent(summary.opponent_win_rate),
+            win(OutcomeWinner::Opponent),
+        ),
+        ("player_hp", summary.player_hp, hp(recorded.player_hp)),
+        ("opponent_hp", summary.opponent_hp, hp(recorded.opponent_hp)),
+        ("player_dps", summary.player_dps, None),
+        ("opponent_dps", summary.opponent_dps, None),
+        ("seconds", summary.seconds, seconds),
+    ];
+    println!("fights={seeds} start_seed={start_seed}");
+    println!(
+        "{:<15}{:>12}{:>12}{:>12}{:>12}",
+        "", "mean", "std_dev", "std_error", "recorded"
+    );
+    for (name, value, recorded) in rows {
+        let recorded = recorded.map_or_else(|| "-".to_owned(), |v| format!("{v:.2}"));
+        println!(
+            "{name:<15}{:>12.2}{:>12.2}{:>12.2}{recorded:>12}",
+            value.mean, value.std_dev, value.std_error
+        );
+    }
+    ExitCode::SUCCESS
 }

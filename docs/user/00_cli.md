@@ -33,16 +33,62 @@ roll. The command does not select an item or apply lucky rerolls.
 ## Replay a fight record
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- replay <file.otfr> [--data-dir <dir>] [--tol <f64>] [--outcome-only]
+cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
 ```
 
-Replays a binary [`.otfr` fight record](../internals/02_otfr.md) against the
-combat simulator and reports any differences:
+Replays a binary [`.otfr` fight record](../internals/02_otfr.md) or a JSON
+[PvP fixture](../internals/03_fixtures.md) in the combat simulator and reports
+any differences. JSON fixtures contain no events, so only their final outcome
+is compared.
 
 - `--data-dir <dir>`: Path to a local `oakentower-data` checkout for loading
   item metadata.
 - `--tol <f64>`: Floating-point comparison tolerance.
 - `--outcome-only`: Compare only the final outcome instead of per-tick events.
+- `--seeds <n>`: Simulate the fight with `n` different seeds and print averages
+  (default 1). See [Average over several seeds](#average-over-several-seeds).
+- `--start-seed <seed>`: First seed to use. Defaults to the recorded seed, or 0
+  if none was recorded. Passing this flag prints the table even when `--seeds` is 1.
+- `--without-quirk <slug>`: Simulate without one [game quirk](#game-quirks).
+  Repeat the option to turn off several.
 
 Raw binary `.otfr` captures are used for internal validation and are not
 published in this repository.
+
+### Average over several seeds
+
+Critical hits and other random effects depend on the seed. If the seed of a
+fight is unknown, a single simulation can differ from the recording by chance.
+Use `--seeds` to see the range of likely results:
+
+```sh
+cargo run --release -p oakentower-cli --bin oaken-rs -- replay data/fixtures/fight_13.json --seeds 200
+```
+
+The command uses consecutive seeds beginning with the start seed, so the same
+arguments always give the same table:
+
+- Rows: win rates, remaining HP and damage per second (DPS) of both towers, and
+  the length of the fight in seconds. Draws do not count as a win for either tower.
+- `mean`: average over all simulated fights.
+- `std_dev`: how much single fights vary around the mean.
+- `std_error`: how uncertain the mean is. More seeds make it smaller.
+- `recorded`: the observed result, or `-` if it was not recorded.
+
+A recorded value several `std_dev` away from the mean is unlikely to be due
+to chance and points to an inaccurate simulation. This mode exits successfully even if
+the results differ. In Rust, call `oakentower_combat::simulate_seeds`.
+
+### Game quirks
+
+The simulator reproduces behavior of the current game that looks unintended,
+such as projectiles that do not get faster at 2x speed. List these quirks with:
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- --list-quirks
+```
+
+Each entry shows the slug, the current behavior, the behavior that was probably
+intended, and the last game version in which the quirk was confirmed. All quirks
+are active by default. Use `--without-quirk <slug>` to see how a fight would go
+without one. To add or remove a quirk, see [Game quirks](../internals/04_quirks.md).

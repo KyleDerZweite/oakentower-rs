@@ -42,6 +42,8 @@ pub struct ItemDef {
     pub tags: Vec<String>,
     /// Packs the item belongs to, e.g. `Dark` or `Moon`.
     pub packs: Vec<String>,
+    /// Shop rarity, e.g. `Common`. Empty if the record names none.
+    pub rarity: String,
     pub intrinsic_lifesteal: bool,
     pub has_start_of_combat: bool,
     pub projectile: Option<ProjectileDescriptor>,

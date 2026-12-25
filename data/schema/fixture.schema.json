@@ -71,6 +71,16 @@
           "type": ["number", "null"],
           "minimum": 0
         },
+        "shock_damage": {
+          "description": "Total damage of each Shock trigger this side causes.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "level": {
+          "description": "Level of the tower.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
         "perks": {
           "type": "array",
           "items": {
@@ -93,8 +103,10 @@
       "additionalProperties": false,
       "properties": {
         "slot_index": {
+          "description": "0 top left, 1 top right, 2 middle left, 3 middle right, 4 bottom left, 5 bottom right.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 5
         },
         "slot_kind": {
           "type": ["string", "null"]
@@ -136,6 +148,11 @@
           "minimum": 0
         },
         "crit_percent": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "buy_price": {
+          "description": "Purchase price of the item.",
           "type": ["number", "null"],
           "minimum": 0
         },

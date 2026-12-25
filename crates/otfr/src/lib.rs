@@ -1,12 +1,15 @@
+pub mod board;
 pub mod diff;
 pub mod format;
 pub mod metadata;
 pub mod reader;
 pub mod record;
 pub mod replay;
-pub mod rotation;
 pub mod validation;
 
+pub use board::{
+    BoardSnapshot, EncounterChoice, ItemSnapshot, NumericTag, RecordedStats, SlotSnapshot,
+};
 pub use diff::{Divergence, diff_events, diff_fixtures, diff_outcome};
 pub use format::{
     BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, MAX_COLLECTION_LEN, MAX_SECTION_LEN,
@@ -16,17 +19,17 @@ pub use format::{
 pub use metadata::{BuildHeader, CaptureSource, Observed};
 pub use reader::{decode_fixture, read_fixture, read_fixture_from_path};
 pub use record::{
-    BoardSnapshot, CombatEvent, CombatFixture, EventKind, EventPhase, FinalState, InitialState,
-    ItemSnapshot, NumericTag, OutcomeWinner, PrngSnapshot, Side, SlotSnapshot, VitalSnapshot,
-    encode_fixture, write_fixture, write_fixture_to_path,
+    CombatEvent, CombatFixture, EventKind, EventPhase, FinalState, InitialState, OutcomeWinner,
+    PrngSnapshot, Side, VitalSnapshot, encode_fixture, write_fixture, write_fixture_to_path,
 };
 pub use replay::{ReplayOutput, ReplaySimulator, ReplaySummary, verify_replay};
-pub use rotation::ROTATION_TAG;
 pub use validation::{ValidationIssue, validate_fixture};
 
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;
+
+    use oakentower_model::Rotation;
 
     use super::*;
 
@@ -35,41 +38,48 @@ mod tests {
             hp,
             max_hp: hp,
             shield: 5.0,
+            level: Observed::Observed(6),
+            shock_damage: Observed::Observed(25.0),
             slots: vec![
                 SlotSnapshot {
                     index: 0,
-                    slot_kind: "weapon".to_owned(),
+                    slot_kind: Observed::Observed("damage".to_owned()),
+                    stat: Observed::Observed(11.0),
                     position: Observed::Observed((120.5, 240.0)),
                 },
                 SlotSnapshot {
                     index: 1,
-                    slot_kind: "passive".to_owned(),
-                    position: Observed::Unavailable,
+                    ..SlotSnapshot::default()
                 },
             ],
-            items: vec![ItemSnapshot {
-                instance_id: item_id,
-                slug: slug.to_owned(),
-                slot_index: 0,
-                tier: 2,
-                cooldown: 1.5,
-                base_cooldown: 2.0,
-                damage: 14.0,
-                crit_percent: 25.0,
-                position: Observed::Observed((120.5, 240.0)),
-                extra_tags: vec![
-                    NumericTag {
-                        key: "multicast".to_owned(),
-                        value: 1.0,
-                    },
-                    NumericTag {
-                        key: "poison_stacks".to_owned(),
-                        value: 3.0,
-                    },
-                ],
-            }],
-            perks: vec!["sharp_edges".to_owned()],
-            potions: vec!["healing_flask".to_owned()],
+            items: vec![
+                ItemSnapshot {
+                    instance_id: item_id,
+                    slug: slug.to_owned(),
+                    slot_index: 0,
+                    tier: 2,
+                    cooldown: 1.5,
+                    base_cooldown: 2.0,
+                    damage: 14.0,
+                    crit_percent: 25.0,
+                    position: Observed::Observed((120.5, 240.0)),
+                    rotation: Observed::Observed(Rotation::Left),
+                    granted_tags: Observed::Observed(vec!["Sword".to_owned()]),
+                    ..ItemSnapshot::default()
+                }
+                .with_stats([
+                    ("multicast", 1.0),
+                    ("poison", 3.0),
+                    ("projectile_speed", 18.0),
+                ]),
+            ],
+            encounters: Observed::Observed(vec![
+                EncounterChoice {
+                    day: Observed::Observed(3),
+                    slug: "perk4".to_owned(),
+                },
+                EncounterChoice::new("priest1"),
+            ]),
         }
     }
 
@@ -108,6 +118,7 @@ mod tests {
                 speedup: 1,
                 day: Observed::Observed(4),
                 encounter_kind: Observed::Observed("pvp".to_owned()),
+                packs: Observed::Observed(vec!["fairy".to_owned(), "moon".to_owned()]),
                 prng: PrngSnapshot {
                     words: Observed::Observed(prng_words),
                     cursor: Observed::Observed(3),
@@ -389,6 +400,36 @@ mod tests {
     }
 
     #[test]
+    fn stats_use_their_field_and_other_keys_an_extra_tag() {
+        let mut item = ItemSnapshot::default();
+        for key in RecordedStats::KEYS {
+            assert_eq!(item.stat(key), Observed::Unavailable, "{key}");
+            item.set_stat(key, 0.0);
+            assert_eq!(item.stat(key), Observed::Observed(0.0), "{key}");
+        }
+        assert!(item.extra_tags.is_empty());
+
+        item.set_stat("projectile_speed", 18.0);
+        item.set_stat("projectile_speed", 20.0);
+        assert_eq!(item.stat("projectile_speed"), Observed::Observed(20.0));
+        assert_eq!(item.extra_tags.len(), 1);
+        assert_eq!(item.stat("projectile_scale"), Observed::Unavailable);
+    }
+
+    #[test]
+    fn perks_are_the_numbered_encounter_choices() {
+        let mut board = sample_board(100.0, 1, "iron_sword");
+        assert_eq!(board.perks().collect::<Vec<_>>(), ["perk4"]);
+        assert!(board.has_encounter("Perk4"));
+        assert!(board.has_encounter("priest1"));
+        assert!(!board.has_encounter("perk"));
+
+        board.encounters = Observed::Unavailable;
+        assert_eq!(board.perks().count(), 0);
+        assert!(!board.has_encounter("perk4"));
+    }
+
+    #[test]
     fn rejects_corruption_and_checksum_mismatch() {
         let fixture = sample_fixture();
         let encoded = encode_fixture(&fixture).expect("encode");
@@ -460,9 +501,11 @@ mod tests {
         fixture.initial.prng.cursor = Observed::Observed(16);
         fixture.initial.player.slots.push(SlotSnapshot {
             index: 0,
-            slot_kind: "duplicate".to_owned(),
-            position: Observed::Unavailable,
+            stat: Observed::Observed(f64::INFINITY),
+            ..SlotSnapshot::default()
         });
+        fixture.initial.player.items[0].set_stat("heal", f64::NAN);
+        fixture.initial.player.shock_damage = Observed::Observed(-1.0);
         fixture.events[2].tick = fixture.events[1].tick;
         fixture.events[2].order = fixture.events[1].order; // duplicate (tick, order)
         fixture.events[3].prng_cursor = Observed::Observed(20);
@@ -476,6 +519,9 @@ mod tests {
         assert!(fields.contains(&"initial.speedup"));
         assert!(fields.contains(&"initial.prng.cursor"));
         assert!(fields.contains(&"initial.player.slots[2].index"));
+        assert!(fields.contains(&"initial.player.slots[2].stat"));
+        assert!(fields.contains(&"initial.player.items[0].stats.heal"));
+        assert!(fields.contains(&"initial.player.shock_damage"));
         assert!(fields.contains(&"events[2]"));
         assert!(fields.contains(&"events[3].prng_cursor"));
         assert!(fields.contains(&"outcome.final_tick"));
@@ -586,5 +632,21 @@ mod tests {
         assert_eq!(div.field, "events[3].kind.damage");
         assert_eq!(div.expected, "14");
         assert_eq!(div.actual, "16");
+    }
+
+    #[test]
+    fn validation_rejects_slot_indices_above_5() {
+        let mut fixture = sample_fixture();
+        fixture.initial.opponent.slots[0].index = 7;
+        fixture.initial.opponent.items[0].slot_index = 7;
+        let issues = validate_fixture(&fixture).expect_err("expected validation errors");
+        let fields: Vec<&str> = issues.iter().map(|issue| issue.field.as_str()).collect();
+        assert_eq!(
+            fields,
+            [
+                "initial.opponent.slots[0].index",
+                "initial.opponent.items[0].slot_index"
+            ]
+        );
     }
 }

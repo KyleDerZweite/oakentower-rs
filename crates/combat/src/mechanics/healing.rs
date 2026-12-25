@@ -14,14 +14,9 @@ pub fn clamp_hp_upper(health: &mut Health, max_hp: f64) -> f64 {
     health.hp
 }
 
-/// Computes lifesteal healing amount.
-pub fn lifesteal_amount(damage_dealt: f64, bonus: f64) -> f64 {
-    ((damage_dealt + bonus) / 2.0).ceil()
-}
-
-/// Number of retrigger casts for Crimson Amulet at `star`.
-pub fn crimson_amulet_triggers(star: u8) -> u32 {
-    u32::from(star.min(3)) + 1
+/// Lifesteal heals for half of a hit's damage, including its Bleed bonus, rounded up.
+pub fn lifesteal_amount(damage_dealt: f64) -> f64 {
+    (damage_dealt / 2.0).ceil()
 }
 
 #[cfg(test)]
@@ -58,18 +53,9 @@ mod tests {
 
     #[test]
     fn lifesteal_rounds_up_with_ceil() {
-        assert_eq!(lifesteal_amount(0.0, 0.0), 0.0);
-        assert_eq!(lifesteal_amount(1.0, 0.0), 1.0);
-        assert_eq!(lifesteal_amount(4.0, 2.0), 3.0);
-        assert_eq!(lifesteal_amount(5.0, 2.0), 4.0);
-        assert_eq!(lifesteal_amount(11.0, 0.0), 6.0);
-    }
-
-    #[test]
-    fn crimson_amulet_trigger_counts_by_star() {
-        assert_eq!(crimson_amulet_triggers(0), 1);
-        assert_eq!(crimson_amulet_triggers(1), 2);
-        assert_eq!(crimson_amulet_triggers(2), 3);
-        assert_eq!(crimson_amulet_triggers(3), 4);
+        assert_eq!(lifesteal_amount(0.0), 0.0);
+        assert_eq!(lifesteal_amount(1.0), 1.0);
+        assert_eq!(lifesteal_amount(10.0), 5.0);
+        assert_eq!(lifesteal_amount(11.0), 6.0);
     }
 }

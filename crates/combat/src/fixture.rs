@@ -9,9 +9,10 @@ use std::fs;
 use std::path::Path;
 
 use oakentower_catalog::TypedItemCatalog;
+use oakentower_model::SLOT_COUNT;
 use oakentower_otfr::{
-    BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, FinalState, InitialState,
-    ItemSnapshot, NumericTag, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
+    BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EncounterChoice, FinalState,
+    InitialState, ItemSnapshot, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
     ReplaySummary, SlotSnapshot, diff_outcome,
 };
 use serde::{Deserialize, Serialize};
@@ -78,6 +79,9 @@ pub struct FixtureItem {
     pub damage: Option<f64>,
     #[serde(default)]
     pub crit_percent: Option<f64>,
+    /// Price the item is bought for. Midas' Goblet needs it.
+    #[serde(default)]
+    pub buy_price: Option<f64>,
     #[serde(default)]
     pub debuffs: Option<BTreeMap<String, f64>>,
 }
@@ -117,6 +121,12 @@ pub struct FixtureSide {
     pub end_hp: f64,
     #[serde(default)]
     pub end_shield: Option<f64>,
+    /// Damage of each Shock trigger this side causes.
+    #[serde(default)]
+    pub shock_damage: Option<f64>,
+    /// Level of the tower. Moon Knife needs it.
+    #[serde(default)]
+    pub level: Option<u16>,
     #[serde(default)]
     pub perks: Vec<String>,
     pub slots: Vec<FixtureSlot>,
@@ -239,6 +249,7 @@ impl Fixture {
                 speedup: self.meta.speedup.unwrap_or(1),
                 day: Observed::from_option(self.meta.day),
                 encounter_kind: Observed::Observed("pvp".to_owned()),
+                packs: Observed::Unavailable,
                 prng,
                 player: player_board,
                 opponent: opponent_board,
@@ -264,8 +275,23 @@ fn validate_side(name: &str, side: &FixtureSide) -> Result<(), String> {
     if side.end_shield.is_some_and(|v| v < 0.0) {
         return Err(format!("{name}.end_shield must be non-negative"));
     }
+    if side.shock_damage.is_some_and(|v| v < 0.0) {
+        return Err(format!("{name}.shock_damage must be non-negative"));
+    }
     for slot in &side.slots {
+        if slot.slot_index >= SLOT_COUNT {
+            return Err(format!(
+                "{name}: slot_index {} is out of range (expected 0..=5)",
+                slot.slot_index
+            ));
+        }
         if let Some(item) = &slot.item {
+            if item.buy_price.is_some_and(|v| v < 0.0) {
+                return Err(format!(
+                    "{name}.slots[{}].item.buy_price must be non-negative",
+                    slot.slot_index
+                ));
+            }
             if !(1..=4).contains(&item.tier) {
                 return Err(format!(
                     "{name}.slots[{}].item.tier {} is out of range (expected 1..=4)",
@@ -320,27 +346,13 @@ fn side_to_board(
     for slot in &side.slots {
         slots.push(SlotSnapshot {
             index: slot.slot_index,
-            slot_kind: slot
-                .slot_kind
-                .clone()
-                .unwrap_or_else(|| "normal".to_owned()),
-            position: Observed::Unavailable,
+            slot_kind: Observed::from_option(slot.slot_kind.clone()),
+            ..SlotSnapshot::default()
         });
 
         if let Some(item) = &slot.item {
             let instance_id = *next_instance_id;
             *next_instance_id += 1;
-
-            let mut extra_tags = Vec::new();
-            if let Some(debuffs) = &item.debuffs {
-                for (name, &value) in debuffs {
-                    // Match the simulator's extra-tag stat keys (e.g. "poison", "burn").
-                    extra_tags.push(NumericTag {
-                        key: name.clone(),
-                        value,
-                    });
-                }
-            }
 
             let star_stats = catalog
                 .and_then(|c| c.item_def(&item.slug))
@@ -359,7 +371,7 @@ fn side_to_board(
                 .or_else(|| star_stats.map(|s| s.crit))
                 .unwrap_or(0.0);
 
-            items.push(ItemSnapshot {
+            let mut snapshot = ItemSnapshot {
                 instance_id,
                 slug: item.slug.clone(),
                 slot_index: slot.slot_index,
@@ -368,9 +380,15 @@ fn side_to_board(
                 base_cooldown: cooldown,
                 damage,
                 crit_percent,
-                position: Observed::Unavailable,
-                extra_tags,
-            });
+                ..ItemSnapshot::default()
+            };
+            for (name, &value) in item.debuffs.iter().flatten() {
+                snapshot.set_stat(name, value);
+            }
+            if let Some(price) = item.buy_price {
+                snapshot.set_stat("price", price);
+            }
+            items.push(snapshot);
         }
     }
 
@@ -378,11 +396,11 @@ fn side_to_board(
         hp: side.start_hp,
         max_hp: side.start_hp,
         shield: 0.0,
+        level: side.level.into(),
+        shock_damage: side.shock_damage.into(),
         slots,
         items,
-        // Preserved for recording; perk mechanics are not simulated yet.
-        perks: side.perks.clone(),
-        potions: Vec::new(),
+        encounters: Observed::Observed(side.perks.iter().map(EncounterChoice::new).collect()),
     }
 }
 
@@ -499,14 +517,31 @@ mod tests {
         assert_eq!(otfr.initial.day, Observed::Observed(10));
         assert_eq!(otfr.initial.player.hp, 100.0);
         assert_eq!(otfr.initial.opponent.hp, 100.0);
-        assert_eq!(otfr.initial.opponent.items[0].extra_tags.len(), 1);
-        assert_eq!(otfr.initial.opponent.items[0].extra_tags[0].key, "poison");
+        assert_eq!(
+            otfr.initial.opponent.items[0].stats.poison,
+            Observed::Observed(2.0)
+        );
         assert_eq!(otfr.outcome.player_hp, Observed::Observed(40.0));
         assert_eq!(otfr.outcome.opponent_hp, Observed::Observed(0.0));
         assert_eq!(
             otfr.outcome.winner,
             Observed::Observed(OutcomeWinner::Player)
         );
+    }
+
+    #[test]
+    fn optional_inputs_reach_the_fight() {
+        let json = SAMPLE_JSON
+            .replacen("\"end_shield\": 0", "\"shock_damage\": 25, \"level\": 6", 1)
+            .replacen("\"tier\": 2", "\"tier\": 2, \"buy_price\": 90", 1);
+        let otfr = Fixture::from_json_str(&json)
+            .and_then(|fixture| fixture.to_otfr_fixture())
+            .expect("valid fixture");
+        let (player, opponent) = (&otfr.initial.player, &otfr.initial.opponent);
+        assert_eq!(player.shock_damage, Observed::Observed(25.0));
+        assert_eq!(player.level, Observed::Observed(6));
+        assert_eq!(player.items[0].stats.price, Observed::Observed(90.0));
+        assert_eq!(opponent.shock_damage, Observed::Unavailable);
     }
 
     #[test]
@@ -640,6 +675,14 @@ mod tests {
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
         assert!(Fixture::from_json_str(tier_out_of_range).is_err());
+
+        let seventh_slot = r#"{
+          "schema_version": 1,
+          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "player": { "start_hp": 10, "end_hp": 10, "slots": [{ "slot_index": 6 }] },
+          "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
+        }"#;
+        assert!(Fixture::from_json_str(seventh_slot).is_err());
 
         let zero_day = r#"{
           "schema_version": 1,

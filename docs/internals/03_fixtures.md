@@ -27,9 +27,9 @@ guessed):
 | --- | --- | --- |
 | Metadata | `schema_version` (`1`), `meta.game_version`, `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
 | Top-level outcome | — | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
-| Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks` (stored, not simulated yet) |
+| Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
 | Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `item`, `stats` |
-| Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `cooldown`, `damage`, `crit_percent`, `debuffs` |
+| Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `cooldown`, `damage`, `crit_percent`, `buy_price`, `debuffs` |
 | Post-fight item `stats` | — | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
 
 ## Example
@@ -113,12 +113,19 @@ fixture into an `oakentower_otfr::CombatFixture`:
   `prng` stays `Observed::Unavailable` (replayed with the simulator's default
   seed unless `strict_unavailable` rejects it). Exact PRNG state belongs in
   binary `.otfr` captures.
+  To compare a fixture with many seeds, see
+  [Average over several seeds](../user/00_cli.md#average-over-several-seeds).
 - `player` and `opponent` map `start_hp` to `BoardSnapshot.hp` and `max_hp`,
   and `end_hp` / `end_shield` / `winner` to `FinalState`.
-- Item `debuffs` are attached as numeric `extra_tags` using the same stat key
-  (e.g. `poison`, `burn`).
-- `perks` are preserved in `BoardSnapshot.perks` but not applied by the
-  simulator yet.
+- Item `debuffs` set the item `stats` of the same name (e.g. `poison`, `burn`).
+  Other names are stored as `extra_tags`.
+- `perks` become `BoardSnapshot.encounters` without a day. The simulator applies
+  Chosen (`perk4`), Turtle (`perk6`) and Electric (`perk12`, +5 Shock damage from
+  day 3 onward).
+- `shock_damage`, `level` and `buy_price` fill the
+  [fields](./02_otfr.md#starting-state) `shock_damage`, `level` and `price`. A
+  recorded `shock_damage` is the total and replaces both the default of 20 and the
+  Electric bonus.
 - `verify_fixture_file()` / `verify_fixture()` run the simulator with
   the supplied `SimConfig` (including its `strict_unavailable` setting) and
   diff the observed `FinalState` (`end_hp`, and optional `end_shield` /

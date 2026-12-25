@@ -1,9 +1,12 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use oakentower_model::SLOT_COUNT;
+
+use crate::board::{BoardSnapshot, RecordedStats};
 use crate::format::OTFR_FORMAT_VERSION;
 use crate::metadata::Observed;
-use crate::record::{BoardSnapshot, CombatFixture, EventKind, VitalSnapshot};
+use crate::record::{CombatFixture, EventKind, VitalSnapshot};
 
 /// Structural or semantic validation issue found in a [`CombatFixture`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -171,14 +174,27 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
         ));
     }
 
+    let shock_field = format!("{prefix}.shock_damage");
+    check_observed_finite(&shock_field, board.shock_damage, issues);
+    if let Observed::Observed(damage) = board.shock_damage
+        && damage < 0.0
+    {
+        issues.push(ValidationIssue::new(
+            shock_field,
+            format!("shock_damage must be >= 0, found {damage}"),
+        ));
+    }
+
     let mut seen_slots = HashSet::new();
     for (idx, slot) in board.slots.iter().enumerate() {
+        check_slot(&format!("{prefix}.slots[{idx}].index"), slot.index, issues);
         if !seen_slots.insert(slot.index) {
             issues.push(ValidationIssue::new(
                 format!("{prefix}.slots[{idx}].index"),
                 format!("duplicate slot index {}", slot.index),
             ));
         }
+        check_observed_finite(&format!("{prefix}.slots[{idx}].stat"), slot.stat, issues);
         if let Observed::Observed((x, y)) = slot.position {
             check_finite(&format!("{prefix}.slots[{idx}].position.x"), x, issues);
             check_finite(&format!("{prefix}.slots[{idx}].position.y"), y, issues);
@@ -187,6 +203,11 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
 
     for (idx, item) in board.items.iter().enumerate() {
         let item_prefix = format!("{prefix}.items[{idx}]");
+        check_slot(
+            &format!("{item_prefix}.slot_index"),
+            item.slot_index,
+            issues,
+        );
         check_finite(&format!("{item_prefix}.cooldown"), item.cooldown, issues);
         check_finite(
             &format!("{item_prefix}.base_cooldown"),
@@ -208,6 +229,13 @@ fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Validati
         if let Observed::Observed((x, y)) = item.position {
             check_finite(&format!("{item_prefix}.position.x"), x, issues);
             check_finite(&format!("{item_prefix}.position.y"), y, issues);
+        }
+        for key in RecordedStats::KEYS {
+            check_observed_finite(
+                &format!("{item_prefix}.stats.{key}"),
+                item.stat(key),
+                issues,
+            );
         }
         for (tag_idx, tag) in item.extra_tags.iter().enumerate() {
             check_finite(
@@ -286,6 +314,16 @@ fn validate_event_kind_floats(prefix: &str, kind: &EventKind, issues: &mut Vec<V
         | EventKind::Multicast { .. }
         | EventKind::PrngCheckpoint { .. }
         | EventKind::Death { .. } => {}
+    }
+}
+
+/// Slots count row by row from 0 (top left) to 5 (bottom right) on each side.
+fn check_slot(field: &str, index: u16, issues: &mut Vec<ValidationIssue>) {
+    if index >= SLOT_COUNT {
+        issues.push(ValidationIssue::new(
+            field,
+            format!("slot index must be 0 to 5, found {index}"),
+        ));
     }
 }
 

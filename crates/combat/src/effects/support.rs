@@ -1,5 +1,8 @@
 //! Which item abilities the simulator covers.
 
+use super::cleanse::has_cleanse;
+use super::gift::has_gift;
+use super::reaction::has_reaction;
 use super::self_gain::has_self_gain;
 use super::start_of_combat::has_start_of_combat_effect;
 
@@ -20,8 +23,13 @@ pub enum AbilitySupport {
 pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
     if is_out_of_combat(slug, star) {
         AbilitySupport::OutOfCombat
+    } else if is_incomplete(slug, star) {
+        AbilitySupport::Unmodelled
     } else if has_start_of_combat_effect(slug, star)
         || has_self_gain(slug, star)
+        || has_gift(slug, star)
+        || has_reaction(slug, star)
+        || has_cleanse(slug, star)
         || is_modelled(slug, star)
     {
         AbilitySupport::Modelled
@@ -30,15 +38,32 @@ pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
     }
 }
 
+/// Items with only a part of their combat effect simulated.
+fn is_incomplete(slug: &str, star: u8) -> bool {
+    // They need a buy price and a level, which most callers do not know.
+    match slug {
+        "midas_goblet" => true,
+        "moon_knife" => star >= 3,
+        _ => false,
+    }
+}
+
 fn is_modelled(slug: &str, star: u8) -> bool {
     match slug {
-        "arson_bomb" | "bio_bomb" | "blazing_bull" | "blood_pact" | "bomb_wagon"
-        | "brass_knife" | "chopper" | "cutlass" | "dark_necklace" | "dread" | "dream_catcher"
-        | "elvish_orb" | "fire_orb" | "frozen_jaw" | "how_to_grow" | "launcher"
-        | "lost_fragment" | "midas_diary" | "modern_archery" | "multitool" | "natures_call"
-        | "nightquill" | "red_rose" | "sanguine_blade" | "staff_of_zeus" | "stake"
-        | "time_pendant" | "warhorn" | "wildfire" | "wrench" => true,
-        "crimson_amulet" | "hook" | "log" => star < 3,
+        "arcane_cleaver" | "arcane_mace" | "arcane_orb" | "arson_bomb" | "bio_bomb"
+        | "blazing_bull" | "blood_pact" | "bomb_wagon" | "brass_knife" | "chopper" | "cutlass"
+        | "dark_necklace" | "diamond_axe" | "draconic_spear" | "dragonbone" | "dread"
+        | "dream_catcher" | "elvish_orb" | "executioner" | "fairy_orb" | "fire_orb"
+        | "frog_idol" | "frozen_jaw" | "goobert" | "how_to_grow" | "icicle" | "icy_axe"
+        | "launcher" | "lightning_to_go" | "log" | "lost_fragment" | "midas_diary"
+        | "modern_archery" | "multitool" | "natures_call" | "nightquill" | "novice_blade"
+        | "opal_knife" | "rainbow_rod" | "recharge_rod" | "red_rose" | "runic_shield"
+        | "sanguine_blade" | "sharpsteel" | "silver_lance" | "staff_of_zeus" | "stake"
+        | "tempest" | "time_pendant" | "toxins" | "turnbound_ring" | "warhorn" | "wildfire"
+        | "wrench" => true,
+        "amethyst_bow" | "glass_knife" => star >= 2,
+        "poison_dagger" => star >= 1,
+        "hook" => star < 3,
         _ => false,
     }
 }

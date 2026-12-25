@@ -2,6 +2,7 @@ pub mod activation;
 pub mod cooldown;
 pub mod critical;
 pub mod damage;
+pub mod flight;
 pub mod healing;
 pub mod multicast;
 pub mod overtime;

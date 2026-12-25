@@ -1,10 +1,47 @@
 //! On-trigger item effect dispatcher and unit tests.
 
 use oakentower_otfr::Side;
+use oakentower_rng::draws;
 
+use crate::mechanics::critical::{sapphire_crit_multiplier, scale_crit_value};
+use crate::quirks::GameQuirk;
 use crate::state::CombatState;
+use crate::status::StatusKind;
 
-use super::{self_gain, trigger};
+use super::gain::{ANY_DEBUFF, by_star, give_debuffs_from, give_random_debuffs};
+use super::{cleanse, gift, self_gain, start_of_combat, trigger, type_buffs};
+
+/// Results of an on-trigger ability that the engine applies and records.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct TriggerOutcome {
+    /// Bleed stacks for the enemy.
+    pub bleed: f64,
+    /// Poison stacks for the item's own tower.
+    pub self_poison: f64,
+    /// Extra Poison damage ticks on the enemy.
+    pub poison_triggers: u32,
+    /// Fixed damage of a separate hit after the normal one.
+    pub bonus_damage: f64,
+    /// Separate hits for the Bleed on the enemy.
+    pub bleed_hits: u32,
+    /// Extra Shield for the item's own tower.
+    pub shield: f64,
+    /// Debuffs the item applies again, each with its current stat.
+    pub repeated_debuffs: &'static [StatusKind],
+    /// Lifesteals after the one of the hit.
+    pub extra_lifesteals: u32,
+    /// Damage each of them counts with.
+    pub lifesteal_damage: f64,
+}
+
+/// Shock events each hit of an item causes on the enemy.
+pub fn shock_events_on_hit(slug: &str, star: u8) -> u32 {
+    if slug == "tempest" {
+        by_star(star, [1, 2, 3, 4])
+    } else {
+        0
+    }
+}
 
 /// Applies item-specific on-crit effects (e.g. Hook gold payout).
 pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instance_id: u64) {
@@ -12,40 +49,61 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
         .tower(owner)
         .items
         .iter()
-        .find(|it| it.active && it.instance_id == source_instance_id)
-        .map(|it| (it.slug.clone(), it.tier));
-    let Some((slug, tier)) = found else {
+        .enumerate()
+        .find(|(_, it)| it.active && it.instance_id == source_instance_id)
+        .map(|(idx, it)| (idx, it.slug.clone(), it.tier));
+    let Some((idx, slug, tier)) = found else {
         return;
     };
-    if slug == "hook" {
-        trigger::trigger_hook_crit(state, owner, tier);
+    match slug.as_str() {
+        "hook" => trigger::trigger_hook_crit(state, owner, tier),
+        "sharpsteel" => trigger::trigger_sharpsteel_crit(state, owner, idx, tier),
+        "draconic_spear" => trigger::trigger_draconic_spear_crit(state, owner, idx, tier),
+        _ => {}
+    }
+}
+
+/// Runs the payout of friendly Midas Diaries when a Dagger is cast, before its hit.
+pub fn apply_cast_listeners(state: &mut CombatState, owner: Side, source_idx: usize) {
+    let source = &state.tower(owner).items[source_idx];
+    if !source.active || !source.has_dagger_tag {
+        return;
+    }
+    let diary_tiers: Vec<u8> = state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && it.slug == "midas_diary")
+        .map(|it| it.tier)
+        .collect();
+    for tier in diary_tiers {
+        trigger::trigger_midas_diary(state, owner, tier);
     }
 }
 
 /// Applies item-specific on-trigger effects after the item's primary cast executes.
-pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx: usize) {
-    let (slug, tier, slot_index, has_dagger_tag) = {
+///
+/// `crit_mult` is the cast's Crit multiplier, or `1.0` without a Crit.
+pub fn apply_on_trigger_effect(
+    state: &mut CombatState,
+    owner: Side,
+    source_idx: usize,
+    crit_mult: f64,
+) -> TriggerOutcome {
+    let mut outcome = TriggerOutcome::default();
+    let (slug, tier, slot_index) = {
         let it = &state.tower(owner).items[source_idx];
         if !it.active {
-            return;
+            return outcome;
         }
-        (it.slug.clone(), it.tier, it.slot_index, it.has_dagger_tag)
+        (it.slug.clone(), it.tier, it.slot_index)
     };
 
-    if has_dagger_tag {
-        let diary_tiers: Vec<u8> = state
-            .tower(owner)
-            .items
-            .iter()
-            .filter(|it| it.active && it.slug == "midas_diary")
-            .map(|it| it.tier)
-            .collect();
-        for md_tier in diary_tiers {
-            trigger::trigger_midas_diary(state, owner, md_tier);
-        }
-    }
-
-    self_gain::apply_self_gain(state, owner, source_idx);
+    self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
+    gift::apply_gift(state, owner, source_idx, crit_mult);
+    cleanse::apply_cleanse(state, owner, source_idx);
+    let quirks = state.clock.quirks;
+    let damage = |state: &CombatState| state.tower(owner).items[source_idx].effective_damage();
     match slug.as_str() {
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
@@ -67,8 +125,117 @@ pub fn apply_on_trigger_effect(state: &mut CombatState, owner: Side, source_idx:
         "blood_pact" => trigger::trigger_blood_pact(state, owner, tier),
         "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
         "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
+        "amethyst_bow" if tier >= 2 => {
+            let roll = draws::int_range(&mut state.rng, 1, 10);
+            outcome.bleed = if roll == 10 { 12.0 } else { 0.0 };
+        }
+        "arcane_cleaver" => {
+            // Star 2 never gives Shock.
+            let outcomes = &ANY_DEBUFF[..by_star(tier, [3, 3, 3, 4])];
+            let count = by_star(tier, [0, 0, 2, 4]);
+            give_debuffs_from(state, owner, source_idx, outcomes, count);
+        }
+        "arcane_mace" => {
+            // Star 2 rolls among four outcomes. The last one is Shock, or nothing.
+            let last = if quirks.has(GameQuirk::ArcaneMaceCanGiveNothing) {
+                None
+            } else {
+                ANY_DEBUFF[3]
+            };
+            let outcomes = [ANY_DEBUFF[0], ANY_DEBUFF[1], ANY_DEBUFF[2], last];
+            match tier {
+                0 | 1 => {}
+                2 => give_debuffs_from(state, owner, source_idx, &outcomes, 1),
+                _ => give_random_debuffs(state, owner, source_idx, 2),
+            }
+        }
+        "arcane_orb" => trigger::trigger_arcane_orb(state, owner, source_idx, tier),
+        "fairy_orb" => trigger::trigger_fairy_orb(state, owner, source_idx, tier),
+        "dragonbone" => {
+            let crit = state.tower(owner).items[source_idx].effective_crit();
+            outcome.bonus_damage = crit * by_star(tier, [1.0, 2.0, 3.0, 5.0]);
+        }
+        "dusk_shield" if tier >= 3 => {
+            outcome.shield = start_of_combat::max_hp_share(state, owner);
+        }
+        "glass_knife" if tier >= 3 => {
+            let player_only = quirks.has(GameQuirk::GlassKnifeIgnoresOpponent);
+            if owner == Side::Player || !player_only {
+                trigger::trigger_pass_effects(state, owner);
+            }
+        }
+        "icicle" => trigger::trigger_icicle(state, owner, tier),
+        "icy_axe" => {
+            let casts = by_star(tier, [0, 0, 1, 2]);
+            trigger::trigger_first_cast_again(state, owner, source_idx, casts);
+        }
+        "lightning_to_go" => {
+            outcome.repeated_debuffs = match tier {
+                0 | 1 => &[],
+                2 => &[StatusKind::Shock; 1],
+                _ => &[StatusKind::Shock; 3],
+            };
+        }
+        "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
+        "moon_knife" if tier >= 3 => {
+            let level_of = if quirks.has(GameQuirk::MoonKnifeUsesPlayerLevel) {
+                Side::Player
+            } else {
+                owner
+            };
+            // Nothing without a known level.
+            let level = state.tower(level_of).level.unwrap_or(0.0);
+            state.tower_mut(owner).items[source_idx].base_damage += 2.0 * level;
+        }
+        "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
+        "novice_blade" => trigger::trigger_novice_blade(state, owner, tier),
+        "opal_knife" => {
+            let casts = by_star(tier, [0, 0, 1, 4]);
+            trigger::trigger_first_cast_again(state, owner, source_idx, casts);
+        }
+        "petal_staff" if tier >= 3 => outcome.poison_triggers = 1,
+        "poison_dagger" if tier >= 3 => {
+            outcome.repeated_debuffs = &[
+                StatusKind::Poison,
+                StatusKind::Bleed,
+                StatusKind::Burn,
+                StatusKind::Shock,
+            ];
+        }
+        "frog_idol" => type_buffs::trigger_frog_idol(state, owner, tier),
+        "rainbow_rod" if tier >= 3 => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
+        "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
+        "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
+        "sanguine_blade" if crit_mult > 1.0 => {
+            outcome.extra_lifesteals = by_star(tier, [1, 2, 3, 5]);
+            outcome.lifesteal_damage = scale_crit_value(damage(state), crit_mult);
+        }
+        "silver_lance" => {
+            let deals_15 = quirks.has(GameQuirk::SilverLanceDeals15);
+            let star_two = if deals_15 { 15.0 } else { 10.0 };
+            outcome.bonus_damage = by_star(tier, [0.0, 0.0, star_two, 30.0]);
+        }
+        "snowflakes" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Bleed],
+        "stake" => {
+            let always = quirks.has(GameQuirk::StakeMultipliesWithoutCrit);
+            let mult = if always {
+                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
+            } else {
+                crit_mult
+            };
+            outcome.extra_lifesteals = by_star(tier, [0, 0, 1, 4]);
+            outcome.lifesteal_damage = scale_crit_value(damage(state), mult);
+        }
+        "toxins" => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
+        "trident" => outcome.bleed_hits = by_star(tier, [0, 0, 1, 3]),
+        "venom_ring" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Poison],
+        "whetstone" => {
+            let stones = by_star(tier, [1, 2, 3, 0]);
+            state.tower_mut(owner).items[source_idx].trigger_count += stones;
+        }
         _ => {}
     }
+    outcome
 }
 
 #[cfg(test)]
@@ -78,7 +245,7 @@ mod tests {
     use crate::config::SimConfig;
     use crate::effects::modifier::slot_grid_pos;
     use oakentower_otfr::{
-        BoardSnapshot, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot, SlotSnapshot,
+        BoardSnapshot, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
     };
     use oakentower_rng::Well512;
 
@@ -111,33 +278,24 @@ mod tests {
             base_cooldown: cd,
             damage: dmg,
             crit_percent: crit,
-            position: Observed::Unavailable,
-            extra_tags: tags
-                .into_iter()
-                .map(|(k, v)| NumericTag {
-                    key: k.to_owned(),
-                    value: v,
-                })
-                .collect(),
+            ..ItemSnapshot::default()
         }
+        .with_stats(tags)
     }
 
     fn board(hp: f64, slots: &[u16], items: Vec<ItemSnapshot>) -> BoardSnapshot {
         BoardSnapshot {
             hp,
             max_hp: hp,
-            shield: 0.0,
             slots: slots
                 .iter()
                 .map(|&index| SlotSnapshot {
                     index,
-                    slot_kind: "board".to_owned(),
-                    position: Observed::Unavailable,
+                    ..SlotSnapshot::default()
                 })
                 .collect(),
             items,
-            perks: Vec::new(),
-            potions: Vec::new(),
+            ..BoardSnapshot::default()
         }
     }
 
@@ -147,6 +305,7 @@ mod tests {
             speedup: 2,
             day: Observed::Unavailable,
             encounter_kind: Observed::Unavailable,
+            packs: Observed::Unavailable,
             prng: prng(7),
             player,
             opponent,
@@ -202,20 +361,20 @@ mod tests {
     fn bomb_wagon_refills_bombs_and_triggers_at_star_three() {
         let p = board(
             1000.0,
-            &[7, 8, 9],
+            &[0, 1, 2],
             vec![
-                item(1, "bomb_wagon", 7, 3, 5.0, 0.0, 0.0, vec![("charges", 3.0)]),
+                item(1, "bomb_wagon", 0, 3, 5.0, 0.0, 0.0, vec![("charges", 3.0)]),
                 item(
                     2,
                     "heavy_bomb",
-                    8,
+                    1,
                     3,
                     5.0,
                     100.0,
                     0.0,
                     vec![("charges", 0.0)],
                 ),
-                item(3, "cannon", 9, 1, 5.0, 10.0, 0.0, vec![("charges", 0.0)]),
+                item(3, "cannon", 2, 1, 5.0, 10.0, 0.0, vec![("charges", 0.0)]),
             ],
         );
         let mut state = make_state(board(1000.0, &[], vec![]), p);
@@ -225,7 +384,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "bomb_wagon")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
@@ -243,7 +402,7 @@ mod tests {
         assert!(!bomb.cast_queue.is_armed());
 
         state.opponent.items[wagon_idx].tier = 3;
-        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
@@ -277,7 +436,7 @@ mod tests {
                 .items
                 .iter()
                 .position(|it| it.slug == "launcher");
-            apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap());
+            apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap(), 1.0);
             let hit: Vec<_> = (state.player.items.iter())
                 .filter(|it| it.cast_queue.is_armed())
                 .collect();
@@ -318,7 +477,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "launcher")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, launcher_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, launcher_idx, 1.0);
         let bow = state
             .player
             .items
@@ -353,8 +512,8 @@ mod tests {
             .iter()
             .position(|i| i.slug == "warhorn")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
-        apply_on_trigger_effect(&mut state, Side::Player, horn_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
+        apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
         let bow = state
             .player
             .items
@@ -368,10 +527,10 @@ mod tests {
     fn time_pendant_reduces_cooldown_below_on_opponent_slots() {
         let o = board(
             1000.0,
-            &[8, 10],
+            &[1, 3],
             vec![
-                item(1, "time_pendant", 8, 1, 2.0, 0.0, 0.0, vec![]),
-                item(2, "staff_of_zeus", 10, 1, 5.0, 0.0, 0.0, vec![]),
+                item(1, "time_pendant", 1, 1, 2.0, 0.0, 0.0, vec![]),
+                item(2, "staff_of_zeus", 3, 1, 5.0, 0.0, 0.0, vec![]),
             ],
         );
         let mut state = make_state(board(1000.0, &[], vec![]), o);
@@ -389,7 +548,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "time_pendant")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx, 1.0);
         let staff_after = state
             .opponent
             .items
@@ -425,7 +584,7 @@ mod tests {
             .iter()
             .position(|i| i.slug == "dream_catcher")
             .unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         let staff = &state.player.items[target_idx];
         assert_eq!(staff.base_cooldown, 1.0);
         // One second of game time takes 30 ticks at 2x.
@@ -434,7 +593,7 @@ mod tests {
 
         // An item that already has a one second cooldown is not restarted.
         state.player.items[target_idx].cooldown_timer = Some(2.0);
-        apply_on_trigger_effect(&mut state, Side::Player, dc_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         assert_eq!(state.player.items[target_idx].cooldown_timer, Some(2.0));
     }
 
@@ -458,7 +617,7 @@ mod tests {
         let before_base = state.player.items[lf_idx].base_cooldown;
         let before_active = state.player.items[lf_idx].active_cooldown;
         let before_timer = state.player.items[lf_idx].cooldown_timer.unwrap();
-        apply_on_trigger_effect(&mut state, Side::Player, lf_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, lf_idx, 1.0);
         let lf = &state.player.items[lf_idx];
         assert_eq!(lf.base_cooldown, before_base);
         assert!((lf.active_cooldown - before_active - 2.0).abs() < 1e-9);
@@ -491,7 +650,7 @@ mod tests {
             .position(|i| i.slug == "elvish_orb")
             .unwrap();
         state.player.items[orb_idx].multicast_bonus = 2;
-        apply_on_trigger_effect(&mut state, Side::Player, orb_idx);
+        apply_on_trigger_effect(&mut state, Side::Player, orb_idx, 1.0);
         assert_eq!(state.player.items[orb_idx].base_multicast, 0);
         assert_eq!(state.player.items[orb_idx].multicast_bonus, 0);
     }
@@ -522,6 +681,7 @@ mod tests {
                 speedup: 2,
                 day: Observed::Unavailable,
                 encounter_kind: Observed::Unavailable,
+                packs: Observed::Unavailable,
                 prng: prng(7),
                 player: p,
                 opponent: o,
@@ -565,6 +725,7 @@ mod tests {
                 speedup: 2,
                 day: Observed::Unavailable,
                 encounter_kind: Observed::Unavailable,
+                packs: Observed::Unavailable,
                 prng: prng(7),
                 player: p,
                 opponent: o,
@@ -574,7 +735,9 @@ mod tests {
         )
         .expect("engine builds")
         .state;
-        state.opponent.items[2].has_dagger_tag = true;
+        for it in &mut state.opponent.items {
+            it.has_dagger_tag = it.slug == "brass_knife";
+        }
 
         let cutlass_idx = state
             .opponent
@@ -608,16 +771,18 @@ mod tests {
 
         // Brass Knife (tier 2 / star 1) trigger pays +8 gold (and triggers Midas Diary +2 gold):
         // Cutlass gains 4 * (8 + 2) = +40 -> 148.
-        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        apply_cast_listeners(&mut state, Side::Opponent, bk_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 148.0);
 
         // Second Brass Knife trigger pays +7 gold (and Midas Diary +2 gold):
         // Cutlass gains 4 * (7 + 2) = +36 -> 184.
-        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx);
+        apply_cast_listeners(&mut state, Side::Opponent, bk_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 184.0);
 
         // Midas Diary own trigger pays +2 gold -> Cutlass gains 4 * 2 = +8 -> 192.
-        apply_on_trigger_effect(&mut state, Side::Opponent, md_idx);
+        apply_on_trigger_effect(&mut state, Side::Opponent, md_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 192.0);
     }
 }

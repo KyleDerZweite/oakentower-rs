@@ -3,10 +3,15 @@
 use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
+use crate::mechanics::cooldown::restart_cooldown_timer;
+use crate::mechanics::critical::{opening_growth_multiplier, sapphire_crit_multiplier};
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
+use crate::timeline::tick::Clock;
 
+use super::gain::{by_star, give_random_debuffs};
 use super::modifier::find_facing_item;
-use super::trigger;
+use super::{trigger, type_buffs};
 
 /// Tower-level results of one Start-of-Combat execution. The engine applies and records these.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -22,15 +27,17 @@ pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
     match slug {
         "astral_hammer" | "astralis" | "bat_wing" | "black_rose" | "cursed_shield"
         | "cursed_tiara" | "dark_orb" | "decay" | "dusk_shield" | "eclipse" | "emerald_sword"
-        | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "outdoor_knife"
-        | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon" | "the_pyramid"
-        | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
-        "chopper" => star < 3,
+        | "high_blade" | "marrow" | "midas_goblet" | "molten_core" | "moonveil" | "nightfall"
+        | "nightquill" | "outdoor_knife" | "refined_bow" | "soulsplitter" | "spikey_mace"
+        | "talon" | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => {
+            true
+        }
+        "chopper" | "rainbow_rod" => star < 3,
         "molten_bow" => star == 2,
         "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
         | "refined_spear" | "regular_bow" | "snowflakes" | "solaris" | "sturdy_shield"
         | "topaz_spear" => star >= 2,
-        "a_thousand_cuts" | "bulwark" | "stormguard" => star >= 3,
+        "a_thousand_cuts" | "bulwark" | "kingslayer" | "stormguard" => star >= 3,
         _ => false,
     }
 }
@@ -40,28 +47,36 @@ pub fn repeats_on_trigger(slug: &str, star: u8) -> bool {
     star >= 3
         && matches!(
             slug,
-            "dusk_shield" | "noble_spear" | "refined_spear" | "stormguard" | "sturdy_shield"
+            "noble_spear" | "refined_spear" | "stormguard" | "sturdy_shield"
         )
 }
 
-/// Extra Start-of-Combat executions granted by friendly Nightquills.
-pub fn nightquill_extra_executions(state: &CombatState, owner: Side) -> u32 {
-    state
-        .tower(owner)
-        .items
-        .iter()
-        .filter(|it| it.active && it.slug == "nightquill")
-        .map(|it| by_star(it.tier, [1, 2, 3, 6]))
-        .sum()
+/// Extra frames before an item's own Start of Combat. Nightquill repeats what the others did.
+pub fn start_of_combat_delay(slug: &str, clock: Clock) -> f64 {
+    if slug != "nightquill" {
+        return 0.0;
+    }
+    let speedup = if clock.quirks.has(GameQuirk::NightquillDelayIgnores2x) {
+        1.0
+    } else {
+        clock.speedup()
+    };
+    clock.timer_frames(0.1 * clock.rate() / speedup)
+}
+
+/// Rounds of Start-of-Combat effects that one Nightquill execution adds.
+pub fn nightquill_rounds(star: u8) -> u32 {
+    by_star(star, [1, 2, 3, 6])
+}
+
+/// Shield of an upgraded Dusk Shield.
+pub(super) fn max_hp_share(state: &CombatState, owner: Side) -> f64 {
+    (state.tower(owner).max_hp * 0.2).round()
 }
 
 /// Rounds of Start-of-Combat effects triggered by one Dark Necklace activation.
 pub fn dark_necklace_rounds(star: u8) -> u32 {
     by_star(star, [1, 2, 3, 4])
-}
-
-fn by_star<T: Copy>(star: u8, values: [T; 4]) -> T {
-    values[usize::from(star.min(3))]
 }
 
 /// Applies `change` to every active friendly item accepted by `filter`.
@@ -133,10 +148,14 @@ pub fn apply_start_of_combat_effect(
                 1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
                 2 => {
                     trigger::set_fight_cooldown(it, 0.5, clock);
-                    it.damage_bonus += 3.0 * f64::from(maces);
+                    // A repeat starts the short cooldown again.
+                    it.cooldown_timer = it
+                        .cooldown_timer
+                        .map(|_| restart_cooldown_timer(it.active_cooldown, clock));
+                    it.base_damage += 3.0 * f64::from(maces);
                 }
                 3.. => {
-                    it.damage_bonus += 50.0;
+                    it.base_damage += 50.0;
                     it.cast_queue.queue_endless(clock, in_combat);
                 }
                 _ => {}
@@ -253,7 +272,10 @@ pub fn apply_start_of_combat_effect(
             outcome.shield = match star {
                 0 => 100.0,
                 1 => 200.0,
-                _ => (state.tower(owner).max_hp * 0.2).round(),
+                _ if clock.quirks.has(GameQuirk::DuskShieldOpeningAdds100) => {
+                    100.0 + max_hp_share(state, owner)
+                }
+                _ => max_hp_share(state, owner),
             };
         }
         "eclipse" => {
@@ -295,8 +317,26 @@ pub fn apply_start_of_combat_effect(
                 it.base_damage += by_star(star, [0.0, 0.0, 5.0, 10.0]) * moon;
             } else {
                 let seconds = by_star(star, [0.2, 0.4, 0.0, 0.0]) * moon;
-                trigger::reduce_permanent_cooldown(it, seconds, clock);
+                let speedup = if clock.quirks.has(GameQuirk::HighBladeIgnores2x) {
+                    1.0
+                } else {
+                    clock.speedup()
+                };
+                trigger::reduce_permanent_cooldown(it, seconds, speedup, clock);
             }
+        }
+        "kingslayer" => {
+            let crit = state.tower(owner).items[source_idx].effective_crit();
+            let jaws = state.tower(owner).active_sapphire_stars();
+            let mult = if draws::float_range(&mut state.rng, 0.0, 100.0) >= crit {
+                1.0
+            } else if clock.quirks.has(GameQuirk::KingslayerOpeningMultiplier) {
+                opening_growth_multiplier(jaws)
+            } else {
+                sapphire_crit_multiplier(jaws)
+            };
+            let dragons = f64::from(count_items(state, owner, |it| it.in_pack("Dragon")));
+            state.tower_mut(owner).items[source_idx].base_damage += 4.0 * dragons * mult;
         }
         "marrow" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
@@ -309,6 +349,11 @@ pub fn apply_start_of_combat_effect(
                 it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
                 it.damage_bonus += by_star(star, [0.0, 0.0, 2.0, 0.0]) * steps;
             }
+        }
+        "midas_goblet" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            // Nothing without a known price.
+            it.base_damage += it.buy_price.map_or(0.0, |price| (price / 2.0).ceil());
         }
         "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
         "molten_core" => {
@@ -353,10 +398,11 @@ pub fn apply_start_of_combat_effect(
                 it.crit_bonus += crit;
             }
         }
+        "rainbow_rod" => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
         "refined_bow" => {
-            let others = count_items(state, owner, |it| it.in_pack("Elven")).saturating_sub(
-                u32::from(state.tower(owner).items[source_idx].in_pack("Elven")),
-            );
+            let others = count_items(state, owner, |it| {
+                it.in_pack("Elven") && it.slug != "refined_bow"
+            });
             let it = &mut state.tower_mut(owner).items[source_idx];
             if star >= 3 {
                 it.cast_queue.queue_endless(clock, in_combat);
@@ -379,7 +425,7 @@ pub fn apply_start_of_combat_effect(
         }
         "snowflakes" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
-            trigger::reduce_permanent_cooldown(it, 0.2, clock);
+            trigger::reduce_permanent_cooldown(it, 0.2, clock.speedup(), clock);
         }
         "solaris" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
@@ -432,16 +478,7 @@ pub fn apply_start_of_combat_effect(
         }
         "the_pyramid" => {
             if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
-                for _ in 0..by_star(star, [1, 2, 4, 8]) {
-                    let pick = draws::int_up_to(&mut state.rng, 3);
-                    let it = &mut state.tower_mut(owner).items[target_idx];
-                    match pick {
-                        0 => it.base_burn += 1.0,
-                        1 => it.base_poison += 1.0,
-                        2 => it.base_bleed += 1.0,
-                        _ => it.base_shock += 1.0,
-                    }
-                }
+                give_random_debuffs(state, owner, target_idx, by_star(star, [1, 2, 4, 8]));
             }
         }
         "tome_of_blades" => {

@@ -24,13 +24,15 @@ pub const CLEANSE_ORDER: [StatusKind; 4] = [
     StatusKind::Shock,
 ];
 
-/// Requested status tick intervals before runtime conversion to integer cells.
+/// Poison and Shock tick interval in whole frames.
 pub fn poison_or_shock_interval(clock: Clock) -> f64 {
-    clock.rate() / clock.speedup()
+    clock.timer_frames(clock.rate() / clock.speedup())
 }
 
+/// Burn tick interval in whole frames.
 pub fn burn_interval(clock: Clock, staff_periods: impl IntoIterator<Item = f64>) -> f64 {
-    staff_periods.into_iter().fold(clock.rate() / 2.0, f64::min) / clock.speedup()
+    let period = staff_periods.into_iter().fold(clock.rate() / 2.0, f64::min);
+    clock.timer_frames(period / clock.speedup())
 }
 
 /// Staff of Zeus Burn interval divisor for `star`.
@@ -247,6 +249,7 @@ impl StatusTimers {
         opposing_zeus_stars: impl IntoIterator<Item = u8>,
     ) -> Option<BurnTickResult> {
         let rem = self.burn_timer?;
+        // Below 0 only if timers keep partial frames. The next interval is shorter by that much.
         let next = rem - 1.0;
         if next > 0.0 {
             self.burn_timer = Some(next);
@@ -259,7 +262,7 @@ impl StatusTimers {
         let dmg = apply_direct_damage(health, pools.burn, true);
         pools.burn = (pools.burn - 1.0).max(0.0);
         if pools.burn >= 1.0 {
-            self.burn_timer = Some(burn_interval_with_staffs(clock, opposing_zeus_stars));
+            self.burn_timer = Some(burn_interval_with_staffs(clock, opposing_zeus_stars) + next);
         }
         Some(BurnTickResult {
             damage: dmg,
@@ -313,53 +316,69 @@ impl StatusTimers {
         if frozen || pools.shock < 1.0 {
             return None;
         }
-        let (max_triggers, has_three_star) = shock_triggers_per_tick(opposing_zeus_stars);
-        let mut triggers_fired = 0u32;
-        let mut trigger_damage_total = 0.0;
-        for _ in 0..max_triggers {
-            if pools.shock < 1.0 {
-                break;
-            }
-            apply_direct_damage(health, shock_damage, true);
-            pools.shock = (pools.shock - 1.0).max(0.0);
-            triggers_fired += 1;
-            trigger_damage_total += shock_damage;
-        }
-        let detonation_damage = if has_three_star && pools.shock > 0.0 {
-            let det = shock_damage * pools.shock;
-            apply_direct_damage(health, det, true);
-            pools.shock = 0.0;
-            det
-        } else {
-            0.0
-        };
+        let result = discharge_shock(pools, health, shock_damage, opposing_zeus_stars);
         if pools.shock >= 1.0 {
             self.shock_timer = Some(poison_or_shock_interval(clock));
         }
-        Some(ShockTickResult {
-            triggers_fired,
-            trigger_damage_total,
-            detonation_damage,
-            remaining_shock: pools.shock,
-        })
+        Some(result)
+    }
+
+    /// Starts the Shock interval again if stacks are left.
+    pub fn restart_shock(&mut self, pools: &StatusPools, clock: Clock) {
+        self.shock_timer = (pools.shock >= 1.0).then(|| poison_or_shock_interval(clock));
     }
 
     /// Rescales armed HP debuff timers on 1× ↔ 2× speed toggles.
-    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Speed) {
-        let factor = match (from, to) {
+    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Clock) {
+        let factor = match (from, to.speed) {
             (Speed::Normal, Speed::Double) => 0.5,
             (Speed::Double, Speed::Normal) => 2.0,
             _ => return,
         };
         if let Some(a) = self.burn_timer.as_mut() {
-            *a *= factor;
+            *a = to.timer_frames(*a * factor);
         }
         if let Some(a) = self.poison_timer.as_mut() {
-            *a *= factor;
+            *a = to.timer_frames(*a * factor);
         }
         if let Some(a) = self.shock_timer.as_mut() {
-            *a *= factor;
+            *a = to.timer_frames(*a * factor);
         }
+    }
+}
+
+/// Runs one Shock event: the triggers and, with a star 3 Staff of Zeus, the detonation.
+pub fn discharge_shock(
+    pools: &mut StatusPools,
+    health: &mut Health,
+    shock_damage: f64,
+    opposing_zeus_stars: impl IntoIterator<Item = u8>,
+) -> ShockTickResult {
+    let (max_triggers, has_three_star) = shock_triggers_per_tick(opposing_zeus_stars);
+    let mut triggers_fired = 0u32;
+    let mut trigger_damage_total = 0.0;
+    for _ in 0..max_triggers {
+        if pools.shock < 1.0 {
+            break;
+        }
+        apply_direct_damage(health, shock_damage, true);
+        pools.shock = (pools.shock - 1.0).max(0.0);
+        triggers_fired += 1;
+        trigger_damage_total += shock_damage;
+    }
+    let detonation_damage = if has_three_star && pools.shock > 0.0 {
+        let det = shock_damage * pools.shock;
+        apply_direct_damage(health, det, true);
+        pools.shock = 0.0;
+        det
+    } else {
+        0.0
+    };
+    ShockTickResult {
+        triggers_fired,
+        trigger_damage_total,
+        detonation_damage,
+        remaining_shock: pools.shock,
     }
 }
 
@@ -371,12 +390,14 @@ pub fn status_vfx_draw(rng: &mut impl Random) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::quirks::QuirkSet;
     use std::num::NonZeroU32;
 
     fn clock(speed: Speed) -> Clock {
         Clock {
             room_speed: NonZeroU32::new(60).unwrap(),
             speed,
+            quirks: QuirkSet::default(),
         }
     }
 
@@ -388,7 +409,9 @@ mod tests {
         assert_eq!(burn_interval_with_staffs(c2, []), 15.0);
         assert_eq!(burn_interval_with_staffs(c1, [0]), 24.0);
         assert_eq!(burn_interval_with_staffs(c1, [1]), 20.0);
-        assert!((burn_interval_with_staffs(c1, [2]) - 30.0 / 1.75).abs() < 1e-12);
+        // 30 / 1.75 = 17.14 and 8.57 frames.
+        assert_eq!(burn_interval_with_staffs(c1, [2]), 17.0);
+        assert_eq!(burn_interval_with_staffs(c2, [2]), 8.0);
         assert_eq!(burn_interval_with_staffs(c1, [3]), 12.0);
         assert_eq!(burn_interval_with_staffs(c2, [3]), 6.0);
         // Best staff wins (min), never stacked.

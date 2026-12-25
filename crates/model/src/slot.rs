@@ -5,7 +5,8 @@ use crate::rotation::Rotation;
 pub const SLOT_ROWS: u16 = 3;
 /// Tower slot columns.
 pub const SLOT_COLUMNS: u16 = 2;
-/// Slots per tower.
+/// Slots of a tower, counted row by row: `0 1` at the top, `2 3` in the middle, `4 5` at the bottom.
+/// Both sides and every format use this numbering.
 pub const SLOT_COUNT: u16 = SLOT_ROWS * SLOT_COLUMNS;
 
 /// Tower slot types in Oaken Tower `v0.6.5.6`.

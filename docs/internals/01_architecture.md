@@ -16,8 +16,9 @@ Its Cargo package is `oakentower-rs` and its Rust import is `oakentower_rs`.
 
 The Rust modules expose WELL512 state and draws, timers, projectile
 motion and damage calculations. The [projectile tests](../../crates/combat/tests/projectiles.rs)
-use supplied positions and collision bounds. Their results describe the
-current model. Exact game timing and collision behavior remain unverified.
+cover projectile motion and hits. The launch speed and hit distance of each ranged item are
+[calibrated](../../crates/combat/src/mechanics/flight.rs) with flight times
+measured in recorded fights.
 The CLI benchmark still uses SplitMix64.
 
 ## Intended boundaries

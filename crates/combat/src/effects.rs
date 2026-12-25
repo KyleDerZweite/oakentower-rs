@@ -1,14 +1,25 @@
+mod cleanse;
+mod gain;
+mod gift;
 mod item;
 mod modifier;
+mod reaction;
 mod self_gain;
 mod start_of_combat;
 mod support;
 mod trigger;
+mod type_buffs;
 
-pub use item::{apply_on_crit_effect, apply_on_trigger_effect};
-pub use modifier::{default_rotation, is_directional, is_goblin_item};
+pub use item::{
+    TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,
+    shock_events_on_hit,
+};
+pub use modifier::{default_rotation, is_directional, known_pack, theme};
+pub use reaction::{CombatSignal, ReactionOutcome, apply_reactions};
+pub use self_gain::apply_gain_before_cast;
 pub use start_of_combat::{
     StartOfCombatOutcome, apply_start_of_combat_effect, dark_necklace_rounds,
-    has_start_of_combat_effect, nightquill_extra_executions, repeats_on_trigger,
+    has_start_of_combat_effect, nightquill_rounds, repeats_on_trigger, start_of_combat_delay,
 };
 pub use support::{AbilitySupport, ability_support};
+pub use trigger::{refill_faced_item, share_types_with_turnbound_rings, watch_faced_item};
