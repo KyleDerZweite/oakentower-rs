@@ -92,3 +92,14 @@ Each entry shows the slug, the current behavior, the behavior that was probably
 intended, and the last game version in which the quirk was confirmed. All quirks
 are active by default. Use `--without-quirk <slug>` to see how a fight would go
 without one. To add or remove a quirk, see [Game quirks](../internals/04_quirks.md).
+
+## Check a run record
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr>
+# OK run.otrr (game_version=<version>, days=2, steps=21, fights=2, result=Abandoned)
+```
+
+Reads a binary [`.otrr` run record](../internals/07_otrr.md), checks it for
+contradictions and prints a summary of its contents. An invalid file prints one line
+per problem and exits with an error. The command does not simulate the run.

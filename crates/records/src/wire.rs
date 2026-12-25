@@ -390,8 +390,9 @@ impl<'a> BinaryReader<'a> {
 
     pub fn read_vec<T: BinaryDecode>(&mut self) -> Result<Vec<T>, WireError> {
         let count = self.read_len("collection", MAX_COLLECTION_LEN)?;
-        // Cap preallocation to avoid OOM from malicious counts within remaining bytes.
-        let mut items = Vec::with_capacity(count.min(self.remaining()));
+        // Never preallocate more memory than the remaining input takes up.
+        let max_prealloc = self.remaining() / size_of::<T>().max(1);
+        let mut items = Vec::with_capacity(count.min(max_prealloc));
         for _ in 0..count {
             items.push(T::decode(self)?);
         }

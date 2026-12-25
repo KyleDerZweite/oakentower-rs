@@ -7,8 +7,8 @@ use oakentower_combat::{
     simulate_seeds, verify_otfr_file, verify_otfr_file_with_catalog,
 };
 use oakentower_records::{
-    FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
-    read_from_path, validate_fight,
+    FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator, RunRecord,
+    diff_outcome, read_from_path, validate_fight, validate_run,
 };
 
 const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
@@ -27,13 +27,14 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("replay") => run_replay(&args[1..]),
+        Some("check-run") if args.len() == 2 => check_run(Path::new(&args[1])),
         Some("--list-quirks") => {
             list_quirks();
             ExitCode::SUCCESS
         }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs --list-quirks"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -240,6 +241,36 @@ fn run_replay(args: &[String]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Validates a run record and prints how much it covers.
+fn check_run(path: &Path) -> ExitCode {
+    let run: RunRecord = match read_from_path(path) {
+        Ok(run) => run,
+        Err(err) => {
+            eprintln!("error: {}: decode failed: {err}", path.display());
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(issues) = validate_run(&run) {
+        for issue in issues {
+            eprintln!("INVALID {}: {issue}", path.display());
+        }
+        return ExitCode::FAILURE;
+    }
+    let result = match run.outcome.result {
+        Observed::Observed(result) => result.variant_name(),
+        Observed::Unavailable => "Unavailable",
+    };
+    println!(
+        "OK {} (game_version={}, days={}, steps={}, fights={}, result={result})",
+        path.display(),
+        run.header.game_version,
+        run.days.len(),
+        run.days.iter().map(|day| day.steps.len()).sum::<usize>(),
+        run.fights().count(),
+    );
+    ExitCode::SUCCESS
 }
 
 /// Prints every game quirk the simulator reproduces.
