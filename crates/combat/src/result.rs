@@ -1,12 +1,14 @@
 //! Final combat outcome construction for [`oakentower_records::FinalState`].
 
 use crate::state::CombatState;
-use oakentower_records::{CombatEvent, FinalState, Observed, OutcomeWinner};
+use oakentower_records::{CombatEvent, FinalState, Observed, OutcomeWinner, TickSample};
 
 /// Complete result returned by [`crate::resolver::CombatEngine::run`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct CombatResult {
     pub events: Vec<CombatEvent>,
+    /// State at the end of every tick. Empty when events are not recorded.
+    pub ticks: Vec<TickSample>,
     pub outcome: FinalState,
 }
 
@@ -22,6 +24,7 @@ impl CombatResult {
             player_shield: Observed::Observed(state.player.health.shield),
             opponent_hp: Observed::Observed(state.opponent.health.hp),
             opponent_shield: Observed::Observed(state.opponent.health.shield),
+            items: Vec::new(),
         }
     }
 }

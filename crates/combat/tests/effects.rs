@@ -72,6 +72,7 @@ fn initial(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> InitialState {
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
@@ -352,8 +353,9 @@ fn rotation_survives_the_binary_format() {
             notes: String::new(),
         },
         initial: state,
-        events: result.events,
+        events: Observed::Observed(result.events),
         outcome: result.outcome,
+        ticks: result.ticks,
     };
     let decoded: FightRecord = decode(&encode(&record).unwrap()).unwrap();
     assert_eq!(
@@ -503,4 +505,37 @@ fn granted_types_join_those_of_the_catalog() {
     assert!(granted.has_bow_tag && !plain.has_bow_tag);
     // The club already is a Mace.
     assert_eq!(granted.type_count(), plain.type_count() + 2);
+}
+
+#[test]
+fn a_partly_used_item_keeps_its_recorded_charge_capacity() {
+    let charges = |stats: &[(&'static str, f64)]| {
+        let bomb = item("log", 0, 0, 1.0, 0.0).with_stats(stats.iter().copied());
+        let fight = engine(vec![bomb], None);
+        let bomb = &fight.state.player.items[0];
+        (bomb.charges_left, bomb.max_charges)
+    };
+    assert_eq!(charges(&[]), (None, None));
+    assert_eq!(charges(&[("charges", 1.0)]), (Some(1.0), Some(1.0)));
+    assert_eq!(charges(&[("max_charges", 3.0)]), (Some(3.0), Some(3.0)));
+    assert_eq!(
+        charges(&[("charges", 1.0), ("max_charges", 3.0)]),
+        (Some(1.0), Some(3.0))
+    );
+
+    // Without a recorded capacity, the catalog knows that a used item can hold more.
+    let mut state = initial(vec![item("arson_bomb", 0, 0, 1.0, 0.0)], None);
+    let stats = r#"{"cost":1,"charges":3}"#;
+    let record = format!(
+        r#"{{"id":"arson_bomb","damage_type":"Ranged","tags":[],"packs":["Neutral"],
+        "star_stats":{{"0":{stats},"1":{stats},"2":{stats},"3":{stats}}}}}"#
+    );
+    let catalog = TypedItemCatalog::from_records([record.as_str()]).unwrap();
+    state.player.items[0].set_stat("charges", 0.0);
+    let fight = CombatEngine::from_initial(&state, Some(&catalog), SimConfig::default()).unwrap();
+    let bomb = &fight.state.player.items[0];
+    assert_eq!(
+        (bomb.charges_left, bomb.max_charges),
+        (Some(0.0), Some(3.0))
+    );
 }

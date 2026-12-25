@@ -226,9 +226,10 @@ fn run_replay(args: &[String]) -> ExitCode {
     match result {
         Ok(summary) => {
             println!(
-                "OK {} (events_compared={}, final_tick={:?}, winner={:?})",
+                "OK {} (events_compared={}, ticks_compared={}, final_tick={:?}, winner={:?})",
                 path.display(),
                 summary.events_compared,
+                summary.ticks_compared,
                 summary.final_tick,
                 summary.winner
             );

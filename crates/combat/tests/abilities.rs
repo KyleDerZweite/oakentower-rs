@@ -172,6 +172,7 @@ fn fight_from(
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
@@ -1809,6 +1810,7 @@ fn a_board_with_another_slot_numbering_is_rejected() {
             day: Observed::Unavailable,
             encounter_kind: Observed::Unavailable,
             packs: Observed::Unavailable,
+            frame_times: Vec::new(),
             prng: PrngSnapshot::default(),
             player: board(vec![item("dread", 5, 0, 1.0, &[])]),
             opponent: board(vec![item("dread", 1, 0, 1.0, &[])]),

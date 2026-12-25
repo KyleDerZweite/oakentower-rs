@@ -12,7 +12,9 @@ use oakentower_model::SLOT_COUNT;
 use serde::{Deserialize, Serialize};
 
 use crate::board::{BoardSnapshot, EncounterChoice, ItemSnapshot, PrngSnapshot, SlotSnapshot};
-use crate::fight::record::{FightRecord, FinalState, InitialState, OutcomeWinner};
+use crate::fight::record::{
+    FightRecord, FinalState, InitialState, ItemResult, OutcomeWinner, Side,
+};
 use crate::fight::validate::validate_fight;
 use crate::observed::Observed;
 use crate::provenance::{BuildHeader, CaptureSource};
@@ -260,6 +262,13 @@ impl FightObservation {
         let opponent_board =
             side_to_board(&self.opponent, &mut next_instance_id, &mut resolve_defaults);
 
+        let mut items = item_results(Side::Player, &self.player, &player_board);
+        items.extend(item_results(
+            Side::Opponent,
+            &self.opponent,
+            &opponent_board,
+        ));
+
         let source_tag = match self.meta.source {
             ObservationSource::Manual => "manual",
             ObservationSource::Ocr => "ocr",
@@ -290,10 +299,11 @@ impl FightObservation {
                 encounter_kind: Observed::Observed("pvp".to_owned()),
                 packs: Observed::Unavailable,
                 prng,
+                frame_times: Vec::new(),
                 player: player_board,
                 opponent: opponent_board,
             },
-            events: Vec::new(),
+            events: Observed::Unavailable,
             outcome: FinalState {
                 winner: Observed::from_option(self.winner.map(OutcomeWinner::from)),
                 final_tick: Observed::Unavailable,
@@ -302,7 +312,9 @@ impl FightObservation {
                 player_shield: Observed::from_option(self.player.end_shield),
                 opponent_hp: Observed::Observed(self.opponent.end_hp),
                 opponent_shield: Observed::from_option(self.opponent.end_shield),
+                items,
             },
+            ticks: Vec::new(),
         };
         validate_fight(&record).map_err(|issues| {
             let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
@@ -313,8 +325,8 @@ impl FightObservation {
 }
 
 fn validate_side(name: &str, side: &ObservedSide) -> Result<(), String> {
-    if !side.start_hp.is_finite() || side.start_hp < 0.0 {
-        return Err(format!("{name}.start_hp must be finite and non-negative"));
+    if !side.start_hp.is_finite() || side.start_hp <= 0.0 {
+        return Err(format!("{name}.start_hp must be finite and positive"));
     }
     if !side.end_hp.is_finite() {
         return Err(format!("{name}.end_hp must be finite"));
@@ -380,6 +392,25 @@ fn validate_side(name: &str, side: &ObservedSide) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Post-fight totals of the items on `board`, which was built from `side`.
+fn item_results(side: Side, observed: &ObservedSide, board: &BoardSnapshot) -> Vec<ItemResult> {
+    let slots = observed.slots.iter().filter(|slot| slot.item.is_some());
+    slots
+        .zip(&board.items)
+        .filter_map(|(slot, item)| {
+            let stats = slot.stats.as_ref()?;
+            Some(ItemResult {
+                side,
+                instance_id: item.instance_id,
+                triggers: stats.triggers.into(),
+                damage: stats.total_damage.into(),
+                shield: stats.total_shield.into(),
+                heal: stats.total_heal.into(),
+            })
+        })
+        .collect()
 }
 
 fn side_to_board<F>(
@@ -531,6 +562,18 @@ mod tests {
         assert_eq!(
             record.initial.opponent.items[0].stats.poison,
             Observed::Observed(2.0)
+        );
+        assert_eq!(record.events, Observed::Unavailable);
+        assert_eq!(
+            record.outcome.items,
+            [ItemResult {
+                side: Side::Player,
+                instance_id: record.initial.player.items[0].instance_id,
+                triggers: Observed::Observed(5),
+                damage: Observed::Observed(100.0),
+                shield: Observed::Unavailable,
+                heal: Observed::Unavailable,
+            }]
         );
         assert_eq!(record.outcome.player_hp, Observed::Observed(40.0));
         assert_eq!(record.outcome.opponent_hp, Observed::Observed(0.0));

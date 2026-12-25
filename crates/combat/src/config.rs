@@ -15,13 +15,13 @@ pub struct SimConfig {
     pub model_vfx_rng: bool,
     /// Consume extra per-activation RNG draws observed in replay alignment.
     pub model_extra_activation_rng: bool,
-    /// Per-frame real-time timing for projectile motion.
+    /// Frame timing for projectile motion on ticks without a recorded one.
     pub frame_timing: FrameTiming,
     /// When `true`, missing PRNG state or unknown catalog slugs fail setup instead of falling back.
     pub strict_unavailable: bool,
     /// When `true`, emits `EventPhase::ProjectileStep` `Custom` events every frame a projectile flies.
     pub emit_projectile_steps: bool,
-    /// When `false`, no events are recorded. Outcomes and damage totals are unaffected.
+    /// When `false`, no events or tick samples are recorded. Outcomes and damage totals are unaffected.
     pub record_events: bool,
     /// Unintended game behavior to reproduce. Read once when the fight is set up.
     pub quirks: QuirkSet,

@@ -1,8 +1,11 @@
 //! Structural and domain validation for [`FightRecord`].
 
+use std::collections::HashSet;
+
 use crate::board::{validate_board, validate_prng};
 use crate::check::{Issue, check_observed_finite};
-use crate::fight::record::{EventKind, FightRecord, VitalSnapshot};
+use crate::fight::record::{EventKind, FightRecord, Side, VitalSnapshot};
+use crate::fight::ticks::{validate_frame_times, validate_ticks};
 use crate::observed::Observed;
 use crate::provenance::validate_header;
 
@@ -23,12 +26,21 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
         ));
     }
 
+    if record.initial.day == Observed::Observed(0) {
+        issues.push(Issue::new("initial.day", "the first day is 1"));
+    }
+
+    validate_frame_times(&record.initial.frame_times, &mut issues);
     validate_prng("initial.prng", &record.initial.prng, &mut issues);
     validate_board("initial.player", &record.initial.player, &mut issues);
     validate_board("initial.opponent", &record.initial.opponent, &mut issues);
 
+    let instance_ids = validate_instance_ids(record, &mut issues);
+    validate_ticks(&record.ticks, &instance_ids, &mut issues);
+
+    let events = record.events();
     let mut prev_key: Option<(u32, u32)> = None;
-    for (idx, event) in record.events.iter().enumerate() {
+    for (idx, event) in events.iter().enumerate() {
         let key = (event.tick, event.order);
         if let Some(prev) = prev_key
             && key <= prev
@@ -69,17 +81,21 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
         validate_event_kind_floats(&format!("events[{idx}].kind"), &event.kind, &mut issues);
     }
 
-    if let (Observed::Observed(final_tick), Some(last_event)) =
-        (record.outcome.final_tick, record.events.last())
-        && final_tick < last_event.tick
-    {
-        issues.push(Issue::new(
-            "outcome.final_tick",
-            format!(
-                "final_tick ({final_tick}) is earlier than last event tick ({})",
-                last_event.tick
-            ),
-        ));
+    if let Observed::Observed(final_tick) = record.outcome.final_tick {
+        let last_ticks = [
+            ("event", events.last().map(|event| event.tick)),
+            ("sampled", record.ticks.last().map(|sample| sample.tick)),
+        ];
+        for (kind, last) in last_ticks {
+            if let Some(last) = last
+                && final_tick < last
+            {
+                issues.push(Issue::new(
+                    "outcome.final_tick",
+                    format!("final_tick ({final_tick}) is earlier than last {kind} tick ({last})"),
+                ));
+            }
+        }
     }
 
     check_observed_finite("outcome.player_hp", record.outcome.player_hp, &mut issues);
@@ -99,10 +115,64 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
         &mut issues,
     );
 
+    validate_item_results(record, &mut issues);
+
     if issues.is_empty() {
         Ok(())
     } else {
         Err(issues)
+    }
+}
+
+/// Events and item results refer to items by ID, so it must be set and unique across both
+/// towers. Returns all IDs.
+fn validate_instance_ids(record: &FightRecord, issues: &mut Vec<Issue>) -> HashSet<u64> {
+    let mut seen = HashSet::new();
+    let boards = [
+        ("player", &record.initial.player),
+        ("opponent", &record.initial.opponent),
+    ];
+    for (side, board) in boards {
+        for (idx, item) in board.items.iter().enumerate() {
+            if item.instance_id == 0 || !seen.insert(item.instance_id) {
+                issues.push(Issue::new(
+                    format!("initial.{side}.items[{idx}].instance_id"),
+                    format!("instance ID {} is 0 or a duplicate", item.instance_id),
+                ));
+            }
+        }
+    }
+    seen
+}
+
+fn validate_item_results(record: &FightRecord, issues: &mut Vec<Issue>) {
+    let mut seen = HashSet::new();
+    for (idx, result) in record.outcome.items.iter().enumerate() {
+        let prefix = format!("outcome.items[{idx}]");
+        let items = match result.side {
+            Side::Player => record.initial.player.items.as_slice(),
+            Side::Opponent => record.initial.opponent.items.as_slice(),
+            Side::Both | Side::Environment => &[],
+        };
+        let id = result.instance_id;
+        if !items.iter().any(|item| item.instance_id == id) {
+            issues.push(Issue::new(
+                format!("{prefix}.instance_id"),
+                format!("no item {id} on side {}", result.side),
+            ));
+        } else if !seen.insert(id) {
+            issues.push(Issue::new(
+                format!("{prefix}.instance_id"),
+                format!("duplicate result for item {id}"),
+            ));
+        }
+        for (name, value) in [
+            ("damage", result.damage),
+            ("shield", result.shield),
+            ("heal", result.heal),
+        ] {
+            check_observed_finite(format!("{prefix}.{name}"), value, issues);
+        }
     }
 }
 

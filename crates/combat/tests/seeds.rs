@@ -36,6 +36,7 @@ fn coin_flip() -> InitialState {
         day: Observed::Observed(1),
         encounter_kind: Observed::Unavailable,
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: PrngSnapshot::default(),
         player: tower(40.0, 2.0, 10.0, 50.0),
         opponent: tower(15.0, 3.0, 50.0, 0.0),

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SlotKind;
 use oakentower_records::{
-    EventKind, EventPhase, InitialState, Observed, OutcomeWinner, Side, VitalSnapshot,
+    EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, VitalSnapshot,
 };
 use oakentower_rng::draws;
 
@@ -22,7 +22,7 @@ use crate::mechanics::critical::{
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
 use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
 use crate::mechanics::projectile::{
-    ActiveProjectile, Point, ProjectileKind, StepResult, Team, linear_target_x,
+    ActiveProjectile, FrameTiming, Point, ProjectileKind, StepResult, Team, linear_target_x,
 };
 use crate::mechanics::shield::apply_shield;
 use crate::mechanics::targeting::draw_projectile_y_target;
@@ -94,6 +94,8 @@ pub struct CombatEngine {
     pub state: CombatState,
     pub config: SimConfig,
     recorder: EventRecorder,
+    /// Recorded frame times, sorted by tick.
+    frame_times: Vec<FrameTime>,
     /// Activation order. Fixed for the fight, because order keys never change.
     item_order: Arc<[ItemRef]>,
     /// Turns of a tick after the timers.
@@ -114,10 +116,13 @@ impl CombatEngine {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
         let item_order = global_item_order(&state).into();
         let turns = build_turns(&state).into();
+        let mut frame_times = initial.frame_times.clone();
+        frame_times.sort_by_key(|time| time.tick);
         Ok(Self {
             state,
             config,
             recorder,
+            frame_times,
             item_order,
             turns,
             current_rank: None,
@@ -132,8 +137,16 @@ impl CombatEngine {
 
     /// Like [`Self::run`], and also returns per-source damage and permanent gains.
     pub fn run_with_summary(mut self) -> (CombatResult, CombatSummary) {
+        let mut ticks = Vec::new();
+        if self.config.record_events {
+            ticks.push(self.state.tick_sample());
+        }
         for tick in 1..=self.config.max_ticks {
-            if self.step_tick(tick) {
+            let ended = self.step_tick(tick);
+            if self.config.record_events {
+                ticks.push(self.state.tick_sample());
+            }
+            if ended {
                 break;
             }
         }
@@ -142,6 +155,7 @@ impl CombatEngine {
         let outcome = CombatResult::final_state_from(&self.state);
         let result = CombatResult {
             events: self.state.events,
+            ticks,
             outcome,
         };
         (result, summary)
@@ -162,6 +176,18 @@ impl CombatEngine {
         let ended = run_frame(self);
         self.state.order = self.recorder.next_order();
         ended
+    }
+
+    /// Recorded frame timing of the current tick, or the configured one.
+    fn frame_timing(&self) -> FrameTiming {
+        let times = &self.frame_times;
+        match times.binary_search_by_key(&self.state.tick, |time| time.tick) {
+            Ok(idx) => FrameTiming {
+                fps: times[idx].fps,
+                delta_time_us: times[idx].delta_time_us,
+            },
+            Err(_) => self.config.frame_timing,
+        }
     }
 
     fn prng_cursor(&self) -> u8 {
@@ -1510,7 +1536,7 @@ impl CombatEngine {
             return;
         }
         let clock = self.state.clock;
-        let timing = self.config.frame_timing;
+        let timing = self.frame_timing();
         let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
         let steps = if ignores_speed || clock.speed == Speed::Normal {
             1

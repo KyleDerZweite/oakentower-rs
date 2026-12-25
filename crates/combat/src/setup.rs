@@ -415,7 +415,12 @@ fn build_item(
     let base_multicast = stat("multicast")
         .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.multicast))
         .max(0.0) as u32;
-    let charges_left = stat("charges").or_else(|| star_stats.and_then(|s| s.charges));
+    let max_charges = stat("max_charges");
+    let catalog_charges = star_stats.and_then(|s| s.charges);
+    let charges_left = stat("charges").or(max_charges).or(catalog_charges);
+    // A used item can start below its capacity, one with gained capacity above the catalog.
+    let max_charges =
+        max_charges.or_else(|| charges_left.map(|left| left.max(catalog_charges.unwrap_or(left))));
     let lifesteal = stat("lifesteal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
 
     let slot_buff = slot_kind_to_buff(&slot_kind, day, slot_stat);
@@ -496,7 +501,7 @@ fn build_item(
         base_multicast,
         multicast_bonus: setup.multicast_bonus.max(0.0) as u32,
         charges_left,
-        max_charges: charges_left,
+        max_charges,
         lifesteal,
         cooldown_timer,
         soc_timer: Some(setup.soc_timer + crate::effects::start_of_combat_delay(&snap.slug, clock)),

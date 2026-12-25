@@ -4,7 +4,7 @@ Fixtures are lightweight JSON records of PvP fights collected manually or
 via OCR. They complement binary [OTFR](./02_otfr.md) captures:
 
 - **`.otfr` (binary):** Tick-accurate combat traces with PRNG state, exact
-  coordinates, and ordered per-tick events for deterministic replay verification.
+  coordinates, tick samples and ordered events for deterministic replay verification.
 - **Fixtures (JSON):** Pre-fight starting boards and post-fight outcomes
   (primarily `start_hp`, `slots`, and exact `end_hp`) for broad spot-check
   testing against `oakentower-combat`.
@@ -139,5 +139,6 @@ stats when converting a parsed `FightObservation` into a `FightRecord`:
 - `verify_observation_file()` / `verify_observation()` run the simulator with
   the supplied `SimConfig` (including its `strict_unavailable` setting) and
   diff the observed `FinalState` (`end_hp`, and optional `end_shield` /
-  `winner`) against the simulated outcome. `stats` and `duration_sec` are
-  stored only and not verified.
+  `winner`) against the simulated outcome. `duration_sec` is not verified.
+- Post-fight item `stats` become `FinalState.items`. They are not verified yet.
+- `events` stays `Unavailable`, and there are no tick samples or frame times.
