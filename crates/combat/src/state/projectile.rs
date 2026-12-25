@@ -18,8 +18,6 @@ pub struct CombatProjectile {
     pub poison: f64,
     pub shock: f64,
     pub shield: f64,
-    pub heal: f64,
-    pub lifesteal: f64,
     pub has_lifesteal: bool,
     pub parent_pos: Option<Point>,
 }

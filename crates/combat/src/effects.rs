@@ -9,7 +9,10 @@ mod start_of_combat;
 mod support;
 mod trigger;
 
-pub use item::{TriggerOutcome, apply_on_crit_effect, apply_on_trigger_effect, bonus_hit_damage};
+pub use item::{
+    TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,
+    bonus_hit_damage,
+};
 pub use modifier::{default_rotation, is_directional, is_goblin_item};
 pub use reaction::{CombatSignal, ReactionOutcome, apply_reactions};
 pub use start_of_combat::{

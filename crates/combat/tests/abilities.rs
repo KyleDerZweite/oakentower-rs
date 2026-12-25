@@ -29,6 +29,7 @@ const ITEMS: &[(&str, &[&str], &str, &str)] = &[
     ("flare", &["Artifact"], "Flame", "Common"),
     ("frostbound", &["Spell"], "Frosty", "Epic"),
     ("frozen_orb", &["Orb"], "Frosty", "Epic"),
+    ("glacier", &["Sword"], "Frosty", "Epic"),
     ("hand_of_blood", &["Dagger", "Vampire"], "Vampire", "Epic"),
     ("harp", &["Artifact", "Fairy"], "Fairy", "Rare"),
     ("healers_oath", &["Mace"], "Holy", "Rare"),
@@ -805,4 +806,63 @@ fn a_crit_multiplies_only_damage() {
         assert_eq!(end.state.player.health.shield, shield, "{perks:?}");
         assert_eq!(end.state.player.health.hp, hp, "{perks:?}");
     }
+}
+
+/// Names of the player's effects in execution order.
+fn effect_order(engine: CombatEngine) -> Vec<String> {
+    let mut engine = engine;
+    engine.config.max_ticks = 200;
+    let mut order = Vec::new();
+    for event in engine.run().events {
+        let name = match event.kind {
+            EventKind::StatusApply { status, .. } => status,
+            EventKind::ShieldGain { .. } => "shield".to_owned(),
+            EventKind::Heal { .. } => "heal".to_owned(),
+            EventKind::DirectDamage { .. } | EventKind::ProjectileImpact { .. } => {
+                "damage".to_owned()
+            }
+            EventKind::ProjectileSpawn { .. } => "launch".to_owned(),
+            _ => continue,
+        };
+        order.push(name);
+    }
+    order
+}
+
+#[test]
+fn effects_of_a_hit_run_in_a_fixed_order() {
+    let mut stats = FULL_CRIT.to_vec();
+    stats.extend([("lifesteal", 1.0), ("charges", 1.0)]);
+    let melee = effect_order(fight(vec![item("bone_club", 0, 0, 1.0, &stats)]));
+    // The second heal is the Lifesteal.
+    let expected = [
+        "bleed", "shock", "damage", "shield", "heal", "heal", "burn", "poison",
+    ];
+    assert_eq!(melee, expected);
+
+    // A ranged item heals when it fires.
+    stats.push(("ranged", 1.0));
+    let ranged = effect_order(fight(vec![item("bone_club", 0, 0, 1.0, &stats)]));
+    let expected = [
+        "launch", "heal", "bleed", "damage", "heal", "shield", "burn", "poison", "shock",
+    ];
+    assert_eq!(ranged, expected);
+}
+
+#[test]
+fn abilities_that_respond_to_a_cast_run_before_its_hit() {
+    // Glacier counts its own cast: +10 damage and +16% Crit chance at star 3.
+    let end = run(
+        fight(vec![item("glacier", 0, 3, 1.0, &[("crit", -16.0)])]),
+        60,
+    );
+    assert_eq!(end.state.opponent.health.hp, 10_000.0 - 10.0);
+}
+
+#[test]
+fn lifesteal_heals_half_of_the_damage_with_bleed_rounded_up() {
+    let stats = [("damage", 10.0), ("bleed", 3.0), ("lifesteal", 1.0)];
+    let mut engine = fight(vec![item("bone_club", 0, 0, 1.0, &stats)]);
+    engine.state.player.health.hp = 5000.0;
+    assert_eq!(run(engine, 60).state.player.health.hp, 5007.0);
 }

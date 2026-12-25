@@ -51,6 +51,24 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
     }
 }
 
+/// Runs the payout of friendly Midas Diaries when a Dagger is cast, before its hit.
+pub fn apply_cast_listeners(state: &mut CombatState, owner: Side, source_idx: usize) {
+    let source = &state.tower(owner).items[source_idx];
+    if !source.active || !source.has_dagger_tag {
+        return;
+    }
+    let diary_tiers: Vec<u8> = state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && it.slug == "midas_diary")
+        .map(|it| it.tier)
+        .collect();
+    for tier in diary_tiers {
+        trigger::trigger_midas_diary(state, owner, tier);
+    }
+}
+
 /// Applies item-specific on-trigger effects after the item's primary cast executes.
 ///
 /// `crit_mult` is the cast's Crit multiplier, or `1.0` without a Crit.
@@ -61,26 +79,13 @@ pub fn apply_on_trigger_effect(
     crit_mult: f64,
 ) -> TriggerOutcome {
     let mut outcome = TriggerOutcome::default();
-    let (slug, tier, slot_index, has_dagger_tag) = {
+    let (slug, tier, slot_index) = {
         let it = &state.tower(owner).items[source_idx];
         if !it.active {
             return outcome;
         }
-        (it.slug.clone(), it.tier, it.slot_index, it.has_dagger_tag)
+        (it.slug.clone(), it.tier, it.slot_index)
     };
-
-    if has_dagger_tag {
-        let diary_tiers: Vec<u8> = state
-            .tower(owner)
-            .items
-            .iter()
-            .filter(|it| it.active && it.slug == "midas_diary")
-            .map(|it| it.tier)
-            .collect();
-        for md_tier in diary_tiers {
-            trigger::trigger_midas_diary(state, owner, md_tier);
-        }
-    }
 
     self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
     gift::apply_gift(state, owner, source_idx, crit_mult);
@@ -678,11 +683,13 @@ mod tests {
 
         // Brass Knife (tier 2 / star 1) trigger pays +8 gold (and triggers Midas Diary +2 gold):
         // Cutlass gains 4 * (8 + 2) = +40 -> 148.
+        apply_cast_listeners(&mut state, Side::Opponent, bk_idx);
         apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 148.0);
 
         // Second Brass Knife trigger pays +7 gold (and Midas Diary +2 gold):
         // Cutlass gains 4 * (7 + 2) = +36 -> 184.
+        apply_cast_listeners(&mut state, Side::Opponent, bk_idx);
         apply_on_trigger_effect(&mut state, Side::Opponent, bk_idx, 1.0);
         assert_eq!(state.opponent.items[cutlass_idx].base_damage, 184.0);
 

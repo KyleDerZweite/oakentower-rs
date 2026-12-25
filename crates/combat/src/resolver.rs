@@ -61,7 +61,6 @@ struct CastPayload {
     poison: f64,
     shock: f64,
     lifesteal: f64,
-    multicast_index: u16,
 }
 
 /// How often a cast applies its Bleed and Poison stacks.
@@ -281,17 +280,8 @@ impl CombatEngine {
         if outcome.damage > 0.0 {
             self.deal_ability_damage(phase, owner, target_side, instance_id, outcome.damage);
         }
-        self.apply_secondary_effects(
-            phase,
-            owner,
-            target_side,
-            instance_id,
-            outcome.shield,
-            0.0,
-            0.0,
-            outcome.poison,
-            0.0,
-        );
+        self.gain_shield(phase, owner, instance_id, outcome.shield);
+        self.apply_poison(phase, owner, instance_id, outcome.poison);
     }
 
     /// Dark Necklace: triggers every friendly Start-of-Combat effect again.
@@ -739,7 +729,7 @@ impl CombatEngine {
 
     /// Executes one item activation cast.
     fn activate_item(&mut self, side: Side, index: usize) {
-        let payload = {
+        let (instance_id, slug, multicast_index) = {
             let item = &mut self.state.tower_mut(side).items[index];
             if !item.active || !item.has_charge() {
                 return;
@@ -750,6 +740,38 @@ impl CombatEngine {
                 *c = (*c - 1.0).max(0.0);
             }
             item.cast_queue.activating = true;
+            (
+                item.instance_id,
+                item.slug.clone(),
+                item.multicast_cast_index,
+            )
+        };
+
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            EventPhase::Trigger,
+            side,
+            EventKind::Trigger {
+                source_instance_id: Observed::Observed(instance_id),
+                source_slug: Observed::Observed(slug),
+                multicast_index: Observed::Observed(multicast_index),
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
+
+        // Abilities that respond to a cast run before its hit and can change its stats.
+        crate::effects::apply_cast_listeners(&mut self.state, side, index);
+        self.signal(
+            EventPhase::Trigger,
+            side,
+            CombatSignal::Triggered { source_idx: index },
+        );
+
+        let payload = {
+            let item = &self.state.tower(side).items[index];
             CastPayload {
                 instance_id: item.instance_id,
                 slug: item.slug.clone(),
@@ -773,24 +795,8 @@ impl CombatEngine {
                 poison: item.effective_poison() * debuff_applications(&item.slug, item.tier),
                 shock: item.effective_shock() * shock_applications(&item.slug, item.tier),
                 lifesteal: item.lifesteal,
-                multicast_index: item.multicast_cast_index,
             }
         };
-
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            EventPhase::Trigger,
-            payload.owner,
-            EventKind::Trigger {
-                source_instance_id: Observed::Observed(payload.instance_id),
-                source_slug: Observed::Observed(payload.slug.clone()),
-                multicast_index: Observed::Observed(payload.multicast_index),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
 
         let crit_mult = if payload.is_ranged {
             self.execute_ranged_cast(&payload)
@@ -809,11 +815,6 @@ impl CombatEngine {
         if payload.slug == "dark_necklace" {
             self.trigger_start_of_combat_effects(side, payload.tier);
         }
-        self.signal(
-            EventPhase::Trigger,
-            side,
-            CombatSignal::Triggered { source_idx: index },
-        );
 
         self.state.tower_mut(side).items[index]
             .cast_queue
@@ -1139,8 +1140,6 @@ impl CombatEngine {
             poison: payload.poison,
             shock: payload.shock,
             shield: payload.shield,
-            heal: payload.heal,
-            lifesteal: payload.lifesteal,
             has_lifesteal: payload.intrinsic_lifesteal || payload.lifesteal > 0.0,
             parent_pos: Some(payload.position),
         });
@@ -1160,6 +1159,15 @@ impl CombatEngine {
             vitals,
             vitals,
             cursor,
+        );
+
+        // A ranged item heals when it fires. Everything else lands with the projectile.
+        let heal = self.heal_with_crit(payload.owner, payload.heal, spawn_crit.is_crit);
+        self.gain_heal(
+            EventPhase::Trigger,
+            payload.owner,
+            payload.instance_id,
+            heal,
         );
 
         // Artillery slot spawns 2 bonus projectiles reusing `target_y`.
@@ -1187,8 +1195,6 @@ impl CombatEngine {
                     poison: 0.0,
                     shock: 0.0,
                     shield: 0.0,
-                    heal: 0.0,
-                    lifesteal: 0.0,
                     has_lifesteal: false,
                     parent_pos: Some(payload.position),
                 });
@@ -1251,19 +1257,14 @@ impl CombatEngine {
         };
         let eff_shield = self.shield_with_crit(payload.owner, payload.shield, crit.is_crit);
         let eff_heal = self.heal_with_crit(payload.owner, payload.heal, crit.is_crit);
-        let (eff_bleed, eff_burn) = (payload.bleed, payload.burn);
-        let (eff_poison, eff_shock) = (payload.poison, payload.shock);
+        let (owner, source) = (payload.owner, payload.instance_id);
+        let phase = EventPhase::Trigger;
 
-        // Bleed applies before reading target bleed for direct damage.
-        if eff_bleed > 0.0 {
-            self.apply_bleed(
-                EventPhase::Trigger,
-                payload.owner,
-                payload.target_side,
-                payload.instance_id,
-                eff_bleed,
-            );
+        // Bleed applies before the damage, which includes the Bleed on the target.
+        if payload.bleed > 0.0 {
+            self.apply_bleed(phase, owner, payload.target_side, source, payload.bleed);
         }
+        self.apply_shock(phase, owner, source, payload.shock);
 
         let total_damage = {
             let target = self.state.tower_mut(payload.target_side);
@@ -1307,32 +1308,23 @@ impl CombatEngine {
                 after,
                 cursor,
             );
-
-            if payload.intrinsic_lifesteal || payload.lifesteal > 0.0 {
-                self.apply_lifesteal_events(
-                    EventPhase::Trigger,
-                    payload.owner,
-                    payload.instance_id,
-                    &payload.slug,
-                    payload.tier,
-                    crit.is_crit,
-                    dmg_res.requested,
-                    payload.lifesteal,
-                );
-            }
         }
 
-        self.apply_secondary_effects(
-            EventPhase::Trigger,
-            payload.owner,
-            payload.target_side,
-            payload.instance_id,
-            eff_shield,
-            eff_heal,
-            eff_burn,
-            eff_poison,
-            eff_shock,
-        );
+        self.gain_shield(phase, owner, source, eff_shield);
+        self.gain_heal(phase, owner, source, eff_heal);
+        if total_damage > 0.0 && (payload.intrinsic_lifesteal || payload.lifesteal > 0.0) {
+            self.apply_lifesteal_events(
+                phase,
+                owner,
+                source,
+                &payload.slug,
+                payload.tier,
+                crit.is_crit,
+                total_damage,
+            );
+        }
+        self.apply_burn(phase, owner, source, payload.burn);
+        self.apply_poison(phase, owner, source, payload.poison);
         mult
     }
 
@@ -1346,7 +1338,6 @@ impl CombatEngine {
         source_tier: u8,
         is_crit: bool,
         requested_dmg: f64,
-        bonus_lifesteal: f64,
     ) {
         let base_count: usize = match source_slug {
             "stake" if source_tier >= 3 => 5,
@@ -1363,7 +1354,7 @@ impl CombatEngine {
         } else {
             0
         };
-        let ls = lifesteal_amount(requested_dmg, bonus_lifesteal);
+        let ls = lifesteal_amount(requested_dmg);
         if ls <= 0.0 {
             return;
         }
@@ -1457,7 +1448,7 @@ impl CombatEngine {
                         after_d,
                         cursor_d,
                     );
-                    let amulet_ls = lifesteal_amount(dmg_res.requested, 0.0);
+                    let amulet_ls = lifesteal_amount(dmg_res.requested);
                     if amulet_ls > 0.0 {
                         let before_h = self.state.vital_snapshot();
                         {
@@ -1562,19 +1553,12 @@ impl CombatEngine {
             proj.damage
         };
         let eff_shield = self.shield_with_crit(proj.owner, proj.shield, crit.is_crit);
-        let eff_heal = self.heal_with_crit(proj.owner, proj.heal, crit.is_crit);
-        let (eff_bleed, eff_burn) = (proj.bleed, proj.burn);
-        let (eff_poison, eff_shock) = (proj.poison, proj.shock);
+        let (owner, source) = (proj.owner, proj.source_instance_id);
+        let phase = EventPhase::ProjectileImpact;
 
-        // Apply Bleed before reading target bleed
-        if eff_bleed > 0.0 {
-            self.apply_bleed(
-                EventPhase::ProjectileImpact,
-                proj.owner,
-                proj.target_side,
-                proj.source_instance_id,
-                eff_bleed,
-            );
+        // Bleed applies before the damage, which includes the Bleed on the target.
+        if proj.bleed > 0.0 {
+            self.apply_bleed(phase, owner, proj.target_side, source, proj.bleed);
         }
 
         let total_damage = if eff_damage > 0.0 {
@@ -1643,209 +1627,220 @@ impl CombatEngine {
                 source_tier,
                 crit.is_crit,
                 dmg_res.requested,
-                proj.lifesteal,
             );
         }
 
-        self.apply_secondary_effects(
-            EventPhase::ProjectileImpact,
-            proj.owner,
-            proj.target_side,
-            proj.source_instance_id,
-            eff_shield,
-            eff_heal,
-            eff_burn,
-            eff_poison,
-            eff_shock,
-        );
+        self.gain_shield(phase, owner, source, eff_shield);
+        self.apply_burn(phase, owner, source, proj.burn);
+        self.apply_poison(phase, owner, source, proj.poison);
+        self.apply_shock(phase, owner, source, proj.shock);
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn apply_secondary_effects(
+    /// Gives Shield to the tower of `owner`.
+    fn gain_shield(
         &mut self,
         phase: EventPhase,
         owner: Side,
-        target_side: Side,
         source_instance_id: u64,
         shield: f64,
-        heal: f64,
-        burn: f64,
-        poison: f64,
-        shock: f64,
     ) {
+        if shield <= 0.0 {
+            return;
+        }
+        self.add_shield(phase, owner, source_instance_id, shield);
+        self.signal(phase, owner, CombatSignal::ShieldGained);
+    }
+
+    /// Heals the tower of `owner`. HP can exceed the maximum until the tower is clamped.
+    fn gain_heal(&mut self, phase: EventPhase, owner: Side, source_instance_id: u64, heal: f64) {
+        if heal <= 0.0 {
+            return;
+        }
+        let before = self.state.vital_snapshot();
+        apply_heal(&mut self.state.tower_mut(owner).health, heal);
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::Heal {
+                source_instance_id: Observed::Observed(source_instance_id),
+                target_side: owner,
+                amount: Observed::Observed(heal),
+            },
+            before,
+            after,
+            cursor,
+        );
+        self.signal(
+            phase,
+            owner,
+            CombatSignal::Healed {
+                source: source_instance_id,
+            },
+        );
+    }
+
+    /// Applies Burn to the enemy of `owner`.
+    fn apply_burn(&mut self, phase: EventPhase, owner: Side, source_instance_id: u64, burn: f64) {
+        if burn <= 0.0 {
+            return;
+        }
         let clock = self.state.clock;
-
-        if shield > 0.0 {
-            self.add_shield(phase, owner, source_instance_id, shield);
-            self.signal(phase, owner, CombatSignal::ShieldGained);
+        let target_side = CombatState::opposing_side(owner);
+        let before = self.state.vital_snapshot();
+        let zeus_stars = self.state.tower(owner).active_zeus_stars();
+        let extra_burn: f64 = self
+            .state
+            .tower(owner)
+            .items
+            .iter()
+            .filter(|it| it.active && it.slug == "blazing_bull" && it.tier == 2)
+            .count() as f64
+            * 5.0;
+        let total_burn = burn + extra_burn;
+        {
+            let target = self.state.tower_mut(target_side);
+            target
+                .status_timers
+                .apply_burn(&mut target.statuses, total_burn, clock, zeus_stars);
+            target
+                .status_sources
+                .burn
+                .add(source_instance_id, total_burn);
         }
-
-        if heal > 0.0 {
-            let before = self.state.vital_snapshot();
-            apply_heal(&mut self.state.tower_mut(owner).health, heal);
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
-                phase,
-                owner,
-                EventKind::Heal {
-                    source_instance_id: Observed::Observed(source_instance_id),
-                    target_side: owner,
-                    amount: Observed::Observed(heal),
-                },
-                before,
-                after,
-                cursor,
-            );
-            self.signal(
-                phase,
-                owner,
-                CombatSignal::Healed {
-                    source: source_instance_id,
-                },
-            );
-        }
-
-        if burn > 0.0 {
-            let before = self.state.vital_snapshot();
-            let zeus_stars = self.state.tower(owner).active_zeus_stars();
-            let extra_burn: f64 = self
-                .state
-                .tower(owner)
-                .items
-                .iter()
-                .filter(|it| it.active && it.slug == "blazing_bull" && it.tier == 2)
-                .count() as f64
-                * 5.0;
-            let total_burn = burn + extra_burn;
-            {
-                let target = self.state.tower_mut(target_side);
-                target.status_timers.apply_burn(
-                    &mut target.statuses,
-                    total_burn,
-                    clock,
-                    zeus_stars,
-                );
-                target
-                    .status_sources
-                    .burn
-                    .add(source_instance_id, total_burn);
-            }
-            for it in &mut self.state.tower_mut(owner).items {
-                if it.active && it.slug == "blazing_bull" {
-                    let mult = if it.tier == 0 { 1.0 } else { 2.0 };
-                    let gain = total_burn * mult;
-                    if it.tier >= 3 {
-                        it.base_shield += gain;
-                    } else {
-                        it.shield_bonus += gain;
-                    }
+        for it in &mut self.state.tower_mut(owner).items {
+            if it.active && it.slug == "blazing_bull" {
+                let mult = if it.tier == 0 { 1.0 } else { 2.0 };
+                let gain = total_burn * mult;
+                if it.tier >= 3 {
+                    it.base_shield += gain;
+                } else {
+                    it.shield_bonus += gain;
                 }
             }
-            if self.config.model_vfx_rng {
-                let _ = status_vfx_draw(&mut self.state.rng);
-            }
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
-                phase,
-                owner,
-                EventKind::StatusApply {
-                    source_instance_id: Observed::Observed(source_instance_id),
-                    target_side,
-                    status: "burn".to_owned(),
-                    stacks: Observed::Observed(total_burn),
-                },
-                before,
-                after,
-                cursor,
-            );
-            self.signal(
-                phase,
-                owner,
-                CombatSignal::DebuffApplied {
-                    kind: StatusKind::Burn,
-                    stacks: total_burn,
-                    source: source_instance_id,
-                },
-            );
         }
+        if self.config.model_vfx_rng {
+            let _ = status_vfx_draw(&mut self.state.rng);
+        }
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::StatusApply {
+                source_instance_id: Observed::Observed(source_instance_id),
+                target_side,
+                status: "burn".to_owned(),
+                stacks: Observed::Observed(total_burn),
+            },
+            before,
+            after,
+            cursor,
+        );
+        self.signal(
+            phase,
+            owner,
+            CombatSignal::DebuffApplied {
+                kind: StatusKind::Burn,
+                stacks: total_burn,
+                source: source_instance_id,
+            },
+        );
+    }
 
-        if poison > 0.0 {
-            let before = self.state.vital_snapshot();
-            {
-                let target = self.state.tower_mut(target_side);
-                target
-                    .status_timers
-                    .apply_poison(&mut target.statuses, poison, clock);
-                target.status_sources.poison.add(source_instance_id, poison);
-            }
-            if self.config.model_vfx_rng {
-                let _ = status_vfx_draw(&mut self.state.rng);
-            }
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
-                phase,
-                owner,
-                EventKind::StatusApply {
-                    source_instance_id: Observed::Observed(source_instance_id),
-                    target_side,
-                    status: "poison".to_owned(),
-                    stacks: Observed::Observed(poison),
-                },
-                before,
-                after,
-                cursor,
-            );
-            self.signal(
-                phase,
-                owner,
-                CombatSignal::DebuffApplied {
-                    kind: StatusKind::Poison,
-                    stacks: poison,
-                    source: source_instance_id,
-                },
-            );
+    /// Applies Poison to the enemy of `owner`.
+    fn apply_poison(
+        &mut self,
+        phase: EventPhase,
+        owner: Side,
+        source_instance_id: u64,
+        poison: f64,
+    ) {
+        if poison <= 0.0 {
+            return;
         }
+        let clock = self.state.clock;
+        let target_side = CombatState::opposing_side(owner);
+        let before = self.state.vital_snapshot();
+        {
+            let target = self.state.tower_mut(target_side);
+            target
+                .status_timers
+                .apply_poison(&mut target.statuses, poison, clock);
+            target.status_sources.poison.add(source_instance_id, poison);
+        }
+        if self.config.model_vfx_rng {
+            let _ = status_vfx_draw(&mut self.state.rng);
+        }
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::StatusApply {
+                source_instance_id: Observed::Observed(source_instance_id),
+                target_side,
+                status: "poison".to_owned(),
+                stacks: Observed::Observed(poison),
+            },
+            before,
+            after,
+            cursor,
+        );
+        self.signal(
+            phase,
+            owner,
+            CombatSignal::DebuffApplied {
+                kind: StatusKind::Poison,
+                stacks: poison,
+                source: source_instance_id,
+            },
+        );
+    }
 
-        if shock > 0.0 {
-            let before = self.state.vital_snapshot();
-            {
-                let target = self.state.tower_mut(target_side);
-                target
-                    .status_timers
-                    .apply_shock(&mut target.statuses, shock, clock);
-                target.status_sources.shock.add(source_instance_id, shock);
-            }
-            if self.config.model_vfx_rng {
-                let _ = status_vfx_draw(&mut self.state.rng);
-            }
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
-                phase,
-                owner,
-                EventKind::StatusApply {
-                    source_instance_id: Observed::Observed(source_instance_id),
-                    target_side,
-                    status: "shock".to_owned(),
-                    stacks: Observed::Observed(shock),
-                },
-                before,
-                after,
-                cursor,
-            );
-            self.signal(
-                phase,
-                owner,
-                CombatSignal::DebuffApplied {
-                    kind: StatusKind::Shock,
-                    stacks: shock,
-                    source: source_instance_id,
-                },
-            );
+    /// Applies Shock to the enemy of `owner`.
+    fn apply_shock(&mut self, phase: EventPhase, owner: Side, source_instance_id: u64, shock: f64) {
+        if shock <= 0.0 {
+            return;
         }
+        let clock = self.state.clock;
+        let target_side = CombatState::opposing_side(owner);
+        let before = self.state.vital_snapshot();
+        {
+            let target = self.state.tower_mut(target_side);
+            target
+                .status_timers
+                .apply_shock(&mut target.statuses, shock, clock);
+            target.status_sources.shock.add(source_instance_id, shock);
+        }
+        if self.config.model_vfx_rng {
+            let _ = status_vfx_draw(&mut self.state.rng);
+        }
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::StatusApply {
+                source_instance_id: Observed::Observed(source_instance_id),
+                target_side,
+                status: "shock".to_owned(),
+                stacks: Observed::Observed(shock),
+            },
+            before,
+            after,
+            cursor,
+        );
+        self.signal(
+            phase,
+            owner,
+            CombatSignal::DebuffApplied {
+                kind: StatusKind::Shock,
+                stacks: shock,
+                source: source_instance_id,
+            },
+        );
     }
 
     fn stop_all_items(&mut self) {
