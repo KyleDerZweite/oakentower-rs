@@ -42,24 +42,24 @@ pub struct CombatItem {
     pub base_cooldown: f64,
     pub active_cooldown: f64,
     pub base_damage: f64,
-    pub damage_temp: f64,
+    pub damage_bonus: f64,
     pub base_crit: f64,
-    pub crit_temp: f64,
+    pub crit_bonus: f64,
     pub base_shield: f64,
-    pub shield_temp: f64,
+    pub shield_bonus: f64,
     pub base_heal: f64,
-    pub heal_temp: f64,
+    pub heal_bonus: f64,
     pub base_bleed: f64,
-    pub bleed_temp: f64,
+    pub bleed_bonus: f64,
     pub base_burn: f64,
-    pub burn_temp: f64,
+    pub burn_bonus: f64,
     pub base_poison: f64,
-    pub poison_temp: f64,
+    pub poison_bonus: f64,
     pub base_shock: f64,
-    pub shock_temp: f64,
+    pub shock_bonus: f64,
     pub base_multicast: u32,
-    pub multicast_temp: u32,
-    pub charges_temp: Option<f64>,
+    pub multicast_bonus: u32,
+    pub charges_left: Option<f64>,
     pub lifesteal: f64,
 
     // Runtime timers & queues
@@ -91,35 +91,35 @@ impl CombatItem {
     }
 
     pub fn effective_damage(&self) -> f64 {
-        self.base_damage + self.damage_temp
+        self.base_damage + self.damage_bonus
     }
 
     pub fn effective_crit(&self) -> f64 {
-        self.base_crit + self.crit_temp
+        self.base_crit + self.crit_bonus
     }
 
     pub fn effective_shield(&self) -> f64 {
-        self.base_shield + self.shield_temp
+        self.base_shield + self.shield_bonus
     }
 
     pub fn effective_heal(&self) -> f64 {
-        self.base_heal + self.heal_temp
+        self.base_heal + self.heal_bonus
     }
 
     pub fn effective_bleed(&self) -> f64 {
-        self.base_bleed + self.bleed_temp
+        self.base_bleed + self.bleed_bonus
     }
 
     pub fn effective_burn(&self) -> f64 {
-        self.base_burn + self.burn_temp
+        self.base_burn + self.burn_bonus
     }
 
     pub fn effective_poison(&self) -> f64 {
-        self.base_poison + self.poison_temp
+        self.base_poison + self.poison_bonus
     }
 
     pub fn effective_shock(&self) -> f64 {
-        self.base_shock + self.shock_temp
+        self.base_shock + self.shock_bonus
     }
 
     /// Extra casts per activation. Elvish Orb cannot get any below star 3.
@@ -127,6 +127,6 @@ impl CombatItem {
         if self.tier < 3 && self.slug == "elvish_orb" {
             return 0;
         }
-        self.base_multicast.saturating_add(self.multicast_temp)
+        self.base_multicast.saturating_add(self.multicast_bonus)
     }
 }

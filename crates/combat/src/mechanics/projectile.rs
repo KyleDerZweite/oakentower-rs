@@ -360,14 +360,20 @@ impl CurveKind {
 
     /// Curve progress per tick after launch. `Razorleaf` slows down to half of it.
     pub fn steady_increment(self, clock: Clock) -> f64 {
-        let s = clock.tick_scale();
         match self {
-            Self::ArcingArrow | Self::Skybolt | Self::Artillery => 0.015 * s,
-            Self::Razorleaf => 0.04 * s,
-            Self::WickedStaff => 0.02 * s,
-            Self::Bomb | Self::ArsonBomb | Self::BioBomb => 0.01 * s,
-            Self::HomeBrew => 0.012 * s,
-            Self::ThrownBottle => 0.012,
+            Self::ThrownBottle => self.base_increment(),
+            _ => self.base_increment() * clock.tick_scale(),
+        }
+    }
+
+    /// Curve progress per 1/120 s.
+    pub const fn base_increment(self) -> f64 {
+        match self {
+            Self::ArcingArrow | Self::Skybolt | Self::Artillery => 0.015,
+            Self::Razorleaf => 0.04,
+            Self::WickedStaff => 0.026,
+            Self::Bomb | Self::ArsonBomb | Self::BioBomb => 0.008,
+            Self::HomeBrew | Self::ThrownBottle => 0.012,
         }
     }
 }
@@ -695,8 +701,21 @@ impl ProjectileKind {
         }
     }
 
+    /// Launch speed of a kind when an item does not set its own.
+    ///
+    /// Curved kinds count progress along the curve, all others pixels per 1/120 s.
+    pub const fn default_speed(self) -> f64 {
+        match self.curve_kind() {
+            Some(curve) => curve.base_increment(),
+            None if matches!(self, Self::FlippingShot) => 17.0,
+            None => 22.0,
+        }
+    }
+
     pub const fn collision_radius(self) -> f64 {
         match self {
+            // Calibrated with the flight times of recorded Dread hits from both columns.
+            Self::FlippingShot => 74.0,
             Self::HomeBrew | Self::ThrownBottle | Self::SpinningBomb => 10.0,
             Self::StraightSkybolt | Self::HomingOrb => 20.0,
             Self::HeavyArrow => 40.0,

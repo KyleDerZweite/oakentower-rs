@@ -133,10 +133,10 @@ pub fn apply_start_of_combat_effect(
                 1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
                 2 => {
                     trigger::set_fight_cooldown(it, 0.5, clock);
-                    it.damage_temp += 3.0 * f64::from(maces);
+                    it.damage_bonus += 3.0 * f64::from(maces);
                 }
                 3.. => {
-                    it.damage_temp += 50.0;
+                    it.damage_bonus += 50.0;
                     it.cast_queue.queue_endless(clock, in_combat);
                 }
                 _ => {}
@@ -155,7 +155,7 @@ pub fn apply_start_of_combat_effect(
                 if star >= 3 {
                     it.base_multicast = it.base_multicast.saturating_add(casts);
                 } else {
-                    it.multicast_temp = it.multicast_temp.saturating_add(casts);
+                    it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
                 }
             });
         }
@@ -182,8 +182,8 @@ pub fn apply_start_of_combat_effect(
                         it.base_crit += crit;
                         it.base_damage += damage;
                     } else {
-                        it.crit_temp += crit;
-                        it.damage_temp += damage;
+                        it.crit_bonus += crit;
+                        it.damage_bonus += damage;
                     }
                 },
             );
@@ -194,7 +194,7 @@ pub fn apply_start_of_combat_effect(
             if star >= 3 {
                 it.base_multicast = it.base_multicast.saturating_add(3);
             } else {
-                it.multicast_temp = it.multicast_temp.saturating_add(2);
+                it.multicast_bonus = it.multicast_bonus.saturating_add(2);
             }
         }
         "chopper" => {
@@ -219,7 +219,7 @@ pub fn apply_start_of_combat_effect(
             if star >= 3 {
                 it.base_multicast = it.base_multicast.saturating_add(casts);
             } else {
-                it.multicast_temp = it.multicast_temp.saturating_add(casts);
+                it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
             }
         }
         "dark_orb" => {
@@ -246,7 +246,7 @@ pub fn apply_start_of_combat_effect(
             if star >= 3 {
                 it.base_burn += 500.0;
             } else {
-                it.burn_temp += 500.0;
+                it.burn_bonus += 500.0;
             }
         }
         "dusk_shield" => {
@@ -280,7 +280,7 @@ pub fn apply_start_of_combat_effect(
                     if star >= 3 {
                         it.base_bleed += bleed;
                     } else {
-                        it.bleed_temp += bleed;
+                        it.bleed_bonus += bleed;
                     }
                 },
             );
@@ -306,8 +306,8 @@ pub fn apply_start_of_combat_effect(
                 it.base_multicast = it.base_multicast.saturating_add(casts);
                 it.base_damage += 2.0 * steps;
             } else {
-                it.multicast_temp = it.multicast_temp.saturating_add(casts);
-                it.damage_temp += by_star(star, [0.0, 0.0, 2.0, 0.0]) * steps;
+                it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
+                it.damage_bonus += by_star(star, [0.0, 0.0, 2.0, 0.0]) * steps;
             }
         }
         "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
@@ -321,7 +321,7 @@ pub fn apply_start_of_combat_effect(
                     if star >= 3 {
                         it.base_burn += burn;
                     } else {
-                        it.burn_temp += burn;
+                        it.burn_bonus += burn;
                     }
                 },
             );
@@ -349,8 +349,8 @@ pub fn apply_start_of_combat_effect(
                 it.base_damage += damage;
                 it.base_crit += crit;
             } else {
-                it.damage_temp += damage;
-                it.crit_temp += crit;
+                it.damage_bonus += damage;
+                it.crit_bonus += crit;
             }
         }
         "refined_bow" => {
@@ -361,8 +361,8 @@ pub fn apply_start_of_combat_effect(
             if star >= 3 {
                 it.cast_queue.queue_endless(clock, in_combat);
             } else {
-                it.multicast_temp = it
-                    .multicast_temp
+                it.multicast_bonus = it
+                    .multicast_bonus
                     .saturating_add(by_star(star, [1, 2, 4, 0]) * others);
             }
         }
@@ -405,8 +405,8 @@ pub fn apply_start_of_combat_effect(
                 it.base_multicast = it.base_multicast.saturating_add(casts);
                 it.base_damage += damage;
             } else {
-                it.multicast_temp = it.multicast_temp.saturating_add(casts);
-                it.damage_temp += damage;
+                it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
+                it.damage_bonus += damage;
             }
         }
         "spikey_mace" => {
@@ -451,8 +451,8 @@ pub fn apply_start_of_combat_effect(
                 if star >= 3 {
                     it.cast_queue.queue_endless(clock, in_combat);
                 } else {
-                    it.multicast_temp = it
-                        .multicast_temp
+                    it.multicast_bonus = it
+                        .multicast_bonus
                         .saturating_add(by_star(star, [4, 8, 16, 0]));
                 }
             }

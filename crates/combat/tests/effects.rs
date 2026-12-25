@@ -168,7 +168,7 @@ fn bonus_stats_are_temporary_and_permanent_stats_are_reported() {
     );
     run(&mut fight, 1);
     let rose = at(&fight, 0);
-    assert_eq!((rose.damage_temp, rose.crit_temp), (20.0, 100.0));
+    assert_eq!((rose.damage_bonus, rose.crit_bonus), (20.0, 100.0));
     let gains = fight.summary().player.permanent_gains;
     assert!(
         gains
@@ -195,8 +195,8 @@ fn tag_and_pack_counts_drive_start_of_combat_effects() {
     run(&mut fight, 1);
     assert_eq!(at(&fight, 0).base_damage, 10.0);
     assert!((at(&fight, 2).base_cooldown - 3.2).abs() < 1e-9);
-    assert_eq!(at(&fight, 2).multicast_temp, 1);
-    assert_eq!(at(&fight, 0).multicast_temp, 0);
+    assert_eq!(at(&fight, 2).multicast_bonus, 1);
+    assert_eq!(at(&fight, 0).multicast_bonus, 0);
 }
 
 #[test]

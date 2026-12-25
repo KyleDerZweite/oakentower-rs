@@ -32,12 +32,12 @@ pub fn slot_time_step(cd: f64) -> f64 {
 /// Computes initial `(cooldown_timer, active_cooldown)`.
 pub fn initial_cooldown_setup(active_cooldown: f64, clock: Clock) -> (f64, f64) {
     let mut cooldown_timer = active_cooldown * clock.rate();
-    let mut cd_temp = active_cooldown;
+    let mut active = active_cooldown;
     if clock.speed == Speed::Double {
         cooldown_timer /= 2.0;
-        cd_temp /= 2.0;
+        active /= 2.0;
     }
-    (cooldown_timer, cd_temp)
+    (cooldown_timer, active)
 }
 
 /// Freeze duration in frames.
