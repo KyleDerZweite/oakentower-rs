@@ -39,6 +39,7 @@
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.
 - **Fixture** is a test case with starting conditions and independently expected observations.
 - **OTFR** stands for [OakenTower Fight Record](02_otfr.md), the proposed format for replaying a recorded fight.
+- **OTRR** stands for [OakenTower Run Record](07_otrr.md), the format for the decisions of a whole run.
 
 ## Shop
 

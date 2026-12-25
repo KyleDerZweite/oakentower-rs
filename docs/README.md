@@ -15,6 +15,7 @@
 - [04 · Game quirks](internals/04_quirks.md)
 - [05 · Domain assumptions](internals/05_domain.md)
 - [06 · Item schema](internals/06_item_schema.md)
+- [07 · OakenTower Run Record](internals/07_otrr.md)
 
 ## Development
 

@@ -1,14 +1,15 @@
 //! Binary and JSON record formats for Oaken Tower captures.
 //!
 //! Generic wire framing, provenance, board snapshots, and validation/diff primitives live at
-//! the crate root so future record formats (such as run recordings) share the same core as
-//! [`fight`] (`.otfr` fight records and JSON fight observations).
+//! the crate root and are shared by [`fight`] (`.otfr` fight records and JSON fight
+//! observations) and [`run`] (`.otrr` run records).
 
 pub mod board;
 pub mod check;
 pub mod fight;
 pub mod observed;
 pub mod provenance;
+pub mod run;
 pub mod wire;
 
 pub use board::{
@@ -27,6 +28,13 @@ pub use fight::{
 };
 pub use observed::Observed;
 pub use provenance::{BuildHeader, CaptureSource};
+pub use run::{
+    ChoiceKind, ChoiceOption, ChoiceValue, CostKind, FightReference, FreezeTarget, InventoryItem,
+    ItemChange, ItemLocation, OTRR_FORMAT_VERSION, OTRR_MAGIC, ProgressSnapshot, RunAction, RunDay,
+    RunDivergence, RunEffect, RunItem, RunItemKind, RunLocation, RunOutcome, RunRecord, RunResult,
+    RunSection, RunStart, RunState, RunStep, ShopOffer, ShopSnapshot, UseTarget, diff_runs,
+    validate_run,
+};
 pub use wire::{
     BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, CHECKSUM_LEN, ENVELOPE_HEADER_LEN,
     EOF_SECTION_TAG, MAX_COLLECTION_LEN, MAX_SECTION_LEN, MAX_STRING_LEN, Record, SectionReader,
@@ -35,14 +43,14 @@ pub use wire::{
 };
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::io::Cursor;
 
     use oakentower_model::Rotation;
 
     use super::*;
 
-    fn sample_board(hp: f64, item_id: u64, slug: &str) -> BoardSnapshot {
+    pub(crate) fn sample_board(hp: f64, item_id: u64, slug: &str) -> BoardSnapshot {
         BoardSnapshot {
             hp,
             max_hp: hp,
@@ -92,7 +100,7 @@ mod tests {
         }
     }
 
-    fn sample_fight() -> FightRecord {
+    pub(crate) fn sample_fight() -> FightRecord {
         let prng_words = [
             0x1111_2222,
             0x3333_4444,
