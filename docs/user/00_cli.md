@@ -62,7 +62,7 @@ fight is unknown, a single simulation can differ from the recording by chance.
 Use `--seeds` to see the range of likely results:
 
 ```sh
-cargo run --release -p oakentower-cli --bin oaken-rs -- replay data/fixtures/fight_13.json --seeds 200
+cargo run --release -p oakentower-cli --bin oaken-rs -- replay <fight.json> --seeds 200
 ```
 
 The command uses consecutive seeds beginning with the start seed, so the same

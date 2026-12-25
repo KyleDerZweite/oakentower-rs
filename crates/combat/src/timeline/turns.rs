@@ -139,4 +139,24 @@ mod tests {
         assert_eq!(item_rank("synthetic_blade"), entries().len() as u32);
         assert!(item_rank("wrench") < item_rank("synthetic_blade"));
     }
+
+    #[test]
+    fn every_catalog_item_has_an_explicit_turn_order_entry() {
+        let data_dir = oakentower_catalog::resolve_data_dir()
+            .expect("failed to resolve catalog directory")
+            .expect("catalog data directory not found");
+        let catalog = oakentower_catalog::Catalog::load(&data_dir).expect("load catalog");
+        let items = catalog.collection("items").expect("items collection");
+        let last = entries().len() as u32;
+
+        let missing: Vec<&str> = items
+            .keys()
+            .map(String::as_str)
+            .filter(|id| item_rank(id) >= last)
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "catalog items missing from timeline::turns::ORDER: {missing:?}"
+        );
+    }
 }

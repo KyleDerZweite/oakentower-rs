@@ -128,7 +128,17 @@ fn run_replay(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     };
 
-    let catalog = match data_dir.or_else(resolve_data_dir) {
+    let resolved_data_dir = match data_dir {
+        Some(dir) => Some(dir),
+        None => match resolve_data_dir() {
+            Ok(dir) => dir,
+            Err(err) => {
+                eprintln!("error: {err}");
+                return ExitCode::FAILURE;
+            }
+        },
+    };
+    let catalog = match resolved_data_dir {
         Some(dir) => match Catalog::load(&dir).and_then(|c| TypedItemCatalog::from_catalog(&c)) {
             Ok(items) => Some(items),
             Err(err) => {
@@ -240,7 +250,7 @@ fn load_fight(
     is_json: bool,
     catalog: Option<&TypedItemCatalog>,
 ) -> Result<CombatFixture, String> {
-    if is_json {
+    let fixture = if is_json {
         let fixture = Fixture::from_path(path)?;
         let mut fight = match catalog {
             Some(catalog) => fixture.to_otfr_fixture_with_catalog(catalog)?,
@@ -251,9 +261,10 @@ fn load_fight(
             .duration_sec
             .map(|s| (s * room_speed).round() as u32);
         fight.outcome.final_tick = Observed::from_option(final_tick);
-        return Ok(fight);
-    }
-    let fixture = read_fixture_from_path(path).map_err(|err| format!("decode failed: {err}"))?;
+        fight
+    } else {
+        read_fixture_from_path(path).map_err(|err| format!("decode failed: {err}"))?
+    };
     validate_fixture(&fixture).map_err(|issues| {
         let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
         format!("validation failed: {}", issues.join("; "))

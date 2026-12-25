@@ -13,7 +13,7 @@ use oakentower_model::SLOT_COUNT;
 use oakentower_otfr::{
     BoardSnapshot, BuildHeader, CaptureSource, CombatFixture, EncounterChoice, FinalState,
     InitialState, ItemSnapshot, OTFR_FORMAT_VERSION, Observed, OutcomeWinner, PrngSnapshot,
-    ReplaySummary, SlotSnapshot, diff_outcome,
+    ReplaySummary, SlotSnapshot, diff_outcome, validate_fixture,
 };
 use serde::{Deserialize, Serialize};
 
@@ -234,7 +234,7 @@ impl Fixture {
         let capture_source = CaptureSource::ManualObservation;
         let prng = PrngSnapshot::default();
 
-        Ok(CombatFixture {
+        let otfr = CombatFixture {
             header: BuildHeader {
                 format_version: OTFR_FORMAT_VERSION,
                 game_version: self.meta.game_version.clone(),
@@ -264,13 +264,21 @@ impl Fixture {
                 opponent_hp: Observed::Observed(self.opponent.end_hp),
                 opponent_shield: Observed::from_option(self.opponent.end_shield),
             },
-        })
+        };
+        validate_fixture(&otfr).map_err(|issues| {
+            let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
+            format!("fixture validation failed: {}", issues.join("; "))
+        })?;
+        Ok(otfr)
     }
 }
 
 fn validate_side(name: &str, side: &FixtureSide) -> Result<(), String> {
-    if side.start_hp < 0.0 || side.end_hp < 0.0 {
-        return Err(format!("{name} HP values must be non-negative"));
+    if !side.start_hp.is_finite() || side.start_hp < 0.0 {
+        return Err(format!("{name}.start_hp must be finite and non-negative"));
+    }
+    if !side.end_hp.is_finite() {
+        return Err(format!("{name}.end_hp must be finite"));
     }
     if side.end_shield.is_some_and(|v| v < 0.0) {
         return Err(format!("{name}.end_shield must be non-negative"));
@@ -611,10 +619,9 @@ mod tests {
 
     #[test]
     fn catalog_fills_omitted_item_stats() {
-        let Some(data_dir) = oakentower_catalog::resolve_data_dir() else {
-            eprintln!("skipping catalog test: ../oakentower-data not found");
-            return;
-        };
+        let data_dir = oakentower_catalog::resolve_data_dir()
+            .expect("failed to resolve catalog directory")
+            .expect("catalog data directory not found");
         let catalog = oakentower_catalog::Catalog::load(&data_dir).expect("load catalog");
         let typed = TypedItemCatalog::from_catalog(&catalog).expect("typed catalog");
         let json = r#"{
@@ -691,5 +698,60 @@ mod tests {
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
         assert!(Fixture::from_json_str(zero_day).is_err());
+
+        let duplicate_slot = r#"{
+          "schema_version": 1,
+          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "player": {
+            "start_hp": 10,
+            "end_hp": 10,
+            "slots": [
+              { "slot_index": 0 },
+              { "slot_index": 0 }
+            ]
+          },
+          "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
+        }"#;
+        let parsed = Fixture::from_json_str(duplicate_slot).expect("parse duplicate slot");
+        let err = parsed
+            .to_otfr_fixture()
+            .expect_err("duplicate slot_index must be rejected by validate_fixture");
+        assert!(err.contains("duplicate slot index 0"), "unexpected: {err}");
+    }
+
+    #[test]
+    fn negative_overkill_end_hp_is_accepted_and_verified() {
+        let overkill = r#"{
+          "schema_version": 1,
+          "meta": {
+            "game_version": "0.6.5.6",
+            "source": "manual"
+          },
+          "winner": "player",
+          "player": {
+            "start_hp": 50,
+            "end_hp": 50,
+            "slots": [
+              {
+                "slot_index": 0,
+                "item": {
+                  "slug": "test_blade",
+                  "tier": 1,
+                  "cooldown": 1.0,
+                  "damage": 75.0
+                }
+              }
+            ]
+          },
+          "opponent": {
+            "start_hp": 50,
+            "end_hp": -25,
+            "slots": []
+          }
+        }"#;
+        let parsed = Fixture::from_json_str(overkill).expect("negative end_hp should parse");
+        let summary =
+            verify_fixture(&parsed, None, SimConfig::default(), 1e-6).expect("overkill matches");
+        assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
     }
 }

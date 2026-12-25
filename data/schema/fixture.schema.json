@@ -64,8 +64,8 @@
           "minimum": 0
         },
         "end_hp": {
-          "type": "number",
-          "minimum": 0
+          "description": "Final tower HP at combat end, including negative overkill values.",
+          "type": "number"
         },
         "end_shield": {
           "type": ["number", "null"],

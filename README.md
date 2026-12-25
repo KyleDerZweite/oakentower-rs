@@ -21,9 +21,8 @@
 rarity odds, load item stats from a local catalog, and replay recorded fights
 from binary `.otfr` captures using the `oaken-rs` CLI.
 
-Public PvP fixtures live under [`data/fixtures/`](data/fixtures/)
-(`fight_01.json`..`fight_31.json`) with their JSON Schema at
-[`data/schema/fixture.schema.json`](data/schema/fixture.schema.json),
+Public PvP fixtures live under [`data/fixtures/`](data/fixtures/) with their
+JSON Schema at [`data/schema/fixture.schema.json`](data/schema/fixture.schema.json),
 verified by [`crates/combat/tests/fixtures.rs`](crates/combat/tests/fixtures.rs).
 Raw binary `.otfr` captures are used for internal validation and are not
 published in this repository.

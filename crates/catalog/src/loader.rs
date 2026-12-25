@@ -3,34 +3,44 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Locate a catalog root (`GAME_VERSION` + `data/`) in priority order:
-/// 1. `OAKEN_DATA_DIR`
+/// 1. `OAKEN_DATA_DIR` (returns an error if set to a path that is not a valid catalog root)
 /// 2. Workspace root (relative to `CARGO_MANIFEST_DIR`)
 /// 3. Current working directory
-pub fn resolve_data_dir() -> Option<PathBuf> {
-    let is_catalog_root =
-        |p: &Path| p.join("GAME_VERSION").is_file() && p.join("data/items").is_dir();
+pub fn resolve_data_dir() -> Result<Option<PathBuf>, String> {
+    let env_val = std::env::var("OAKEN_DATA_DIR").ok();
+    resolve_data_dir_with_env(env_val.as_deref())
+}
 
-    if let Ok(env_path) = std::env::var("OAKEN_DATA_DIR") {
+fn is_catalog_root(path: &Path) -> bool {
+    path.join("GAME_VERSION").is_file() && path.join("data/items").is_dir()
+}
+
+fn resolve_data_dir_with_env(env_path: Option<&str>) -> Result<Option<PathBuf>, String> {
+    if let Some(env_path) = env_path {
         let trimmed = env_path.trim();
         if !trimmed.is_empty() {
             let candidate = PathBuf::from(trimmed);
             if is_catalog_root(&candidate) {
-                return Some(candidate);
+                return Ok(Some(candidate));
             }
+            return Err(format!(
+                "OAKEN_DATA_DIR='{}' is not a valid catalog root (expected GAME_VERSION and data/items)",
+                candidate.display()
+            ));
         }
     }
 
     let workspace_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     if is_catalog_root(&workspace_root) {
-        return Some(workspace_root);
+        return Ok(Some(workspace_root));
     }
 
     let cwd = PathBuf::from(".");
     if is_catalog_root(&cwd) {
-        return Some(cwd);
+        return Ok(Some(cwd));
     }
 
-    None
+    Ok(None)
 }
 
 #[derive(Default)]
@@ -87,7 +97,7 @@ impl Catalog {
 
     /// Load `Catalog` from `OAKEN_DATA_DIR` or the repository's `data/` directory.
     pub fn load_from_env_or_sibling() -> Result<Self, String> {
-        let root = resolve_data_dir().ok_or_else(|| {
+        let root = resolve_data_dir()?.ok_or_else(|| {
             "could not locate catalog root (set OAKEN_DATA_DIR or run from workspace with data/)"
                 .to_owned()
         })?;
@@ -142,4 +152,14 @@ fn missing_stats_are_distinct_from_zero() {
     assert_eq!(c.item_stat("test", 0, "damage"), Some(0.0));
     assert_eq!(c.item_stat("test", 1, "crit"), None);
     assert_eq!(c.item_stat("test", 4, "damage"), None);
+}
+
+#[test]
+fn invalid_oaken_data_dir_fails_instead_of_falling_back() {
+    let err = resolve_data_dir_with_env(Some("/nonexistent/oakentower-data-path"))
+        .expect_err("invalid OAKEN_DATA_DIR must fail loudly");
+    assert!(
+        err.contains("OAKEN_DATA_DIR"),
+        "expected error mentioning OAKEN_DATA_DIR, got: {err}"
+    );
 }
