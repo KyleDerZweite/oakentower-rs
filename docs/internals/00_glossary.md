@@ -38,7 +38,7 @@
 - **Seed** initializes a random number generator (RNG). Each **draw** advances its state.
 - **Benchmark** is a synthetic workload with known inputs and repeatable output.
 - **Fixture** is a test case with starting conditions and independently expected observations.
-- **OTFR** stands for [OakenTower Fight Record](02_otfr.md), the format for replaying a recorded fight.
+- **OTFR** stands for [OakenTower Fight Record](02_otfr.md), the proposed format for replaying a recorded fight.
 
 ## Shop
 
