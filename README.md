@@ -47,16 +47,23 @@ See the [CLI guide](docs/user/00_cli.md) for what the numbers and flags mean.
 
 ## Game data
 
-The Rust API reads static records from [oakentower-data](https://github.com/KyleDerZweite/oakentower-data)
-pinned in [`data.lock`](data.lock) (fetched via `bash scripts/fetch-data.sh` into `data/.local/`)
-matching [GAME_VERSION](GAME_VERSION). See [Load item stats](docs/user/01_catalog.md).
+Static game records, locales, and sprites live directly under [`data/`](data/)
+matching [`GAME_VERSION`](GAME_VERSION), with patch history in
+[`PATCH-NOTES.md`](PATCH-NOTES.md). See [Load item stats](docs/user/01_catalog.md).
+
+## Licensing
+
+- **Code:** Licensed under [AGPL-3.0-only](LICENSE).
+- **Catalog and assets (`data/`):** Original catalog contributions are licensed
+  under [CC BY-NC 4.0](data/LICENSE). Bocary assets and game data (including
+  sprites and localized game text) are outside the CC BY-NC 4.0 grant and
+  remain the property of Bocary.
 
 ## Acknowledgements
 
-Huge thanks to **Bocary** and for creating [Oaken Tower](https://store.steampowered.com/app/3400960/Oaken_Tower/).
+Huge thanks to **Bocary** for creating [Oaken Tower](https://store.steampowered.com/app/3400960/Oaken_Tower/).
 
 `oakentower-rs` is an independent community project built around publicly
-observable gameplay behavior and community-curated data, it does not contain
-proprietary game assets or reverse-engineered game code. If the developers ever
+observable gameplay behavior and community-curated data. If the developers ever
 prefer that this project be taken down or restricted, we will of course respect
 that request promptly (and we would be equally excited to see official simulation tooling in the future).

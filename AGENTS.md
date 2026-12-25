@@ -43,12 +43,12 @@ Keep task instructions in `docs/user/`, cross-component decisions in
 Update affected guidance with behavior changes. Link new guides from
 the index and keep temporary plans out of permanent docs.
 
-## Pragmatic Architecture & Sync Rules
+## Catalog and data rules
 
-- Pin external game data with `data.lock` (`repo`, `rev`, `paths`) and fetch it
-  into gitignored `data/.local/` via `bash scripts/fetch-data.sh` (supports
-  `--offline`).
-- Resolve catalog data in strict order: `OAKEN_DATA_DIR`, `data/.local`,
-  then sibling `../oakentower-data`.
-- Keep changes minimal and scoped; do not duplicate upstream data or commit
-  local fetched snapshots.
+- Static game data lives directly in `data/` matching `GAME_VERSION`.
+- Resolve catalog data in order: `OAKEN_DATA_DIR`, the repository root
+  (`GAME_VERSION` + `data/`), then current directory.
+- Preserve original locale bytes and filenames. Bocary assets and game data
+  are outside the CC BY-NC 4.0 grant in `data/LICENSE`.
+- Validate catalog edits with `python3 scripts/validate.py`.
+- Do not use em-dashes (`—`). Use periods, commas, or colons instead.

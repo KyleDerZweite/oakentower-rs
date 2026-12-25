@@ -6,6 +6,7 @@ Install stable Rust with rustfmt and Clippy. Run from the workspace root.
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+python3 scripts/validate.py
 rustup target add wasm32-unknown-unknown
 cargo build --workspace --locked --lib --target wasm32-unknown-unknown
 ```

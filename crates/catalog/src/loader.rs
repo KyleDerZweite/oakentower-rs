@@ -2,34 +2,32 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// Locate an `oakentower-data` snapshot in priority order:
+/// Locate a catalog root (`GAME_VERSION` + `data/`) in priority order:
 /// 1. `OAKEN_DATA_DIR`
-/// 2. `data/.local` (relative to workspace root)
-/// 3. `../oakentower-data` (local sibling repo)
+/// 2. Workspace root (relative to `CARGO_MANIFEST_DIR`)
+/// 3. Current working directory
 pub fn resolve_data_dir() -> Option<PathBuf> {
+    let is_catalog_root =
+        |p: &Path| p.join("GAME_VERSION").is_file() && p.join("data/items").is_dir();
+
     if let Ok(env_path) = std::env::var("OAKEN_DATA_DIR") {
         let trimmed = env_path.trim();
         if !trimmed.is_empty() {
             let candidate = PathBuf::from(trimmed);
-            if candidate.join("GAME_VERSION").is_file() {
+            if is_catalog_root(&candidate) {
                 return Some(candidate);
             }
         }
     }
 
-    let workspace_local = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/.local");
-    if workspace_local.join("GAME_VERSION").is_file() {
-        return Some(workspace_local);
+    let workspace_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if is_catalog_root(&workspace_root) {
+        return Some(workspace_root);
     }
 
-    let manifest_sibling = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../oakentower-data");
-    if manifest_sibling.join("GAME_VERSION").is_file() {
-        return Some(manifest_sibling);
-    }
-
-    let rel_sibling = PathBuf::from("../oakentower-data");
-    if rel_sibling.join("GAME_VERSION").is_file() {
-        return Some(rel_sibling);
+    let cwd = PathBuf::from(".");
+    if is_catalog_root(&cwd) {
+        return Some(cwd);
     }
 
     None
@@ -87,10 +85,10 @@ impl Catalog {
         Ok(catalog)
     }
 
-    /// Load `Catalog` from `OAKEN_DATA_DIR` or a sibling `../oakentower-data` directory.
+    /// Load `Catalog` from `OAKEN_DATA_DIR` or the repository's `data/` directory.
     pub fn load_from_env_or_sibling() -> Result<Self, String> {
         let root = resolve_data_dir().ok_or_else(|| {
-            "could not locate oakentower-data (set OAKEN_DATA_DIR or place ../oakentower-data)"
+            "could not locate catalog root (set OAKEN_DATA_DIR or run from workspace with data/)"
                 .to_owned()
         })?;
         Self::load(&root)
