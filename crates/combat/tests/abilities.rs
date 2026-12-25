@@ -141,6 +141,16 @@ fn fight_with(
     enemies: Vec<ItemSnapshot>,
     perks: &[&str],
 ) -> CombatEngine {
+    fight_from(items, enemies, perks, |_| ())
+}
+
+/// Like [`fight_with`], with a last change to the starting state.
+fn fight_from(
+    items: Vec<ItemSnapshot>,
+    enemies: Vec<ItemSnapshot>,
+    perks: &[&str],
+    change: impl Fn(&mut InitialState),
+) -> CombatEngine {
     let tower = |items| BoardSnapshot {
         hp: 10_000.0,
         max_hp: 10_000.0,
@@ -156,7 +166,7 @@ fn fight_with(
         perks: vec![],
         potions: vec![],
     };
-    let initial = InitialState {
+    let mut initial = InitialState {
         room_speed: 60,
         speedup: 1,
         day: Observed::Observed(1),
@@ -171,6 +181,7 @@ fn fight_with(
         },
         opponent: tower(enemies),
     };
+    change(&mut initial);
     CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap()
 }
 
@@ -1186,7 +1197,7 @@ fn dusk_shield_gives_a_flat_bonus_only_at_the_start_of_combat() {
 }
 
 #[test]
-fn lifesteal_extras_follow_frozen_jaw_and_the_best_red_rose() {
+fn lifesteal_extras_follow_frozen_jaw_and_every_red_rose() {
     let stake = item("stake", 0, 2, 1.0, &[("damage", 10.0), ("lifesteal", 1.0)]);
     let hp = |others: Vec<ItemSnapshot>| {
         let mut items = vec![stake.clone()];
@@ -1200,9 +1211,9 @@ fn lifesteal_extras_follow_frozen_jaw_and_the_best_red_rose() {
     assert_eq!(hp(vec![]), (5015.0, 10_000.0));
     let jaw = item("frozen_jaw", 1, 0, 0.0, &[]);
     assert_eq!(hp(vec![jaw]), (5018.0, 10_000.0));
-    // 80% of heals of 5 and 10. The second Rose adds nothing, and max HP do not heal.
+    // 80% and 20% of heals of 5 and 10. A higher maximum does not heal.
     let roses = [(1, 3), (2, 0)].map(|(slot, star)| item("red_rose", slot, star, 0.0, &[]));
-    assert_eq!(hp(roses.to_vec()), (5015.0, 10_012.0));
+    assert_eq!(hp(roses.to_vec()), (5015.0, 10_015.0));
 }
 
 #[test]
@@ -1521,4 +1532,58 @@ fn projectile_hits_leave_the_shock_timer_alone() {
         ticks(&|kind| matches!(kind, EventKind::StatusTick { status, .. } if status == "shock"));
     assert_eq!(shocks.len(), 5, "{shocks:?}");
     assert!(shocks.windows(2).all(|w| w[1] - w[0] == 60), "{shocks:?}");
+}
+
+#[test]
+fn a_vitality_slot_raises_max_hp_by_the_first_four_heals_of_its_item() {
+    let max_hp = |stats: &[(&str, f64)], ticks| {
+        let items = vec![
+            item("paladins_hammer", 0, 0, 1.0, stats),
+            // On a normal slot, so its heals do not count.
+            item("bone_club", 1, 0, 1.0, &[("heal", 100.0)]),
+        ];
+        let engine = fight_from(items, vec![], &[], |initial| {
+            initial.player.slots[0].slot_kind = "vitality".to_owned();
+        });
+        run(engine, ticks).state.player.max_hp
+    };
+    let heal = [("heal", 10.0)];
+    assert_eq!(max_hp(&heal, 59), 10_000.0);
+    assert_eq!(max_hp(&heal, 60), 10_010.0);
+    assert_eq!(max_hp(&heal, 360), 10_040.0);
+    // The Heal and the Lifesteal of 5 of one cast use a charge each.
+    let both = [("heal", 10.0), ("damage", 10.0), ("lifesteal", 1.0)];
+    assert_eq!(max_hp(&both, 60), 10_015.0);
+    assert_eq!(max_hp(&both, 360), 10_030.0);
+}
+
+#[test]
+fn shock_damage_is_a_stat_of_the_side_that_applies_the_stacks() {
+    let spell = || vec![item("lightning_to_go", 0, 0, 1.0, &[("shock", 1.0)])];
+    let lost = |perks: &[&str], change: fn(&mut InitialState)| {
+        // The stack from tick 60 triggers once by tick 130.
+        let end = run(fight_from(spell(), spell(), perks, change), 130);
+        let hp = |hp: f64| 10_000.0 - hp;
+        (
+            hp(end.state.opponent.health.hp),
+            hp(end.state.player.health.hp),
+        )
+    };
+    assert_eq!(lost(&[], |_| ()), (20.0, 20.0));
+    assert_eq!(
+        lost(&[], |initial| initial.player.set_shock_damage(33.0)),
+        (33.0, 20.0)
+    );
+    // The Electric perk adds 5 from day 3, unless the total is known.
+    let electric = ["perk12"];
+    assert_eq!(lost(&electric, |_| ()), (20.0, 20.0));
+    let day_3 = |initial: &mut InitialState| initial.day = Observed::Observed(3);
+    assert_eq!(lost(&electric, day_3), (25.0, 20.0));
+    assert_eq!(
+        lost(&electric, |initial| {
+            initial.day = Observed::Observed(3);
+            initial.player.set_shock_damage(40.0);
+        }),
+        (40.0, 20.0)
+    );
 }

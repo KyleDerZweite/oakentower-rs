@@ -144,7 +144,8 @@ fn nightquill_repeats_the_tower_in_full_passes() {
     run(&mut fight, 6);
     assert_eq!(at(&fight, 0).base_damage, 6.0 * 7.0);
 
-    // Two copies add their passes, and neither repeats the other. A Night Slot changes nothing.
+    // Two copies add their passes, and neither repeats the other. The one on a Night Slot
+    // runs its pass twice.
     let mut fight = engine(
         vec![
             item("twilights_edge", 0, 0, 3.0, 0.0),
@@ -154,7 +155,7 @@ fn nightquill_repeats_the_tower_in_full_passes() {
         Some(1),
     );
     run(&mut fight, 7);
-    assert_eq!(at(&fight, 0).base_damage, 3.0 * 7.0);
+    assert_eq!(at(&fight, 0).base_damage, 4.0 * 7.0);
 }
 
 #[test]
@@ -227,6 +228,41 @@ fn astral_hammer_needs_four_maces_below_star_two() {
         run(&mut fight, 1);
         assert_eq!(at(&fight, 0).active_cooldown, cooldown);
         assert_eq!(at(&fight, 0).base_cooldown, 5.0);
+    }
+}
+
+#[test]
+fn a_repeat_restarts_the_short_cooldown_of_astral_hammer() {
+    let mut fight = engine(
+        vec![
+            item("astral_hammer", 0, 2, 5.0, 10.0),
+            item("nightquill", 1, 0, 0.0, 0.0),
+        ],
+        None,
+    );
+    run(&mut fight, 6);
+    // 0.5 s are 30 frames. The hammer is the only Mace.
+    let hammer = at(&fight, 0);
+    assert_eq!(
+        (hammer.cooldown_timer, hammer.base_damage),
+        (Some(24.0), 13.0)
+    );
+    fight.step_tick(7);
+    let hammer = at(&fight, 0);
+    assert_eq!(
+        (hammer.cooldown_timer, hammer.base_damage),
+        (Some(29.0), 16.0)
+    );
+}
+
+#[test]
+fn midas_goblet_gains_half_of_a_known_buy_price() {
+    let goblet = item("midas_goblet", 0, 0, 0.0, 1.0);
+    let priced = with_tag(goblet.clone(), "buy_price", 61.0);
+    for (goblet, damage) in [(goblet, 1.0), (priced, 32.0)] {
+        let mut fight = engine(vec![goblet], None);
+        run(&mut fight, 1);
+        assert_eq!(at(&fight, 0).base_damage, damage);
     }
 }
 

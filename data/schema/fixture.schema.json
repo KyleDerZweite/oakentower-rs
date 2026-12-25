@@ -71,6 +71,16 @@
           "type": ["number", "null"],
           "minimum": 0
         },
+        "shock_damage": {
+          "description": "Total damage of each Shock trigger this side causes.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "level": {
+          "description": "Level of the tower.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
         "perks": {
           "type": "array",
           "items": {
@@ -136,6 +146,11 @@
           "minimum": 0
         },
         "crit_percent": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "buy_price": {
+          "description": "Purchase price of the item.",
           "type": ["number", "null"],
           "minimum": 0
         },

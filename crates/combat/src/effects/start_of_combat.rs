@@ -3,6 +3,7 @@
 use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
+use crate::mechanics::cooldown::restart_cooldown_timer;
 use crate::mechanics::critical::{opening_growth_multiplier, sapphire_crit_multiplier};
 use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
@@ -26,9 +27,11 @@ pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
     match slug {
         "astral_hammer" | "astralis" | "bat_wing" | "black_rose" | "cursed_shield"
         | "cursed_tiara" | "dark_orb" | "decay" | "dusk_shield" | "eclipse" | "emerald_sword"
-        | "high_blade" | "marrow" | "molten_core" | "moonveil" | "nightfall" | "nightquill"
-        | "outdoor_knife" | "refined_bow" | "soulsplitter" | "spikey_mace" | "talon"
-        | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => true,
+        | "high_blade" | "marrow" | "midas_goblet" | "molten_core" | "moonveil" | "nightfall"
+        | "nightquill" | "outdoor_knife" | "refined_bow" | "soulsplitter" | "spikey_mace"
+        | "talon" | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => {
+            true
+        }
         "chopper" | "rainbow_rod" => star < 3,
         "molten_bow" => star == 2,
         "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
@@ -145,6 +148,10 @@ pub fn apply_start_of_combat_effect(
                 1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
                 2 => {
                     trigger::set_fight_cooldown(it, 0.5, clock);
+                    // A repeat starts the short cooldown again.
+                    it.cooldown_timer = it
+                        .cooldown_timer
+                        .map(|_| restart_cooldown_timer(it.active_cooldown, clock));
                     it.base_damage += 3.0 * f64::from(maces);
                 }
                 3.. => {
@@ -265,8 +272,10 @@ pub fn apply_start_of_combat_effect(
             outcome.shield = match star {
                 0 => 100.0,
                 1 => 200.0,
-                // 100 more than the ability text says.
-                _ => 100.0 + max_hp_share(state, owner),
+                _ if clock.quirks.has(GameQuirk::DuskShieldOpeningAdds100) => {
+                    100.0 + max_hp_share(state, owner)
+                }
+                _ => max_hp_share(state, owner),
             };
         }
         "eclipse" => {
@@ -340,6 +349,11 @@ pub fn apply_start_of_combat_effect(
                 it.multicast_bonus = it.multicast_bonus.saturating_add(casts);
                 it.damage_bonus += by_star(star, [0.0, 0.0, 2.0, 0.0]) * steps;
             }
+        }
+        "midas_goblet" => {
+            let it = &mut state.tower_mut(owner).items[source_idx];
+            // Nothing without a known price.
+            it.base_damage += it.buy_price.map_or(0.0, |price| (price / 2.0).ceil());
         }
         "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
         "molten_core" => {

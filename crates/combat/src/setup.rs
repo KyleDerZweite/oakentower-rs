@@ -10,7 +10,8 @@ use oakentower_model::{
     BoardSlot, SlotKind, Team, slot_position as model_slot_pos, tower_position,
 };
 use oakentower_otfr::{
-    BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed, PrngSnapshot, Side,
+    BUY_PRICE_TAG, BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed,
+    PrngSnapshot, Side,
 };
 use oakentower_rng::Well512;
 
@@ -26,6 +27,7 @@ use crate::mechanics::overtime::SuddenDeathState;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
 use crate::state::{CombatItem, CombatState, TowerCombatState};
+use crate::status::BASE_SHOCK_DAMAGE;
 use crate::timeline::ordering::sort_tower_items;
 use crate::timeline::tick::{Clock, Speed};
 use crate::timeline::turns::item_rank;
@@ -87,7 +89,7 @@ pub fn build_combat_state(
         || initial.player.slots.iter().any(|s| s.index == 6);
 
     let mut creation_seq = 0u64;
-    let player = build_tower(
+    let mut player = build_tower(
         Side::Player,
         &initial.player,
         day,
@@ -97,7 +99,7 @@ pub fn build_combat_state(
         uses_one_based_indices,
         &mut creation_seq,
     )?;
-    let opponent = build_tower(
+    let mut opponent = build_tower(
         Side::Opponent,
         &initial.opponent,
         day,
@@ -107,6 +109,10 @@ pub fn build_combat_state(
         uses_one_based_indices,
         &mut creation_seq,
     )?;
+
+    // Each tower takes the Shock damage of its enemy.
+    opponent.shock_damage = starting_shock_damage(&initial.player, day);
+    player.shock_damage = starting_shock_damage(&initial.opponent, day);
 
     let mut state = CombatState {
         clock,
@@ -150,6 +156,19 @@ pub fn build_combat_state(
     state.order = recorder.next_order();
 
     Ok((state, recorder))
+}
+
+fn has_perk(board: &BoardSnapshot, id: &str) -> bool {
+    let mut perks = board.perks.iter();
+    perks.any(|perk| perk.trim().eq_ignore_ascii_case(id))
+}
+
+/// Damage of each Shock trigger `board` causes. Without a recorded value, the Electric perk
+/// (`perk12`) adds 5 from day 3.
+fn starting_shock_damage(board: &BoardSnapshot, day: u16) -> f64 {
+    let electric = has_perk(board, "perk12") && day >= 3;
+    let bonus = if electric { 5.0 } else { 0.0 };
+    board.shock_damage().unwrap_or(BASE_SHOCK_DAMAGE + bonus)
 }
 
 fn restore_prng(prng: &PrngSnapshot, strict_unavailable: bool) -> Result<Well512, SetupError> {
@@ -217,14 +236,9 @@ fn build_tower(
         });
     }
 
-    let has_perk = |id: &str| {
-        board
-            .perks
-            .iter()
-            .any(|p| p.trim().eq_ignore_ascii_case(id))
-    };
-    tower.heal_can_crit = has_perk("perk4");
-    tower.shield_can_crit = has_perk("perk6");
+    tower.level = board.level().into_option();
+    tower.heal_can_crit = has_perk(board, "perk4");
+    tower.shield_can_crit = has_perk(board, "perk6");
 
     for item in &board.items {
         let seq = *creation_seq;
@@ -287,12 +301,7 @@ fn build_item(
         }
     };
 
-    let tag_val = |key: &str| -> Option<f64> {
-        snap.extra_tags
-            .iter()
-            .find(|t| t.key == key)
-            .map(|t| t.value)
-    };
+    let tag_val = |key: &str| snap.tag(key).into_option();
 
     // ItemSnapshot::tier is 1-based (1..=4 => stars 0..=3); clamp 0 safely to 0.
     let tier = snap.tier.saturating_sub(1).min(3);
@@ -404,6 +413,12 @@ fn build_item(
         Observed::Unavailable => crate::effects::default_rotation(&snap.slug),
     };
 
+    let vitality_charges = if slot_kind == SlotKind::Vitality {
+        4
+    } else {
+        0
+    };
+
     let mut item = CombatItem {
         instance_id: snap.instance_id,
         slug: snap.slug.clone(),
@@ -465,6 +480,8 @@ fn build_item(
         trigger_count: 0,
         casts: 0,
         seen_casts: 0,
+        buy_price: tag_val(BUY_PRICE_TAG),
+        vitality_charges,
         starting_stats: PermanentStats::default(),
     };
     item.starting_stats = PermanentStats::of(&item);

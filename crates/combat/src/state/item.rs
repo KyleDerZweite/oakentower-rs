@@ -86,6 +86,10 @@ pub struct CombatItem {
     pub casts: u32,
     /// Casts of the faced item that Goobert already reacted to.
     pub seen_casts: u32,
+    /// Price the item is bought for. `None` if unknown.
+    pub buy_price: Option<f64>,
+    /// Heals of this item that still raise max HP. Only a Vitality Slot gives any.
+    pub vitality_charges: u32,
     /// Permanent stats at the start of combat.
     pub starting_stats: PermanentStats,
 }

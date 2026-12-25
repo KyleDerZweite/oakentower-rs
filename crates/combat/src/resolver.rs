@@ -228,10 +228,7 @@ impl CombatEngine {
                 } else {
                     item.soc_timer = None;
                     if item.active && item.has_start_of_combat {
-                        // A Night Slot does not double Nightquill itself.
-                        let doubled =
-                            item.slot_kind == SlotKind::Night && item.slug != "nightquill";
-                        soc_execution_count(doubled)
+                        soc_execution_count(item.slot_kind == SlotKind::Night)
                     } else {
                         0
                     }
@@ -1456,12 +1453,9 @@ impl CombatEngine {
         if ls <= 0.0 {
             return;
         }
-        // Several Red Roses do not add up.
-        let rose_pct = self
-            .state
-            .tower(owner)
-            .items
-            .iter()
+        // Every Red Rose counts and rounds on its own.
+        let roses = self.state.tower(owner).items.iter();
+        let new_max_hp: f64 = roses
             .filter(|i| i.active && i.slug == "red_rose")
             .map(|i| match i.tier {
                 0 => 0.20,
@@ -1469,12 +1463,14 @@ impl CombatEngine {
                 2 => 0.40,
                 _ => 0.80,
             })
-            .fold(0.0, f64::max);
+            .map(|share: f64| (ls * share).round())
+            .sum();
         let before = self.state.vital_snapshot();
         let tower = self.state.tower_mut(owner);
         // The heal comes first, so the higher maximum only helps later ones.
         apply_heal(&mut tower.health, ls);
-        tower.max_hp += (ls * rose_pct).round();
+        tower.max_hp += new_max_hp;
+        self.use_vitality_charge(owner, source, ls);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
         self.recorder.push(
@@ -1691,6 +1687,16 @@ impl CombatEngine {
         self.signal(phase, owner, CombatSignal::ShieldGained);
     }
 
+    /// Raises max HP by the first four heals of an item on a Vitality Slot.
+    fn use_vitality_charge(&mut self, owner: Side, source: u64, heal: f64) {
+        let tower = self.state.tower_mut(owner);
+        let mut items = tower.items.iter_mut();
+        if let Some(it) = items.find(|it| it.instance_id == source && it.vitality_charges > 0) {
+            it.vitality_charges -= 1;
+            tower.max_hp += heal;
+        }
+    }
+
     /// Heals the tower of `owner`. HP can exceed the maximum until the tower is clamped.
     fn gain_heal(&mut self, phase: EventPhase, owner: Side, source_instance_id: u64, heal: f64) {
         if heal <= 0.0 {
@@ -1698,6 +1704,7 @@ impl CombatEngine {
         }
         let before = self.state.vital_snapshot();
         apply_heal(&mut self.state.tower_mut(owner).health, heal);
+        self.use_vitality_charge(owner, source_instance_id, heal);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
         self.recorder.push(

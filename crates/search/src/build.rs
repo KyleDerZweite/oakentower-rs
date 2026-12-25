@@ -127,8 +127,6 @@ pub enum Warning {
     UnmodelledSlot { slot: u8, kind: String },
     /// The slot changes its item between fights and is not scored.
     OutOfCombatSlot { slot: u8, kind: String },
-    /// The perk affects combat and is not simulated.
-    UnmodelledPerk { perk: String },
     /// The perk ID is not in the known catalog range.
     UnknownPerk { perk: String },
 }
@@ -160,7 +158,6 @@ impl fmt::Display for Warning {
                     "slot {slot} ({kind}): works between fights and is not scored"
                 )
             }
-            Self::UnmodelledPerk { perk } => write!(f, "{perk}: combat effect is not simulated"),
             Self::UnknownPerk { perk } => write!(f, "{perk}: unknown perk, ignored"),
         }
     }
@@ -246,7 +243,7 @@ pub(crate) fn warnings(
     for (slot, kind) in (0u8..).zip(&board.slots) {
         let name = kind.as_slug().to_owned();
         match kind {
-            SlotKind::Frog | SlotKind::Lifesteal | SlotKind::Vitality | SlotKind::Unknown(_) => {
+            SlotKind::Frog | SlotKind::Lifesteal | SlotKind::Unknown(_) => {
                 push(Warning::UnmodelledSlot { slot, kind: name });
             }
             SlotKind::Hex
@@ -262,8 +259,6 @@ pub(crate) fn warnings(
         let id = perk.trim().to_ascii_lowercase();
         let number = id.strip_prefix("perk").and_then(|n| n.parse::<u8>().ok());
         match number {
-            // Bonus Shock damage.
-            Some(12) => push(Warning::UnmodelledPerk { perk: perk.clone() }),
             Some(0..=31) => {}
             _ if config.is_rotation_perk(perk) => {}
             _ => push(Warning::UnknownPerk { perk: perk.clone() }),

@@ -1,5 +1,6 @@
 pub mod diff;
 pub mod format;
+pub mod inputs;
 pub mod metadata;
 pub mod reader;
 pub mod record;
@@ -13,6 +14,7 @@ pub use format::{
     MAX_STRING_LEN, OTFR_CHECKSUM_LEN, OTFR_ENVELOPE_HEADER_LEN, OTFR_FORMAT_VERSION, OTFR_MAGIC,
     OtfrError, SectionTag, crc32,
 };
+pub use inputs::{BUY_PRICE_TAG, LEVEL_TAG, SHOCK_DAMAGE_TAG};
 pub use metadata::{BuildHeader, CaptureSource, Observed};
 pub use reader::{decode_fixture, read_fixture, read_fixture_from_path};
 pub use record::{

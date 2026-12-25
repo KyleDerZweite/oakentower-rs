@@ -163,6 +163,18 @@ game_quirks! {
         intended: "It uses the normal Crit multipliers of 2.5, 3, 3.5 and 6.",
         confirmed_in: "0.6.5.6",
     }
+    DuskShieldOpeningAdds100 {
+        slug: "dusk_shield_opening_adds_100",
+        current: "From star 2 onward, Dusk Shield's Start of Combat gives 100 Shield on top of 20% of max HP.",
+        intended: "It gives 20% of max HP, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    MoonKnifeUsesPlayerLevel {
+        slug: "moon_knife_uses_player_level",
+        current: "An opponent's star 3 Moon Knife gains damage from the player's level.",
+        intended: "It gains damage from the opponent's level.",
+        confirmed_in: "0.6.5.6",
+    }
     LilyPadCharmHealIsTemporary {
         slug: "lily_pad_charm_heal_is_temporary",
         current: "The 10 Heal of a star 2 Lily Pad Charm lasts only for the fight.",

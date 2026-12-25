@@ -541,3 +541,33 @@ fn every_quirk_has_a_test() {
         assert!(tests.contains(&format!("fn {slug}()")), "{slug}");
     }
 }
+
+#[test]
+fn dusk_shield_opening_adds_100() {
+    // 20% of 100,000 max HP.
+    for (on, star, shield) in [
+        (true, 2, 20_100.0),
+        (true, 3, 20_100.0),
+        (false, 2, 20_000.0),
+        (false, 3, 20_000.0),
+    ] {
+        let fight = Fight::new(vec![item(("dusk_shield", 0, star, 0.0), &[])], 1);
+        let end = fight.after(1, GameQuirk::DuskShieldOpeningAdds100, on);
+        assert_eq!(end.state.player.health.shield, shield);
+    }
+}
+
+#[test]
+fn moon_knife_uses_player_level() {
+    let knife = |level: f64| {
+        let mut knife = item(("moon_knife", 0, 3, 1.0), &[("level", level)]);
+        knife.damage = 10.0;
+        vec![knife]
+    };
+    let fight = Fight::new(knife(7.0), 1).against(knife(4.0));
+    for (on, opponent) in [(true, 24.0), (false, 18.0)] {
+        let end = fight.after(60, GameQuirk::MoonKnifeUsesPlayerLevel, on);
+        assert_eq!(at(&end, Side::Player, 0).base_damage, 24.0);
+        assert_eq!(at(&end, Side::Opponent, 0).base_damage, opponent);
+    }
+}

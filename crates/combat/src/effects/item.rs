@@ -128,8 +128,8 @@ pub fn apply_on_trigger_effect(
         "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
         "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
         "amethyst_bow" if tier >= 2 => {
-            let roll = draws::int_range(&mut state.rng, 1, 100);
-            outcome.bleed = if roll <= 10 { 12.0 } else { 0.0 };
+            let roll = draws::int_range(&mut state.rng, 1, 10);
+            outcome.bleed = if roll == 10 { 12.0 } else { 0.0 };
         }
         "arcane_cleaver" => {
             // Star 2 never gives Shock.
@@ -182,6 +182,16 @@ pub fn apply_on_trigger_effect(
             }
         }
         "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
+        "moon_knife" if tier >= 3 => {
+            let level_of = if quirks.has(GameQuirk::MoonKnifeUsesPlayerLevel) {
+                Side::Player
+            } else {
+                owner
+            };
+            // Nothing without a known level.
+            let level = state.tower(level_of).level.unwrap_or(0.0);
+            state.tower_mut(owner).items[source_idx].base_damage += 2.0 * level;
+        }
         "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
         "novice_blade" => trigger::trigger_novice_blade(state, owner, tier),
         "opal_knife" => {

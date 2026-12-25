@@ -40,8 +40,14 @@ pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
 
 /// Items with only a part of their combat effect simulated.
 fn is_incomplete(slug: &str, star: u8) -> bool {
-    // The Type-specific buffs are missing.
-    slug == "rainbow_rod" && star >= 1
+    // Rainbow Rod lacks its Type-specific buffs. Midas' Goblet and Moon Knife need a buy price
+    // and a level, which most callers do not know.
+    match slug {
+        "rainbow_rod" => star >= 1,
+        "midas_goblet" => true,
+        "moon_knife" => star >= 3,
+        _ => false,
+    }
 }
 
 fn is_modelled(slug: &str, star: u8) -> bool {
