@@ -17,8 +17,9 @@
       "additionalProperties": false,
       "properties": {
         "game_version": {
+          "description": "Game version with leading 'v' matching GAME_VERSION (canonical format: vX.Y.Z.W or vX.Y.Z).",
           "type": "string",
-          "minLength": 1
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
         },
         "speedup": {
           "type": ["integer", "null"],

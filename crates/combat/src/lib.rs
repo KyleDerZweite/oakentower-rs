@@ -21,7 +21,7 @@ pub use accounting::{CombatSummary, PermanentGain, PermanentStats, SideSummary, 
 pub use config::SimConfig;
 pub use fixture::{
     Fixture, FixtureItem, FixtureItemStats, FixtureMeta, FixtureSide, FixtureSlot, FixtureSource,
-    FixtureWinner, verify_fixture, verify_fixture_file,
+    FixtureWinner, normalize_game_version, verify_fixture, verify_fixture_file,
 };
 pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};
 pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};

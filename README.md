@@ -46,9 +46,12 @@ See the [CLI guide](docs/user/00_cli.md) for what the numbers and flags mean.
 
 ## Game data
 
-Static game records, locales, and sprites live directly under [`data/`](data/)
-matching [`GAME_VERSION`](GAME_VERSION), with patch history in
-[`PATCH-NOTES.md`](PATCH-NOTES.md). See [Load item stats](docs/user/01_catalog.md).
+Static game records, fixtures, locales, and sprites live directly under
+[`data/`](data/) matching [`GAME_VERSION`](GAME_VERSION), with patch history in
+[`PATCH-NOTES.md`](PATCH-NOTES.md). `GAME_VERSION` records the game version
+currently maintained by this repository (simulator, catalog, and fixtures), not
+necessarily the latest live release of Oaken Tower. See
+[Load item stats](docs/user/01_catalog.md).
 
 ## Licensing
 

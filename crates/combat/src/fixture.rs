@@ -146,12 +146,42 @@ pub struct Fixture {
     pub opponent: FixtureSide,
 }
 
+/// Normalizes a game version string into the canonical `vX.Y.Z.W` (or `vX.Y.Z`)
+/// format matching `GAME_VERSION`.
+///
+/// Accepts both canonical leading-`v` strings (such as `v0.6.5.6`) and legacy
+/// unprefixed strings (such as `0.6.5.6`), returning the canonical `v`-prefixed
+/// spelling. Rejects empty or malformed version strings.
+pub fn normalize_game_version(version: &str) -> Result<String, String> {
+    let trimmed = version.trim();
+    if trimmed.is_empty() {
+        return Err("meta.game_version must not be empty".to_owned());
+    }
+    let body = trimmed
+        .strip_prefix('v')
+        .or_else(|| trimmed.strip_prefix('V'))
+        .unwrap_or(trimmed);
+    let parts: Vec<&str> = body.split('.').collect();
+    if !(3..=4).contains(&parts.len())
+        || parts
+            .iter()
+            .any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return Err(format!(
+            "invalid meta.game_version {version:?} (expected canonical vX.Y.Z.W format)"
+        ));
+    }
+    Ok(format!("v{body}"))
+}
+
 impl Fixture {
-    /// Parses a [`Fixture`] from a JSON string.
+    /// Parses a [`Fixture`] from a JSON string and normalizes `meta.game_version`
+    /// to the canonical `vX.Y.Z.W` format.
     pub fn from_json_str(json: &str) -> Result<Self, String> {
-        let fixture: Self =
+        let mut fixture: Self =
             serde_json::from_str(json).map_err(|e| format!("invalid fixture JSON: {e}"))?;
         fixture.validate()?;
+        fixture.meta.game_version = normalize_game_version(&fixture.meta.game_version)?;
         Ok(fixture)
     }
 
@@ -162,6 +192,18 @@ impl Fixture {
         Self::from_json_str(&raw).map_err(|e| format!("{}: {e}", path.display()))
     }
 
+    /// Returns `true` when this fixture's `meta.game_version` matches `game_version`
+    /// after canonical `vX.Y.Z.W` normalization.
+    pub fn matches_game_version(&self, game_version: &str) -> bool {
+        match (
+            normalize_game_version(&self.meta.game_version),
+            normalize_game_version(game_version),
+        ) {
+            (Ok(left), Ok(right)) => left == right,
+            _ => false,
+        }
+    }
+
     /// Validates core schema invariants.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema_version != FIXTURE_SCHEMA_VERSION {
@@ -170,9 +212,7 @@ impl Fixture {
                 self.schema_version
             ));
         }
-        if self.meta.game_version.trim().is_empty() {
-            return Err("meta.game_version must not be empty".to_owned());
-        }
+        normalize_game_version(&self.meta.game_version)?;
         if let Some(speedup) = self.meta.speedup
             && speedup != 1
             && speedup != 2
@@ -234,10 +274,12 @@ impl Fixture {
         let capture_source = CaptureSource::ManualObservation;
         let prng = PrngSnapshot::default();
 
+        let canonical_version = normalize_game_version(&self.meta.game_version)?;
+
         let otfr = CombatFixture {
             header: BuildHeader {
                 format_version: OTFR_FORMAT_VERSION,
-                game_version: self.meta.game_version.clone(),
+                game_version: canonical_version,
                 build_digest: [0u8; 32],
                 capture_source,
                 captured_at_unix_ms: 0,
@@ -459,7 +501,7 @@ mod tests {
     const SAMPLE_JSON: &str = r#"{
       "schema_version": 1,
       "meta": {
-        "game_version": "0.6.5.6",
+        "game_version": "v0.6.5.6",
         "speedup": 1,
         "day": 10,
         "source": "ocr",
@@ -557,7 +599,7 @@ mod tests {
         let minimal = r#"{
           "schema_version": 1,
           "meta": {
-            "game_version": "0.6.5.6",
+            "game_version": "v0.6.5.6",
             "source": "manual"
           },
           "player": {
@@ -592,7 +634,7 @@ mod tests {
         let legacy = r#"{
           "schema_version": 1,
           "meta": {
-            "game_version": "0.6.5.6",
+            "game_version": "v0.6.5.6",
             "source": "manual",
             "seed": 42
           },
@@ -603,7 +645,7 @@ mod tests {
 
         let minimal = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual" },
           "player": { "start_hp": 50, "end_hp": 50, "slots": [] },
           "opponent": { "start_hp": 50, "end_hp": 0, "slots": [] }
         }"#;
@@ -627,7 +669,7 @@ mod tests {
         let json = r#"{
           "schema_version": 1,
           "meta": {
-            "game_version": "0.6.5.6",
+            "game_version": "v0.6.5.6",
             "source": "ocr"
           },
           "player": {
@@ -660,7 +702,7 @@ mod tests {
     fn validation_rejects_unknown_fields_and_schema_violations() {
         let unknown_field = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual", "bogus": 1 },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual", "bogus": 1 },
           "player": { "start_hp": 10, "end_hp": 10, "slots": [] },
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
@@ -668,7 +710,7 @@ mod tests {
 
         let tier_out_of_range = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual" },
           "player": {
             "start_hp": 10,
             "end_hp": 10,
@@ -682,7 +724,7 @@ mod tests {
 
         let seventh_slot = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual" },
           "player": { "start_hp": 10, "end_hp": 10, "slots": [{ "slot_index": 6 }] },
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
@@ -690,7 +732,7 @@ mod tests {
 
         let zero_day = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual", "day": 0 },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual", "day": 0 },
           "player": { "start_hp": 10, "end_hp": 10, "slots": [] },
           "opponent": { "start_hp": 10, "end_hp": 10, "slots": [] }
         }"#;
@@ -698,7 +740,7 @@ mod tests {
 
         let duplicate_slot = r#"{
           "schema_version": 1,
-          "meta": { "game_version": "0.6.5.6", "source": "manual" },
+          "meta": { "game_version": "v0.6.5.6", "source": "manual" },
           "player": {
             "start_hp": 10,
             "end_hp": 10,
@@ -721,7 +763,7 @@ mod tests {
         let overkill = r#"{
           "schema_version": 1,
           "meta": {
-            "game_version": "0.6.5.6",
+            "game_version": "v0.6.5.6",
             "source": "manual"
           },
           "winner": "player",
@@ -750,5 +792,28 @@ mod tests {
         let summary =
             verify_fixture(&parsed, None, SimConfig::default(), 1e-6).expect("overkill matches");
         assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
+    }
+
+    #[test]
+    fn normalizes_and_matches_game_versions() {
+        assert_eq!(normalize_game_version("v0.6.5.6").unwrap(), "v0.6.5.6");
+        assert_eq!(normalize_game_version("0.6.5.6").unwrap(), "v0.6.5.6");
+        assert_eq!(normalize_game_version(" V0.6.5 ").unwrap(), "v0.6.5");
+        assert!(normalize_game_version("").is_err());
+        assert!(normalize_game_version("   ").is_err());
+        assert!(normalize_game_version("v").is_err());
+        assert!(normalize_game_version("v0.6").is_err());
+        assert!(normalize_game_version("v0.6.5.6.1").is_err());
+        assert!(normalize_game_version("v0.6.x.6").is_err());
+
+        let legacy_json = SAMPLE_JSON.replacen("\"v0.6.5.6\"", "\"0.6.5.6\"", 1);
+        let parsed = Fixture::from_json_str(&legacy_json).expect("legacy version normalizes");
+        assert_eq!(parsed.meta.game_version, "v0.6.5.6");
+        assert!(parsed.matches_game_version("v0.6.5.6"));
+        assert!(parsed.matches_game_version("0.6.5.6"));
+        assert!(!parsed.matches_game_version("v0.6.5.5"));
+
+        let otfr = parsed.to_otfr_fixture().expect("convert to otfr");
+        assert_eq!(otfr.header.game_version, "v0.6.5.6");
     }
 }

@@ -38,6 +38,7 @@ ALLOWED_DATA_DIRS = REQUIRED_DATA_DIRS | {
 }
 ALLOWED_DATA_FILES = {"LICENSE"}
 VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
+FIXTURE_VERSION_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
 
 
@@ -130,7 +131,7 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
     return errors
 
 
-def check_fixtures(items: dict, slots: dict, perks: dict) -> list[str]:
+def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> list[str]:
     errors = []
     valid_slot_kinds = set(slots) | {"normal"}
 
@@ -166,6 +167,19 @@ def check_fixtures(items: dict, slots: dict, perks: dict) -> list[str]:
             continue
         if "—" in text:
             errors.append(f"em-dash in {rel}")
+        meta = obj.get("meta")
+        if not isinstance(meta, dict):
+            errors.append(f"{rel}: missing or invalid meta object")
+        else:
+            fixture_version = meta.get("game_version")
+            if not isinstance(fixture_version, str) or not FIXTURE_VERSION_RE.fullmatch(fixture_version):
+                errors.append(
+                    f"{rel}: meta.game_version {fixture_version!r} must use canonical vX.Y.Z.W or vX.Y.Z format"
+                )
+            elif game_version and fixture_version != game_version:
+                errors.append(
+                    f"{rel}: meta.game_version {fixture_version!r} does not match GAME_VERSION {game_version!r}"
+                )
         for side_name in ("player", "opponent"):
             side = obj.get(side_name)
             if not isinstance(side, dict):
@@ -289,8 +303,17 @@ def main() -> int:
                 errors.append(f"invalid locale JSON {jf.relative_to(ROOT)}: {exc}")
 
     # 4. Cross-checks for items and fixtures
+    game_version_file = ROOT / "GAME_VERSION"
+    if not game_version_file.is_file():
+        errors.append("missing required file: GAME_VERSION")
+        game_version = ""
+    else:
+        game_version = game_version_file.read_text(encoding="utf-8").strip()
+        if not FIXTURE_VERSION_RE.fullmatch(game_version):
+            errors.append(f"GAME_VERSION {game_version!r} must use canonical vX.Y.Z.W or vX.Y.Z format")
+
     errors.extend(check_items(items, packs, tags, rarities))
-    errors.extend(check_fixtures(items, slots, perks))
+    errors.extend(check_fixtures(items, slots, perks, game_version))
 
     # 5. Markdown links, em-dashes, and version literals
     md_files = (

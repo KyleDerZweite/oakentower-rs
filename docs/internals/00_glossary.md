@@ -2,7 +2,9 @@
 
 ## Game data
 
-- **Patch** is the game version targeted by [GAME_VERSION](../../GAME_VERSION).
+- **Patch** is the game version currently maintained by this repository in
+  [GAME_VERSION](../../GAME_VERSION) (not necessarily the latest live release
+  of Oaken Tower).
 - **Catalog** is a local snapshot of static game records. Different revisions can share a patch.
 - **ID** is a record's directory name within a collection, such as `bone_club` in `items`.
 - **Star level** is the item's upgrade tier. Level 0 is plain and levels 1 through 3 are upgrades.

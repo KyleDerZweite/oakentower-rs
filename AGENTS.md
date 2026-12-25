@@ -2,7 +2,9 @@
 
 Start with the [docs index](docs/README.md) and [development checks](docs/operations/00_development.md).
 
-`GAME_VERSION` selects the catalog patch. Read item stats from the catalog.
+`GAME_VERSION` records the game version currently maintained by this repository
+(simulator, catalog, and fixtures), not necessarily the latest live game
+release. Read item stats from the catalog.
 
 ## Roadmap
 
