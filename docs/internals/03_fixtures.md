@@ -113,6 +113,8 @@ fixture into an `oakentower_otfr::CombatFixture`:
   `prng` stays `Observed::Unavailable` (replayed with the simulator's default
   seed unless `strict_unavailable` rejects it). Exact PRNG state belongs in
   binary `.otfr` captures.
+  To compare a fixture with many seeds, see
+  [Average over several seeds](../user/00_cli.md#average-over-several-seeds).
 - `player` and `opponent` map `start_hp` to `BoardSnapshot.hp` and `max_hp`,
   and `end_hp` / `end_shield` / `winner` to `FinalState`.
 - Item `debuffs` are attached as numeric `extra_tags` using the same stat key

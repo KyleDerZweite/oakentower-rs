@@ -40,7 +40,7 @@ cargo run -p oakentower-cli --bin oaken-rs -- combat 42
 cargo run -p oakentower-cli --bin oaken-rs -- shop 3
 # common=54% rare=35% epic=10% legendary=1%
 
-cargo run -p oakentower-cli --bin oaken-rs -- replay <file.otfr> [--data-dir <dir>] [--tol <f64>] [--outcome-only]
+cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>]
 ```
 
 See the [CLI guide](docs/user/00_cli.md) for what the numbers and flags mean.
