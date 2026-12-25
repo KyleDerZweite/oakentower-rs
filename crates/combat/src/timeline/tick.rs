@@ -27,6 +27,15 @@ impl Clock {
     }
 }
 
+/// Cuts a timer value down to whole frames.
+///
+/// Every countdown stores whole frames and cuts off the fraction on each write.
+/// The product is not rounded first: 4.1 s at 60 FPS is just below 246 frames
+/// in `f64` and runs for 245.
+pub fn whole_frames(frames: f64) -> f64 {
+    frames.trunc()
+}
+
 /// Independent countdown timers.
 #[derive(Clone, Debug)]
 pub struct Timers<const N: usize>(pub [i32; N]);

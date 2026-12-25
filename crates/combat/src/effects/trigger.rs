@@ -3,7 +3,9 @@
 use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
-use crate::mechanics::cooldown::{clamp_active_cooldown, clamp_base_cooldown};
+use crate::mechanics::cooldown::{
+    clamp_active_cooldown, clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
+};
 use crate::state::{CombatItem, CombatState};
 use crate::timeline::tick::Clock;
 
@@ -130,7 +132,7 @@ pub(super) fn trigger_multitool(state: &mut CombatState, owner: Side, tier: u8) 
         for idx in targets {
             let it = &mut state.tower_mut(owner).items[idx];
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = (*rem - reduction).max(0.0);
+                *rem = shorten_cooldown_timer(*rem, reduction);
             }
         }
     }
@@ -228,7 +230,7 @@ pub(super) fn trigger_time_pendant(
             };
             let reduction = seconds * (clock.rate() / clock.speedup());
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = (*rem - reduction).max(0.0);
+                *rem = shorten_cooldown_timer(*rem, reduction);
             }
         }
     }
@@ -251,7 +253,7 @@ pub(super) fn trigger_dream_catcher(
                 it.base_cooldown = 1.0;
                 it.active_cooldown =
                     clamp_active_cooldown(1.0 / clock.speedup(), clock.speed, it.is_astral_hammer);
-                it.cooldown_timer = Some(clock.rate() / clock.speedup());
+                it.cooldown_timer = Some(restart_cooldown_timer(1.0 / clock.speedup(), clock));
             }
         } else {
             let pct = match tier {
@@ -267,7 +269,7 @@ pub(super) fn trigger_dream_catcher(
                 it.is_astral_hammer,
             );
             if let Some(rem) = it.cooldown_timer.as_mut() {
-                *rem = (*rem - reduction * clock.rate() / clock.speedup()).max(0.0);
+                *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup());
             }
         }
     }
@@ -299,7 +301,7 @@ pub(super) fn trigger_lost_fragment(
         // The penalty ends with the fight, so the base cooldown stays unchanged.
         src.active_cooldown += slow;
         if let Some(rem) = src.cooldown_timer.as_mut() {
-            *rem += slow * clock.rate();
+            *rem = shorten_cooldown_timer(*rem, -slow * clock.rate());
         }
     }
 }
@@ -531,7 +533,7 @@ pub(super) fn set_fight_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock
     if target < it.active_cooldown {
         it.active_cooldown = target;
         if it.cooldown_timer.is_some() {
-            it.cooldown_timer = Some(target * clock.rate());
+            it.cooldown_timer = Some(restart_cooldown_timer(target, clock));
         }
     }
 }
@@ -547,6 +549,6 @@ pub(super) fn reduce_permanent_cooldown(it: &mut CombatItem, seconds: f64, clock
     it.active_cooldown =
         clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
     if let Some(rem) = it.cooldown_timer.as_mut() {
-        *rem = (*rem - step * clock.rate()).max(0.0);
+        *rem = shorten_cooldown_timer(*rem, step * clock.rate());
     }
 }

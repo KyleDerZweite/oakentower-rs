@@ -1,6 +1,6 @@
 //! Multicast and cast queue.
 
-use crate::timeline::tick::{Clock, Speed};
+use crate::timeline::tick::{Clock, Speed, whole_frames};
 
 /// Per-item multicast queue state.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -24,7 +24,7 @@ impl CastQueue {
 
     /// Initial cast queue beat interval in frames.
     pub fn initial_beat_frames(clock: Clock) -> f64 {
-        0.1 * clock.rate()
+        whole_frames(0.1 * clock.rate())
     }
 
     /// Subsequent cast queue drain interval in frames.
@@ -33,7 +33,7 @@ impl CastQueue {
             Speed::Normal => 0.1,
             Speed::Double => 0.05,
         };
-        factor * clock.rate()
+        whole_frames(factor * clock.rate())
     }
 
     /// Returns `true` when the cast queue timer is currently armed (`> 0`).

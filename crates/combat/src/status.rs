@@ -1,7 +1,7 @@
 //! Status effects and cleanse pipeline.
 
 use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage, apply_poison_damage};
-use crate::timeline::tick::{Clock, Speed};
+use crate::timeline::tick::{Clock, Speed, whole_frames};
 use oakentower_rng::{Random, draws};
 
 /// Default per-trigger Shock damage.
@@ -24,13 +24,15 @@ pub const CLEANSE_ORDER: [StatusKind; 4] = [
     StatusKind::Shock,
 ];
 
-/// Requested status tick intervals before runtime conversion to integer cells.
+/// Poison and Shock tick interval in whole frames.
 pub fn poison_or_shock_interval(clock: Clock) -> f64 {
-    clock.rate() / clock.speedup()
+    whole_frames(clock.rate() / clock.speedup())
 }
 
+/// Burn tick interval in whole frames.
 pub fn burn_interval(clock: Clock, staff_periods: impl IntoIterator<Item = f64>) -> f64 {
-    staff_periods.into_iter().fold(clock.rate() / 2.0, f64::min) / clock.speedup()
+    let period = staff_periods.into_iter().fold(clock.rate() / 2.0, f64::min);
+    whole_frames(period / clock.speedup())
 }
 
 /// Staff of Zeus Burn interval divisor for `star`.
@@ -352,13 +354,13 @@ impl StatusTimers {
             _ => return,
         };
         if let Some(a) = self.burn_timer.as_mut() {
-            *a *= factor;
+            *a = whole_frames(*a * factor);
         }
         if let Some(a) = self.poison_timer.as_mut() {
-            *a *= factor;
+            *a = whole_frames(*a * factor);
         }
         if let Some(a) = self.shock_timer.as_mut() {
-            *a *= factor;
+            *a = whole_frames(*a * factor);
         }
     }
 }
@@ -388,7 +390,9 @@ mod tests {
         assert_eq!(burn_interval_with_staffs(c2, []), 15.0);
         assert_eq!(burn_interval_with_staffs(c1, [0]), 24.0);
         assert_eq!(burn_interval_with_staffs(c1, [1]), 20.0);
-        assert!((burn_interval_with_staffs(c1, [2]) - 30.0 / 1.75).abs() < 1e-12);
+        // 30 / 1.75 = 17.14 and 8.57 frames.
+        assert_eq!(burn_interval_with_staffs(c1, [2]), 17.0);
+        assert_eq!(burn_interval_with_staffs(c2, [2]), 8.0);
         assert_eq!(burn_interval_with_staffs(c1, [3]), 12.0);
         assert_eq!(burn_interval_with_staffs(c2, [3]), 6.0);
         // Best staff wins (min), never stacked.

@@ -11,7 +11,7 @@ use crate::accounting::{CombatSummary, DamageChannel};
 use crate::config::SimConfig;
 use crate::mechanics::activation::{check_charge_gate, soc_execution_count};
 use crate::mechanics::cooldown::{
-    clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown,
+    clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
@@ -32,6 +32,7 @@ use crate::status::status_vfx_draw;
 use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
+use crate::timeline::tick::whole_frames;
 use crate::trace::EventRecorder;
 
 /// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
@@ -553,12 +554,14 @@ impl CombatEngine {
                     self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
                     self.state.winner = Some(OutcomeWinner::Player);
                     self.state.in_combat = false;
-                    self.state.freeze_combat_timer = Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.state.freeze_combat_timer =
+                        Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
                     self.stop_all_items();
                 } else if self.state.player.health.hp < 1.0 {
                     self.state.winner = Some(OutcomeWinner::Opponent);
                     self.state.in_combat = false;
-                    self.state.freeze_combat_timer = Some(5.0 * (self.state.clock.rate() / 60.0));
+                    self.state.freeze_combat_timer =
+                        Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
                     self.stop_all_items();
                 }
             }
@@ -665,7 +668,7 @@ impl CombatEngine {
                     item.cooldown_timer = Some(0.0);
                     continue;
                 }
-                item.cooldown_timer = Some(item.active_cooldown * clock.rate());
+                item.cooldown_timer = Some(restart_cooldown_timer(item.active_cooldown, clock));
                 let bonus_mc = item.bonus_multicast();
                 let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
                 if fire_now {

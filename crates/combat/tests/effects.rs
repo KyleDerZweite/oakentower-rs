@@ -420,3 +420,28 @@ fn lost_fragment_slows_itself_only_for_the_fight() {
     assert_eq!(fragment.active_cooldown, 8.0);
     assert_eq!(fragment.base_cooldown, 4.0);
 }
+
+#[test]
+fn a_fractional_cooldown_is_cut_down_to_whole_frames() {
+    let staff = with_tag(item("petal_staff", 0, 3, 4.1, 0.0), "poison", 5.0);
+    let mut state = initial(vec![staff], None);
+    state.speedup = 2;
+    let events = CombatEngine::from_initial(&state, None, SimConfig::default())
+        .unwrap()
+        .run()
+        .events;
+    let ticks = |apply: bool| -> Vec<u32> {
+        events
+            .iter()
+            .filter(|e| match e.kind {
+                EventKind::StatusApply { .. } => apply,
+                EventKind::StatusTick { .. } => !apply,
+                _ => false,
+            })
+            .map(|e| e.tick)
+            .collect()
+    };
+    // 4.1 s at 2x is 123 frames minus the fraction that is cut off.
+    assert_eq!(ticks(true)[..2], [122, 244]);
+    assert_eq!(ticks(false)[..2], [152, 182]);
+}

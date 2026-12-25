@@ -1,6 +1,6 @@
 //! Cooldown floors, Time Slot step, and Freeze pause mechanics.
 
-use crate::timeline::tick::{Clock, Speed};
+use crate::timeline::tick::{Clock, Speed, whole_frames};
 
 /// Lower floor for base cooldown.
 pub const BASE_COOLDOWN_FLOOR: f64 = 1.0;
@@ -31,18 +31,28 @@ pub fn slot_time_step(cd: f64) -> f64 {
 
 /// Computes initial `(cooldown_timer, active_cooldown)`.
 pub fn initial_cooldown_setup(active_cooldown: f64, clock: Clock) -> (f64, f64) {
-    let mut cooldown_timer = active_cooldown * clock.rate();
+    let mut cooldown_timer = whole_frames(active_cooldown * clock.rate());
     let mut active = active_cooldown;
     if clock.speed == Speed::Double {
-        cooldown_timer /= 2.0;
+        cooldown_timer = whole_frames(cooldown_timer / 2.0);
         active /= 2.0;
     }
     (cooldown_timer, active)
 }
 
+/// Cooldown timer value after an activation.
+pub fn restart_cooldown_timer(active_cooldown: f64, clock: Clock) -> f64 {
+    whole_frames(active_cooldown * clock.rate())
+}
+
+/// Shortens a running cooldown timer by `frames`. Negative values extend it.
+pub fn shorten_cooldown_timer(cooldown_timer: f64, frames: f64) -> f64 {
+    whole_frames(cooldown_timer - frames).max(0.0)
+}
+
 /// Freeze duration in frames.
 pub fn freeze_duration(clock: Clock) -> f64 {
-    2.0 * clock.rate() / clock.speedup()
+    whole_frames(2.0 * clock.rate() / clock.speedup())
 }
 
 /// Pauses an active cooldown timer for one frame while frozen.
@@ -91,7 +101,7 @@ impl FreezeState {
     pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Speed) {
         if let Some(rem) = self.remaining_frames.as_mut() {
             match (from, to) {
-                (Speed::Normal, Speed::Double) => *rem /= 2.0,
+                (Speed::Normal, Speed::Double) => *rem = whole_frames(*rem / 2.0),
                 (Speed::Double, Speed::Normal) => *rem *= 2.0,
                 _ => {}
             }
@@ -122,6 +132,16 @@ mod tests {
         assert_eq!(clamp_active_cooldown(0.3, Speed::Normal, true), 0.5);
         assert_eq!(clamp_active_cooldown(0.1, Speed::Double, true), 0.25);
         assert_eq!(clamp_active_cooldown(0.8, Speed::Double, false), 0.8);
+    }
+
+    #[test]
+    fn cooldown_timer_changes_cut_off_partial_frames() {
+        assert_eq!(shorten_cooldown_timer(100.0, 30.4), 69.0);
+        assert_eq!(shorten_cooldown_timer(100.0, -30.4), 130.0);
+        assert_eq!(shorten_cooldown_timer(10.0, 30.0), 0.0);
+        let (timer, active) = initial_cooldown_setup(4.1, clock(Speed::Double));
+        assert_eq!((timer, active), (122.0, 2.05));
+        assert_eq!(restart_cooldown_timer(active, clock(Speed::Double)), 122.0);
     }
 
     #[test]
