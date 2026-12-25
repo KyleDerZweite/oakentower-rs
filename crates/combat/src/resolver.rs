@@ -20,9 +20,7 @@ use crate::mechanics::critical::{
     BASE_CRIT_MULTIPLIER, crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
 };
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
-use crate::mechanics::healing::{
-    apply_heal, clamp_hp_upper, crimson_amulet_triggers, lifesteal_amount,
-};
+use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
 use crate::mechanics::projectile::{
     ActiveProjectile, Point, ProjectileKind, ProjectileTeam, StepResult,
 };
@@ -1371,22 +1369,6 @@ impl CombatEngine {
                 _ => 0.80,
             })
             .sum();
-        let amulets: Vec<(u64, f64, usize)> = if source_slug != "crimson_amulet" {
-            self.state
-                .tower(owner)
-                .items
-                .iter()
-                .filter(|i| i.active && i.slug == "crimson_amulet")
-                .map(|i| {
-                    let triggers = crimson_amulet_triggers(i.tier) as usize;
-                    (i.instance_id, i.effective_damage(), triggers)
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
-
-        let target_side = CombatState::opposing_side(owner);
         for _ in 0..(base_count + crit_extra) {
             let before_ls = self.state.vital_snapshot();
             {
@@ -1419,65 +1401,6 @@ impl CombatEngine {
                     source: source_instance_id,
                 },
             );
-
-            for &(amulet_id, amulet_dmg, triggers) in &amulets {
-                for _ in 0..triggers {
-                    if amulet_dmg <= 0.0 {
-                        continue;
-                    }
-                    let before_d = self.state.vital_snapshot();
-                    let dmg_res = apply_direct_damage(
-                        &mut self.state.tower_mut(target_side).health,
-                        amulet_dmg,
-                        false,
-                    );
-                    self.credit_hit(owner, target_side, amulet_id, dmg_res.requested, 0.0);
-                    let after_d = self.state.vital_snapshot();
-                    let cursor_d = self.prng_cursor();
-                    self.recorder.push(
-                        phase,
-                        owner,
-                        EventKind::DirectDamage {
-                            source_instance_id: Observed::Observed(amulet_id),
-                            target_side,
-                            amount: Observed::Observed(dmg_res.requested),
-                            is_crit: Observed::Observed(false),
-                            shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
-                        },
-                        before_d,
-                        after_d,
-                        cursor_d,
-                    );
-                    let amulet_ls = lifesteal_amount(dmg_res.requested);
-                    if amulet_ls > 0.0 {
-                        let before_h = self.state.vital_snapshot();
-                        {
-                            let tower = self.state.tower_mut(owner);
-                            if rose_pct > 0.0 {
-                                let max_gain = (amulet_ls * rose_pct).round();
-                                tower.max_hp += max_gain;
-                                tower.health.hp += max_gain;
-                            }
-                            apply_heal(&mut tower.health, amulet_ls);
-                        }
-                        let after_h = self.state.vital_snapshot();
-                        let cursor_h = self.prng_cursor();
-                        self.recorder.push(
-                            phase,
-                            owner,
-                            EventKind::Heal {
-                                source_instance_id: Observed::Observed(amulet_id),
-                                target_side: owner,
-                                amount: Observed::Observed(amulet_ls),
-                            },
-                            before_h,
-                            after_h,
-                            cursor_h,
-                        );
-                        self.signal(phase, owner, CombatSignal::Lifestole { source: amulet_id });
-                    }
-                }
-            }
         }
     }
 

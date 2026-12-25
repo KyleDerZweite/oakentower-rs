@@ -19,11 +19,6 @@ pub fn lifesteal_amount(damage_dealt: f64) -> f64 {
     (damage_dealt / 2.0).ceil()
 }
 
-/// Number of retrigger casts for Crimson Amulet at `star`.
-pub fn crimson_amulet_triggers(star: u8) -> u32 {
-    u32::from(star.min(3)) + 1
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,13 +57,5 @@ mod tests {
         assert_eq!(lifesteal_amount(1.0), 1.0);
         assert_eq!(lifesteal_amount(10.0), 5.0);
         assert_eq!(lifesteal_amount(11.0), 6.0);
-    }
-
-    #[test]
-    fn crimson_amulet_trigger_counts_by_star() {
-        assert_eq!(crimson_amulet_triggers(0), 1);
-        assert_eq!(crimson_amulet_triggers(1), 2);
-        assert_eq!(crimson_amulet_triggers(2), 3);
-        assert_eq!(crimson_amulet_triggers(3), 4);
     }
 }

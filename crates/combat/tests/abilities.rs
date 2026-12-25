@@ -15,6 +15,12 @@ const ITEMS: &[(&str, &[&str], &str, &str)] = &[
     ("bone_club", &["Mace"], "Neutral", "Common"),
     ("brass_shield", &["Shield"], "Neutral", "Rare"),
     ("coldshot", &["Bow"], "Frosty", "Rare"),
+    (
+        "crimson_amulet",
+        &["Amulet", "Vampire"],
+        "Vampire",
+        "Legendary",
+    ),
     ("cutlass", &["Sword"], "Neutral", "Epic"),
     ("diamond_axe", &["Axe"], "Crystal", "Rare"),
     ("divine_axe", &["Axe"], "Neutral", "Common"),
@@ -865,4 +871,28 @@ fn lifesteal_heals_half_of_the_damage_with_bleed_rounded_up() {
     let mut engine = fight(vec![item("bone_club", 0, 0, 1.0, &stats)]);
     engine.state.player.health.hp = 5000.0;
     assert_eq!(run(engine, 60).state.player.health.hp, 5007.0);
+}
+
+#[test]
+fn crimson_amulet_answers_lifesteal_with_queued_casts() {
+    let steal = [("damage", 10.0), ("lifesteal", 1.0), ("charges", 1.0)];
+    for (star, expected, max_hp) in [
+        (0, 1, 10_000.0),
+        (1, 2, 10_000.0),
+        (2, 3, 10_000.0),
+        (3, 4, 10_100.0),
+    ] {
+        let board = || {
+            fight(vec![
+                item("bone_club", 0, 0, 1.0, &steal),
+                item("crimson_amulet", 1, star, 0.0, &steal[..2]),
+            ])
+        };
+        // The first cast follows one Multicast beat after the Lifesteal. Its own Lifesteal
+        // causes no further casts.
+        assert_eq!(casts(board(), 1, 65), 0, "star {star}");
+        assert_eq!(casts(board(), 1, 66), 1, "star {star}");
+        assert_eq!(casts(board(), 1, 300), expected, "star {star}");
+        assert_eq!(run(board(), 300).state.player.max_hp, max_hp);
+    }
 }

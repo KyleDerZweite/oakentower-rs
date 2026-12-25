@@ -177,11 +177,13 @@ fn reaction(
             _ => return None,
         }),
         CombatSignal::Lifestole { source } => Some(match it.slug.as_str() {
-            // The engine resolves its extra triggers together with the Lifesteal.
-            "crimson_amulet" if star >= 3 && source != it.instance_id => gains(StatGain {
-                max_hp: 100.0,
-                ..PERMANENT
-            }),
+            "crimson_amulet" if source != it.instance_id => Reaction {
+                gain: StatGain {
+                    max_hp: stars([0.0, 0.0, 0.0, 100.0]),
+                    ..PERMANENT
+                },
+                ..casts([1, 2, 3, 4])
+            },
             "hand_of_blood" => gains(StatGain {
                 damage: stars([2.0, 4.0, 8.0, 12.0]),
                 max_hp: stars([0.0, 0.0, 0.0, 50.0]),
