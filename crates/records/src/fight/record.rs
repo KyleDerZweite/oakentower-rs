@@ -16,10 +16,7 @@ use crate::wire::{
 pub const OTFR_MAGIC: [u8; 4] = *b"OTFR";
 
 /// Current binary `.otfr` format version.
-///
-/// Version 2 removed the duplicate `format_version` field from `BuildHeader`
-/// (the version now lives exclusively in the binary envelope).
-pub const OTFR_FORMAT_VERSION: u16 = 2;
+pub const OTFR_FORMAT_VERSION: u16 = 1;
 
 /// Section tags inside an `.otfr` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

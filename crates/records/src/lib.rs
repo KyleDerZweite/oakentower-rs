@@ -456,13 +456,13 @@ mod tests {
             Err(WireError::InvalidMagic { .. })
         ));
 
-        // Unsupported version (including legacy v1)
+        // Unsupported version
         let mut bad_version = encoded.clone();
-        bad_version[4..6].copy_from_slice(&1u16.to_le_bytes());
+        bad_version[4..6].copy_from_slice(&99u16.to_le_bytes());
         assert!(matches!(
             decode::<FightRecord>(&bad_version),
             Err(WireError::UnsupportedVersion {
-                found: 1,
+                found: 99,
                 supported: OTFR_FORMAT_VERSION
             })
         ));

@@ -73,15 +73,8 @@ observed `0` stays `0`. For missing values the simulator uses:
 | `shock_damage` | 20, or 25 with Electric from day 3 onward |
 | `encounters`, `granted_tags` | None |
 
-## Versioning
-
-The current binary `.otfr` format version is `2` (`OTFR_FORMAT_VERSION = 2`).
-Version `2` removed the duplicate `format_version` field from `BuildHeader` so
-the wire version lives exclusively in the binary envelope header.
-
-Every incompatible wire change must bump `OTFR_FORMAT_VERSION`. Decoders reject
-older versions with `WireError::UnsupportedVersion`, so captures from an older
-format version must be re-recorded.
+The format version stays 1 while the format is in development. A change can
+make older files unreadable. Record those fights again.
 
 ## Comparison
 
