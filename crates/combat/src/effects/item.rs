@@ -1,6 +1,6 @@
 //! On-trigger item effect dispatcher and unit tests.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 use oakentower_rng::draws;
 
 use crate::mechanics::critical::{sapphire_crit_multiplier, scale_crit_value};
@@ -244,7 +244,7 @@ mod tests {
     use crate::CombatEngine;
     use crate::config::SimConfig;
     use crate::effects::modifier::slot_grid_pos;
-    use oakentower_otfr::{
+    use oakentower_records::{
         BoardSnapshot, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
     };
     use oakentower_rng::Well512;

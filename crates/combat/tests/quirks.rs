@@ -2,7 +2,7 @@
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{CombatEngine, CombatItem, GameQuirk, QuirkSet, SimConfig};
-use oakentower_otfr::{
+use oakentower_records::{
     BoardSnapshot, CombatEvent, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
     Side, SlotSnapshot,
 };

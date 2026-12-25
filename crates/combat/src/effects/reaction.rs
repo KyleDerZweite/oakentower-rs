@@ -1,6 +1,6 @@
 //! Items that respond to something their tower does, such as a trigger, a Crit or a heal.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};

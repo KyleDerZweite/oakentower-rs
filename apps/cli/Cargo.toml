@@ -12,6 +12,6 @@ path = "src/main.rs"
 [dependencies]
 oakentower-catalog.workspace = true
 oakentower-combat.workspace = true
-oakentower-otfr.workspace = true
+oakentower-records.workspace = true
 oakentower-rng.workspace = true
 oakentower-shop.workspace = true

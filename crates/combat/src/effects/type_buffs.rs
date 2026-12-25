@@ -1,6 +1,6 @@
 //! Type-specific buffs of Frog Idol and Rainbow Rod.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::state::CombatState;
 

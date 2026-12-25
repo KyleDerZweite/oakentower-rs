@@ -1,7 +1,7 @@
 //! Repeats one fight with different seeds and averages the results.
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_otfr::{InitialState, Observed, OutcomeWinner, PrngSnapshot};
+use oakentower_records::{InitialState, Observed, OutcomeWinner, PrngSnapshot};
 
 use crate::config::SimConfig;
 use crate::resolver::CombatEngine;

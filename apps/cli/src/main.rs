@@ -3,12 +3,12 @@ use std::process::ExitCode;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
-    CombatReplaySimulator, Estimate, Fixture, GameQuirk, QuirkSet, SimConfig, simulate_seeds,
-    verify_otfr_file, verify_otfr_file_with_catalog,
+    CombatReplaySimulator, Estimate, GameQuirk, QuirkSet, SimConfig, observation_to_fight_record,
+    simulate_seeds, verify_otfr_file, verify_otfr_file_with_catalog,
 };
-use oakentower_otfr::{
-    CombatFixture, Observed, OutcomeWinner, ReplaySimulator, diff_outcome, read_fixture_from_path,
-    validate_fixture,
+use oakentower_records::{
+    FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+    read_from_path, validate_fight,
 };
 
 const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
@@ -176,7 +176,13 @@ fn run_replay(args: &[String]) -> ExitCode {
             catalog: catalog.as_ref(),
             config,
         };
-        let output = sim.simulate(&fixture.initial);
+        let output = match sim.simulate(&fixture.initial) {
+            Ok(output) => output,
+            Err(err) => {
+                eprintln!("error: {}: simulation failed: {err}", path.display());
+                return ExitCode::FAILURE;
+            }
+        };
         match diff_outcome(&fixture.outcome, &output.outcome, float_tol) {
             None => {
                 println!(
@@ -249,32 +255,29 @@ fn load_fight(
     path: &Path,
     is_json: bool,
     catalog: Option<&TypedItemCatalog>,
-) -> Result<CombatFixture, String> {
-    let fixture = if is_json {
-        let fixture = Fixture::from_path(path)?;
-        let mut fight = match catalog {
-            Some(catalog) => fixture.to_otfr_fixture_with_catalog(catalog)?,
-            None => fixture.to_otfr_fixture()?,
-        };
+) -> Result<FightRecord, String> {
+    let record = if is_json {
+        let observation = FightObservation::from_path(path)?;
+        let mut fight = observation_to_fight_record(&observation, catalog)?;
         let room_speed = f64::from(fight.initial.room_speed);
-        let final_tick = fixture
+        let final_tick = observation
             .duration_sec
             .map(|s| (s * room_speed).round() as u32);
         fight.outcome.final_tick = Observed::from_option(final_tick);
         fight
     } else {
-        read_fixture_from_path(path).map_err(|err| format!("decode failed: {err}"))?
+        read_from_path(path).map_err(|err| format!("decode failed: {err}"))?
     };
-    validate_fixture(&fixture).map_err(|issues| {
+    validate_fight(&record).map_err(|issues| {
         let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
         format!("validation failed: {}", issues.join("; "))
     })?;
-    Ok(fixture)
+    Ok(record)
 }
 
 /// Prints the average result over several seeds next to the recorded one.
 fn report_seeds(
-    fight: &CombatFixture,
+    fight: &FightRecord,
     catalog: Option<&TypedItemCatalog>,
     config: SimConfig,
     start_seed: u32,

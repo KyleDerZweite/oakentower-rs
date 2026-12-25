@@ -1,6 +1,6 @@
 //! On-trigger item ability implementations.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::{

@@ -1,7 +1,7 @@
 //! Averages over many seeds. Expected values are calculated by hand.
 
 use oakentower_combat::{CombatEngine, Estimate, SeedSummary, SimConfig, simulate_seeds};
-use oakentower_otfr::{
+use oakentower_records::{
     BoardSnapshot, InitialState, ItemSnapshot, Observed, OutcomeWinner, PrngSnapshot, SlotSnapshot,
 };
 

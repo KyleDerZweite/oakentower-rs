@@ -1,6 +1,6 @@
 //! Start-of-Combat item effects.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::restart_cooldown_timer;

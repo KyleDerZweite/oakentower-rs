@@ -5,7 +5,7 @@ use crate::mechanics::damage::Health;
 use crate::state::item::CombatItem;
 use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
 use oakentower_model::BoardSlot;
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 /// Runtime combat state for one tower (`Player` or `Opponent`).
 #[derive(Debug, Clone)]

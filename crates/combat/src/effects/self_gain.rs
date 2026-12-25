@@ -1,6 +1,6 @@
 //! Items that strengthen themselves on every trigger.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::mechanics::critical::scale_crit_value;
 use crate::state::{CombatItem, CombatState};

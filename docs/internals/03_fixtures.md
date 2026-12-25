@@ -100,16 +100,19 @@ omitted or set to `null` (never guessed):
 }
 ```
 
-## Mapping to `oakentower-combat` / `oakentower-otfr`
+## Mapping to `oakentower-records` / `oakentower-combat`
 
-`oakentower_combat::fixture::Fixture::to_otfr_fixture_with_catalog()`
-(via `verify_fixture()` when a catalog is supplied) converts a parsed
-fixture into an `oakentower_otfr::CombatFixture`:
+`oakentower_records::fight::json::FightObservation` handles JSON parsing,
+schema validation, canonical `v`-prefixed version normalization, and conversion
+to `oakentower_records::FightRecord` (`to_fight_record()` and
+`to_fight_record_with()`). `oakentower_combat::observation_to_fight_record()`
+(via `verify_observation()` when a catalog is supplied) supplies catalog star
+stats when converting a parsed `FightObservation` into a `FightRecord`:
 
 - `meta.game_version` uses the canonical leading-`v` format (`vX.Y.Z.W` or
-  `vX.Y.Z`) matching `GAME_VERSION`. `Fixture::from_json_str()` also accepts
-  legacy unprefixed versions (without `v`) and normalizes them to canonical
-  form.
+  `vX.Y.Z`) matching `GAME_VERSION`. `FightObservation::from_json_str()` also
+  accepts legacy unprefixed versions (without `v`) and normalizes them to
+  canonical form.
 - `header.capture_source` is `CaptureSource::ManualObservation` for both sources
   (OTFR currently has no OCR variant); `fixture:ocr` or
   `fixture:manual` is kept in `header.notes`.
@@ -133,7 +136,7 @@ fixture into an `oakentower_otfr::CombatFixture`:
   [fields](./02_otfr.md#starting-state) `shock_damage`, `level` and `price`. A
   recorded `shock_damage` is the total and replaces both the default of 20 and the
   Electric bonus.
-- `verify_fixture_file()` / `verify_fixture()` run the simulator with
+- `verify_observation_file()` / `verify_observation()` run the simulator with
   the supplied `SimConfig` (including its `strict_unavailable` setting) and
   diff the observed `FinalState` (`end_hp`, and optional `end_shield` /
   `winner`) against the simulated outcome. `stats` and `duration_sec` are

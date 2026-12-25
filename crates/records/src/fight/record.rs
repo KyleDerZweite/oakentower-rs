@@ -1,14 +1,59 @@
-use std::fmt;
-use std::fs::File;
-use std::io::{BufWriter, Write};
-use std::path::Path;
+//! Oaken Tower Fight Record (`.otfr`) data types and binary section layout.
 
-use crate::board::BoardSnapshot;
-use crate::format::{
-    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, OTFR_FORMAT_VERSION, OTFR_MAGIC,
-    OtfrError, SectionTag, crc32,
+use std::fmt;
+
+use crate::board::{BoardSnapshot, PrngSnapshot};
+use crate::check::Issue;
+use crate::fight::validate::validate_fight;
+use crate::observed::Observed;
+use crate::provenance::BuildHeader;
+use crate::wire::{
+    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, Record, SectionReader, SectionWriter,
+    WireError,
 };
-use crate::metadata::{BuildHeader, Observed};
+
+/// Four-byte file magic identifying an Oaken Tower Fight Record (`.otfr`).
+pub const OTFR_MAGIC: [u8; 4] = *b"OTFR";
+
+/// Current binary `.otfr` format version.
+pub const OTFR_FORMAT_VERSION: u16 = 1;
+
+/// Section tags inside an `.otfr` payload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum FightSection {
+    Header = 0x01,
+    InitialState = 0x02,
+    Events = 0x03,
+    FinalState = 0x04,
+}
+
+impl FightSection {
+    pub const fn to_u8(self) -> u8 {
+        self as u8
+    }
+
+    pub fn from_u8(tag: u8) -> Result<Self, WireError> {
+        match tag {
+            0x01 => Ok(Self::Header),
+            0x02 => Ok(Self::InitialState),
+            0x03 => Ok(Self::Events),
+            0x04 => Ok(Self::FinalState),
+            other => Err(WireError::InvalidSectionTag(other)),
+        }
+    }
+}
+
+impl fmt::Display for FightSection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Header => f.write_str("Header"),
+            Self::InitialState => f.write_str("InitialState"),
+            Self::Events => f.write_str("Events"),
+            Self::FinalState => f.write_str("FinalState"),
+        }
+    }
+}
 
 /// Combatant or environmental side associated with an event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -25,13 +70,13 @@ impl Side {
         self as u8
     }
 
-    pub fn from_u8(tag: u8) -> Result<Self, OtfrError> {
+    pub fn from_u8(tag: u8) -> Result<Self, WireError> {
         match tag {
             0 => Ok(Self::Player),
             1 => Ok(Self::Opponent),
             2 => Ok(Self::Both),
             3 => Ok(Self::Environment),
-            other => Err(OtfrError::InvalidEnumTag {
+            other => Err(WireError::InvalidEnumTag {
                 kind: "Side",
                 tag: other,
             }),
@@ -51,14 +96,14 @@ impl fmt::Display for Side {
 }
 
 impl BinaryEncode for Side {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u8(self.to_u8());
         Ok(())
     }
 }
 
 impl BinaryDecode for Side {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Self::from_u8(reader.read_u8()?)
     }
 }
@@ -84,7 +129,7 @@ impl EventPhase {
         self as u8
     }
 
-    pub fn from_u8(tag: u8) -> Result<Self, OtfrError> {
+    pub fn from_u8(tag: u8) -> Result<Self, WireError> {
         match tag {
             0 => Ok(Self::StartOfCombat),
             1 => Ok(Self::StepBegin),
@@ -96,7 +141,7 @@ impl EventPhase {
             7 => Ok(Self::SuddenDeath),
             8 => Ok(Self::StepEnd),
             9 => Ok(Self::CombatEnd),
-            other => Err(OtfrError::InvalidEnumTag {
+            other => Err(WireError::InvalidEnumTag {
                 kind: "EventPhase",
                 tag: other,
             }),
@@ -122,42 +167,15 @@ impl fmt::Display for EventPhase {
 }
 
 impl BinaryEncode for EventPhase {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u8(self.to_u8());
         Ok(())
     }
 }
 
 impl BinaryDecode for EventPhase {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Self::from_u8(reader.read_u8()?)
-    }
-}
-
-/// Captured WELL512 PRNG state at combat start.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct PrngSnapshot {
-    pub words: Observed<[u32; 16]>,
-    pub cursor: Observed<u8>,
-    pub saved_seed: Observed<u32>,
-}
-
-impl BinaryEncode for PrngSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
-        self.words.encode(writer)?;
-        self.cursor.encode(writer)?;
-        self.saved_seed.encode(writer)?;
-        Ok(())
-    }
-}
-
-impl BinaryDecode for PrngSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
-        Ok(Self {
-            words: Observed::decode(reader)?,
-            cursor: Observed::decode(reader)?,
-            saved_seed: Observed::decode(reader)?,
-        })
     }
 }
 
@@ -176,7 +194,7 @@ pub struct InitialState {
 }
 
 impl BinaryEncode for InitialState {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u32(self.room_speed);
         writer.write_u8(self.speedup);
         self.day.encode(writer)?;
@@ -190,7 +208,7 @@ impl BinaryEncode for InitialState {
 }
 
 impl BinaryDecode for InitialState {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             room_speed: reader.read_u32()?,
             speedup: reader.read_u8()?,
@@ -214,7 +232,7 @@ pub struct VitalSnapshot {
 }
 
 impl BinaryEncode for VitalSnapshot {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         self.player_hp.encode(writer)?;
         self.player_shield.encode(writer)?;
         self.opponent_hp.encode(writer)?;
@@ -224,7 +242,7 @@ impl BinaryEncode for VitalSnapshot {
 }
 
 impl BinaryDecode for VitalSnapshot {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             player_hp: Observed::decode(reader)?,
             player_shield: Observed::decode(reader)?,
@@ -337,7 +355,7 @@ impl EventKind {
 }
 
 impl BinaryEncode for EventKind {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         match self {
             Self::Trigger {
                 source_instance_id,
@@ -488,7 +506,7 @@ impl BinaryEncode for EventKind {
 }
 
 impl BinaryDecode for EventKind {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         match reader.read_u8()? {
             0 => Ok(Self::Trigger {
                 source_instance_id: Observed::decode(reader)?,
@@ -566,7 +584,7 @@ impl BinaryDecode for EventKind {
                 value: Observed::decode(reader)?,
                 note: reader.read_str()?,
             }),
-            tag => Err(OtfrError::InvalidEnumTag {
+            tag => Err(WireError::InvalidEnumTag {
                 kind: "EventKind",
                 tag,
             }),
@@ -588,7 +606,7 @@ pub struct CombatEvent {
 }
 
 impl BinaryEncode for CombatEvent {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u32(self.tick);
         writer.write_u32(self.order);
         self.phase.encode(writer)?;
@@ -602,7 +620,7 @@ impl BinaryEncode for CombatEvent {
 }
 
 impl BinaryDecode for CombatEvent {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             tick: reader.read_u32()?,
             order: reader.read_u32()?,
@@ -630,12 +648,12 @@ impl OutcomeWinner {
         self as u8
     }
 
-    pub fn from_u8(tag: u8) -> Result<Self, OtfrError> {
+    pub fn from_u8(tag: u8) -> Result<Self, WireError> {
         match tag {
             0 => Ok(Self::Player),
             1 => Ok(Self::Opponent),
             2 => Ok(Self::Draw),
-            other => Err(OtfrError::InvalidEnumTag {
+            other => Err(WireError::InvalidEnumTag {
                 kind: "OutcomeWinner",
                 tag: other,
             }),
@@ -654,14 +672,14 @@ impl fmt::Display for OutcomeWinner {
 }
 
 impl BinaryEncode for OutcomeWinner {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u8(self.to_u8());
         Ok(())
     }
 }
 
 impl BinaryDecode for OutcomeWinner {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Self::from_u8(reader.read_u8()?)
     }
 }
@@ -679,7 +697,7 @@ pub struct FinalState {
 }
 
 impl BinaryEncode for FinalState {
-    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), OtfrError> {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         self.winner.encode(writer)?;
         self.final_tick.encode(writer)?;
         self.tie_breaker_used.encode(writer)?;
@@ -692,7 +710,7 @@ impl BinaryEncode for FinalState {
 }
 
 impl BinaryDecode for FinalState {
-    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, OtfrError> {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         Ok(Self {
             winner: Observed::decode(reader)?,
             final_tick: Observed::decode(reader)?,
@@ -705,72 +723,43 @@ impl BinaryDecode for FinalState {
     }
 }
 
-/// Complete `.otfr` combat fixture document.
+/// Complete `.otfr` fight record document.
 #[derive(Debug, Clone, PartialEq)]
-pub struct CombatFixture {
+pub struct FightRecord {
     pub header: BuildHeader,
     pub initial: InitialState,
     pub events: Vec<CombatEvent>,
     pub outcome: FinalState,
 }
 
-/// Encodes a [`CombatFixture`] into its canonical binary `.otfr` representation.
-pub fn encode_fixture(fixture: &CombatFixture) -> Result<Vec<u8>, OtfrError> {
-    if fixture.header.format_version != OTFR_FORMAT_VERSION {
-        return Err(OtfrError::UnsupportedVersion {
-            found: fixture.header.format_version,
-            supported: OTFR_FORMAT_VERSION,
-        });
+impl Record for FightRecord {
+    const MAGIC: [u8; 4] = OTFR_MAGIC;
+    const VERSION: u16 = OTFR_FORMAT_VERSION;
+
+    fn write_sections(&self, writer: &mut SectionWriter) -> Result<(), WireError> {
+        writer.write_encoded(FightSection::Header.to_u8(), &self.header)?;
+        writer.write_encoded(FightSection::InitialState.to_u8(), &self.initial)?;
+        writer.write_with(FightSection::Events.to_u8(), |w| w.write_vec(&self.events))?;
+        writer.write_encoded(FightSection::FinalState.to_u8(), &self.outcome)?;
+        Ok(())
     }
 
-    let mut header_buf = BinaryWriter::new();
-    fixture.header.encode(&mut header_buf)?;
+    fn read_sections(reader: &mut SectionReader<'_>) -> Result<Self, WireError> {
+        let header = reader.read_decoded(FightSection::Header.to_u8())?;
+        let initial = reader.read_decoded(FightSection::InitialState.to_u8())?;
+        let events = reader.read_section(FightSection::Events.to_u8(), |r| {
+            r.read_vec::<CombatEvent>()
+        })?;
+        let outcome = reader.read_decoded(FightSection::FinalState.to_u8())?;
+        Ok(Self {
+            header,
+            initial,
+            events,
+            outcome,
+        })
+    }
 
-    let mut initial_buf = BinaryWriter::new();
-    fixture.initial.encode(&mut initial_buf)?;
-
-    let mut events_buf = BinaryWriter::new();
-    events_buf.write_vec(&fixture.events)?;
-
-    let mut outcome_buf = BinaryWriter::new();
-    fixture.outcome.encode(&mut outcome_buf)?;
-
-    let mut payload = BinaryWriter::new();
-    payload.write_section(SectionTag::Header, header_buf.as_slice())?;
-    payload.write_section(SectionTag::InitialState, initial_buf.as_slice())?;
-    payload.write_section(SectionTag::Events, events_buf.as_slice())?;
-    payload.write_section(SectionTag::FinalState, outcome_buf.as_slice())?;
-    payload.write_section(SectionTag::EndOfFile, &[])?;
-
-    let payload_bytes = payload.into_inner();
-    let payload_len =
-        u32::try_from(payload_bytes.len()).map_err(|_| OtfrError::LengthOverflow("payload"))?;
-
-    let mut out = BinaryWriter::with_capacity(12 + payload_bytes.len() + 4);
-    out.write_bytes(&OTFR_MAGIC);
-    out.write_u16(OTFR_FORMAT_VERSION);
-    out.write_u16(0); // reserved flags
-    out.write_u32(payload_len);
-    out.write_bytes(&payload_bytes);
-
-    let checksum = crc32(out.as_slice());
-    out.write_u32(checksum);
-    Ok(out.into_inner())
-}
-
-/// Encodes and writes a [`CombatFixture`] to any [`Write`] destination.
-pub fn write_fixture<W: Write>(fixture: &CombatFixture, mut writer: W) -> Result<(), OtfrError> {
-    let bytes = encode_fixture(fixture)?;
-    writer.write_all(&bytes)?;
-    writer.flush()?;
-    Ok(())
-}
-
-/// Encodes and writes a [`CombatFixture`] to a file at `path`.
-pub fn write_fixture_to_path(
-    fixture: &CombatFixture,
-    path: impl AsRef<Path>,
-) -> Result<(), OtfrError> {
-    let file = File::create(path)?;
-    write_fixture(fixture, BufWriter::new(file))
+    fn validate(&self) -> Result<(), Vec<Issue>> {
+        validate_fight(self)
+    }
 }

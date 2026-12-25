@@ -1,6 +1,6 @@
-//! Builds [`CombatState`] strictly from [`oakentower_otfr::InitialState`].
+//! Builds [`CombatState`] strictly from [`oakentower_records::InitialState`].
 //!
-//! Never inspects `CombatFixture::events` or `CombatFixture::outcome`.
+//! Never inspects `FightRecord::events` or `FightRecord::outcome`.
 
 use std::fmt;
 use std::num::NonZeroU32;
@@ -9,7 +9,7 @@ use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{
     BoardSlot, SLOT_COUNT, SlotKind, Team, slot_position as model_slot_pos, tower_position,
 };
-use oakentower_otfr::{
+use oakentower_records::{
     BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed, PrngSnapshot, Side,
 };
 use oakentower_rng::Well512;

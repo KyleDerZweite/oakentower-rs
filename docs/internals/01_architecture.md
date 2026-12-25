@@ -16,8 +16,12 @@ crates under `crates/`.
   `GAME_VERSION` and `data/` via `Catalog::load` or `Catalog::load_default`,
   and parses typed views (`TypedItemCatalog`, `TypedSlotCatalog`,
   `TypedPackCatalog`, `TypedPerkCatalog`) with `CatalogError`.
-- [`oakentower-otfr`](../../crates/otfr): Binary `.otfr`
-  [Fight Record](02_otfr.md) reader, validation, and event/outcome diffing.
+- [`oakentower-records`](../../crates/records): Format-agnostic binary record
+  envelope, shared board/provenance snapshots, validation/diff primitives,
+  binary `.otfr` [Fight Record](02_otfr.md) (`FightRecord`), and JSON
+  [Fight Observation](03_fixtures.md) (`FightObservation`) parsing. Depends
+  only on `oakentower-model` (plus `serde`/`serde_json`), never on
+  `oakentower-catalog` or `oakentower-combat`.
 - [`oakentower-combat`](../../crates/combat): Full WELL512 frame-based combat
   simulator covering item activations, calibrated projectile flight, status
   effects, abilities, perks, slots, [game quirks](04_quirks.md), per-source

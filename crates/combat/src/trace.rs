@@ -1,6 +1,6 @@
 //! Event recording and `VitalSnapshot` capture for `.otfr` replay parity.
 
-use oakentower_otfr::{CombatEvent, EventKind, EventPhase, Observed, Side, VitalSnapshot};
+use oakentower_records::{CombatEvent, EventKind, EventPhase, Observed, Side, VitalSnapshot};
 
 /// Monotonic per-tick event recorder producing [`CombatEvent`] streams.
 #[derive(Debug, Clone, Default)]

@@ -1,6 +1,6 @@
 //! Internal frame phases for the per-tick cycle: scheduled timers, main step, and end-of-tick cleanup.
 
-use oakentower_otfr::EventPhase;
+use oakentower_records::EventPhase;
 
 /// Top-level per-frame execution phases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,7 +1,7 @@
 //! Per-source damage totals and permanent stat gains.
 
 use oakentower_model::ItemStats;
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 
 use crate::state::{CombatItem, CombatState};
 

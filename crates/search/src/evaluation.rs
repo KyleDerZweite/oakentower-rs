@@ -3,7 +3,7 @@
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{CombatEngine, CombatSummary, PermanentGain, SimConfig};
 use oakentower_model::{ItemStats, SLOT_COUNT};
-use oakentower_otfr::{
+use oakentower_records::{
     BoardSnapshot, EncounterChoice, InitialState, ItemSnapshot, Observed, PrngSnapshot,
     RecordedStats, SlotSnapshot,
 };

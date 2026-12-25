@@ -1,6 +1,6 @@
 //! Stat changes that item abilities hand out during a fight.
 
-use oakentower_otfr::Side;
+use oakentower_records::Side;
 use oakentower_rng::draws;
 
 use crate::state::{CombatItem, CombatState};

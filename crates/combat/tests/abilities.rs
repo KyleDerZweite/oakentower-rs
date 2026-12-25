@@ -4,7 +4,7 @@ use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{AbilitySupport, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SetupError, SimConfig};
-use oakentower_otfr::{
+use oakentower_records::{
     BoardSnapshot, EncounterChoice, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
     Side, SlotSnapshot,
 };
@@ -216,7 +216,7 @@ fn casts(engine: CombatEngine, slot: u64, ticks: u32) -> usize {
         .events
         .iter()
         .filter(|e| {
-            e.side == oakentower_otfr::Side::Player
+            e.side == oakentower_records::Side::Player
                 && matches!(&e.kind, EventKind::Trigger { source_instance_id, .. }
                     if *source_instance_id == Observed::Observed(slot))
         })

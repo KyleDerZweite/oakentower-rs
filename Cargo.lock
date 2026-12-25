@@ -28,7 +28,7 @@ version = "0.1.0"
 dependencies = [
  "oakentower-catalog",
  "oakentower-combat",
- "oakentower-otfr",
+ "oakentower-records",
  "oakentower-rng",
  "oakentower-shop",
 ]
@@ -39,10 +39,8 @@ version = "0.1.0"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
- "oakentower-otfr",
+ "oakentower-records",
  "oakentower-rng",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -50,10 +48,12 @@ name = "oakentower-model"
 version = "0.1.0"
 
 [[package]]
-name = "oakentower-otfr"
+name = "oakentower-records"
 version = "0.1.0"
 dependencies = [
  "oakentower-model",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -67,7 +67,7 @@ dependencies = [
  "oakentower-catalog",
  "oakentower-combat",
  "oakentower-model",
- "oakentower-otfr",
+ "oakentower-records",
 ]
 
 [[package]]

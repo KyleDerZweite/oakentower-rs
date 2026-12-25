@@ -9,4 +9,4 @@ publish.workspace = true
 oakentower-catalog.workspace = true
 oakentower-combat.workspace = true
 oakentower-model.workspace = true
-oakentower-otfr.workspace = true
+oakentower-records.workspace = true
