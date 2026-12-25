@@ -4,7 +4,9 @@ use crate::mechanics::overtime::SuddenDeathState;
 use crate::state::projectile::CombatProjectile;
 use crate::state::tower::TowerCombatState;
 use crate::timeline::tick::Clock;
-use oakentower_records::{CombatEvent, Observed, OutcomeWinner, Side, VitalSnapshot};
+use oakentower_records::{
+    CombatEvent, Observed, OutcomeWinner, Side, TickSample, TowerSample, VitalSnapshot,
+};
 use oakentower_rng::Well512;
 
 /// Complete deterministic state of a single combat encounter.
@@ -38,6 +40,27 @@ impl CombatState {
             player_shield: Observed::Observed(self.player.health.shield),
             opponent_hp: Observed::Observed(self.opponent.health.hp),
             opponent_shield: Observed::Observed(self.opponent.health.shield),
+        }
+    }
+
+    /// Captures both towers and the random state after `self.tick`.
+    pub fn tick_sample(&self) -> TickSample {
+        let sample = |tower: &TowerCombatState| TowerSample {
+            hp: Observed::Observed(tower.health.hp),
+            max_hp: Observed::Observed(tower.max_hp),
+            shield: Observed::Observed(tower.health.shield),
+            bleed: Observed::Observed(tower.statuses.bleed),
+            burn: Observed::Observed(tower.statuses.burn),
+            poison: Observed::Observed(tower.statuses.poison),
+            shock: Observed::Observed(tower.statuses.shock),
+        };
+        let (words, cursor) = self.rng.snapshot();
+        TickSample {
+            tick: self.tick,
+            prng_words: Observed::Observed(words),
+            prng_cursor: Observed::Observed(cursor as u8),
+            player: sample(&self.player),
+            opponent: sample(&self.opponent),
         }
     }
 

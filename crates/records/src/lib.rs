@@ -18,11 +18,12 @@ pub use board::{
 pub use check::{Divergence, Issue};
 pub use fight::{
     CombatEvent, EventKind, EventPhase, FightDivergence, FightLocation, FightObservation,
-    FightRecord, FightSection, FinalState, InitialState, OBSERVATION_SCHEMA_VERSION,
-    OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta, ObservationSource, ObservationWinner,
-    ObservedItem, ObservedItemStats, ObservedSide, ObservedSlot, OutcomeWinner, ReplayError,
-    ReplayOutput, ReplaySimulator, ReplaySummary, ResolvedItemDefaults, Side, VitalSnapshot,
-    diff_events, diff_fights, diff_outcome, normalize_game_version, validate_fight, verify_replay,
+    FightRecord, FightSection, FinalState, FrameTime, InitialState, ItemResult,
+    OBSERVATION_SCHEMA_VERSION, OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta,
+    ObservationSource, ObservationWinner, ObservedItem, ObservedItemStats, ObservedSide,
+    ObservedSlot, OutcomeWinner, ReplayError, ReplayOutput, ReplaySimulator, ReplaySummary,
+    ResolvedItemDefaults, Side, TickSample, TowerSample, VitalSnapshot, diff_events, diff_fights,
+    diff_outcome, diff_ticks, normalize_game_version, validate_fight, verify_replay,
 };
 pub use observed::Observed;
 pub use provenance::{BuildHeader, CaptureSource};
@@ -126,6 +127,18 @@ mod tests {
                 day: Observed::Observed(4),
                 encounter_kind: Observed::Observed("pvp".to_owned()),
                 packs: Observed::Observed(vec!["fairy".to_owned(), "moon".to_owned()]),
+                frame_times: vec![
+                    FrameTime {
+                        tick: 1,
+                        fps: 60.0,
+                        delta_time_us: 16_667.0,
+                    },
+                    FrameTime {
+                        tick: 3,
+                        fps: 58.0,
+                        delta_time_us: 17_241.0,
+                    },
+                ],
                 prng: PrngSnapshot {
                     words: Observed::Observed(prng_words),
                     cursor: Observed::Observed(3),
@@ -134,7 +147,7 @@ mod tests {
                 player: sample_board(100.0, 1001, "iron_sword"),
                 opponent: sample_board(90.0, 2001, "rusty_dagger"),
             },
-            events: vec![
+            events: Observed::Observed(vec![
                 CombatEvent {
                     tick: 0,
                     order: 0,
@@ -367,7 +380,7 @@ mod tests {
                     },
                     prng_cursor: Observed::Observed(5),
                 },
-            ],
+            ]),
             outcome: FinalState {
                 winner: Observed::Observed(OutcomeWinner::Player),
                 final_tick: Observed::Observed(1800),
@@ -376,8 +389,47 @@ mod tests {
                 player_shield: Observed::Observed(11.0),
                 opponent_hp: Observed::Observed(0.0),
                 opponent_shield: Observed::Observed(0.0),
+                items: vec![ItemResult {
+                    side: Side::Player,
+                    instance_id: 1001,
+                    triggers: Observed::Observed(3),
+                    damage: Observed::Observed(90.0),
+                    shield: Observed::Observed(0.0),
+                    heal: Observed::Unavailable,
+                }],
+            },
+            ticks: vec![
+                sample_tick(0, 90.0, 0.0),
+                sample_tick(105, 81.0, 2.0),
+                sample_tick(1800, 0.0, 0.0),
+            ],
+        }
+    }
+
+    fn sample_tick(tick: u32, opponent_hp: f64, poison: f64) -> TickSample {
+        TickSample {
+            tick,
+            prng_words: Observed::Observed([tick; 16]),
+            prng_cursor: Observed::Observed(5),
+            player: TowerSample {
+                hp: Observed::Observed(100.0),
+                max_hp: Observed::Observed(120.0),
+                ..TowerSample::default()
+            },
+            opponent: TowerSample {
+                hp: Observed::Observed(opponent_hp),
+                shield: Observed::Observed(1.0),
+                bleed: Observed::Observed(3.0),
+                burn: Observed::Observed(4.0),
+                poison: Observed::Observed(poison),
+                shock: Observed::Observed(5.0),
+                ..TowerSample::default()
             },
         }
+    }
+
+    fn events_mut(record: &mut FightRecord) -> &mut Vec<CombatEvent> {
+        record.events.as_mut().into_option().expect("events")
     }
 
     #[test]
@@ -520,9 +572,10 @@ mod tests {
         });
         record.initial.player.items[0].set_stat("heal", f64::NAN);
         record.initial.player.shock_damage = Observed::Observed(-1.0);
-        record.events[2].tick = record.events[1].tick;
-        record.events[2].order = record.events[1].order; // duplicate (tick, order)
-        record.events[3].prng_cursor = Observed::Observed(20);
+        let events = events_mut(&mut record);
+        events[2].tick = events[1].tick;
+        events[2].order = events[1].order; // duplicate (tick, order)
+        events[3].prng_cursor = Observed::Observed(20);
         record.outcome.final_tick = Observed::Observed(10); // < last event tick 1800
         record.outcome.player_hp = Observed::Observed(f64::NAN);
 
@@ -547,8 +600,8 @@ mod tests {
         let mut expected = sample_fight();
         let actual = sample_fight();
 
-        expected.events[0].before.player_hp = Observed::Unavailable;
-        expected.events[0].prng_cursor = Observed::Unavailable;
+        events_mut(&mut expected)[0].before.player_hp = Observed::Unavailable;
+        events_mut(&mut expected)[0].prng_cursor = Observed::Unavailable;
         expected.outcome.player_shield = Observed::Unavailable;
         expected.outcome.tie_breaker_used = Observed::Unavailable;
 
@@ -568,11 +621,11 @@ mod tests {
         let mut actual = sample_fight();
 
         // Within float tolerance -> no divergence
-        actual.events[3].after.opponent_hp = Observed::Observed(81.0 + 1e-7);
+        events_mut(&mut actual)[3].after.opponent_hp = Observed::Observed(81.0 + 1e-7);
         assert_eq!(diff_fights(&expected, &actual, 1e-6), None);
 
         // Introduce two mismatches: one at events[3] and one at outcome.player_hp
-        actual.events[3].after.opponent_hp = Observed::Observed(79.5);
+        events_mut(&mut actual)[3].after.opponent_hp = Observed::Observed(79.5);
         actual.outcome.player_hp = Observed::Observed(50.0);
 
         let div = diff_fights(&expected, &actual, 1e-6).expect("expected divergence");
@@ -585,8 +638,8 @@ mod tests {
 
         // Length mismatch
         let mut shorter = sample_fight();
-        shorter.events.pop();
-        let len_div = diff_events(&expected.events, &shorter.events, 1e-6).expect("len mismatch");
+        events_mut(&mut shorter).pop();
+        let len_div = diff_events(expected.events(), shorter.events(), 1e-6).expect("len mismatch");
         assert_eq!(len_div.field, "events.len");
         assert_eq!(len_div.location.tick, 1800);
         assert_eq!(len_div.location.order, 2);
@@ -628,7 +681,7 @@ mod tests {
             }
             self.saw_initial_room_speed = initial.room_speed;
             let base = sample_fight();
-            let mut events = base.events;
+            let mut events = base.events().to_vec();
             if self.damage_offset != 0.0
                 && let EventKind::ProjectileImpact {
                     damage: Observed::Observed(ref mut dmg),
@@ -639,6 +692,7 @@ mod tests {
             }
             Ok(ReplayOutput {
                 events,
+                ticks: base.ticks,
                 outcome: base.outcome,
             })
         }
@@ -655,7 +709,7 @@ mod tests {
         };
         let summary = verify_replay(&record, &mut matching_sim, 1e-6).expect("replay should match");
         assert_eq!(matching_sim.saw_initial_room_speed, 60);
-        assert_eq!(summary.events_compared, record.events.len());
+        assert_eq!(summary.events_compared, record.events().len());
         assert_eq!(summary.final_tick, Observed::Observed(1800));
         assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
 
@@ -698,6 +752,99 @@ mod tests {
             [
                 "initial.opponent.slots[0].index",
                 "initial.opponent.items[0].slot_index"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_record_without_events_is_compared_by_its_ticks() {
+        let mut expected = sample_fight();
+        expected.events = Observed::Unavailable;
+        let decoded: FightRecord = decode(&encode(&expected).unwrap()).unwrap();
+        assert_eq!(decoded, expected);
+
+        let mut actual = sample_fight();
+        // A tick that was not observed does not count as a difference.
+        actual.ticks.insert(1, sample_tick(50, 90.0, 7.0));
+        assert_eq!(diff_fights(&expected, &actual, 1e-6), None);
+
+        actual.ticks[2].opponent.poison = Observed::Observed(3.0);
+        let div = diff_fights(&expected, &actual, 1e-6).expect("poison differs");
+        assert_eq!(div.location.tick, 105);
+        assert_eq!(div.field, "tick.opponent.poison");
+        assert_eq!((div.expected.as_str(), div.actual.as_str()), ("2", "3"));
+
+        actual.ticks.truncate(2);
+        let div = diff_fights(&expected, &actual, 1e-6).expect("tick is missing");
+        assert_eq!(div.location.tick, 105);
+        assert_eq!(div.field, "tick");
+
+        // An observed but empty stream differs from one that was not observed.
+        expected.events = Observed::Observed(Vec::new());
+        let div = diff_fights(&expected, &sample_fight(), 1e-6).expect("events differ");
+        assert_eq!(div.field, "events.len");
+    }
+
+    #[test]
+    fn the_earlier_of_an_event_and_a_tick_divergence_is_reported() {
+        let expected = sample_fight();
+        let mut actual = sample_fight();
+        actual.ticks[0].opponent.burn = Observed::Observed(0.0);
+        events_mut(&mut actual)[3].after.opponent_hp = Observed::Observed(79.5);
+        let div = diff_fights(&expected, &actual, 1e-6).unwrap();
+        assert_eq!(div.field, "tick.opponent.burn");
+
+        actual.ticks = sample_fight().ticks;
+        actual.ticks[1].opponent.hp = Observed::Observed(79.5);
+        let div = diff_fights(&expected, &actual, 1e-6).unwrap();
+        assert_eq!(div.field, "events[3].after.opponent_hp");
+    }
+
+    #[test]
+    fn validation_rejects_ambiguous_and_unread_values() {
+        let mut record = sample_fight();
+        record.initial.day = Observed::Observed(0);
+        record.initial.frame_times[1].tick = 1;
+        record.initial.frame_times[1].fps = 0.0;
+        record.initial.player.hp = 0.0;
+        record.initial.player.items[0].tier = 0;
+        record.initial.player.items[0].extra_tags = vec![
+            NumericTag {
+                key: "heal".to_owned(),
+                value: 1.0,
+            },
+            NumericTag {
+                key: "projectile_speed".to_owned(),
+                value: 1.0,
+            },
+            NumericTag {
+                key: "projectile_speed".to_owned(),
+                value: 2.0,
+            },
+        ];
+        record.initial.opponent.items[0].instance_id = 1001;
+        record.ticks[1].tick = 0;
+        record.ticks[2].tick = 1801;
+        record.ticks[2].prng_cursor = Observed::Observed(16);
+        record.outcome.items[0].side = Side::Both;
+
+        let issues = validate_fight(&record).expect_err("expected validation errors");
+        let fields: Vec<&str> = issues.iter().map(|issue| issue.field.as_str()).collect();
+        assert_eq!(
+            fields,
+            [
+                "initial.day",
+                "initial.frame_times[1].tick",
+                "initial.frame_times[1].fps",
+                "initial.player.hp",
+                "initial.player.items[0].tier",
+                "initial.player.items[0].extra_tags[0].key",
+                "initial.player.items[0].extra_tags[2].key",
+                "initial.opponent.items[0].instance_id",
+                "ticks[1].tick",
+                "ticks[2].prng_cursor",
+                "outcome.final_tick",
+                "outcome.items[0].instance_id",
             ]
         );
     }

@@ -7,9 +7,9 @@
 
 use oakentower_combat::{CombatReplaySimulator, SimConfig, verify_otfr_file};
 use oakentower_records::{
-    BoardSnapshot, BuildHeader, CaptureSource, EventKind, EventPhase, FightRecord, InitialState,
-    ItemSnapshot, Observed, OutcomeWinner, PrngSnapshot, ReplayError, ReplaySimulator,
-    SlotSnapshot, decode, encode, validate_fight, verify_replay, write_to_path,
+    BoardSnapshot, BuildHeader, CaptureSource, CombatEvent, EventKind, EventPhase, FightRecord,
+    FrameTime, InitialState, ItemSnapshot, Observed, OutcomeWinner, PrngSnapshot, ReplayError,
+    ReplaySimulator, SlotSnapshot, decode, encode, validate_fight, verify_replay, write_to_path,
 };
 use oakentower_rng::Well512;
 
@@ -35,6 +35,10 @@ fn prng_from_seed(seed: u32) -> PrngSnapshot {
     }
 }
 
+fn events_mut(record: &mut FightRecord) -> &mut Vec<CombatEvent> {
+    record.events.as_mut().into_option().expect("events")
+}
+
 fn build_synthetic_fixture(
     match_id: &str,
     initial: InitialState,
@@ -47,8 +51,9 @@ fn build_synthetic_fixture(
     let record = FightRecord {
         header: synthetic_header(match_id),
         initial,
-        events: out.events,
+        events: Observed::Observed(out.events),
         outcome: out.outcome,
+        ticks: out.ticks,
     };
     validate_fight(&record).expect("synthetic record must pass OTFR structural validation");
     record
@@ -62,6 +67,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
         day: Observed::Observed(4),
         encounter_kind: Observed::Observed("synthetic_melee".to_owned()),
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: prng_from_seed(42),
         player: BoardSnapshot {
             hp: 120.0,
@@ -130,33 +136,33 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
     // Must contain StartOfCombat, DirectDamage, StatusApply, StatusTick (burn/poison), ShieldGain, and CombatEnd.
     assert!(
         fixture
-            .events
+            .events()
             .iter()
             .any(|e| matches!(e.kind, EventKind::PrngCheckpoint { .. }))
     );
     assert!(
         fixture
-            .events
+            .events()
             .iter()
             .any(|e| matches!(e.kind, EventKind::DirectDamage { .. }))
     );
     assert!(
         fixture
-            .events
+            .events()
             .iter()
             .any(|e| matches!(e.kind, EventKind::ShieldGain { .. }))
     );
-    assert!(fixture.events.iter().any(|e| matches!(
+    assert!(fixture.events().iter().any(|e| matches!(
         &e.kind,
         EventKind::StatusTick { status, .. } if status == "burn"
     )));
-    assert!(fixture.events.iter().any(|e| matches!(
+    assert!(fixture.events().iter().any(|e| matches!(
         &e.kind,
         EventKind::StatusTick { status, .. } if status == "poison"
     )));
     assert!(
         fixture
-            .events
+            .events()
             .iter()
             .any(|e| e.phase == EventPhase::CombatEnd && matches!(e.kind, EventKind::Death { .. }))
     );
@@ -173,7 +179,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
 
     let mut replay_sim = CombatReplaySimulator::new(config);
     let summary = verify_replay(&decoded, &mut replay_sim, 1e-6).expect("replay must match");
-    assert_eq!(summary.events_compared, decoded.events.len());
+    assert_eq!(summary.events_compared, decoded.events().len());
     assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
 
     // File helper round-trip
@@ -196,6 +202,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_ranged".to_owned()),
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: prng_from_seed(1337),
         player: BoardSnapshot {
             hp: 200.0,
@@ -321,6 +328,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_sudden_death".to_owned()),
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: prng_from_seed(7),
         player: BoardSnapshot {
             hp,
@@ -387,6 +395,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
         day: Observed::Observed(1),
         encounter_kind: Observed::Observed("synthetic_divergence".to_owned()),
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: prng_from_seed(99),
         player: BoardSnapshot {
             hp: 80.0,
@@ -424,14 +433,14 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
     // 1. Mutate a single DirectDamage event's `after.opponent_hp`
     let mut mutated_hp: FightRecord = decode(&bytes).expect("decode");
     let dmg_idx = mutated_hp
-        .events
+        .events()
         .iter()
         .position(|e| matches!(e.kind, EventKind::DirectDamage { .. }))
         .expect("must have DirectDamage event");
-    let expected_tick = mutated_hp.events[dmg_idx].tick;
-    let expected_order = mutated_hp.events[dmg_idx].order;
-    let expected_phase = mutated_hp.events[dmg_idx].phase;
-    if let Observed::Observed(ref mut hp) = mutated_hp.events[dmg_idx].after.opponent_hp {
+    let expected_tick = mutated_hp.events()[dmg_idx].tick;
+    let expected_order = mutated_hp.events()[dmg_idx].order;
+    let expected_phase = mutated_hp.events()[dmg_idx].phase;
+    if let Observed::Observed(ref mut hp) = events_mut(&mut mutated_hp)[dmg_idx].after.opponent_hp {
         *hp += 1.0;
     }
 
@@ -448,7 +457,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
 
     // 2. Mutate a single event's `prng_cursor`
     let mut mutated_cursor: FightRecord = decode(&bytes).expect("decode");
-    if let Observed::Observed(ref mut c) = mutated_cursor.events[dmg_idx].prng_cursor {
+    if let Observed::Observed(ref mut c) = events_mut(&mut mutated_cursor)[dmg_idx].prng_cursor {
         *c = (*c + 1) % 16;
     }
     let ReplayError::Divergence(div_cursor) =
@@ -470,6 +479,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
         day: Observed::Unavailable,
         encounter_kind: Observed::Unavailable,
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: prng_from_seed(2026),
         player: BoardSnapshot {
             hp: 60.0,
@@ -504,7 +514,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
     let mut fixture = build_synthetic_fixture("synthetic-unavail-01", initial, config);
 
     // Strip `prng_cursor` and optional vitals to `Observed::Unavailable` across events & outcome
-    for ev in &mut fixture.events {
+    for ev in events_mut(&mut fixture) {
         ev.prng_cursor = Observed::Unavailable;
         ev.before.player_shield = Observed::Unavailable;
         ev.after.player_shield = Observed::Unavailable;
@@ -517,7 +527,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
     let mut sim = CombatReplaySimulator::new(config);
     let summary = verify_replay(&fixture, &mut sim, 1e-6)
         .expect("Unavailable fields in fixture must be skipped cleanly");
-    assert_eq!(summary.events_compared, fixture.events.len());
+    assert_eq!(summary.events_compared, fixture.events().len());
     assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));
 
     // Sanity check: even with Unavailable fields elsewhere, an Observed mismatch still fails!
@@ -529,4 +539,68 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
     };
     assert_eq!(div.location.phase, EventPhase::CombatEnd);
     assert_eq!(div.field, "outcome.winner");
+}
+
+/// A record that only holds tower states and frame times, as from a recorder without events.
+#[test]
+fn recorded_frame_times_and_ticks_replay_without_events() {
+    let mut card = ItemSnapshot {
+        instance_id: 1,
+        slug: "ace_of_spades".to_owned(),
+        tier: 1,
+        cooldown: 1.0,
+        base_cooldown: 1.0,
+        damage: 20.0,
+        ..ItemSnapshot::default()
+    }
+    .with_stats([("ranged", 1.0), ("poison", 3.0)]);
+    card.slot_index = 0;
+    let tower = |items| BoardSnapshot {
+        hp: 100.0,
+        max_hp: 100.0,
+        items,
+        ..BoardSnapshot::default()
+    };
+    let mut initial = InitialState {
+        room_speed: 60,
+        speedup: 1,
+        prng: prng_from_seed(5),
+        player: tower(vec![card]),
+        opponent: tower(vec![]),
+        ..InitialState::default()
+    };
+    let config = SimConfig::default();
+    let first_impact = |record: &FightRecord| {
+        let mut events = record.events().iter();
+        events
+            .find(|e| matches!(e.kind, EventKind::ProjectileImpact { .. }))
+            .expect("impact")
+            .tick
+    };
+    let steady = build_synthetic_fixture("steady", initial.clone(), config);
+
+    initial.frame_times = (1..=600)
+        .map(|tick| FrameTime {
+            tick,
+            fps: 30.0,
+            delta_time_us: 1_000_000.0 / 30.0,
+        })
+        .collect();
+    let mut slow = build_synthetic_fixture("slow", initial, config);
+    assert_ne!(first_impact(&slow), first_impact(&steady));
+
+    slow.events = Observed::Unavailable;
+    slow.ticks.retain(|sample| sample.tick % 7 != 3);
+    let decoded: FightRecord = decode(&encode(&slow).unwrap()).unwrap();
+    let mut sim = CombatReplaySimulator::new(config);
+    let summary = verify_replay(&decoded, &mut sim, 1e-6).expect("replay must match");
+    assert_eq!(summary.events_compared, 0);
+    assert_eq!(summary.ticks_compared, slow.ticks.len());
+
+    // Without the frame times, the first difference is the tick of an impact.
+    slow.initial.frame_times.clear();
+    let Err(ReplayError::Divergence(div)) = verify_replay(&slow, &mut sim, 1e-6) else {
+        panic!("expected divergence");
+    };
+    assert!(div.field.starts_with("tick."), "{div}");
 }

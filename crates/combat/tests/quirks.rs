@@ -92,6 +92,7 @@ impl Fight {
             day: Observed::Observed(1),
             encounter_kind: Observed::Unavailable,
             packs: Observed::Unavailable,
+            frame_times: Vec::new(),
             prng: PrngSnapshot {
                 saved_seed: Observed::Observed(self.seed),
                 ..PrngSnapshot::default()

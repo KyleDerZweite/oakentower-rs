@@ -45,6 +45,7 @@ impl ReplaySimulator for CombatReplaySimulator<'_> {
         let result = engine.run();
         Ok(ReplayOutput {
             events: result.events,
+            ticks: result.ticks,
             outcome: result.outcome,
         })
     }

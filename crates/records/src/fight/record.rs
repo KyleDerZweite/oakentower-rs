@@ -4,6 +4,7 @@ use std::fmt;
 
 use crate::board::{BoardSnapshot, PrngSnapshot};
 use crate::check::Issue;
+use crate::fight::ticks::{FrameTime, TickSample};
 use crate::fight::validate::validate_fight;
 use crate::observed::Observed;
 use crate::provenance::BuildHeader;
@@ -26,6 +27,7 @@ pub enum FightSection {
     InitialState = 0x02,
     Events = 0x03,
     FinalState = 0x04,
+    Ticks = 0x05,
 }
 
 impl FightSection {
@@ -39,6 +41,7 @@ impl FightSection {
             0x02 => Ok(Self::InitialState),
             0x03 => Ok(Self::Events),
             0x04 => Ok(Self::FinalState),
+            0x05 => Ok(Self::Ticks),
             other => Err(WireError::InvalidSectionTag(other)),
         }
     }
@@ -51,6 +54,7 @@ impl fmt::Display for FightSection {
             Self::InitialState => f.write_str("InitialState"),
             Self::Events => f.write_str("Events"),
             Self::FinalState => f.write_str("FinalState"),
+            Self::Ticks => f.write_str("Ticks"),
         }
     }
 }
@@ -179,7 +183,7 @@ impl BinaryDecode for EventPhase {
     }
 }
 
-/// Complete initial state passed to a replay simulator.
+/// Every input of a replay simulator: the starting state and the frame times of the fight.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InitialState {
     pub room_speed: u32,
@@ -189,6 +193,8 @@ pub struct InitialState {
     /// Slugs of the item packs in this run, e.g. `fairy`. Both towers share them.
     pub packs: Observed<Vec<String>>,
     pub prng: PrngSnapshot,
+    /// Frame timing per tick. The simulator uses its configured timing for missing ticks.
+    pub frame_times: Vec<FrameTime>,
     pub player: BoardSnapshot,
     pub opponent: BoardSnapshot,
 }
@@ -201,6 +207,7 @@ impl BinaryEncode for InitialState {
         self.encounter_kind.encode(writer)?;
         self.packs.encode(writer)?;
         self.prng.encode(writer)?;
+        writer.write_vec(&self.frame_times)?;
         self.player.encode(writer)?;
         self.opponent.encode(writer)?;
         Ok(())
@@ -216,6 +223,7 @@ impl BinaryDecode for InitialState {
             encounter_kind: Observed::decode(reader)?,
             packs: Observed::decode(reader)?,
             prng: PrngSnapshot::decode(reader)?,
+            frame_times: reader.read_vec()?,
             player: BoardSnapshot::decode(reader)?,
             opponent: BoardSnapshot::decode(reader)?,
         })
@@ -684,16 +692,55 @@ impl BinaryDecode for OutcomeWinner {
     }
 }
 
+/// Totals the game shows for one item after the fight. Stored, not verified yet.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ItemResult {
+    pub side: Side,
+    /// [`crate::ItemSnapshot::instance_id`] of the item in the starting state.
+    pub instance_id: u64,
+    pub triggers: Observed<u32>,
+    pub damage: Observed<f64>,
+    pub shield: Observed<f64>,
+    pub heal: Observed<f64>,
+}
+
+impl BinaryEncode for ItemResult {
+    fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
+        self.side.encode(writer)?;
+        writer.write_u64(self.instance_id);
+        self.triggers.encode(writer)?;
+        self.damage.encode(writer)?;
+        self.shield.encode(writer)?;
+        self.heal.encode(writer)
+    }
+}
+
+impl BinaryDecode for ItemResult {
+    fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
+        Ok(Self {
+            side: Side::decode(reader)?,
+            instance_id: reader.read_u64()?,
+            triggers: Observed::decode(reader)?,
+            damage: Observed::decode(reader)?,
+            shield: Observed::decode(reader)?,
+            heal: Observed::decode(reader)?,
+        })
+    }
+}
+
 /// Recorded final combat outcome.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct FinalState {
     pub winner: Observed<OutcomeWinner>,
+    /// Tick on which the result check ended the fight.
     pub final_tick: Observed<u32>,
     pub tie_breaker_used: Observed<bool>,
     pub player_hp: Observed<f64>,
     pub player_shield: Observed<f64>,
     pub opponent_hp: Observed<f64>,
     pub opponent_shield: Observed<f64>,
+    /// Items whose totals were observed.
+    pub items: Vec<ItemResult>,
 }
 
 impl BinaryEncode for FinalState {
@@ -705,6 +752,7 @@ impl BinaryEncode for FinalState {
         self.player_shield.encode(writer)?;
         self.opponent_hp.encode(writer)?;
         self.opponent_shield.encode(writer)?;
+        writer.write_vec(&self.items)?;
         Ok(())
     }
 }
@@ -719,6 +767,7 @@ impl BinaryDecode for FinalState {
             player_shield: Observed::decode(reader)?,
             opponent_hp: Observed::decode(reader)?,
             opponent_shield: Observed::decode(reader)?,
+            items: reader.read_vec()?,
         })
     }
 }
@@ -728,8 +777,21 @@ impl BinaryDecode for FinalState {
 pub struct FightRecord {
     pub header: BuildHeader,
     pub initial: InitialState,
-    pub events: Vec<CombatEvent>,
+    /// Every combat event in order. Unavailable when the recorder cannot observe the whole stream.
+    pub events: Observed<Vec<CombatEvent>>,
     pub outcome: FinalState,
+    /// State at the end of each observed tick. A missing tick was not observed.
+    pub ticks: Vec<TickSample>,
+}
+
+impl FightRecord {
+    /// The observed events, or none when the stream was not observed.
+    pub fn events(&self) -> &[CombatEvent] {
+        match &self.events {
+            Observed::Observed(events) => events,
+            Observed::Unavailable => &[],
+        }
+    }
 }
 
 impl Record for FightRecord {
@@ -739,23 +801,24 @@ impl Record for FightRecord {
     fn write_sections(&self, writer: &mut SectionWriter) -> Result<(), WireError> {
         writer.write_encoded(FightSection::Header.to_u8(), &self.header)?;
         writer.write_encoded(FightSection::InitialState.to_u8(), &self.initial)?;
-        writer.write_with(FightSection::Events.to_u8(), |w| w.write_vec(&self.events))?;
+        writer.write_encoded(FightSection::Events.to_u8(), &self.events)?;
         writer.write_encoded(FightSection::FinalState.to_u8(), &self.outcome)?;
+        writer.write_with(FightSection::Ticks.to_u8(), |w| w.write_vec(&self.ticks))?;
         Ok(())
     }
 
     fn read_sections(reader: &mut SectionReader<'_>) -> Result<Self, WireError> {
         let header = reader.read_decoded(FightSection::Header.to_u8())?;
         let initial = reader.read_decoded(FightSection::InitialState.to_u8())?;
-        let events = reader.read_section(FightSection::Events.to_u8(), |r| {
-            r.read_vec::<CombatEvent>()
-        })?;
+        let events = reader.read_decoded(FightSection::Events.to_u8())?;
         let outcome = reader.read_decoded(FightSection::FinalState.to_u8())?;
+        let ticks = reader.read_section(FightSection::Ticks.to_u8(), |r| r.read_vec())?;
         Ok(Self {
             header,
             initial,
             events,
             outcome,
+            ticks,
         })
     }
 

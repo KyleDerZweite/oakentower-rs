@@ -3,21 +3,26 @@
 use std::error::Error;
 use std::fmt;
 
-use crate::fight::diff::{FightDivergence, diff_events, diff_outcome};
+use crate::fight::diff::{FightDivergence, diff_outcome, diff_timeline};
 use crate::fight::record::{CombatEvent, FightRecord, FinalState, InitialState, OutcomeWinner};
+use crate::fight::ticks::TickSample;
 use crate::observed::Observed;
 
 /// Output produced by a [`ReplaySimulator`] from a record's [`InitialState`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReplayOutput {
     pub events: Vec<CombatEvent>,
+    /// State at the end of every tick, starting with tick 0.
+    pub ticks: Vec<TickSample>,
     pub outcome: FinalState,
 }
 
 /// Summary returned when a [`ReplaySimulator`] matches an observed [`FightRecord`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReplaySummary {
+    /// 0 when the record holds no observed event stream.
     pub events_compared: usize,
+    pub ticks_compared: usize,
     pub final_tick: Observed<u32>,
     pub winner: Observed<OutcomeWinner>,
 }
@@ -59,7 +64,7 @@ pub trait ReplaySimulator {
     fn simulate(&mut self, initial: &InitialState) -> Result<ReplayOutput, Self::Error>;
 }
 
-/// Runs `sim` against `record.initial` and verifies its output against the observed events
+/// Runs `sim` against `record.initial` and verifies its output against the observed events, ticks
 /// and final outcome in `record`.
 pub fn verify_replay<S: ReplaySimulator>(
     record: &FightRecord,
@@ -70,7 +75,7 @@ pub fn verify_replay<S: ReplaySimulator>(
         .simulate(&record.initial)
         .map_err(ReplayError::Simulator)?;
 
-    if let Some(div) = diff_events(&record.events, &output.events, float_tol) {
+    if let Some(div) = diff_timeline(record, &output.events, &output.ticks, float_tol) {
         return Err(ReplayError::Divergence(div));
     }
     if let Some(div) = diff_outcome(&record.outcome, &output.outcome, float_tol) {
@@ -78,7 +83,8 @@ pub fn verify_replay<S: ReplaySimulator>(
     }
 
     Ok(ReplaySummary {
-        events_compared: record.events.len(),
+        events_compared: record.events().len(),
+        ticks_compared: record.ticks.len(),
         final_tick: output.outcome.final_tick,
         winner: output.outcome.winner,
     })

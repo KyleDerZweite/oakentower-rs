@@ -167,9 +167,11 @@ recorded_stats! {
     lifesteal,
     /// Unavailable for items without charges. `0` means they are used up.
     charges,
+    /// Charges the item refills to. Unavailable means the same as `charges`.
+    max_charges,
     /// Current price of the item, including increases.
     price,
-    /// Stacks an item keeps between fights, e.g. those of Whetstone.
+    /// Counter the item itself keeps between fights, e.g. the stone-stacks of Whetstone.
     stacks,
     /// `1` for a ranged item, `0` for a melee item.
     ranged,
@@ -396,11 +398,14 @@ pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issu
     check_finite(format!("{prefix}.max_hp"), board.max_hp, issues);
     check_finite(format!("{prefix}.shield"), board.shield, issues);
 
-    if board.max_hp.is_finite() && board.max_hp < 0.0 {
-        issues.push(Issue::new(
-            format!("{prefix}.max_hp"),
-            format!("max_hp must be >= 0, found {}", board.max_hp),
-        ));
+    // Both are required, so 0 can only be a value that was not read.
+    for (name, value) in [("hp", board.hp), ("max_hp", board.max_hp)] {
+        if value <= 0.0 {
+            issues.push(Issue::new(
+                format!("{prefix}.{name}"),
+                format!("{name} must be > 0, found {value}"),
+            ));
+        }
     }
     if board.shield.is_finite() && board.shield < 0.0 {
         issues.push(Issue::new(
@@ -439,6 +444,18 @@ pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issu
     for (idx, item) in board.items.iter().enumerate() {
         let item_prefix = format!("{prefix}.items[{idx}]");
         check_slot_index(format!("{item_prefix}.slot_index"), item.slot_index, issues);
+        if item.slug.trim().is_empty() {
+            issues.push(Issue::new(
+                format!("{item_prefix}.slug"),
+                "slug must not be empty",
+            ));
+        }
+        if !(1..=4).contains(&item.tier) {
+            issues.push(Issue::new(
+                format!("{item_prefix}.tier"),
+                format!("tier must be 1 to 4, found {}", item.tier),
+            ));
+        }
         check_finite(format!("{item_prefix}.cooldown"), item.cooldown, issues);
         check_finite(
             format!("{item_prefix}.base_cooldown"),
@@ -464,7 +481,16 @@ pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issu
         for key in RecordedStats::KEYS {
             check_observed_finite(format!("{item_prefix}.stats.{key}"), item.stat(key), issues);
         }
+        let mut seen_tags = HashSet::new();
         for (tag_idx, tag) in item.extra_tags.iter().enumerate() {
+            let key = tag.key.as_str();
+            // `ItemSnapshot::stat` would never read either of them.
+            if RecordedStats::KEYS.contains(&key) || !seen_tags.insert(key) {
+                issues.push(Issue::new(
+                    format!("{item_prefix}.extra_tags[{tag_idx}].key"),
+                    format!("'{key}' is a field of stats or a duplicate"),
+                ));
+            }
             check_finite(
                 format!("{item_prefix}.extra_tags[{tag_idx}].value"),
                 tag.value,

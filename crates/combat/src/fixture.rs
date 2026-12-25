@@ -53,6 +53,7 @@ pub fn verify_observation(
     }
     Ok(ReplaySummary {
         events_compared: 0,
+        ticks_compared: 0,
         final_tick: actual.outcome.final_tick,
         winner: actual.outcome.winner,
     })

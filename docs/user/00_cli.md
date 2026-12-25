@@ -38,13 +38,13 @@ cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--
 
 Replays a binary [`.otfr` fight record](../internals/02_otfr.md) or a JSON
 [PvP fixture](../internals/03_fixtures.md) in the combat simulator and reports
-any differences. JSON fixtures contain no events, so only their final outcome
+any differences. JSON fixtures contain no events or tick samples, so only their final outcome
 is compared.
 
 - `--data-dir <dir>`: Path to a local catalog root (`GAME_VERSION` + `data/`)
   for loading item metadata.
 - `--tol <f64>`: Floating-point comparison tolerance.
-- `--outcome-only`: Compare only the final outcome instead of per-tick events.
+- `--outcome-only`: Compare only the final outcome instead of events and tick samples.
 - `--seeds <n>`: Simulate the fight with `n` different seeds and print averages
   (default 1). See [Average over several seeds](#average-over-several-seeds).
 - `--start-seed <seed>`: First seed to use. Defaults to the recorded seed, or 0

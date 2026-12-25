@@ -62,7 +62,7 @@
       "properties": {
         "start_hp": {
           "type": "number",
-          "minimum": 0
+          "exclusiveMinimum": 0
         },
         "end_hp": {
           "description": "Final tower HP at combat end, including negative overkill values.",

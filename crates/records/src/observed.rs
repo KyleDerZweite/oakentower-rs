@@ -27,6 +27,13 @@ impl<T> Observed<T> {
         }
     }
 
+    pub const fn as_mut(&mut self) -> Observed<&mut T> {
+        match self {
+            Self::Observed(value) => Observed::Observed(value),
+            Self::Unavailable => Observed::Unavailable,
+        }
+    }
+
     pub fn into_option(self) -> Option<T> {
         match self {
             Self::Observed(value) => Some(value),

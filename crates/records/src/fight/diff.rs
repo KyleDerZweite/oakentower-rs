@@ -6,6 +6,7 @@ use crate::check::{Divergence, diff_eq, diff_observed_eq, diff_observed_f64};
 use crate::fight::record::{
     CombatEvent, EventKind, EventPhase, FightRecord, FinalState, VitalSnapshot,
 };
+use crate::fight::ticks::TickSample;
 use crate::observed::Observed;
 
 /// Location of a divergence within a fight timeline.
@@ -146,13 +147,75 @@ pub fn diff_outcome(
         })
 }
 
-/// Compares two [`FightRecord`] instances (events first, then final outcome).
+/// Compares every expected tick sample with the actual sample of the same tick.
+///
+/// Ticks without an expected sample and [`Observed::Unavailable`] fields are skipped.
+pub fn diff_ticks(
+    expected: &[TickSample],
+    actual: &[TickSample],
+    float_tol: f64,
+) -> Option<FightDivergence> {
+    let tol = float_tol.max(0.0);
+    expected.iter().find_map(|exp| {
+        let ctx = EventCtx {
+            location: FightLocation::new(exp.tick, 0, EventPhase::StepEnd),
+            prefix: "tick".to_owned(),
+        };
+        let Ok(idx) = actual.binary_search_by_key(&exp.tick, |sample| sample.tick) else {
+            return Some(Divergence::new(
+                ctx.location,
+                "tick",
+                "a sample",
+                "no sample, the fight ended before or was not sampled",
+            ));
+        };
+        let act = &actual[idx];
+        let towers = [
+            ("player", exp.player, act.player),
+            ("opponent", exp.opponent, act.opponent),
+        ];
+        towers
+            .into_iter()
+            .find_map(|(side, exp, act)| {
+                exp.fields()
+                    .into_iter()
+                    .zip(act.fields())
+                    .find_map(|((name, exp), (_, act))| {
+                        ctx.observed_f64(&format!("{side}.{name}"), exp, act, tol)
+                    })
+            })
+            .or_else(|| ctx.observed_eq("prng_cursor", &exp.prng_cursor, &act.prng_cursor))
+            .or_else(|| ctx.observed_eq("prng_words", &exp.prng_words, &act.prng_words))
+    })
+}
+
+/// First divergence of the observed events and ticks, whichever comes earlier in the fight.
+///
+/// On the same tick the event is reported, since it says more about the cause.
+pub(crate) fn diff_timeline(
+    expected: &FightRecord,
+    actual_events: &[CombatEvent],
+    actual_ticks: &[TickSample],
+    float_tol: f64,
+) -> Option<FightDivergence> {
+    let events = match &expected.events {
+        Observed::Observed(events) => diff_events(events, actual_events, float_tol),
+        Observed::Unavailable => None,
+    };
+    let ticks = diff_ticks(&expected.ticks, actual_ticks, float_tol);
+    events
+        .into_iter()
+        .chain(ticks)
+        .min_by_key(|divergence| divergence.location.tick)
+}
+
+/// Compares two [`FightRecord`] instances (events and ticks first, then final outcome).
 pub fn diff_fights(
     expected: &FightRecord,
     actual: &FightRecord,
     float_tol: f64,
 ) -> Option<FightDivergence> {
-    diff_events(&expected.events, &actual.events, float_tol)
+    diff_timeline(expected, actual.events(), &actual.ticks, float_tol)
         .or_else(|| diff_outcome(&expected.outcome, &actual.outcome, float_tol))
 }
 

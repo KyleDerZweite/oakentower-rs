@@ -204,6 +204,7 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
         day: Observed::Observed(board.day),
         encounter_kind: Observed::Unavailable,
         packs: Observed::Unavailable,
+        frame_times: Vec::new(),
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(seed),
             ..PrngSnapshot::default()
