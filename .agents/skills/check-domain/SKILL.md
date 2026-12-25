@@ -30,4 +30,5 @@ and update every affected surface before committing:
 4. `docs/internals/05_domain.md` (record the exception or narrow the rule).
 5. `docs/internals/00_glossary.md` if a term or alias changed.
 6. `.agents/skills/update-patch/SKILL.md` if patch-update steps changed.
-7. Run `python3 scripts/validate.py` and review `git diff` before opening a PR.
+7. Run `python3 scripts/validate.py` and `cargo test --workspace --locked`,
+   and review `git diff` before opening a PR.
