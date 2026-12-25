@@ -1,6 +1,7 @@
 //! Item combat setup, start-of-combat dispatch, result guard, and charge gating.
 
 use crate::mechanics::cooldown::initial_cooldown_setup;
+use crate::quirks::GameQuirk;
 use crate::timeline::tick::Clock;
 
 /// Slot buff applied to an item during combat setup.
@@ -95,7 +96,12 @@ pub const fn soc_execution_count(on_night_slot: bool) -> u32 {
 
 /// Result-check guard duration in frames.
 pub fn opening_result_guard_frames(clock: Clock) -> f64 {
-    clock.timer_frames(clock.rate() / 4.0)
+    let speedup = if clock.quirks.has(GameQuirk::ResultGuardIgnores2x) {
+        1.0
+    } else {
+        clock.speedup()
+    };
+    clock.timer_frames(clock.rate() / 4.0 / speedup)
 }
 
 /// Returns whether an item passes its charge gate.

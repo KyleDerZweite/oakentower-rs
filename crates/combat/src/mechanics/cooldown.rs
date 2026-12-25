@@ -1,5 +1,6 @@
 //! Cooldown floors, Time Slot step, and Freeze pause mechanics.
 
+use crate::quirks::GameQuirk;
 use crate::timeline::tick::{Clock, Speed};
 
 /// Lower floor for base cooldown.
@@ -73,12 +74,13 @@ impl FreezeState {
         }
     }
 
-    /// Applies Freeze or refreshes its duration. Only a refresh gets shorter at 2x speed.
+    /// Applies Freeze or refreshes its duration.
     pub fn apply_or_refresh(&mut self, clock: Clock) {
-        self.remaining_frames = Some(if self.is_frozen() {
-            freeze_refresh_duration(clock)
-        } else {
+        let ignores_speed = !self.is_frozen() && clock.quirks.has(GameQuirk::FreshFreezeIgnores2x);
+        self.remaining_frames = Some(if ignores_speed {
             clock.timer_frames(2.0 * clock.rate())
+        } else {
+            freeze_refresh_duration(clock)
         });
     }
 
@@ -193,7 +195,7 @@ mod tests {
 
         let mut multicast_fired = false;
         for _ in 0..6 {
-            if queue.tick_multicast_beat(c1) {
+            if queue.tick_multicast_beat() {
                 multicast_fired = true;
             }
             if freeze.is_frozen() {

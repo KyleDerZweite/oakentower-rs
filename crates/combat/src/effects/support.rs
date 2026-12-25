@@ -49,7 +49,7 @@ fn is_modelled(slug: &str, star: u8) -> bool {
         "arcane_cleaver" | "arcane_mace" | "arcane_orb" | "arson_bomb" | "bio_bomb"
         | "blazing_bull" | "blood_pact" | "bomb_wagon" | "brass_knife" | "chopper" | "cutlass"
         | "dark_necklace" | "draconic_spear" | "dragonbone" | "dread" | "dream_catcher"
-        | "elvish_orb" | "executioner" | "fairy_orb" | "fire_orb" | "frozen_jaw"
+        | "elvish_orb" | "executioner" | "fairy_orb" | "fire_orb" | "frozen_jaw" | "goobert"
         | "how_to_grow" | "icicle" | "icy_axe" | "launcher" | "lightning_to_go" | "log"
         | "lost_fragment" | "midas_diary" | "modern_archery" | "multitool" | "natures_call"
         | "nightquill" | "novice_blade" | "opal_knife" | "recharge_rod" | "red_rose"

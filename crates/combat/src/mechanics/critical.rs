@@ -41,7 +41,7 @@ pub fn sapphire_crit_multiplier(stars: impl IntoIterator<Item = u8>) -> f64 {
         .fold(BASE_CRIT_MULTIPLIER, f64::max)
 }
 
-/// Multiplier of a critical Start of Combat growth. Weaker Sapphires count for more here.
+/// Multiplier of a critical Kingslayer opening. Weaker Sapphires count for more here.
 pub fn opening_growth_multiplier(stars: impl IntoIterator<Item = u8>) -> f64 {
     stars
         .into_iter()

@@ -17,7 +17,7 @@ use crate::mechanics::cooldown::{
     clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
-    BASE_CRIT_MULTIPLIER, crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
+    crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
 };
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
 use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
@@ -192,10 +192,20 @@ impl CombatEngine {
             return;
         }
         let clock = self.state.clock;
-        let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
-        if item.active && item.cast_queue.tick_multicast_beat(clock) {
-            item.multicast_cast_index = item.multicast_cast_index.saturating_add(1);
-            self.activate_item(item_ref.side, item_ref.index);
+        let ItemRef { side, index, .. } = item_ref;
+        let item = &mut self.state.tower_mut(side).items[index];
+        if !item.active || !item.cast_queue.tick_multicast_beat() {
+            return;
+        }
+        item.multicast_cast_index = item.multicast_cast_index.saturating_add(1);
+        let rearms_after_cast = clock.quirks.has(GameQuirk::MulticastRearmsAfterCast);
+        if !rearms_after_cast {
+            item.cast_queue.arm_next_beat(clock);
+        }
+        self.activate_item(side, index);
+        if rearms_after_cast {
+            let item = &mut self.state.tower_mut(side).items[index];
+            item.cast_queue.arm_next_beat(clock);
         }
     }
 
@@ -670,6 +680,7 @@ impl CombatEngine {
         let clock = self.state.clock;
         self.step_executioner(item_ref);
         crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
         let (should_fire_now, multicast_event) = {
             let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
             if !item.active {
@@ -740,6 +751,8 @@ impl CombatEngine {
             if let Some(c) = item.charges_left.as_mut() {
                 *c = (*c - 1.0).max(0.0);
             }
+            item.casts = item.casts.saturating_add(1);
+            crate::effects::apply_gain_before_cast(item);
             item.cast_queue.activating = true;
             (
                 item.instance_id,
@@ -903,6 +916,11 @@ impl CombatEngine {
             self.deal_bleed_damage(owner, target_side, source, bleed);
         }
         self.gain_shield(phase, owner, source, outcome.shield);
+        if payload.intrinsic_lifesteal || payload.lifesteal > 0.0 {
+            for _ in 0..outcome.extra_lifesteals {
+                self.apply_lifesteal(phase, owner, source, outcome.lifesteal_damage);
+            }
+        }
         for &kind in outcome.repeated_debuffs {
             let items = &self.state.tower(owner).items;
             let Some(it) = items.iter().find(|it| it.instance_id == source) else {
@@ -919,7 +937,11 @@ impl CombatEngine {
                 StatusKind::Poison => {
                     self.apply_poison(phase, owner, source, it.effective_poison());
                 }
-                StatusKind::Shock => self.apply_shock(phase, owner, source, it.effective_shock()),
+                StatusKind::Shock => {
+                    let mult = outcome.shock_multiplier.unwrap_or(1.0);
+                    let stacks = scale_crit_value(it.effective_shock(), mult);
+                    self.apply_shock(phase, owner, source, stacks);
+                }
             }
         }
     }
@@ -1062,6 +1084,7 @@ impl CombatEngine {
             active,
             damage,
             crit_percent: 0.0,
+            cast_is_crit: false,
             bleed: 0.0,
             burn: 0.0,
             poison: 0.0,
@@ -1177,21 +1200,25 @@ impl CombatEngine {
         }
     }
 
-    /// Shield of a hit. It can only Crit with the Turtle perk.
+    /// Shield of a cast. It can only Crit with the Turtle perk.
     fn shield_with_crit(&self, owner: Side, shield: f64, is_crit: bool) -> f64 {
-        if is_crit && self.state.tower(owner).shield_can_crit {
-            scale_crit_value(shield, BASE_CRIT_MULTIPLIER)
-        } else {
-            shield
-        }
+        let can_crit = self.state.tower(owner).shield_can_crit;
+        self.scale_if(is_crit && can_crit, owner, shield)
     }
 
     /// Heal of a cast. It can only Crit with the Chosen perk.
     fn heal_with_crit(&self, owner: Side, heal: f64, is_crit: bool) -> f64 {
-        if is_crit && self.state.tower(owner).heal_can_crit {
-            scale_crit_value(heal, BASE_CRIT_MULTIPLIER)
+        let can_crit = self.state.tower(owner).heal_can_crit;
+        self.scale_if(is_crit && can_crit, owner, heal)
+    }
+
+    /// Multiplies `value` with the current Crit multiplier of `owner` if `crits`.
+    fn scale_if(&self, crits: bool, owner: Side, value: f64) -> f64 {
+        if crits {
+            let jaws = self.state.tower(owner).active_sapphire_stars();
+            scale_crit_value(value, sapphire_crit_multiplier(jaws))
         } else {
-            heal
+            value
         }
     }
 
@@ -1270,11 +1297,12 @@ impl CombatEngine {
             active,
             damage: payload.damage,
             crit_percent: payload.crit,
+            cast_is_crit: spawn_crit.is_crit,
             bleed: payload.bleed,
             burn: payload.burn,
             poison: payload.poison,
             shock: payload.shock,
-            shield: payload.shield,
+            shield: self.shield_with_crit(payload.owner, payload.shield, spawn_crit.is_crit),
             has_lifesteal: payload.intrinsic_lifesteal || payload.lifesteal > 0.0,
             parent_pos: Some(payload.position),
             first_step,
@@ -1411,61 +1439,19 @@ impl CombatEngine {
         self.gain_shield(phase, owner, source, eff_shield);
         self.gain_heal(phase, owner, source, eff_heal);
         if total_damage > 0.0 && (payload.intrinsic_lifesteal || payload.lifesteal > 0.0) {
-            self.apply_lifesteal_events(
-                phase,
-                owner,
-                source,
-                &payload.slug,
-                payload.tier,
-                crit.is_crit,
-                payload.damage,
-                total_damage,
-            );
+            self.apply_lifesteal(phase, owner, source, total_damage);
         }
         self.apply_burn(phase, owner, source, payload.burn);
         self.apply_poison(phase, owner, source, payload.poison);
         mult
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn apply_lifesteal_events(
-        &mut self,
-        phase: EventPhase,
-        owner: Side,
-        source_instance_id: u64,
-        source_slug: &str,
-        source_tier: u8,
-        is_crit: bool,
-        plain_damage: f64,
-        requested_dmg: f64,
-    ) {
-        let base_count: usize = match source_slug {
-            "stake" if source_tier >= 3 => 5,
-            "stake" if source_tier >= 2 => 2,
-            _ => 1,
-        };
-        let crit_extra: usize = if source_slug == "sanguine_blade" && is_crit {
-            match source_tier {
-                0 => 1,
-                1 => 2,
-                2 => 3,
-                _ => 5,
-            }
-        } else {
-            0
-        };
-        let first = lifesteal_amount(requested_dmg);
-        if first <= 0.0 {
+    /// Heals the tower of `owner` once for a share of `damage`.
+    fn apply_lifesteal(&mut self, phase: EventPhase, owner: Side, source: u64, damage: f64) {
+        let ls = lifesteal_amount(damage);
+        if ls <= 0.0 {
             return;
         }
-        // The extra heals of Stake use the Crit multiplier of Frozen Jaw even without a Crit.
-        let jaws = self.state.tower(owner).active_sapphire_stars();
-        let further = if source_slug == "stake" && !is_crit && !jaws.is_empty() {
-            let boosted = scale_crit_value(plain_damage, sapphire_crit_multiplier(jaws));
-            lifesteal_amount(requested_dmg - plain_damage + boosted)
-        } else {
-            first
-        };
         // Several Red Roses do not add up.
         let rose_pct = self
             .state
@@ -1480,36 +1466,26 @@ impl CombatEngine {
                 _ => 0.80,
             })
             .fold(0.0, f64::max);
-        for steal in 0..(base_count + crit_extra) {
-            let ls = if steal == 0 { first } else { further };
-            let before_ls = self.state.vital_snapshot();
-            {
-                let tower = self.state.tower_mut(owner);
-                tower.max_hp += (ls * rose_pct).round();
-                apply_heal(&mut tower.health, ls);
-            }
-            let after_ls = self.state.vital_snapshot();
-            let cursor_ls = self.prng_cursor();
-            self.recorder.push(
-                phase,
-                owner,
-                EventKind::Heal {
-                    source_instance_id: Observed::Observed(source_instance_id),
-                    target_side: owner,
-                    amount: Observed::Observed(ls),
-                },
-                before_ls,
-                after_ls,
-                cursor_ls,
-            );
-            self.signal(
-                phase,
-                owner,
-                CombatSignal::Lifestole {
-                    source: source_instance_id,
-                },
-            );
-        }
+        let before = self.state.vital_snapshot();
+        let tower = self.state.tower_mut(owner);
+        // The heal comes first, so the higher maximum only helps later ones.
+        apply_heal(&mut tower.health, ls);
+        tower.max_hp += (ls * rose_pct).round();
+        let after = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        self.recorder.push(
+            phase,
+            owner,
+            EventKind::Heal {
+                source_instance_id: Observed::Observed(source),
+                target_side: owner,
+                amount: Observed::Observed(ls),
+            },
+            before,
+            after,
+            cursor,
+        );
+        self.signal(phase, owner, CombatSignal::Lifestole { source });
     }
 
     /// Moves all projectiles of one kind and resolves their hits.
@@ -1595,8 +1571,17 @@ impl CombatEngine {
 
     /// Resolves projectile impact damage and secondary effects.
     fn resolve_projectile_impact(&mut self, proj: &CombatProjectile) {
-        let crit = crit_roll(&mut self.state.rng, proj.crit_percent);
-        let mult = if crit.is_crit {
+        let rolls_again = self
+            .state
+            .clock
+            .quirks
+            .has(GameQuirk::RangedCastRollsTwoCrits);
+        let is_crit = if rolls_again {
+            crit_roll(&mut self.state.rng, proj.crit_percent).is_crit
+        } else {
+            proj.cast_is_crit
+        };
+        let mult = if is_crit {
             if self.config.model_vfx_rng {
                 let _ = crit_vfx_rng_burn(&mut self.state.rng);
             }
@@ -1606,12 +1591,11 @@ impl CombatEngine {
             1.0
         };
 
-        let eff_damage = if crit.is_crit {
+        let eff_damage = if is_crit {
             scale_crit_value(proj.damage, mult)
         } else {
             proj.damage
         };
-        let eff_shield = self.shield_with_crit(proj.owner, proj.shield, crit.is_crit);
         let (owner, source) = (proj.owner, proj.source_instance_id);
         let phase = EventPhase::ProjectileImpact;
 
@@ -1661,7 +1645,7 @@ impl CombatEngine {
                 source_instance_id: Observed::Observed(proj.source_instance_id),
                 target_side: proj.target_side,
                 damage: Observed::Observed(dmg_res.requested),
-                is_crit: Observed::Observed(crit.is_crit),
+                is_crit: Observed::Observed(is_crit),
                 shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
             },
             before,
@@ -1669,28 +1653,11 @@ impl CombatEngine {
             cursor,
         );
 
-        if proj.has_lifesteal && dmg_res.requested > 0.0 {
-            let (source_slug, source_tier) = self
-                .state
-                .tower(proj.owner)
-                .items
-                .iter()
-                .find(|i| i.instance_id == proj.source_instance_id)
-                .map(|i| (i.slug.clone(), i.tier))
-                .unwrap_or_default();
-            self.apply_lifesteal_events(
-                EventPhase::ProjectileImpact,
-                proj.owner,
-                proj.source_instance_id,
-                &source_slug,
-                source_tier,
-                crit.is_crit,
-                proj.damage,
-                dmg_res.requested,
-            );
+        if proj.has_lifesteal {
+            self.apply_lifesteal(phase, owner, source, dmg_res.requested);
         }
 
-        self.gain_shield(phase, owner, source, eff_shield);
+        self.gain_shield(phase, owner, source, proj.shield);
         self.apply_burn(phase, owner, source, proj.burn);
         self.apply_poison(phase, owner, source, proj.poison);
         self.apply_shock(phase, owner, source, proj.shock);
@@ -1761,9 +1728,9 @@ impl CombatEngine {
         // Only used for the first interval. Later intervals follow the Staffs of `owner`.
         let staff_side = if clock
             .quirks
-            .has(GameQuirk::FirstBurnIntervalUsesTargetStaff)
+            .has(GameQuirk::FirstBurnIntervalUsesOpponentStaff)
         {
-            target_side
+            Side::Opponent
         } else {
             owner
         };

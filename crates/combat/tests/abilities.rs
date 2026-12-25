@@ -1196,13 +1196,13 @@ fn lifesteal_extras_follow_frozen_jaw_and_the_best_red_rose() {
         let end = run(engine, 60);
         (end.state.player.health.hp, end.state.player.max_hp)
     };
-    // Two heals of 5. Frozen Jaw multiplies the damage behind the second one by 2.5.
-    assert_eq!(hp(vec![]), (5010.0, 10_000.0));
+    // The hit heals 5. The second Lifesteal counts twice the damage, or 2.5 times with Frozen Jaw.
+    assert_eq!(hp(vec![]), (5015.0, 10_000.0));
     let jaw = item("frozen_jaw", 1, 0, 0.0, &[]);
     assert_eq!(hp(vec![jaw]), (5018.0, 10_000.0));
-    // 80% of two heals of 5. The second Rose adds nothing, and max HP do not heal.
+    // 80% of heals of 5 and 10. The second Rose adds nothing, and max HP do not heal.
     let roses = [(1, 3), (2, 0)].map(|(slot, star)| item("red_rose", slot, star, 0.0, &[]));
-    assert_eq!(hp(roses.to_vec()), (5010.0, 10_008.0));
+    assert_eq!(hp(roses.to_vec()), (5015.0, 10_012.0));
 }
 
 #[test]
@@ -1381,4 +1381,107 @@ fn a_critical_opening_of_kingslayer_uses_its_own_frozen_jaw_multipliers() {
         // 4 damage for the one Dragon item.
         assert_eq!(at(&run(fight(items), 1), 0).base_damage, gain);
     }
+}
+
+#[test]
+fn extra_lifesteals_ignore_bleed() {
+    // Critical hit: 20 damage and 100 Bleed heal 60. One or five more heals of 10 follow.
+    for (star, heal) in [(0, 60.0 + 10.0), (3, 60.0 + 50.0)] {
+        let stats = [("damage", 10.0), ("crit", 100.0), ("lifesteal", 1.0)];
+        let mut engine = fight(vec![item("sanguine_blade", 0, star, 1.0, &stats)]);
+        engine.state.player.health.hp = 5000.0;
+        engine.state.opponent.statuses.bleed = 100.0;
+        assert_eq!(run(engine, 60).state.player.health.hp, 5000.0 + heal);
+    }
+}
+
+#[test]
+fn poison_dagger_gains_poison_before_its_cast_and_applies_debuffs_twice() {
+    let stats = [("poison", 24.0), ("bleed", 1.0)];
+    let end = run(
+        fight(vec![
+            item("poison_dagger", 0, 3, 1.0, &stats),
+            item("voidspike", 5, 0, 0.0, &[]),
+        ]),
+        60,
+    );
+    let pools = end.state.opponent.statuses;
+    assert_eq!((pools.poison, pools.bleed), (2.0 * 27.0, 2.0));
+    // Voidspike gains 2 damage for each of the four applications.
+    assert_eq!(at(&end, 5).damage_bonus, 8.0);
+}
+
+#[test]
+fn perk_crits_use_the_multiplier_of_frozen_jaw() {
+    let jaw = || item("frozen_jaw", 1, 0, 0.0, &[]);
+    // 2.5 times 11 Shield and 13 Heal are 27.5 and 32.5. Halves round to the even number.
+    for ranged in [0.0, 1.0] {
+        let stats = [("crit", 100.0), ("shield", 11.0), ("heal", 13.0)];
+        let mut stats = stats.to_vec();
+        stats.extend([("ranged", ranged), ("charges", 1.0)]);
+        let items = vec![item("bone_club", 0, 0, 1.0, &stats), jaw()];
+        let mut engine = fight_with(items, vec![], &["perk4", "perk6"]);
+        engine.state.player.health.hp = 5000.0;
+        let health = run(engine, 200).state.player.health;
+        assert_eq!((health.shield, health.hp), (28.0, 5032.0), "{ranged}");
+    }
+}
+
+#[test]
+fn the_shield_of_a_projectile_follows_the_crit_of_its_cast() {
+    for seed in 0..40 {
+        let stats = [
+            ("damage", 1.0),
+            ("crit", 50.0),
+            ("shield", 10.0),
+            ("ranged", 1.0),
+            ("charges", 1.0),
+        ];
+        let items = vec![item("bone_club", 0, 0, 1.0, &stats)];
+        let mut engine = fight_with(items, vec![], &["perk6"]);
+        engine.state.rng = oakentower_rng::Well512::seeded(seed);
+        engine.config.max_ticks = 200;
+        let mut shield = 0.0;
+        for event in engine.run().events {
+            match event.kind {
+                EventKind::ProjectileSpawn { is_crit, .. } => {
+                    let crit = is_crit == Observed::Observed(true);
+                    shield = if crit { 20.0 } else { 10.0 };
+                }
+                EventKind::ShieldGain { amount, .. } => {
+                    assert_eq!(amount, Observed::Observed(shield), "seed {seed}");
+                }
+                _ => {}
+            }
+        }
+        assert!(shield > 0.0);
+    }
+}
+
+#[test]
+fn goobert_reacts_on_its_own_turn() {
+    // Goobert faces left. Bone Club acts before it on tick 60, Protector after it, so Goobert
+    // only notices that cast on tick 61. Its own cast follows 6 ticks later.
+    for (slug, tick) in [("bone_club", 66), ("protector", 67)] {
+        let board = || {
+            fight(vec![
+                item(slug, 0, 0, 1.0, &[("charges", 1.0)]),
+                item("goobert", 1, 0, 0.0, &[]),
+            ])
+        };
+        assert_eq!(casts(board(), 1, tick - 1), 0, "{slug}");
+        assert_eq!(casts(board(), 1, tick), 1, "{slug}");
+    }
+}
+
+#[test]
+fn lily_pad_charm_ignores_its_copies() {
+    let end = run(
+        fight(vec![
+            item("lily_pad_charm", 0, 0, 0.0, &[]),
+            item("lily_pad_charm", 2, 3, 1.0, &[]),
+        ]),
+        60,
+    );
+    assert_eq!(at(&end, 0).base_heal, 0.0);
 }

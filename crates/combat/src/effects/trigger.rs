@@ -7,6 +7,7 @@ use crate::mechanics::cooldown::{
     clamp_active_cooldown, clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
 };
 use crate::mechanics::targeting::{icicle_target_count, pick_icicle_target};
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
 use crate::timeline::tick::Clock;
 
@@ -528,14 +529,20 @@ pub(super) fn set_fight_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock
     }
 }
 
-/// Permanently shortens an item's cooldown by `seconds` of game time.
-pub(super) fn reduce_permanent_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
+/// Permanently shortens an item's cooldown by `seconds`. The running cooldown loses the same
+/// time divided by `speedup`.
+pub(super) fn reduce_permanent_cooldown(
+    it: &mut CombatItem,
+    seconds: f64,
+    speedup: f64,
+    clock: Clock,
+) {
     let before = it.base_cooldown;
     if before <= 0.0 {
         return;
     }
     it.base_cooldown = clamp_base_cooldown(before - seconds).min(before);
-    let step = (before - it.base_cooldown) / clock.speedup();
+    let step = (before - it.base_cooldown) / speedup;
     it.active_cooldown =
         clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
     if let Some(rem) = it.cooldown_timer.as_mut() {
@@ -651,6 +658,32 @@ pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize
     }
 }
 
+/// Goobert watches the casts of the item it faces and triggers itself on its own turn.
+pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
+    let goobert = &state.tower(owner).items[source_idx];
+    if !goobert.active || goobert.slug != "goobert" {
+        return;
+    }
+    let (star, seen) = (goobert.tier, goobert.seen_casts);
+    let Some(idx) = find_facing_item(state, owner, source_idx) else {
+        return;
+    };
+    let casts = state.tower(owner).items[idx].casts;
+    if casts == seen {
+        return;
+    }
+    let reactions = if state.clock.quirks.has(GameQuirk::GoobertBatchesTriggers) {
+        1
+    } else {
+        casts - seen
+    };
+    let goobert = &mut state.tower_mut(owner).items[source_idx];
+    goobert.seen_casts = casts;
+    goobert.base_shield += by_star(star, [0.0, 0.0, 0.0, 2.0]) * f64::from(reactions);
+    let triggers = by_star(star, [1, 2, 3, 4]) * reactions;
+    queue_item_trigger(state, owner, source_idx, triggers);
+}
+
 /// Arcane Orb gives the Arcane item it faces random debuffs.
 pub(super) fn trigger_arcane_orb(
     state: &mut CombatState,
@@ -757,7 +790,22 @@ pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
                 }
             }
             "kings_bow" => {
-                reduce_permanent_cooldown(it, by_star(star, [0.1, 0.2, 0.5, 0.0]), clock);
+                if it.base_cooldown > 0.0 {
+                    let cut = by_star(star, [0.1, 0.2, 0.5, 0.0]);
+                    it.base_cooldown =
+                        clamp_base_cooldown(it.base_cooldown - cut).min(it.base_cooldown);
+                    let speedup = if clock.quirks.has(GameQuirk::KingsBowUsesUnscaledCooldown) {
+                        1.0
+                    } else {
+                        clock.speedup()
+                    };
+                    // The timer that is already running keeps its time.
+                    it.active_cooldown = clamp_active_cooldown(
+                        it.base_cooldown / speedup,
+                        clock.speed,
+                        it.is_astral_hammer,
+                    );
+                }
                 it.base_damage += by_star(star, [0.0, 0.0, 1.0, 0.0]);
             }
             "kings_shield" => {

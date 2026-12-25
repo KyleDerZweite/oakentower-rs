@@ -189,6 +189,13 @@ fn self_gain(slug: &str, star: u8) -> Option<SelfGain> {
     })
 }
 
+/// Gain that comes before the cast, so the cast already uses it.
+pub fn apply_gain_before_cast(it: &mut CombatItem) {
+    if it.slug == "poison_dagger" && it.tier >= 3 {
+        it.base_poison += 3.0;
+    }
+}
+
 /// Returns `true` when `slug` strengthens itself on trigger at star level `star`.
 pub fn has_self_gain(slug: &str, star: u8) -> bool {
     self_gain(slug, star).is_some()

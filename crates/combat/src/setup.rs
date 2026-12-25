@@ -457,12 +457,14 @@ fn build_item(
         max_charges: charges_left,
         lifesteal,
         cooldown_timer,
-        soc_timer: Some(setup.soc_timer + crate::effects::start_of_combat_delay(&snap.slug)),
+        soc_timer: Some(setup.soc_timer + crate::effects::start_of_combat_delay(&snap.slug, clock)),
         cast_queue: CastQueue::new(),
         freeze: FreezeState::new(),
         multicast_cast_index: 0,
         brass_knife_gold: None,
         trigger_count: 0,
+        casts: 0,
+        seen_casts: 0,
         starting_stats: PermanentStats::default(),
     };
     item.starting_stats = PermanentStats::of(&item);

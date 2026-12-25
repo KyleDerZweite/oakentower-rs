@@ -3,6 +3,8 @@
 use oakentower_otfr::Side;
 use oakentower_rng::draws;
 
+use crate::mechanics::critical::{sapphire_crit_multiplier, scale_crit_value};
+use crate::quirks::GameQuirk;
 use crate::state::CombatState;
 use crate::status::StatusKind;
 
@@ -26,6 +28,12 @@ pub struct TriggerOutcome {
     pub shield: f64,
     /// Debuffs the item applies again, each with its current stat.
     pub repeated_debuffs: &'static [StatusKind],
+    /// Multiplies repeated Shock.
+    pub shock_multiplier: Option<f64>,
+    /// Lifesteals after the one of the hit.
+    pub extra_lifesteals: u32,
+    /// Damage each of them counts with.
+    pub lifesteal_damage: f64,
 }
 
 /// Shock events each hit of an item causes on the enemy.
@@ -96,6 +104,8 @@ pub fn apply_on_trigger_effect(
     self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
     gift::apply_gift(state, owner, source_idx, crit_mult);
     cleanse::apply_cleanse(state, owner, source_idx);
+    let quirks = state.clock.quirks;
+    let damage = |state: &CombatState| state.tower(owner).items[source_idx].effective_damage();
     match slug.as_str() {
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
@@ -128,11 +138,16 @@ pub fn apply_on_trigger_effect(
             give_debuffs_from(state, owner, source_idx, outcomes, count);
         }
         "arcane_mace" => {
-            // Star 2 gives nothing in one of four cases, and never Shock.
-            let burn_poison_bleed_or_nothing = [ANY_DEBUFF[0], ANY_DEBUFF[1], ANY_DEBUFF[2], None];
+            // Star 2 rolls among four outcomes. The last one is Shock, or nothing.
+            let last = if quirks.has(GameQuirk::ArcaneMaceCanGiveNothing) {
+                None
+            } else {
+                ANY_DEBUFF[3]
+            };
+            let outcomes = [ANY_DEBUFF[0], ANY_DEBUFF[1], ANY_DEBUFF[2], last];
             match tier {
                 0 | 1 => {}
-                2 => give_debuffs_from(state, owner, source_idx, &burn_poison_bleed_or_nothing, 1),
+                2 => give_debuffs_from(state, owner, source_idx, &outcomes, 1),
                 _ => give_random_debuffs(state, owner, source_idx, 2),
             }
         }
@@ -145,9 +160,11 @@ pub fn apply_on_trigger_effect(
         "dusk_shield" if tier >= 3 => {
             outcome.shield = start_of_combat::max_hp_share(state, owner);
         }
-        // An opponent's Glass Knife never runs pass effects.
-        "glass_knife" if tier >= 3 && owner == Side::Player => {
-            trigger::trigger_pass_effects(state, owner)
+        "glass_knife" if tier >= 3 => {
+            let player_only = quirks.has(GameQuirk::GlassKnifeIgnoresOpponent);
+            if owner == Side::Player || !player_only {
+                trigger::trigger_pass_effects(state, owner);
+            }
         }
         "icicle" => trigger::trigger_icicle(state, owner, tier),
         "icy_axe" => {
@@ -160,6 +177,9 @@ pub fn apply_on_trigger_effect(
                 2 => &[StatusKind::Shock; 1],
                 _ => &[StatusKind::Shock; 3],
             };
+            if !quirks.has(GameQuirk::LightningToGoExtraShockNeverCrits) {
+                outcome.shock_multiplier = Some(crit_mult);
+            }
         }
         "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
         "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
@@ -180,8 +200,26 @@ pub fn apply_on_trigger_effect(
         "rainbow_rod" if tier >= 3 => trigger::give_random_types(state, owner, source_idx, 2),
         "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
         "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
-        "silver_lance" => outcome.bonus_damage = by_star(tier, [0.0, 0.0, 15.0, 30.0]),
+        "sanguine_blade" if crit_mult > 1.0 => {
+            outcome.extra_lifesteals = by_star(tier, [1, 2, 3, 5]);
+            outcome.lifesteal_damage = scale_crit_value(damage(state), crit_mult);
+        }
+        "silver_lance" => {
+            let deals_15 = quirks.has(GameQuirk::SilverLanceDeals15);
+            let star_two = if deals_15 { 15.0 } else { 10.0 };
+            outcome.bonus_damage = by_star(tier, [0.0, 0.0, star_two, 30.0]);
+        }
         "snowflakes" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Bleed],
+        "stake" => {
+            let always = quirks.has(GameQuirk::StakeMultipliesWithoutCrit);
+            let mult = if always {
+                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
+            } else {
+                crit_mult
+            };
+            outcome.extra_lifesteals = by_star(tier, [0, 0, 1, 4]);
+            outcome.lifesteal_damage = scale_crit_value(damage(state), mult);
+        }
         "toxins" => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
         "trident" => outcome.bleed_hits = by_star(tier, [0, 0, 1, 3]),
         "venom_ring" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Poison],

@@ -1,6 +1,7 @@
 //! Sudden Death state machine.
 
 use crate::mechanics::damage::{DamageResult, Health, apply_direct_damage};
+use crate::quirks::GameQuirk;
 use crate::timeline::tick::{Clock, Speed};
 
 /// Initial bar width.
@@ -54,7 +55,11 @@ impl SuddenDeathState {
             countdown_rate: Self::countdown_rate_for(clock.speed),
             damage: INITIAL_DAMAGE,
             hits_in_tier: 0,
-            timer: INITIAL_TIMER_FRAMES,
+            timer: if clock.quirks.has(GameQuirk::SuddenDeathStartIgnores2x) {
+                INITIAL_TIMER_FRAMES
+            } else {
+                INITIAL_TIMER_FRAMES / clock.speedup()
+            },
             disabled: false,
         }
     }
@@ -120,6 +125,10 @@ impl SuddenDeathState {
             let mut next_timer = clock.rate() / 2.0;
             if clock.speed == Speed::Double {
                 next_timer /= 2.0;
+            }
+            // The frame that deals the damage does not count down, which adds one to every wait.
+            if !clock.quirks.has(GameQuirk::SuddenDeathTickOverhead) {
+                next_timer -= 1.0;
             }
             self.timer = next_timer;
 

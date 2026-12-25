@@ -84,9 +84,9 @@ const NOTHING: Reaction = Reaction {
 pub(super) fn has_reaction(slug: &str, star: u8) -> bool {
     match slug {
         "ace_of_spades" | "coldshot" | "crimson_amulet" | "diamond_axe" | "fairytale"
-        | "fiery_war_axe" | "frostbound" | "glacier" | "goobert" | "hand_of_blood"
-        | "healers_oath" | "razorleaf" | "redemption" | "shardfang" | "skybolt"
-        | "void_stinger" | "voidspike" | "warrior_shield" | "wasps" | "winters_embrace" => true,
+        | "fiery_war_axe" | "frostbound" | "glacier" | "hand_of_blood" | "healers_oath"
+        | "razorleaf" | "redemption" | "shardfang" | "skybolt" | "void_stinger" | "voidspike"
+        | "warrior_shield" | "wasps" | "winters_embrace" => true,
         "a_thousand_cuts" => star < 3,
         "venomstrike" => star >= 2,
         _ => false,
@@ -258,13 +258,6 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
                 ..damage([0.0, 0.0, 5.0, 10.0], PERMANENT)
             },
             ..NOTHING
-        },
-        "goobert" if find_facing_item(state, owner, idx) == Some(source_idx) => Reaction {
-            gain: StatGain {
-                shield: stars([0.0, 0.0, 0.0, 2.0]),
-                ..PERMANENT
-            },
-            ..casts([1, 2, 3, 4])
         },
         "razorleaf" if other && source.in_pack("Elven") => Reaction {
             cooldown_cut: stars([1.0, 2.0, 0.0, 0.0]),

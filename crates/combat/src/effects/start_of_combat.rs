@@ -1,9 +1,12 @@
 //! Start-of-Combat item effects.
 
 use oakentower_otfr::Side;
+use oakentower_rng::draws;
 
-use crate::mechanics::critical::{crit_roll, opening_growth_multiplier, scale_crit_value};
+use crate::mechanics::critical::{opening_growth_multiplier, sapphire_crit_multiplier};
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
+use crate::timeline::tick::Clock;
 
 use super::gain::{by_star, give_random_debuffs};
 use super::modifier::find_facing_item;
@@ -45,9 +48,17 @@ pub fn repeats_on_trigger(slug: &str, star: u8) -> bool {
         )
 }
 
-/// Extra ticks before an item's own Start of Combat. Nightquill repeats what the others did.
-pub fn start_of_combat_delay(slug: &str) -> f64 {
-    if slug == "nightquill" { 1.0 } else { 0.0 }
+/// Extra frames before an item's own Start of Combat. Nightquill repeats what the others did.
+pub fn start_of_combat_delay(slug: &str, clock: Clock) -> f64 {
+    if slug != "nightquill" {
+        return 0.0;
+    }
+    let speedup = if clock.quirks.has(GameQuirk::NightquillDelayIgnores2x) {
+        1.0
+    } else {
+        clock.speedup()
+    };
+    clock.timer_frames(0.1 * clock.rate() / speedup)
 }
 
 /// Rounds of Start-of-Combat effects that one Nightquill execution adds.
@@ -297,19 +308,26 @@ pub fn apply_start_of_combat_effect(
                 it.base_damage += by_star(star, [0.0, 0.0, 5.0, 10.0]) * moon;
             } else {
                 let seconds = by_star(star, [0.2, 0.4, 0.0, 0.0]) * moon;
-                trigger::reduce_permanent_cooldown(it, seconds, clock);
+                let speedup = if clock.quirks.has(GameQuirk::HighBladeIgnores2x) {
+                    1.0
+                } else {
+                    clock.speedup()
+                };
+                trigger::reduce_permanent_cooldown(it, seconds, speedup, clock);
             }
         }
         "kingslayer" => {
             let crit = state.tower(owner).items[source_idx].effective_crit();
-            let mult = if crit_roll(&mut state.rng, crit).is_crit {
-                opening_growth_multiplier(state.tower(owner).active_sapphire_stars())
-            } else {
+            let jaws = state.tower(owner).active_sapphire_stars();
+            let mult = if draws::float_range(&mut state.rng, 0.0, 100.0) >= crit {
                 1.0
+            } else if clock.quirks.has(GameQuirk::KingslayerOpeningMultiplier) {
+                opening_growth_multiplier(jaws)
+            } else {
+                sapphire_crit_multiplier(jaws)
             };
             let dragons = f64::from(count_items(state, owner, |it| it.in_pack("Dragon")));
-            state.tower_mut(owner).items[source_idx].base_damage +=
-                scale_crit_value(4.0 * dragons, mult);
+            state.tower_mut(owner).items[source_idx].base_damage += 4.0 * dragons * mult;
         }
         "marrow" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
@@ -393,7 +411,7 @@ pub fn apply_start_of_combat_effect(
         }
         "snowflakes" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
-            trigger::reduce_permanent_cooldown(it, 0.2, clock);
+            trigger::reduce_permanent_cooldown(it, 0.2, clock.speedup(), clock);
         }
         "solaris" => {
             let it = &mut state.tower_mut(owner).items[source_idx];

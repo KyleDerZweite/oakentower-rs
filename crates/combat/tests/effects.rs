@@ -140,8 +140,8 @@ fn nightquill_repeats_the_tower_in_full_passes() {
     );
     run(&mut fight, 1);
     assert_eq!(at(&fight, 0).base_damage, 2.0 * 7.0);
-    // Star 1 adds two passes, and the Night Slot doubles each of them.
-    run(&mut fight, 2);
+    // Star 1 adds two passes on tick 7, and the Night Slot doubles each of them.
+    run(&mut fight, 6);
     assert_eq!(at(&fight, 0).base_damage, 6.0 * 7.0);
 
     // Two copies add their passes, and neither repeats the other. A Night Slot changes nothing.
@@ -153,7 +153,7 @@ fn nightquill_repeats_the_tower_in_full_passes() {
         ],
         Some(1),
     );
-    run(&mut fight, 3);
+    run(&mut fight, 7);
     assert_eq!(at(&fight, 0).base_damage, 3.0 * 7.0);
 }
 

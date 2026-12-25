@@ -13,6 +13,8 @@ pub struct CombatProjectile {
     pub active: ActiveProjectile,
     pub damage: f64,
     pub crit_percent: f64,
+    /// Whether the cast that launched it was critical.
+    pub cast_is_crit: bool,
     pub bleed: f64,
     pub burn: f64,
     pub poison: f64,

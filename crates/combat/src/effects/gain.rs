@@ -125,8 +125,8 @@ impl StatGain {
 
 /// Every debuff in the order random picks use.
 pub(super) const ANY_DEBUFF: &[Option<StatusKind>] = &[
-    Some(StatusKind::Burn),
     Some(StatusKind::Poison),
+    Some(StatusKind::Burn),
     Some(StatusKind::Bleed),
     Some(StatusKind::Shock),
 ];

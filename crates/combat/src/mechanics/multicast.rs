@@ -1,5 +1,6 @@
 //! Multicast and cast queue.
 
+use crate::quirks::GameQuirk;
 use crate::timeline::tick::{Clock, Speed};
 
 /// Per-item multicast queue state.
@@ -24,7 +25,11 @@ impl CastQueue {
 
     /// Initial cast queue beat interval in frames.
     pub fn initial_beat_frames(clock: Clock) -> f64 {
-        clock.timer_frames(0.1 * clock.rate())
+        if clock.quirks.has(GameQuirk::FirstMulticastBeatIgnores2x) {
+            clock.timer_frames(0.1 * clock.rate())
+        } else {
+            Self::drain_beat_frames(clock)
+        }
     }
 
     /// Subsequent cast queue drain interval in frames.
@@ -95,22 +100,21 @@ impl CastQueue {
     }
 
     /// Advances the cast queue timer by one frame, returning `true` when a cast fires.
-    pub fn tick_multicast_beat(&mut self, clock: Clock) -> bool {
+    /// The timer then stays idle until [`Self::arm_next_beat`].
+    pub fn tick_multicast_beat(&mut self) -> bool {
         let Some(remaining) = self.multicast_timer else {
             return false;
         };
         let next = remaining - 1.0;
-        if next <= 0.0 {
-            if self.queued_casts > 0 {
-                self.queued_casts -= 1;
-                self.multicast_timer = Some(Self::drain_beat_frames(clock));
-            } else {
-                self.multicast_timer = None;
-            }
-            true
-        } else {
-            self.multicast_timer = Some(next);
-            false
+        self.multicast_timer = (next > 0.0).then_some(next);
+        next <= 0.0
+    }
+
+    /// Takes the next queued cast, if there is one, and starts its beat.
+    pub fn arm_next_beat(&mut self, clock: Clock) {
+        if self.queued_casts > 0 {
+            self.queued_casts -= 1;
+            self.multicast_timer = Some(Self::drain_beat_frames(clock));
         }
     }
 
@@ -136,6 +140,14 @@ mod tests {
         }
     }
 
+    fn beat(queue: &mut CastQueue, clock: Clock) -> bool {
+        let fired = queue.tick_multicast_beat();
+        if fired {
+            queue.arm_next_beat(clock);
+        }
+        fired
+    }
+
     #[test]
     fn queue_trigger_and_multicast_beat_1x_vs_2x_asymmetry() {
         // At 1x: initial beat = 6f, subsequent beats = 6f.
@@ -147,7 +159,7 @@ mod tests {
 
         let mut fire_ticks_1x = Vec::new();
         for t in 1..=25 {
-            if q1.tick_multicast_beat(c1) {
+            if beat(&mut q1, c1) {
                 fire_ticks_1x.push(t);
             }
         }
@@ -164,7 +176,7 @@ mod tests {
 
         let mut fire_ticks_2x = Vec::new();
         for t in 1..=25 {
-            if q2.tick_multicast_beat(c2) {
+            if beat(&mut q2, c2) {
                 fire_ticks_2x.push(t);
             }
         }
@@ -192,7 +204,7 @@ mod tests {
         assert_eq!(q1.multicast_timer, Some(6.0));
         assert_eq!(q1.queued_casts, 0);
         for t in 1..=15 {
-            if q1.tick_multicast_beat(c2) {
+            if beat(&mut q1, c2) {
                 fires.push(t);
             }
         }
@@ -205,7 +217,7 @@ mod tests {
             fires2.push(0);
         }
         for t in 1..=15 {
-            if q2.tick_multicast_beat(c2) {
+            if beat(&mut q2, c2) {
                 fires2.push(t);
             }
         }
@@ -223,7 +235,7 @@ mod tests {
 
         let mut fires = Vec::new();
         for t in 1..=20 {
-            if q.tick_multicast_beat(c2) {
+            if beat(&mut q, c2) {
                 fires.push(t);
             }
         }

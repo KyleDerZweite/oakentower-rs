@@ -3,6 +3,7 @@
 use oakentower_otfr::Side;
 
 use crate::mechanics::critical::scale_crit_value;
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
 
 use super::gain::{BONUS, PERMANENT, StatGain, by_star, lasting};
@@ -133,6 +134,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
         "lily_pad_charm" => (
             Facing(|it| it.in_pack("Fairy")),
             by_star(star, [1, 2, 3, 4]),
+            // Star 2 depends on a quirk. See `apply_gift`.
             StatGain {
                 heal: stars([0.0, 0.0, 10.0, 30.0]),
                 ..PERMANENT
@@ -258,6 +260,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
     let Some(mut gift) = gift(&source.slug, star) else {
         return;
     };
+    let quirks = state.clock.quirks;
     match source.slug.as_str() {
         "dragons_call" => {
             let bows = |it: &&CombatItem| it.active && it.has_bow_tag;
@@ -271,7 +274,16 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
                 gift.gain.damage = casts;
             }
         }
-        "spyglass" if star >= 3 && owner == Side::Opponent => gift.gain.damage = 20.0,
+        "lily_pad_charm" if star == 2 => {
+            gift.gain.permanent = !quirks.has(GameQuirk::LilyPadCharmHealIsTemporary);
+        }
+        "spyglass"
+            if star >= 3
+                && owner == Side::Opponent
+                && quirks.has(GameQuirk::SpyglassFavorsOpponent) =>
+        {
+            gift.gain.damage = 20.0;
+        }
         "trigem" if star < 3 && !has_only_unique_types(state, owner) => return,
         "woodchopping" => {
             let axes = count_unique(state, owner, |it| it.has_tag("Axe")) as f64;
@@ -301,22 +313,20 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
             .filter(|&i| items[i].slug != source.slug)
             .collect(),
     };
-    // These items can strengthen a copy of themselves, but never trigger one.
-    let spares_copies = matches!(
-        source.slug.as_str(),
-        "amber" | "holy_sigil" | "lily_pad_charm"
-    );
-    let casts: Vec<u32> = targets
-        .iter()
-        .map(|&i| {
-            if spares_copies && items[i].slug == source.slug {
-                0
-            } else {
-                gift.casts
+    // Holy Sigil and Amber can strengthen a copy of themselves, but never trigger one. Lily Pad
+    // Charm ignores its copies.
+    let targets: Vec<(usize, u32)> = targets
+        .into_iter()
+        .filter_map(|i| {
+            let is_copy = items[i].slug == source.slug;
+            match source.slug.as_str() {
+                "lily_pad_charm" if is_copy => None,
+                "amber" | "holy_sigil" if is_copy => Some((i, 0)),
+                _ => Some((i, gift.casts)),
             }
         })
         .collect();
-    for (idx, casts) in targets.into_iter().zip(casts) {
+    for (idx, casts) in targets {
         gift.gain.give(&mut state.tower_mut(owner).items[idx]);
         if casts > 0 {
             queue_item_trigger(state, owner, idx, casts);

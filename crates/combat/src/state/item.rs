@@ -82,6 +82,10 @@ pub struct CombatItem {
     pub brass_knife_gold: Option<u32>,
     /// Casts counted by "every N triggers" abilities.
     pub trigger_count: u32,
+    /// Casts in this fight.
+    pub casts: u32,
+    /// Casts of the faced item that Goobert already reacted to.
+    pub seen_casts: u32,
     /// Permanent stats at the start of combat.
     pub starting_stats: PermanentStats,
 }

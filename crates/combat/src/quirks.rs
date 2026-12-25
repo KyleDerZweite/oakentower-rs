@@ -49,10 +49,124 @@ game_quirks! {
         intended: "Timers keep partial frames, so cooldowns take the same game time at both speeds.",
         confirmed_in: "0.6.5.6",
     }
-    FirstBurnIntervalUsesTargetStaff {
-        slug: "first_burn_interval_uses_target_staff",
-        current: "If the target has no Burn yet, its own Staffs of Zeus set the first Burn interval. Later intervals follow the attacker's Staffs.",
-        intended: "The attacker's Staffs of Zeus set every Burn interval.",
+    FirstBurnIntervalUsesOpponentStaff {
+        slug: "first_burn_interval_uses_opponent_staff",
+        current: "The first Burn interval follows the opponent's Staffs of Zeus, whoever applied the Burn. Later intervals follow the Staffs of the side that applied it.",
+        intended: "The Staffs of the side that applied the Burn set every interval.",
+        confirmed_in: "0.6.5.6",
+    }
+    FreshFreezeIgnores2x {
+        slug: "fresh_freeze_ignores_2x",
+        current: "Freeze on an unfrozen item lasts 120 frames at both speeds. Only a refresh is shorter at 2x, at 60 frames.",
+        intended: "A new Freeze also lasts 60 frames at 2x speed.",
+        confirmed_in: "0.6.5.6",
+    }
+    RangedCastRollsTwoCrits {
+        slug: "ranged_cast_rolls_two_crits",
+        current: "A ranged item rolls for a Crit when it casts, which counts for reactions, Heal and Shield. Its projectile rolls again on impact, which only counts for damage.",
+        intended: "One roll per cast decides everything.",
+        confirmed_in: "0.6.5.6",
+    }
+    MulticastRearmsAfterCast {
+        slug: "multicast_rearms_after_cast",
+        current: "A Multicast beat restarts its timer after the cast. If the cast triggers its own item while more casts are queued, one of them is lost.",
+        intended: "The timer restarts before the cast, so no cast is lost.",
+        confirmed_in: "0.6.5.6",
+    }
+    NightquillDelayIgnores2x {
+        slug: "nightquill_delay_ignores_2x",
+        current: "Nightquill's Start of Combat runs 6 frames after all others at both speeds.",
+        intended: "It runs 3 frames later at 2x speed.",
+        confirmed_in: "0.6.5.6",
+    }
+    HighBladeIgnores2x {
+        slug: "high_blade_ignores_2x",
+        current: "At stars 0 and 1, High Blade takes its whole reduction off the running cooldown at 2x speed, so it counts twice.",
+        intended: "The reduction is halved at 2x speed, like the cooldown.",
+        confirmed_in: "0.6.5.6",
+    }
+    FirstMulticastBeatIgnores2x {
+        slug: "first_multicast_beat_ignores_2x",
+        current: "The first beat of a Multicast chain or of a trigger by another item takes 6 frames at both speeds. Later beats take 3 frames at 2x.",
+        intended: "The first beat also takes 3 frames at 2x speed.",
+        confirmed_in: "0.6.5.6",
+    }
+    SuddenDeathStartIgnores2x {
+        slug: "sudden_death_start_ignores_2x",
+        current: "Once the Sudden Death bar is empty, the first damage takes 61 frames at both speeds.",
+        intended: "The wait is half as long at 2x speed.",
+        confirmed_in: "0.6.5.6",
+    }
+    SuddenDeathTickOverhead {
+        slug: "sudden_death_tick_overhead",
+        current: "Sudden Death deals damage every 31 frames at 1x and every 16 at 2x.",
+        intended: "It deals damage every 30 and 15 frames.",
+        confirmed_in: "0.6.5.6",
+    }
+    ResultGuardIgnores2x {
+        slug: "result_guard_ignores_2x",
+        current: "No tower can win during the first 15 frames at both speeds.",
+        intended: "This time is half as long at 2x speed.",
+        confirmed_in: "0.6.5.6",
+    }
+    ArcaneMaceCanGiveNothing {
+        slug: "arcane_mace_can_give_nothing",
+        current: "At star 2, Arcane Mace gains Poison, Burn, Bleed or nothing.",
+        intended: "It gains Shock instead of nothing.",
+        confirmed_in: "0.6.5.6",
+    }
+    LightningToGoExtraShockNeverCrits {
+        slug: "lightning_to_go_extra_shock_never_crits",
+        current: "A Crit does not multiply the extra Shock applications of Lightning To-Go.",
+        intended: "A Crit multiplies them.",
+        confirmed_in: "0.6.5.6",
+    }
+    StakeMultipliesWithoutCrit {
+        slug: "stake_multiplies_without_crit",
+        current: "The extra Lifesteals of Stake use the Crit multiplier even without a Crit.",
+        intended: "They use the Crit multiplier only on a Crit.",
+        confirmed_in: "0.6.5.6",
+    }
+    SilverLanceDeals15 {
+        slug: "silver_lance_deals_15",
+        current: "The separate hit of a star 2 Silver Lance deals 15 damage.",
+        intended: "It deals 10 damage, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    SpyglassFavorsOpponent {
+        slug: "spyglass_favors_opponent",
+        current: "A star 3 Spyglass gives 20 damage to the opponent's items, but only 10 to the player's.",
+        intended: "It gives 10 damage on both sides.",
+        confirmed_in: "0.6.5.6",
+    }
+    GoobertBatchesTriggers {
+        slug: "goobert_batches_triggers",
+        current: "Goobert checks the item it faces once per tick and reacts once, even if that item triggered several times.",
+        intended: "It reacts to every trigger.",
+        confirmed_in: "0.6.5.6",
+    }
+    GlassKnifeIgnoresOpponent {
+        slug: "glass_knife_ignores_opponent",
+        current: "A star 3 Glass Knife runs pass effects for the player only.",
+        intended: "It runs them on both sides.",
+        confirmed_in: "0.6.5.6",
+    }
+    KingsBowUsesUnscaledCooldown {
+        slug: "kings_bow_uses_unscaled_cooldown",
+        current: "The pass effect of King's Bow sets its cooldown for the rest of the fight to the 1x value, even at 2x speed.",
+        intended: "At 2x speed, it sets half of that value.",
+        confirmed_in: "0.6.5.6",
+    }
+    KingslayerOpeningMultiplier {
+        slug: "kingslayer_opening_multiplier",
+        current: "With Frozen Jaw, a critical Start of Combat of Kingslayer is multiplied by 3, 4, 5 or 6, depending on the star level.",
+        intended: "It uses the normal Crit multipliers of 2.5, 3, 3.5 and 6.",
+        confirmed_in: "0.6.5.6",
+    }
+    LilyPadCharmHealIsTemporary {
+        slug: "lily_pad_charm_heal_is_temporary",
+        current: "The 10 Heal of a star 2 Lily Pad Charm lasts only for the fight.",
+        intended: "The Heal is permanent, as the item text says.",
         confirmed_in: "0.6.5.6",
     }
 }
