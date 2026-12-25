@@ -4,8 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-exclude.workspace = true
 
 [dependencies]
-oakentower-model = { path = "../model" }
-serde_json = "1"
+oakentower-model.workspace = true
+serde_json.workspace = true

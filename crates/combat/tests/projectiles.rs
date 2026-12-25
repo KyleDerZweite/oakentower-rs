@@ -67,45 +67,45 @@ fn slot_distance_and_speed_change_event_order() {
 fn slot_coords_and_regular_bow_invariance_1x_vs_2x() {
     // Verify arena slot geometry.
     assert_eq!(
-        slot_position(ProjectileTeam::Player, 0),
+        slot_position(Team::Player, 0),
         Some(Point { x: 165.0, y: 237.0 })
     );
     assert_eq!(
-        slot_position(ProjectileTeam::Player, 1),
+        slot_position(Team::Player, 1),
         Some(Point { x: 305.0, y: 237.0 })
     );
     assert_eq!(
-        slot_position(ProjectileTeam::Player, 4),
+        slot_position(Team::Player, 4),
         Some(Point { x: 165.0, y: 517.0 })
     );
     assert_eq!(
-        slot_position(ProjectileTeam::Enemy, 0),
+        slot_position(Team::Enemy, 0),
         Some(Point {
             x: 1060.0,
             y: 237.0
         })
     );
     assert_eq!(
-        slot_position(ProjectileTeam::Enemy, 5),
+        slot_position(Team::Enemy, 5),
         Some(Point {
             x: 1200.0,
             y: 517.0
         })
     );
-    assert_eq!(slot_position(ProjectileTeam::Player, 6), None);
+    assert_eq!(slot_position(Team::Player, 6), None);
 
     // Regular Bow (arrow, scale 1.2, base speed 22.0)
     // horizontal flight to `target_x = 1005.0`.
     let travel_frames = |slot_idx: u16, clk: Clock| -> u32 {
         let mut rng = Well512::seeded(7);
-        let origin = slot_position(ProjectileTeam::Player, slot_idx).unwrap();
+        let origin = slot_position(Team::Player, slot_idx).unwrap();
         let target = Point {
-            x: ProjectileTeam::Player.linear_target_x(),
+            x: linear_target_x(Team::Player),
             y: origin.y,
         };
         let mut proj = ActiveProjectile::spawn(
             ProjectileKind::Arrow,
-            ProjectileTeam::Player,
+            Team::Player,
             origin,
             target,
             22.0,
@@ -165,7 +165,13 @@ fn diagonal_motion_and_transformed_bounds() {
         origin_x: 32,
         origin_y: 12,
     };
-    let transformed = synthetic_bbox.world_bounds(arrow.position, 1.0, 1.0, arrow.direction_deg());
+    let transformed = world_bounds(
+        synthetic_bbox,
+        arrow.position,
+        1.0,
+        1.0,
+        arrow.direction_deg(),
+    );
     assert!(arrow.arrived(transformed));
     assert!(!arrow.arrived(Bounds {
         min: Point { x: 0., y: 0. },
@@ -250,13 +256,8 @@ fn thrown_bottle_launch_speed_and_impact_before_move() {
     };
 
     // Initial launch tick runs at `0.012 * 2 = 0.024`, then the launch timer resets to `0.012`.
-    let mut thrown_bottle = ActiveProjectile::spawn_thrown_bottle(
-        ProjectileTeam::Player,
-        origin,
-        target,
-        clk,
-        &mut rng,
-    );
+    let mut thrown_bottle =
+        ActiveProjectile::spawn_thrown_bottle(Team::Player, origin, target, clk, &mut rng);
     // ThrownBottle does not aim at x = 1025.
     assert_eq!(thrown_bottle.target.x, 1005.0);
     assert!((thrown_bottle.speed - 0.024).abs() < 1e-12);
@@ -283,7 +284,7 @@ fn thrown_bottle_launch_speed_and_impact_before_move() {
     let mut final_step = None;
     for tick in 0..100 {
         if tick == 1 {
-            curve.apply_launch_timer(origin, ProjectileTeam::Player, clk);
+            curve.apply_launch_timer(origin, Team::Player, clk);
         }
         let s = curve.step();
         steps += 1;
@@ -311,7 +312,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     // `Artillery`, `Razorleaf`, `WickedStaff` use a randomized vertical curve direction.
     let before = rng.calls;
     let _art = ActiveProjectile::spawn_artillery_slot(
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
             x: 1005.0,
@@ -326,7 +327,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     let before = rng.calls;
     let _bomb = ActiveProjectile::spawn(
         ProjectileKind::Bomb,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
             x: 1005.0,
@@ -343,7 +344,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     // `ArcingArrow` checks collision circle around `(target_x, target_y, 30)` before advancing `t`.
     let mut launcher = ActiveProjectile::spawn(
         ProjectileKind::ArcingArrow,
-        ProjectileTeam::Player,
+        Team::Player,
         Point {
             x: 1010.0,
             y: 377.0,
@@ -382,7 +383,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     // `Razorleaf` launch speed:
     // At 60 FPS (`s=2`): starts at `0.015 * 4 = 0.06`, decelerates by `0.002`/step down to `0.04`.
     let mut rl60 = ActiveProjectile::spawn_razorleaf(
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
             x: 1005.0,
@@ -408,7 +409,7 @@ fn curve_random_dir_collision_precheck_and_razorleaf_decel() {
     // At 120 FPS (`s=1`): starts at `0.015 < final_speed (0.02)`, so no deceleration occurs.
     let timing120 = FrameTiming::from_clock(clk120);
     let mut rl120 = ActiveProjectile::spawn_razorleaf(
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
             x: 1005.0,
@@ -438,7 +439,7 @@ fn heavy_arrow_impact_and_spinning_bomb_deceleration() {
     };
     let mut heavy_arrow = ActiveProjectile::spawn(
         ProjectileKind::HeavyArrow,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 966.0, y: 377.0 }, // 39 px away -> within R=40
         target,
         20.0,
@@ -465,7 +466,7 @@ fn heavy_arrow_impact_and_spinning_bomb_deceleration() {
     // `SpinningBomb` decelerates by `0.1 * tick_scale` down to `10.0` and spins `12 * tick_scale`.
     let mut bomb = ActiveProjectile::spawn(
         ProjectileKind::SpinningBomb,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         target,
         5.2, // scaled speed at 60 FPS = 10.4
@@ -502,7 +503,7 @@ fn wave_orb_and_wasp_motion_and_rng() {
     let before = rng.calls;
     let mut wave_orb = ActiveProjectile::spawn(
         ProjectileKind::WaveOrb,
-        ProjectileTeam::Player,
+        Team::Player,
         origin,
         target,
         12.0,
@@ -534,7 +535,7 @@ fn wave_orb_and_wasp_motion_and_rng() {
     let before = rng.calls;
     let mut wasp = ActiveProjectile::spawn(
         ProjectileKind::Wasp,
-        ProjectileTeam::Player,
+        Team::Player,
         origin,
         target,
         12.0,
@@ -561,7 +562,7 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     // `HomingOrb` homing: `room_speed < 70 ? 0.04 : 0.055`, disappears without its item.
     let mut orb60 = ActiveProjectile::spawn(
         ProjectileKind::HomingOrb,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 500.0, y: 377.0 },
         Point { x: 165.0, y: 377.0 },
         10.0, // scaled = 20.0
@@ -583,7 +584,7 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
 
     let mut orb120 = ActiveProjectile::spawn(
         ProjectileKind::HomingOrb,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 500.0, y: 377.0 },
         home,
         20.0, // scaled = 20.0 at 120 FPS
@@ -601,7 +602,7 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     // When a HomingOrb reaches its item, `deals_impact_damage` is false.
     let mut orb_hit = ActiveProjectile::spawn(
         ProjectileKind::HomingOrb,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 170.0, y: 377.0 },
         home,
         10.0,
@@ -620,7 +621,7 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     // `FlutteringShot` lerps toward 2.0 by `0.1 * s`, and a wing beat sets speed to 10.0.
     let mut fluttering_shot = ActiveProjectile::spawn(
         ProjectileKind::FlutteringShot,
-        ProjectileTeam::Player,
+        Team::Player,
         Point { x: 165.0, y: 377.0 },
         Point {
             x: 1005.0,
@@ -643,7 +644,7 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     // `FlippingShot` flying leftward (`direction = 180°`) flips `scale_y` negative.
     let mut flipping_shot = ActiveProjectile::spawn(
         ProjectileKind::FlippingShot,
-        ProjectileTeam::Enemy,
+        Team::Enemy,
         Point {
             x: 1060.0,
             y: 377.0,
@@ -683,7 +684,7 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
     let before = rng.calls;
     let mut card = ActiveProjectile::spawn(
         ProjectileKind::Card,
-        ProjectileTeam::Player,
+        Team::Player,
         origin,
         target,
         10.0, // scaled = 20.0
@@ -703,7 +704,7 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
     // At 120 FPS timing, drag and spin per frame are halved.
     let mut card_fast = ActiveProjectile::spawn(
         ProjectileKind::Card,
-        ProjectileTeam::Player,
+        Team::Player,
         origin,
         target,
         10.0,
@@ -721,7 +722,7 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
     // `AcceleratingShot` accelerates by `1 + 0.02 * (120 / fps)` up to cap 25.0 with no spin.
     let mut shot = ActiveProjectile::spawn(
         ProjectileKind::AcceleratingShot,
-        ProjectileTeam::Player,
+        Team::Player,
         origin,
         target,
         12.0, // scaled = 24.0
@@ -823,7 +824,7 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
 }
 
 /// Ticks from cast to hit for every row of a column and every target height.
-fn flight_ticks(slug: &str, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
+fn flight_ticks(slug: &str, team: Team, slots: [u16; 3]) -> Vec<u32> {
     let profile = flight_profile(slug).unwrap();
     let clk = clock(60, Speed::Double);
     let timing = FrameTiming::from_clock(clk);
@@ -832,7 +833,7 @@ fn flight_ticks(slug: &str, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
         for y in 180..=575 {
             let mut rng = Well512::seeded(y);
             let target = Point {
-                x: team.linear_target_x(),
+                x: linear_target_x(team),
                 y: f64::from(y),
             };
             let mut shot = ActiveProjectile::spawn(
@@ -862,7 +863,7 @@ fn flight_ticks(slug: &str, team: ProjectileTeam, slots: [u16; 3]) -> Vec<u32> {
 
 #[test]
 fn flight_times_cover_the_hits_seen_in_recorded_fights() {
-    use ProjectileTeam::{Enemy, Player};
+    use Team::{Enemy, Player};
     let (left, right) = ([0, 2, 4], [1, 3, 5]);
     // (item, team, column, earliest, latest and median recorded hit)
     let recorded = [
@@ -889,7 +890,7 @@ fn flight_times_cover_the_hits_seen_in_recorded_fights() {
 
 #[test]
 fn curved_flight_times_are_within_one_tick_of_recorded_hits() {
-    use ProjectileTeam::{Enemy, Player};
+    use Team::{Enemy, Player};
     let (left, right) = ([0, 2, 4], [1, 3, 5]);
     let recorded = [
         ("wicked_staff", Enemy, left, 19),
@@ -914,7 +915,7 @@ fn curved_flight_times_are_within_one_tick_of_recorded_hits() {
 fn a_regular_bow_hits_48_px_before_its_target() {
     // 840 px at 44 px per tick: 18 moves leave exactly 48 px, and the hit is checked before
     // the next move. Only the target at the height of the slot is that close.
-    let ticks = flight_ticks("regular_bow", ProjectileTeam::Player, [2, 2, 2]);
+    let ticks = flight_ticks("regular_bow", Team::Player, [2, 2, 2]);
     assert_eq!(ticks[0], 18);
 }
 

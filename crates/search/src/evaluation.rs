@@ -94,10 +94,15 @@ fn carry_gain(
         .iter()
         .zip(stats)
         .map(|(item, stats)| {
-            side.permanent_gains
+            let mut next = *stats;
+            if let Some(gain) = side
+                .permanent_gains
                 .iter()
                 .find(|gain| gain.instance_id == item.id)
-                .map_or(*stats, |gain| carry_over(stats, gain))
+            {
+                gain.apply(&mut next);
+            }
+            next
         })
         .collect();
     let next = simulate(
@@ -110,23 +115,6 @@ fn carry_gain(
         seed,
     )?;
     Ok((next.total - fight.total) / f64::from(seconds))
-}
-
-fn carry_over(stats: &ItemStats, gain: &PermanentGain) -> ItemStats {
-    let d = &gain.delta;
-    ItemStats {
-        cooldown: (stats.cooldown + d.cooldown).max(0.0),
-        damage: stats.damage + d.damage,
-        crit: stats.crit + d.crit,
-        shield: stats.shield + d.shield,
-        heal: stats.heal + d.heal,
-        bleed: stats.bleed + d.bleed,
-        burn: stats.burn + d.burn,
-        poison: stats.poison + d.poison,
-        shock: stats.shock + d.shock,
-        multicast: (stats.multicast + d.multicast).max(0.0),
-        ..*stats
-    }
 }
 
 fn simulate(

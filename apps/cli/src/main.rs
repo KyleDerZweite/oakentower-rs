@@ -17,12 +17,12 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("combat") if args.len() == 2 && args[1].parse::<u64>().is_ok() => {
-            let r = oakentower_rs::benchmark(args[1].parse().unwrap());
+            let r = benchmark(args[1].parse().unwrap());
             println!("hits={} damage={} dps={:.2}", r.hits, r.damage, r.dps);
             ExitCode::SUCCESS
         }
         Some("shop") if args.len() == 2 && args[1].parse::<i32>().is_ok() => {
-            let [c, r, e, l] = oakentower_rs::shop_odds(args[1].parse().unwrap());
+            let [c, r, e, l] = oakentower_shop::shop_odds(args[1].parse().unwrap());
             println!("common={c}% rare={r}% epic={e}% legendary={l}%");
             ExitCode::SUCCESS
         }
@@ -333,4 +333,31 @@ fn report_seeds(
         );
     }
     ExitCode::SUCCESS
+}
+
+/// A ten-second synthetic scenario for replay checks.
+fn benchmark(seed: u64) -> oakentower_combat::Report {
+    let attack = oakentower_combat::Attack {
+        damage: 10,
+        cooldown_ms: 500.try_into().unwrap(),
+        crit_percent: 25,
+    };
+    oakentower_combat::simulate(
+        attack,
+        10_000.try_into().unwrap(),
+        &mut oakentower_rng::Seeded(seed),
+    )
+    .unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeatable_benchmark() {
+        assert_eq!(benchmark(42), benchmark(42));
+        assert_eq!(benchmark(42).damage, 270);
+        assert_eq!(benchmark(0).damage, 250);
+    }
 }

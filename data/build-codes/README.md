@@ -9,9 +9,3 @@ indentation, LF line endings, and a trailing newline:
 ```sh
 python3 scripts/format_json.py
 ```
-
-To format staged build-code files automatically on commit:
-
-```sh
-git config core.hooksPath .githooks
-```

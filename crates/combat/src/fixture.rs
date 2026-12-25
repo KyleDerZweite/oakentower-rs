@@ -363,7 +363,7 @@ fn side_to_board(
             *next_instance_id += 1;
 
             let star_stats = catalog
-                .and_then(|c| c.item_def(&item.slug))
+                .and_then(|c| c.get(&item.slug))
                 .map(|def| &def.star_stats[usize::from(item.tier.saturating_sub(1)).min(3)]);
 
             let cooldown = item
@@ -647,10 +647,7 @@ mod tests {
         let otfr = parsed
             .to_otfr_fixture_with_catalog(&typed)
             .expect("convert with catalog");
-        let expected = &typed
-            .item_def("amethyst_bow")
-            .expect("amethyst_bow")
-            .star_stats[1];
+        let expected = &typed.get("amethyst_bow").expect("amethyst_bow").star_stats[1];
         let item = &otfr.initial.player.items[0];
         assert_eq!(item.cooldown, expected.cooldown);
         assert_eq!(item.base_cooldown, expected.cooldown);

@@ -1,23 +1,19 @@
 pub mod board;
 pub mod identifiers;
-pub mod inventory;
 pub mod item;
 pub mod rotation;
 pub mod slot;
 pub mod stats;
-pub mod tower;
 
 pub use board::BoardSlot;
-pub use identifiers::{ActivationPriority, InstanceId, ItemSlug, ProjectileId, Team};
-pub use inventory::EquippedItem;
+pub use identifiers::{ActivationPriority, Team};
 pub use item::{DamageType, ItemDef, ProjectileDescriptor, SpriteBBox};
 pub use rotation::Rotation;
 pub use slot::{
     SLOT_COLUMNS, SLOT_COUNT, SLOT_ROWS, SlotKind, adjacent_slot, slot_grid_position,
     slot_position, tower_position,
 };
-pub use stats::{ItemStats, StatusKind, StatusStacks, TempStats};
-pub use tower::TowerVitals;
+pub use stats::{CLEANSE_ORDER, ItemStats, StatusKind};
 
 #[cfg(test)]
 mod tests {
@@ -116,28 +112,6 @@ mod tests {
         assert_eq!(SlotKind::Crit.stat_value(1), Some(25.0));
         assert_eq!(SlotKind::Multicast.stat_value(1), Some(1.0));
         assert_eq!(SlotKind::Night.stat_value(1), None);
-    }
-
-    #[test]
-    fn temp_stats_reset_preserves_base_cooldown_charges_lifesteal() {
-        let base = ItemStats {
-            cooldown: 3.5,
-            damage: 12.0,
-            charges: Some(3.0),
-            lifesteal: 1.0,
-            ..ItemStats::default()
-        };
-        let mut temp = TempStats::from_base(&base);
-        temp.damage = 99.0;
-        temp.burn = 4.0;
-        temp.cooldown = 1.75;
-        temp.reset_from_base(&base);
-
-        assert_eq!(temp.damage, 0.0);
-        assert_eq!(temp.burn, 0.0);
-        assert_eq!(temp.cooldown, 3.5);
-        assert_eq!(temp.charges, Some(3.0));
-        assert_eq!(temp.lifesteal, 1.0);
     }
 
     #[test]

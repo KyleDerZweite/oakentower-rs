@@ -21,5 +21,5 @@ pub use start_of_combat::{
     StartOfCombatOutcome, apply_start_of_combat_effect, dark_necklace_rounds,
     has_start_of_combat_effect, nightquill_rounds, repeats_on_trigger, start_of_combat_delay,
 };
-pub use support::{AbilitySupport, ability_support};
+pub use support::{AbilitySupport, ability_support, slot_support};
 pub use trigger::{refill_faced_item, share_types_with_turnbound_rings, watch_faced_item};

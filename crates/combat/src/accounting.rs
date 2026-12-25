@@ -1,5 +1,6 @@
 //! Per-source damage totals and permanent stat gains.
 
+use oakentower_model::ItemStats;
 use oakentower_otfr::Side;
 
 use crate::state::{CombatItem, CombatState};
@@ -185,6 +186,21 @@ pub struct PermanentGain {
 impl PermanentGain {
     pub fn is_zero(&self) -> bool {
         self.delta == PermanentStats::default()
+    }
+
+    /// Applies this permanent stat delta to `stats` in place.
+    pub fn apply(&self, stats: &mut ItemStats) {
+        let d = &self.delta;
+        stats.cooldown = (stats.cooldown + d.cooldown).max(0.0);
+        stats.damage += d.damage;
+        stats.crit += d.crit;
+        stats.shield += d.shield;
+        stats.heal += d.heal;
+        stats.bleed += d.bleed;
+        stats.burn += d.burn;
+        stats.poison += d.poison;
+        stats.shock += d.shock;
+        stats.multicast = (stats.multicast + d.multicast).max(0.0);
     }
 }
 

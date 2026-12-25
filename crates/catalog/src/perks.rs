@@ -1,8 +1,9 @@
+use crate::error::CatalogError;
 use crate::loader::Catalog;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Typed definition of a perk loaded from `oakentower-data/data/perks/*/data.json`.
+/// Typed definition of a perk loaded from `data/perks/*/data.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PerkDef {
     pub id: String,
@@ -11,7 +12,7 @@ pub struct PerkDef {
     pub details: Option<String>,
 }
 
-/// Typed catalog of perks parsed from `oakentower-data/data/perks/*/data.json`.
+/// Typed catalog of perks parsed from `data/perks/*/data.json`.
 #[derive(Debug, Clone, Default)]
 pub struct TypedPerkCatalog {
     perks: BTreeMap<String, PerkDef>,
@@ -19,27 +20,27 @@ pub struct TypedPerkCatalog {
 
 impl TypedPerkCatalog {
     /// Parse all perk definitions from an untyped [`Catalog`].
-    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, CatalogError> {
         let raw_perks = catalog
             .collection("perks")
-            .ok_or_else(|| "catalog missing 'perks' collection".to_owned())?;
+            .ok_or_else(|| CatalogError::missing_collection("perks"))?;
         let mut perks = BTreeMap::new();
         for (id, value) in raw_perks {
             let def = parse_perk_def(id, value)
-                .map_err(|e| format!("failed to parse perk '{id}': {e}"))?;
+                .map_err(|msg| CatalogError::invalid_record(format!("perk '{id}'"), msg))?;
             perks.insert(id.clone(), def);
         }
         Ok(Self { perks })
     }
 
-    /// Load `Catalog` from env/sibling `oakentower-data` and build a [`TypedPerkCatalog`].
-    pub fn load_from_env_or_sibling() -> Result<Self, String> {
-        let catalog = Catalog::load_from_env_or_sibling()?;
+    /// Load `Catalog` from the default data directory and build a [`TypedPerkCatalog`].
+    pub fn load_default() -> Result<Self, CatalogError> {
+        let catalog = Catalog::load_default()?;
         Self::from_catalog(&catalog)
     }
 
-    pub fn perk_def(&self, slug: &str) -> Option<&PerkDef> {
-        self.perks.get(slug)
+    pub fn get(&self, id: &str) -> Option<&PerkDef> {
+        self.perks.get(id)
     }
 
     pub fn len(&self) -> usize {
