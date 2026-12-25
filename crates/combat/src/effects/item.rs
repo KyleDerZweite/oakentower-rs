@@ -649,7 +649,9 @@ mod tests {
         )
         .expect("engine builds")
         .state;
-        state.opponent.items[2].has_dagger_tag = true;
+        for it in &mut state.opponent.items {
+            it.has_dagger_tag = it.slug == "brass_knife";
+        }
 
         let cutlass_idx = state
             .opponent

@@ -1157,6 +1157,13 @@ impl ActiveProjectile {
         )
     }
 
+    /// Drifts for one tick at launch speed, without curving, accelerating or hitting.
+    pub fn drift(&mut self) {
+        let delta = velocity_step(self.direction_deg, self.speed);
+        self.position.x += delta.x;
+        self.position.y += delta.y;
+    }
+
     /// Decrements `launch_timer` and switches to flight motion when it reaches `0`.
     pub fn advance_launch_timer(&mut self, clock: Clock) -> bool {
         let Some(remaining) = self.launch_timer else {

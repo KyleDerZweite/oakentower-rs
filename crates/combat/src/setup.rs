@@ -27,6 +27,7 @@ use crate::mechanics::targeting::ItemOrderKey;
 use crate::state::{CombatItem, CombatState, TowerCombatState};
 use crate::timeline::ordering::sort_tower_items;
 use crate::timeline::tick::{Clock, Speed};
+use crate::timeline::turns::item_rank;
 use crate::trace::EventRecorder;
 
 /// Default projectile scale when not specified by catalog metadata or `extra_tags`.
@@ -404,6 +405,7 @@ fn build_item(
         instance_id: snap.instance_id,
         slug: snap.slug.clone(),
         order_key: ItemOrderKey {
+            turn_rank: item_rank(&snap.slug),
             activation_priority,
             creation_order,
         },

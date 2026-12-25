@@ -2,6 +2,7 @@
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{AbilitySupport, ability_support};
+use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SimConfig};
 use oakentower_otfr::{
     BoardSnapshot, EventKind, InitialState, ItemSnapshot, NumericTag, Observed, PrngSnapshot,
@@ -53,6 +54,7 @@ const ITEMS: &[(&str, &[&str], &str, &str)] = &[
     ("paladins_hammer", &["Mace"], "Holy", "Common"),
     ("pan", &["Warfare"], "Neutral", "Epic"),
     ("petal_staff", &["Magic"], "Elven", "Common"),
+    ("protector", &["Shield"], "Holy", "Epic"),
     ("razorleaf", &["Spell"], "Elven", "Epic"),
     ("recharge_rod", &["Magic"], "Neutral", "Epic"),
     ("shardfang", &["Dagger"], "Crystal", "Legendary"),
@@ -895,4 +897,43 @@ fn crimson_amulet_answers_lifesteal_with_queued_casts() {
         assert_eq!(casts(board(), 1, 300), expected, "star {star}");
         assert_eq!(run(board(), 300).state.player.max_hp, max_hp);
     }
+}
+
+#[test]
+fn overheal_stays_until_the_tower_takes_its_turn() {
+    // Bone Club acts before the player's tower, Protector after it.
+    for (slug, same_tick) in [("bone_club", 10_000.0), ("protector", 10_030.0)] {
+        let board = || fight(vec![item(slug, 0, 0, 1.0, &[("heal", 30.0)])]);
+        assert_eq!(run(board(), 60).state.player.health.hp, same_tick, "{slug}");
+        assert_eq!(run(board(), 61).state.player.health.hp, 10_000.0, "{slug}");
+    }
+}
+
+#[test]
+fn a_kill_counts_on_the_same_tick_only_before_the_result_check() {
+    for (slug, final_tick) in [("bone_club", 60), ("cutlass", 61)] {
+        let board = vec![item(slug, 0, 0, 1.0, &[("damage", 10_000.0)])];
+        let outcome = fight(board).run().outcome;
+        assert_eq!(outcome.final_tick, Observed::Observed(final_tick), "{slug}");
+    }
+}
+
+#[test]
+fn a_projectile_only_drifts_if_its_kind_already_had_its_turn() {
+    let launched = |slug: &str| {
+        let stats = [("damage", 1.0), ("ranged", 1.0)];
+        let end = run(fight(vec![item(slug, 0, 0, 1.0, &stats)]), 60);
+        let projectile = end.state.projectiles[0].active.clone();
+        let ProjectileMotion::Curve(curve) = projectile.motion else {
+            panic!("{slug} does not launch a curve");
+        };
+        (curve.t(), projectile.position)
+    };
+    // Razorleaf acts before its projectile, which already follows its curve.
+    assert!(launched("razorleaf").0 > 0.0);
+    // Launcher acts after its projectile: it moves by the launch speed alone.
+    let (progress, position) = launched("launcher");
+    let moved = (position.x - 165.0).hypot(position.y - 237.0);
+    assert_eq!(progress, 0.0);
+    assert!((moved - 0.03).abs() < 1e-9, "moved {moved}");
 }

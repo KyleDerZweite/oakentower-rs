@@ -34,6 +34,7 @@ use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 use crate::timeline::tick::whole_frames;
+use crate::timeline::turns::{Turn, TurnActor, build_turns, projectile_rank};
 use crate::trace::EventRecorder;
 
 /// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
@@ -108,6 +109,10 @@ pub struct CombatEngine {
     recorder: EventRecorder,
     /// Activation order. Fixed for the fight, because order keys never change.
     item_order: Arc<[ItemRef]>,
+    /// Turns of a tick after the timers.
+    turns: Arc<[Turn]>,
+    /// Rank of the running turn. `None` while timers run.
+    current_rank: Option<u32>,
 }
 
 impl CombatEngine {
@@ -119,11 +124,14 @@ impl CombatEngine {
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
         let item_order = global_item_order(&state).into();
+        let turns = build_turns(&state).into();
         Ok(Self {
             state,
             config,
             recorder,
             item_order,
+            turns,
+            current_rank: None,
         })
     }
 
@@ -560,58 +568,59 @@ impl CombatEngine {
         }
     }
 
-    /// Executes the main per-tick step phase.
+    /// Gives every item, projectile and step of the fight its turn.
     fn run_main_step(&mut self) {
-        // 1. Upper HP clamp only
-        clamp_hp_upper(&mut self.state.player.health, self.state.player.max_hp);
-        clamp_hp_upper(&mut self.state.opponent.health, self.state.opponent.max_hp);
+        let turns = Arc::clone(&self.turns);
+        for turn in turns.iter() {
+            // Towers still clamp their HP on the tick that ends the fight.
+            if !self.state.in_combat && !matches!(turn.actor, TurnActor::Tower(_)) {
+                continue;
+            }
+            self.current_rank = Some(turn.rank);
+            match turn.actor {
+                TurnActor::Item(item_ref) => self.step_item(item_ref),
+                TurnActor::Projectiles(kind) => self.step_projectiles(kind),
+                TurnActor::ResultCheck => self.check_result(),
+                TurnActor::Tower(side) => {
+                    let tower = self.state.tower_mut(side);
+                    clamp_hp_upper(&mut tower.health, tower.max_hp);
+                }
+                TurnActor::Freeze => self.pause_frozen_items(),
+                TurnActor::SuddenDeath => self.step_sudden_death(),
+            }
+        }
+        self.current_rank = None;
+    }
 
-        // 2. Victory result check
-        if self.state.in_combat {
-            self.step_executioners();
-            self.state.result_check_delay -= 1.0;
-            if self.state.result_check_delay <= 0.0 && self.state.winner.is_none() {
-                if self.state.opponent.health.hp < 1.0 {
-                    self.state.tie_breaker_used = self.state.player.health.hp < 1.0;
-                    self.state.winner = Some(OutcomeWinner::Player);
-                    self.state.in_combat = false;
-                    self.state.freeze_combat_timer =
-                        Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
-                    self.stop_all_items();
-                } else if self.state.player.health.hp < 1.0 {
-                    self.state.winner = Some(OutcomeWinner::Opponent);
-                    self.state.in_combat = false;
-                    self.state.freeze_combat_timer =
-                        Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
-                    self.stop_all_items();
+    fn check_result(&mut self) {
+        self.state.result_check_delay -= 1.0;
+        if self.state.result_check_delay > 0.0 || self.state.winner.is_some() {
+            return;
+        }
+        let player_dead = self.state.player.health.hp < 1.0;
+        let winner = if self.state.opponent.health.hp < 1.0 {
+            self.state.tie_breaker_used = player_dead;
+            OutcomeWinner::Player
+        } else if player_dead {
+            OutcomeWinner::Opponent
+        } else {
+            return;
+        };
+        self.state.winner = Some(winner);
+        self.state.in_combat = false;
+        self.state.freeze_combat_timer = Some(whole_frames(5.0 * (self.state.clock.rate() / 60.0)));
+        self.stop_all_items();
+    }
+
+    /// Adds back the frame a frozen item loses on its own turn.
+    fn pause_frozen_items(&mut self) {
+        for side in [Side::Player, Side::Opponent] {
+            for item in &mut self.state.tower_mut(side).items {
+                if item.freeze.is_frozen() {
+                    item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
                 }
             }
         }
-
-        if !self.state.in_combat {
-            return;
-        }
-
-        // 3. Sudden death tick
-        self.step_sudden_death();
-
-        // 4. Freeze cooldown pause
-        for item in &mut self.state.player.items {
-            if item.freeze.is_frozen() {
-                item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
-            }
-        }
-        for item in &mut self.state.opponent.items {
-            if item.freeze.is_frozen() {
-                item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
-            }
-        }
-
-        // 5. Item cooldown polling in global activation priority order
-        self.step_items();
-
-        // 6. Projectile motion & impact resolution
-        self.step_projectiles();
     }
 
     fn step_sudden_death(&mut self) {
@@ -664,64 +673,63 @@ impl CombatEngine {
         }
     }
 
-    fn step_items(&mut self) {
+    /// Counts down one item's cooldown and casts it when the cooldown runs out.
+    fn step_item(&mut self, item_ref: ItemRef) {
         let clock = self.state.clock;
-        let order = Arc::clone(&self.item_order);
-        for &item_ref in order.iter() {
-            let (should_fire_now, multicast_event) = {
-                let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
-                if !item.active {
-                    continue;
-                }
-                // Items without a cooldown stay passive.
-                let Some(rem) = item.cooldown_timer else {
-                    continue;
-                };
-                item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
-                item.active_cooldown =
-                    clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
-                let next = rem - 1.0;
-                if next > 0.0 {
-                    item.cooldown_timer = Some(next);
-                    continue;
-                }
-                if !item.has_charge() {
-                    item.cooldown_timer = Some(0.0);
-                    continue;
-                }
-                item.cooldown_timer = Some(restart_cooldown_timer(item.active_cooldown, clock));
-                let bonus_mc = item.bonus_multicast();
-                let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
-                if fire_now {
-                    item.multicast_cast_index = 0;
-                }
-                let mc_ev = if bonus_mc > 0 {
-                    Some((item.instance_id, (1u32.saturating_add(bonus_mc)) as u16))
-                } else {
-                    None
-                };
-                (fire_now, mc_ev)
+        self.step_executioner(item_ref);
+        let (should_fire_now, multicast_event) = {
+            let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+            if !item.active {
+                return;
+            }
+            // Items without a cooldown stay passive.
+            let Some(rem) = item.cooldown_timer else {
+                return;
             };
-
-            if let Some((source_instance_id, count)) = multicast_event {
-                let vitals = self.state.vital_snapshot();
-                let cursor = self.prng_cursor();
-                self.recorder.push(
-                    EventPhase::Trigger,
-                    item_ref.side,
-                    EventKind::Multicast {
-                        source_instance_id: Observed::Observed(source_instance_id),
-                        count: Observed::Observed(count),
-                    },
-                    vitals,
-                    vitals,
-                    cursor,
-                );
+            item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
+            item.active_cooldown =
+                clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
+            let next = rem - 1.0;
+            if next > 0.0 {
+                item.cooldown_timer = Some(next);
+                return;
             }
-
-            if should_fire_now {
-                self.activate_item(item_ref.side, item_ref.index);
+            if !item.has_charge() {
+                item.cooldown_timer = Some(0.0);
+                return;
             }
+            item.cooldown_timer = Some(restart_cooldown_timer(item.active_cooldown, clock));
+            let bonus_mc = item.bonus_multicast();
+            let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
+            if fire_now {
+                item.multicast_cast_index = 0;
+            }
+            let mc_ev = if bonus_mc > 0 {
+                Some((item.instance_id, (1u32.saturating_add(bonus_mc)) as u16))
+            } else {
+                None
+            };
+            (fire_now, mc_ev)
+        };
+
+        if let Some((source_instance_id, count)) = multicast_event {
+            let vitals = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::Trigger,
+                item_ref.side,
+                EventKind::Multicast {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    count: Observed::Observed(count),
+                },
+                vitals,
+                vitals,
+                cursor,
+            );
+        }
+
+        if should_fire_now {
+            self.activate_item(item_ref.side, item_ref.index);
         }
     }
 
@@ -1028,25 +1036,18 @@ impl CombatEngine {
     }
 
     /// Executioner kills an enemy tower whose HP fell to its threshold.
-    fn step_executioners(&mut self) {
-        for owner in [Side::Player, Side::Opponent] {
-            let threshold = self
-                .state
-                .tower(owner)
-                .items
-                .iter()
-                .filter(|it| it.active && it.slug == "executioner")
-                .map(|it| execute_threshold(it.tier))
-                .fold(0.0, f64::max);
-            let before = self.state.vital_snapshot();
-            let target = self.state.tower_mut(CombatState::opposing_side(owner));
-            if threshold > 0.0
-                && target.health.hp > 0.0
-                && target.health.hp <= target.max_hp * threshold
-            {
-                target.health.hp = 0.0;
-                self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
-            }
+    fn step_executioner(&mut self, item_ref: ItemRef) {
+        let owner = item_ref.side;
+        let it = &self.state.tower(owner).items[item_ref.index];
+        if !it.active || it.slug != "executioner" {
+            return;
+        }
+        let threshold = execute_threshold(it.tier);
+        let before = self.state.vital_snapshot();
+        let target = self.state.tower_mut(CombatState::opposing_side(owner));
+        if target.health.hp > 0.0 && target.health.hp <= target.max_hp * threshold {
+            target.health.hp = 0.0;
+            self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
         }
     }
 
@@ -1095,7 +1096,7 @@ impl CombatEngine {
         };
         let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
 
-        let active = match kind {
+        let mut active = match kind {
             ProjectileKind::ThrownBottle => ActiveProjectile::spawn_thrown_bottle(
                 team,
                 payload.position,
@@ -1121,6 +1122,8 @@ impl CombatEngine {
                 &mut self.state.rng,
             ),
         };
+
+        self.drift_if_turn_passed(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
@@ -1171,13 +1174,14 @@ impl CombatEngine {
         // Artillery slot spawns 2 bonus projectiles reusing `target_y`.
         if payload.slot_kind == SlotKind::Artillery {
             for _ in 0..2 {
-                let art_active = ActiveProjectile::spawn_artillery_slot(
+                let mut art_active = ActiveProjectile::spawn_artillery_slot(
                     team,
                     payload.position,
                     target,
                     clock,
                     &mut self.state.rng,
                 );
+                self.drift_if_turn_passed(&mut art_active);
                 let art_id = self.state.next_projectile_id;
                 self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
                 self.state.projectiles.push(CombatProjectile {
@@ -1404,13 +1408,21 @@ impl CombatEngine {
         }
     }
 
-    fn step_projectiles(&mut self) {
+    /// Moves all projectiles of one kind and resolves their hits.
+    fn step_projectiles(&mut self, kind: ProjectileKind) {
+        if !self.state.projectiles.iter().any(|p| p.active.kind == kind) {
+            return;
+        }
         let clock = self.state.clock;
         let timing = self.config.frame_timing;
         let projectiles = std::mem::take(&mut self.state.projectiles);
         let mut survivors = Vec::with_capacity(projectiles.len());
 
         for mut proj in projectiles {
+            if proj.active.kind != kind {
+                survivors.push(proj);
+                continue;
+            }
             let result = proj
                 .active
                 .step(clock, timing, proj.parent_pos, &mut self.state.rng);
@@ -1447,6 +1459,14 @@ impl CombatEngine {
         }
 
         self.state.projectiles = survivors;
+    }
+
+    /// A projectile whose kind already had its turn only drifts on the tick of its launch.
+    fn drift_if_turn_passed(&self, projectile: &mut ActiveProjectile) {
+        let kind_rank = projectile_rank(projectile.kind);
+        if self.current_rank.is_some_and(|rank| rank > kind_rank) {
+            projectile.drift();
+        }
     }
 
     /// Resolves projectile impact damage and secondary effects.
