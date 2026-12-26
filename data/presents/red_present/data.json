@@ -3,6 +3,7 @@
   "display_name": "Red Present",
   "locale_key": "red_present",
   "price": 30,
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
   "text": "Contains something red.",
@@ -19,7 +20,7 @@
     { "kind": "potion", "id": "blood_flask" },
     { "kind": "potion", "id": "fire_bottle" },
     { "kind": "item", "id": "cursed_garnet" },
-    { "kind": "candy", "display_name": "Cherry Bite", "id": "damage_candy" },
+    { "kind": "candy", "id": "candy_cherry_bite" },
     { "kind": "potion", "id": "fortitude_potion" },
     { "kind": "potion", "id": "precision_flask" },
     { "kind": "potion", "id": "wrath_potion" },
@@ -35,7 +36,7 @@
     {
       "below": 20,
       "reward": { "kind": "potion", "id": "crownforge_brew" },
-      "roll_operand": 100
+      "roll_max": 100
     }
   ]
 }

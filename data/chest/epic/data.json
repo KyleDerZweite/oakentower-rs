@@ -2,10 +2,8 @@
   "id": "epic",
   "display_name": "Epic Chest",
   "rarity": "Epic",
-  "merge_level": {
-    "max": 4,
-    "min": 3
-  },
+  "merge_level": { "max": 4, "min": 3 },
+  "sell_price": 20,
   "offers": 3,
   "selections": 1,
   "candidates": [

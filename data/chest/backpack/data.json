@@ -1,0 +1,8 @@
+{
+  "id": "backpack",
+  "display_name": "Backpack Chest",
+  "sell_price": 15,
+  "offers": 3,
+  "selections": 1,
+  "candidates": ["goobert", "pan", "lucky_clover", "banana", "piggy_bank"]
+}

@@ -2,7 +2,7 @@
 """Local validation gate for oakentower-rs catalog and docs.
 
 Checks JSON validity, id == directory name, pack/item cross-references,
-fixture cross-references, top-level data/ allowlist, relative markdown links,
+reward and fixture cross-references, top-level data/ allowlist, relative markdown links,
 em-dash bans, and literal game version placement.
 """
 import json
@@ -131,6 +131,52 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
     return errors
 
 
+def check_rewards(records: dict[str, dict]) -> list[str]:
+    """Every reward of a present or chest must point to an existing record."""
+    errors = []
+    collections = {"item": "items", "potion": "potions", "candy": "candy"}
+
+    def check(owner: str, kind: object, rid: object) -> None:
+        if kind not in collections:
+            errors.append(f"{owner}: unknown reward kind {kind!r}")
+        elif rid not in records[collections[kind]]:
+            errors.append(f"{owner}: unknown {kind} {rid!r}")
+
+    for pid, present in sorted(records["presents"].items()):
+        owner = f"presents/{pid}"
+        if "rarity_by_roll" in present:
+            for name in present["rarity_by_roll"]:
+                if name.lower() not in records["rarities"]:
+                    errors.append(f"{owner}: unknown rarity {name!r}")
+            continue
+        additions = present.get("conditional_additions", [])
+        for reward in present.get("base_pool", []) + [a["reward"] for a in additions]:
+            check(owner, reward.get("kind"), reward.get("id"))
+            if "upgraded_id" in reward:
+                check(owner, reward.get("kind"), reward["upgraded_id"])
+        for addition in additions:
+            below, roll_max = addition.get("below"), addition.get("roll_max")
+            if type(below) is not int or type(roll_max) is not int or not 0 < below <= roll_max:
+                errors.append(f"{owner}: invalid roll for {addition['reward'].get('id')!r}")
+
+    for cid, chest in sorted(records["chest"].items()):
+        owner = f"chest/{cid}"
+        for candidate in chest.get("candidates", []):
+            if isinstance(candidate, dict):
+                check(owner, "potion", candidate.get("id"))
+                if candidate.get("pack") not in records["packs"]:
+                    errors.append(f"{owner}: unknown pack {candidate.get('pack')!r}")
+            else:
+                check(owner, "item", candidate)
+                # Merge chests list the items of their rarity.
+                rarity = records["items"].get(candidate, {}).get("rarity")
+                if "rarity" in chest and rarity != chest["rarity"]:
+                    errors.append(f"{owner}: {candidate} is {rarity}, not {chest['rarity']}")
+        if "linked_item" in chest:
+            check(owner, "item", chest["linked_item"])
+    return errors
+
+
 def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> list[str]:
     errors = []
     valid_slot_kinds = set(slots) | {"normal"}
@@ -245,6 +291,7 @@ def main() -> int:
     rarities = {}
     slots = {}
     perks = {}
+    records: dict[str, dict] = {col: {} for col in SUBDIR_COLLECTIONS}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
@@ -271,6 +318,7 @@ def main() -> int:
                 errors.append(f"id mismatch in {data_file.relative_to(ROOT)}: {obj.get('id')!r} != {entry_dir.name!r}")
             if "—" in text:
                 errors.append(f"em-dash in {data_file.relative_to(ROOT)}")
+            records[col][entry_dir.name] = obj
             if col == "items":
                 items[entry_dir.name] = obj
             elif col == "packs":
@@ -313,6 +361,7 @@ def main() -> int:
             errors.append(f"GAME_VERSION {game_version!r} must use canonical vX.Y.Z.W or vX.Y.Z format")
 
     errors.extend(check_items(items, packs, tags, rarities))
+    errors.extend(check_rewards(records))
     errors.extend(check_fixtures(items, slots, perks, game_version))
 
     # 5. Markdown links, em-dashes, and version literals
