@@ -1074,6 +1074,103 @@
      ]
     }
    ]
+  },
+  {
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "new_session": true,
+   "shops": [
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 5,
+      "words": [486143813, 1596470606, 3795124184, 2082282143, 361454674, 3514693161, 3542392602, 1857385714, 373596296, 3376116740, 1471649858, 1195973932, 4254340859, 1549633972, 1199666421, 2059002272]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["spikey_mace", 30.0],
+      ["spikey_mace", 30.0],
+      ["solaris", 40.0],
+      ["lunar_codex", 35.0],
+      ["petal_staff", 35.0],
+      ["crescentshot", 25.0],
+      ["spyglass", 30.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 3,
+      "words": [3532847948, 4063894491, 3002276167, 3900690044, 1271517425, 2470705662, 2020382399, 602094403, 3431532164, 1238950992, 3448129801, 3527168543, 3980285442, 4179566796, 554775322, 1163326821]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["time_pendant", 30.0],
+      ["bone_club", 15.0],
+      ["spyglass", 30.0],
+      ["arson_bomb", 30.0],
+      ["healing_word", 25.0],
+      ["paladins_hammer", 25.0],
+      ["arcane_mace", 25.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 8,
+      "words": [1500936078, 3184730521, 1330151150, 3820678346, 1534596254, 2220319031, 2165065006, 1048407054, 1821915765, 534827477, 2930364171, 575611055, 377670298, 1046458596, 2649514526, 1817419826]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["paladins_hammer", 25.0],
+      ["sturdy_shield", 15.0],
+      ["goblet", 20.0],
+      ["crescentshot", 25.0],
+      ["elven_shield", 30.0],
+      ["draconic_spear", 20.0],
+      ["marrow", 30.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 5,
+     "state": {
+      "cursor": 15,
+      "words": [2577875054, 2382851162, 101187792, 4005267550, 2943936797, 2821941922, 2120928286, 479706234, 1508048162, 2682462018, 3153105726, 3609180566, 3037781255, 2561543186, 204502123, 3040663207]
+     },
+     "owned": ["voidspike", "refined_spear", "divine_axe", "elven_shield"],
+     "frozen": ["items/paladins_hammer", "items/sturdy_shield", "items/goblet", "items/crescentshot", "items/draconic_spear", "items/marrow"],
+     "offers": [
+      ["marrow", 30.0],
+      ["draconic_spear", 20.0],
+      ["crescentshot", 25.0],
+      ["goblet", 20.0],
+      ["sturdy_shield", 15.0],
+      ["paladins_hammer", 25.0],
+      ["brass_knife", 35.0]
+     ]
+    },
+    {
+     "day": 6,
+     "level": 6,
+     "state": {
+      "cursor": 0,
+      "words": [344949360, 717461597, 3402646581, 3440662679, 3218233012, 3039278703, 3466153301, 4138413203, 4159714428, 3788927168, 3977856553, 3239316981, 3741696549, 1879132151, 1881420526, 3677001906]
+     },
+     "owned": ["voidspike", "refined_spear", "divine_axe", "elven_shield"],
+     "offers": [
+      ["hook", 35.0],
+      ["sword_techniques", 30.0],
+      ["wild_magic", 35.0],
+      ["talon", 30.0],
+      ["mace_study", 30.0],
+      ["decay", 40.0],
+      ["cobalt_spear", 50.0]
+     ]
+    }
+   ]
   }
  ],
  "rerolls": [
@@ -1786,6 +1883,91 @@
     ["shock_potion", 25.0],
     ["thunder_potion", 20.0]
    ]
+  },
+  {
+   "day": 8,
+   "level": 7,
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "state": {
+    "cursor": 2,
+    "words": [2008008073, 660271342, 3369348799, 1485989024, 3270062210, 3787231514, 3507579758, 345830378, 1735295446, 3569634815, 1926670407, 2454924226, 2776689357, 886617466, 2953363918, 109675236]
+   },
+   "owned": ["twilights_edge", "dusk_shield", "dark_necklace", "paladins_hammer", "honing_steel", "regular_bow"],
+   "inferred_packs": ["arcane"],
+   "luck_roll": 2,
+   "lucky_shop": 1,
+   "offers": [
+    ["wild_magic", 18.0],
+    ["fairytale", 12.0],
+    ["venom_ring", 22.0],
+    ["dragonbone", 18.0],
+    ["bomb_wagon", 22.0],
+    ["cobalt_spear", 25.0],
+    ["doom_guide", 30.0]
+   ]
+  },
+  {
+   "day": 11,
+   "level": 9,
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "state": {
+    "cursor": 9,
+    "words": [2106111382, 2817307773, 31425635, 1530803886, 2162502529, 2870455405, 2461366776, 2808568961, 199854423, 2579414655, 975073855, 527257994, 2234145731, 941186200, 520541342, 2327385874]
+   },
+   "owned": ["runic_shield", "fiery_war_axe", "regular_bow", "flare", "warrior_shield", "molten_bow"],
+   "luck_roll": 4,
+   "lucky_shop": 11,
+   "offers": [
+    ["time_pendant", 30.0],
+    ["lapis_lazuli", 45.0],
+    ["time_pendant", 30.0],
+    ["lily_pad_charm", 35.0],
+    ["crimson_amulet", 45.0],
+    ["lily_pad_charm", 35.0],
+    ["nightquill", 45.0]
+   ]
+  },
+  {
+   "day": 10,
+   "level": 8,
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "state": {
+    "cursor": 12,
+    "words": [2333406552, 4198188993, 2237749866, 3366509948, 2032891602, 4043914138, 2131388398, 1043171941, 350133366, 3237917135, 4084969255, 421301001, 2763169440, 348728964, 2077760661, 1145203691]
+   },
+   "owned": ["talon", "twilights_edge", "winters_embrace", "lost_fragment", "venomstrike", "venom_ring"],
+   "luck_roll": 0,
+   "lucky_shop": 4,
+   "offers": [
+    ["fairy_orb", 35.0],
+    ["dragon_orb", 35.0],
+    ["fire_orb", 40.0],
+    ["fire_orb", 40.0],
+    ["arcane_orb", 45.0],
+    ["fairy_orb", 35.0],
+    ["elvish_orb", 50.0]
+   ]
+  },
+  {
+   "day": 12,
+   "level": 10,
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "state": {
+    "cursor": 13,
+    "words": [3209826366, 1647768030, 1607674852, 306833299, 429760319, 1139175481, 2451527127, 3884417716, 1405516826, 237907477, 2844269512, 2249332410, 145638700, 2328477723, 2479813559, 457172052]
+   },
+   "owned": ["venom_ring", "harbinger", "launcher", "dragons_call", "venomstrike", "refined_spear"],
+   "luck_roll": 4,
+   "lucky_shop": 22,
+   "offers": [
+    ["potion_of_appearance", 30.0],
+    ["novice_blade", 15.0],
+    ["protector", 50.0],
+    ["refined_bow", 40.0],
+    ["bone_club", 15.0],
+    ["decay", 40.0],
+    ["refined_bow", 40.0]
+   ]
   }
  ],
  "frozen_starts": [
@@ -1969,5 +2151,115 @@
     ["arcane_mace", 25.0]
    ]
   }
- ]
+ ],
+ "guaranteed_day": {
+  "start": {
+   "day": 11,
+   "level": 8,
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "state": {
+    "cursor": 1,
+    "words": [3946307315, 3318816160, 3916614817, 227026931, 725490672, 2466113527, 735641315, 3422024539, 523648094, 775964518, 1326783916, 1537891091, 1477892538, 1218242284, 784239051, 1811343729]
+   },
+   "owned": ["time_pendant", "regular_bow", "winters_embrace", "honing_steel", "spyglass", "novice_blade"],
+   "frozen": ["items/dragons_call", "items/soulsplitter", "items/lost_fragment", "items/warrior_shield", "items/venom_ring", "items/wild_magic"],
+   "offers": [
+    ["wild_magic", 35.0],
+    ["venom_ring", 45.0],
+    ["warrior_shield", 40.0],
+    ["lost_fragment", 60.0],
+    ["soulsplitter", 50.0],
+    ["dragons_call", 50.0],
+    ["spikey_mace", 30.0]
+   ]
+  },
+  "rerolls": [
+   {
+    "day": 11,
+    "level": 8,
+    "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+    "state": {
+     "cursor": 13,
+     "words": [273330881, 3500767089, 3119715958, 669039070, 3944369343, 2380288234, 2903127922, 1385632480, 2642713912, 1698944262, 3687591609, 2951676929, 152654805, 164020497, 1417684793, 1791106674]
+    },
+    "owned": ["time_pendant", "regular_bow", "winters_embrace", "honing_steel", "spyglass", "novice_blade"],
+    "luck_roll": 3,
+    "lucky_shop": 24,
+    "offers": [
+     ["thunder_potion", 20.0],
+     ["thunder_potion", 20.0],
+     ["shock_vial", 15.0],
+     ["shock_potion", 25.0],
+     ["shock_vial", 15.0],
+     ["shock_vial", 15.0],
+     ["shock_vial", 15.0]
+    ]
+   },
+   {
+    "day": 11,
+    "level": 8,
+    "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+    "state": {
+     "cursor": 12,
+     "words": [2793435663, 199143593, 3681704198, 3824350180, 2954287426, 598695582, 2674245619, 1736970774, 2203305487, 3144684655, 840994657, 1505947780, 3856643214, 546115036, 1996554898, 782481213]
+    },
+    "owned": ["time_pendant", "regular_bow", "winters_embrace", "honing_steel", "spyglass", "novice_blade"],
+    "inferred_packs": ["dark", "dark"],
+    "luck_roll": 37,
+    "lucky_shop": 6,
+    "offers": [
+     ["woodchopping", 0.0],
+     ["poison_dagger", 0.0],
+     ["flare", 0.0],
+     ["launcher", 35.0],
+     ["venomstrike", 40.0],
+     ["mace_study", 30.0],
+     ["doom_guide", 60.0]
+    ]
+   },
+   {
+    "day": 11,
+    "level": 8,
+    "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+    "state": {
+     "cursor": 3,
+     "words": [890304651, 1053374676, 4078954762, 2573941054, 1813548041, 3821269269, 513773719, 3559199413, 4167958463, 2626412076, 1165766545, 3002562339, 4051517743, 3215051204, 1205199005, 2204017041]
+    },
+    "owned": ["time_pendant", "regular_bow", "winters_embrace", "honing_steel", "spyglass", "novice_blade"],
+    "luck_roll": 95,
+    "lucky_shop": 13,
+    "offers": [
+     ["mirror_elixir", 40.0],
+     ["voidspike", 25.0],
+     ["protector", 50.0],
+     ["poison_dagger", 30.0],
+     ["fire_mace", 40.0],
+     ["holy_sigil", 40.0],
+     ["talon", 30.0]
+    ]
+   },
+   {
+    "day": 11,
+    "level": 8,
+    "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+    "state": {
+     "cursor": 12,
+     "words": [44124219, 1468895400, 1725505483, 485474850, 231110497, 2672167354, 518451845, 904139146, 1158413638, 3656092667, 3578092170, 3296680411, 3291255884, 299976024, 1988656122, 275403730]
+    },
+    "owned": ["time_pendant", "regular_bow", "winters_embrace", "lost_fragment", "talon", "novice_blade"],
+    "inferred_packs": ["dark", "dark"],
+    "luck_roll": 49,
+    "lucky_shop": null,
+    "offers": [
+     ["draconic_spear", 20.0],
+     ["recharge_rod", 30.0],
+     ["solaris", 40.0],
+     ["winters_embrace", 50.0],
+     ["redemption", 50.0],
+     ["arcane_orb", 45.0],
+     ["recharge_rod", 30.0]
+    ]
+   }
+  ]
+ }
 }

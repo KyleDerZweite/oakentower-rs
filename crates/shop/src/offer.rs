@@ -10,6 +10,8 @@ pub struct Offer {
     pub index: usize,
     pub product: ProductRef,
     pub star: u8,
+    /// Copies the player gets for one `price`. Three of them merge into an item with 1 star.
+    pub copies: u8,
     pub price: f64,
     pub on_sale: bool,
     pub frozen: bool,
@@ -225,6 +227,7 @@ pub(crate) fn create_offer(
         index,
         product,
         star: 0,
+        copies: 1,
         price,
         on_sale: false,
         frozen: false,

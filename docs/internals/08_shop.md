@@ -13,7 +13,8 @@ and encounters. The caller keeps the random stream, a `TypeReads` and the `Rerol
 - `Shop::open_day` creates the free shop at the start of a day.
 - `Shop::reroll_price` and `Shop::reroll` price and replace the offers.
 - `Shop::set_frozen` freezes an offer. Pass `Shop::frozen` to the next `Shop::open_day`.
-- `Shop::buy` removes an offer. Its `price` is what the player pays.
+- `Shop::buy` removes an offer. Its `price` is what the player pays for all its `copies`.
+- `PotionShop::open` creates the [potion shop](#potion-shop) of Granny's encounter.
 
 Gold, experience and inventory belong to the caller. `RunPools::items` also serves
 [presents and chests](09_rewards.md).
@@ -97,63 +98,104 @@ If `offers` is `first`, only the first offer is special and the others are ordin
 
 A sale halves the price. Halves round to the even neighbor, so 5 becomes 2 and 15 becomes 8.
 
+`roll26`, the shop with 1-Star items, has ordinary offers at their base price. Each purchase gives three
+copies (`Offer::copies`), which merge into an item with 1 star. Nothing in this version opens it.
+
 ## Freezing
 
 Without Deep Freeze, a reroll also replaces frozen offers. With it, they keep their place and draw
 nothing. On the next day, frozen offers come first, the one frozen last in the first place. Each only
 draws the three words of its animation.
 
+If at least one offer is frozen, buying a potion or candy makes all remaining offers return on the next
+day, in the order in which they were created. `Shop::frozen` contains them, although their `frozen` flag
+stays off. Buying an item only takes that item off the list.
+
+## Potion shop
+
+Granny's encounter opens a separate shop before the ordinary shop of the day:
+
+- It always has seven offers, also with the Stock perk. They are drawn like those of `random_potions`,
+  each followed by the words of its animation.
+- **Check her assortment:** potions cost their base price. The player can buy any number of them.
+- **Steal:** all seven are free. The shop closes after the first one.
+- It has no rerolls and no freezing. The player can leave without taking anything.
+- Afterwards the ordinary shop of the day opens. Its frozen offers and rerolls are unchanged.
+
+`PotionShop::take` returns the offer and closes the shop after a theft.
+
+## Items that react
+
+No owned item reacts to a reroll or to a purchase, so a reroll has no draws for them. The texts that
+mention rerolls give them in a fight or when a shard is passed. A bought item can have an effect when it
+is obtained, such as the XP of Moon Knife. [Run state](10_run.md) applies these.
+
+## Between two shops
+
+The game uses one random stream for the whole run, including animations. Dust in the air draws 7 words
+per particle, about 30 particles a second, so the state at the next reroll depends on how long the player
+waits. A purchase, a sale and moving an item add words for their animations.
+
+These draws decide only one thing: `roll6` picks its three free offers a moment after the last offer.
+The crate draws them right away. The chances are the same, but a restored state gives other free offers.
+
 ## Evidence
 
-The check covered 418 shops of 22 recorded runs, with shop levels from 1 to 15. The random state of
+The check covered all 705 shops of 33 recorded runs, with shop levels from 1 to 15. The random state of
 each recording was stepped back to the first draw.
 
-| Shops | Exact as recorded | Exact with one to three more owned items | Not reproduced |
+| Shops | Exact as recorded | Exact with 1 to 3 more units | Exact with 4 to 11 more units |
 | --- | ---: | ---: | ---: |
-| Start of a day | 165 | 45 | 7 |
-| Start of a day with frozen offers | 34 | 0 | 0 |
-| Ordinary reroll | 79 | 63 | 16 |
-| Lucky Shop | 6 | 2 | 0 |
+| Start of a day | 244 | 71 | 12 |
+| Start of a day with frozen offers | 66 | 1 | 0 |
+| Ordinary reroll | 135 | 138 | 22 |
+| Lucky Shop | 10 | 4 | 0 |
 
-The recordings lack the pouch and the stars, so the item preference often misses owned items. The
-second group needs up to three more units of the active packs. That is a plausible fit, not a proof.
-For the last group, no such addition was found. 14 of its 23 shops are from one run.
+The other two shops are Dragon's Hoard. Its list is fixed, so it does not confirm any draw.
 
-One more recorded Lucky Shop, Dragon's Hoard, has the offers and prices of its record. Its list is
-fixed, so it does not confirm any draw.
+A unit is one owned item without stars. The recordings lack the pouch and the stars, so the item preference
+often misses units. The added units are a fit, not a proof. For the last column, the rolled rarities first
+located the start without using owned items. Then every number of units per pack was tried. In each of
+these shops, exactly one of 900 possible starts fits. An earlier check stopped at three units and left
+23 shops open, 14 of them from one run. They need no perk, contract or other modifier.
 
-[Regression tests](../../crates/shop/tests/recorded_shops.rs) replay 57 day starts, 27 ordinary rerolls
-on shop levels 4 to 12, 8 Lucky Shops and 9 day starts with frozen offers. Six of the day starts and
-two of the Lucky Shops use inferred owned items, marked as such.
+The random states of all 1844 pairs of consecutive recordings within a run are connected by at most
+300,000 words. This includes 361 day changes with their fights.
+
+[Regression tests](../../crates/shop/tests/recorded_shops.rs) replay 62 day starts, 27 ordinary rerolls
+on shop levels 4 to 12, 12 Lucky Shops, 9 day starts with frozen offers and one day with three guaranteed
+Lucky Rerolls. Some use inferred owned items, marked as such.
 
 **Confirmed by recorded shops:**
 
 - The draw order for ordinary offers, the coin, the Luck roll, the effects of a Lucky Shop and the
   choice of its variant from day 8 on.
-- Lucky Shops `roll8`, `roll9`, `roll13`, `roll19`, `roll24` and `roll35` with their offers and prices.
-- The first shop of a day is not lucky: none of 244 reproduced day starts was. With only the scheduled
-  Luck, the chance for that would be 0.6 percent.
+- Lucky Shops `roll1`, `roll4`, `roll8`, `roll9`, `roll11`, `roll13`, `roll19`, `roll22`, `roll24` and
+  `roll35` with their offers and prices. `roll6` with its offers and three free ones, but not which three.
+- Sale prices and their rounding: 25 becomes 12, 35 becomes 18 and 45 becomes 22.
+- The first shop of a day is not lucky: none of 394 day starts was. With only the scheduled Luck, the
+  chance for that would be 0.02 percent.
+- A day start leaves a guaranteed Lucky Reroll unused, and a reroll uses it up even if Luck hits. On one
+  day 11, an ordinary first shop is followed by exactly three lucky rerolls with Luck rolls of 3, 37 and
+  95. This assumes the scheduled Luck of 5 and the three guaranteed rerolls of Bishop, because the
+  recording shows neither.
 - Pools with Arcane, Dark, Dragon, Elven, Flame, Goblin, Holy, Moon and Vampire.
+- Two extra words per item in a new session, also for a day start with frozen offers.
 - Frozen offers return in reverse order.
 - A reroll costs 3 gold.
 
 **Not yet confirmed by a recording:**
 
 - All other Lucky Shops and the choice before day 8.
+- The potion shop, the copies of `roll26` and the effect of a bought potion on frozen offers.
 - The packs Crystal, Frosty, Witch, Storm and Fairy, and Duos.
-- That a day start leaves a guaranteed Lucky Reroll unused, and that a reroll uses it up if Luck hits.
 - Free and half-price rerolls, the Discount License and the price increase. No recorded day has 15
   rerolls. Some recorded rerolls cost 2 gold, but the recording does not name the contract.
-- Eight offers, Mass Production, sales, Deep Freeze and encounters that change offers.
+- Eight offers, Mass Production, Flash Sale, Salesman, Deep Freeze and encounters that change offers.
 - That items with stars count three times and that extra copies join the end of a pool.
 - The order of the essences in `roll16`.
 
-**Unknown:**
-
-- Prices in the `roll26` shop. The crate returns an error for it.
-- Draws of items that react to a reroll, and draws after the last offer.
-- The potion shop of its encounter. The crate does not cover it.
-
 A recording with the pouch, stars, Luck, perks, contracts and reroll counters next to the random state
-would settle most of this. One day start with a guaranteed Lucky Reroll left, with the counter before
-and after, settles its use.
+would settle most of this. For the potion shop, one recording of its seven offers with the random state
+is enough. For the frozen offers, record a shop with one frozen offer and a bought potion, then the next
+day.
