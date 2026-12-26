@@ -2,5 +2,18 @@
   "id": "perk14",
   "display_name": "GATHERING",
   "description": "GATHERING is a perk in Oaken Tower. Start with 3 free rerolls. You will have 3 encounter options instead of 2.",
-  "details": "Unlockable | Start | 3 | free rerolls | Always | You will have | 3 | encounter options instead of | 2 | Talk to every encounter."
+  "details": "Unlockable | Start | 3 | free rerolls | Always | You will have | 3 | encounter options instead of | 2 | Talk to every encounter.",
+  "start": [
+    {
+      "kind": "add",
+      "stat": "free_rerolls",
+      "amount": 3
+    },
+    {
+      "kind": "rule",
+      "rule": "third_encounter_option"
+    }
+  ],
+  "on_days": [],
+  "on_level": null
 }

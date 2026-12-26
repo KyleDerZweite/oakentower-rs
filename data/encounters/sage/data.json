@@ -2,5 +2,36 @@
   "id": "sage",
   "display_name": "Sage",
   "first_day": 6,
-  "description": "Sage is an encounter in Oaken Tower, first appearing on day 6. Choose between Sacred Gift or Holy Touch."
+  "description": "Sage is an encounter in Oaken Tower, first appearing on day 6. Choose between Sacred Gift or Holy Touch.",
+  "schedule": {
+    "day": 6,
+    "order": 6
+  },
+  "options": [
+    {
+      "locale_key": "sage1",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "potions/mending_serum"
+        },
+        {
+          "kind": "item",
+          "item": "healing_word",
+          "stats": {
+            "multicast": 1
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "sage2",
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "vitality"
+        }
+      ]
+    }
+  ]
 }

@@ -2,5 +2,32 @@
   "id": "blacksmith",
   "display_name": "Blacksmith",
   "first_day": 4,
-  "description": "Blacksmith is an encounter in Oaken Tower, first appearing on day 4. Choose between Heavy Armor or Upgrade!."
+  "description": "Blacksmith is an encounter in Oaken Tower, first appearing on day 4. Choose between Heavy Armor or Upgrade!.",
+  "schedule": {
+    "day": 4,
+    "order": 4
+  },
+  "options": [
+    {
+      "locale_key": "blacksmith1",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "fight_shield"
+        }
+      ]
+    },
+    {
+      "locale_key": "blacksmith2",
+      "effects": [
+        {
+          "kind": "change_target",
+          "stats": {
+            "damage": 8,
+            "crit": 30
+          }
+        }
+      ]
+    }
+  ]
 }

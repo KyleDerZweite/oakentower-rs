@@ -2,5 +2,36 @@
   "id": "cleric",
   "display_name": "Cleric",
   "first_day": 8,
-  "description": "Cleric is an encounter in Oaken Tower, first appearing on day 8. Choose between Lifesurge or Vitality."
+  "description": "Cleric is an encounter in Oaken Tower, first appearing on day 8. Choose between Lifesurge or Vitality.",
+  "schedule": {
+    "day": 8,
+    "order": 0
+  },
+  "options": [
+    {
+      "locale_key": "cleric1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 2000
+        },
+        {
+          "kind": "add",
+          "stat": "lives",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "locale_key": "cleric2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 2500
+        }
+      ]
+    }
+  ]
 }

@@ -2,5 +2,33 @@
   "id": "celestia",
   "display_name": "Celestia",
   "first_day": 9,
-  "description": "Celestia is an encounter in Oaken Tower, first appearing on day 9. Choose between Special Gift or Wish."
+  "description": "Celestia is an encounter in Oaken Tower, first appearing on day 9. Choose between Special Gift or Wish.",
+  "schedule": {
+    "day": 9,
+    "order": 0
+  },
+  "options": [
+    {
+      "locale_key": "celestia1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "gold",
+          "amount": 15
+        },
+        {
+          "kind": "product",
+          "product": "potions/mirror_elixir"
+        }
+      ]
+    },
+    {
+      "locale_key": "celestia2",
+      "effects": [
+        {
+          "kind": "wish"
+        }
+      ]
+    }
+  ]
 }

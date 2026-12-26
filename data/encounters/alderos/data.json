@@ -2,5 +2,52 @@
   "id": "alderos",
   "display_name": "Master Alderos",
   "first_day": 9,
-  "description": "Master Alderos is an encounter in Oaken Tower, first appearing on day 9. Choose between Ascendence or Wisdom."
+  "description": "Master Alderos is an encounter in Oaken Tower, first appearing on day 9. Choose between Ascendence or Wisdom.",
+  "schedule": {
+    "day": 9,
+    "order": 1
+  },
+  "options": [
+    {
+      "locale_key": "alderos1",
+      "effects": [
+        {
+          "kind": "upgrade_target",
+          "cost": 25,
+          "rarities": [
+            "Common",
+            "Rare",
+            "Epic"
+          ]
+        }
+      ]
+    },
+    {
+      "locale_key": "alderos2",
+      "effects": [
+        {
+          "kind": "fill_slots",
+          "from": [
+            "artillery",
+            "bleed",
+            "burn",
+            "crit",
+            "damage",
+            "heal",
+            "hex",
+            "magic",
+            "melee",
+            "multicast",
+            "night",
+            "poison",
+            "shield",
+            "shock",
+            "vitality",
+            "midas",
+            "time"
+          ]
+        }
+      ]
+    }
+  ]
 }

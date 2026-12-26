@@ -131,6 +131,137 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
     return errors
 
 
+RUN_STATS = {
+    "gold", "income", "xp", "daily_xp", "max_hp", "daily_max_hp", "lives", "luck", "free_rerolls",
+    "daily_free_rerolls", "cheap_rerolls", "lucky_rerolls", "reroll_discount", "shock_damage",
+}
+ITEM_STATS = {
+    "cooldown", "damage", "crit", "shield", "heal", "bleed", "burn", "poison", "shock",
+    "multicast", "charges",
+}
+RUN_RULES = {
+    "third_encounter_option", "extra_chest_offer", "extra_shop_offer", "shop_sales",
+    "candy_in_shop", "presents_in_shop", "deep_freeze", "turn_items", "flash_sale",
+    "mass_production", "copy_first_purchase", "merge_two_stars_once", "heal_can_crit",
+    "shield_can_crit", "fight_shield", "daily_value_potion", "midas_goblets", "dragons_hoard",
+}
+DISCOVERY_POOLS = {
+    "rare_items", "legendary_items", "most_owned_type", "regular_potions", "backpack_items",
+}
+SIDE_EVENTS = {"fruit_game", "prize_wheel", "rating_trade", "witch_items"}
+# Required and optional fields of each effect kind.
+EFFECT_FIELDS = {
+    "add": ({"stat", "amount"}, set()),
+    "set_lives": ({"amount"}, set()),
+    "max_hp_percent": ({"percent"}, set()),
+    "item": ({"item"}, {"star", "stats", "types", "random_types"}),
+    "product": ({"product"}, {"count"}),
+    "random_products": ({"from"}, {"count"}),
+    "pool_item": ({"rarity"}, {"star"}),
+    "slot": ({"slot"}, {"count"}),
+    "fill_slots": ({"from"}, set()),
+    "discover": ({"pool"}, {"stats", "locked"}),
+    "unlock_items": (set(), set()),
+    "change_all": ({"stats"}, {"any_type"}),
+    "change_target": (set(), {"stats", "types", "any_type"}),
+    "upgrade_target": ({"cost", "rarities"}, set()),
+    "wish": (set(), set()),
+    "add_to_pool": ({"item", "count"}, set()),
+    "choose_blessing": ({"cost"}, set()),
+    "potion_shop": ({"steal"}, set()),
+    "rule": ({"rule"}, set()),
+    "side_event": ({"event"}, set()),
+}
+
+
+def check_effects(where: str, effects, data: dict) -> list[str]:
+    """Checks the effects of an encounter option or a perk."""
+    if not isinstance(effects, list):
+        return [f"{where}: effects must be a list"]
+    items, slots = data["items"], data["slots"]
+    types = {
+        name.lower()
+        for item in items.values()
+        for field in ("tags", "packs")
+        for name in item.get(field, [])
+    }
+    rarities = {entry.get("display_name") for entry in data["rarities"].values()}
+    errors = []
+    for index, effect in enumerate(effects):
+        at = f"{where} effect {index}"
+        kind = effect.get("kind") if isinstance(effect, dict) else None
+        if kind not in EFFECT_FIELDS:
+            errors.append(f"{at}: unknown kind {kind!r}")
+            continue
+        required, optional = EFFECT_FIELDS[kind]
+        fields = set(effect) - {"kind"}
+        if not required <= fields <= required | optional:
+            errors.append(f"{at}: {kind} has missing or unknown fields {sorted(fields)}")
+            continue
+        for field in ("amount", "percent", "count", "cost", "star", "random_types"):
+            if field in effect and type(effect[field]) is not int:
+                errors.append(f"{at}: {field} must be an integer")
+        for field, allowed in (
+            ("stat", RUN_STATS),
+            ("rule", RUN_RULES),
+            ("pool", DISCOVERY_POOLS),
+            ("event", SIDE_EVENTS),
+            ("item", items),
+            ("slot", slots),
+            ("rarity", rarities),
+        ):
+            if field in effect and effect[field] not in allowed:
+                errors.append(f"{at}: unknown {field} {effect[field]!r}")
+        errors += [f"{at}: unknown stat {s!r}" for s in set(effect.get("stats", {})) - ITEM_STATS]
+        errors += [f"{at}: unknown rarity {r!r}" for r in effect.get("rarities", []) if r not in rarities]
+        for field in ("types", "any_type"):
+            errors += [f"{at}: unknown Type {t!r}" for t in effect.get(field, []) if t.lower() not in types]
+        if kind == "fill_slots":
+            errors += [f"{at}: unknown slot {s!r}" for s in effect["from"] if s not in slots]
+        products = effect["from"] if kind == "random_products" else [effect.get("product")]
+        for product in products if kind in ("product", "random_products") else []:
+            collection, _, pid = str(product).partition("/")
+            if pid not in data.get(collection, {}):
+                errors.append(f"{at}: unknown product {product!r}")
+    return errors
+
+
+def check_encounters(encounters: dict, data: dict, locale: dict) -> list[str]:
+    errors = []
+    places = set()
+    for eid, encounter in sorted(encounters.items()):
+        schedule = encounter.get("schedule")
+        if schedule is not None:
+            place = (schedule.get("day"), schedule.get("order"))
+            if place in places or any(type(value) is not int for value in place):
+                errors.append(f"{eid}: invalid or duplicate schedule {place}")
+            places.add(place)
+        options = encounter.get("options")
+        if not isinstance(options, list) or len(options) != 2:
+            errors.append(f"{eid}: needs two options")
+            continue
+        for option in options + encounter.get("blessings", []):
+            key = option.get("locale_key")
+            if f"{key}Name" not in locale or f"{key}Text" not in locale:
+                errors.append(f"{eid}: no locale text for option {key!r}")
+            errors += check_effects(f"{eid} {key}", option.get("effects"), data)
+    return errors
+
+
+def check_perks(perks: dict, data: dict) -> list[str]:
+    errors = []
+    for pid, perk in sorted(perks.items()):
+        errors += check_effects(f"{pid} start", perk.get("start"), data)
+        for entry in perk.get("on_days", [{}]):
+            if not entry.get("days") and type(entry.get("from_day")) is not int:
+                errors.append(f"{pid}: on_days needs days or from_day")
+            errors += check_effects(f"{pid} on_days", entry.get("effects"), data)
+        level = perk.get("on_level")
+        if level is not None:
+            errors += check_effects(f"{pid} on_level", level.get("effects"), data)
+    return errors
+
+
 def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> list[str]:
     errors = []
     valid_slot_kinds = set(slots) | {"normal"}
@@ -245,6 +376,7 @@ def main() -> int:
     rarities = {}
     slots = {}
     perks = {}
+    collections: dict[str, dict] = {col: {} for col in SUBDIR_COLLECTIONS}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
@@ -271,6 +403,7 @@ def main() -> int:
                 errors.append(f"id mismatch in {data_file.relative_to(ROOT)}: {obj.get('id')!r} != {entry_dir.name!r}")
             if "—" in text:
                 errors.append(f"em-dash in {data_file.relative_to(ROOT)}")
+            collections[col][entry_dir.name] = obj
             if col == "items":
                 items[entry_dir.name] = obj
             elif col == "packs":
@@ -314,6 +447,11 @@ def main() -> int:
 
     errors.extend(check_items(items, packs, tags, rarities))
     errors.extend(check_fixtures(items, slots, perks, game_version))
+    locale_file = loc_dir / "en.json"
+    if locale_file.is_file():
+        locale = json.loads(locale_file.read_text(encoding="utf-8-sig")).get("encounters", {})
+        errors.extend(check_encounters(collections["encounters"], collections, locale))
+    errors.extend(check_perks(perks, collections))
 
     # 5. Markdown links, em-dashes, and version literals
     md_files = (

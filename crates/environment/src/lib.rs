@@ -1,1 +1,31 @@
-//! State and rules of a whole run: economy, encounters, perks and the day loop.
+//! State and rules of a run outside of shop offers, reward rolls and fights.
+//!
+//! [`RunState`] is plain data. [`RunState::new`] starts a run and [`RunState::apply`] carries out
+//! one [`Action`]. An action that is not allowed returns a [`RunError`] and changes neither the
+//! state nor the random stream. A clone of the state continues exactly like the original if it
+//! gets a clone of the random stream.
+//!
+//! What needs the shop, a chest or a merge ends up in [`RunState::pending`] and
+//! [`RunState::products`]. The caller resolves it before the player can leave the shop.
+//!
+//! Only draws that decide something are made. The game also draws for effects on screen from the
+//! same stream, so a seed does not reproduce a whole recorded run.
+
+mod day;
+mod draws;
+pub mod economy;
+mod effects;
+mod encounters;
+mod items;
+mod perks;
+pub mod potions;
+mod rules;
+mod state;
+
+pub use effects::{Discovery, Pending};
+pub use items::{ItemLocation, OwnedItem};
+pub use perks::draw_perk;
+pub use rules::Rules;
+pub use state::{
+    Action, ItemPools, OwnedProduct, Phase, RunError, RunOutcome, RunSetup, RunState, Target,
+};

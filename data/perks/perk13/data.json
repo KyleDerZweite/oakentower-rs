@@ -2,5 +2,33 @@
   "id": "perk13",
   "display_name": "ARCHMAGE",
   "description": "ARCHMAGE is a perk in Oaken Tower. Start with a random common Spellbook. Day 3: Gain a Magic Slot.",
-  "details": "Unlockable | Start | A random common Spellbook | Day 3 | Gain a Magic Slot | Earn the | 10 | th Trophy with only Spells or Magic items in your tower. | Grants | Magic Slot | Conditional"
+  "details": "Unlockable | Start | A random common Spellbook | Day 3 | Gain a Magic Slot | Earn the | 10 | th Trophy with only Spells or Magic items in your tower. | Grants | Magic Slot | Conditional",
+  "start": [
+    {
+      "kind": "random_products",
+      "from": [
+        "items/healing_word",
+        "items/lightning_to_go",
+        "items/snowflakes",
+        "items/wildfire",
+        "items/butterflies",
+        "items/fairytale",
+        "items/dread"
+      ]
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        3
+      ],
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "magic"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

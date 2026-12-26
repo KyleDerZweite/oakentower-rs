@@ -5,14 +5,25 @@
   "seasonal": true,
   "event": "Yuletide",
   "description": "Seasonal encounter appearing on day 9. Choose between Wheel of Fortune (8 gold, +3 gold per spin) or Presents! (Presents will appear in the shop).",
+  "schedule": null,
   "options": [
     {
-      "name": "Wheel of Fortune",
-      "effect": "Price 8 gold. Increases by +3 gold per spin."
+      "locale_key": "nicholas1",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "presents_in_shop"
+        }
+      ]
     },
     {
-      "name": "Presents!",
-      "effect": "Presents will appear in the shop."
+      "locale_key": "nicholas2",
+      "effects": [
+        {
+          "kind": "side_event",
+          "event": "prize_wheel"
+        }
+      ]
     }
   ]
 }

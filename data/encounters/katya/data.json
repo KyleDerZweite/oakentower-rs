@@ -2,5 +2,41 @@
   "id": "katya",
   "display_name": "Katya",
   "first_day": 4,
-  "description": "Katya is an encounter in Oaken Tower, first appearing on day 4. Choose between Take My Spear or Lemons & Limes."
+  "description": "Katya is an encounter in Oaken Tower, first appearing on day 4. Choose between Take My Spear or Lemons & Limes.",
+  "schedule": {
+    "day": 4,
+    "order": 7
+  },
+  "options": [
+    {
+      "locale_key": "katya1",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "refined_spear",
+          "stats": {
+            "damage": 10
+          },
+          "random_types": 5
+        }
+      ]
+    },
+    {
+      "locale_key": "katya2",
+      "effects": [
+        {
+          "kind": "change_target",
+          "any_type": [
+            "Sword",
+            "Dagger",
+            "Axe"
+          ]
+        },
+        {
+          "kind": "side_event",
+          "event": "fruit_game"
+        }
+      ]
+    }
+  ]
 }

@@ -2,5 +2,21 @@
   "id": "perk29",
   "display_name": "ONE TRICK",
   "description": "ONE TRICK is a perk in Oaken Tower. Day 6 and 9: Discover a random item from your most owned type.",
-  "details": "Unlockable | Day 6 & 9 | Discover a random item from your most owned type | Earn the | 10 | th Trophy while only ever buying items from one single pack."
+  "details": "Unlockable | Day 6 & 9 | Discover a random item from your most owned type | Earn the | 10 | th Trophy while only ever buying items from one single pack.",
+  "start": [],
+  "on_days": [
+    {
+      "days": [
+        6,
+        9
+      ],
+      "effects": [
+        {
+          "kind": "discover",
+          "pool": "most_owned_type"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

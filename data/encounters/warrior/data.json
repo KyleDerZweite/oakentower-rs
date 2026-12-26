@@ -2,5 +2,57 @@
   "id": "warrior",
   "display_name": "Warrior",
   "first_day": 4,
-  "description": "Warrior is an encounter in Oaken Tower, first appearing on day 4. Choose between Weapon Loot or Sharpen."
+  "description": "Warrior is an encounter in Oaken Tower, first appearing on day 4. Choose between Weapon Loot or Sharpen.",
+  "schedule": {
+    "day": 4,
+    "order": 1
+  },
+  "options": [
+    {
+      "locale_key": "warrior1",
+      "effects": [
+        {
+          "kind": "change_all",
+          "stats": {
+            "damage": 6
+          },
+          "any_type": [
+            "Spear",
+            "Sword",
+            "Mace",
+            "Spell",
+            "Dagger",
+            "Axe",
+            "Bow"
+          ]
+        }
+      ]
+    },
+    {
+      "locale_key": "warrior2",
+      "effects": [
+        {
+          "kind": "random_products",
+          "from": [
+            "items/bone_club",
+            "items/arcane_mace",
+            "items/paladins_hammer",
+            "items/regular_bow",
+            "items/ruby_knife",
+            "items/moon_knife",
+            "items/sharpsteel",
+            "items/refined_spear",
+            "items/voidspike",
+            "items/silver_lance",
+            "items/chopper",
+            "items/icy_axe",
+            "items/divine_axe",
+            "items/novice_blade",
+            "items/twilights_edge"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
 }

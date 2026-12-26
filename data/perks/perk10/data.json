@@ -2,5 +2,21 @@
   "id": "perk10",
   "display_name": "TREASURE",
   "description": "TREASURE is a perk in Oaken Tower. When reaching level 5: Gain an Epic Chest. Chests contain 4 items instead of 3.",
-  "details": "Unlockable | Lvl 5 | Gain an Epic Chest | Always | Chests contain | 4 | items instead of | 3 | Discover | 50 | items from Epic chests."
+  "details": "Unlockable | Lvl 5 | Gain an Epic Chest | Always | Chests contain | 4 | items instead of | 3 | Discover | 50 | items from Epic chests.",
+  "start": [
+    {
+      "kind": "rule",
+      "rule": "extra_chest_offer"
+    }
+  ],
+  "on_days": [],
+  "on_level": {
+    "level": 5,
+    "effects": [
+      {
+        "kind": "product",
+        "product": "chest/epic"
+      }
+    ]
+  }
 }

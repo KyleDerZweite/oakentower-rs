@@ -1,3 +1,5 @@
+pub mod effects;
+pub mod encounters;
 pub mod error;
 pub mod items;
 pub mod loader;
@@ -7,11 +9,13 @@ pub mod products;
 pub mod slots;
 pub mod status_effects;
 
+pub use effects::{DiscoveryPool, RunEffect, RunRule, RunStat, SideEvent, StatChange};
+pub use encounters::{EncounterDef, EncounterOption, EncounterSchedule, TypedEncounterCatalog};
 pub use error::CatalogError;
 pub use items::TypedItemCatalog;
 pub use loader::{Catalog, resolve_data_dir};
 pub use packs::{PackDef, TypedPackCatalog};
-pub use perks::{PerkDef, TypedPerkCatalog};
+pub use perks::{PerkDays, PerkDef, PerkLevel, TypedPerkCatalog};
 pub use products::{ProductDef, TypedProductCatalog};
 pub use slots::{SlotDef, TypedSlotCatalog};
 pub use status_effects::{CLEANSE_ORDER, cleanse_order};

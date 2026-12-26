@@ -2,5 +2,13 @@
   "id": "perk22",
   "display_name": "GROWTH",
   "description": "GROWTH is a perk in Oaken Tower. Start with a Time Slot.",
-  "details": "Unlockable | Start | A Time Slot | Use Time Tonic | 6 | times. | Grants | Time Slot | Daily effect"
+  "details": "Unlockable | Start | A Time Slot | Use Time Tonic | 6 | times. | Grants | Time Slot | Daily effect",
+  "start": [
+    {
+      "kind": "slot",
+      "slot": "time"
+    }
+  ],
+  "on_days": [],
+  "on_level": null
 }

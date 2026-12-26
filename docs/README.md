@@ -16,6 +16,7 @@
 - [05 · Domain assumptions](internals/05_domain.md)
 - [06 · Item schema](internals/06_item_schema.md)
 - [07 · OakenTower Run Record](internals/07_otrr.md)
+- [10 · Run state and rules](internals/10_run.md)
 
 ## Development
 
