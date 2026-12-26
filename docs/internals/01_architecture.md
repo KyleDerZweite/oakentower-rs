@@ -48,6 +48,10 @@ crates under `crates/`.
 - [`oakentower-run`](../../crates/run): Steps a [whole run](11_run_loop.md)
   through encounters, shops, rewards and fights with one action type and one
   random stream. Builds the fight from the run state and applies its gains.
+- [`oakentower-build`](../../crates/build): Reads and writes the
+  [build codes](13_build_codes.md) that players copy from the game and converts
+  them to the board of a fight. Has no filesystem access and drops the player's
+  profile.
 - [`oakentower-api`](../../crates/api): Stable [JSON contract](12_api.md) for
   websites and bots with standalone shop, loot, health, fight and placement
   modules, saved states, exact chances, batches and all static rules. Does not depend on `oakentower-run`.
