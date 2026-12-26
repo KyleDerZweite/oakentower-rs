@@ -5,13 +5,13 @@ use oakentower_model::ProductRef;
 use oakentower_rng::{Random, draws::shuffle};
 
 use crate::Rules;
-use crate::effects::Context;
+use crate::effects::{Context, Pending};
 use crate::state::{Phase, RunError};
 use oakentower_catalog::RunRule;
 
 /// Encounter that brings the player back once after the last life.
 const REVIVER: &str = "miriel";
-/// Day the fountain gives Holy Water, which the player cannot refuse. No character appears.
+/// Day the fountain gives Holy Water. No character appears.
 const FOUNTAIN_DAY: u16 = 14;
 /// Days with a single encounter, which is not drawn.
 const FIXED_DAYS: [u16; 4] = [3, 8, 11, 18];
@@ -33,7 +33,8 @@ impl<R: Random> Context<'_, R> {
     /// current day.
     pub fn offer_encounters(&mut self, day: u16) {
         if day == FOUNTAIN_DAY {
-            self.state.add_product(ProductRef::potion("holy_water"));
+            let water = ProductRef::potion("holy_water");
+            self.state.pending.push(Pending::Fountain(water));
         }
         if day == 18 && !self.state.shady_dealer {
             return;

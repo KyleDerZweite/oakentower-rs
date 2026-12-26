@@ -196,8 +196,8 @@ mod tests {
         fn new() -> Self {
             let raw = Catalog::load_default().expect("load catalog");
             let catalog = ShopCatalog::from_catalog(&raw).expect("shop catalog");
-            let pools = RunPools::new(&catalog, &PACKS, false).expect("run pools");
-            assert_eq!(pools.items().iter().map(Vec::len).sum::<usize>(), 117);
+            let pools = RunPools::new(&catalog.pools, &PACKS, false).expect("run pools");
+            assert_eq!(pools.items.iter().map(Vec::len).sum::<usize>(), 117);
             let owned = vec![OwnedItem {
                 item: "hook".into(),
                 star: 1,
@@ -373,7 +373,7 @@ mod tests {
                 for offer in open(&mut rng, &ctx).offers() {
                     let rarity = setup
                         .pools
-                        .items()
+                        .items
                         .iter()
                         .position(|p| p.contains(&offer.product));
                     counts[rarity.expect("item of the run")] += 1;
@@ -451,6 +451,46 @@ mod tests {
     }
 
     #[test]
+    fn buying_a_potion_returns_all_offers_if_one_is_frozen() {
+        let setup = Setup::new();
+        let ctx = setup.ctx(3, 9, ShopModifiers::default());
+        let mut plain = open(&mut Seeded(1), &ctx);
+        plain.clear_for_reroll(false);
+        // The first offer of this Lucky Shop is a potion.
+        plain
+            .restock(
+                &mut Seeded(13),
+                &ctx,
+                &mut TypeReads::complete(),
+                Some(13),
+                None,
+            )
+            .expect("restock");
+        let products = |shop: &Shop, places: &[usize]| {
+            let offers = places.iter().map(|i| shop.offers()[*i].product.clone());
+            offers.collect::<Vec<_>>()
+        };
+
+        let mut shop = plain.clone();
+        shop.set_frozen(4, true);
+        let rest = products(&shop, &[1, 2, 3, 4, 5, 6]);
+        shop.buy(0).expect("potion");
+        assert_eq!(shop.frozen(), rest);
+        assert_eq!(shop.offers().iter().filter(|o| o.frozen).count(), 1);
+
+        let mut shop = plain.clone();
+        shop.buy(0).expect("potion");
+        assert!(shop.frozen().is_empty());
+
+        let mut shop = plain;
+        shop.set_frozen(4, true);
+        shop.set_frozen(5, true);
+        let kept = products(&shop, &[5]);
+        shop.buy(4).expect("item");
+        assert_eq!(shop.frozen(), kept);
+    }
+
+    #[test]
     fn mass_production_repeats_one_item_for_three_shops() {
         let setup = Setup::new();
         let modifiers = ShopModifiers {
@@ -473,17 +513,16 @@ mod tests {
     }
 
     #[test]
-    fn flash_sale_halves_the_first_shop_of_its_days() {
+    fn flash_sale_halves_the_shop_until_a_reroll() {
         let setup = Setup::new();
-        let modifiers = ShopModifiers {
-            flash_sale: true,
-            ..Default::default()
-        };
-        for day in 1..=12 {
-            let ctx = setup.ctx(4, day, modifiers);
-            let mut rng = Seeded(u64::from(day));
+        for sale in [false, true] {
+            let modifiers = ShopModifiers {
+                flash_sale: sale,
+                ..Default::default()
+            };
+            let ctx = setup.ctx(4, 9, modifiers);
+            let mut rng = Seeded(9);
             let mut shop = open(&mut rng, &ctx);
-            let sale = [3, 8, 11].contains(&day);
             for offer in shop.offers() {
                 let full = setup.catalog.product(&offer.product).unwrap().price;
                 let price = if sale {
@@ -491,7 +530,7 @@ mod tests {
                 } else {
                     full
                 };
-                assert_eq!((offer.on_sale, offer.price), (sale, price), "day {day}");
+                assert_eq!((offer.on_sale, offer.price), (sale, price));
             }
             reroll(&mut shop, &mut rng, &ctx, &mut RerollCredits::default(), 0);
             assert!(shop.offers().iter().all(|o| !o.on_sale));
@@ -551,10 +590,6 @@ mod tests {
                 let mut rng = Seeded(u64::from(def.number));
                 let reads = &mut TypeReads::complete();
                 let result = shop.restock(&mut rng, &ctx, reads, Some(def.number), None);
-                if def.number == 26 {
-                    assert!(matches!(result, Err(ShopError::UnknownRule(_))));
-                    continue;
-                }
                 result.unwrap_or_else(|err| panic!("{}: {err}", def.id));
                 assert_eq!(shop.offers().len(), ctx.shop_size(), "{}", def.id);
 
@@ -584,6 +619,7 @@ mod tests {
                     };
                     assert!(place >= special || fits, "{}: {product}", def.id);
                     assert_eq!(offer.bonus, def.bonus);
+                    assert_eq!(offer.copies, if def.number == 26 { 3 } else { 1 });
                 }
                 let free = shop.offers().iter().filter(|o| o.price == 0.0).count();
                 let on_sale = shop.offers().iter().filter(|o| o.on_sale).count();

@@ -1,7 +1,7 @@
 use crate::lucky::{Stock, create_offers};
 use crate::offer::{create_offer, roll_one_item};
 use crate::{Offer, ShopContext, ShopError, TypeReads};
-use oakentower_model::ProductRef;
+use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::Random;
 
 const BASE_REROLL_PRICE: f64 = 3.0;
@@ -39,7 +39,7 @@ impl Shop {
             rerolls: 0,
             paid_rerolls: 0,
         };
-        let flash_sale = ctx.modifiers.flash_sale && matches!(ctx.day, 3 | 8 | 11);
+        let flash_sale = ctx.modifiers.flash_sale;
         let repeated = if shop.repeats_one_item(ctx) {
             // The repeated item also takes the places of frozen offers.
             frozen.clear();
@@ -88,10 +88,16 @@ impl Shop {
     }
 
     /// Takes an offer out of the shop. Its `price` is what the player pays.
+    ///
+    /// While any offer is frozen, buying a potion or candy makes all remaining
+    /// offers return on the next day. The game does this without freezing them.
     pub fn buy(&mut self, index: usize) -> Option<Offer> {
         let place = self.offers.iter().position(|o| o.index == index)?;
         let offer = self.offers.remove(place);
-        if offer.frozen {
+        let potion = matches!(offer.product.kind, ProductKind::Potion | ProductKind::Candy);
+        if potion && !self.frozen.is_empty() {
+            self.frozen = self.offers.iter().map(|o| o.product.clone()).collect();
+        } else if offer.frozen {
             self.release(&offer.product);
         }
         Some(offer)

@@ -10,6 +10,8 @@ pub struct Offer {
     pub index: usize,
     pub product: ProductRef,
     pub star: u8,
+    /// Copies the player gets for one `price`. Three of them merge into an item with 1 star.
+    pub copies: u8,
     pub price: f64,
     pub on_sale: bool,
     pub frozen: bool,
@@ -31,7 +33,7 @@ pub struct ShopModifiers {
     pub eight_offers: bool,
     /// Mass Production perk: the first three shops of day 3 repeat one item.
     pub mass_production: bool,
-    /// Flash Sale perk: the first shop of days 3, 8 and 11 is on sale.
+    /// Flash Sale perk: the shop opens on sale. Set it from days 3, 8 and 11 until any reroll.
     pub flash_sale: bool,
     /// Salesman contract: every offer is on sale with a chance of 1 in 4.
     pub salesman: bool,
@@ -225,6 +227,7 @@ pub(crate) fn create_offer(
         index,
         product,
         star: 0,
+        copies: 1,
         price,
         on_sale: false,
         frozen: false,

@@ -19,7 +19,9 @@ pub(super) fn grant_combat_gold(state: &mut CombatState, owner: Side, amount: f6
     if amount <= 0.0 {
         return;
     }
-    for it in &mut state.tower_mut(owner).items {
+    let tower = state.tower_mut(owner);
+    tower.gold_gain += amount;
+    for it in &mut tower.items {
         if it.active && it.slug == "cutlass" {
             let mult = match it.tier {
                 0 => 2.0,

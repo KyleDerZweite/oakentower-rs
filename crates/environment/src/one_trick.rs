@@ -40,10 +40,10 @@ impl<R: Random> Context<'_, R> {
     /// Items of the Type that most owned items have, from Common to Legendary.
     ///
     /// The draw between tied Types takes 2 words, also with a single winner. Without any
-    /// thematic Type, nothing is drawn and the neutral items are used.
+    /// thematic Type, nothing is drawn and the neutral items of solo runs are used.
     pub fn most_owned_type_items(&mut self) -> Vec<ProductRef> {
         let types = self.state.most_owned_types(self.rules);
-        let pools = &self.rules.pools;
+        let pools = &self.rules.shop_pools;
         let items = if types.is_empty() {
             &pools.neutral
         } else {

@@ -43,6 +43,8 @@ pub enum Pending {
     TakeOffer {
         copies: u8,
     },
+    /// The player takes this product for free on day 14 and cannot refuse it.
+    Fountain(ProductRef),
     /// The player cuts fruit until [`Action::FinishFruitGame`](crate::Action::FinishFruitGame).
     FruitGame,
     /// The player can spin the wheel for this much gold, or leave it.
@@ -156,7 +158,7 @@ impl<R: Random> Context<'_, R> {
                 self.state.owned_mut(target)?.wished = true;
             }
             RunEffect::AddToPool { item, count } => {
-                self.state.pools.add(item, *count, self.rules)?;
+                self.state.add_to_pool(item, *count, self.rules)?;
             }
             RunEffect::ChooseBlessing { cost } => {
                 self.state.pay(i64::from(*cost))?;
@@ -276,8 +278,8 @@ impl<R: Random> Context<'_, R> {
         locked: bool,
     ) -> Result<(), RunError> {
         let mut pool = match pool {
-            DiscoveryPool::RareItems => self.state.pools.rare.clone(),
-            DiscoveryPool::LegendaryItems => self.state.pools.legendary.clone(),
+            DiscoveryPool::RareItems => self.state.pools.items[1].clone(),
+            DiscoveryPool::LegendaryItems => self.state.pools.items[3].clone(),
             DiscoveryPool::RegularPotions => {
                 let ids = PotionPool::Regular.potions(&self.state.packs);
                 ids.into_iter().map(ProductRef::potion).collect()
@@ -301,13 +303,13 @@ impl<R: Random> Context<'_, R> {
     pub fn open(&mut self, id: u64) -> Result<(), RunError> {
         let product = self.state.take_product(id)?;
         let packs: Vec<&str> = self.state.packs.iter().map(String::as_str).collect();
-        let pools = &self.state.pools;
+        let [common, rare, epic, legendary] = &self.state.pools.items;
         let context = OpenContext {
             pools: RarityPools {
-                common: &pools.common,
-                rare: &pools.rare,
-                epic: &pools.epic,
-                legendary: &pools.legendary,
+                common,
+                rare,
+                epic,
+                legendary,
             },
             active_packs: &packs,
             treasure_perk: self.state.has_rule(RunRule::ExtraChestOffer),
@@ -348,7 +350,7 @@ impl<R: Random> Context<'_, R> {
             return self.gain_product(&product);
         }
         if reward.joins_pool {
-            self.state.pools.epic.push(product.clone());
+            self.state.pools.items[2].push(product.clone());
         }
         if reward.locked {
             let id = self.state.add_item(&product.id, 0, self.rules)?;
@@ -378,6 +380,22 @@ impl RunState {
         self.next_id += 1;
         self.products.push(OwnedProduct { id, product });
         id
+    }
+
+    /// Adds copies of an item to the item pools.
+    pub(crate) fn add_to_pool(
+        &mut self,
+        item: &str,
+        count: u8,
+        rules: &Rules,
+    ) -> Result<(), RunError> {
+        let def = rules.items.get(item);
+        let def = def.ok_or_else(|| RunError::UnknownRecord(item.to_owned()))?;
+        if self.pools.add_copies(item, &def.rarity, count) {
+            Ok(())
+        } else {
+            Err(RunError::InvalidTarget)
+        }
     }
 
     /// Gives the next free slot a bonus. Nothing happens if no slot is free.

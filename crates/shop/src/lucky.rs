@@ -74,9 +74,6 @@ impl<'a> Stock<'a> {
         let Some(shop) = shop else {
             return Ok(repeated.map_or(Self::Regular, Self::Same));
         };
-        if shop.star > 0 {
-            return Err(ShopError::UnknownRule("prices of the 1-Star shop"));
-        }
         if shop.number == PRESENT_SHOP {
             let item = roll_one_item(rng, ctx, false)?;
             repeated = repeated.map(|_| item);
@@ -183,7 +180,10 @@ fn shuffled_last(
     products.pop().ok_or(ShopError::EmptyPool(pool))
 }
 
-fn random_potion(rng: &mut impl Random, ctx: &ShopContext) -> Result<ProductRef, ShopError> {
+pub(crate) fn random_potion(
+    rng: &mut impl Random,
+    ctx: &ShopContext,
+) -> Result<ProductRef, ShopError> {
     if draws::int_range(rng, 1, 500) == 500 {
         return Ok(ProductRef::potion("crownforge_brew"));
     }
@@ -216,7 +216,7 @@ pub(crate) fn create_offers(
     .collect()
 }
 
-/// Applies the sale to all offers and the stat bonus to those after the `kept` ones.
+/// Applies the sale to all offers, and the copies and the stat bonus to those after the `kept` ones.
 pub(crate) fn apply_effects(
     rng: &mut impl Random,
     shop: &LuckyShopDef,
@@ -236,6 +236,7 @@ pub(crate) fn apply_effects(
         None => {}
     }
     for offer in &mut offers[kept..] {
+        offer.copies = shop.copies;
         offer.bonus.clone_from(&shop.bonus);
     }
 }

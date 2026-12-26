@@ -108,7 +108,7 @@ Each encounter has a `schedule` and two `options` in
 | 8 | Cleric |
 | 9 | 2 of 7 |
 | 11 | Bishop |
-| 14 | A fountain that gives Holy Water. The player cannot refuse it |
+| 14 | A fountain that gives Holy Water |
 | 18 | Shady Dealer, in a ranked run that goes on as an endless run |
 
 A drawn day mixes its list, which takes 16 words per encounter, and takes from
@@ -144,13 +144,20 @@ Only these effects act during a fight. All others change the tower before it.
 | `heal_can_crit` | Chosen |
 | `shield_can_crit` | Turtle |
 | `fight_shield` | Heavy Armor |
-| `deep_freeze` | Deep Freeze |
 | `shock_damage` | Electric, Thunder Potion |
 
 Chests, presents and discoveries put their offers into `RunState::pending`. The
 player takes one of them. Rare Find, Foreshadowing and Refreshments offer three
 entries of a pool, which takes 16 words per entry. Effects that need the shop
 wait there too, and the player cannot leave the shop before they are resolved.
+[`oakentower-run`](11_run_loop.md) resolves them together with the shop.
+
+The Holy Water of the fountain cannot be refused. The shop opens only after the
+player took it.
+
+Two items are implemented differently from their text. A Wicked Staff with 2 stars gains 15 damage
+per potion, not 20. A Candle gives 3, 6 or 12 damage per wax with 0 to 2 stars,
+not 2, 4 or 8.
 
 ### One Trick
 
@@ -173,6 +180,8 @@ empty place stays in the draw and gives a run without a perk.
 ## Side events
 
 The outcome of two events depends on the player, so the caller passes it in.
+`Run::legal_actions` lists the possible prizes and an empty fruit game. These are
+not choices of the player.
 
 | Event | Rule | Actions |
 | --- | --- | --- |
@@ -197,8 +206,12 @@ Two other options change nothing in the run:
 ## Passing
 
 Only Duos has a pass, and every item that reacts to it only appears in Duos. A
-solo run never needs these rules, so there is no action for them. A pass changes
-all owned items, on the tower and in the inventory, in this order:
+solo run never needs these rules. There is no action for them, so a run with
+`RunSetup::duos` leaves them out.
+
+A pass costs 3 gold. After the third paid pass of a day, each one costs 2 more
+than the one before. A pass changes items on the tower and in the inventory, in
+this order:
 
 | Item | 0 stars | 1 star | 2 stars | 3 stars |
 | --- | --- | --- | --- | --- |
@@ -211,10 +224,6 @@ The damage of all Whetstones is added up and goes to every owned item. A Glass
 Knife triggers passes when it is gained. No other effect at the end of the shop
 was found.
 
-Two items are implemented differently from their text. A Wicked Staff with 2 stars gains 15 damage
-per potion, not 20. A Candle gives 3, 6 or 12 damage per wax with 0 to 2 stars,
-not 2, 4 or 8.
-
 ## Unknown
 
 - The chance of each prize of the wheel. It depends on how the wheel comes to a
@@ -223,8 +232,6 @@ not 2, 4 or 8.
 - Whether the first copies in the list of items are the oldest. A recorded merge
   with more copies than needed, all with different stats, would show it.
 - Whether a Glass Knife triggers its passes again after a merge.
-- The order of the item pools at the start of a run. The caller passes them in
-  `RunSetup::pools`.
 
 The game also draws from the same random stream for effects on screen. These
 draws are left out, so a seed does not reproduce a whole recorded run.

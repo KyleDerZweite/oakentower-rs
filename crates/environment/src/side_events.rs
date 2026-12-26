@@ -38,6 +38,22 @@ pub enum WheelPrize {
     Multicast,
 }
 
+impl WheelPrize {
+    pub const ALL: [Self; 11] = [
+        Self::LeftoverPackages,
+        Self::PotionOfAppearance,
+        Self::Ink,
+        Self::TimeTonics,
+        Self::Gold,
+        Self::SpecialPresent,
+        Self::Jungleblood,
+        Self::Damage,
+        Self::RainbowPotion,
+        Self::Avatar,
+        Self::Multicast,
+    ];
+}
+
 impl From<SideEvent> for Pending {
     fn from(event: SideEvent) -> Self {
         match event {

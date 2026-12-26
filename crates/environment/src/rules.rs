@@ -12,7 +12,7 @@ pub struct Rules {
     pub presents: TypedPresentCatalog,
     pub encounters: TypedEncounterCatalog,
     pub perks: TypedPerkCatalog,
-    pub pools: TypedShopPools,
+    pub shop_pools: TypedShopPools,
 }
 
 impl Rules {
@@ -24,7 +24,7 @@ impl Rules {
             presents: TypedPresentCatalog::from_catalog(catalog)?,
             encounters: TypedEncounterCatalog::from_catalog(catalog)?,
             perks: TypedPerkCatalog::from_catalog(catalog)?,
-            pools: TypedShopPools::from_catalog(catalog)?,
+            shop_pools: TypedShopPools::from_catalog(catalog)?,
         })
     }
 }
