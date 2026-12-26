@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 2,
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 18.133333333333333,
+  "player": {
+    "start_hp": 916.0,
+    "end_hp": 152.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 3,
+    "perks": [
+      "perk8"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "slug": "twilights_edge",
+          "tier": 1,
+          "cooldown": 4.9,
+          "damage": 52.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1
+      },
+      {
+        "slot_index": 2
+      },
+      {
+        "slot_index": 3
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 500.0,
+    "end_hp": -1.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 1,
+    "perks": [
+      "perk29"
+    ],
+    "slots": [
+      {
+        "slot_index": 0
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "slug": "silver_lance",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "slug": "silver_lance",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "slug": "draconic_spear",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 12.0,
+          "crit_percent": 15.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

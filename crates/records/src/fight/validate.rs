@@ -33,7 +33,12 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
     validate_frame_times(&record.initial.frame_times, &mut issues);
     validate_prng("initial.prng", &record.initial.prng, &mut issues);
     validate_board("initial.player", &record.initial.player, &mut issues);
-    validate_board("initial.opponent", &record.initial.opponent, &mut issues);
+    crate::board::validate_board_with_hp_rule(
+        "initial.opponent",
+        &record.initial.opponent,
+        record.initial.is_oak(),
+        &mut issues,
+    );
 
     let instance_ids = validate_instance_ids(record, &mut issues);
     validate_ticks(&record.ticks, &instance_ids, &mut issues);

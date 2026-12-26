@@ -3,6 +3,7 @@
   "display_name": "Green Present",
   "locale_key": "green_present",
   "price": 25,
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
   "text": "Contains something green.",
@@ -19,7 +20,7 @@
     { "kind": "item", "id": "emerald_sword" },
     { "kind": "item", "id": "modern_archery" },
     { "kind": "item", "id": "razorleaf" },
-    { "kind": "candy", "display_name": "Mint Drop", "id": "health_candy" },
+    { "kind": "candy", "id": "candy_mint_drop" },
     { "kind": "item", "id": "frog_idol" },
     { "kind": "item", "id": "lily_pad_charm" }
   ]
