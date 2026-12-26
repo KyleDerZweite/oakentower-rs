@@ -42,7 +42,7 @@ omitted or set to `null` (never guessed):
 | Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `start_shield`, `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
 | Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `stat`, `item`, `stats` |
 | Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `instance_id`, `granted_tags`, `cooldown`, `damage`, `crit_percent`, `buy_price`, `rotation` (`"up"` \| `"right"` \| `"down"` \| `"left"`), `debuffs` |
-| Post-fight item `stats` | N/A | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
+| Post-fight item `stats` | N/A | `triggers`, `total_damage`, `total_shield`, `total_heal` |
 
 ## Example
 
@@ -157,6 +157,7 @@ stats when converting a parsed `FightObservation` into a `FightRecord`:
 - `verify_observation_file()` / `verify_observation()` run the simulator with
   the supplied `SimConfig` (including its `strict_unavailable` setting) and
   diff the observed `FinalState` (`end_hp`, and optional `end_shield` /
-  `winner`) against the simulated outcome. `duration_sec` is not verified.
-- Post-fight item `stats` become `FinalState.items`. They are not verified yet.
+  `winner` / item `stats`) against the simulated outcome. `duration_sec` is not verified.
+- Post-fight item `stats` become `FinalState.items`. The [totals](02_otfr.md#final-state)
+  are compared for every item that has them.
 - `events` stays `Unavailable`, and there are no tick samples or frame times.
