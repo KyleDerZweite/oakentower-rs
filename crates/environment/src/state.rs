@@ -357,9 +357,10 @@ impl RunState {
         &mut self,
         action: Action,
         rules: &Rules,
-        rng: &mut impl Random,
+        rng: &mut (impl Random + Clone),
     ) -> Result<(), RunError> {
         let mut next = self.clone();
+        let mut stream = rng.clone();
         next.check_phase(&action)?;
         match action {
             Action::SellProduct { product } => next.sell_product(product, rules)?,
@@ -394,13 +395,14 @@ impl RunState {
                 let mut context = Context {
                     state: &mut next,
                     rules,
-                    rng,
+                    rng: &mut stream,
                     merge_chests: true,
                 };
                 context.act(action)?;
             }
         }
         *self = next;
+        *rng = stream;
         Ok(())
     }
 

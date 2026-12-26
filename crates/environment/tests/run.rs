@@ -1263,3 +1263,22 @@ fn perks_let_the_player_discover_products() {
     foresight.next_day(true);
     foresight.act(Action::Place { item, slot: 0 }).unwrap();
 }
+
+#[test]
+fn an_error_after_a_draw_restores_the_stream() {
+    let mut game = Game::new(None);
+    let item = game.add("goblet", 0);
+    game.state.slots[0] = SlotKind::Wild;
+    game.act(Action::Place { item, slot: 0 }).expect("place");
+    let unknown = vec![ProductRef::item("not_an_item")];
+    game.state.pools.common = unknown.clone();
+    game.state.pools.rare = unknown.clone();
+    game.state.pools.epic = unknown.clone();
+    game.state.pools.legendary = unknown;
+    game.state.phase = Phase::Fight;
+    // The Wild Slot rolls a rarity and an item before it looks up the record.
+    game.refuse(
+        Action::FinishFight { won: true },
+        RunError::UnknownRecord("not_an_item".to_owned()),
+    );
+}
