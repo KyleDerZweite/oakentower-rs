@@ -8,6 +8,7 @@ mod lucky;
 mod offer;
 mod pools;
 mod reroll;
+mod rules;
 mod shop;
 mod type_reads;
 
@@ -15,6 +16,7 @@ pub use error::ShopError;
 pub use offer::{Offer, OwnedItem, ShopContext, ShopModifiers};
 pub use pools::{RunPools, ShopCatalog};
 pub use reroll::{RerollCredits, RerollResult};
+pub use rules::{RULES, Rule};
 pub use shop::Shop;
 pub use type_reads::TypeReads;
 
