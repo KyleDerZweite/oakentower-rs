@@ -6,15 +6,14 @@ use oakentower_rng::{Random, draws::shuffle};
 
 use crate::Rules;
 use crate::effects::{Context, Pending};
-use crate::state::{Phase, RunError};
+use crate::state::{Phase, RunError, RunState};
 use oakentower_catalog::RunRule;
 
 /// Encounter that brings the player back once after the last life.
 const REVIVER: &str = "miriel";
 /// Day the fountain gives Holy Water. No character appears.
 const FOUNTAIN_DAY: u16 = 14;
-/// Days with a single encounter, which is not drawn.
-const FIXED_DAYS: [u16; 4] = [3, 8, 11, 18];
+const SHADY_DEALER_DAY: u16 = 18;
 
 impl Rules {
     pub(crate) fn blessings(&self) -> Result<&[EncounterOption], RunError> {
@@ -26,35 +25,74 @@ impl Rules {
     }
 }
 
+/// What a day offers before anything is drawn.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct EncounterDay {
+    /// Encounters of the day in the order the draw starts with.
+    pub pool: Vec<String>,
+    /// How many of them the player sees.
+    pub offered: usize,
+    /// Product of the fountain, which the player cannot refuse.
+    pub fountain: Option<ProductRef>,
+}
+
+impl EncounterDay {
+    /// Picks the offered encounters with 16 words for each one in the pool. Nothing is drawn if
+    /// the player sees all of them.
+    pub fn draw(mut self, rng: &mut impl Random) -> Vec<String> {
+        if self.offered < self.pool.len() {
+            shuffle(rng, &mut self.pool);
+            self.pool.reverse();
+            self.pool.truncate(self.offered);
+        }
+        self.pool
+    }
+}
+
+impl RunState {
+    /// What the current day offers at its start: the revival if no lives are left, otherwise the
+    /// encounters of the schedule. After a revival the whole schedule comes one day later.
+    pub fn encounter_day(&self, rules: &Rules) -> EncounterDay {
+        if self.lives == 0 && !self.revived {
+            return EncounterDay {
+                pool: vec![REVIVER.to_owned()],
+                offered: 1,
+                fountain: None,
+            };
+        }
+        self.scheduled(self.day.saturating_sub(self.revived.into()), rules)
+    }
+
+    fn scheduled(&self, day: u16, rules: &Rules) -> EncounterDay {
+        let mut pool = rules.encounters.on_day(day);
+        if day == SHADY_DEALER_DAY && !self.shady_dealer {
+            pool.clear();
+        }
+        let count = match self.has_rule(RunRule::ThirdEncounterOption) {
+            true => 3,
+            false => 2,
+        };
+        EncounterDay {
+            offered: count.min(pool.len()),
+            pool: pool.into_iter().map(|def| def.id.clone()).collect(),
+            fountain: (day == FOUNTAIN_DAY).then(|| ProductRef::potion("holy_water")),
+        }
+    }
+}
+
 impl<R: Random> Context<'_, R> {
     /// Offers the encounters of the day, if it has any.
     ///
     /// After a revival the whole schedule comes one day later, so `day` is one less than the
     /// current day.
     pub fn offer_encounters(&mut self, day: u16) {
-        if day == FOUNTAIN_DAY {
-            let water = ProductRef::potion("holy_water");
-            self.state.pending.push(Pending::Fountain(water));
+        let today = self.state.scheduled(day, self.rules);
+        let fountain = today.fountain.clone();
+        self.state.pending.extend(fountain.map(Pending::Fountain));
+        if !today.pool.is_empty() {
+            let offered = today.draw(self.rng);
+            self.state.phase = Phase::Encounter { offered };
         }
-        if day == 18 && !self.state.shady_dealer {
-            return;
-        }
-        let pool = self.rules.encounters.on_day(day);
-        let mut offered: Vec<String> = pool.into_iter().map(|def| def.id.clone()).collect();
-        if offered.is_empty() {
-            return;
-        }
-        if !FIXED_DAYS.contains(&day) {
-            let count = if self.state.has_rule(RunRule::ThirdEncounterOption) {
-                3
-            } else {
-                2
-            };
-            shuffle(self.rng, &mut offered);
-            offered.reverse();
-            offered.truncate(count);
-        }
-        self.state.phase = Phase::Encounter { offered };
     }
 
     /// Offers a revival instead of the encounters of the day.

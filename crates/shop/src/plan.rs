@@ -27,11 +27,9 @@ impl ShopPlan {
         while plan.days + plan.rerolls < shops {
             plan.days += 1;
             let mut shop = Shop::empty(modifiers);
-            let left = shops - plan.days - plan.rerolls;
-            for _ in 0..rerolls_per_day.min(left) {
-                plan.gold += shop.pay_reroll(&mut credits).0;
-                plan.rerolls += 1;
-            }
+            let rerolls = rerolls_per_day.min(shops - plan.days - plan.rerolls);
+            plan.gold += shop.pay_rerolls(&mut credits, rerolls);
+            plan.rerolls += rerolls;
         }
         plan
     }

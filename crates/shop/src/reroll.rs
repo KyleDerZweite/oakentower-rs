@@ -104,6 +104,12 @@ impl Shop {
         Ok((result, repeated))
     }
 
+    /// Pays for `count` rerolls without new offers. Returns the gold they cost.
+    pub fn pay_rerolls(&mut self, credits: &mut RerollCredits, count: u32) -> f64 {
+        self.rerolls += count;
+        (0..count).map(|_| self.pay_reroll(credits).0).sum()
+    }
+
     /// Uses up the credits of a reroll. Returns its price and whether the next one costs more.
     pub(crate) fn pay_reroll(&mut self, credits: &mut RerollCredits) -> (f64, bool) {
         let paid = self.reroll_price(credits);

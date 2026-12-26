@@ -7,10 +7,12 @@ publish.workspace = true
 
 [dependencies]
 oakentower-catalog.workspace = true
+oakentower-combat.workspace = true
 oakentower-environment.workspace = true
 oakentower-model.workspace = true
 oakentower-rewards.workspace = true
 oakentower-rng.workspace = true
+oakentower-run.workspace = true
 oakentower-shop.workspace = true
 serde.workspace = true
 serde_json.workspace = true

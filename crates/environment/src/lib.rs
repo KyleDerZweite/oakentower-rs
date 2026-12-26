@@ -26,6 +26,7 @@ mod side_events;
 mod state;
 
 pub use effects::{Pending, Reward};
+pub use encounters::EncounterDay;
 pub use items::OwnedItem;
 pub use perks::draw_perk;
 pub use purchase::Purchase;

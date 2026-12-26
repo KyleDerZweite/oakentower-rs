@@ -239,6 +239,7 @@ pub struct RunState {
     pub candies_used: u32,
 
     pub packs: Vec<String>,
+    pub duos: bool,
     /// Items that shops, chests and random draws can give.
     pub pools: RunPools,
     pub perk: Option<String>,
@@ -293,6 +294,7 @@ impl RunState {
             daily_max_hp: 0,
             candies_used: 0,
             packs: setup.packs,
+            duos: setup.duos,
             pools,
             perk: setup.perk,
             endless: setup.endless,

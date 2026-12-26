@@ -17,6 +17,7 @@ oakentower-model = { path = "crates/model" }
 oakentower-records = { path = "crates/records" }
 oakentower-rewards = { path = "crates/rewards" }
 oakentower-rng = { path = "crates/rng" }
+oakentower-run = { path = "crates/run" }
 oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }
 # Without `float_roundtrip`, a saved number can change in its last digit when it is read back.
