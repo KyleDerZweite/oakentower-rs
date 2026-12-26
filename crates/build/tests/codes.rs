@@ -515,6 +515,30 @@ fn unknown_parts_are_reported() {
 }
 
 #[test]
+fn unclear_names_and_slot_ages_warn() {
+    let mut build = build("09[0]");
+    assert_eq!(decode(&encode(&build, DATE).unwrap()).unwrap().warnings, []);
+    build.items.get_mut(&0).unwrap().slug = "mug_of_bock".to_owned();
+    build.choices.insert(4, "warrior2".to_owned());
+    build.slots[2] = SlotKind::Damage;
+    build.slots[5] = SlotKind::Shield;
+    let decoded = decode(&encode(&build, DATE).unwrap()).unwrap();
+    assert_eq!(decoded.build, build);
+    let mut unconfirmed = Vec::new();
+    let mut slots = Vec::new();
+    for warning in &decoded.warnings {
+        match warning {
+            Warning::UnconfirmedName { field, .. } => unconfirmed.push(field.as_str()),
+            Warning::UnknownSlotAge { slot } => slots.push(*slot),
+            other => panic!("{other:?}"),
+        }
+    }
+    unconfirmed.sort_unstable();
+    assert_eq!(unconfirmed, ["1.item", "encounters.4"]);
+    assert_eq!(slots, [3, 6]);
+}
+
+#[test]
 fn an_unknown_item_is_an_error_with_its_name() {
     let error = decode(&edited("10[2]", |f| f["2"]["item"] = json!("new_thing"))).unwrap_err();
     let expected = DecodeError::UnknownItem {
@@ -527,7 +551,8 @@ fn an_unknown_item_is_an_error_with_its_name() {
 
 #[test]
 fn values_that_no_build_can_have_are_errors() {
-    let cases: [(&str, fn(&mut Value)); 10] = [
+    type Change = fn(&mut Value);
+    let cases: [(&str, Change); 10] = [
         ("1.triple", |f| f["1"]["triple"] = json!("4")),
         ("1.rotation", |f| f["1"]["rotation"] = json!("0.5")),
         ("1.slot", |f| f["1"]["slot"] = json!("2")),
@@ -613,6 +638,10 @@ fn builds_that_have_no_code_are_rejected() {
     );
     let endless = |b: &mut Build| b.items.get_mut(&0).unwrap().stats.damage = Some(f64::INFINITY);
     assert_eq!(error(endless), invalid("1.damage"));
+    let twelve = |b: &mut Build| {
+        b.items.get_mut(&0).unwrap().granted_types = vec!["Storm".to_owned(); 12];
+    };
+    assert_eq!(error(twelve), invalid("1.type12"));
     let seventh = |b: &mut Build| drop(b.items.insert(6, BuildItem::default()));
     assert_eq!(error(seventh), invalid("7"));
     let unknown = |b: &mut Build| b.items.get_mut(&0).unwrap().slug = "no_item".to_owned();

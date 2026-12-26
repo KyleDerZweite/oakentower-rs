@@ -48,6 +48,10 @@ crates under `crates/`.
 - [`oakentower-run`](../../crates/run): Steps a [whole run](11_run_loop.md)
   through encounters, shops, rewards and fights with one action type and one
   random stream. Builds the fight from the run state and applies its gains.
+- [`oakentower-build`](../../crates/build): Reads and writes the
+  [build codes](13_build_codes.md) that players copy from the game and converts
+  them to the board of a fight. Has no filesystem access and drops the player's
+  profile.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
