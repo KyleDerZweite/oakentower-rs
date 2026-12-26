@@ -4,3 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+
+[dependencies]
+oakentower-catalog.workspace = true
+oakentower-model.workspace = true
+oakentower-rng.workspace = true

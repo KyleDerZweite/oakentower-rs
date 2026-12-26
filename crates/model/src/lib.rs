@@ -1,6 +1,7 @@
 pub mod board;
 pub mod identifiers;
 pub mod item;
+pub mod product;
 pub mod rotation;
 pub mod slot;
 pub mod stats;
@@ -8,6 +9,7 @@ pub mod stats;
 pub use board::BoardSlot;
 pub use identifiers::{ActivationPriority, Team};
 pub use item::{DamageType, ItemDef, ProjectileDescriptor, SpriteBBox};
+pub use product::{ProductKind, ProductRef};
 pub use rotation::Rotation;
 pub use slot::{
     SLOT_COLUMNS, SLOT_COUNT, SLOT_ROWS, SlotKind, adjacent_slot, slot_grid_position,

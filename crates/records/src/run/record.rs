@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use oakentower_model::Rotation;
+use oakentower_model::{ProductKind, Rotation};
 
 use crate::board::{BoardSnapshot, EncounterChoice, NumericTag, PrngSnapshot, SlotSnapshot};
 use crate::check::Issue;
@@ -119,6 +119,19 @@ record_enum!(RunItemKind {
     4 => Present {},
     5 => Slot {},
 });
+
+impl From<ProductKind> for RunItemKind {
+    fn from(kind: ProductKind) -> Self {
+        match kind {
+            ProductKind::Item => Self::Item,
+            ProductKind::Potion => Self::Potion,
+            ProductKind::Candy => Self::Candy,
+            ProductKind::Chest => Self::Chest,
+            ProductKind::Present => Self::Present,
+            ProductKind::Slot => Self::Slot,
+        }
+    }
+}
 
 /// Anything a player can be offered, own or use outside of a fight.
 ///

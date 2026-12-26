@@ -11,8 +11,10 @@ publish = false
 [workspace.dependencies]
 oakentower-catalog = { path = "crates/catalog" }
 oakentower-combat = { path = "crates/combat" }
+oakentower-environment = { path = "crates/environment" }
 oakentower-model = { path = "crates/model" }
 oakentower-records = { path = "crates/records" }
+oakentower-rewards = { path = "crates/rewards" }
 oakentower-rng = { path = "crates/rng" }
 oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }

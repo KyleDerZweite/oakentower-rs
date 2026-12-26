@@ -44,6 +44,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "oakentower-environment"
+version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-model",
+ "oakentower-rng",
+]
+
+[[package]]
 name = "oakentower-model"
 version = "0.1.0"
 
@@ -54,6 +63,15 @@ dependencies = [
  "oakentower-model",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "oakentower-rewards"
+version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-model",
+ "oakentower-rng",
 ]
 
 [[package]]
@@ -73,6 +91,11 @@ dependencies = [
 [[package]]
 name = "oakentower-shop"
 version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-model",
+ "oakentower-rng",
+]
 
 [[package]]
 name = "proc-macro2"
