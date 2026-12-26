@@ -36,7 +36,8 @@ crates under `crates/`.
   using `CombatEngine` and `CombatSummary`. It has no filesystem or threading
   dependencies and compiles to `wasm32-unknown-unknown`.
 - [`oakentower-shop`](../../crates/shop): Creates and rerolls
-  [shops and Lucky Shops](08_shop.md) from a random state, with prices and freezing.
+  [shops, Lucky Shops and the potion shop](08_shop.md) from a random state, with
+  prices and freezing.
 - [`oakentower-environment`](../../crates/environment): State and
   [rules of a run](10_run.md) outside of shop offers, reward rolls and fights:
   economy, day order, encounters, perks, potions and slots. Takes the catalog
