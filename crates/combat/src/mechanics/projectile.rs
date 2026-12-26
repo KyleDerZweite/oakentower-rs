@@ -58,20 +58,17 @@ pub const fn slot_position(team: Team, slot_index: u16) -> Option<Point> {
     }
 }
 
-/// Frame duration used for acceleration, drag and spin.
+/// Frame duration used for spin. All other motion depends on the tick rate only.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FrameTiming {
-    pub fps: f64,
     pub delta_time_us: f64,
 }
 
 impl FrameTiming {
     /// Deterministic ideal timing matching `clock.room_speed`.
     pub fn from_clock(clock: Clock) -> Self {
-        let fps = clock.rate();
         Self {
-            fps,
-            delta_time_us: 1_000_000.0 / fps,
+            delta_time_us: 1_000_000.0 / clock.rate(),
         }
     }
 }
@@ -676,6 +673,8 @@ impl ProjectileKind {
             Self::HomeBrew | Self::ThrownBottle | Self::SpinningBomb => 10.0,
             Self::StraightSkybolt | Self::HomingOrb => 20.0,
             Self::HeavyArrow => 40.0,
+            // Calibrated with the flight times of recorded bolts.
+            Self::Artillery => 43.0,
             Self::Wasp => 50.0,
             Self::WaveOrb => 70.0,
             _ => 30.0,
@@ -762,12 +761,19 @@ pub struct WaveMotion {
     pub tint_hsv: Option<(i64, i64, i64)>,
 }
 
+/// Time between two wing beats of a `FlutteringShot`, at both speeds.
+const WING_BEAT_SECONDS: f64 = 5.0 / 16.0;
+/// Speed of a `FlutteringShot` right after a wing beat.
+const WING_BEAT_SPEED: f64 = 10.0;
+
 /// State of easing projectiles (`Bite`, `HomingOrb`, `FlutteringShot`, `FlippingShot`, `Wind`).
 #[derive(Clone, Copy, Debug)]
 pub struct LerpMotion {
     pub target_speed: f64,
     pub base_factor: f64,
     pub is_homing: bool,
+    /// Seconds since the last wing beat of a `FlutteringShot`.
+    pub since_wing_beat: f64,
 }
 
 /// State of accelerating and slowing projectiles (`Banana`, `Card`, `Hex`, `Moon`, `Snowflake`, `Star`, `AcceleratingShot`).
@@ -949,26 +955,31 @@ impl ActiveProjectile {
                         target_speed: 6.0,
                         base_factor: 0.03,
                         is_homing: false,
+                        since_wing_beat: 0.0,
                     },
                     ProjectileKind::HomingOrb => LerpMotion {
                         target_speed: 3.0,
                         base_factor: 0.0,
                         is_homing: true,
+                        since_wing_beat: 0.0,
                     },
                     ProjectileKind::FlutteringShot => LerpMotion {
                         target_speed: 2.0,
                         base_factor: 0.1,
                         is_homing: false,
+                        since_wing_beat: 0.0,
                     },
                     ProjectileKind::FlippingShot => LerpMotion {
                         target_speed: 6.0,
                         base_factor: 0.03,
                         is_homing: false,
+                        since_wing_beat: 0.0,
                     },
                     ProjectileKind::Wind => LerpMotion {
                         target_speed: 7.0,
                         base_factor: 0.03,
                         is_homing: false,
+                        since_wing_beat: 0.0,
                     },
                     _ => unreachable!(),
                 };
@@ -1154,13 +1165,6 @@ impl ActiveProjectile {
         true
     }
 
-    /// A `FlutteringShot` speeds up after each wing beat.
-    pub fn trigger_animation_end(&mut self) {
-        if self.kind == ProjectileKind::FlutteringShot {
-            self.speed = 10.0;
-        }
-    }
-
     /// Current outline for hit checks.
     pub fn bounds(&self) -> Bounds {
         match self.bbox {
@@ -1296,6 +1300,13 @@ impl ActiveProjectile {
                 StepResult::Flying
             }
             ProjectileMotion::Lerp(lerp_m) => {
+                if self.kind == ProjectileKind::FlutteringShot {
+                    lerp_m.since_wing_beat += 1.0 / clock.rate();
+                    if lerp_m.since_wing_beat >= WING_BEAT_SECONDS {
+                        lerp_m.since_wing_beat -= WING_BEAT_SECONDS;
+                        self.speed = WING_BEAT_SPEED;
+                    }
+                }
                 let factor = if lerp_m.is_homing {
                     // The rate depends on the tick rate, but not proportionally.
                     if clock.room_speed.get() < 70 {
@@ -1328,14 +1339,13 @@ impl ActiveProjectile {
                 StepResult::Flying
             }
             ProjectileMotion::DragAccel(da) => {
-                let fps_scale = 120.0 / timing.fps;
                 if da.is_accel {
                     if self.speed < da.limit_speed {
-                        self.speed *= 1.0 + (1.02 - 1.0) * fps_scale;
+                        self.speed *= 1.0 + (1.02 - 1.0) * s;
                     }
                 } else {
                     if self.speed > da.limit_speed {
-                        self.speed *= 1.0 - (1.0 - 0.98) * fps_scale;
+                        self.speed *= 1.0 - (1.0 - 0.98) * s;
                     }
                     self.draw_angle += da.spin * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 }

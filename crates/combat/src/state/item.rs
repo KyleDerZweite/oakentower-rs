@@ -2,10 +2,11 @@
 
 use crate::accounting::PermanentStats;
 use crate::mechanics::activation::check_charge_gate;
-use crate::mechanics::cooldown::FreezeState;
+use crate::mechanics::cooldown::{FreezeState, restart_cooldown_timer};
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
+use crate::timeline::tick::Clock;
 use oakentower_model::{Rotation, SlotKind};
 use oakentower_records::Side;
 
@@ -84,6 +85,8 @@ pub struct CombatItem {
     pub trigger_count: u32,
     /// Casts in this fight.
     pub casts: u32,
+    /// Projectiles fired since the item's last turn.
+    pub shots_since_turn: u32,
     /// Casts of the faced item that Goobert already reacted to.
     pub seen_casts: u32,
     /// Price the item is bought for. `None` if unknown.
@@ -127,6 +130,13 @@ impl CombatItem {
     /// Whether the item can be cast.
     pub fn has_charge(&self) -> bool {
         check_charge_gate(self.charges_left)
+    }
+
+    /// Puts a running cooldown back to its full length.
+    pub fn hold_cooldown(&mut self, clock: Clock) {
+        if self.cooldown_timer.is_some() {
+            self.cooldown_timer = Some(restart_cooldown_timer(self.active_cooldown, clock));
+        }
     }
 
     /// Permanently raises the Charge capacity and adds the new Charges.

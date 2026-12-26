@@ -639,3 +639,49 @@ fn diamond_axe_skips_triggers() {
         assert_eq!(axe.bleed_bonus > 0.0, star == 0 && gain > 0.0);
     }
 }
+
+#[test]
+fn marrow_star_2_gives_3() {
+    // 100% Crit are two steps.
+    for (on, casts) in [(true, 6), (false, 4)] {
+        let marrow = item(("marrow", 0, 2, 5.0), &[("crit", 100.0)]);
+        let end = Fight::new(vec![marrow], 1).after(1, GameQuirk::MarrowStar2Gives3, on);
+        assert_eq!(at(&end, Side::Player, 0).multicast_bonus, casts);
+    }
+}
+
+#[test]
+fn second_shot_aims_further() {
+    let quirk = GameQuirk::SecondShotAimsFurther;
+    let bow = item(("war_bow", 0, 0, 1.0), &[("ranged", 1.0), ("damage", 1.0)]);
+    for (on, offset) in [(true, 70.0), (false, 0.0)] {
+        let mut engine = Fight::new(vec![bow.clone()], 1).engine(quirk, on);
+        engine.state.player.items[0].shots_since_turn = 1;
+        engine.state.player.items[0].cooldown_timer = Some(1.0);
+        engine.step_tick(1);
+        let target = engine.state.projectiles[0].active.target.x;
+        assert_eq!(target, 1005.0 + offset);
+        // Its own turn starts the count again.
+        assert_eq!(engine.state.player.items[0].shots_since_turn, 0);
+    }
+}
+
+#[test]
+fn snowflakes_count_double_2x() {
+    let quirk = GameQuirk::SnowflakesCountDouble2x;
+    // `length` is the running cooldown length and `first` the first cooldown in ticks.
+    for (speedup, on, length, first) in [
+        (2, true, 0.6, 60.0),
+        (2, false, 0.9, 54.0),
+        (1, true, 1.8, 108.0),
+        (1, false, 1.8, 108.0),
+    ] {
+        let flakes = item(("snowflakes", 0, 2, 2.0), &[]);
+        let end = Fight::new(vec![flakes], speedup).after(1, quirk, on);
+        let flakes = at(&end, Side::Player, 0);
+        assert!((flakes.active_cooldown - length).abs() < 1e-9, "{speedup}x");
+        assert!((flakes.base_cooldown - 1.8).abs() < 1e-9);
+        let timer = flakes.cooldown_timer.unwrap();
+        assert!((timer - (first - 1.0)).abs() <= 1.0, "{timer}");
+    }
+}

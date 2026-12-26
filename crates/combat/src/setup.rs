@@ -121,6 +121,12 @@ pub fn build_combat_state(
         freeze_combat_timer: None,
         player,
         opponent,
+        run_packs: initial
+            .packs
+            .as_ref()
+            .into_option()
+            .cloned()
+            .unwrap_or_default(),
         projectiles: Vec::new(),
         next_projectile_id: 1,
         sudden_death: SuddenDeathState::started(clock),
@@ -511,6 +517,7 @@ fn build_item(
         brass_knife_gold: None,
         trigger_count: stone_stacks.unwrap_or(0.0) as u32,
         casts: 0,
+        shots_since_turn: 0,
         seen_casts: 0,
         buy_price: stat("price"),
         vitality_charges,
