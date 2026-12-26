@@ -200,7 +200,12 @@ def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> 
         errors.append("missing required directory: data/fixtures")
         return errors
 
-    for jf in sorted(fixtures_dir.glob("*.json")):
+    encounters = {"combat": "pvp", "oak": "the_oak"}
+    for folder in encounters:
+        if not (fixtures_dir / folder).is_dir():
+            errors.append(f"missing required directory: data/fixtures/{folder}")
+
+    for jf in sorted(fixtures_dir.rglob("*.json")):
         rel = jf.relative_to(ROOT)
         try:
             text = jf.read_text(encoding="utf-8")
@@ -217,6 +222,10 @@ def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> 
         if not isinstance(meta, dict):
             errors.append(f"{rel}: missing or invalid meta object")
         else:
+            expected = encounters.get(str(jf.parent.relative_to(fixtures_dir)))
+            encounter = meta.get("encounter")
+            if expected is None or ("pvp" if encounter is None else encounter) != expected:
+                errors.append(f"{rel}: encounter does not match fixture directory")
             fixture_version = meta.get("game_version")
             if not isinstance(fixture_version, str) or not FIXTURE_VERSION_RE.fullmatch(fixture_version):
                 errors.append(

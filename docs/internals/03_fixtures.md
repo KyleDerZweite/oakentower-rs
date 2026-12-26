@@ -1,6 +1,6 @@
-# PvP Fixtures (JSON)
+# Combat Fixtures (JSON)
 
-Fixtures are lightweight JSON records of PvP fights collected manually or
+Fixtures are lightweight JSON records of PvP and Oak fights collected manually or
 via OCR. They complement binary [OTFR](./02_otfr.md) captures:
 
 - **`.otfr` (binary):** Tick-accurate combat traces with PRNG state, exact
@@ -11,14 +11,23 @@ via OCR. They complement binary [OTFR](./02_otfr.md) captures:
 
 Formal JSON Schema: [`data/schema/fixture.schema.json`](../../data/schema/fixture.schema.json).
 
-Public PvP Fixtures live under [`data/fixtures/`](../../data/fixtures/),
-pinned to [`GAME_VERSION`](../../GAME_VERSION) alongside the rest of the game
+PvP fixtures live in [`data/fixtures/combat/`](../../data/fixtures/combat/).
+Oak fixtures live in [`data/fixtures/oak/`](../../data/fixtures/oak/).
+Both sets are pinned to [`GAME_VERSION`](../../GAME_VERSION) alongside the rest of the game
 data snapshot. [`scripts/validate.py`](../../scripts/validate.py) and
 [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
 verify that every `.json` fixture matches `GAME_VERSION` and replays to its
 recorded outcome. When bumping `GAME_VERSION` for a new game patch, remove
 outdated fixtures and replace them with newly recorded, verified fixtures for
 the new version before merging.
+
+## The Oak
+
+Set `meta.encounter` to `"the_oak"` and `opponent.start_hp` to `0`.
+Only the Oak opponent can start at zero HP. The Oak keeps taking damage
+until the player dies. Record total damage as a negative `opponent.end_hp`,
+including Sudden Death damage. For example, 250 damage gives `-250`.
+The recorded winner is `"player"` even when the player ends below zero HP.
 
 ## Required vs. Optional Fields
 
@@ -28,11 +37,11 @@ omitted or set to `null` (never guessed):
 
 | Area | Required | Optional (nice-to-have) |
 | --- | --- | --- |
-| Metadata | `schema_version` (`1`), `meta.game_version` (canonical `vX.Y.Z.W` or `vX.Y.Z` matching `GAME_VERSION`), `meta.source` (`"manual"` \| `"ocr"`) | `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
+| Metadata | `schema_version` (`1`), `meta.game_version` (canonical `vX.Y.Z.W` or `vX.Y.Z` matching `GAME_VERSION`), `meta.source` (`"manual"` \| `"ocr"`) | `meta.encounter` (default `"pvp"`), `meta.speedup` (default `1`), `meta.day`, `meta.notes` |
 | Top-level outcome | N/A | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
-| Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
-| Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `item`, `stats` |
-| Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `cooldown`, `damage`, `crit_percent`, `buy_price`, `rotation` (`"up"` \| `"right"` \| `"down"` \| `"left"`), `debuffs` |
+| Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `start_shield`, `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
+| Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `stat`, `item`, `stats` |
+| Item | `slug`, `tier` (`1..=4`, 1-based; corresponds to stars `0..=3`) | `instance_id`, `granted_tags`, `cooldown`, `damage`, `crit_percent`, `buy_price`, `rotation` (`"up"` \| `"right"` \| `"down"` \| `"left"`), `debuffs` |
 | Post-fight item `stats` | N/A | `triggers`, `total_damage`, `total_shield`, `total_heal` (stored, not verified yet) |
 
 ## Example
@@ -106,7 +115,7 @@ omitted or set to `null` (never guessed):
 schema validation, canonical `v`-prefixed version normalization, and conversion
 to `oakentower_records::FightRecord` (`to_fight_record()` and
 `to_fight_record_with()`). `oakentower_combat::observation_to_fight_record()`
-(via `verify_observation()` when a catalog is supplied) supplies catalog star
+(via `verify_observation()` when a catalog is supplied) provides catalog star
 stats when converting a parsed `FightObservation` into a `FightRecord`:
 
 - `meta.game_version` uses the canonical leading-`v` format (`vX.Y.Z.W` or
@@ -119,7 +128,7 @@ stats when converting a parsed `FightObservation` into a `FightRecord`:
 - Omitted item `cooldown`, `damage` and `crit_percent` are resolved from
   `catalog` star stats (`star_stats[tier - 1]`). Without a catalog they become `0.0`.
 - `initial.room_speed` defaults to `60`, `initial.speedup` defaults to `1`,
-  `initial.encounter_kind` is `"pvp"`. Fixtures never carry PRNG state;
+  and `initial.encounter_kind` uses `meta.encounter` or defaults to `"pvp"`. Fixtures never carry PRNG state;
   `prng` stays `Observed::Unavailable` (replayed with the simulator's default
   seed unless `strict_unavailable` rejects it). Exact PRNG state belongs in
   binary `.otfr` captures.
@@ -127,13 +136,22 @@ stats when converting a parsed `FightObservation` into a `FightRecord`:
   [Average over several seeds](../user/00_cli.md#average-over-several-seeds).
 - `player` and `opponent` map `start_hp` to `BoardSnapshot.hp` and `max_hp`,
   and `end_hp` / `end_shield` / `winner` to `FinalState`.
+- `start_shield` is the starting shield amount and defaults to zero.
+- Slot `stat` gives the bonus amount. For example, a Poison slot with
+  `"stat": 7` grants +7 Poison. An omitted amount stays unknown.
+- Item `granted_tags` lists extra item types as strings. An empty array records
+  that the item gained no types. An omitted list stays unknown.
+- Item `instance_id` is a positive 64-bit unsigned integer unique across both
+  sides. Lower IDs mark older items and preserve creation order for tiebreaks.
+  The loader assigns missing IDs in slot array order, player first, starting
+  at 1 and skipping supplied IDs. Supply all IDs when relative order matters.
 - Item `debuffs` set the item `stats` of the same name (e.g. `poison`, `burn`).
   Other names are stored as `extra_tags`.
 - `perks` become `BoardSnapshot.encounters` without a day. The simulator applies
   Chosen (`perk4`), Turtle (`perk6`) and Electric (`perk12`, +5 Shock damage from
   day 3 onward).
 - `shock_damage`, `level` and `buy_price` fill the
-  [fields](./02_otfr.md#starting-state) `shock_damage`, `level` and `price`. A
+  [starting-state fields](./02_otfr.md#starting-state) `shock_damage`, `level` and `price`. A
   recorded `shock_damage` is the total and replaces both the default of 20 and the
   Electric bonus.
 - `verify_observation_file()` / `verify_observation()` run the simulator with

@@ -135,10 +135,10 @@ fn public_fixtures_match_recorded_outcomes() {
     let current_version = current_game_version();
 
     let fixtures_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures");
-    let mut paths: Vec<PathBuf> = fs::read_dir(&fixtures_dir)
-        .expect("failed to read data/fixtures directory")
-        .filter_map(Result::ok)
-        .map(|e| e.path())
+    let mut paths: Vec<PathBuf> = ["combat", "oak"]
+        .into_iter()
+        .flat_map(|kind| fs::read_dir(fixtures_dir.join(kind)).expect("fixture directory"))
+        .map(|e| e.expect("fixture entry").path())
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
         .collect();
     paths.sort();
@@ -261,4 +261,35 @@ fn public_fixtures_match_recorded_outcomes() {
             failures.join("\n")
         );
     }
+}
+
+#[test]
+fn oak_survives_zero_hp_until_sudden_death() {
+    let mut fixture = FightObservation::from_json_str(
+        r#"{
+        "schema_version": 1,
+        "meta": {"game_version": "v0.6.5.6", "source": "manual", "encounter": "the_oak"},
+        "player": {"start_hp": 1, "end_hp": -1, "slots": []},
+        "opponent": {"start_hp": 0, "end_hp": -2, "slots": []},
+        "winner": "player"
+    }"#,
+    )
+    .unwrap();
+    let summary = verify_observation(&fixture, None, SimConfig::default(), 1e-6).unwrap();
+    assert!(matches!(summary.final_tick, Observed::Observed(t) if t > 0));
+
+    let mut record = fixture.to_fight_record().unwrap();
+    record.initial.encounter_kind = Observed::Unavailable;
+    let issues = oakentower_records::validate_fight(&record).unwrap_err();
+    for field in ["initial.opponent.hp", "initial.opponent.max_hp"] {
+        assert!(issues.iter().any(|issue| issue.to_string().contains(field)));
+    }
+    fixture.meta.encounter = None;
+    assert!(fixture.validate().is_err());
+    fixture.meta.encounter = Some("the_oak".into());
+    fixture.opponent.start_hp = -1.0;
+    assert!(fixture.validate().is_err());
+    fixture.opponent.start_hp = 0.0;
+    fixture.player.start_hp = 0.0;
+    assert!(fixture.validate().is_err());
 }
