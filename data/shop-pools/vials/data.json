@@ -1,0 +1,19 @@
+{
+  "id": "vials",
+  "display_name": "Vial potions",
+  "kind": "potions",
+  "products": [
+    "potions/burn_vial",
+    "potions/cloud_in_a_vial",
+    "potions/crit_vial",
+    "potions/damage_vial",
+    "potions/experience_vial",
+    "potions/gold_vial",
+    "potions/health_vial",
+    "potions/heal_vial",
+    "potions/poison_vial",
+    "potions/shield_vial",
+    "potions/time_vial",
+    "potions/shock_vial"
+  ]
+}

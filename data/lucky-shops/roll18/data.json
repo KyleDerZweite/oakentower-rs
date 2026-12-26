@@ -1,0 +1,17 @@
+{
+  "id": "roll18",
+  "display_name": "Shop contains a Crownforge Brew",
+  "locale_key": "roll18",
+  "number": 18,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "potions/crownforge_brew"
+  ],
+  "seen_in_recorded_shop": false
+}

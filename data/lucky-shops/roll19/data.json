@@ -1,0 +1,76 @@
+{
+  "id": "roll19",
+  "display_name": "Trick or treat",
+  "locale_key": "roll19",
+  "number": 19,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ],
+        [
+          "candy/candy_blueberry_burst",
+          "candy/candy_caramel",
+          "candy/candy_cherry_bite",
+          "candy/candy_liquorice",
+          "candy/candy_mint_drop",
+          "candy/candy_sunburst"
+        ]
+      ],
+      "eighth_entry": "items/home_brew"
+    }
+  ],
+  "seen_in_recorded_shop": true
+}

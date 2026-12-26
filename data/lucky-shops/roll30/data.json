@@ -1,0 +1,17 @@
+{
+  "id": "roll30",
+  "display_name": "Items have +5 Burn",
+  "locale_key": "roll30",
+  "number": 30,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "bonus": {
+    "stat": "burn",
+    "amount": 5
+  },
+  "seen_in_recorded_shop": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll32",
+  "display_name": "Items have +25 Heal",
+  "locale_key": "roll32",
+  "number": 32,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "bonus": {
+    "stat": "heal",
+    "amount": 25
+  },
+  "seen_in_recorded_shop": false
+}

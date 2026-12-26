@@ -1,0 +1,22 @@
+{
+  "id": "roll4",
+  "display_name": "Shop only contains orbs",
+  "locale_key": "roll4",
+  "number": 4,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "shuffled",
+  "products": [
+    "items/elvish_orb",
+    "items/fire_orb",
+    "items/frozen_orb",
+    "items/arcane_orb",
+    "items/dragon_orb",
+    "items/fairy_orb"
+  ],
+  "seen_in_recorded_shop": false
+}

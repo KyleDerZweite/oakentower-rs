@@ -45,3 +45,5 @@
 
 - **Shop odds** are the probabilities of each rarity for one roll at a given level.
 - **Luck** affects lucky rerolls separately from the rarity table. The API reports scheduled gains.
+- **Lucky Shop** is a [special shop](08_shop.md#lucky-shops) that a reroll can open. `data/lucky-shops` lists all variants.
+- **Guaranteed Lucky Reroll** opens a Lucky Shop regardless of Luck.

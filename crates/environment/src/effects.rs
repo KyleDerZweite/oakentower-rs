@@ -3,13 +3,16 @@
 use oakentower_catalog::{DiscoveryPool, RunEffect, RunRule, RunStat, SideEvent, StatChange};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rewards::{OpenContext, RarityPools, open_chest, open_present};
-use oakentower_rng::{Random, draws};
+use oakentower_rng::{
+    Random,
+    draws::{self, shuffle},
+};
 
+use crate::Rules;
 use crate::economy;
 use crate::items;
 use crate::potions::PotionPool;
 use crate::state::{OwnedProduct, Phase, RunError, RunState};
-use crate::{Rules, draws::shuffle};
 
 /// Rewards on display. The player takes one of them with
 /// [`Action::TakeReward`](crate::Action::TakeReward).

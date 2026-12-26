@@ -60,6 +60,16 @@ pub fn choose<'a, T>(rng: &mut impl Random, items: &'a [T]) -> Option<&'a T> {
     choose_index(rng, items.len()).map(|i| &items[i])
 }
 
+/// Shuffles `items` with `8 * len` random swaps, consuming `16 * len` `next_u32()` calls.
+pub fn shuffle<T>(rng: &mut impl Random, items: &mut [T]) {
+    let len = items.len() as u32;
+    for _ in 0..8 * items.len() {
+        let a = single_word_below(rng, len) as usize;
+        let b = single_word_below(rng, len) as usize;
+        items.swap(a, b);
+    }
+}
+
 /// Floating-point draw in `[0, n)`, consuming 1 `next_u32()` call and skipping multiplication when `n == 1.0`.
 pub fn random(rng: &mut impl Random, n: f64) -> f64 {
     let u = unit(rng);
@@ -182,6 +192,20 @@ mod tests {
             let expected = items[(raw.next_u32() % 3) as usize];
             assert_eq!(picked, expected);
         }
+    }
+
+    #[test]
+    fn shuffle_keeps_the_items_and_draws_sixteen_words_each() {
+        let mut rng = CountingRng::new(Well512::seeded(42));
+        let mut items: Vec<u32> = (0..11).collect();
+        shuffle(&mut rng, &mut items);
+        assert_eq!(rng.calls, 176);
+        assert_ne!(items, (0..11).collect::<Vec<_>>());
+        items.sort_unstable();
+        assert_eq!(items, (0..11).collect::<Vec<_>>());
+
+        shuffle(&mut rng, &mut [0u32; 0]);
+        assert_eq!(rng.calls, 176);
     }
 
     #[test]

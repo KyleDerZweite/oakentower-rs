@@ -1,0 +1,26 @@
+{
+  "id": "frosty",
+  "display_name": "Frosty",
+  "kind": "pack",
+  "order": 6,
+  "items": {
+    "Common": [
+      "icy_axe",
+      "snowflakes"
+    ],
+    "Rare": [
+      "ice_spear",
+      "coldshot"
+    ],
+    "Epic": [
+      "glacier",
+      "frozen_orb"
+    ],
+    "Legendary": [
+      "frostbound",
+      "frozen_jaw",
+      "winters_embrace"
+    ]
+  },
+  "essence": "potions/frost_essence"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "roll1",
+  "display_name": "All items are on sale",
+  "locale_key": "roll1",
+  "number": 1,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "sale": "all_half_price",
+  "seen_in_recorded_shop": false
+}

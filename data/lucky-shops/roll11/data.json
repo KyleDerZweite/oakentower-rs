@@ -1,0 +1,26 @@
+{
+  "id": "roll11",
+  "display_name": "Shop only contains Amulets",
+  "locale_key": "roll11",
+  "number": 11,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "shuffled",
+  "products": [
+    "items/jade",
+    "items/cursed_garnet",
+    "items/nightquill",
+    "items/time_pendant",
+    "items/lapis_lazuli",
+    "items/frozen_jaw",
+    "items/dark_necklace",
+    "items/amber",
+    "items/lily_pad_charm",
+    "items/crimson_amulet"
+  ],
+  "seen_in_recorded_shop": false
+}

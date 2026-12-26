@@ -1,0 +1,27 @@
+{
+  "id": "roll25",
+  "display_name": "Carmen's Shop",
+  "locale_key": "roll25",
+  "number": 25,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        "potions/rainbow_potion",
+        "potions/liquid_luck",
+        "potions/rainbow_potion",
+        "potions/small_luck_potion",
+        "potions/rainbow_potion",
+        "potions/potion_of_appearance",
+        "potions/small_luck_potion"
+      ],
+      "eighth_entry": "potions/rainbow_potion"
+    }
+  ],
+  "seen_in_recorded_shop": false
+}

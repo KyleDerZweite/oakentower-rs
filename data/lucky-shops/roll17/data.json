@@ -1,0 +1,23 @@
+{
+  "id": "roll17",
+  "display_name": "Chronomancer's shop",
+  "locale_key": "roll17",
+  "number": 17,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "shuffled",
+  "products": [
+    "potions/time_vial",
+    "potions/time_tonic",
+    "potions/ink",
+    "items/time_pendant",
+    "items/time_pendant",
+    "items/dream_catcher",
+    "items/dream_catcher"
+  ],
+  "seen_in_recorded_shop": false
+}

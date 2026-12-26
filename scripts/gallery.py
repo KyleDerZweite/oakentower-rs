@@ -17,6 +17,8 @@ TABLE_PAGES = [
     ("status-effects", "Status effects", lambda d: d.get("description") or "N/A"),
     ("tags", "Tags", lambda d: f"{d.get('item_count', 0)} items"),
     ("rarities", "Rarities", lambda d: f"{d.get('item_count', 0)} items"),
+    ("shop-pools", "Shop pools", lambda d: f"{sum(map(len, d['items'].values())) if 'items' in d else len(d['products'])} products"),
+    ("lucky-shops", "Lucky Shops", lambda d: "First offer" if d["offers"] == "first" else "All offers"),
 ]
 
 

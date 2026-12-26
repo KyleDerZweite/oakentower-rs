@@ -1,0 +1,27 @@
+{
+  "id": "roll28",
+  "display_name": "Dragon's Hoard",
+  "locale_key": "roll28",
+  "number": 28,
+  "selection": {
+    "chance_percent": null,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        "items/goblet",
+        "potions/gold_plating",
+        "items/hoard",
+        "items/treasure_chest",
+        "potions/value_potion",
+        "items/harbinger",
+        "potions/vaultkeeper_potion"
+      ],
+      "eighth_entry": "potions/starlight_potion"
+    }
+  ],
+  "seen_in_recorded_shop": true
+}

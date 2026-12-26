@@ -39,6 +39,25 @@ impl Well512 {
         (self.words, self.cursor)
     }
 
+    /// Undoes the last `next_u32()` call and returns the word it had produced.
+    pub fn previous_u32(&mut self) -> u32 {
+        let j = self.cursor;
+        let i = (j + 1) & 15;
+        let out = self.words[j];
+        let c = self.words[i];
+        let y = self.words[(i + 13) & 15];
+        let z = self.words[(i + 9) & 15];
+        let b = z ^ (z >> 11);
+        let a = c ^ b;
+        let shifted = a ^ y ^ (y << 15);
+        self.words[i] = shifted ^ (shifted << 16);
+        let mixed = out ^ (((b << 10) ^ a) << 18) ^ ((c << 5) & 0xda442d24) ^ c ^ a;
+        // Solves previous = mixed ^ (previous << 2), two bits per round.
+        self.words[j] = (0..16).fold(mixed, |previous, _| mixed ^ (previous << 2));
+        self.cursor = i;
+        out
+    }
+
     pub fn cursor(&self) -> usize {
         self.cursor
     }
@@ -84,6 +103,26 @@ fn reference_stream_across_wrap_and_restore() {
     for _ in 0..64 {
         assert_eq!(restored.next_u32(), r.next_u32());
     }
+}
+
+#[test]
+fn stepping_back_restores_every_state_and_word() {
+    let mut rng = Well512::seeded(42);
+    // The first words of a fresh seed have few bits, so start from a mixed state.
+    for _ in 0..40 {
+        rng.next_u32();
+    }
+    let start = rng.clone();
+    let mut history = Vec::new();
+    for _ in 0..100 {
+        let before = rng.clone();
+        history.push((before, rng.next_u32()));
+    }
+    for (before, word) in history.into_iter().rev() {
+        assert_eq!(rng.previous_u32(), word);
+        assert_eq!(rng, before);
+    }
+    assert_eq!(rng, start);
 }
 
 #[test]

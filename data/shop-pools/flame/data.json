@@ -1,0 +1,26 @@
+{
+  "id": "flame",
+  "display_name": "Flame",
+  "kind": "pack",
+  "order": 5,
+  "items": {
+    "Common": [
+      "wildfire",
+      "flare"
+    ],
+    "Rare": [
+      "molten_bow",
+      "staff_of_zeus"
+    ],
+    "Epic": [
+      "fire_mace",
+      "blazing_bull",
+      "fire_orb"
+    ],
+    "Legendary": [
+      "fiery_war_axe",
+      "doom_guide"
+    ]
+  },
+  "essence": "potions/flame_essence"
+}

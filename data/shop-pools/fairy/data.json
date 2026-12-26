@@ -1,0 +1,26 @@
+{
+  "id": "fairy",
+  "display_name": "Fairy",
+  "kind": "pack",
+  "order": 13,
+  "items": {
+    "Common": [
+      "butterflies",
+      "fairytale"
+    ],
+    "Rare": [
+      "opal_knife",
+      "harp"
+    ],
+    "Epic": [
+      "fairy_orb",
+      "lily_pad_charm",
+      "frog_idol"
+    ],
+    "Legendary": [
+      "wasps",
+      "rainbow_rod"
+    ]
+  },
+  "essence": "potions/fairy_essence"
+}

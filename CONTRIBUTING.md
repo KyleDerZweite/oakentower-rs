@@ -18,8 +18,8 @@ For a catalog change under `data/`, confirm the discrepancy against current
 `main` and [`GAME_VERSION`](GAME_VERSION) and state:
 
 - Collection (`items`, `potions`, `chest`, `presents`, `slots`, `candy`,
-  `packs`, `perks`, `encounters`, `status-effects`, `tags`, `rarities`, `ui`,
-  `locales`, or `build-codes`)
+  `packs`, `perks`, `encounters`, `status-effects`, `tags`, `rarities`, `shop-pools`,
+  `lucky-shops`, `ui`, `locales`, or `build-codes`)
 - Directory ID and affected field (for example `star_stats["2"].damage` or
   `base_pool`)
 - Observed game version and any active buffs, packs, or perks

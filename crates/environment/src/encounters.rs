@@ -2,10 +2,9 @@
 
 use oakentower_catalog::EncounterOption;
 use oakentower_model::ProductRef;
-use oakentower_rng::Random;
+use oakentower_rng::{Random, draws::shuffle};
 
 use crate::Rules;
-use crate::draws::shuffle;
 use crate::effects::{Context, Pending};
 use crate::state::{Phase, RunError};
 use oakentower_catalog::RunRule;

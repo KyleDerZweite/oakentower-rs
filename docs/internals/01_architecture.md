@@ -16,7 +16,8 @@ crates under `crates/`.
   `GAME_VERSION` and `data/` via `Catalog::load` or `Catalog::load_default`,
   and parses typed views (`TypedItemCatalog`, `TypedSlotCatalog`,
   `TypedPackCatalog`, `TypedPerkCatalog`, `TypedEncounterCatalog`,
-  `TypedPresentCatalog`, `TypedChestCatalog`) with `CatalogError`.
+  `TypedPresentCatalog`, `TypedChestCatalog`, `TypedShopPools`,
+  `TypedLuckyShops`) with `CatalogError`.
 - [`oakentower-records`](../../crates/records): Format-agnostic binary record
   envelope, shared board/provenance snapshots, validation/diff primitives,
   binary `.otfr` [Fight Record](02_otfr.md) (`FightRecord`), binary `.otrr`
@@ -34,7 +35,8 @@ crates under `crates/`.
   optimizer that scores layouts by [simulated damage](../user/02_placement.md)
   using `CombatEngine` and `CombatSummary`. It has no filesystem or threading
   dependencies and compiles to `wasm32-unknown-unknown`.
-- [`oakentower-shop`](../../crates/shop): Shop rarity odds.
+- [`oakentower-shop`](../../crates/shop): Creates and rerolls
+  [shops and Lucky Shops](08_shop.md) from a random state, with prices and freezing.
 - [`oakentower-environment`](../../crates/environment): State and
   [rules of a run](10_run.md) outside of shop offers, reward rolls and fights:
   economy, day order, encounters, perks, potions and slots. Takes the catalog

@@ -1,0 +1,26 @@
+{
+  "id": "storm",
+  "display_name": "Storm",
+  "kind": "pack",
+  "order": 10,
+  "items": {
+    "Common": [
+      "lightning_to_go",
+      "outdoor_knife"
+    ],
+    "Rare": [
+      "morning_star",
+      "diamond_axe",
+      "staff_of_zeus"
+    ],
+    "Epic": [
+      "stormguard",
+      "stormpike"
+    ],
+    "Legendary": [
+      "tempest",
+      "skybolt"
+    ]
+  },
+  "essence": "potions/storm_essence"
+}

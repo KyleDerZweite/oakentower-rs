@@ -120,7 +120,7 @@ pub fn open_present(
             let roll = draws::int_range(rng, 1, pools.len() as i64) as usize;
             let mut pool = pools[roll - 1].to_vec();
             // This pool is shuffled here and again with all other presents below.
-            shuffle(rng, &mut pool);
+            draws::shuffle(rng, &mut pool);
             pool
         }
     };
@@ -184,20 +184,10 @@ fn draw_offers(
     offers: usize,
 ) -> Result<Offers, OpenError> {
     check_size(&pool, offers)?;
-    shuffle(rng, &mut pool);
+    draws::shuffle(rng, &mut pool);
     let mut taken = pool.split_off(pool.len() - offers);
     taken.reverse();
     Ok(Offers(taken))
-}
-
-/// The game's shuffle: eight random swaps per entry, with one word for each side of a swap.
-fn shuffle<T>(rng: &mut impl Random, pool: &mut [T]) {
-    let len = pool.len() as u32;
-    for _ in 0..pool.len() * 8 {
-        let a = draws::single_word_below(rng, len) as usize;
-        let b = draws::single_word_below(rng, len) as usize;
-        pool.swap(a, b);
-    }
 }
 
 #[cfg(test)]

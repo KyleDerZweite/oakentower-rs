@@ -73,6 +73,8 @@ impl Catalog {
             "status-effects",
             "tags",
             "rarities",
+            "shop-pools",
+            "lucky-shops",
         ] {
             let path = root.join("data").join(group);
             let dirs = std::fs::read_dir(&path).map_err(|e| CatalogError::io(&path, e))?;

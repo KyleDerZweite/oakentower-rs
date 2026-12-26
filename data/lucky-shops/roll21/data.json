@@ -1,0 +1,17 @@
+{
+  "id": "roll21",
+  "display_name": "Shop contains a Mimic Rod",
+  "locale_key": "roll21",
+  "number": 21,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "items/mimic_rod"
+  ],
+  "seen_in_recorded_shop": false
+}

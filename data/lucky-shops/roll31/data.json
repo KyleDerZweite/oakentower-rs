@@ -1,0 +1,17 @@
+{
+  "id": "roll31",
+  "display_name": "Items have +5 Poison",
+  "locale_key": "roll31",
+  "number": 31,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "bonus": {
+    "stat": "poison",
+    "amount": 5
+  },
+  "seen_in_recorded_shop": false
+}

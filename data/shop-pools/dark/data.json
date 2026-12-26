@@ -1,0 +1,26 @@
+{
+  "id": "dark",
+  "display_name": "Dark",
+  "kind": "pack",
+  "order": 3,
+  "items": {
+    "Common": [
+      "twilights_edge"
+    ],
+    "Rare": [
+      "dusk_shield",
+      "trident",
+      "eclipse"
+    ],
+    "Epic": [
+      "executioner",
+      "decay",
+      "dark_necklace"
+    ],
+    "Legendary": [
+      "bat_wing",
+      "nightfall"
+    ]
+  },
+  "essence": "potions/dark_essence"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "arcane",
+  "display_name": "Arcane",
+  "kind": "pack",
+  "order": 1,
+  "items": {
+    "Common": [
+      "arcane_mace",
+      "voidspike"
+    ],
+    "Rare": [
+      "arcane_cleaver",
+      "simple_curses"
+    ],
+    "Epic": [
+      "wild_magic",
+      "runic_shield",
+      "arcane_orb"
+    ],
+    "Legendary": [
+      "void_stinger",
+      "soulsplitter"
+    ]
+  },
+  "essence": "potions/arcane_essence"
+}

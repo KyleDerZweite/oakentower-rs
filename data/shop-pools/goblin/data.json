@@ -1,0 +1,26 @@
+{
+  "id": "goblin",
+  "display_name": "Goblin",
+  "kind": "pack",
+  "order": 12,
+  "items": {
+    "Common": [
+      "honing_steel",
+      "rusty_cleaver"
+    ],
+    "Rare": [
+      "heavy_bomb",
+      "arson_bomb",
+      "bio_bomb"
+    ],
+    "Epic": [
+      "wrench",
+      "bomb_wagon"
+    ],
+    "Legendary": [
+      "multitool",
+      "cannon"
+    ]
+  },
+  "essence": "potions/goblin_essence"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll27",
+  "display_name": "Shop contains a Starlight Potion",
+  "locale_key": "roll27",
+  "number": 27,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "potions/starlight_potion"
+  ],
+  "seen_in_recorded_shop": false
+}

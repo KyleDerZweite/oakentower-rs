@@ -6,9 +6,8 @@ use std::fmt;
 use oakentower_catalog::{ChestContents, RunRule};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rewards::{OpenError, merge::MergeError};
-use oakentower_rng::Random;
+use oakentower_rng::{Random, draws::shuffle};
 
-use crate::draws::shuffle;
 use crate::effects::{Context, Pending};
 use crate::items::OwnedItem;
 use crate::{Rules, economy};

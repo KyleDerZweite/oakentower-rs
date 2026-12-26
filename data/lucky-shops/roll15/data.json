@@ -1,0 +1,21 @@
+{
+  "id": "roll15",
+  "display_name": "Shop contains a cursed item",
+  "locale_key": "roll15",
+  "number": 15,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": false
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "choose",
+  "products": [
+    "items/cursed_tiara",
+    "items/cursed_garnet",
+    "items/cursed_shield",
+    "items/the_pyramid",
+    "items/dark_orb"
+  ],
+  "seen_in_recorded_shop": false
+}

@@ -1,16 +1,6 @@
 //! Draws that the rules of a run share.
 
-use oakentower_rng::{Random, draws::single_word_below};
-
-/// Mixes a list with `8 * len` swaps of two random places. Uses `16 * len` words.
-pub(crate) fn shuffle<T>(rng: &mut impl Random, list: &mut [T]) {
-    let len = list.len();
-    for _ in 0..len * 8 {
-        let a = single_word_below(rng, len as u32) as usize;
-        let b = single_word_below(rng, len as u32) as usize;
-        list.swap(a, b);
-    }
-}
+use oakentower_rng::{Random, draws::shuffle};
 
 /// Mixes a copy of the list and takes its last entry.
 pub(crate) fn shuffled_last<T: Clone>(rng: &mut impl Random, list: &[T]) -> Option<T> {

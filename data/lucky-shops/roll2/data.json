@@ -1,0 +1,13 @@
+{
+  "id": "roll2",
+  "display_name": "Shop only contains items you own",
+  "locale_key": "roll2",
+  "number": 2,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "owned_items",
+  "seen_in_recorded_shop": false
+}

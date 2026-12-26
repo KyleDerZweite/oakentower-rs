@@ -1,0 +1,13 @@
+{
+  "id": "roll5",
+  "display_name": "Shop only contains one random item",
+  "locale_key": "roll5",
+  "number": 5,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "one_item",
+  "seen_in_recorded_shop": false
+}

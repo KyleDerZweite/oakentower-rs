@@ -1,0 +1,26 @@
+{
+  "id": "vampire",
+  "display_name": "Vampire",
+  "kind": "pack",
+  "order": 14,
+  "items": {
+    "Common": [
+      "stake",
+      "dread"
+    ],
+    "Rare": [
+      "blood_pact",
+      "sanguine_blade"
+    ],
+    "Epic": [
+      "red_rose",
+      "vlado_s_mirror",
+      "coffin"
+    ],
+    "Legendary": [
+      "hand_of_blood",
+      "crimson_amulet"
+    ]
+  },
+  "essence": "potions/vampire_essence"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll33",
+  "display_name": "Items have +2 Bleed",
+  "locale_key": "roll33",
+  "number": 33,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "bonus": {
+    "stat": "bleed",
+    "amount": 2
+  },
+  "seen_in_recorded_shop": false
+}

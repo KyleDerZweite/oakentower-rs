@@ -1,0 +1,39 @@
+{
+  "id": "roll9",
+  "display_name": "Shop only contains spellbooks",
+  "locale_key": "roll9",
+  "number": 9,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "shuffled",
+  "products": [
+    "items/wild_magic",
+    "items/tome_of_blades",
+    "items/decay",
+    "items/doom_guide",
+    "items/frostbound",
+    "items/healing_word",
+    "items/how_to_grow",
+    "items/conjure_spear",
+    "items/hunters_tome",
+    "items/lunar_codex",
+    "items/mace_study",
+    "items/midas_diary",
+    "items/modern_archery",
+    "items/snowflakes",
+    "items/sword_techniques",
+    "items/razorleaf",
+    "items/wildfire",
+    "items/woodchopping",
+    "items/blood_pact",
+    "items/dread",
+    "items/wasps",
+    "items/butterflies",
+    "items/fairytale"
+  ],
+  "seen_in_recorded_shop": true
+}

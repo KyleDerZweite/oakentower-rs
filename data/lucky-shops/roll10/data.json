@@ -1,0 +1,159 @@
+{
+  "id": "roll10",
+  "display_name": "Shop contains a random tailored build",
+  "locale_key": "roll10",
+  "number": 10,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        "items/moonveil",
+        "items/lapis_lazuli",
+        "items/crescentshot",
+        "items/lunar_codex",
+        "items/crescentshot",
+        "items/silver_lance",
+        "items/moonstone"
+      ],
+      "eighth_entry": "potions/phantom_brew"
+    },
+    {
+      "entries": [
+        "items/venom_ring",
+        "items/elven_shield",
+        "items/poison_dagger",
+        "items/venom_ring",
+        "items/venomstrike",
+        "potions/flask_of_venom",
+        "items/jade"
+      ],
+      "eighth_entry": "potions/jungleblood"
+    },
+    {
+      "entries": [
+        "items/flare",
+        "items/blazing_bull",
+        "potions/fire_bottle",
+        "items/fiery_war_axe",
+        "items/molten_bow",
+        "items/fire_orb",
+        "items/fire_mace"
+      ],
+      "eighth_entry": "items/molten_core"
+    },
+    {
+      "entries": [
+        "items/topaz_spear",
+        "items/shardfang",
+        "items/emerald_sword",
+        "items/amethyst_bow",
+        "potions/blood_flask",
+        "items/ruby_knife",
+        "items/amber"
+      ],
+      "eighth_entry": "items/cursed_tiara"
+    },
+    {
+      "entries": [
+        "items/chopper",
+        "items/woodchopping",
+        "items/woodchopping",
+        "items/woodchopping",
+        "items/icy_axe",
+        "items/solaris",
+        "items/executioner"
+      ],
+      "eighth_entry": "items/natures_call"
+    },
+    {
+      "entries": [
+        "items/healing_word",
+        "items/healers_oath",
+        "potions/fortitude_potion",
+        "items/redemption",
+        "items/holy_sigil",
+        "items/solaris",
+        "items/lightblade"
+      ],
+      "eighth_entry": "potions/mending_serum"
+    },
+    {
+      "entries": [
+        "items/cutlass",
+        "items/midas_diary",
+        "items/brass_knife",
+        "items/hook",
+        "potions/excellence_flask",
+        "items/treasure_chest",
+        "items/hook"
+      ],
+      "eighth_entry": "potions/value_potion"
+    },
+    {
+      "entries": [
+        "items/anvil",
+        "items/sword_techniques",
+        "items/high_blade",
+        "items/lightblade",
+        "items/novice_blade",
+        "items/glacier",
+        "items/void_stinger"
+      ],
+      "eighth_entry": "items/natures_call"
+    },
+    {
+      "entries": [
+        "items/coldshot",
+        "items/frozen_orb",
+        "potions/precision_flask",
+        "items/glacier",
+        "items/frostbound",
+        "items/coldshot",
+        "items/snowflakes"
+      ],
+      "eighth_entry": "potions/frost_essence"
+    },
+    {
+      "entries": [
+        "items/dark_necklace",
+        "items/nightquill",
+        "items/nightfall",
+        "items/bat_wing",
+        "items/eclipse",
+        "items/dusk_shield",
+        "items/dark_orb"
+      ],
+      "eighth_entry": "potions/dark_essence"
+    },
+    {
+      "entries": [
+        "items/astral_hammer",
+        "items/mace_study",
+        "items/bone_club",
+        "items/fire_mace",
+        "items/paladins_hammer",
+        "items/spikey_mace",
+        "items/spikey_mace"
+      ],
+      "eighth_entry": "items/astral_hammer"
+    },
+    {
+      "entries": [
+        "items/wardbinder",
+        "items/runic_shield",
+        "items/cursed_shield",
+        "items/warrior_shield",
+        "items/warrior_shield",
+        "potions/iron_potion",
+        "items/protector"
+      ],
+      "eighth_entry": "items/cursed_shield"
+    }
+  ],
+  "seen_in_recorded_shop": false
+}

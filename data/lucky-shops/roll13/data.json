@@ -1,0 +1,17 @@
+{
+  "id": "roll13",
+  "display_name": "Shop contains a Mirror Elixir",
+  "locale_key": "roll13",
+  "number": 13,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "potions/mirror_elixir"
+  ],
+  "seen_in_recorded_shop": true
+}
