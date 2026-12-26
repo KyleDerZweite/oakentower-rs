@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use oakentower_model::SLOT_COUNT;
+use oakentower_model::{Rotation, SLOT_COUNT};
 use serde::{Deserialize, Serialize};
 
 use crate::board::{BoardSnapshot, EncounterChoice, ItemSnapshot, PrngSnapshot, SlotSnapshot};
@@ -81,8 +81,32 @@ pub struct ObservedItem {
     /// Price the item is bought for. Midas' Goblet needs it.
     #[serde(default)]
     pub buy_price: Option<f64>,
+    /// Facing direction when the item has been rotated.
+    #[serde(default)]
+    pub rotation: Option<ObservedRotation>,
     #[serde(default)]
     pub debuffs: Option<BTreeMap<String, f64>>,
+}
+
+/// Facing direction of a rotated item in a JSON fixture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ObservedRotation {
+    Up,
+    Right,
+    Down,
+    Left,
+}
+
+impl From<ObservedRotation> for Rotation {
+    fn from(r: ObservedRotation) -> Self {
+        match r {
+            ObservedRotation::Up => Rotation::Up,
+            ObservedRotation::Right => Rotation::Right,
+            ObservedRotation::Down => Rotation::Down,
+            ObservedRotation::Left => Rotation::Left,
+        }
+    }
 }
 
 /// Optional post-fight summary stats for a single board slot.
@@ -459,6 +483,7 @@ where
                 base_cooldown: cooldown,
                 damage,
                 crit_percent,
+                rotation: Observed::from_option(item.rotation.map(Into::into)),
                 ..ItemSnapshot::default()
             };
             for (name, &value) in item.debuffs.iter().flatten() {
