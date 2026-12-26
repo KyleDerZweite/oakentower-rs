@@ -68,7 +68,11 @@ impl ShopContext<'_> {
     fn owned_of_pack(&self, pack: &str) -> Result<u32, ShopError> {
         let mut units = 0;
         for owned in self.owned {
-            if self.catalog.thematic_packs(&owned.item)?.contains(&pack) {
+            if self
+                .catalog
+                .thematic_packs(&ProductRef::item(&owned.item))?
+                .contains(&pack)
+            {
                 units += if owned.star > 0 { 3 } else { 1 };
             }
         }
@@ -77,7 +81,7 @@ impl ShopContext<'_> {
 }
 
 /// Shuffled copies of the four pools, drawn in Common, Rare, Epic, Legendary order.
-pub(crate) fn shuffled_pools(rng: &mut impl Random, pools: &RunPools) -> [Vec<String>; 4] {
+pub(crate) fn shuffled_pools(rng: &mut impl Random, pools: &RunPools) -> [Vec<ProductRef>; 4] {
     let mut shuffled = pools.items.clone();
     for pool in &mut shuffled {
         draws::shuffle(rng, pool);
@@ -126,7 +130,7 @@ pub(crate) fn roll_product(
     } else {
         weighted_index(rng, ctx, reads, pool, odds[rarity])?
     };
-    let mut product = ProductRef::item(pool[index].as_str());
+    let mut product = pool[index].clone();
 
     if ctx.modifiers.trick_or_treat && draws::int_range(rng, 1, 11) == 1 {
         product = ProductRef::new(ProductKind::Candy, "candy_blueberry_burst");
@@ -145,7 +149,7 @@ fn weighted_index(
     rng: &mut impl Random,
     ctx: &ShopContext,
     reads: &mut TypeReads,
-    pool: &[String],
+    pool: &[ProductRef],
     rarity_chance: u8,
 ) -> Result<usize, ShopError> {
     let n = pool.len() as f64;
@@ -155,7 +159,7 @@ fn weighted_index(
 
     let mut weights = Vec::with_capacity(pool.len());
     for item in pool {
-        reads.read(rng, item);
+        reads.read(rng, &item.id);
         let mut owned = 0;
         for pack in ctx.catalog.thematic_packs(item)? {
             owned += ctx.owned_of_pack(pack)?;
@@ -200,7 +204,6 @@ pub(crate) fn roll_one_item(
     }
     pools[rarity]
         .pop()
-        .map(ProductRef::item)
         .ok_or(ShopError::EmptyPool("the rolled rarity"))
 }
 

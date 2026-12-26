@@ -5,9 +5,9 @@
   "selections": 0,
   "linked_item": "treasure_chest",
   "on_sale": {
-    "0": "When Sold: Gain 2 goblets.",
-    "1": "When Sold: Gain 4 goblets.",
-    "2": "When Sold: Gain 8 goblets.",
-    "3": "When Sold: Gain 8 goblets, 40 gold and 40 income."
+    "0": { "goblets": 2, "gold": 0, "income": 0 },
+    "1": { "goblets": 4, "gold": 0, "income": 0 },
+    "2": { "goblets": 8, "gold": 0, "income": 0 },
+    "3": { "goblets": 8, "gold": 40, "income": 40 }
   }
 }

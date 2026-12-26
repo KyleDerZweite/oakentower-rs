@@ -148,14 +148,13 @@ fn lucky_product(
     if REPLACED_BLADE_SHOPS.contains(&shop.number) {
         rng.next_u32();
     }
-    let items = |slugs: &[String]| slugs.iter().map(ProductRef::item).collect::<Vec<_>>();
     match &shop.source {
         LuckySource::OwnedItems => {
             let owned = ctx.owned.iter().map(|o| ProductRef::item(&o.item));
             shuffled_last(rng, owned.collect(), "owned items")
         }
         LuckySource::LegendaryItems => {
-            shuffled_last(rng, items(&ctx.pools.items[3]), "Legendary items")
+            shuffled_last(rng, ctx.pools.items[3].clone(), "Legendary items")
         }
         LuckySource::RandomPotions => random_potion(rng, ctx),
         LuckySource::PackEssences => shuffled_last(rng, ctx.pools.essences.clone(), "essences"),
@@ -190,10 +189,12 @@ fn random_potion(rng: &mut impl Random, ctx: &ShopContext) -> Result<ProductRef,
     }
     let pools = &ctx.catalog.pools;
     let list = match draws::int_up_to(rng, 99) {
-        ..50 => &pools.vials,
-        ..80 => &pools.regular_potions,
-        ..95 if draws::single_word_below(rng, 2) == 0 => &pools.lesser_potions,
-        ..95 => &ctx.pools.essences,
+        0..50 => &pools.vials,
+        50..80 => &pools.regular_potions,
+        80..95 => match draws::single_word_below(rng, 2) {
+            0 => &pools.lesser_potions,
+            _ => &ctx.pools.essences,
+        },
         _ => &pools.major_potions,
     };
     shuffled_last(rng, list.clone(), "potions")

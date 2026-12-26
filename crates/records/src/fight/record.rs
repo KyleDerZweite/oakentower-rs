@@ -199,6 +199,12 @@ pub struct InitialState {
     pub opponent: BoardSnapshot,
 }
 
+impl InitialState {
+    pub fn is_oak(&self) -> bool {
+        matches!(&self.encounter_kind, Observed::Observed(kind) if kind == "the_oak")
+    }
+}
+
 impl BinaryEncode for InitialState {
     fn encode(&self, writer: &mut BinaryWriter) -> Result<(), WireError> {
         writer.write_u32(self.room_speed);

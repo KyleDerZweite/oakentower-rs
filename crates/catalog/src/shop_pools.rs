@@ -7,14 +7,14 @@ use serde_json::Value;
 /// Item rarities a shop can roll, in the order the game keeps its pools.
 pub const SHOP_RARITIES: [&str; 4] = ["Common", "Rare", "Epic", "Legendary"];
 
-/// Item slugs per rarity in [`SHOP_RARITIES`] order, each list in pool order.
-pub type RarityPools = [Vec<String>; 4];
+/// Items per rarity in [`SHOP_RARITIES`] order, each list in pool order.
+pub type ItemPools = [Vec<ProductRef>; 4];
 
 /// What one pack adds to the shop.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackPool {
     pub pack: String,
-    pub items: RarityPools,
+    pub items: ItemPools,
     pub essence: ProductRef,
 }
 
@@ -22,9 +22,9 @@ pub struct PackPool {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypedShopPools {
     /// Items every solo run can find.
-    pub neutral: RarityPools,
+    pub neutral: ItemPools,
     /// Replaces `neutral` in Duos.
-    pub neutral_duos: RarityPools,
+    pub neutral_duos: ItemPools,
     /// Packs in the order they are appended to the neutral items.
     pub packs: Vec<PackPool>,
     pub vials: Vec<ProductRef>,
@@ -80,14 +80,14 @@ impl TypedShopPools {
     }
 }
 
-fn parse_items(value: &Value) -> Result<RarityPools, String> {
-    let mut pools = RarityPools::default();
+fn parse_items(value: &Value) -> Result<ItemPools, String> {
+    let mut pools = ItemPools::default();
     for (pool, rarity) in pools.iter_mut().zip(SHOP_RARITIES) {
         *pool = value["items"][rarity]
             .as_array()
             .ok_or_else(|| format!("missing {rarity} items"))?
             .iter()
-            .map(|v| v.as_str().map(ToOwned::to_owned))
+            .map(|v| v.as_str().map(ProductRef::item))
             .collect::<Option<_>>()
             .ok_or_else(|| format!("{rarity} items must be strings"))?;
     }

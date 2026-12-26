@@ -15,7 +15,8 @@ crates under `crates/`.
 - [`oakentower-catalog`](../../crates/catalog): Loads static game records from
   `GAME_VERSION` and `data/` via `Catalog::load` or `Catalog::load_default`,
   and parses typed views (`TypedItemCatalog`, `TypedSlotCatalog`,
-  `TypedPackCatalog`, `TypedPerkCatalog`) with `CatalogError`.
+  `TypedPackCatalog`, `TypedPerkCatalog`, `TypedPresentCatalog`,
+  `TypedChestCatalog`) with `CatalogError`.
 - [`oakentower-records`](../../crates/records): Format-agnostic binary record
   envelope, shared board/provenance snapshots, validation/diff primitives,
   binary `.otfr` [Fight Record](02_otfr.md) (`FightRecord`), binary `.otrr`
@@ -35,6 +36,9 @@ crates under `crates/`.
   dependencies and compiles to `wasm32-unknown-unknown`.
 - [`oakentower-shop`](../../crates/shop): Shop rarity odds and scheduled Luck
   gains.
+- [`oakentower-rewards`](../../crates/rewards): Openings of
+  [presents and chests](09_rewards.md) and item merges outside of fights. Takes
+  the run's shop pools as an input.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,

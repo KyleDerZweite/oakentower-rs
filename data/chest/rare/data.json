@@ -2,9 +2,8 @@
   "id": "rare",
   "display_name": "Rare Chest",
   "rarity": "Rare",
-  "merge_level": {
-    "max": 2
-  },
+  "merge_level": { "max": 2 },
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
   "candidates": [

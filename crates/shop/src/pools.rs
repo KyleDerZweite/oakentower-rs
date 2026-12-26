@@ -1,10 +1,10 @@
 use crate::ShopError;
-use oakentower_catalog::shop_pools::RarityPools;
+use oakentower_catalog::shop_pools::ItemPools;
 use oakentower_catalog::{
     Catalog, CatalogError, ProductDef, SHOP_RARITIES, TypedLuckyShops, TypedProductCatalog,
     TypedShopPools,
 };
-use oakentower_model::{ProductKind, ProductRef};
+use oakentower_model::ProductRef;
 
 /// Catalog views the shop needs.
 #[derive(Debug, Clone)]
@@ -30,8 +30,8 @@ impl ShopCatalog {
     }
 
     /// Packs of an item that raise its chance when the player owns items of the same pack.
-    pub(crate) fn thematic_packs(&self, item: &str) -> Result<Vec<&str>, ShopError> {
-        let def = self.product(&ProductRef::item(item))?;
+    pub(crate) fn thematic_packs(&self, item: &ProductRef) -> Result<Vec<&str>, ShopError> {
+        let def = self.product(item)?;
         Ok(def
             .packs
             .iter()
@@ -44,7 +44,7 @@ impl ShopCatalog {
 /// Items one run can find in its shops, in the order of the game.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunPools {
-    pub(crate) items: RarityPools,
+    pub(crate) items: ItemPools,
     pub(crate) essences: Vec<ProductRef>,
 }
 
@@ -92,18 +92,19 @@ impl RunPools {
     /// Deep Freeze and some encounters do this. That the copy goes to the end of
     /// the pool is not confirmed by a recorded shop.
     pub fn add_copy(&mut self, catalog: &ShopCatalog, item: &str) -> Result<(), ShopError> {
-        let product = ProductRef::new(ProductKind::Item, item);
+        let product = ProductRef::item(item);
         let rarity = catalog.product(&product)?.rarity.as_deref();
         let index = SHOP_RARITIES
             .iter()
             .position(|name| Some(*name) == rarity)
-            .ok_or(ShopError::UnknownProduct(product))?;
-        self.items[index].push(item.to_owned());
+            .ok_or_else(|| ShopError::UnknownProduct(product.clone()))?;
+        self.items[index].push(product);
         Ok(())
     }
 
-    /// Item slugs per rarity in Common, Rare, Epic, Legendary order.
-    pub fn items(&self) -> &[Vec<String>; 4] {
+    /// Items in Common, Rare, Epic, Legendary order, each list in pool order with
+    /// every duplicate. Presents and chests draw from the same lists.
+    pub fn items(&self) -> &[Vec<ProductRef>; 4] {
         &self.items
     }
 }

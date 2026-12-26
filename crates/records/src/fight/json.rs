@@ -1,4 +1,4 @@
-//! Lightweight JSON PvP fight observation loader and [`FightRecord`] adapter.
+//! Lightweight JSON fight observation loader and [`FightRecord`] adapter.
 //!
 //! Fight observations capture pre-fight starting boards (`start_hp`, `slots`) and post-fight
 //! outcomes (`end_hp`, optional `winner` / `end_shield` / per-item `stats`) from manual or OCR
@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use oakentower_model::SLOT_COUNT;
+use oakentower_model::{Rotation, SLOT_COUNT};
 use serde::{Deserialize, Serialize};
 
 use crate::board::{BoardSnapshot, EncounterChoice, ItemSnapshot, PrngSnapshot, SlotSnapshot};
@@ -33,7 +33,7 @@ pub enum ObservationSource {
     Ocr,
 }
 
-/// Optional observed winner in a PvP fight observation.
+/// Optional observed winner in a fight observation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ObservationWinner {
@@ -52,7 +52,7 @@ impl From<ObservationWinner> for OutcomeWinner {
     }
 }
 
-/// Provenance and game-setting metadata for a PvP fight observation.
+/// Provenance and game-setting metadata for a fight observation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObservationMeta {
@@ -61,6 +61,8 @@ pub struct ObservationMeta {
     pub speedup: Option<u8>,
     #[serde(default)]
     pub day: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encounter: Option<String>,
     pub source: ObservationSource,
     #[serde(default)]
     pub notes: Option<String>,
@@ -72,6 +74,10 @@ pub struct ObservationMeta {
 pub struct ObservedItem {
     pub slug: String,
     pub tier: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub instance_id: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub granted_tags: Option<Vec<String>>,
     #[serde(default)]
     pub cooldown: Option<f64>,
     #[serde(default)]
@@ -81,8 +87,32 @@ pub struct ObservedItem {
     /// Price the item is bought for. Midas' Goblet needs it.
     #[serde(default)]
     pub buy_price: Option<f64>,
+    /// Facing direction when the item has been rotated.
+    #[serde(default)]
+    pub rotation: Option<ObservedRotation>,
     #[serde(default)]
     pub debuffs: Option<BTreeMap<String, f64>>,
+}
+
+/// Facing direction of a rotated item in a JSON fixture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ObservedRotation {
+    Up,
+    Right,
+    Down,
+    Left,
+}
+
+impl From<ObservedRotation> for Rotation {
+    fn from(r: ObservedRotation) -> Self {
+        match r {
+            ObservedRotation::Up => Rotation::Up,
+            ObservedRotation::Right => Rotation::Right,
+            ObservedRotation::Down => Rotation::Down,
+            ObservedRotation::Left => Rotation::Left,
+        }
+    }
 }
 
 /// Optional post-fight summary stats for a single board slot.
@@ -104,6 +134,8 @@ pub struct ObservedItemStats {
 #[serde(deny_unknown_fields)]
 pub struct ObservedSlot {
     pub slot_index: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stat: Option<f64>,
     #[serde(default)]
     pub slot_kind: Option<String>,
     #[serde(default)]
@@ -112,12 +144,14 @@ pub struct ObservedSlot {
     pub stats: Option<ObservedItemStats>,
 }
 
-/// Pre-fight board and post-fight vitals for one side of a PvP fight.
+/// Pre-fight board and post-fight vitals for one side of a fight.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObservedSide {
     pub start_hp: f64,
     pub end_hp: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_shield: Option<f64>,
     #[serde(default)]
     pub end_shield: Option<f64>,
     /// Damage of each Shock trigger this side causes.
@@ -131,7 +165,7 @@ pub struct ObservedSide {
     pub slots: Vec<ObservedSlot>,
 }
 
-/// Top-level PvP fight observation JSON record.
+/// Top-level fight observation JSON record.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FightObservation {
@@ -235,8 +269,13 @@ impl FightObservation {
         {
             return Err("duration_sec must be non-negative".to_owned());
         }
-        validate_side("player", &self.player)?;
-        validate_side("opponent", &self.opponent)?;
+        let oak = match self.meta.encounter.as_deref() {
+            None | Some("pvp") => false,
+            Some("the_oak") => true,
+            Some(_) => return Err("meta.encounter must be pvp or the_oak".into()),
+        };
+        validate_side("player", &self.player, false)?;
+        validate_side("opponent", &self.opponent, oak)?;
         Ok(())
     }
 
@@ -256,7 +295,14 @@ impl FightObservation {
     {
         self.validate()?;
 
-        let mut next_instance_id = 1u64;
+        let reserved: std::collections::HashSet<_> = self
+            .player
+            .slots
+            .iter()
+            .chain(&self.opponent.slots)
+            .filter_map(|slot| slot.item.as_ref()?.instance_id)
+            .collect();
+        let mut next_instance_id = (1u64..).filter(|id| !reserved.contains(id));
         let player_board =
             side_to_board(&self.player, &mut next_instance_id, &mut resolve_defaults);
         let opponent_board =
@@ -296,7 +342,9 @@ impl FightObservation {
                 room_speed: DEFAULT_ROOM_SPEED,
                 speedup: self.meta.speedup.unwrap_or(1),
                 day: Observed::from_option(self.meta.day),
-                encounter_kind: Observed::Observed("pvp".to_owned()),
+                encounter_kind: Observed::Observed(
+                    self.meta.encounter.as_deref().unwrap_or("pvp").to_owned(),
+                ),
                 packs: Observed::Unavailable,
                 prng,
                 frame_times: Vec::new(),
@@ -324,12 +372,22 @@ impl FightObservation {
     }
 }
 
-fn validate_side(name: &str, side: &ObservedSide) -> Result<(), String> {
-    if !side.start_hp.is_finite() || side.start_hp <= 0.0 {
-        return Err(format!("{name}.start_hp must be finite and positive"));
+fn validate_side(name: &str, side: &ObservedSide, allow_zero: bool) -> Result<(), String> {
+    if !side.start_hp.is_finite() || side.start_hp < 0.0 || (!allow_zero && side.start_hp == 0.0) {
+        let bound = if allow_zero {
+            "non-negative"
+        } else {
+            "positive"
+        };
+        return Err(format!("{name}.start_hp must be finite and {bound}"));
     }
     if !side.end_hp.is_finite() {
         return Err(format!("{name}.end_hp must be finite"));
+    }
+    if side.start_shield.is_some_and(|v| !v.is_finite() || v < 0.0) {
+        return Err(format!(
+            "{name}.start_shield must be finite and non-negative"
+        ));
     }
     if side.end_shield.is_some_and(|v| v < 0.0) {
         return Err(format!("{name}.end_shield must be non-negative"));
@@ -415,7 +473,7 @@ fn item_results(side: Side, observed: &ObservedSide, board: &BoardSnapshot) -> V
 
 fn side_to_board<F>(
     side: &ObservedSide,
-    next_instance_id: &mut u64,
+    next_instance_id: &mut impl Iterator<Item = u64>,
     resolve_defaults: &mut F,
 ) -> BoardSnapshot
 where
@@ -428,12 +486,14 @@ where
         slots.push(SlotSnapshot {
             index: slot.slot_index,
             slot_kind: Observed::from_option(slot.slot_kind.clone()),
+            stat: slot.stat.into(),
             ..SlotSnapshot::default()
         });
 
         if let Some(item) = &slot.item {
-            let instance_id = *next_instance_id;
-            *next_instance_id += 1;
+            let instance_id = item
+                .instance_id
+                .unwrap_or_else(|| next_instance_id.next().expect("unbounded ID sequence"));
 
             let defaults = resolve_defaults(&item.slug, item.tier);
 
@@ -459,6 +519,8 @@ where
                 base_cooldown: cooldown,
                 damage,
                 crit_percent,
+                rotation: Observed::from_option(item.rotation.map(Into::into)),
+                granted_tags: item.granted_tags.clone().into(),
                 ..ItemSnapshot::default()
             };
             for (name, &value) in item.debuffs.iter().flatten() {
@@ -474,7 +536,7 @@ where
     BoardSnapshot {
         hp: side.start_hp,
         max_hp: side.start_hp,
-        shield: 0.0,
+        shield: side.start_shield.unwrap_or_default(),
         level: side.level.into(),
         shock_damage: side.shock_damage.into(),
         slots,
@@ -546,6 +608,35 @@ mod tests {
     }"#;
 
     #[test]
+    fn round_trips_board_bonuses_and_item_order() {
+        let mut json: serde_json::Value = serde_json::from_str(SAMPLE_JSON).unwrap();
+        json["player"]["start_shield"] = 12.into();
+        let slot = &mut json["player"]["slots"][0];
+        slot["stat"] = 7.into();
+        slot["item"]["granted_tags"] = serde_json::json!(["weapon"]);
+        slot["item"]["instance_id"] = 9.into();
+        let mut second = slot.clone();
+        second["slot_index"] = 1.into();
+        second["item"]["instance_id"] = 1.into();
+        json["player"]["slots"].as_array_mut().unwrap().push(second);
+        let parsed = FightObservation::from_json_str(&json.to_string()).unwrap();
+        let restored =
+            FightObservation::from_json_str(&serde_json::to_string(&parsed).unwrap()).unwrap();
+        assert_eq!(parsed, restored);
+        let record = restored.to_fight_record().unwrap();
+        let board = &record.initial.player;
+        assert_eq!(board.shield, 12.0);
+        assert_eq!(board.slots[0].stat, Observed::Observed(7.0));
+        assert_eq!(
+            board.items[0].granted_tags,
+            Observed::Observed(vec!["weapon".to_owned()])
+        );
+        assert_eq!(board.items[0].instance_id, 9);
+        assert_eq!(board.items[1].instance_id, 1);
+        assert_eq!(record.initial.opponent.items[0].instance_id, 2);
+    }
+
+    #[test]
     fn parses_and_converts_observation_to_fight_record() {
         let parsed = FightObservation::from_json_str(SAMPLE_JSON).expect("valid observation");
         let record = parsed.to_fight_record().expect("convert to fight record");
@@ -558,6 +649,14 @@ mod tests {
         assert_eq!(record.initial.speedup, 1);
         assert_eq!(record.initial.day, Observed::Observed(10));
         assert_eq!(record.initial.player.hp, 100.0);
+        assert_eq!(record.initial.player.shield, 0.0);
+        assert_eq!(record.initial.player.slots[0].stat, Observed::Unavailable);
+        assert_eq!(
+            record.initial.player.items[0].granted_tags,
+            Observed::Unavailable
+        );
+        assert_eq!(record.initial.player.items[0].instance_id, 1);
+        assert_eq!(record.initial.opponent.items[0].instance_id, 2);
         assert_eq!(record.initial.opponent.hp, 100.0);
         assert_eq!(
             record.initial.opponent.items[0].stats.poison,

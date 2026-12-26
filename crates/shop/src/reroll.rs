@@ -523,7 +523,7 @@ mod tests {
                     let product = &offer.product;
                     let fits = match &def.source {
                         LuckySource::OwnedItems => product.id == "hook",
-                        LuckySource::LegendaryItems => setup.pools.items[3].contains(&product.id),
+                        LuckySource::LegendaryItems => setup.pools.items[3].contains(product),
                         LuckySource::OneItem => *product == shop.offers()[0].product,
                         LuckySource::PackEssences => setup.pools.essences.contains(product),
                         LuckySource::Listed { products, .. } => products.contains(product),
@@ -535,7 +535,7 @@ mod tests {
                             product.kind == oakentower_model::ProductKind::Potion
                         }
                         LuckySource::Regular => {
-                            setup.pools.items.iter().any(|p| p.contains(&product.id))
+                            setup.pools.items.iter().any(|p| p.contains(product))
                         }
                     };
                     assert!(place >= special || fits, "{}: {product}", def.id);

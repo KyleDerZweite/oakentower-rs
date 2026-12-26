@@ -6,7 +6,7 @@ use oakentower_combat::{
     CombatReplaySimulator, SimConfig, observation_to_fight_record, verify_observation,
 };
 use oakentower_records::{
-    FightObservation, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+    FightObservation, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator, diff_outcome,
 };
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
@@ -135,10 +135,10 @@ fn public_fixtures_match_recorded_outcomes() {
     let current_version = current_game_version();
 
     let fixtures_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures");
-    let mut paths: Vec<PathBuf> = fs::read_dir(&fixtures_dir)
-        .expect("failed to read data/fixtures directory")
-        .filter_map(Result::ok)
-        .map(|e| e.path())
+    let mut paths: Vec<PathBuf> = ["combat", "oak"]
+        .into_iter()
+        .flat_map(|kind| fs::read_dir(fixtures_dir.join(kind)).expect("fixture directory"))
+        .map(|e| e.expect("fixture entry").path())
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
         .collect();
     paths.sort();
@@ -165,12 +165,91 @@ fn public_fixtures_match_recorded_outcomes() {
             record.outcome.final_tick = Observed::Observed(tick);
         }
 
-        let output = CombatReplaySimulator::with_catalog(&catalog, SimConfig::default())
+        let sim_config = SimConfig {
+            record_events: false,
+            ..SimConfig::default()
+        };
+        let output = CombatReplaySimulator::with_catalog(&catalog, sim_config)
             .simulate(&record.initial)
             .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 
-        if let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) {
+        let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) else {
+            continue;
+        };
+
+        // Auto-detect stochastic fights by sampling 100 fixed seeds.
+        const STOCHASTIC_SEEDS: u32 = 100;
+        let mut initial = record.initial.clone();
+        let mut outcomes = Vec::with_capacity(STOCHASTIC_SEEDS as usize);
+        for seed in 0..STOCHASTIC_SEEDS {
+            initial.prng = PrngSnapshot {
+                saved_seed: Observed::Observed(seed),
+                ..PrngSnapshot::default()
+            };
+            let run = CombatReplaySimulator::with_catalog(&catalog, sim_config)
+                .simulate(&initial)
+                .unwrap_or_else(|e| panic!("{name}: simulation setup failed (seed {seed}): {e}"));
+            outcomes.push(run.outcome);
+        }
+
+        let first = &outcomes[0];
+        let is_deterministic = outcomes.iter().all(|o| {
+            o.winner == first.winner
+                && o.final_tick == first.final_tick
+                && o.player_hp == first.player_hp
+                && o.opponent_hp == first.opponent_hp
+        });
+        if is_deterministic {
             failures.push(format!("  {name}: {div}"));
+            continue;
+        }
+
+        let matching: Vec<_> = match record.outcome.winner {
+            Observed::Observed(w) => outcomes
+                .iter()
+                .filter(|o| o.winner == Observed::Observed(w))
+                .collect(),
+            Observed::Unavailable => outcomes.iter().collect(),
+        };
+        if matching.is_empty() {
+            failures.push(format!(
+                "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds): recorded winner {:?} never observed",
+                record.outcome.winner
+            ));
+            continue;
+        }
+
+        let mut p_min = f64::INFINITY;
+        let mut p_max = f64::NEG_INFINITY;
+        let mut o_min = f64::INFINITY;
+        let mut o_max = f64::NEG_INFINITY;
+        for o in &matching {
+            if let Observed::Observed(hp) = o.player_hp {
+                p_min = p_min.min(hp);
+                p_max = p_max.max(hp);
+            }
+            if let Observed::Observed(hp) = o.opponent_hp {
+                o_min = o_min.min(hp);
+                o_max = o_max.max(hp);
+            }
+        }
+
+        let tol = 1e-6;
+        let p_ok = match record.outcome.player_hp {
+            Observed::Observed(hp) => hp >= p_min - tol && hp <= p_max + tol,
+            Observed::Unavailable => true,
+        };
+        let o_ok = match record.outcome.opponent_hp {
+            Observed::Observed(hp) => hp >= o_min - tol && hp <= o_max + tol,
+            Observed::Unavailable => true,
+        };
+        if !p_ok || !o_ok {
+            failures.push(format!(
+                "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds, {} matching winner): recorded HP ({:?}, {:?}) outside simulated range ([{p_min}..={p_max}], [{o_min}..={o_max}])",
+                matching.len(),
+                record.outcome.player_hp,
+                record.outcome.opponent_hp,
+            ));
         }
     }
 
@@ -182,4 +261,35 @@ fn public_fixtures_match_recorded_outcomes() {
             failures.join("\n")
         );
     }
+}
+
+#[test]
+fn oak_survives_zero_hp_until_sudden_death() {
+    let mut fixture = FightObservation::from_json_str(
+        r#"{
+        "schema_version": 1,
+        "meta": {"game_version": "v0.6.5.6", "source": "manual", "encounter": "the_oak"},
+        "player": {"start_hp": 1, "end_hp": -1, "slots": []},
+        "opponent": {"start_hp": 0, "end_hp": -2, "slots": []},
+        "winner": "player"
+    }"#,
+    )
+    .unwrap();
+    let summary = verify_observation(&fixture, None, SimConfig::default(), 1e-6).unwrap();
+    assert!(matches!(summary.final_tick, Observed::Observed(t) if t > 0));
+
+    let mut record = fixture.to_fight_record().unwrap();
+    record.initial.encounter_kind = Observed::Unavailable;
+    let issues = oakentower_records::validate_fight(&record).unwrap_err();
+    for field in ["initial.opponent.hp", "initial.opponent.max_hp"] {
+        assert!(issues.iter().any(|issue| issue.to_string().contains(field)));
+    }
+    fixture.meta.encounter = None;
+    assert!(fixture.validate().is_err());
+    fixture.meta.encounter = Some("the_oak".into());
+    fixture.opponent.start_hp = -1.0;
+    assert!(fixture.validate().is_err());
+    fixture.opponent.start_hp = 0.0;
+    fixture.player.start_hp = 0.0;
+    assert!(fixture.validate().is_err());
 }
