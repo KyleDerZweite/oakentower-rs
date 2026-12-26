@@ -147,7 +147,10 @@ use serde_json::{Value, json};
 
 let shop = Shop::new(&Catalog::load_default()?)?;
 let search = json!({
-    "setup": {"level": 5, "day": 9, "packs": ["dark", "moon"], "luck": 5},
+    "setup": {
+        "level": 5, "day": 9, "packs": ["dark", "moon"], "luck": 5,
+        "owned": [{"item": "hook"}],
+    },
     "product": {"kind": "item", "id": "hook"},
     "copies": 3,
     "rerolls_per_day": 10,
