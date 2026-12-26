@@ -126,6 +126,7 @@ pub struct CombatEngine {
     current_rank: Option<u32>,
     /// HP of the player and the opponent when the result check ended the fight.
     final_hp: Option<[f64; 2]>,
+    is_oak: bool,
 }
 
 impl CombatEngine {
@@ -149,6 +150,7 @@ impl CombatEngine {
             turns,
             current_rank: None,
             final_hp: None,
+            is_oak: initial.is_oak(),
         })
     }
 
@@ -650,7 +652,13 @@ impl CombatEngine {
             return;
         }
         let player_dead = self.state.player.health.hp < 1.0;
-        let winner = if self.state.opponent.health.hp < 1.0 {
+        let winner = if self.is_oak {
+            // Oak records credit the player when the damage challenge ends.
+            if !player_dead {
+                return;
+            }
+            OutcomeWinner::Player
+        } else if self.state.opponent.health.hp < 1.0 {
             self.state.tie_breaker_used = player_dead;
             OutcomeWinner::Player
         } else if player_dead {

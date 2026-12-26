@@ -3,6 +3,7 @@
   "display_name": "Blue Present",
   "locale_key": "blue_present",
   "price": 30,
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
   "text": "Contains something blue.",
@@ -26,19 +27,19 @@
     { "kind": "item", "id": "mace_study" },
     { "kind": "item", "id": "moonveil" },
     { "kind": "item", "id": "glacier" },
-    { "kind": "candy", "display_name": "Blueberry Burst", "id": "reroll_candy" },
+    { "kind": "candy", "id": "candy_blueberry_burst" },
     { "kind": "item", "id": "enchanted_deck" }
   ],
   "conditional_additions": [
     {
       "below": 70,
       "reward": { "kind": "potion", "id": "phantom_brew" },
-      "roll_operand": 100
+      "roll_max": 100
     },
     {
       "below": 40,
       "reward": { "kind": "potion", "id": "royal_drops" },
-      "roll_operand": 100
+      "roll_max": 100
     }
   ]
 }

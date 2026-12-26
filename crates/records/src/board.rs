@@ -395,16 +395,25 @@ pub fn validate_prng(prefix: &str, prng: &PrngSnapshot, issues: &mut Vec<Issue>)
 
 /// Validates a [`BoardSnapshot`] under `prefix`.
 pub fn validate_board(prefix: &str, board: &BoardSnapshot, issues: &mut Vec<Issue>) {
+    validate_board_with_hp_rule(prefix, board, false, issues);
+}
+
+pub(crate) fn validate_board_with_hp_rule(
+    prefix: &str,
+    board: &BoardSnapshot,
+    allow_zero: bool,
+    issues: &mut Vec<Issue>,
+) {
     check_finite(format!("{prefix}.hp"), board.hp, issues);
     check_finite(format!("{prefix}.max_hp"), board.max_hp, issues);
     check_finite(format!("{prefix}.shield"), board.shield, issues);
 
-    // Both are required, so 0 can only be a value that was not read.
     for (name, value) in [("hp", board.hp), ("max_hp", board.max_hp)] {
-        if value <= 0.0 {
+        if value < 0.0 || (!allow_zero && value == 0.0) {
+            let bound = if allow_zero { ">=" } else { ">" };
             issues.push(Issue::new(
                 format!("{prefix}.{name}"),
-                format!("{name} must be > 0, found {value}"),
+                format!("{name} must be {bound} 0, found {value}"),
             ));
         }
     }

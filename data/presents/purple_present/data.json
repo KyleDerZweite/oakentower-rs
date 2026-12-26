@@ -3,6 +3,7 @@
   "display_name": "Purple Present",
   "locale_key": "purple_present",
   "price": 20,
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
   "text": "Contains something purple.",

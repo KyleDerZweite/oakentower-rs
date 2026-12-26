@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "day": 11,
+    "encounter": "the_oak",
+    "game_version": "v0.6.5.6",
+    "source": "manual",
+    "speedup": 2
+  },
+  "opponent": {
+    "end_hp": -97581.0,
+    "slots": [],
+    "start_hp": 0
+  },
+  "player": {
+    "end_hp": -457.0,
+    "level": 9,
+    "perks": [
+      "perk5"
+    ],
+    "shock_damage": 20.0,
+    "slots": [
+      {
+        "item": {
+          "buy_price": 45.0,
+          "cooldown": 3.3,
+          "crit_percent": 0.0,
+          "damage": 15.0,
+          "debuffs": {
+            "bleed": 0.0,
+            "burn": 3.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 1.0,
+            "poison": 2.0,
+            "ranged": 0.0,
+            "shield": 20.0,
+            "shock": 2.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 168977,
+          "rotation": null,
+          "slug": "runic_shield",
+          "tier": 1
+        },
+        "slot_index": 0,
+        "slot_kind": "normal",
+        "stat": null
+      },
+      {
+        "item": {
+          "buy_price": 45.0,
+          "cooldown": 2.5,
+          "crit_percent": 0.0,
+          "damage": 204.0,
+          "debuffs": {
+            "bleed": 2.0,
+            "burn": 2.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 0.0,
+            "poison": 2.0,
+            "ranged": 0.0,
+            "shield": 0.0,
+            "shock": 0.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 172803,
+          "rotation": null,
+          "slug": "void_stinger",
+          "tier": 1
+        },
+        "slot_index": 1,
+        "slot_kind": "normal",
+        "stat": null
+      },
+      {
+        "item": {
+          "buy_price": 100.0,
+          "cooldown": 3.2,
+          "crit_percent": 0.0,
+          "damage": 55.0,
+          "debuffs": {
+            "bleed": 6.0,
+            "burn": 19.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 0.0,
+            "poison": 8.0,
+            "ranged": 0.0,
+            "shield": 0.0,
+            "shock": 4.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 170858,
+          "rotation": null,
+          "slug": "arcane_mace",
+          "tier": 3
+        },
+        "slot_index": 2,
+        "slot_kind": "normal",
+        "stat": null
+      },
+      {
+        "item": {
+          "buy_price": 45.0,
+          "cooldown": 2.5,
+          "crit_percent": 0.0,
+          "damage": 204.0,
+          "debuffs": {
+            "bleed": 2.0,
+            "burn": 2.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 0.0,
+            "poison": 2.0,
+            "ranged": 0.0,
+            "shield": 0.0,
+            "shock": 0.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 172799,
+          "rotation": null,
+          "slug": "void_stinger",
+          "tier": 1
+        },
+        "slot_index": 3,
+        "slot_kind": "normal",
+        "stat": null
+      },
+      {
+        "item": {
+          "buy_price": 45.0,
+          "cooldown": 3.3,
+          "crit_percent": 0.0,
+          "damage": 15.0,
+          "debuffs": {
+            "bleed": 0.0,
+            "burn": 3.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 1.0,
+            "poison": 2.0,
+            "ranged": 0.0,
+            "shield": 20.0,
+            "shock": 2.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 168537,
+          "rotation": null,
+          "slug": "runic_shield",
+          "tier": 1
+        },
+        "slot_index": 4,
+        "slot_kind": "normal",
+        "stat": null
+      },
+      {
+        "item": {
+          "buy_price": 30.0,
+          "cooldown": 3.7,
+          "crit_percent": 0.0,
+          "damage": 25.0,
+          "debuffs": {
+            "bleed": 1.0,
+            "burn": 4.0,
+            "haste": 0.0,
+            "heal": 0.0,
+            "lifesteal": 0.0,
+            "multicast": 0.0,
+            "poison": 2.0,
+            "ranged": 0.0,
+            "shield": 0.0,
+            "shock": 0.0,
+            "slow": 0.0
+          },
+          "granted_tags": [],
+          "instance_id": 168951,
+          "rotation": null,
+          "slug": "arcane_cleaver",
+          "tier": 1
+        },
+        "slot_index": 5,
+        "slot_kind": "normal",
+        "stat": null
+      }
+    ],
+    "start_hp": 22831.0,
+    "start_shield": 0.0
+  },
+  "schema_version": 1,
+  "winner": "player"
+}

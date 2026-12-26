@@ -2,7 +2,8 @@
   "id": "cursed",
   "display_name": "Cursed Chest",
   "rarity": "Cursed",
+  "sell_price": 15,
   "offers": 3,
   "selections": 1,
-  "candidates": ["cursed_garnet", "cursed_shield", "cursed_tiara", "dark_orb", "the_pyramid"]
+  "candidates": ["dark_orb", "the_pyramid", "cursed_garnet", "cursed_shield", "cursed_tiara"]
 }

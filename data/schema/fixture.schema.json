@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://oakentower.dev/schemas/spot-fixture.v1.json",
-  "title": "OakenTower PvP Spot Fixture",
-  "description": "Lightweight PvP combat fixture (pre-fight board and post-fight outcome) for spot-check verification against oakentower-combat.",
+  "title": "OakenTower Combat Spot Fixture",
+  "description": "Lightweight combat fixture (pre-fight board and post-fight outcome) for spot-check verification against oakentower-combat.",
   "type": "object",
   "required": ["schema_version", "meta", "player", "opponent"],
   "additionalProperties": false,
@@ -20,6 +20,12 @@
           "description": "Game version with leading 'v' matching GAME_VERSION (canonical format: vX.Y.Z.W or vX.Y.Z).",
           "type": "string",
           "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+        },
+        "encounter": {
+          "type": ["string", "null"],
+          "description": "Only the Oak opponent can start at zero HP.",
+          "enum": ["pvp", "the_oak", null],
+          "default": "pvp"
         },
         "speedup": {
           "type": ["integer", "null"],
@@ -48,10 +54,24 @@
       "minimum": 0
     },
     "player": {
-      "$ref": "#/$defs/side"
+      "$ref": "#/$defs/side",
+      "properties": { "start_hp": { "exclusiveMinimum": 0 } }
     },
     "opponent": {
       "$ref": "#/$defs/side"
+    }
+  },
+  "if": {
+    "properties": {
+      "meta": {
+        "required": ["encounter"],
+        "properties": { "encounter": { "const": "the_oak" } }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "opponent": { "properties": { "start_hp": { "exclusiveMinimum": 0 } } }
     }
   },
   "$defs": {
@@ -62,7 +82,12 @@
       "properties": {
         "start_hp": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "minimum": 0
+        },
+        "start_shield": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "default": 0
         },
         "end_hp": {
           "description": "Final tower HP at combat end, including negative overkill values.",
@@ -109,6 +134,10 @@
           "minimum": 0,
           "maximum": 5
         },
+        "stat": {
+          "description": "Size of the slot bonus.",
+          "type": ["number", "null"]
+        },
         "slot_kind": {
           "type": ["string", "null"]
         },
@@ -140,6 +169,17 @@
           "minimum": 1,
           "maximum": 4
         },
+        "instance_id": {
+          "description": "Unique across both sides. Lower IDs indicate older items.",
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "granted_tags": {
+          "description": "Item types gained in addition to the catalog types.",
+          "type": ["array", "null"],
+          "items": { "type": "string" }
+        },
         "cooldown": {
           "type": ["number", "null"],
           "minimum": 0
@@ -156,6 +196,11 @@
           "description": "Purchase price of the item.",
           "type": ["number", "null"],
           "minimum": 0
+        },
+        "rotation": {
+          "description": "Facing direction of a rotated item.",
+          "type": ["string", "null"],
+          "enum": ["up", "right", "down", "left", null]
         },
         "debuffs": {
           "type": ["object", "null"],

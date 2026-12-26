@@ -2,9 +2,8 @@
   "id": "legendary",
   "display_name": "Legendary Chest",
   "rarity": "Legendary",
-  "merge_level": {
-    "min": 5
-  },
+  "merge_level": { "min": 5 },
+  "sell_price": 25,
   "offers": 3,
   "selections": 1,
   "candidates": [
