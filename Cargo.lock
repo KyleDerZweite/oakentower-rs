@@ -19,10 +19,13 @@ name = "oakentower-api"
 version = "0.1.0"
 dependencies = [
  "oakentower-catalog",
+ "oakentower-combat",
  "oakentower-environment",
  "oakentower-model",
+ "oakentower-records",
  "oakentower-rewards",
  "oakentower-rng",
+ "oakentower-search",
  "oakentower-shop",
  "serde",
  "serde_json",

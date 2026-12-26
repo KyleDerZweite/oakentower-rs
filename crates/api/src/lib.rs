@@ -5,6 +5,7 @@
 //! - [`shop`]: open, reroll, buy, freeze and go to the next day, with prices and chances.
 //! - [`loot`]: open chests and presents, once or many times, with the chance of every reward.
 //! - [`health`]: XP, income and max HP per level.
+//! - [`fight`]: fights between two towers or against the Oak, once or many times.
 //!
 //! Each entry point takes one request and returns one result. [`call`] runs it on JSON text.
 //! The types here are separate from those of the simulator crates, so changes inside a simulator
@@ -12,6 +13,7 @@
 
 mod batch;
 mod error;
+pub mod fight;
 pub mod health;
 pub mod loot;
 mod pools;
@@ -21,6 +23,7 @@ mod request;
 mod rules;
 mod saved;
 pub mod shop;
+mod tower;
 
 pub use batch::{BatchBlock, MAX_BATCH};
 pub use error::{ApiError, ErrorCode};
@@ -31,6 +34,7 @@ pub use random::{RandomInput, RandomState};
 pub use request::{Request, call, parse};
 pub use rules::{Evidence, RuleInfo};
 pub use saved::{ModuleState, Saved};
+pub use tower::{Rotation, StatOverrides, Tower, TowerEncounter, TowerItem, TowerSlot};
 
 /// Compiles and runs the examples of the guide.
 #[cfg(doctest)]
