@@ -41,6 +41,7 @@ impl<R: Random> Context<'_, R> {
 
     /// Starts the next day. The encounters are drawn before the day changes the items.
     fn start_day(&mut self, won: bool) -> Result<(), RunError> {
+        self.merge_chests = false;
         // Slots gained this morning do nothing yet.
         let slots = self.state.slots.clone();
         self.state.phase = Phase::Shop;
@@ -56,7 +57,7 @@ impl<R: Random> Context<'_, R> {
         }
 
         if day == TWO_STAR_MERGE_DAY && self.state.has_rule(RunRule::MergeTwoStarsOnce) {
-            self.check_two_star_merges();
+            self.merge_two_stars()?;
         }
         self.perk_day()?;
 
@@ -85,16 +86,16 @@ impl<R: Random> Context<'_, R> {
     /// A Pandora's Slot adds plain copies of its item, except of a Pandora's Box.
     fn copy_in_pandora_slots(&mut self) -> Result<(), RunError> {
         for slot in 0..self.state.slots.len() {
-            let Some(item) = &self.state.tower[slot] else {
+            let Some(item) = self.state.on_slot(slot) else {
                 continue;
             };
-            if self.state.slots[slot] != SlotKind::Pandora || item.slug == "pandoras_box" {
+            if self.state.slots[slot] != SlotKind::Pandora || item.state.slug == "pandoras_box" {
                 continue;
             }
-            let (slug, star) = (item.slug.clone(), item.star);
+            let (slug, star) = (item.state.slug.clone(), item.state.star);
             for _ in 0..self.state.pandora_copies[slot] {
                 let copy = self.state.add_item(&slug, star, self.rules)?;
-                self.state.check_merge(copy);
+                self.merge(copy)?;
             }
         }
         Ok(())
@@ -104,35 +105,41 @@ impl<R: Random> Context<'_, R> {
     fn hex_slots(&mut self, slots: &[SlotKind]) {
         for (slot, kind) in slots.iter().enumerate() {
             if *kind == SlotKind::Hex
-                && let Some(item) = &mut self.state.tower[slot]
+                && let Some(item) = self.state.on_slot_mut(slot)
             {
                 let stat = match draws::inclusive(self.rng, 1, 4) {
-                    1 => &mut item.stats.poison,
-                    2 => &mut item.stats.burn,
-                    3 => &mut item.stats.bleed,
-                    _ => &mut item.stats.shock,
+                    1 => &mut item.state.stats.poison,
+                    2 => &mut item.state.stats.burn,
+                    3 => &mut item.state.stats.bleed,
+                    _ => &mut item.state.stats.shock,
                 };
                 *stat += 1.0;
             }
         }
     }
 
-    fn check_two_star_merges(&mut self) {
+    fn merge_two_stars(&mut self) -> Result<(), RunError> {
         let ids: Vec<u64> = self
             .state
-            .items()
-            .filter(|item| item.star == 2)
+            .items
+            .iter()
+            .filter(|item| item.state.star == 2)
             .map(|item| item.id)
             .collect();
         for id in ids {
-            self.state.check_merge(id);
+            // The first merge can take the second copy away.
+            if self.state.item(id).is_some() {
+                self.merge(id)?;
+            }
         }
+        Ok(())
     }
 
     fn grant_wishes(&mut self) -> Result<(), RunError> {
         let ids: Vec<u64> = self
             .state
-            .items()
+            .items
+            .iter()
             .filter(|item| item.wished)
             .map(|item| item.id)
             .collect();
@@ -140,7 +147,7 @@ impl<R: Random> Context<'_, R> {
             let item = self.state.owned_mut(id)?;
             item.wished = false;
             // A merge can have given the star already.
-            if item.star == 2 {
+            if item.state.star == 2 {
                 self.add_star(id)?;
             }
         }
@@ -152,11 +159,12 @@ impl<R: Random> Context<'_, R> {
         let mut gold = 0;
         let mut vials = 0;
         let mut potions = 0;
-        for item in self.state.items_mut() {
+        for item in &mut self.state.items {
+            let item = &mut item.state;
             let star = usize::from(item.star);
             match item.slug.as_str() {
                 "goblet" => {
-                    item.price += [30, 60, 120, 240][star];
+                    item.stats.cost += [30.0, 60.0, 120.0, 240.0][star];
                     gold += [0, 0, 15, 30][star];
                 }
                 "turnbound_ring" => {
@@ -187,13 +195,13 @@ impl<R: Random> Context<'_, R> {
     /// Slots that change their item each day.
     fn slots_start_day(&mut self, slots: &[SlotKind]) -> Result<(), RunError> {
         for (slot, kind) in slots.iter().enumerate() {
-            let Some(item) = &mut self.state.tower[slot] else {
+            let Some(item) = self.state.on_slot_mut(slot) else {
                 continue;
             };
             match kind {
-                SlotKind::Midas => item.price += 50,
+                SlotKind::Midas => item.state.stats.cost += 50.0,
                 SlotKind::Time => {
-                    let share = (item.stats.cooldown * 0.05 * 10.0).round_ties_even() / 10.0;
+                    let share = (item.state.stats.cooldown * 0.05 * 10.0).round_ties_even() / 10.0;
                     let faster = StatChange {
                         cooldown: -share.max(0.1),
                         ..StatChange::default()

@@ -2,33 +2,39 @@
 
 use oakentower_catalog::{DiscoveryPool, RunEffect, RunRule, RunStat, SideEvent, StatChange};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
+use oakentower_rewards::{OpenContext, RarityPools, open_chest, open_present};
 use oakentower_rng::{Random, draws};
 
 use crate::economy;
 use crate::items;
+use crate::potions::PotionPool;
 use crate::state::{OwnedProduct, Phase, RunError, RunState};
 use crate::{Rules, draws::shuffle};
 
-/// A choice between products that the player gets one of.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Discovery {
-    pub pool: DiscoveryPool,
+/// Rewards on display. The player takes one of them with
+/// [`Action::TakeReward`](crate::Action::TakeReward).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reward {
+    /// From left to right.
+    pub offers: Vec<ProductRef>,
     /// Added to the chosen item.
     pub stats: StatChange,
     /// The chosen item stays locked.
     pub locked: bool,
+    /// The chosen item joins the item pools of the run.
+    pub joins_pool: bool,
 }
 
-/// Something that happens next and needs the shop, a merge or the player.
+/// Something that happens next and needs a choice or the shop.
 ///
-/// The caller carries it out, changes the state and removes it from [`RunState::pending`].
+/// Except for [`Pending::Reward`], the caller carries it out, changes the state and removes it
+/// from [`RunState::pending`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum Pending {
-    /// The player owns another copy of the item with the same star level.
-    Merge {
-        item: u64,
-    },
-    Discover(Discovery),
+    Reward(Reward),
+    /// The player discovers an item of the Type that most owned items have. It needs the item
+    /// lists of each Type in game order, which are not known.
+    DiscoverMostOwnedType,
     /// A shop with seven potions. With `steal`, one of them is free and nothing is for sale.
     PotionShop {
         steal: bool,
@@ -47,6 +53,8 @@ pub(crate) struct Context<'a, R> {
     pub state: &'a mut RunState,
     pub rules: &'a Rules,
     pub rng: &'a mut R,
+    /// Merges give a chest. They do not at the start of a day.
+    pub merge_chests: bool,
 }
 
 impl<R: Random> Context<'_, R> {
@@ -96,8 +104,8 @@ impl<R: Random> Context<'_, R> {
                     .pools
                     .of_rarity(rarity)
                     .ok_or_else(|| RunError::UnknownRecord(rarity.clone()))?;
-                if let Some(slug) = crate::draws::shuffled_last(self.rng, pool) {
-                    self.gain_item(&slug, *star, &StatChange::default(), &[], 0)?;
+                if let Some(item) = crate::draws::shuffled_last(self.rng, pool) {
+                    self.gain_item(&item.id, *star, &StatChange::default(), &[], 0)?;
                 }
             }
             RunEffect::Slot { slot, count } => {
@@ -117,13 +125,9 @@ impl<R: Random> Context<'_, R> {
                 pool,
                 stats,
                 locked,
-            } => self.state.pending.push(Pending::Discover(Discovery {
-                pool: *pool,
-                stats: *stats,
-                locked: *locked,
-            })),
+            } => self.discover(*pool, *stats, *locked)?,
             RunEffect::UnlockItems => {
-                for item in self.state.items_mut() {
+                for item in &mut self.state.items {
                     item.locked = false;
                 }
             }
@@ -182,10 +186,10 @@ impl<R: Random> Context<'_, R> {
                             || any_type.iter().any(|name| item.has_type(name, self.rules))
                     }
                     RunEffect::UpgradeTarget { rarities, .. } => {
-                        let def = self.rules.items.get(&item.slug);
-                        item.star < 2 && def.is_some_and(|def| rarities.contains(&def.rarity))
+                        let def = self.rules.items.get(&item.state.slug);
+                        item.state.star < 2 && def.is_some_and(|def| rarities.contains(&def.rarity))
                     }
-                    _ => item.star == 2,
+                    _ => item.state.star == 2,
                 };
                 if !allowed {
                     return Err(RunError::InvalidTarget);
@@ -232,7 +236,8 @@ impl<R: Random> Context<'_, R> {
             self.state.xp -= economy::xp_for_next_level(self.state.level);
             self.state.level += 1;
             self.state.income += economy::INCOME_PER_LEVEL;
-            for item in self.state.items_mut() {
+            for item in &mut self.state.items {
+                let item = &mut item.state;
                 if item.slug == "lunar_codex" {
                     item.stats.multicast += [1.0, 2.0, 4.0, 4.0][usize::from(item.star)];
                     if item.star == 3 {
@@ -257,6 +262,100 @@ impl<R: Random> Context<'_, R> {
         } else {
             self.state.add_product(product.clone());
         }
+        Ok(())
+    }
+
+    /// Offers three different entries of a pool, which takes 16 words per entry.
+    fn discover(
+        &mut self,
+        pool: DiscoveryPool,
+        stats: StatChange,
+        locked: bool,
+    ) -> Result<(), RunError> {
+        let mut pool = match pool {
+            DiscoveryPool::RareItems => self.state.pools.rare.clone(),
+            DiscoveryPool::LegendaryItems => self.state.pools.legendary.clone(),
+            DiscoveryPool::RegularPotions => {
+                let ids = PotionPool::Regular.potions(&self.state.packs);
+                ids.into_iter().map(ProductRef::potion).collect()
+            }
+            DiscoveryPool::MostOwnedType => {
+                self.state.pending.push(Pending::DiscoverMostOwnedType);
+                return Ok(());
+            }
+        };
+        shuffle(self.rng, &mut pool);
+        // Shards are only for Duos.
+        let offers = pool.into_iter().rev();
+        let offers = offers.filter(|product| !product.id.ends_with("_shard"));
+        self.state.pending.push(Pending::Reward(Reward {
+            offers: offers.take(3).collect(),
+            stats,
+            locked,
+            joins_pool: false,
+        }));
+        Ok(())
+    }
+
+    /// Opens a chest or present and puts its offers on display.
+    pub fn open(&mut self, id: u64) -> Result<(), RunError> {
+        let product = self.state.take_product(id)?;
+        let packs: Vec<&str> = self.state.packs.iter().map(String::as_str).collect();
+        let pools = &self.state.pools;
+        let context = OpenContext {
+            pools: RarityPools {
+                common: &pools.common,
+                rare: &pools.rare,
+                epic: &pools.epic,
+                legendary: &pools.legendary,
+            },
+            active_packs: &packs,
+            treasure_perk: self.state.has_rule(RunRule::ExtraChestOffer),
+            midas_goblets: self.state.has_rule(RunRule::MidasGoblets),
+        };
+        let unknown = || RunError::UnknownRecord(product.id.clone());
+        let offers = match product.kind {
+            ProductKind::Chest => {
+                let chest = self.rules.chests.get(&product.id).ok_or_else(unknown)?;
+                open_chest(self.rng, chest, &context)?
+            }
+            ProductKind::Present => {
+                let present = self.rules.presents.get(&product.id).ok_or_else(unknown)?;
+                open_present(self.rng, present, &context)?
+            }
+            _ => return Err(RunError::NotUsable),
+        };
+        let offers = offers.as_slice().to_vec();
+        self.state.pending.push(Pending::Reward(Reward {
+            offers,
+            stats: StatChange::default(),
+            locked: false,
+            joins_pool: product == ProductRef::new(ProductKind::Chest, "backpack"),
+        }));
+        Ok(())
+    }
+
+    /// Takes one offer of the reward that has waited longest.
+    pub fn take_reward(&mut self, choice: usize) -> Result<(), RunError> {
+        let pending = &mut self.state.pending;
+        let index = pending.iter().position(|p| matches!(p, Pending::Reward(_)));
+        let Some(Pending::Reward(reward)) = index.map(|index| pending.remove(index)) else {
+            return Err(RunError::NoSuchOption);
+        };
+        let product = reward.offers.get(choice).cloned();
+        let product = product.ok_or(RunError::NoSuchOption)?;
+        if product.kind != ProductKind::Item {
+            return self.gain_product(&product);
+        }
+        if reward.joins_pool {
+            self.state.pools.epic.push(product.clone());
+        }
+        if reward.locked {
+            let id = self.state.add_item(&product.id, 0, self.rules)?;
+            self.state.owned_mut(id)?.locked = true;
+            return Ok(());
+        }
+        self.gain_item(&product.id, 0, &reward.stats, &[], 0)?;
         Ok(())
     }
 

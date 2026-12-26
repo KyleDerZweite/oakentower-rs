@@ -1,6 +1,6 @@
 use oakentower_catalog::{
-    Catalog, CatalogError, TypedEncounterCatalog, TypedItemCatalog, TypedPerkCatalog,
-    TypedProductCatalog,
+    Catalog, CatalogError, TypedChestCatalog, TypedEncounterCatalog, TypedItemCatalog,
+    TypedPerkCatalog, TypedPresentCatalog, TypedProductCatalog,
 };
 
 /// Catalog records the rules of a run read.
@@ -8,6 +8,8 @@ use oakentower_catalog::{
 pub struct Rules {
     pub items: TypedItemCatalog,
     pub products: TypedProductCatalog,
+    pub chests: TypedChestCatalog,
+    pub presents: TypedPresentCatalog,
     pub encounters: TypedEncounterCatalog,
     pub perks: TypedPerkCatalog,
 }
@@ -17,6 +19,8 @@ impl Rules {
         Ok(Self {
             items: TypedItemCatalog::from_catalog(catalog)?,
             products: TypedProductCatalog::from_catalog(catalog)?,
+            chests: TypedChestCatalog::from_catalog(catalog)?,
+            presents: TypedPresentCatalog::from_catalog(catalog)?,
             encounters: TypedEncounterCatalog::from_catalog(catalog)?,
             perks: TypedPerkCatalog::from_catalog(catalog)?,
         })

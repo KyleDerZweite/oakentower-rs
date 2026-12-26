@@ -116,8 +116,6 @@ pub enum DiscoveryPool {
     /// Items of the Type that most owned items have.
     MostOwnedType,
     RegularPotions,
-    /// Goobert, Pan, Lucky Clover, Banana and Piggy Bank.
-    BackpackItems,
 }
 
 /// Part of an encounter that happens outside of the rules of the run.

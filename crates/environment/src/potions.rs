@@ -299,7 +299,7 @@ impl<R: Random> Context<'_, R> {
         };
         if let Some(item) = item {
             let item = self.state.owned(item)?;
-            if item.star < needs_stars(&product.id, &item.slug) {
+            if item.state.star < needs_stars(&product.id, &item.state.slug) {
                 return Err(RunError::InvalidTarget);
             }
         }
@@ -347,16 +347,16 @@ impl<R: Random> Context<'_, R> {
         let owned = self.state.owned_mut(id)?;
         match effect {
             Use::Item(stats) => {
-                if stats.charges > 0.0 && owned.stats.charges.is_none() {
+                if stats.charges > 0.0 && owned.state.stats.charges.is_none() {
                     return Err(RunError::InvalidTarget);
                 }
                 items::change(owned, stats);
             }
             Use::Faster(seconds) => {
-                if owned.stats.cooldown <= 1.0 {
+                if owned.state.stats.cooldown <= 1.0 {
                     return Err(RunError::InvalidTarget);
                 }
-                owned.stats.cooldown -= seconds;
+                owned.state.stats.cooldown -= seconds;
             }
             Use::AddType(name) => {
                 if !owned.add_type(name, self.rules) {
@@ -364,19 +364,22 @@ impl<R: Random> Context<'_, R> {
                 }
             }
             Use::Star(star) => {
-                if owned.star != *star {
+                if owned.state.star != *star {
                     return Err(RunError::InvalidTarget);
                 }
+                // A merge that follows gives no chest.
+                let chests = std::mem::replace(&mut self.merge_chests, false);
                 self.add_star(id)?;
+                self.merge_chests = chests;
             }
-            Use::DoublePrice => owned.price *= 2,
+            Use::DoublePrice => owned.state.stats.cost *= 2.0,
             Use::Copy => {
-                let (slug, star) = (owned.slug.clone(), owned.star);
+                let (slug, star) = (owned.state.slug.clone(), owned.state.star);
                 let copy = self.state.add_item(&slug, star, self.rules)?;
-                self.state.check_merge(copy);
+                self.merge(copy)?;
             }
             Use::Transform { same_rarity } => {
-                let slug = owned.slug.clone();
+                let slug = owned.state.slug.clone();
                 let rarity = if *same_rarity {
                     let def = self.rules.items.get(&slug);
                     def.and_then(|def| crate::ItemPools::index(&def.rarity))
@@ -387,10 +390,10 @@ impl<R: Random> Context<'_, R> {
                 self.transform(id, rarity)?;
             }
             Use::Appearance => {
-                let slug = owned.slug.clone();
+                let slug = owned.state.slug.clone();
                 self.state.pools.add(&slug, 4, self.rules)?;
             }
-            Use::Ink => owned.stats.cooldown = 100.0,
+            Use::Ink => owned.state.stats.cooldown = 100.0,
             Use::Run(_) | Use::Level | Use::TakeOffer(_) => {}
         }
         Ok(())
@@ -400,7 +403,7 @@ impl<R: Random> Context<'_, R> {
     fn clear_slot(&mut self, slot: u8) -> Result<(), RunError> {
         let index = usize::from(slot);
         let kind = self.state.slots.get(index).ok_or(RunError::NoSuchSlot)?;
-        if *kind == SlotKind::Normal || self.state.tower[index].is_some() {
+        if *kind == SlotKind::Normal || self.state.on_slot(index).is_some() {
             return Err(RunError::InvalidTarget);
         }
         self.state.set_slot(slot, SlotKind::Normal);
@@ -411,17 +414,19 @@ impl<R: Random> Context<'_, R> {
     /// Lets the owned items react to a used potion or candy.
     fn after_use(&mut self, target: Option<u64>) -> Result<(), RunError> {
         if let Some(item) = target.and_then(|id| self.state.item_mut(id)) {
+            let item = &mut item.state;
             let star = usize::from(item.star);
             match item.slug.as_str() {
                 "wand" => {
                     item.stats.multicast += [1.0, 2.0, 4.0, 4.0][star];
                     item.stats.damage += [0.0, 0.0, 0.0, 15.0][star];
                 }
-                "cauldron" => item.stacks += 1,
+                "cauldron" => item.progress += 1.0,
                 _ => {}
             }
         }
-        for item in self.state.items_mut() {
+        for item in &mut self.state.items {
+            let item = &mut item.state;
             if item.slug == "nightbloom" {
                 let star = usize::from(item.star);
                 item.stats.shield += [1.0, 2.0, 3.0, 10.0][star];
@@ -429,25 +434,27 @@ impl<R: Random> Context<'_, R> {
             }
         }
         if let Some(item) = target.and_then(|id| self.state.item_mut(id))
-            && item.slug == "wicked_staff"
+            && item.state.slug == "wicked_staff"
         {
+            let item = &mut item.state;
             item.stats.damage += [5.0, 10.0, 15.0, 50.0][usize::from(item.star)];
         }
 
         let mut candle_damage = 0.0;
-        for item in self.state.items_mut() {
-            if item.slug == "candle" && (item.star == 3 || item.stacks > 0) {
+        for item in &mut self.state.items {
+            let item = &mut item.state;
+            if item.slug == "candle" && (item.star == 3 || item.stacks > 0.0) {
                 candle_damage += [3.0, 6.0, 12.0, 20.0][usize::from(item.star)];
                 if item.star < 3 {
-                    item.stacks -= 1;
+                    item.stacks -= 1.0;
                 }
             }
         }
         if candle_damage > 0.0 {
             let rules = self.rules;
-            for item in self.state.items_mut() {
-                if item.slug != "candle" && item.has_type("Witch", rules) {
-                    item.stats.damage += candle_damage;
+            for item in &mut self.state.items {
+                if item.state.slug != "candle" && item.has_type("Witch", rules) {
+                    item.state.stats.damage += candle_damage;
                 }
             }
         }

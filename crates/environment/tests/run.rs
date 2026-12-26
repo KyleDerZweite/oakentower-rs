@@ -2,10 +2,10 @@
 
 use oakentower_catalog::{Catalog, RunRule};
 use oakentower_environment::{
-    Action, Discovery, ItemPools, Pending, Phase, Rules, RunError, RunOutcome, RunSetup, RunState,
+    Action, ItemPools, Pending, Phase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState,
     Target, draw_perk, economy, potions,
 };
-use oakentower_model::{ProductKind, ProductRef, Rotation, SlotKind};
+use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rng::{Random, Well512};
 
 /// Counts the words that were drawn.
@@ -34,7 +34,7 @@ fn rules() -> Rules {
 }
 
 fn pools() -> ItemPools {
-    let list = |items: &[&str]| items.iter().map(|&item| item.to_owned()).collect();
+    let list = |items: &[&str]| items.iter().map(|&item| ProductRef::item(item)).collect();
     ItemPools {
         common: list(&["stake", "nightbloom"]),
         rare: list(&["goblet", "wicked_staff", "lunar_codex"]),
@@ -45,7 +45,7 @@ fn pools() -> ItemPools {
 
 fn setup(perk: Option<&str>) -> RunSetup {
     RunSetup {
-        packs: vec!["Dark".to_owned(), "Moon".to_owned()],
+        packs: vec!["dark".to_owned(), "moon".to_owned()],
         pools: pools(),
         perk: perk.map(ToOwned::to_owned),
         ..RunSetup::default()
@@ -120,7 +120,11 @@ impl Game {
     }
 
     fn slugs(&self) -> Vec<&str> {
-        self.state.items().map(|item| item.slug.as_str()).collect()
+        self.state
+            .items
+            .iter()
+            .map(|item| item.state.slug.as_str())
+            .collect()
     }
 }
 
@@ -240,9 +244,9 @@ fn buying_xp_raises_level_income_and_max_hp() {
 fn a_lunar_codex_grows_with_each_level() {
     let mut game = Game::new(None);
     let codex = game.add("lunar_codex", 3);
-    let before = game.state.item(codex).unwrap().stats;
+    let before = game.state.item(codex).unwrap().state.stats;
     game.act(Action::BuyLevel).unwrap();
-    let after = game.state.item(codex).unwrap().stats;
+    let after = game.state.item(codex).unwrap().state.stats;
     assert_eq!(after.multicast - before.multicast, 4.0);
     assert_eq!(after.damage - before.damage, 25.0);
 }
@@ -401,18 +405,18 @@ fn options_give_what_they_promise() {
     assert_eq!((game.state.max_hp, game.state.gold), (925, 65));
 
     game.choose("elvenarcher", 1, None).unwrap();
-    let bow = game.state.inventory.last().unwrap();
-    assert_eq!(bow.slug, "regular_bow");
+    let bow = game.state.items.last().unwrap();
+    assert_eq!(bow.state.slug, "regular_bow");
     assert!(bow.has_type("Elven", &game.rules));
     let plain = game.rules.items.get("regular_bow").unwrap().star_stats[0];
-    assert_eq!(bow.stats.multicast, plain.multicast + 4.0);
+    assert_eq!(bow.state.stats.multicast, plain.multicast + 4.0);
 
     game.choose("katya", 0, None).unwrap();
-    let spear = game.state.inventory.last().unwrap();
-    assert_eq!(spear.added_types.len(), 5);
+    let spear = game.state.items.last().unwrap();
+    assert_eq!(spear.state.granted_tags.len(), 5);
     // The packs of the run come first.
     assert!(
-        spear.added_types[..2]
+        spear.state.granted_tags[..2]
             .iter()
             .all(|name| name == "Dark" || name == "Moon")
     );
@@ -433,13 +437,13 @@ fn options_give_what_they_promise() {
 fn an_upgrade_costs_gold_and_keeps_gains() {
     let mut game = Game::new(None);
     let stake = game.add("stake", 0);
-    game.state.item_mut(stake).unwrap().stats.damage += 7.0;
+    game.state.item_mut(stake).unwrap().state.stats.damage += 7.0;
     let plain = game.rules.items.get("stake").unwrap().star_stats;
     game.choose("enchanter", 1, Some(stake)).unwrap();
     let item = game.state.item(stake).unwrap();
-    assert_eq!((game.state.gold, item.star), (40, 1));
-    assert_eq!(item.stats.damage, plain[1].damage + 7.0);
-    assert_eq!(f64::from(item.price), 2.0 * plain[0].cost);
+    assert_eq!((game.state.gold, item.state.star), (40, 1));
+    assert_eq!(item.state.stats.damage, plain[1].damage + 7.0);
+    assert_eq!(item.state.stats.cost, 2.0 * plain[0].cost);
 
     let epic = game.add("amber", 0);
     assert_eq!(
@@ -476,7 +480,7 @@ fn king_midas_offers_two_blessings() {
         assert_ne!(game.state, before, "blessing {blessing}");
     }
     assert!(game.state.has_rule(RunRule::MidasGoblets));
-    let goblets = game.state.pools.rare.iter().filter(|id| *id == "goblet");
+    let goblets = game.state.pools.rare.iter().filter(|id| id.id == "goblet");
     assert_eq!(goblets.count(), 6);
     assert_eq!(game.state.daily_max_hp, 750);
 }
@@ -488,12 +492,12 @@ fn a_wish_comes_true_on_day_11() {
     game.choose("celestia", 1, Some(stake)).unwrap();
     game.state.day = 9;
     game.next_day(true);
-    assert_eq!(game.state.item(stake).unwrap().star, 2);
+    assert_eq!(game.state.item(stake).unwrap().state.star, 2);
     game.next_day(true);
     let item = game.state.item(stake).unwrap();
-    assert_eq!((item.star, item.wished), (3, false));
+    assert_eq!((item.state.star, item.wished), (3, false));
     assert_eq!(
-        item.stats.damage,
+        item.state.stats.damage,
         game.rules.items.get("stake").unwrap().star_stats[3].damage
     );
 }
@@ -507,12 +511,12 @@ fn every_perk_starts_and_gives_its_daily_effects() {
         let mut game = Game::new(Some(&id));
         let mut seen = game.state.slots != base.slots || game.state.pending != base.pending;
         seen |= game.state.gold != base.gold || !game.state.rules.is_empty();
-        seen |= !game.state.inventory.is_empty();
+        seen |= !game.state.items.is_empty();
         for day in 2..=10 {
             game.next_day(true);
             assert_eq!(game.state.day, day);
             seen |= !game.state.pending.is_empty() || !game.state.products.is_empty();
-            seen |= !game.state.inventory.is_empty();
+            seen |= !game.state.items.is_empty();
         }
         assert_eq!(seen, id != "perk0", "{id}");
     }
@@ -525,7 +529,7 @@ fn perks_give_their_effects_on_the_right_day() {
 
     let mut risky = Game::new(Some("perk28"));
     risky.next_day(true);
-    assert_eq!(risky.state.items().next().unwrap().star, 1);
+    assert_eq!(risky.state.items.first().unwrap().state.star, 1);
 
     let mut electric = Game::new(Some("perk12"));
     electric.next_day(true);
@@ -551,7 +555,7 @@ fn perks_give_their_effects_on_the_right_day() {
     let foresight = Game::new(Some("perk26"));
     assert!(matches!(
         foresight.state.pending[..],
-        [Pending::Discover(Discovery { locked: true, .. })]
+        [Pending::Reward(Reward { locked: true, .. })]
     ));
 }
 
@@ -580,10 +584,10 @@ fn items_and_slots_change_at_the_start_of_a_day() {
     game.next_day(true);
     let state = &game.state;
     assert_eq!(state.gold, 45 + 30);
-    assert_eq!(state.item(goblet).unwrap().price, 240 + 240);
-    assert_eq!(state.item(shield).unwrap().stats.poison, 8.0 + 8.0);
+    assert_eq!(state.item(goblet).unwrap().state.stats.cost, 160.0 + 240.0);
+    assert_eq!(state.item(shield).unwrap().state.stats.poison, 8.0 + 8.0);
     let plain = game.rules.items.get("turnbound_ring").unwrap().star_stats[3];
-    let ring = state.item(ring).unwrap().stats;
+    let ring = state.item(ring).unwrap().state.stats;
     assert_eq!(ring.damage - plain.damage, 20.0);
     assert_eq!(ring.multicast - plain.multicast, 2.0);
     assert_eq!(state.products.len(), 2);
@@ -599,9 +603,11 @@ fn slots_work_on_the_item_they_hold() {
         SlotKind::Pandora,
     ];
     let mut ids = Vec::new();
-    for (slot, kind) in (0..).zip(kinds) {
-        game.state.slots[usize::from(slot)] = kind;
-        let item = game.add("stake", 1);
+    let slugs = ["stake", "novice_blade", "bone_club", "regular_bow"];
+    for ((slot, kind), slug) in (0..).zip(kinds).zip(slugs) {
+        game.state.slots[usize::from(slot)] = kind.clone();
+        // A 1-star copy would merge with its original.
+        let item = game.add(slug, u8::from(kind != SlotKind::Pandora));
         game.act(Action::Place { item, slot }).unwrap();
         ids.push(item);
     }
@@ -610,18 +616,22 @@ fn slots_work_on_the_item_they_hold() {
     game.state.slots[4] = SlotKind::Hex;
     game.act(Action::Place { item: hex, slot: 4 }).unwrap();
     let plain = game.state.item(ids[0]).unwrap().clone();
+    let slow = game.state.item(ids[1]).unwrap().state.stats.cooldown;
 
     let words = game.rng.words;
     game.next_day(true);
-    assert_eq!(game.state.item(ids[0]).unwrap().price, plain.price + 50);
-    let faster = game.state.item(ids[1]).unwrap().stats.cooldown;
-    assert!(faster < plain.stats.cooldown && faster >= 1.0);
+    assert_eq!(
+        game.state.item(ids[0]).unwrap().state.stats.cost,
+        plain.state.stats.cost + 50.0
+    );
+    let faster = game.state.item(ids[1]).unwrap().state.stats.cooldown;
+    assert!(faster < slow && faster >= 1.0);
     // The Wild Slot has a new item with the same star level.
-    let wild = game.state.tower[2].as_ref().unwrap();
-    assert!(wild.id != ids[2] && wild.star == 1);
-    assert!([40, 60, 80, 100].contains(&wild.price));
+    let wild = game.state.on_slot(2).unwrap();
+    assert!(wild.id != ids[2] && wild.state.star == 1);
+    assert!([40.0, 60.0, 80.0, 100.0].contains(&wild.state.stats.cost));
     assert_eq!(game.slugs().len(), 6);
-    let cursed = game.state.item(hex).unwrap().stats;
+    let cursed = game.state.item(hex).unwrap().state.stats;
     let base = game.rules.items.get("stake").unwrap().star_stats[0];
     let gained =
         |stats: &oakentower_model::ItemStats| stats.poison + stats.burn + stats.bleed + stats.shock;
@@ -643,7 +653,7 @@ fn every_potion_and_candy_has_an_effect() {
 #[test]
 fn potion_pools_only_hold_known_potions() {
     let rules = rules();
-    let packs: Vec<String> = ["Dark", "Neutral", "Witch"].map(ToOwned::to_owned).into();
+    let packs: Vec<String> = ["dark", "neutral", "witch"].map(ToOwned::to_owned).into();
     let sizes = [
         (potions::PotionPool::Lesser, 8),
         (potions::PotionPool::Vial, 12),
@@ -680,9 +690,9 @@ fn potions_change_items_and_the_run() {
     game.drink("gold_plating", Target::Item(stake)).unwrap();
     game.drink("dark_essence", Target::Item(stake)).unwrap();
     let item = game.state.item(stake).unwrap();
-    assert_eq!(item.stats.damage, plain.stats.damage + 4.0);
-    assert_eq!(item.stats.crit, plain.stats.crit + 15.0);
-    assert_eq!(item.price, 2 * plain.price);
+    assert_eq!(item.state.stats.damage, plain.state.stats.damage + 4.0);
+    assert_eq!(item.state.stats.crit, plain.state.stats.crit + 15.0);
+    assert_eq!(item.state.stats.cost, 2.0 * plain.state.stats.cost);
     assert!(item.has_type("dark", &game.rules));
     assert_eq!(
         game.drink("dark_essence", Target::Item(stake)),
@@ -691,9 +701,11 @@ fn potions_change_items_and_the_run() {
     game.state.products.clear();
 
     game.drink("mirror_elixir", Target::Item(stake)).unwrap();
-    let copy = game.state.inventory.last().unwrap();
-    assert_eq!((copy.stats, copy.price), (plain.stats, plain.price));
-    assert_eq!(game.state.pending, [Pending::Merge { item: copy.id }]);
+    let copy = game.state.items.last().unwrap();
+    assert_eq!(
+        (copy.state.stats, copy.state.stats.cost),
+        (plain.state.stats, plain.state.stats.cost)
+    );
 
     game.drink("vaultkeeper_potion", Target::None).unwrap();
     assert_eq!(
@@ -773,7 +785,7 @@ fn ink_frees_an_empty_slot_for_the_next_bonus() {
 fn candy_gets_stronger_and_items_react_to_potions() {
     let mut game = Game::new(None);
     let stake = game.add("stake", 0);
-    let damage = |game: &Game, id| game.state.item(id).unwrap().stats.damage;
+    let damage = |game: &Game, id| game.state.item(id).unwrap().state.stats.damage;
     let before = damage(&game, stake);
     game.drink("candy_cherry_bite", Target::Item(stake))
         .unwrap();
@@ -786,17 +798,20 @@ fn candy_gets_stronger_and_items_react_to_potions() {
     let staff = game.add("wicked_staff", 0);
     let bloom = game.add("nightbloom", 0);
     let candle = game.add("candle", 0);
-    game.state.item_mut(candle).unwrap().stacks = 1;
+    game.state.item_mut(candle).unwrap().state.stacks = 1.0;
     let (staff_before, bloom_before) = (damage(&game, staff), damage(&game, bloom));
-    let shield = game.state.item(bloom).unwrap().stats.shield;
+    let shield = game.state.item(bloom).unwrap().state.stats.shield;
     for _ in 0..2 {
         game.drink("damage_vial", Target::Item(staff)).unwrap();
     }
     // Twice 3 from the vial and 5 from the staff, once 3 from the wax.
     assert_eq!(damage(&game, staff) - staff_before, 19.0);
     assert_eq!(damage(&game, bloom) - bloom_before, 3.0);
-    assert_eq!(game.state.item(bloom).unwrap().stats.shield - shield, 2.0);
-    assert_eq!(game.state.item(candle).unwrap().stacks, 0);
+    assert_eq!(
+        game.state.item(bloom).unwrap().state.stats.shield - shield,
+        2.0
+    );
+    assert_eq!(game.state.item(candle).unwrap().state.stacks, 0.0);
 }
 
 #[test]
@@ -809,7 +824,7 @@ fn selling_pays_half_the_price() {
     assert_eq!(game.state.gold, 73);
     assert_eq!(game.slugs(), ["goblet", "goblet"]);
     for gold in [83, 93] {
-        let item = game.state.items().next().unwrap().id;
+        let item = game.state.items.first().unwrap().id;
         game.act(Action::SellItem { item }).unwrap();
         assert_eq!(game.state.gold, gold);
     }
@@ -817,10 +832,10 @@ fn selling_pays_half_the_price() {
 
     let product = ProductRef::new(ProductKind::Chest, "epic");
     let product = game.state.add_product(product);
-    game.act(Action::SellChest { product }).unwrap();
+    game.act(Action::SellProduct { product }).unwrap();
     assert_eq!(game.state.gold, 113);
     let product = game.state.add_product(ProductRef::potion("ink"));
-    game.refuse(Action::SellChest { product }, RunError::NotSellable);
+    game.refuse(Action::SellProduct { product }, RunError::NotSellable);
 }
 
 #[test]
@@ -829,23 +844,23 @@ fn items_move_between_tower_and_inventory() {
     let (a, b) = (game.add("stake", 0), game.add("amber", 0));
     game.act(Action::Place { item: a, slot: 2 }).unwrap();
     game.act(Action::Place { item: b, slot: 2 }).unwrap();
-    assert_eq!(game.state.tower[2].as_ref().unwrap().id, b);
-    assert_eq!(game.state.inventory[0].id, a);
+    assert_eq!(game.state.on_slot(2).unwrap().id, b);
+    assert_eq!(game.state.item(a).unwrap().state.slot, None);
     game.act(Action::Place { item: a, slot: 3 }).unwrap();
     game.act(Action::Place { item: a, slot: 2 }).unwrap();
-    assert_eq!(game.state.tower[3].as_ref().unwrap().id, b);
+    assert_eq!(game.state.on_slot(3).unwrap().id, b);
     game.act(Action::Store { item: b }).unwrap();
-    assert!(game.state.tower[3].is_none());
+    assert!(game.state.on_slot(3).is_none());
 
     game.refuse(Action::Place { item: a, slot: 6 }, RunError::NoSuchSlot);
     let turn = Action::Turn {
         item: a,
-        rotation: Rotation::Up,
+        quarter_turns: 3,
     };
     game.refuse(turn, RunError::Locked);
     game.choose("backpack_girl", 1, None).unwrap();
     game.act(turn).unwrap();
-    assert_eq!(game.state.item(a).unwrap().rotation, Some(Rotation::Up));
+    assert_eq!(game.state.item(a).unwrap().state.quarter_turns, 3);
 }
 
 #[test]
@@ -922,4 +937,329 @@ fn a_snapshot_continues_like_the_original() {
         assert_eq!(original_rng.words, copy_rng.words);
         assert!(matches!(original.phase, Phase::Over(_)), "seed {seed}");
     }
+}
+
+/// Max HP and level of recorded towers, with the choices that lead to exactly this value.
+///
+/// Of 160 recorded towers, 127 fit some order of levels, Priest, Cleric, Bishop and Holy Water.
+#[test]
+fn recorded_max_hp_follows_from_levels_and_choices() {
+    #[derive(Clone, Copy)]
+    enum Step {
+        /// Levels up to this one.
+        To(u16),
+        /// Chooses this option.
+        Choose(&'static str, usize),
+        HolyWater,
+    }
+    use Step::{Choose, HolyWater, To};
+    const HEALING_TOUCH: Step = Choose("priest", 0);
+    const BLESSING: Step = Choose("priest", 1);
+    const LIFESURGE: Step = Choose("cleric", 0);
+    const VITALITY: Step = Choose("cleric", 1);
+    const EXALTATION: Step = Choose("bishop", 0);
+    const BENEDICTION: Step = Choose("bishop", 1);
+    let towers: [(Option<&str>, i64, &[Step]); 24] = [
+        (None, 658, &[To(2)]),
+        (None, 916, &[To(3)]),
+        (Some("perk23"), 400, &[]),
+        (Some("perk23"), 532, &[To(2)]),
+        (None, 925, &[HEALING_TOUCH]),
+        (None, 958, &[To(2), BLESSING]),
+        (None, 1029, &[BLESSING, To(2)]),
+        (None, 1181, &[HEALING_TOUCH, To(2)]),
+        (None, 1217, &[To(2), HEALING_TOUCH]),
+        (None, 1695, &[To(3), HEALING_TOUCH]),
+        (None, 2376, &[To(3), HEALING_TOUCH, To(4)]),
+        (None, 3430, &[To(3), HEALING_TOUCH, To(5)]),
+        (None, 5026, &[To(3), HEALING_TOUCH, To(6)]),
+        (None, 7368, &[To(3), HEALING_TOUCH, To(7)]),
+        (None, 9716, &[To(3), HEALING_TOUCH, To(6), LIFESURGE, To(7)]),
+        (
+            None,
+            10_276,
+            &[To(3), HEALING_TOUCH, To(6), VITALITY, To(7)],
+        ),
+        (
+            None,
+            12_950,
+            &[To(3), HEALING_TOUCH, To(7), LIFESURGE, To(8)],
+        ),
+        (
+            None,
+            16_749,
+            &[To(3), HEALING_TOUCH, To(7), LIFESURGE, To(9)],
+        ),
+        (
+            None,
+            16_216,
+            &[To(3), HEALING_TOUCH, To(6), LIFESURGE, To(7), BENEDICTION],
+        ),
+        (
+            None,
+            19_950,
+            &[To(3), HEALING_TOUCH, To(7), LIFESURGE, To(8), EXALTATION],
+        ),
+        (
+            None,
+            22_332,
+            &[
+                To(3),
+                HEALING_TOUCH,
+                To(6),
+                LIFESURGE,
+                To(8),
+                EXALTATION,
+                To(9),
+            ],
+        ),
+        (
+            None,
+            25_749,
+            &[
+                To(3),
+                HEALING_TOUCH,
+                To(7),
+                LIFESURGE,
+                To(9),
+                EXALTATION,
+                To(10),
+            ],
+        ),
+        (
+            None,
+            30_534,
+            &[
+                To(3),
+                HEALING_TOUCH,
+                To(6),
+                VITALITY,
+                To(9),
+                EXALTATION,
+                To(12),
+            ],
+        ),
+        (
+            None,
+            46_691,
+            &[
+                To(3),
+                HEALING_TOUCH,
+                To(6),
+                LIFESURGE,
+                To(9),
+                EXALTATION,
+                To(10),
+                HolyWater,
+                To(13),
+            ],
+        ),
+    ];
+    for (perk, max_hp, steps) in towers {
+        let mut game = Game::new(perk);
+        game.state.gold = 5000;
+        for step in steps {
+            match *step {
+                To(level) => {
+                    while game.state.level < level {
+                        game.act(Action::BuyLevel).unwrap();
+                    }
+                }
+                Choose(id, option) => game.choose(id, option, None).unwrap(),
+                HolyWater => game.drink("holy_water", Target::None).unwrap(),
+            }
+        }
+        assert_eq!(game.state.max_hp, max_hp);
+    }
+}
+
+/// Lost fights of recorded runs up to the day that starts with 45 more gold than the income.
+///
+/// With 2 lives from the Cleric on day 8, the lives run out on exactly this day in all of the
+/// 13 recorded runs that have such a day. That fits Miriel.
+#[test]
+fn recorded_runs_come_back_when_the_lives_run_out() {
+    let runs: [(&[u16], u16); 13] = [
+        (&[2, 3, 4, 7, 8], 9),
+        (&[4, 5, 8, 9], 10),
+        (&[4, 9, 11, 12], 13),
+        (&[2, 8, 11, 12], 13),
+        (&[1, 2, 10, 11, 12], 13),
+        (&[1, 9, 10, 12], 13),
+        (&[1, 3, 6, 9], 10),
+        (&[1, 2, 3, 6, 8], 10),
+        (&[3, 6, 8, 9], 10),
+        (&[1, 2, 3, 9, 12], 14),
+        (&[7, 8, 9], 10),
+        (&[1, 2, 10, 11, 13], 14),
+        (&[6, 11, 12], 13),
+    ];
+    for (losses, last) in runs {
+        let mut game = Game::new(None);
+        for day in 1..last {
+            if day == 8 {
+                game.choose("cleric", 0, None).unwrap();
+            }
+            game.next_day(!losses.contains(&day));
+            game.state.trophies = 0;
+            assert!(game.state.lives > 0, "{losses:?} after day {day}");
+        }
+        game.next_day(false);
+        assert_eq!(
+            (game.state.lives, game.offered()),
+            (0, &["miriel".to_owned()][..])
+        );
+        let gold = game.state.gold;
+        game.act(Action::ChooseOption {
+            encounter: 0,
+            option: 0,
+            target: None,
+        })
+        .unwrap();
+        assert_eq!(game.state.gold, gold + 45);
+    }
+}
+
+fn products(game: &Game) -> Vec<&str> {
+    let products = game.state.products.iter();
+    products.map(|owned| owned.product.id.as_str()).collect()
+}
+
+#[test]
+fn copies_merge_as_soon_as_there_are_enough() {
+    let mut game = Game::new(None);
+    let (a, b) = (game.add("stake", 0), game.add("stake", 0));
+    game.act(Action::Place { item: b, slot: 4 }).unwrap();
+    game.state.item_mut(a).unwrap().state.stats.damage += 7.0;
+    let words = game.rng.words;
+    game.drink("mirror_elixir", Target::Item(a)).unwrap();
+    assert_eq!((game.slugs().len(), game.rng.words - words), (1, 2));
+    let item = &game.state.items[0];
+    let plain = game.rules.items.get("stake").unwrap().star_stats;
+    assert_eq!((item.state.star, item.state.slot), (1, Some(4)));
+    assert_eq!(item.state.stats.damage, plain[1].damage + 7.0);
+    assert_eq!(item.state.stats.cost, 2.0 * plain[0].cost);
+    assert_eq!(products(&game), ["rare"]);
+}
+
+#[test]
+fn some_merges_give_no_chest() {
+    let mut game = Game::new(None);
+    let (one, other) = (game.add("stake", 0), game.add("stake", 1));
+    let words = game.rng.words;
+    game.drink("starlight_potion", Target::Item(one)).unwrap();
+    assert_eq!(game.state.item(one).unwrap().state.star, 2);
+    assert!(game.state.item(other).is_none());
+    assert!(products(&game).is_empty());
+
+    // A Pandora's Slot copies in the morning.
+    game.state.slots[0] = SlotKind::Pandora;
+    game.state.pandora_copies[0] = 2;
+    let amber = game.add("amber", 0);
+    game.act(Action::Place {
+        item: amber,
+        slot: 0,
+    })
+    .unwrap();
+    game.next_day(true);
+    let merged = game.state.on_slot(0).unwrap();
+    assert_eq!(
+        (merged.state.slug.as_str(), merged.state.star),
+        ("amber", 1)
+    );
+    assert!(products(&game).is_empty());
+    assert_eq!(game.rng.words, words);
+}
+
+#[test]
+fn a_perk_merges_two_stars_once() {
+    let mut game = Game::new(Some("perk21"));
+    for slug in ["stake", "stake", "amber", "amber"] {
+        game.add(slug, 2);
+    }
+    game.state.day = 5;
+    game.next_day(true);
+    assert_eq!(game.state.items.len(), 4);
+    game.next_day(true);
+    let stars: Vec<_> = game
+        .state
+        .items
+        .iter()
+        .map(|item| item.state.star)
+        .collect();
+    assert_eq!(stars, [3, 2, 2]);
+    assert!(!game.state.has_rule(RunRule::MergeTwoStarsOnce));
+}
+
+#[test]
+fn a_chest_offers_items_to_take() {
+    let mut game = Game::new(None);
+    game.choose("backpack_girl", 0, None).unwrap();
+    let product = game.state.products[0].id;
+    let words = game.rng.words;
+    game.act(Action::Open { product }).unwrap();
+    assert_eq!(game.rng.words - words, 16 * 5);
+    assert!(game.state.products.is_empty());
+    let [Pending::Reward(reward)] = &game.state.pending[..] else {
+        panic!("no reward");
+    };
+    assert_eq!(reward.offers.len(), 3);
+    let second = reward.offers[1].clone();
+    game.refuse(Action::TakeReward { choice: 3 }, RunError::NoSuchOption);
+    game.refuse(Action::LeaveShop, RunError::PendingEffects);
+    game.act(Action::TakeReward { choice: 1 }).unwrap();
+    assert_eq!(game.slugs(), [second.id.as_str()]);
+    // The item can now come again.
+    assert_eq!(game.state.pools.epic.last(), Some(&second));
+    game.refuse(Action::TakeReward { choice: 0 }, RunError::NoSuchOption);
+
+    let present = ProductRef::new(ProductKind::Present, "red_present");
+    let product = game.state.add_product(present);
+    let gold = game.state.gold;
+    game.act(Action::SellProduct { product }).unwrap();
+    assert_eq!(game.state.gold, gold + 15);
+}
+
+#[test]
+fn perks_let_the_player_discover_products() {
+    let mut rare = Game::new(Some("perk24"));
+    rare.state.pools.rare.push(ProductRef::item("green_shard"));
+    rare.state.day = 2;
+    let words = rare.rng.words;
+    rare.next_day(true);
+    assert_eq!(rare.rng.words - words, 16 * 4);
+    let [Pending::Reward(reward)] = &rare.state.pending[..] else {
+        panic!("no reward");
+    };
+    assert_eq!(reward.offers.len(), 3);
+    assert!(!reward.offers.contains(&ProductRef::item("green_shard")));
+    let slug = reward.offers[0].id.clone();
+    rare.state.phase = Phase::Shop;
+    rare.act(Action::TakeReward { choice: 0 }).unwrap();
+    let plain = rare.rules.items.get(&slug).unwrap().star_stats[0];
+    assert_eq!(
+        rare.state.items[0].state.stats.multicast,
+        plain.multicast + 1.0
+    );
+
+    let mut potions = Game::new(Some("perk30"));
+    potions.state.day = 4;
+    let words = potions.rng.words;
+    potions.next_day(true);
+    assert_eq!(potions.rng.words - words, 16 * 19);
+    potions.act(Action::TakeReward { choice: 2 }).unwrap();
+    assert_eq!(potions.state.products[0].product.kind, ProductKind::Potion);
+
+    let mut foresight = Game::new(Some("perk26"));
+    foresight
+        .state
+        .pools
+        .legendary
+        .push(ProductRef::item("wand"));
+    foresight.act(Action::TakeReward { choice: 0 }).unwrap();
+    let item = foresight.state.items[0].id;
+    foresight.refuse(Action::Place { item, slot: 0 }, RunError::Locked);
+    foresight.state.day = 5;
+    foresight.next_day(true);
+    foresight.act(Action::Place { item, slot: 0 }).unwrap();
 }

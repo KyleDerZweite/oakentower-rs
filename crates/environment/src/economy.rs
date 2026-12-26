@@ -1,7 +1,5 @@
 //! Gold, XP, levels, max HP, Luck, lives and sell values.
 
-use oakentower_model::{ProductKind, ProductRef};
-
 /// Gold at the start of a run.
 pub const START_GOLD: i64 = 55;
 /// Income at level 1.
@@ -82,19 +80,8 @@ pub fn level_up_max_hp(max_hp: i64, level: u16, levels_past_cap: u16) -> (i64, u
 }
 
 /// Gold for selling an item with this price.
-pub fn sell_value(price: u32) -> i64 {
-    i64::from(price.div_ceil(2))
-}
-
-/// Gold for selling something that is not an item. `None` if it cannot be sold.
-///
-/// Slots, potions and candy have no way to be sold.
-pub fn product_sell_value(product: &ProductRef) -> Option<i64> {
-    (product.kind == ProductKind::Chest).then_some(match product.id.as_str() {
-        "epic" => 20,
-        "legendary" => 25,
-        _ => 15,
-    })
+pub fn sell_value(price: f64) -> i64 {
+    (price / 2.0).ceil() as i64
 }
 
 #[cfg(test)]
@@ -171,13 +158,9 @@ mod tests {
 
     #[test]
     fn sell_values_round_up() {
-        assert_eq!(sell_value(55), 28);
-        assert_eq!(sell_value(20), 10);
-        assert_eq!(sell_value(0), 0);
-        let chest = |id| product_sell_value(&ProductRef::new(ProductKind::Chest, id));
-        assert_eq!(chest("rare"), Some(15));
-        assert_eq!(chest("epic"), Some(20));
-        assert_eq!(chest("legendary"), Some(25));
-        assert_eq!(product_sell_value(&ProductRef::potion("ink")), None);
+        assert_eq!(sell_value(55.0), 28);
+        assert_eq!(sell_value(25.0), 13);
+        assert_eq!(sell_value(20.0), 10);
+        assert_eq!(sell_value(0.0), 0);
     }
 }

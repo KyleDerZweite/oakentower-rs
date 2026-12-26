@@ -146,7 +146,7 @@ RUN_RULES = {
     "shield_can_crit", "fight_shield", "daily_value_potion", "midas_goblets", "dragons_hoard",
 }
 DISCOVERY_POOLS = {
-    "rare_items", "legendary_items", "most_owned_type", "regular_potions", "backpack_items",
+    "rare_items", "legendary_items", "most_owned_type", "regular_potions",
 }
 SIDE_EVENTS = {"fruit_game", "prize_wheel", "rating_trade", "witch_items"}
 # Required and optional fields of each effect kind.

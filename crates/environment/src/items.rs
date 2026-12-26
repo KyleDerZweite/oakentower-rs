@@ -1,10 +1,12 @@
 //! Owned items and what happens to them outside of fights.
 
-use oakentower_catalog::StatChange;
-use oakentower_model::{ItemDef, ItemStats, Rotation};
+use oakentower_catalog::{RunRule, StatChange};
+use oakentower_model::{ItemDef, ItemStats};
+use oakentower_rewards::merge::{ItemState, MergeContext, copies_needed, merge};
 use oakentower_rng::{Random, draws};
 
-use crate::effects::{Context, Pending};
+use crate::draws::shuffled_last;
+use crate::effects::Context;
 use crate::state::{RunError, RunState};
 use crate::{Rules, economy};
 
@@ -17,65 +19,45 @@ const THEMES: [&str; 14] = [
     "Dragon", "Goblin", "Fairy", "Vampire",
 ];
 
-/// An item the player owns, with everything it gained during the run.
+/// An item the player owns.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OwnedItem {
-    /// Unique in the run.
+    /// Unique in the run. A merged item keeps the ID of the copy that was gained last.
     pub id: u64,
-    /// Catalog ID, e.g. `time_pendant`.
-    pub slug: String,
-    /// Star level `0..=3`.
-    pub star: u8,
-    /// Current price. The sell value is half of it.
-    pub price: u32,
-    /// Current stats without the bonus of the slot. `cost` stays at the catalog value.
-    pub stats: ItemStats,
-    /// Types it has in addition to those in the catalog.
-    pub added_types: Vec<String>,
-    /// Direction it faces. `None` means the default direction of the item.
-    pub rotation: Option<Rotation>,
+    /// Star level, stats without the bonus of the slot, price, Types and place.
+    pub state: ItemState,
     /// Locked items cannot be used yet.
     pub locked: bool,
     /// Gets its third star on day 11.
     pub wished: bool,
-    /// Wax of a Candle or ingredients of a Cauldron.
-    pub stacks: u32,
-}
-
-/// Place of an owned item.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ItemLocation {
-    /// Tower slot 0 (top left) to 5 (bottom right).
-    Tower(u8),
-    /// Index in the inventory.
-    Inventory(usize),
 }
 
 impl OwnedItem {
     /// An item with plain catalog stats. `None` for a star level above 3.
     pub fn plain(id: u64, def: &ItemDef, star: u8) -> Option<Self> {
         let stats = *def.stats_for_star(star)?;
+        let mut state = ItemState::new(def);
+        state.star = star;
+        state.stats = ItemStats {
+            // The price doubles with each star.
+            cost: state.stats.cost * f64::from(1u8 << star),
+            ..stats
+        };
         Some(Self {
             id,
-            slug: def.id.clone(),
-            star,
-            price: stats.cost as u32,
-            stats,
-            added_types: Vec::new(),
-            rotation: None,
+            state,
             locked: false,
             wished: false,
-            stacks: 0,
         })
     }
 
     /// Whether the item has a Type such as `Sword` or `Dark`, from the catalog or added later.
     pub fn has_type(&self, name: &str, rules: &Rules) -> bool {
         let same = |other: &String| other.eq_ignore_ascii_case(name);
-        self.added_types.iter().any(same)
+        self.state.granted_tags.iter().any(same)
             || rules
                 .items
-                .get(&self.slug)
+                .get(&self.state.slug)
                 .is_some_and(|def| def.tags.iter().chain(&def.packs).any(same))
     }
 
@@ -85,83 +67,71 @@ impl OwnedItem {
 
     /// Adds a Type unless the item already has it or has too many.
     pub(crate) fn add_type(&mut self, name: &str, rules: &Rules) -> bool {
-        let own = rules.items.get(&self.slug).map_or(0, |def| {
+        let own = rules.items.get(&self.state.slug).map_or(0, |def| {
             let themes = def.packs.iter().filter(|pack| *pack != "Neutral");
             def.tags.len() + themes.count()
         });
-        let free = own + self.added_types.len() < MAX_TYPES;
+        let free = own + self.state.granted_tags.len() < MAX_TYPES;
         let add = free && !self.has_type(name, rules);
         if add {
-            self.added_types.push(name.to_owned());
+            self.state.granted_tags.push(name.to_owned());
         }
         add
     }
 
-    /// Raises the star level by one. Everything the item gained so far stays.
+    /// Raises the star level by one without a merge. Everything the item gained so far stays.
     fn add_star(&mut self, def: &ItemDef) {
         let plain = def.star_stats[0];
+        let state = &mut self.state;
         // Each star doubles the plain stats of the item.
-        let factor = f64::from(1u8 << self.star);
-        self.stats.damage += factor * plain.damage;
-        self.stats.crit += factor * plain.crit;
-        self.stats.poison += factor * plain.poison;
-        self.stats.burn += factor * plain.burn;
-        self.stats.shield += factor * plain.shield;
-        self.stats.bleed += factor * plain.bleed;
-        self.stats.heal += factor * plain.heal;
-        self.stats.multicast += factor * plain.multicast;
-        self.stats.shock += factor * plain.shock;
-        if self.slug == "goblet" {
-            self.price += 10 << self.star;
+        let factor = f64::from(1u8 << state.star);
+        let stats = &mut state.stats;
+        stats.damage += factor * plain.damage;
+        stats.crit += factor * plain.crit;
+        stats.poison += factor * plain.poison;
+        stats.burn += factor * plain.burn;
+        stats.shield += factor * plain.shield;
+        stats.bleed += factor * plain.bleed;
+        stats.heal += factor * plain.heal;
+        stats.multicast += factor * plain.multicast;
+        stats.shock += factor * plain.shock;
+        if state.slug == "goblet" {
+            stats.cost += 10.0 * factor;
         } else {
-            self.price *= 2;
+            stats.cost *= 2.0;
         }
-        self.star += 1;
+        state.star += 1;
     }
 }
 
 impl RunState {
-    /// All owned items: the tower from slot 0 to 5, then the inventory.
-    pub fn items(&self) -> impl Iterator<Item = &OwnedItem> {
-        self.tower.iter().flatten().chain(&self.inventory)
-    }
-
-    pub fn items_mut(&mut self) -> impl Iterator<Item = &mut OwnedItem> {
-        self.tower.iter_mut().flatten().chain(&mut self.inventory)
-    }
-
     pub fn item(&self, id: u64) -> Option<&OwnedItem> {
-        self.items().find(|item| item.id == id)
+        self.items.iter().find(|item| item.id == id)
     }
 
     pub fn item_mut(&mut self, id: u64) -> Option<&mut OwnedItem> {
-        self.items_mut().find(|item| item.id == id)
+        self.items.iter_mut().find(|item| item.id == id)
     }
 
-    pub fn location(&self, id: u64) -> Option<ItemLocation> {
-        let on_tower = (0..).zip(&self.tower).find_map(|(slot, item)| {
-            (item.as_ref()?.id == id).then_some(ItemLocation::Tower(slot))
-        });
-        on_tower.or_else(|| {
-            let index = self.inventory.iter().position(|item| item.id == id)?;
-            Some(ItemLocation::Inventory(index))
-        })
+    /// The item on a slot of the tower.
+    pub fn on_slot(&self, slot: usize) -> Option<&OwnedItem> {
+        let mut items = self.items.iter();
+        items.find(|item| item.state.slot == Some(slot))
     }
 
-    /// Takes an item away. A merge that waits for it is dropped.
-    pub fn remove_item(&mut self, id: u64) -> Option<OwnedItem> {
-        let item = match self.location(id)? {
-            ItemLocation::Tower(slot) => self.tower[usize::from(slot)].take()?,
-            ItemLocation::Inventory(index) => self.inventory.remove(index),
-        };
-        self.pending
-            .retain(|pending| *pending != Pending::Merge { item: id });
-        Some(item)
+    pub(crate) fn on_slot_mut(&mut self, slot: usize) -> Option<&mut OwnedItem> {
+        let mut items = self.items.iter_mut();
+        items.find(|item| item.state.slot == Some(slot))
+    }
+
+    pub(crate) fn take_item(&mut self, id: u64) -> Result<OwnedItem, RunError> {
+        let index = self.items.iter().position(|item| item.id == id);
+        Ok(self.items.remove(index.ok_or(RunError::UnknownItem(id))?))
     }
 
     /// Puts a new item with plain stats into the inventory.
     ///
-    /// Stat changes, price changes and the merge check are up to the caller.
+    /// Stat changes, price changes and merges are up to the caller.
     pub fn add_item(&mut self, slug: &str, star: u8, rules: &Rules) -> Result<u64, RunError> {
         let id = self.next_id;
         let item = rules
@@ -170,7 +140,7 @@ impl RunState {
             .and_then(|def| OwnedItem::plain(id, def, star))
             .ok_or_else(|| RunError::UnknownRecord(slug.to_owned()))?;
         self.next_id += 1;
-        self.inventory.push(item);
+        self.items.push(item);
         Ok(id)
     }
 
@@ -182,21 +152,9 @@ impl RunState {
         self.item_mut(id).ok_or(RunError::UnknownItem(id))
     }
 
-    /// Asks for a merge if the player owns another copy with the same star level.
-    pub(crate) fn check_merge(&mut self, id: u64) {
-        let Some(item) = self.item(id) else { return };
-        let copy = |other: &OwnedItem| {
-            other.id != id && other.slug == item.slug && other.star == item.star
-        };
-        let pending = Pending::Merge { item: id };
-        if item.star < 3 && self.items().any(copy) && !self.pending.contains(&pending) {
-            self.pending.push(pending);
-        }
-    }
-
     /// Changes every owned item that has one of the Types, or all of them without a Type.
     pub(crate) fn change_all(&mut self, stats: &StatChange, any_type: &[String], rules: &Rules) {
-        for item in self.items_mut() {
+        for item in &mut self.items {
             if item.has_any_type(any_type, rules) {
                 change(item, stats);
             }
@@ -206,11 +164,11 @@ impl RunState {
 
 /// Changes the stats of an item. A cooldown that gets shorter stops at 1 second.
 pub(crate) fn change(item: &mut OwnedItem, stats: &StatChange) {
-    let before = item.stats.cooldown;
-    stats.apply(&mut item.stats);
+    let before = item.state.stats.cooldown;
+    stats.apply(&mut item.state.stats);
     if stats.cooldown < 0.0 {
         // Items without a cooldown have 0 seconds.
-        item.stats.cooldown = item.stats.cooldown.max(before.min(1.0));
+        item.state.stats.cooldown = item.state.stats.cooldown.max(before.min(1.0));
     }
 }
 
@@ -230,7 +188,7 @@ impl<R: Random> Context<'_, R> {
             brew.apply(self.state.owned_mut(id)?);
         }
         let item = self.state.owned_mut(id)?;
-        stats.apply(&mut item.stats);
+        stats.apply(&mut item.state.stats);
         for name in types {
             item.add_type(name, self.rules);
         }
@@ -246,7 +204,7 @@ impl<R: Random> Context<'_, R> {
             };
             self.gain_xp(xp)?;
         }
-        self.state.check_merge(id);
+        self.merge(id)?;
         Ok(id)
     }
 
@@ -268,14 +226,14 @@ impl<R: Random> Context<'_, R> {
         if !choices.is_empty() {
             let pick = draws::int_up_to(self.rng, choices.len() as i64 - 1) as usize;
             let item = self.state.owned_mut(id)?;
-            item.added_types.push(choices[pick].to_owned());
+            item.state.granted_tags.push(choices[pick].to_owned());
         }
         Ok(())
     }
 
     /// Raises an item by one star.
     pub(crate) fn add_star(&mut self, id: u64) -> Result<(), RunError> {
-        let slug = self.state.owned(id)?.slug.clone();
+        let slug = self.state.owned(id)?.state.slug.clone();
         let def = self
             .rules
             .items
@@ -283,16 +241,61 @@ impl<R: Random> Context<'_, R> {
             .ok_or(RunError::UnknownRecord(slug))?;
         let level_xp = economy::xp_for_next_level(self.state.level);
         let item = self.state.owned_mut(id)?;
-        if item.star >= 3 {
+        if item.state.star >= 3 {
             return Err(RunError::InvalidTarget);
         }
         item.add_star(def);
-        let star = item.star;
+        let star = item.state.star;
         if def.id == "moon_knife" {
             self.gain_xp(if star == 1 { 32 } else { level_xp })?;
         }
-        self.state.check_merge(id);
-        Ok(())
+        self.merge(id)
+    }
+
+    /// Combines the item with other copies for as long as enough of them have the same star
+    /// level. Only the first merge can give a chest.
+    pub(crate) fn merge(&mut self, id: u64) -> Result<(), RunError> {
+        let mut chest = self.merge_chests;
+        loop {
+            let kept = self.state.owned(id)?;
+            let context = MergeContext {
+                level: u32::from(self.state.level),
+                day: u32::from(self.state.day),
+                merge_perk_ready: self.state.has_rule(RunRule::MergeTwoStarsOnce),
+                first_in_chain: chest,
+            };
+            let Some(needed) = copies_needed(kept.state.star, &context) else {
+                return Ok(());
+            };
+            let same = |item: &&OwnedItem| {
+                item.id != id
+                    && !item.locked
+                    && item.state.slug == kept.state.slug
+                    && item.state.star == kept.state.star
+            };
+            let others: Vec<u64> = self.state.items.iter().filter(same).map(|i| i.id).collect();
+            if kept.locked || others.len() + 1 < needed {
+                return Ok(());
+            }
+            let slug = kept.state.slug.clone();
+            let def = self.rules.items.get(&slug);
+            let def = def.ok_or(RunError::UnknownRecord(slug))?;
+            let mut copies = Vec::with_capacity(needed);
+            for other in &others[..needed - 1] {
+                copies.push(self.state.take_item(*other)?.state);
+            }
+            copies.push(self.state.owned(id)?.state.clone());
+            let kept = copies.len() - 1;
+            let merged = merge(self.rng, def, &self.rules.chests, &copies, kept, &context)?;
+            self.state.owned_mut(id)?.state = merged.item;
+            if let Some(product) = merged.chest {
+                self.state.add_product(product);
+            }
+            if merged.used_merge_perk {
+                self.state.rules.remove(&RunRule::MergeTwoStarsOnce);
+            }
+            chest = false;
+        }
     }
 
     /// Turns an item into a plain one of another kind that keeps its star level and place.
@@ -300,23 +303,21 @@ impl<R: Random> Context<'_, R> {
     /// The price is that of the rarity, not that of the new item.
     pub(crate) fn transform(&mut self, id: u64, rarity: usize) -> Result<(), RunError> {
         let pool = self.state.pools.get(rarity);
-        let Some(slug) = crate::draws::shuffled_last(self.rng, pool) else {
+        let Some(slug) = shuffled_last(self.rng, pool) else {
             return Ok(());
         };
         let def = self
             .rules
             .items
-            .get(&slug)
-            .ok_or(RunError::UnknownRecord(slug))?;
+            .get(&slug.id)
+            .ok_or(RunError::UnknownRecord(slug.id))?;
         let next_id = self.state.next_id;
         let item = self.state.owned_mut(id)?;
-        let star = item.star;
+        let (star, slot) = (item.state.star, item.state.slot);
         *item = OwnedItem::plain(next_id, def, star).ok_or(RunError::InvalidTarget)?;
-        item.price = (20 + 10 * rarity as u32) << star;
+        item.state.slot = slot;
+        item.state.stats.cost = f64::from((20 + 10 * rarity as u32) << star);
         self.state.next_id += 1;
-        self.state
-            .pending
-            .retain(|pending| *pending != Pending::Merge { item: id });
         Ok(())
     }
 }
@@ -496,9 +497,11 @@ impl HomeBrew {
     }
 
     fn apply(&self, item: &mut OwnedItem) {
-        self.stats.apply(&mut item.stats);
-        item.stats.cooldown = item.stats.cooldown.min(self.cooldown);
-        item.added_types
+        let state = &mut item.state;
+        self.stats.apply(&mut state.stats);
+        state.stats.cooldown = state.stats.cooldown.min(self.cooldown);
+        state
+            .granted_tags
             .extend(self.types.iter().map(|&name| name.to_owned()));
     }
 }

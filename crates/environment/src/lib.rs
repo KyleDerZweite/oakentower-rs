@@ -5,8 +5,8 @@
 //! state nor the random stream. A clone of the state continues exactly like the original if it
 //! gets a clone of the random stream.
 //!
-//! What needs the shop, a chest or a merge ends up in [`RunState::pending`] and
-//! [`RunState::products`]. The caller resolves it before the player can leave the shop.
+//! What needs a choice or the shop ends up in [`RunState::pending`] and has to be resolved before
+//! the player can leave the shop.
 //!
 //! Only draws that decide something are made. The game also draws for effects on screen from the
 //! same stream, so a seed does not reproduce a whole recorded run.
@@ -22,8 +22,8 @@ pub mod potions;
 mod rules;
 mod state;
 
-pub use effects::{Discovery, Pending};
-pub use items::{ItemLocation, OwnedItem};
+pub use effects::{Pending, Reward};
+pub use items::OwnedItem;
 pub use perks::draw_perk;
 pub use rules::Rules;
 pub use state::{

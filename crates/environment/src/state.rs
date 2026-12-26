@@ -3,13 +3,14 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use oakentower_catalog::RunRule;
-use oakentower_model::{ProductKind, ProductRef, Rotation, SlotKind};
+use oakentower_catalog::{ChestContents, RunRule};
+use oakentower_model::{ProductKind, ProductRef, SlotKind};
+use oakentower_rewards::{OpenError, merge::MergeError};
 use oakentower_rng::Random;
 
 use crate::draws::shuffle;
 use crate::effects::{Context, Pending};
-use crate::items::{ItemLocation, OwnedItem};
+use crate::items::OwnedItem;
 use crate::{Rules, economy};
 
 /// Slots on a tower.
@@ -20,10 +21,10 @@ const SLOTS: usize = oakentower_model::SLOT_COUNT as usize;
 /// An item can be in a list more than once, which makes it more likely.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ItemPools {
-    pub common: Vec<String>,
-    pub rare: Vec<String>,
-    pub epic: Vec<String>,
-    pub legendary: Vec<String>,
+    pub common: Vec<ProductRef>,
+    pub rare: Vec<ProductRef>,
+    pub epic: Vec<ProductRef>,
+    pub legendary: Vec<ProductRef>,
 }
 
 impl ItemPools {
@@ -34,7 +35,7 @@ impl ItemPools {
             .position(|name| *name == rarity)
     }
 
-    pub(crate) fn get(&self, index: usize) -> &[String] {
+    pub(crate) fn get(&self, index: usize) -> &[ProductRef] {
         match index {
             0 => &self.common,
             1 => &self.rare,
@@ -43,7 +44,7 @@ impl ItemPools {
         }
     }
 
-    pub fn of_rarity(&self, rarity: &str) -> Option<&[String]> {
+    pub fn of_rarity(&self, rarity: &str) -> Option<&[ProductRef]> {
         Some(self.get(Self::index(rarity)?))
     }
 
@@ -61,7 +62,7 @@ impl ItemPools {
             (_, Some(_)) => &mut self.legendary,
             (_, None) => return Err(RunError::InvalidTarget),
         };
-        list.extend((0..count).map(|_| slug.to_owned()));
+        list.extend((0..count).map(|_| ProductRef::item(slug)));
         Ok(())
     }
 }
@@ -69,7 +70,7 @@ impl ItemPools {
 /// Everything that is decided before a run starts.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunSetup {
-    /// Chosen packs without `Neutral`, e.g. `Dark`.
+    /// Slugs of the chosen packs without `neutral`, e.g. `dark`, in the order of the run.
     pub packs: Vec<String>,
     pub pools: ItemPools,
     /// Catalog ID of the perk, e.g. `perk4`. See [`draw_perk`](crate::draw_perk).
@@ -133,9 +134,17 @@ pub enum Action {
     SellItem {
         item: u64,
     },
-    /// Sells a chest without opening it.
-    SellChest {
+    /// Sells a chest or present without opening it.
+    SellProduct {
         product: u64,
+    },
+    /// Opens a chest or present. Its offers wait as [`Pending::Reward`].
+    Open {
+        product: u64,
+    },
+    /// Takes one offer of the oldest [`Pending::Reward`].
+    TakeReward {
+        choice: usize,
     },
     /// Uses up a potion or candy.
     Use {
@@ -151,9 +160,10 @@ pub enum Action {
     Store {
         item: u64,
     },
+    /// Turns an item to this many clockwise quarter turns from its default direction.
     Turn {
         item: u64,
-        rotation: Rotation,
+        quarter_turns: u8,
     },
     /// Chooses an option of an offered encounter, both as an index.
     ChooseOption {
@@ -195,6 +205,20 @@ pub enum RunError {
     Locked,
     /// [`RunState::pending`] is not empty.
     PendingEffects,
+    Merge(MergeError),
+    Open(OpenError),
+}
+
+impl From<MergeError> for RunError {
+    fn from(err: MergeError) -> Self {
+        Self::Merge(err)
+    }
+}
+
+impl From<OpenError> for RunError {
+    fn from(err: OpenError) -> Self {
+        Self::Open(err)
+    }
 }
 
 impl fmt::Display for RunError {
@@ -212,6 +236,8 @@ impl fmt::Display for RunError {
             Self::NotSellable => f.write_str("this product cannot be sold"),
             Self::Locked => f.write_str("the item is locked or cannot be turned"),
             Self::PendingEffects => f.write_str("resolve the pending effects first"),
+            Self::Merge(err) => err.fmt(f),
+            Self::Open(err) => err.fmt(f),
         }
     }
 }
@@ -265,8 +291,8 @@ pub struct RunState {
     pub free_slots: Vec<u8>,
     /// Copies that each Pandora's Slot makes per day.
     pub pandora_copies: [u8; SLOTS],
-    pub tower: [Option<OwnedItem>; SLOTS],
-    pub inventory: Vec<OwnedItem>,
+    /// All owned items in the order they were gained. `state.slot` tells where they stand.
+    pub items: Vec<OwnedItem>,
     pub products: Vec<OwnedProduct>,
     /// What the caller has to resolve before the player can leave the shop.
     pub pending: Vec<Pending>,
@@ -311,8 +337,7 @@ impl RunState {
             slots: [const { SlotKind::Normal }; SLOTS],
             free_slots,
             pandora_copies: [0; SLOTS],
-            tower: [const { None }; SLOTS],
-            inventory: Vec::new(),
+            items: Vec::new(),
             products: Vec::new(),
             pending: Vec::new(),
             next_id: 1,
@@ -321,6 +346,7 @@ impl RunState {
             state: &mut state,
             rules,
             rng,
+            merge_chests: true,
         };
         context.perk_start()?;
         Ok(state)
@@ -336,24 +362,19 @@ impl RunState {
         let mut next = self.clone();
         next.check_phase(&action)?;
         match action {
-            Action::SellItem { item } => next.sell_item(item, rules)?,
-            Action::SellChest { product } => next.sell_chest(product)?,
+            Action::SellProduct { product } => next.sell_product(product, rules)?,
             Action::Place { item, slot } => next.place(item, slot)?,
-            Action::Store { item } => {
-                if let ItemLocation::Tower(slot) =
-                    next.location(item).ok_or(RunError::UnknownItem(item))?
-                {
-                    let item = next.tower[usize::from(slot)].take();
-                    next.inventory.extend(item);
-                }
-            }
-            Action::Turn { item, rotation } => {
+            Action::Store { item } => next.owned_mut(item)?.state.slot = None,
+            Action::Turn {
+                item,
+                quarter_turns,
+            } => {
                 let turns = next.has_rule(RunRule::TurnItems);
                 let item = next.owned_mut(item)?;
                 if !turns {
                     return Err(RunError::Locked);
                 }
-                item.rotation = Some(rotation);
+                item.state.quarter_turns = quarter_turns % 4;
             }
             Action::LeaveShop => {
                 if !next.pending.is_empty() {
@@ -364,6 +385,9 @@ impl RunState {
             Action::BuyXp
             | Action::BuyLevel
             | Action::Use { .. }
+            | Action::SellItem { .. }
+            | Action::Open { .. }
+            | Action::TakeReward { .. }
             | Action::ChooseOption { .. }
             | Action::ChooseBlessing { .. }
             | Action::FinishFight { .. } => {
@@ -371,6 +395,7 @@ impl RunState {
                     state: &mut next,
                     rules,
                     rng,
+                    merge_chests: true,
                 };
                 context.act(action)?;
             }
@@ -386,7 +411,9 @@ impl RunState {
             Action::ChooseBlessing { .. } => matches!(self.phase, Phase::Blessing { .. }),
             Action::FinishFight { .. } => self.phase == Phase::Fight,
             Action::SellItem { .. }
-            | Action::SellChest { .. }
+            | Action::SellProduct { .. }
+            | Action::Open { .. }
+            | Action::TakeReward { .. }
             | Action::Use { .. }
             | Action::Place { .. }
             | Action::Store { .. }
@@ -399,54 +426,38 @@ impl RunState {
         }
     }
 
-    /// Sells an item for half its price. A Treasure Chest also gives Goblets.
-    fn sell_item(&mut self, id: u64, rules: &Rules) -> Result<(), RunError> {
-        let item = self.remove_item(id).ok_or(RunError::UnknownItem(id))?;
-        self.gold += economy::sell_value(item.price);
-        if item.slug == "treasure_chest" {
-            for _ in 0..[2, 4, 8, 8][usize::from(item.star)] {
-                let goblet = self.add_item("goblet", 0, rules)?;
-                self.check_merge(goblet);
-            }
-            if item.star == 3 {
-                self.gold += 40;
-                self.income += 40;
-            }
-        }
-        Ok(())
-    }
-
-    fn sell_chest(&mut self, id: u64) -> Result<(), RunError> {
-        let index = self.products.iter().position(|owned| owned.id == id);
-        let index = index.ok_or(RunError::UnknownItem(id))?;
-        let value = economy::product_sell_value(&self.products[index].product);
-        self.gold += value.ok_or(RunError::NotSellable)?;
-        self.products.remove(index);
+    fn sell_product(&mut self, id: u64, rules: &Rules) -> Result<(), RunError> {
+        let product = self.take_product(id).map_err(|err| match err {
+            RunError::NotUsable => RunError::NotSellable,
+            err => err,
+        })?;
+        let price = match product.kind {
+            ProductKind::Chest => rules.chests.get(&product.id).and_then(|c| c.sell_price),
+            _ => rules.presents.get(&product.id).map(|p| p.sell_price),
+        };
+        self.gold += price.ok_or(RunError::NotSellable)? as i64;
         Ok(())
     }
 
     fn place(&mut self, id: u64, slot: u8) -> Result<(), RunError> {
-        let index = usize::from(slot);
-        if index >= SLOTS {
+        let slot = usize::from(slot);
+        if slot >= SLOTS {
             return Err(RunError::NoSuchSlot);
         }
-        if self.owned(id)?.locked {
+        let item = self.owned(id)?;
+        if item.locked {
             return Err(RunError::Locked);
         }
-        match self.location(id).ok_or(RunError::UnknownItem(id))? {
-            ItemLocation::Tower(from) => self.tower.swap(usize::from(from), index),
-            ItemLocation::Inventory(from) => {
-                let item = self.inventory.remove(from);
-                if let Some(old) = self.tower[index].replace(item) {
-                    self.inventory.insert(from, old);
-                }
-            }
+        let from = item.state.slot;
+        if let Some(old) = self.on_slot_mut(slot) {
+            old.state.slot = from;
         }
+        self.owned_mut(id)?.state.slot = Some(slot);
         Ok(())
     }
 
-    /// Takes a chest or present away to open it.
-    pub fn take_product(&mut self, id: u64) -> Result<ProductRef, RunError> {
+    /// Takes a chest or present away.
+    pub(crate) fn take_product(&mut self, id: u64) -> Result<ProductRef, RunError> {
         let index = self.products.iter().position(|owned| owned.id == id);
         let index = index.ok_or(RunError::UnknownItem(id))?;
         match self.products[index].product.kind {
@@ -468,6 +479,9 @@ impl<R: Random> Context<'_, R> {
                 self.state.pay(price)?;
                 self.gain_xp(price)
             }
+            Action::SellItem { item } => self.sell_item(item),
+            Action::Open { product } => self.open(product),
+            Action::TakeReward { choice } => self.take_reward(choice),
             Action::Use { product, target } => self.use_product(product, target),
             Action::ChooseOption {
                 encounter,
@@ -479,6 +493,22 @@ impl<R: Random> Context<'_, R> {
             // `RunState::apply` handles the rest.
             _ => Err(RunError::WrongPhase),
         }
+    }
+
+    /// Sells an item for half its price. A Treasure Chest also gives Goblets.
+    fn sell_item(&mut self, id: u64) -> Result<(), RunError> {
+        let item = self.state.take_item(id)?.state;
+        self.state.gold += economy::sell_value(item.stats.cost);
+        let chest = self.rules.chests.get(&item.slug);
+        if let Some(ChestContents::Sale(sales)) = chest.map(|chest| &chest.contents) {
+            let sale = sales[usize::from(item.star)];
+            for _ in 0..sale.goblets {
+                self.gain_product(&ProductRef::item("goblet"))?;
+            }
+            self.state.gold += i64::from(sale.gold);
+            self.state.income += i64::from(sale.income);
+        }
+        Ok(())
     }
 }
 

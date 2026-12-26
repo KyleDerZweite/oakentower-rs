@@ -88,9 +88,8 @@ The reward chest is Rare up to level 2, Epic at levels 3 and 4, and Legendary fr
 at a random spot, which costs two words. A merge can complete another one. Only the first merge of
 such a chain grants a chest.
 
-Crownforge Brew also makes a 3-star item. It needs no second copy and grants no chest. It adds four
-times the base stats and leaves the price as it is, except for Goblet. This crate does not model
-the brew.
+Potions and encounters can also add a star without a second copy. See
+[Run state and rules](10_run.md#stars-without-a-merge). This crate does not model them.
 
 The `cost` rows for stars in the item catalog (3, 6 and 12 times the base price) are not the price
 of a merged item.
@@ -113,7 +112,6 @@ Unknown:
   but move the random stream for whatever comes next.
 - Which slot wins if several copies stood on the tower. The crate takes the last copy in the given
   order.
-- How Celestia's delayed upgrade to 3 stars changes stats and price.
 
 A recording of the random state right before and after a chest opens, with its offers and the shop
 pools of the run, would confirm the shuffle. One Leftover Package and one Red or Blue Present would

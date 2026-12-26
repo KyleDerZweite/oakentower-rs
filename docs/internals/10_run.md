@@ -9,25 +9,33 @@ An action that is not allowed returns a `RunError` and changes neither the
 state nor the random stream. A clone of the state and of the random stream
 continues exactly like the original.
 
-## What recorded shops confirm
+## What recordings confirm
 
-These rules match recorded shops and are covered by tests:
+The recordings are from the version in [GAME_VERSION](../../GAME_VERSION). Tests
+cover all of these rules.
+
+From recorded shops:
 
 - A run starts with 55 gold at level 1 with 0 XP.
-- A new day gives `40 + 5 * level` gold. 45 different recorded changes of day
-  match exactly.
-- A new day gives 8 or 12 XP. In one run it gave 28, which fits 16 more from
-  the Elder.
+- A new day gives `40 + 5 * level` gold, and 8 XP after a loss or 12 after a win.
 - Level `n` needs `48 + 4 * n` XP. 1 gold buys 1 XP, and a full level can be
   bought at once.
-- All seven recorded runs that reach day 3 have 10 gold more than the income
-  there, which fits Healing Touch.
-- A Treasure Chest sold for 28 gold and its Goblets for 10 each.
+- An item sells for half of its price, rounded up: 13 for 25, 18 for 35.
+- A Treasure Chest sells for 28 gold and leaves two Goblets for 10 each.
+- 13 runs have a day that starts with 45 more gold than the income. In all of
+  them it is exactly the day on which the lives run out, if every loss costs the
+  lives below and Lifesurge gave 2 lives on day 8. That fits Miriel. The
+  recordings do not show lives, results or choices themselves.
 
-The recordings show neither the result of a fight nor the chosen encounter,
-perk or potion.
+From recorded fights:
 
-**Everything below is not yet confirmed by a recording.**
+- Max HP per level. 127 of 160 recorded towers have a max HP that follows
+  exactly from levels, Priest, Cleric, Bishop and Holy Water in some order. They
+  cover levels 1 to 14, values above 20000, the start with 400 max HP from
+  Gambit, and both options of Priest, Cleric and Bishop. The other towers may
+  have used potions or slots, which the recordings do not show.
+
+**Everything else below is not yet confirmed by a recording.**
 
 ## Economy
 
@@ -43,11 +51,29 @@ perk or potion.
 | Sell an item | Half of its current price, rounded up |
 | Sell a chest | 15 gold, Epic 20, Legendary 25 |
 
-Potions, candy and slots cannot be sold. The price of an item grows with each
-star, so a merged item sells for more.
+Potions, candy and slots cannot be sold.
 
-Each level raises max HP by a share that grows up to level 8 and shrinks as
-max HP rises. See `level_up_max_hp`.
+### Max HP per level
+
+A new level adds `20 + hp * share * (20000 / (20000 + hp)) ^ falloff`, rounded.
+`share` goes from 0.2 at level 1 to 0.92 at level 8, and `falloff` from 4 to 2.3.
+Because the gain depends on the current max HP, the order of levels and rewards
+matters: Healing Touch at level 2 and then level 3 gives 1638, the other way
+round 1695.
+
+What a level adds past 20000 counts half. From 20000 on, a level adds at most
+2000, and 75 less for each further level, down to 1200. See `level_up_max_hp`.
+
+### Stars without a merge
+
+Starlight Potion, Crownforge Brew, the upgrades of Enchanter and Master Alderos,
+and Celestia's wish add a star to a single item. The item gains its plain stats
+once more for the first star, twice for the second and four times for the third.
+Its price doubles, except for a Goblet, which gains 10, 20 or 40.
+
+Copies merge as soon as there are enough, by the rules of
+[merges](09_rewards.md#merges). Merges at the start of a day and after a
+Starlight Potion give no chest.
 
 ## Order of a new day
 
@@ -85,7 +111,8 @@ Each encounter has a `schedule` and two `options` in
 A drawn day mixes its list, which takes 16 words per encounter, and takes from
 the end. The Gathering perk takes a third one from the same draw.
 
-When the lives run out for the first time, Miriel appears instead and gives 2
+An encounter appears once per run, except after a revival. When the lives run
+out for the first time, Miriel appears instead and gives 2
 lives. The encounters of the day follow. From then on the schedule runs one
 day late, so the encounters of the same day can come twice in a row.
 
@@ -100,13 +127,27 @@ Encounters and perks share one list of typed effects, `RunEffect`:
 - `blessings[].effects`: King Midas offers 2 of 10.
 - `start`, `on_days`, `on_level`: when a perk gives its effects.
 
+The text of an option is in the locale files under `<locale_key>Text`. Options
+whose result is not known have a `side_event`.
+
 `rule` effects are flags in `RunState::rules` that the shop, chests or fights
 read. Potions and candy are matched in
 [`potions.rs`](../../crates/environment/src/potions.rs).
 
-Effects that need the shop, a chest or a merge are not guessed. They wait in
-`RunState::pending`, and the player cannot leave the shop before the caller
-has resolved them.
+Only these effects act during a fight. All others change the tower before it.
+
+| Effect | Source |
+| --- | --- |
+| `heal_can_crit` | Chosen |
+| `shield_can_crit` | Turtle |
+| `fight_shield` | Heavy Armor |
+| `deep_freeze` | Deep Freeze |
+| `shock_damage` | Electric, Thunder Potion |
+
+Chests, presents and discoveries put their offers into `RunState::pending`. The
+player takes one of them. Rare Find, Foreshadowing and Refreshments offer three
+entries of a pool, which takes 16 words per entry. Effects that need the shop
+wait there too, and the player cannot leave the shop before they are resolved.
 
 Two items are implemented differently from their text. A Wicked Staff with 2 stars gains 15 damage
 per potion, not 20. A Candle gives 3, 6 or 12 damage per wax with 0 to 2 stars,
@@ -116,6 +157,10 @@ not 2, 4 or 8.
 
 - How `perk0` is resolved next to other chosen perks. A second draw is assumed.
 - When the Shady Dealer is enabled.
+- One Trick: the order of the item lists per Type, and which Type wins a tie. It
+  stays `Pending::DiscoverMostOwnedType`.
+- Whether a locked item can merge. Here it does not.
+- Which copies merge if there are more than needed. Here the oldest go first.
 - Results of the side events: the fruit game, the prize wheel, the rating trade
   and the items of the Witch Bargain. They stay `Pending::SideEvent`.
 - Whether the player can refuse the Holy Water.
