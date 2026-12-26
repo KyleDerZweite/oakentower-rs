@@ -2,6 +2,6 @@
 
 ![Lifesteal Slot](sprite.webp)
 
-Grants Lifesteal
+Unobtainable. Unused artwork without an effect.
 
 [Record data](data.json)

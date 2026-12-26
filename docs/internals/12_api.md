@@ -350,8 +350,8 @@ The rules are in [Playing a whole run](11_run_loop.md).
   read from a screen that includes it.
 - **Daily slots:** Time and Hex change the item for good between fights. That gain is part of `stats`,
   and the simulator adds nothing for it.
-- **Slot `value`:** without it, the bonus is the one for the `day` of the fight. A Damage or Shield slot
-  that the player got later gives less, so pass its number if you know it.
+- **Slot `value`:** without it, the bonus is the one for the `day` of the fight. When the player got the
+  slot does not matter.
 - **Left out stats** have the value of the catalog for the star. An explicit `0` stays `0`, except for
   cooldowns, where it counts as left out.
 - **Item `id`** only has to be unique within one tower. Copies of an item act from the lowest ID to the

@@ -138,11 +138,7 @@ fn read_slots(
         let name = slot_buffs.required(key, Section::text)?;
         match Names::get().slot(name) {
             Some(slug) => {
-                let kind = SlotKind::parse(slug);
-                if matches!(kind, SlotKind::Damage | SlotKind::Shield) {
-                    warnings.push(Warning::UnknownSlotAge { slot: slot + 1 });
-                }
-                slots[usize::from(slot)] = kind;
+                slots[usize::from(slot)] = SlotKind::parse(slug);
             }
             None => warnings.push(slot_buffs.unknown_name(key, name)),
         }

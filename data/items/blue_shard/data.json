@@ -22,5 +22,10 @@
   },
   "abilities": {
     "0": "When Passed: Give your teammate +{stat} cheap rerolls and destroy this."
+  },
+  "pass_effect": {
+    "stat": "cheap_rerolls",
+    "base": 1,
+    "per_potency": 1
   }
 }

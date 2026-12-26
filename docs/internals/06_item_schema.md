@@ -15,6 +15,7 @@ Each `data/items/<id>/data.json` is a JSON object. The sprite is optional.
 | `abilities` | Map of star keys to text. Keys may be absent. An empty object is valid. |
 | `damage_type` | Optional string. |
 | `intrinsic_lifesteal` | Optional boolean. |
+| `pass_effect` | Only on [colored Shards](10_run.md#shards). `stat` is `cheap_rerolls`, `item_damage`, `max_hp`, `gold` or `xp`. The amount is `base` plus `per_potency` for each point of Shard potency. |
 
 ## Lookup
 

@@ -278,6 +278,7 @@ fn parse_product(text: &str) -> Result<ProductRef, String> {
 fn parse_slot(text: &str) -> Result<SlotKind, String> {
     match SlotKind::parse(text) {
         SlotKind::Unknown(_) | SlotKind::Normal => Err(format!("unknown slot '{text}'")),
+        kind if !kind.is_obtainable() => Err(format!("slot '{text}' is unobtainable")),
         kind => Ok(kind),
     }
 }

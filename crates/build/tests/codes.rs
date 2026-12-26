@@ -1,10 +1,13 @@
 use oakentower_build::{
-    Build, BuildItem, CodeDate, DecodeError, Decoded, ExportError, Warning, decode, encode,
+    Build, BuildItem, BuildStats, CodeDate, DecodeError, Decoded, ExportError, Warning, decode,
+    encode,
 };
 use oakentower_catalog::{TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{CombatEngine, SimConfig, observation_to_fight_record};
 use oakentower_model::{Rotation, SlotKind};
-use oakentower_records::{BoardSnapshot, FightObservation, InitialState, Observed, RecordedStats};
+use oakentower_records::{
+    BoardSnapshot, FightObservation, InitialState, Observed, PrngSnapshot, RecordedStats,
+};
 use serde_json::{Value, json};
 
 const DATE: CodeDate = CodeDate {
@@ -89,10 +92,9 @@ fn every_code_survives_a_round_trip() {
     assert!(codes.len() >= 171);
     for (label, code) in &codes {
         let Decoded { build, warnings } = decode(code).expect(label);
-        let expected = warnings.iter().all(|warning| {
-            use Warning::{UnconfirmedName, UnknownSlotAge};
-            matches!(warning, UnconfirmedName { .. } | UnknownSlotAge { .. })
-        });
+        let expected = warnings
+            .iter()
+            .all(|warning| matches!(warning, Warning::UnconfirmedName { .. }));
         assert!(expected, "{label} {warnings:?}");
         let again = decode(&encode(&build, DATE).expect(label)).expect(label);
         assert_eq!(again.build, build, "{label}");
@@ -352,6 +354,84 @@ fn slot_bonuses_count_once() {
     assert_eq!(seen, 7);
 }
 
+/// A code holds the stats after all earlier days. Starting a fight on a later day must not replay
+/// the daily gains of Time and Hex Slots.
+#[test]
+fn imported_time_and_hex_gains_are_not_applied_again() {
+    let items = catalog();
+    let imported = |slug: &str, cooldown: f64, poison: f64| BuildItem {
+        slug: slug.to_owned(),
+        stats: BuildStats {
+            cooldown: Some(cooldown),
+            damage: Some(1.0),
+            poison: Some(poison),
+            burn: Some(0.0),
+            bleed: Some(0.0),
+            shock: Some(0.0),
+            ..BuildStats::default()
+        },
+        ..BuildItem::default()
+    };
+    let mut source = build("09[0]");
+    source.items.clear();
+    source.choices.clear();
+    source.slots.fill(SlotKind::Normal);
+    source.slots[0] = SlotKind::Time;
+    source.slots[3] = SlotKind::Hex;
+    source.items.insert(0, imported("bone_club", 9.5, 0.0));
+    source.items.insert(3, imported("stake", 4.0, 6.0));
+    let build = decode(&encode(&source, DATE).unwrap()).unwrap().build;
+
+    let fight = || {
+        let start = InitialState {
+            room_speed: 60,
+            speedup: 1,
+            day: Observed::Observed(12),
+            prng: PrngSnapshot {
+                saved_seed: Observed::Observed(7),
+                ..PrngSnapshot::default()
+            },
+            player: build.to_board(&items, 12, 1),
+            opponent: BoardSnapshot {
+                hp: 200.0,
+                max_hp: 200.0,
+                ..BoardSnapshot::default()
+            },
+            ..InitialState::default()
+        };
+        let engine = CombatEngine::from_initial(&start, Some(&items), SimConfig::default());
+        let state = engine.unwrap().state;
+        let item = |slot| {
+            let mut all = state.player.items.iter();
+            all.find(|item| item.slot_index == slot).unwrap()
+        };
+        let time = item(0);
+        assert_eq!(time.slot_kind, SlotKind::Time);
+        assert_eq!((time.base_cooldown, time.active_cooldown), (9.5, 9.5));
+        assert_eq!(time.cooldown_timer, Some(9.5 * 60.0));
+        for (slot, kind, poison) in [(0, SlotKind::Time, 0.0), (3, SlotKind::Hex, 6.0)] {
+            let item = item(slot);
+            assert_eq!(item.slot_kind, kind);
+            let base = [
+                item.base_poison,
+                item.base_burn,
+                item.base_bleed,
+                item.base_shock,
+            ];
+            assert_eq!(base, [poison, 0.0, 0.0, 0.0]);
+            let bonus = [
+                item.poison_bonus,
+                item.burn_bonus,
+                item.bleed_bonus,
+                item.shock_bonus,
+            ];
+            assert_eq!(bonus, [0.0; 4]);
+        }
+        outcome(&start, &items)
+    };
+    assert_eq!(fight(), fight());
+}
+
 #[test]
 fn heavy_armor_gives_the_recorded_shield() {
     let fights = recorded_players();
@@ -515,7 +595,7 @@ fn unknown_parts_are_reported() {
 }
 
 #[test]
-fn unclear_names_and_slot_ages_warn() {
+fn only_unclear_names_warn() {
     let mut build = build("09[0]");
     assert_eq!(decode(&encode(&build, DATE).unwrap()).unwrap().warnings, []);
     build.items.get_mut(&0).unwrap().slug = "mug_of_bock".to_owned();
@@ -524,17 +604,14 @@ fn unclear_names_and_slot_ages_warn() {
     build.slots[5] = SlotKind::Shield;
     let decoded = decode(&encode(&build, DATE).unwrap()).unwrap();
     assert_eq!(decoded.build, build);
-    let mut unconfirmed = Vec::new();
-    let mut slots = Vec::new();
-    for warning in &decoded.warnings {
-        match warning {
-            Warning::UnconfirmedName { field, .. } => unconfirmed.push(field.as_str()),
-            Warning::UnknownSlotAge { slot } => slots.push(*slot),
-            other => panic!("{other:?}"),
-        }
-    }
-    assert_eq!(unconfirmed, ["1.item"]);
-    assert_eq!(slots, [3, 6]);
+    let [Warning::UnconfirmedName { field, .. }] = decoded.warnings.as_slice() else {
+        panic!("{:?}", decoded.warnings);
+    };
+    assert_eq!(field, "1.item");
+    // The day of the run is enough for the bonus of a slot.
+    let board = decoded.build.to_board(&catalog(), 9, 1);
+    assert_eq!(board.slots[2].stat, Observed::Observed(17.0));
+    assert_eq!(board.slots[5].stat, Observed::Observed(25.0));
 }
 
 #[test]

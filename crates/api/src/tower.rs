@@ -68,7 +68,7 @@ pub struct TowerSlot {
     #[serde(default = "normal")]
     pub kind: String,
     /// Size of the bonus. If left out, it is the one of a slot of this kind on the day of the
-    /// fight. A Damage or Shield slot that the player got later gives less.
+    /// fight. When the player got the slot does not matter.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

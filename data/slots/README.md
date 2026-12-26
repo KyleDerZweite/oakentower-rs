@@ -10,10 +10,10 @@
 | [<img src="burn/sprite.webp" width="48" alt=""><br>Burn Slot](burn/data.json) | Stat grant: +1 Burn |
 | [<img src="crit/sprite.webp" width="48" alt=""><br>Crit Slot](crit/data.json) | Stat grant: +25% crit chance |
 | [<img src="damage/sprite.webp" width="48" alt=""><br>Damage Slot](damage/data.json) | Stat grant: +8 damage |
-| [<img src="frog/sprite.webp" width="48" alt=""><br>Frog Slot](frog/data.json) | Field effect: Grants buffs based on item types |
+| [<img src="frog/sprite.webp" width="48" alt=""><br>Frog Slot](frog/data.json) | Unobtainable |
 | [<img src="heal/sprite.webp" width="48" alt=""><br>Heal Slot](heal/data.json) | Stat grant: +10 Heal |
 | [<img src="hex/sprite.webp" width="48" alt=""><br>Hex Slot](hex/data.json) | Daily effect: One random debuff each day |
-| [<img src="lifesteal/sprite.webp" width="48" alt=""><br>Lifesteal Slot](lifesteal/data.json) | Stat grant: Grants Lifesteal |
+| [<img src="lifesteal/sprite.webp" width="48" alt=""><br>Lifesteal Slot](lifesteal/data.json) | Unobtainable |
 | [<img src="magic/sprite.webp" width="48" alt=""><br>Magic Slot](magic/data.json) | Conditional: 25% reduced cooldown |
 | [<img src="melee/sprite.webp" width="48" alt=""><br>Melee Slot](melee/data.json) | Conditional: +25% melee damage |
 | [<img src="midas/sprite.webp" width="48" alt=""><br>Midas' Slot](midas/data.json) | Daily effect: +25 sell value each day |

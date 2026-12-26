@@ -3,11 +3,12 @@ use std::path::PathBuf;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
-    CombatReplaySimulator, SimConfig, observation_to_fight_record, verify_observation,
+    CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record, verify_observation,
 };
 use oakentower_records::{
     FightObservation, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator, diff_outcome,
 };
+use serde_json::json;
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
@@ -292,4 +293,42 @@ fn oak_survives_zero_hp_until_sudden_death() {
     fixture.opponent.start_hp = 0.0;
     fixture.player.start_hp = 0.0;
     assert!(fixture.validate().is_err());
+}
+
+/// Time Pendant in slot 2 shortens the cooldown of the item it faces.
+#[test]
+fn fixture_rotation_picks_the_faced_item() {
+    let catalog = load_catalog();
+    let club = json!({"slug": "bone_club", "tier": 1, "cooldown": 10.0});
+    for (rotation, target) in [(None, 4), (Some("down"), 4), (Some("right"), 3)] {
+        let mut pendant = json!({"slug": "time_pendant", "tier": 1, "cooldown": 2.0});
+        if let Some(rotation) = rotation {
+            pendant["rotation"] = json!(rotation);
+        }
+        let fixture = json!({
+            "schema_version": 1,
+            "meta": {"game_version": current_game_version(), "source": "manual"},
+            "player": {"start_hp": 1000, "end_hp": 1000, "slots": [
+                {"slot_index": 2, "item": pendant},
+                {"slot_index": 3, "item": club},
+                {"slot_index": 4, "item": club},
+            ]},
+            "opponent": {"start_hp": 1000, "end_hp": 0, "slots": []},
+        });
+        let fixture = FightObservation::from_json_str(&fixture.to_string()).unwrap();
+        let record = observation_to_fight_record(&fixture, Some(&catalog)).unwrap();
+        let config = SimConfig::default();
+        let mut engine =
+            CombatEngine::from_initial(&record.initial, Some(&catalog), config).unwrap();
+        for tick in 1..=120 {
+            engine.step_tick(tick);
+        }
+        let timer = |slot| {
+            let mut items = engine.state.player.items.iter();
+            let item = items.find(|item| item.slot_index == slot).unwrap();
+            item.cooldown_timer.unwrap()
+        };
+        let other = 7 - target;
+        assert!(timer(target) < timer(other), "{rotation:?}");
+    }
 }

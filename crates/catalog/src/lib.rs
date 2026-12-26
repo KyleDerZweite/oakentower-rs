@@ -99,6 +99,9 @@ mod tests {
                 "slot '{id}' parsed as Unknown"
             );
             assert_eq!(slots.get(id), Some(slot));
+            let unobtainable = slot.availability.as_deref() == Some("unobtainable");
+            assert_eq!(slot.kind.is_obtainable(), !unobtainable, "slot '{id}'");
+            assert_eq!(unobtainable, ["frog", "lifesteal"].contains(&id));
         }
         assert_eq!(slots.stat_value("burn", 4), Some(3.0));
         assert_eq!(slots.stat_value("poison", 8), Some(5.0));

@@ -22,5 +22,10 @@
   },
   "abilities": {
     "0": "When Passed: Give your teammate +{stat} Gold and destroy this."
+  },
+  "pass_effect": {
+    "stat": "gold",
+    "base": 15,
+    "per_potency": 1
   }
 }

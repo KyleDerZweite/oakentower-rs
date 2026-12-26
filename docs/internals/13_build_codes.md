@@ -50,10 +50,8 @@ fewer than 1,500 characters.
 ## What a code lacks
 
 - **The day of the run.** Slot bonuses grow with it, so `to_board` requires it
-  from the caller. It cannot be derived from the choices, lives or trophies.
-- **The age of slots.** The bonus of a Damage or Shield slot depends on how long
-  the tower has had it. `to_board` uses the bonus for the whole run, and
-  `decode` warns.
+  from the caller. Choices, lives and trophies only narrow it down to a few days.
+  The day a slot was gained is [not needed](10_run.md#slot-bonuses).
 - **The age of items.** The oldest of several equal items can act first.
   `to_board` numbers items by slot. One of twelve recorded fights ended
   differently for this reason.
@@ -66,8 +64,8 @@ fewer than 1,500 characters.
 
 Fixed slot bonuses (Poison, Multicast, Crit and so on) are not in the item
 stats. The simulator adds them. Slots with a daily effect (Time, Hex) change the
-item for good, so their effect is already in the stats and the simulator adds
-nothing.
+item for good, so their effect is already in the stats. The simulator adds
+nothing for them, on any day and however often the fight is repeated.
 
 Heavy Armor gives a tenth of max HP as Shield, rounded up. `to_board` sets it.
 

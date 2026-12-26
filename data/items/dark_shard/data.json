@@ -22,5 +22,10 @@
   },
   "abilities": {
     "0": "When Passed: Give your teammate's items +{stat} damage and destroy this."
+  },
+  "pass_effect": {
+    "stat": "item_damage",
+    "base": 2,
+    "per_potency": 1
   }
 }

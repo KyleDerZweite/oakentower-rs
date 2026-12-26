@@ -8,7 +8,7 @@ pub mod stats;
 
 pub use board::BoardSlot;
 pub use identifiers::{ActivationPriority, Team};
-pub use item::{DamageType, ItemDef, ProjectileDescriptor, SpriteBBox};
+pub use item::{DamageType, ItemDef, PassEffect, PassStat, ProjectileDescriptor, SpriteBBox};
 pub use product::{ProductKind, ProductRef};
 pub use rotation::Rotation;
 pub use slot::{
@@ -114,6 +114,28 @@ mod tests {
         assert_eq!(SlotKind::Crit.stat_value(1), Some(25.0));
         assert_eq!(SlotKind::Multicast.stat_value(1), Some(1.0));
         assert_eq!(SlotKind::Night.stat_value(1), None);
+    }
+
+    /// A scaling bonus only grows on multiples of its interval.
+    #[test]
+    fn slot_bonuses_follow_the_verified_formulas() {
+        for day in 1..=100_u16 {
+            let steps = |interval: u16| f64::from(day / interval);
+            for (kind, value) in [
+                (SlotKind::Damage, 8.0 + 3.0 * steps(3)),
+                (SlotKind::Shield, 10.0 + 5.0 * steps(3)),
+                (SlotKind::Heal, 10.0 + 5.0 * steps(3)),
+                (SlotKind::Burn, 1.0 + 2.0 * steps(4)),
+                (SlotKind::Poison, 1.0 + 2.0 * steps(4)),
+                (SlotKind::Bleed, 2.0),
+                (SlotKind::Shock, 2.0),
+                (SlotKind::Crit, 25.0),
+            ] {
+                assert_eq!(kind.stat_value(day), Some(value), "{kind:?} on day {day}");
+            }
+        }
+        assert_eq!(SlotKind::Damage.stat_value(9), Some(17.0));
+        assert_eq!(SlotKind::Shield.stat_value(9), Some(25.0));
     }
 
     #[test]

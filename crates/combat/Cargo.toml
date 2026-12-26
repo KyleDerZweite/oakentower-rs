@@ -10,3 +10,6 @@ oakentower-catalog.workspace = true
 oakentower-model.workspace = true
 oakentower-records.workspace = true
 oakentower-rng.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

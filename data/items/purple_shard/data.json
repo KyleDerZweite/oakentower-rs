@@ -22,5 +22,10 @@
   },
   "abilities": {
     "0": "When Passed: Give your teammate +{stat} XP and destroy this."
+  },
+  "pass_effect": {
+    "stat": "xp",
+    "base": 8,
+    "per_potency": 4
   }
 }

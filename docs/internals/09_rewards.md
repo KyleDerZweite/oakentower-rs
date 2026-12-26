@@ -74,7 +74,8 @@ the Reflection perk does not copy them.
 ## Merges
 
 `merge` combines three copies without stars, or two 1-star copies. With the unused Merge perk and
-from day 7 on, two 2-star copies combine as well, once per run.
+from day 7 on, two 2-star copies combine as well, once per run. Colored [Shards](10_run.md#shards)
+never merge.
 
 - **Stats and price:** the result has the plain value of its new star level, which is twice the
   previous one, plus what each copy had above or below its own plain value. Damage, Crit, Shield,

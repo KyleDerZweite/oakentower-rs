@@ -57,8 +57,9 @@ Shield and healing do not count toward the score.
 Directional items such as Time Pendant target the slot they face. The search
 rotates them only if the board has a perk listed in
 `SearchConfig::rotation_perks`. That list is empty by default because no perk of
-the catalog turns items. An encounter option does. Add its ID to both lists to enable
-rotation. The API does this by itself.
+the catalog turns items. Packing Lesson, an option of Backpack Girl, does. Add its ID
+`backpack_girl2` to both lists to enable rotation. The API does this by itself. See
+[Turning items](../internals/10_run.md#turning-items) for the rules.
 
 ## Warnings
 

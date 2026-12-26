@@ -47,6 +47,9 @@ FIXTURE_VERSION_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
 
 
+PASS_STATS = {"cheap_rerolls", "item_damage", "max_hp", "gold", "xp"}
+
+
 def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[str]:
     errors = []
     keys = set(items)
@@ -124,6 +127,12 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
         if (not isinstance(abilities, dict) or not set(abilities) <= stars
                 or any(not isinstance(v, str) for v in abilities.values())):
             errors.append(f"{iid}: invalid abilities")
+        if "pass_effect" in item:
+            effect = item["pass_effect"]
+            if (not isinstance(effect, dict) or set(effect) != {"stat", "base", "per_potency"}
+                    or effect["stat"] not in PASS_STATS
+                    or any(type(effect[key]) is not int or effect[key] < 1 for key in ("base", "per_potency"))):
+                errors.append(f"{iid}: invalid pass_effect")
     for label, col, expected in (
         ("pack", packs, expected_packs),
         ("tag", tags, expected_tags),
@@ -267,7 +276,8 @@ def check_effects(where: str, effects, data: dict) -> list[str]:
     """Checks the effects of an encounter option or a perk."""
     if not isinstance(effects, list):
         return [f"{where}: effects must be a list"]
-    items, slots = data["items"], data["slots"]
+    items = data["items"]
+    slots = {sid for sid, slot in data["slots"].items() if slot.get("availability") != "unobtainable"}
     types = {
         name.lower()
         for item in items.values()
@@ -300,13 +310,13 @@ def check_effects(where: str, effects, data: dict) -> list[str]:
             ("rarity", rarities),
         ):
             if field in effect and effect[field] not in allowed:
-                errors.append(f"{at}: unknown {field} {effect[field]!r}")
+                errors.append(f"{at}: unknown or unobtainable {field} {effect[field]!r}")
         errors += [f"{at}: unknown stat {s!r}" for s in set(effect.get("stats", {})) - ITEM_STATS]
         errors += [f"{at}: unknown rarity {r!r}" for r in effect.get("rarities", []) if r not in rarities]
         for field in ("types", "any_type"):
             errors += [f"{at}: unknown Type {t!r}" for t in effect.get(field, []) if t.lower() not in types]
         if kind == "fill_slots":
-            errors += [f"{at}: unknown slot {s!r}" for s in effect["from"] if s not in slots]
+            errors += [f"{at}: unknown or unobtainable slot {s!r}" for s in effect["from"] if s not in slots]
         products = effect["from"] if kind == "random_products" else [effect.get("product")]
         for product in products if kind in ("product", "random_products") else []:
             collection, _, pid = str(product).partition("/")
@@ -621,6 +631,8 @@ def main() -> int:
             elif col == "rarities":
                 rarities[entry_dir.name] = obj
             elif col == "slots":
+                if obj.get("availability", "unobtainable") != "unobtainable":
+                    errors.append(f"{entry_dir.name}: invalid slot availability")
                 slots[entry_dir.name] = obj
             elif col == "perks":
                 perks[entry_dir.name] = obj
