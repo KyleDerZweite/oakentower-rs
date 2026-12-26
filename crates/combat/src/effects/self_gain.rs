@@ -92,6 +92,10 @@ fn self_gain(slug: &str, star: u8) -> Option<SelfGain> {
             bleed: stars([0.0, 0.0, 3.0, 6.0]),
             ..PERMANENT
         },
+        "poison_dagger" if star >= 1 => StatGain {
+            poison: stars([0.0, 1.0, 1.0, 3.0]),
+            ..if star >= 2 { PERMANENT } else { BONUS }
+        },
         "rusty_cleaver" => StatGain {
             damage: stars([3.0, 6.0, 12.0, 6.0]),
             ..lasting
@@ -187,18 +191,6 @@ fn self_gain(slug: &str, star: u8) -> Option<SelfGain> {
         every,
         stats,
     })
-}
-
-/// Gain that comes before the cast, so the cast already uses it.
-pub fn apply_gain_before_cast(it: &mut CombatItem) {
-    if it.slug == "poison_dagger" {
-        match it.tier {
-            0 => {}
-            1 => it.poison_bonus += 1.0,
-            2 => it.base_poison += 1.0,
-            _ => it.base_poison += 3.0,
-        }
-    }
 }
 
 /// Returns `true` when `slug` strengthens itself on trigger at star level `star`.

@@ -261,7 +261,8 @@ pub(super) fn trigger_dream_catcher(
                 1 => 0.10,
                 _ => 0.15,
             };
-            shorten_cooldown_by_share(it, pct, clock);
+            let tenths = (it.base_cooldown * pct * 10.0).round_ties_even();
+            shorten_cooldown(it, tenths / 10.0, clock);
         }
     }
 }
@@ -550,18 +551,17 @@ pub(super) fn reduce_permanent_cooldown(
     }
 }
 
-/// Permanently shortens a cooldown by `share`, rounded to 0.1 s and at least 0.1 s.
-fn shorten_cooldown_by_share(it: &mut CombatItem, share: f64, clock: Clock) {
+/// Permanently shortens a cooldown by `seconds`, at least 0.1 s.
+///
+/// The running length can fall below its minimum. The item's next turn restores the minimum, but
+/// a cooldown that restarts on that turn still uses the short length.
+fn shorten_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
     if it.base_cooldown <= 0.0 {
         return;
     }
-    let reduction = ((it.base_cooldown * share * 10.0).round_ties_even() / 10.0).max(0.1);
+    let reduction = seconds.max(0.1);
     it.base_cooldown = clamp_base_cooldown(it.base_cooldown - reduction);
-    it.active_cooldown = clamp_active_cooldown(
-        it.active_cooldown - reduction / clock.speedup(),
-        clock.speed,
-        it.is_astral_hammer,
-    );
+    it.active_cooldown -= reduction / clock.speedup();
     if let Some(rem) = it.cooldown_timer.as_mut() {
         *rem = shorten_cooldown_timer(*rem, reduction * clock.rate() / clock.speedup(), clock);
     }
@@ -575,13 +575,21 @@ pub(super) fn cut_running_cooldown(it: &mut CombatItem, seconds: f64, clock: Clo
 }
 
 /// Gives an item `count` random thematic Types it does not have yet.
+///
+/// Types whose pack is part of the run come first. The others follow once it has all of those.
 pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize, count: usize) {
     for _ in 0..count {
         let it = &state.tower(owner).items[idx];
-        let missing: Vec<&str> = THEMES
+        let (in_run, others): (Vec<&str>, Vec<&str>) = THEMES
             .into_iter()
             .filter(|theme| !it.in_pack(theme))
-            .collect();
+            .partition(|theme| {
+                state
+                    .run_packs
+                    .iter()
+                    .any(|p| p.eq_ignore_ascii_case(theme))
+            });
+        let missing = if in_run.is_empty() { others } else { in_run };
         if missing.is_empty() {
             break;
         }
@@ -623,7 +631,10 @@ pub(super) fn trigger_fairy_orb(state: &mut CombatState, owner: Side, source_idx
         give_random_types(state, owner, idx, 1);
     }
     let it = &mut state.tower_mut(owner).items[idx];
-    shorten_cooldown_by_share(it, by_star(star, [0.05, 0.1, 0.2, 0.25]), clock);
+    // The reduction is rounded to whole seconds, so short cooldowns lose the minimum of 0.1 s.
+    let shortened = it.base_cooldown * by_star(star, [0.95, 0.9, 0.8, 0.75]);
+    let reduction = (it.base_cooldown - shortened).round_ties_even();
+    shorten_cooldown(it, reduction, clock);
 }
 
 /// Recharge Rod adds Charges to the item it faces. Star 3 works through [`refill_faced_item`].

@@ -812,7 +812,7 @@ fn razorleaf_shortens_only_its_running_cooldown() {
 
 #[test]
 fn fairy_orb_shortens_the_cooldown_and_adds_types() {
-    for (star, cooldown, types) in [(0, 3.8, 3), (1, 3.6, 3), (2, 3.2, 3), (3, 3.0, 15)] {
+    for (star, cooldown, types) in [(0, 3.9, 3), (1, 3.9, 3), (2, 3.0, 3), (3, 3.0, 15)] {
         let end = run(
             fight(vec![
                 item("fairytale", 0, 0, 4.0, &[]),
@@ -1424,7 +1424,7 @@ fn extra_lifesteals_ignore_bleed() {
 }
 
 #[test]
-fn poison_dagger_gains_poison_before_its_cast_and_applies_debuffs_twice() {
+fn poison_dagger_gains_poison_after_its_cast_and_applies_debuffs_twice() {
     let stats = [("poison", 24.0), ("bleed", 1.0)];
     let end = run(
         fight(vec![
@@ -1434,7 +1434,8 @@ fn poison_dagger_gains_poison_before_its_cast_and_applies_debuffs_twice() {
         60,
     );
     let pools = end.state.opponent.statuses;
-    assert_eq!((pools.poison, pools.bleed), (2.0 * 27.0, 2.0));
+    assert_eq!((pools.poison, pools.bleed), (24.0 + 27.0, 2.0));
+    assert_eq!(at(&end, 0).base_poison, 27.0);
     // Voidspike gains 2 damage for each of the four applications.
     assert_eq!(at(&end, 5).damage_bonus, 8.0);
 }
@@ -1747,7 +1748,8 @@ fn lower_stars_of_poison_dagger_gain_one_poison() {
         let end = run(fight(vec![dagger]), 60);
         let dagger = at(&end, 0);
         assert_eq!((dagger.poison_bonus, dagger.base_poison), (bonus, base));
-        assert_eq!(end.state.opponent.statuses.poison, bonus + base);
+        // The first cast still applies the old amount.
+        assert_eq!(end.state.opponent.statuses.poison, 3.0);
     }
 }
 
@@ -1879,4 +1881,64 @@ fn the_age_of_copies_does_not_move_other_items() {
         .map(|it| it.slot_index)
         .collect();
     assert_eq!(slots, [2, 1, 0]);
+}
+
+#[test]
+fn an_item_without_charges_holds_a_full_cooldown_until_a_refill() {
+    // Recorded: a refill at tick 240 leads to a cast at tick 360, not at the next multiple of the
+    // cooldown.
+    let casts_at = |tick| {
+        let mut engine = fight(vec![item("bone_club", 0, 0, 2.0, &[("charges", 1.0)])]);
+        let mut held = vec![];
+        for now in 1..=tick {
+            if now == 240 {
+                engine.state.player.items[0].charges_left = Some(1.0);
+            }
+            engine.step_tick(now);
+            if (120..240).contains(&now) {
+                held.push(at(&engine, 0).cooldown_timer);
+            }
+        }
+        assert!(held.iter().all(|&timer| timer == Some(120.0)));
+        at(&engine, 0).casts
+    };
+    assert_eq!((casts_at(239), casts_at(357), casts_at(361)), (1, 1, 2));
+}
+
+#[test]
+fn the_orb_of_warrior_shield_hits_after_the_recorded_21_ticks() {
+    // The recorded orb of the enemy's slot 0 flew for 21 ticks. Its random height moves that by up
+    // to two ticks.
+    let mut flights = std::collections::BTreeSet::new();
+    for seed in 0..60 {
+        let mut engine = fight_against(
+            vec![],
+            vec![
+                item("warrior_shield", 0, 0, 0.0, &[]),
+                item("bone_club", 1, 0, 1.0, &[("shield", 1.0), ("charges", 1.0)]),
+            ],
+        );
+        engine.state.rng = oakentower_rng::Well512::seeded(seed);
+        for tick in 1..=100 {
+            engine.step_tick(tick);
+            if tick > 60 && engine.state.projectiles.is_empty() {
+                flights.insert(tick - 60);
+                break;
+            }
+        }
+    }
+    assert!(flights.contains(&21));
+    assert!(flights.iter().all(|flight| (20..=23).contains(flight)));
+}
+
+#[test]
+fn a_cooldown_that_restarts_with_dream_catcher_can_be_shorter_than_the_minimum() {
+    // Both act at tick 60. The cleaver keeps 1 s, but its next cast comes after 0.9 s.
+    let engine = fight(vec![
+        item("rusty_cleaver", 0, 0, 1.0, &[]),
+        item("dream_catcher", 2, 1, 1.0, &[("charges", 1.0)]),
+    ]);
+    let end = run(engine, 60);
+    assert_eq!(at(&end, 0).cooldown_timer, Some(54.0));
+    assert_eq!(at(&end, 0).base_cooldown, 1.0);
 }

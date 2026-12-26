@@ -3,7 +3,9 @@
 use oakentower_records::Side;
 use oakentower_rng::draws;
 
-use crate::mechanics::cooldown::restart_cooldown_timer;
+use crate::mechanics::cooldown::{
+    clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
+};
 use crate::mechanics::critical::{opening_growth_multiplier, sapphire_crit_multiplier};
 use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
@@ -341,7 +343,12 @@ pub fn apply_start_of_combat_effect(
         "marrow" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             let steps = (it.effective_crit() / 50.0).floor().max(0.0);
-            let casts = steps as u32 * by_star(star, [1, 2, 2, 3]);
+            let star_2_casts = if clock.quirks.has(GameQuirk::MarrowStar2Gives3) {
+                3
+            } else {
+                2
+            };
+            let casts = steps as u32 * by_star(star, [1, 2, star_2_casts, 3]);
             if star >= 3 {
                 it.base_multicast = it.base_multicast.saturating_add(casts);
                 it.base_damage += 2.0 * steps;
@@ -425,7 +432,18 @@ pub fn apply_start_of_combat_effect(
         }
         "snowflakes" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
-            trigger::reduce_permanent_cooldown(it, 0.2, clock.speedup(), clock);
+            if clock.quirks.has(GameQuirk::SnowflakesCountDouble2x) {
+                it.base_cooldown = clamp_base_cooldown(it.base_cooldown - 0.2);
+                it.active_cooldown -= 0.2 * clock.speedup();
+                // The first cooldown is only shorter if the later ones stay above 1 s.
+                if it.active_cooldown > 1.0
+                    && let Some(rem) = it.cooldown_timer.as_mut()
+                {
+                    *rem = shorten_cooldown_timer(*rem, 0.2 * clock.rate(), clock);
+                }
+            } else {
+                trigger::reduce_permanent_cooldown(it, 0.2, clock.speedup(), clock);
+            }
         }
         "solaris" => {
             let it = &mut state.tower_mut(owner).items[source_idx];

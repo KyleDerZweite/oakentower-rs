@@ -68,6 +68,28 @@ struct CastPayload {
 /// Launch speed of Warrior Shield's orb in pixels per 1/120 s.
 const ORB_SPEED: f64 = 15.0;
 
+/// Size of Warrior Shield's orb, the same as Frostbound's.
+const ORB_SCALE: f64 = 2.0;
+
+/// Hit distance of Warrior Shield's orb, calibrated with Frostbound's orb.
+const ORB_HIT_DISTANCE: f64 = 42.0;
+
+/// Target X of Warrior Shield's orb. It lies closer than that of items that shoot.
+const fn orb_target_x(team: Team) -> f64 {
+    match team {
+        Team::Player => 975.0,
+        Team::Enemy => 420.0,
+    }
+}
+
+/// How much further away an item aims for each shot it already fired since its last turn.
+const fn extra_shot_offset(team: Team) -> f64 {
+    match team {
+        Team::Player => 70.0,
+        Team::Enemy => -70.0,
+    }
+}
+
 /// Share of max HP at which Executioner kills the enemy.
 fn execute_threshold(star: u8) -> f64 {
     match star {
@@ -185,7 +207,6 @@ impl CombatEngine {
         let times = &self.frame_times;
         match times.binary_search_by_key(&self.state.tick, |time| time.tick) {
             Ok(idx) => FrameTiming {
-                fps: times[idx].fps,
                 delta_time_us: times[idx].delta_time_us,
             },
             Err(_) => self.config.frame_timing,
@@ -607,7 +628,11 @@ impl CombatEngine {
             }
             self.current_rank = Some(turn.rank);
             match turn.actor {
-                TurnActor::Item(item_ref) => self.step_item(item_ref),
+                TurnActor::Item(item_ref) => {
+                    self.step_item(item_ref);
+                    let items = &mut self.state.tower_mut(item_ref.side).items;
+                    items[item_ref.index].shots_since_turn = 0;
+                }
                 TurnActor::Projectiles(kind) => self.step_projectiles(kind),
                 TurnActor::ResultCheck => self.check_result(),
                 TurnActor::Tower(side) => {
@@ -729,22 +754,24 @@ impl CombatEngine {
                 return;
             };
             item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
+            // The minimum only takes effect after a restart on this turn.
+            let restart_length = item.active_cooldown;
             item.active_cooldown =
                 clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
             let next = rem - 1.0;
+            // An item without Charges stays at its full cooldown, so a refill starts a new one.
+            if !item.has_charge() {
+                item.hold_cooldown(clock);
+                return;
+            }
             if next > 0.0 {
                 item.cooldown_timer = Some(next);
                 return;
             }
-            if !item.has_charge() {
-                item.cooldown_timer = Some(0.0);
-                return;
-            }
             // The timer ends below 0 only if it keeps partial frames. The next cooldown is shorter
-            // by that much. A timer that was already at 0 waited for a charge.
+            // by that much. A timer already at 0 was shortened to 0 by another item.
             let overshoot = if rem > 0.0 { next } else { 0.0 };
-            item.cooldown_timer =
-                Some(restart_cooldown_timer(item.active_cooldown, clock) + overshoot);
+            item.cooldown_timer = Some(restart_cooldown_timer(restart_length, clock) + overshoot);
             let bonus_mc = item.bonus_multicast();
             let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
             if fire_now {
@@ -776,6 +803,10 @@ impl CombatEngine {
 
         if should_fire_now {
             self.activate_item(item_ref.side, item_ref.index);
+            let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+            if item.active && !item.has_charge() {
+                item.hold_cooldown(clock);
+            }
         }
     }
 
@@ -790,7 +821,6 @@ impl CombatEngine {
                 *c = (*c - 1.0).max(0.0);
             }
             item.casts = item.casts.saturating_add(1);
-            crate::effects::apply_gain_before_cast(item);
             item.cast_queue.activating = true;
             (
                 item.instance_id,
@@ -1095,20 +1125,21 @@ impl CombatEngine {
         let origin = item.position;
         let team = projectile_team(owner);
         let target = Point {
-            x: linear_target_x(team),
+            x: orb_target_x(team),
             y: draw_projectile_y_target(&mut self.state.rng) as f64,
         };
         let kind = ProjectileKind::GlowingOrb;
-        let orb = ActiveProjectile::spawn(
+        let mut orb = ActiveProjectile::spawn(
             kind,
             team,
             origin,
             target,
             ORB_SPEED,
-            1.0,
+            ORB_SCALE,
             self.state.clock,
             &mut self.state.rng,
         );
+        orb.hit_distance = ORB_HIT_DISTANCE;
         self.launch_fixed_projectile(owner, source_instance_id, origin, orb, damage);
     }
 
@@ -1300,12 +1331,17 @@ impl CombatEngine {
         }
 
         let team = projectile_team(payload.owner);
-        let target_x = linear_target_x(team);
         let target_y = draw_projectile_y_target(&mut self.state.rng) as f64;
-        let target = Point {
-            x: target_x,
+        let item = &mut self.state.tower_mut(payload.owner).items[index];
+        let shots_before = f64::from(item.shots_since_turn);
+        item.shots_since_turn += 1;
+        let mut target = Point {
+            x: linear_target_x(team),
             y: target_y,
         };
+        if clock.quirks.has(GameQuirk::SecondShotAimsFurther) {
+            target.x += shots_before * extra_shot_offset(team);
+        }
         let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
 
         let mut active = match kind {

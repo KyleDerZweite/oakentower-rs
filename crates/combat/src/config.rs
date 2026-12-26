@@ -34,7 +34,6 @@ impl Default for SimConfig {
             model_vfx_rng: true,
             model_extra_activation_rng: false,
             frame_timing: FrameTiming {
-                fps: 60.0,
                 delta_time_us: 1_000_000.0 / 60.0,
             },
             strict_unavailable: false,

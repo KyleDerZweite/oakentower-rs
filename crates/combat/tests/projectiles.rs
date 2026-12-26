@@ -638,8 +638,17 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     );
     // lerp(20.0, 2.0, 0.2) = 16.4
     assert!((fluttering_shot.speed - 16.4).abs() < 1e-12);
-    fluttering_shot.trigger_animation_end();
-    assert_eq!(fluttering_shot.speed, 10.0);
+    // The wings beat every 18.75 ticks. The step after a beat starts at speed 10.
+    let mut speeds = vec![];
+    for _ in 2..=38 {
+        fluttering_shot.step(clk60, timing60, None, &mut rng);
+        speeds.push(fluttering_shot.speed);
+    }
+    let beats: Vec<usize> = (0..speeds.len())
+        .filter(|&i| (speeds[i] - 8.4).abs() < 1e-9)
+        .map(|i| i + 2)
+        .collect();
+    assert_eq!(beats, [19, 38]);
 
     // `FlippingShot` flying leftward (`direction = 180°`) flips `scale_y` negative.
     let mut flipping_shot = ActiveProjectile::spawn(
@@ -663,16 +672,11 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
 }
 
 #[test]
-fn drag_and_accel_family_uses_explicit_frame_timing() {
+fn drag_and_acceleration_follow_the_tick_rate() {
     let clk = clock(60, Speed::Normal);
-    let timing_60 = FrameTiming {
-        fps: 60.0,
-        delta_time_us: 1_000_000.0 / 60.0,
-    };
-    let timing_120 = FrameTiming {
-        fps: 120.0,
-        delta_time_us: 1_000_000.0 / 120.0,
-    };
+    let clk_120 = clock(120, Speed::Normal);
+    let timing_60 = FrameTiming::from_clock(clk);
+    let timing_120 = FrameTiming::from_clock(clk_120);
     let mut rng = CountingRng::new(Well512::seeded(77));
     let origin = Point { x: 165.0, y: 377.0 };
     let target = Point {
@@ -701,7 +705,7 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
     assert!((card.speed - 19.2).abs() < 1e-12);
     assert!((card.draw_angle - 20.0).abs() < 1e-12);
 
-    // At 120 FPS timing, drag and spin per frame are halved.
+    // At 120 ticks per second, speed, drag and spin per tick are halved.
     let mut card_fast = ActiveProjectile::spawn(
         ProjectileKind::Card,
         Team::Player,
@@ -709,17 +713,17 @@ fn drag_and_accel_family_uses_explicit_frame_timing() {
         target,
         10.0,
         1.0,
-        clk,
+        clk_120,
         &mut rng,
     );
     assert_eq!(
-        card_fast.step(clk, timing_120, None, &mut rng),
+        card_fast.step(clk_120, timing_120, None, &mut rng),
         StepResult::Flying
     );
-    assert!((card_fast.speed - 19.6).abs() < 1e-12);
+    assert!((card_fast.speed - 9.8).abs() < 1e-12);
     assert!((card_fast.draw_angle - 10.0).abs() < 1e-12);
 
-    // `AcceleratingShot` accelerates by `1 + 0.02 * (120 / fps)` up to cap 25.0 with no spin.
+    // `AcceleratingShot` accelerates by `1 + 0.02 * (120 / tick rate)` up to cap 25.0 with no spin.
     let mut shot = ActiveProjectile::spawn(
         ProjectileKind::AcceleratingShot,
         Team::Player,

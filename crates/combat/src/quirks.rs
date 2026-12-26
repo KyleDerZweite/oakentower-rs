@@ -85,6 +85,12 @@ game_quirks! {
         intended: "The reduction is halved at 2x speed, like the cooldown.",
         confirmed_in: "0.6.5.6",
     }
+    SnowflakesCountDouble2x {
+        slug: "snowflakes_count_double_2x",
+        current: "At 2x speed, Snowflakes with 2 or more stars takes 0.4 s instead of 0.1 s off its running cooldown length. The first cooldown of the fight is shortened only if the running length stays above 1 s.",
+        intended: "The 0.2 s are halved at 2x speed, like the cooldown, and also shorten the first cooldown.",
+        confirmed_in: "0.6.5.6",
+    }
     FirstMulticastBeatIgnores2x {
         slug: "first_multicast_beat_ignores_2x",
         current: "The first beat of a Multicast chain or of a trigger by another item takes 6 frames at both speeds. Later beats take 3 frames at 2x.",
@@ -197,6 +203,18 @@ game_quirks! {
         slug: "lily_pad_charm_heal_is_temporary",
         current: "The 10 Heal of a star 2 Lily Pad Charm lasts only for the fight.",
         intended: "The Heal is permanent, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    MarrowStar2Gives3 {
+        slug: "marrow_star_2_gives_3",
+        current: "A star 2 Marrow gains 3 bonus Multicast per 50% Crit chance.",
+        intended: "It gains 2 bonus Multicast, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
+    SecondShotAimsFurther {
+        slug: "second_shot_aims_further",
+        current: "If a Multicast beat and the regular cast of a ranged item fall on the same tick, the second projectile aims 70 px further away and hits later.",
+        intended: "Both projectiles aim at the same distance.",
         confirmed_in: "0.6.5.6",
     }
 }
