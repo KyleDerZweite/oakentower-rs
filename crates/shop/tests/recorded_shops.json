@@ -1,0 +1,1085 @@
+{
+ "runs": [
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "moon", "vampire"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 14,
+     "level": 15,
+     "state": {
+      "cursor": 11,
+      "words": [3331624148, 3684848648, 3267201078, 4126098098, 4221628162, 3598192315, 548686397, 55793867, 2966962995, 1889119258, 3072791027, 1473816887, 2451529822, 531935985, 1350707123, 3586562592]
+     },
+     "owned": ["stake", "silver_lance", "sharpsteel", "time_pendant"],
+     "offers": [
+      ["multitool", 45.0],
+      ["lapis_lazuli", 45.0],
+      ["molten_bow", 35.0],
+      ["dragons_call", 50.0],
+      ["sword_techniques", 30.0],
+      ["doom_guide", 60.0],
+      ["vlado_s_mirror", 40.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "moon", "vampire"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 8,
+      "words": [843450390, 1593866129, 428666895, 3314247502, 2637453563, 2674934868, 156463249, 3170617576, 2814047714, 1735002638, 282455986, 3934215702, 4198791517, 3927072270, 3637188473, 631062171]
+     },
+     "owned": [],
+     "offers": [
+      ["dragonbone", 35.0],
+      ["goblet", 20.0],
+      ["wildfire", 20.0],
+      ["marrow", 30.0],
+      ["spikey_mace", 30.0],
+      ["novice_blade", 15.0],
+      ["bio_bomb", 30.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 3,
+      "words": [1683570080, 480487135, 821563045, 1866455929, 2418814090, 4145353453, 2094652161, 1938915563, 2181452865, 3213246970, 2484909561, 1173456718, 603902692, 772054851, 4008724039, 1458860612]
+     },
+     "owned": ["stake"],
+     "offers": [
+      ["regular_bow", 15.0],
+      ["moon_knife", 30.0],
+      ["silver_lance", 20.0],
+      ["stake", 15.0],
+      ["blood_pact", 35.0],
+      ["runic_shield", 45.0],
+      ["hunters_tome", 20.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 0,
+      "words": [2754826752, 3861315432, 4082822568, 467671529, 3220130703, 2035982906, 1443594533, 836618324, 4034697926, 723476407, 2340718281, 3570462421, 2412482707, 3544574376, 4087295201, 1808245491]
+     },
+     "owned": ["stake"],
+     "offers": [
+      ["blazing_bull", 45.0],
+      ["stake", 15.0],
+      ["goblet", 20.0],
+      ["brass_shield", 30.0],
+      ["refined_spear", 15.0],
+      ["chopper", 25.0],
+      ["sanguine_blade", 30.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 8,
+      "words": [825072331, 563517931, 3692354700, 1516030795, 3689006914, 1877226150, 3576663870, 1604786279, 3011233288, 1691412265, 3428954125, 3895290540, 1896863972, 2263740082, 3270506180, 2520665812]
+     },
+     "owned": ["stake", "stake"],
+     "offers": [
+      ["spyglass", 30.0],
+      ["wildfire", 20.0],
+      ["arcane_mace", 25.0],
+      ["chopper", 25.0],
+      ["honing_steel", 25.0],
+      ["honing_steel", 25.0],
+      ["novice_blade", 15.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 5,
+     "state": {
+      "cursor": 13,
+      "words": [239816989, 895157404, 2170381594, 62754787, 934896574, 276610857, 1491252252, 4206215174, 1607164405, 943158742, 1190701459, 3151145791, 1416688264, 327678859, 2053302753, 749509745]
+     },
+     "owned": ["stake", "stake", "silver_lance", "silver_lance"],
+     "offers": [
+      ["arcane_orb", 45.0],
+      ["petal_staff", 35.0],
+      ["flare", 30.0],
+      ["voidspike", 25.0],
+      ["lost_fragment", 60.0],
+      ["turnbound_ring", 30.0],
+      ["brass_knife", 35.0]
+     ]
+    },
+    {
+     "day": 6,
+     "level": 6,
+     "state": {
+      "cursor": 14,
+      "words": [804417074, 4000802835, 1210714913, 4078817722, 2885291973, 2061242560, 2669116304, 2671555518, 4238820735, 2379346033, 2381942903, 3816523153, 3507843701, 3934946667, 1354607174, 2357609878]
+     },
+     "owned": ["stake", "stake", "silver_lance", "silver_lance"],
+     "offers": [
+      ["wardbinder", 45.0],
+      ["red_rose", 35.0],
+      ["kingslayer", 55.0],
+      ["sanguine_blade", 30.0],
+      ["frozen_jaw", 45.0],
+      ["crimson_amulet", 45.0],
+      ["stake", 15.0]
+     ]
+    },
+    {
+     "day": 7,
+     "level": 7,
+     "state": {
+      "cursor": 13,
+      "words": [423154417, 976187984, 4225018415, 1074030250, 801255362, 3519561578, 4012716505, 3804372706, 2257469169, 4048265660, 2605602073, 1341844153, 3925968421, 1071480208, 3611863670, 4170698239]
+     },
+     "owned": ["cobalt_spear", "stake", "silver_lance", "silver_lance", "time_pendant"],
+     "inferred_packs": ["elven"],
+     "offers": [
+      ["bulwark", 30.0],
+      ["hunters_tome", 20.0],
+      ["crimson_amulet", 45.0],
+      ["simple_curses", 35.0],
+      ["spyglass", 30.0],
+      ["heavy_bomb", 30.0],
+      ["bone_club", 15.0]
+     ]
+    },
+    {
+     "day": 8,
+     "level": 8,
+     "state": {
+      "cursor": 7,
+      "words": [3445784437, 996902906, 4176924261, 2951742433, 2337985020, 2220586850, 2176291653, 2924150766, 2326213546, 837008304, 1718424310, 1498402311, 3314615565, 3696826324, 3125136768, 3389340175]
+     },
+     "owned": ["cobalt_spear", "stake", "silver_lance", "silver_lance", "time_pendant"],
+     "inferred_packs": ["dragon", "dragon"],
+     "offers": [
+      ["dragonbone", 35.0],
+      ["turnbound_ring", 30.0],
+      ["soulsplitter", 50.0],
+      ["sword_techniques", 30.0],
+      ["flare", 30.0],
+      ["stake", 15.0],
+      ["bomb_wagon", 45.0]
+     ]
+    },
+    {
+     "day": 9,
+     "level": 9,
+     "state": {
+      "cursor": 7,
+      "words": [2849640268, 3860964912, 4224350835, 2792431624, 2644662911, 3298162128, 1557692544, 4084606421, 2160329189, 507682327, 952385891, 2839866939, 2777421912, 4127368104, 1829635669, 3720126842]
+     },
+     "owned": ["cobalt_spear", "stake", "silver_lance", "silver_lance", "time_pendant", "stake"],
+     "offers": [
+      ["frozen_jaw", 45.0],
+      ["tome_of_blades", 35.0],
+      ["nightfall", 45.0],
+      ["heavy_bomb", 30.0],
+      ["arcane_mace", 25.0],
+      ["heavy_bomb", 30.0],
+      ["noble_spear", 25.0]
+     ]
+    },
+    {
+     "day": 10,
+     "level": 10,
+     "state": {
+      "cursor": 9,
+      "words": [2737707896, 3302727071, 3857930153, 3077311682, 3323849779, 335928386, 3052930092, 4284074542, 106965014, 3596322552, 450153190, 20374086, 853501437, 280363874, 1002971080, 1969563790]
+     },
+     "owned": ["cobalt_spear", "stake", "silver_lance", "silver_lance", "time_pendant", "stake"],
+     "inferred_packs": ["vampire", "vampire"],
+     "offers": [
+      ["brass_knife", 35.0],
+      ["midas_diary", 35.0],
+      ["spyglass", 30.0],
+      ["elvish_orb", 50.0],
+      ["stake", 15.0],
+      ["time_pendant", 30.0],
+      ["bat_wing", 50.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "moon", "vampire"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 15,
+      "words": [3299072896, 3417718719, 326985915, 3939934399, 2426233944, 758366624, 2128216788, 3500383013, 1704993877, 4133393091, 115644268, 3001077139, 3930926733, 522428136, 2667770664, 3019317909]
+     },
+     "owned": [],
+     "offers": [
+      ["stake", 15.0],
+      ["sharpsteel", 25.0],
+      ["elven_shield", 30.0],
+      ["refined_spear", 15.0],
+      ["bone_club", 15.0],
+      ["draconic_spear", 20.0],
+      ["refined_spear", 15.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 4,
+      "words": [401238702, 2568988739, 3002397202, 3490298398, 3344678520, 2231208172, 3818511354, 3443088209, 2945497453, 1781212617, 3477490814, 4182336929, 3198018505, 1274401067, 477950149, 1625034133]
+     },
+     "owned": [],
+     "inferred_packs": ["elven"],
+     "offers": [
+      ["flare", 30.0],
+      ["regular_bow", 15.0],
+      ["rusty_cleaver", 25.0],
+      ["petal_staff", 35.0],
+      ["eclipse", 30.0],
+      ["marrow", 30.0],
+      ["sword_techniques", 30.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 6,
+      "words": [3908818638, 1040213365, 1698790686, 2659433694, 3667302213, 149183081, 2628481045, 3064340875, 1322309324, 975444952, 1514622861, 4875543, 1665371867, 3654258095, 2771988800, 523280394]
+     },
+     "owned": [],
+     "offers": [
+      ["arcane_mace", 25.0],
+      ["petal_staff", 35.0],
+      ["arcane_mace", 25.0],
+      ["modern_archery", 40.0],
+      ["elven_shield", 30.0],
+      ["sturdy_shield", 15.0],
+      ["regular_bow", 15.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 13,
+      "words": [3745142473, 1125809195, 1671918460, 2125114797, 2593616589, 3306873674, 1612837981, 1718190720, 412759668, 3261779166, 1269986294, 2355088231, 1257220184, 554627148, 1520053151, 2473651905]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["petal_staff", 35.0],
+      ["draconic_spear", 20.0],
+      ["refined_spear", 15.0],
+      ["paladins_hammer", 25.0],
+      ["war_bow", 30.0],
+      ["moon_knife", 30.0],
+      ["bio_bomb", 30.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 10,
+      "words": [664338752, 4013380629, 720133356, 3814374915, 1630824134, 3158006251, 1426688338, 3290909724, 63483169, 4223258737, 1748965299, 612942582, 2828201133, 4144910541, 2484089347, 2426178052]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["sword_techniques", 30.0],
+      ["sturdy_shield", 15.0],
+      ["twilights_edge", 25.0],
+      ["regular_bow", 15.0],
+      ["regular_bow", 15.0],
+      ["chopper", 25.0],
+      ["regular_bow", 15.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 14,
+      "words": [3766693991, 3167185979, 1060353691, 3331105287, 3991632990, 380535893, 1188655216, 3822192195, 2637769343, 3752313168, 3859699975, 2020382032, 1551410849, 4252772273, 1776346423, 3681836966]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["healers_oath", 40.0],
+      ["executioner", 40.0],
+      ["marrow", 30.0],
+      ["petal_staff", 35.0],
+      ["spyglass", 30.0],
+      ["novice_blade", 15.0],
+      ["arcane_cleaver", 30.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 5,
+     "state": {
+      "cursor": 9,
+      "words": [3250372237, 3260923750, 2609104675, 1478252514, 2021600800, 3579833986, 3208325850, 2649726143, 764657249, 2877784343, 1561358071, 895551392, 753904079, 926263653, 476623269, 2786134132]
+     },
+     "owned": ["novice_blade", "novice_blade"],
+     "offers": [
+      ["bulwark", 30.0],
+      ["blazing_bull", 45.0],
+      ["tome_of_blades", 35.0],
+      ["frozen_jaw", 45.0],
+      ["anvil", 50.0],
+      ["divine_axe", 25.0],
+      ["wrench", 35.0]
+     ]
+    },
+    {
+     "day": 6,
+     "level": 6,
+     "state": {
+      "cursor": 11,
+      "words": [684678797, 3668948252, 70671935, 1699684470, 2922727821, 4006496623, 1871192394, 2978722821, 3389805506, 3192653788, 2437332628, 2042821601, 1696445299, 3950343055, 932891511, 792552014]
+     },
+     "owned": ["novice_blade", "novice_blade"],
+     "offers": [
+      ["fire_orb", 40.0],
+      ["recharge_rod", 30.0],
+      ["refined_spear", 15.0],
+      ["eclipse", 30.0],
+      ["poison_dagger", 30.0],
+      ["dark_necklace", 45.0],
+      ["hoard", 35.0]
+     ]
+    },
+    {
+     "day": 7,
+     "level": 7,
+     "state": {
+      "cursor": 10,
+      "words": [3621083226, 2739266748, 2036327998, 1874361397, 1911390857, 3315330275, 362067306, 3417635725, 2787006204, 1401055517, 3852798790, 2662724819, 1641206455, 208580570, 1841079344, 572420523]
+     },
+     "owned": ["novice_blade", "novice_blade"],
+     "offers": [
+      ["venomstrike", 40.0],
+      ["sharpsteel", 25.0],
+      ["high_blade", 40.0],
+      ["marrow", 30.0],
+      ["fire_orb", 40.0],
+      ["staff_of_zeus", 35.0],
+      ["multitool", 45.0]
+     ]
+    },
+    {
+     "day": 8,
+     "level": 8,
+     "state": {
+      "cursor": 14,
+      "words": [544483999, 3411401993, 1180906291, 2313696183, 2897042169, 3406350118, 246249545, 3131051251, 2578627776, 3184248412, 4188553300, 595677035, 126405717, 1772335601, 1568206581, 1334716897]
+     },
+     "owned": ["novice_blade", "novice_blade"],
+     "offers": [
+      ["twilights_edge", 25.0],
+      ["lunar_codex", 35.0],
+      ["molten_bow", 35.0],
+      ["rusty_cleaver", 25.0],
+      ["lunar_codex", 35.0],
+      ["draconic_spear", 20.0],
+      ["arcane_cleaver", 30.0]
+     ]
+    },
+    {
+     "day": 9,
+     "level": 9,
+     "state": {
+      "cursor": 9,
+      "words": [620928889, 579411837, 404581286, 74916347, 4061959994, 2878451976, 768294149, 2140261671, 3120806229, 2460528202, 137860807, 878974634, 3840067822, 1129237037, 1315259938, 2574684572]
+     },
+     "owned": ["novice_blade", "novice_blade"],
+     "offers": [
+      ["arcane_mace", 25.0],
+      ["talon", 30.0],
+      ["sharpsteel", 25.0],
+      ["how_to_grow", 30.0],
+      ["midas_diary", 35.0],
+      ["hook", 35.0],
+      ["kingslayer", 55.0]
+     ]
+    },
+    {
+     "day": 10,
+     "level": 10,
+     "state": {
+      "cursor": 12,
+      "words": [1295809242, 2752454032, 770805711, 1107902669, 2876179195, 780531620, 3903101504, 3711002175, 2278348104, 2188458614, 884542729, 3052766179, 690922492, 1569282023, 3599812746, 1666260313]
+     },
+     "owned": ["novice_blade", "novice_blade", "kingslayer", "hook"],
+     "offers": [
+      ["war_bow", 30.0],
+      ["runic_shield", 45.0],
+      ["lifeguard", 30.0],
+      ["bone_club", 15.0],
+      ["dark_necklace", 45.0],
+      ["kingslayer", 55.0],
+      ["turnbound_ring", 30.0]
+     ]
+    },
+    {
+     "day": 11,
+     "level": 10,
+     "state": {
+      "cursor": 9,
+      "words": [3100734396, 2617695612, 3001106946, 2353206666, 1935930126, 875530940, 4116381406, 604272727, 1625857051, 2917996595, 3548673959, 3339260645, 1674553594, 970403787, 1850921588, 3886135277]
+     },
+     "owned": ["novice_blade", "novice_blade", "kingslayer", "hook", "anvil", "turnbound_ring"],
+     "inferred_packs": ["dragon", "dragon", "dragon"],
+     "offers": [
+      ["cannon", 50.0],
+      ["arcane_cleaver", 30.0],
+      ["bulwark", 30.0],
+      ["healers_oath", 40.0],
+      ["sturdy_shield", 15.0],
+      ["razorleaf", 55.0],
+      ["healers_oath", 40.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 12,
+      "words": [4294913854, 1856035283, 476769893, 1226986418, 1159704839, 367837582, 428137539, 154525677, 1075883402, 1576255367, 1066767044, 280658404, 572242702, 2833652131, 1773759227, 2449229482]
+     },
+     "owned": [],
+     "offers": [
+      ["sharpsteel", 25.0],
+      ["sword_techniques", 30.0],
+      ["eclipse", 30.0],
+      ["novice_blade", 15.0],
+      ["flare", 30.0],
+      ["twilights_edge", 25.0],
+      ["honing_steel", 25.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 14,
+      "words": [2590411125, 278987195, 3325187387, 4191518873, 3444898972, 374134793, 1833565700, 3319635964, 3655404554, 2702409079, 2534925627, 902747066, 2450440890, 3586194167, 2995220668, 2159330943]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["healers_oath", 40.0],
+      ["wildfire", 20.0],
+      ["bone_club", 15.0],
+      ["regular_bow", 15.0],
+      ["moon_knife", 30.0],
+      ["twilights_edge", 25.0],
+      ["arcane_mace", 25.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 2,
+      "words": [3682250647, 1079531581, 1320038450, 3310529711, 3461382169, 816543619, 2197441976, 1926516851, 4251668740, 179717083, 2265998939, 3811790428, 1462079289, 2968862803, 1688345367, 649016464]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["sharpsteel", 25.0],
+      ["how_to_grow", 30.0],
+      ["voidspike", 25.0],
+      ["healing_word", 25.0],
+      ["silver_lance", 20.0],
+      ["wardbinder", 45.0],
+      ["launcher", 35.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 4,
+      "words": [760930408, 159310850, 45624293, 2972831646, 1295885329, 568038359, 4287476152, 3758696356, 1645031, 3111845650, 867511610, 3296965722, 1902386346, 2945307054, 31520646, 3650292554]
+     },
+     "owned": ["novice_blade"],
+     "offers": [
+      ["voidspike", 25.0],
+      ["warrior_shield", 40.0],
+      ["war_bow", 30.0],
+      ["arcane_mace", 25.0],
+      ["spikey_mace", 30.0],
+      ["molten_bow", 35.0],
+      ["mythic_rod", 45.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 5,
+     "state": {
+      "cursor": 2,
+      "words": [3665982335, 2865155093, 2559936540, 2875137226, 2463586990, 2349939089, 1131633971, 1101947700, 2802679173, 4075044218, 3807970269, 4022540064, 2493294551, 1777144177, 3487527397, 2271517782]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club"],
+     "offers": [
+      ["war_bow", 30.0],
+      ["flare", 30.0],
+      ["mace_study", 30.0],
+      ["draconic_spear", 20.0],
+      ["crescentshot", 25.0],
+      ["moon_knife", 30.0],
+      ["divine_axe", 25.0]
+     ]
+    },
+    {
+     "day": 6,
+     "level": 6,
+     "state": {
+      "cursor": 5,
+      "words": [1323922532, 3270948980, 1459050216, 3090352023, 3683616746, 910283469, 3039981310, 3997549084, 1351869341, 1845866945, 441690384, 2755659414, 529064972, 4163249190, 436705190, 588004279]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe"],
+     "offers": [
+      ["arcane_cleaver", 30.0],
+      ["cutlass", 45.0],
+      ["bone_club", 15.0],
+      ["honing_steel", 25.0],
+      ["cannon", 50.0],
+      ["midas_diary", 35.0],
+      ["dream_catcher", 35.0]
+     ]
+    },
+    {
+     "day": 7,
+     "level": 7,
+     "state": {
+      "cursor": 1,
+      "words": [1751799839, 1801065374, 3507138499, 2497460982, 3199016954, 920154712, 863734970, 1923522109, 3968519501, 3892164423, 2886040953, 3510504721, 245028766, 3780833490, 3363046898, 3944849976]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["fire_orb", 40.0],
+      ["time_pendant", 30.0],
+      ["staff_of_zeus", 35.0],
+      ["eclipse", 30.0],
+      ["refined_bow", 40.0],
+      ["dragon_orb", 35.0],
+      ["goblet", 20.0]
+     ]
+    },
+    {
+     "day": 8,
+     "level": 8,
+     "state": {
+      "cursor": 0,
+      "words": [3173946621, 1984093924, 1597865404, 2563554899, 750341611, 3452067864, 3289435158, 2257911589, 706160513, 3132892493, 1128282786, 49012927, 1766915921, 3751731645, 2999932785, 1461183362]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["solaris", 40.0],
+      ["mug_of_bock", 50.0],
+      ["executioner", 40.0],
+      ["lightblade", 30.0],
+      ["paladins_hammer", 25.0],
+      ["rusty_cleaver", 25.0],
+      ["hoard", 35.0]
+     ]
+    },
+    {
+     "day": 9,
+     "level": 9,
+     "state": {
+      "cursor": 8,
+      "words": [2763543393, 1155230178, 2026902503, 1391238388, 498692462, 3968697112, 2755894224, 3679363690, 2156020673, 2389721602, 1153623315, 3617379637, 3974882920, 3354580287, 1087546631, 531283462]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["heavy_bomb", 30.0],
+      ["spyglass", 30.0],
+      ["mug_of_bock", 50.0],
+      ["brass_shield", 30.0],
+      ["sharpsteel", 25.0],
+      ["wrench", 35.0],
+      ["dream_catcher", 35.0]
+     ]
+    },
+    {
+     "day": 10,
+     "level": 11,
+     "state": {
+      "cursor": 7,
+      "words": [1377670066, 298968676, 2885374553, 1807879956, 1252302316, 3343709794, 2752701731, 117625277, 500982592, 3044760134, 2933196785, 3189460742, 621400983, 1046243191, 410911788, 1490374848]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["eclipse", 30.0],
+      ["wardbinder", 45.0],
+      ["moon_knife", 30.0],
+      ["hoard", 35.0],
+      ["poison_dagger", 30.0],
+      ["doom_guide", 60.0],
+      ["talon", 30.0]
+     ]
+    },
+    {
+     "day": 11,
+     "level": 12,
+     "state": {
+      "cursor": 5,
+      "words": [899951149, 422596305, 2553090190, 4263570358, 303963728, 2878209524, 3100988985, 2626127100, 632641678, 4226551657, 1295548286, 1815536046, 3914516619, 1099028507, 902125279, 3920249073]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["launcher", 35.0],
+      ["wildfire", 20.0],
+      ["marrow", 30.0],
+      ["wrench", 35.0],
+      ["chopper", 25.0],
+      ["blazing_bull", 45.0],
+      ["astral_hammer", 55.0]
+     ]
+    },
+    {
+     "day": 12,
+     "level": 13,
+     "state": {
+      "cursor": 13,
+      "words": [4003711516, 4114590236, 593550273, 4249869322, 394551947, 380525099, 227129807, 4222833883, 1213463330, 1022839789, 778309659, 1787869776, 3027437902, 219443363, 2032304369, 124556005]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["how_to_grow", 30.0],
+      ["rusty_cleaver", 25.0],
+      ["recharge_rod", 30.0],
+      ["wild_magic", 35.0],
+      ["molten_bow", 35.0],
+      ["redemption", 50.0],
+      ["lunar_codex", 35.0]
+     ]
+    },
+    {
+     "day": 13,
+     "level": 14,
+     "state": {
+      "cursor": 12,
+      "words": [2303069112, 160408689, 3058007374, 1989397894, 2543863464, 880809288, 2841277272, 3445234737, 1204071065, 2786880061, 1411075627, 1058805384, 3147269401, 4139934758, 3588346602, 1910021336]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["brass_knife", 35.0],
+      ["bomb_wagon", 45.0],
+      ["dusk_shield", 30.0],
+      ["wrench", 35.0],
+      ["dragons_call", 50.0],
+      ["fire_mace", 40.0],
+      ["poison_dagger", 30.0]
+     ]
+    },
+    {
+     "day": 14,
+     "level": 15,
+     "state": {
+      "cursor": 13,
+      "words": [2742078987, 1520520249, 2762739957, 2895183490, 3817483108, 2993511181, 1066222312, 2809468820, 3897993702, 1025638017, 4068781261, 519006584, 421200304, 2728055753, 2825766597, 4198243999]
+     },
+     "owned": ["novice_blade", "divine_axe", "bone_club", "divine_axe", "venomstrike", "bone_club"],
+     "offers": [
+      ["mug_of_bock", 50.0],
+      ["lifeguard", 30.0],
+      ["bat_wing", 50.0],
+      ["bulwark", 30.0],
+      ["noble_spear", 25.0],
+      ["hook", 35.0],
+      ["wildfire", 20.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "new_session": true,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 2,
+      "words": [4006830320, 4016008696, 587922773, 2246580536, 2988401324, 491727245, 3290602705, 3851828573, 1548850453, 2817973886, 13627981, 3897169831, 1060545429, 3433528639, 1148251298, 3082786296]
+     },
+     "owned": [],
+     "offers": [
+      ["elven_shield", 30.0],
+      ["refined_spear", 15.0],
+      ["divine_axe", 25.0],
+      ["honing_steel", 25.0],
+      ["voidspike", 25.0],
+      ["regular_bow", 15.0],
+      ["rusty_cleaver", 25.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 9,
+      "words": [1823387003, 1536669303, 3427167025, 2964848249, 286824543, 3167788660, 3564722286, 762686237, 886789107, 2737296734, 1360976607, 2640352558, 964767164, 3553545671, 1966055749, 2178967630]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["honing_steel", 25.0],
+      ["bone_club", 15.0],
+      ["eclipse", 30.0],
+      ["executioner", 40.0],
+      ["novice_blade", 15.0],
+      ["voidspike", 25.0],
+      ["brass_knife", 35.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 13,
+      "words": [3916902525, 2398323804, 2669731663, 120989919, 3310999208, 2406070380, 787099314, 338836925, 3646591983, 1927784036, 722695041, 3267716584, 652487987, 3690467521, 3864293124, 1582247792]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["staff_of_zeus", 35.0],
+      ["healing_word", 25.0],
+      ["launcher", 35.0],
+      ["refined_spear", 15.0],
+      ["elven_shield", 30.0],
+      ["brass_knife", 35.0],
+      ["arcane_mace", 25.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 13,
+      "words": [1092535566, 3577596407, 4069338909, 2637612945, 585056156, 1426099414, 2202966884, 2391742143, 3262106999, 2872016903, 1611977872, 2510675656, 1592784630, 1935411678, 2223000303, 156109339]
+     },
+     "owned": ["refined_spear", "refined_spear"],
+     "offers": [
+      ["molten_bow", 35.0],
+      ["conjure_spear", 45.0],
+      ["voidspike", 25.0],
+      ["elven_shield", 30.0],
+      ["moon_knife", 30.0],
+      ["doom_guide", 60.0],
+      ["molten_bow", 35.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 4,
+     "state": {
+      "cursor": 7,
+      "words": [3288429044, 2484216933, 348672966, 1724792801, 523228762, 3896308087, 1963909641, 2171802439, 2508905912, 558701447, 477914150, 2781799387, 2551656816, 856310500, 584101799, 3259352567]
+     },
+     "owned": ["refined_spear", "doom_guide", "hook", "refined_spear"],
+     "offers": [
+      ["goblet", 20.0],
+      ["dusk_shield", 30.0],
+      ["hook", 35.0],
+      ["healing_word", 25.0],
+      ["moon_knife", 30.0],
+      ["arcane_mace", 25.0],
+      ["moon_knife", 30.0]
+     ]
+    },
+    {
+     "day": 6,
+     "level": 4,
+     "state": {
+      "cursor": 13,
+      "words": [4024976651, 2738889691, 3188014798, 1124637218, 1907828992, 1118833906, 2011916884, 2266895367, 3168212276, 2478165571, 3243211374, 1893046796, 1283733823, 216040974, 225506943, 1326222644]
+     },
+     "owned": ["refined_spear", "doom_guide", "hook", "refined_spear", "hook", "dusk_shield"],
+     "offers": [
+      ["petal_staff", 35.0],
+      ["sturdy_shield", 15.0],
+      ["spyglass", 30.0],
+      ["healers_oath", 40.0],
+      ["lifeguard", 30.0],
+      ["spikey_mace", 30.0],
+      ["voidspike", 25.0]
+     ]
+    },
+    {
+     "day": 7,
+     "level": 5,
+     "state": {
+      "cursor": 7,
+      "words": [217898014, 557987684, 582635795, 2035584507, 906940140, 3469143977, 4268286206, 714299902, 1901248174, 4029031933, 4206110868, 3847893671, 1520391781, 1650766300, 3626548560, 4063485787]
+     },
+     "owned": ["voidspike", "doom_guide", "hook", "runic_shield", "hook", "dusk_shield"],
+     "offers": [
+      ["dusk_shield", 30.0],
+      ["silver_lance", 20.0],
+      ["moonveil", 60.0],
+      ["heavy_bomb", 30.0],
+      ["voidspike", 25.0],
+      ["lapis_lazuli", 45.0],
+      ["cannon", 50.0]
+     ]
+    },
+    {
+     "day": 8,
+     "level": 6,
+     "state": {
+      "cursor": 5,
+      "words": [3324606484, 2725538094, 3672577509, 2187213677, 593560126, 1112204870, 1743871380, 2238376148, 2544468283, 1196669376, 1529221541, 3957504094, 2241066930, 2291398504, 1967035232, 552476152]
+     },
+     "owned": ["voidspike", "doom_guide", "hook", "runic_shield", "hook", "dusk_shield"],
+     "offers": [
+      ["nightfall", 45.0],
+      ["regular_bow", 15.0],
+      ["turnbound_ring", 30.0],
+      ["tome_of_blades", 35.0],
+      ["simple_curses", 35.0],
+      ["sturdy_shield", 15.0],
+      ["kingslayer", 55.0]
+     ]
+    },
+    {
+     "day": 9,
+     "level": 7,
+     "state": {
+      "cursor": 0,
+      "words": [2026945982, 3757072747, 1099457871, 3419422225, 3761310754, 3335688792, 1639496887, 1951973355, 2433579640, 3046349802, 2742792547, 3390567251, 2352698019, 3204525358, 1988451466, 2268264395]
+     },
+     "owned": ["voidspike", "doom_guide", "hook", "runic_shield", "hook", "dusk_shield"],
+     "inferred_packs": ["holy"],
+     "offers": [
+      ["refined_bow", 40.0],
+      ["sharpsteel", 25.0],
+      ["sword_techniques", 30.0],
+      ["astral_hammer", 55.0],
+      ["spikey_mace", 30.0],
+      ["protector", 50.0],
+      ["frozen_jaw", 45.0]
+     ]
+    },
+    {
+     "day": 10,
+     "level": 8,
+     "state": {
+      "cursor": 12,
+      "words": [4025989081, 441353451, 1446766885, 2562957876, 1904805281, 1302384322, 1911069389, 4166880978, 3689091516, 1398121766, 4294245071, 2528381995, 2104154821, 1462744343, 1069148708, 3804163543]
+     },
+     "owned": ["voidspike", "doom_guide", "hook", "runic_shield", "hook", "dusk_shield"],
+     "offers": [
+      ["elvish_orb", 50.0],
+      ["void_stinger", 45.0],
+      ["wrench", 35.0],
+      ["dragons_call", 50.0],
+      ["wild_magic", 35.0],
+      ["spyglass", 30.0],
+      ["trident", 25.0]
+     ]
+    },
+    {
+     "day": 11,
+     "level": 9,
+     "state": {
+      "cursor": 8,
+      "words": [517528818, 1724207957, 1084338491, 2444734738, 3560934735, 1106445587, 496992173, 1550255937, 1613474910, 396270191, 3055404287, 3043145080, 1552917938, 772284851, 2779365343, 1669918884]
+     },
+     "owned": ["voidspike", "doom_guide", "voidspike", "runic_shield", "void_stinger", "dusk_shield"],
+     "offers": [
+      ["trident", 25.0],
+      ["refined_bow", 40.0],
+      ["refined_spear", 15.0],
+      ["novice_blade", 15.0],
+      ["cannon", 50.0],
+      ["runic_shield", 45.0],
+      ["recharge_rod", 30.0]
+     ]
+    },
+    {
+     "day": 12,
+     "level": 10,
+     "state": {
+      "cursor": 6,
+      "words": [1309687343, 1668163776, 959723822, 871853949, 3553154572, 1796937633, 3773100923, 2833987876, 4082465137, 2346322991, 2141228448, 2599517273, 2341287300, 3506801050, 2648933008, 1247688274]
+     },
+     "owned": ["voidspike", "runic_shield", "voidspike", "runic_shield", "void_stinger", "dusk_shield"],
+     "offers": [
+      ["natures_call", 55.0],
+      ["cobalt_spear", 50.0],
+      ["trident", 25.0],
+      ["paladins_hammer", 25.0],
+      ["solaris", 40.0],
+      ["arcane_cleaver", 30.0],
+      ["solaris", 40.0]
+     ]
+    },
+    {
+     "day": 13,
+     "level": 11,
+     "state": {
+      "cursor": 12,
+      "words": [2261387113, 4082823574, 1983750337, 2240612600, 4047664003, 1200174715, 2847742515, 2354959315, 888292526, 2740715472, 4098399775, 3270870742, 2451221966, 3941304132, 3989974961, 4265202049]
+     },
+     "owned": ["voidspike", "runic_shield", "voidspike", "runic_shield", "void_stinger", "dusk_shield"],
+     "offers": [
+      ["runic_shield", 45.0],
+      ["cannon", 50.0],
+      ["eclipse", 30.0],
+      ["warrior_shield", 40.0],
+      ["kingslayer", 55.0],
+      ["lifeguard", 30.0],
+      ["bio_bomb", 30.0]
+     ]
+    },
+    {
+     "day": 14,
+     "level": 12,
+     "state": {
+      "cursor": 4,
+      "words": [1753780290, 1897829079, 2425267949, 2427357079, 2573565732, 321275500, 174183130, 1289128019, 3192148194, 3691713226, 1895304584, 3720890535, 2944652794, 2785332370, 2818722739, 3074410186]
+     },
+     "owned": ["voidspike", "dusk_shield", "voidspike", "runic_shield", "void_stinger", "dusk_shield"],
+     "offers": [
+      ["healers_oath", 40.0],
+      ["arcane_cleaver", 30.0],
+      ["void_stinger", 45.0],
+      ["draconic_spear", 20.0],
+      ["dragonbone", 35.0],
+      ["lifeguard", 30.0],
+      ["lunar_codex", 35.0]
+     ]
+    }
+   ]
+  },
+  {
+   "game_version": "v0.6.5.6",
+   "packs": ["arcane", "dark", "dragon", "elven", "flame", "goblin", "holy", "moon"],
+   "new_session": false,
+   "shops": [
+    {
+     "day": 1,
+     "level": 1,
+     "state": {
+      "cursor": 3,
+      "words": [858914971, 2573886089, 2757752166, 2663701703, 1296254832, 1960265446, 776650964, 3078316911, 3688085389, 2758310262, 2722734549, 2983991250, 1603248457, 2872264079, 235165596, 1052554763]
+     },
+     "owned": [],
+     "offers": [
+      ["honing_steel", 25.0],
+      ["twilights_edge", 25.0],
+      ["novice_blade", 15.0],
+      ["sharpsteel", 25.0],
+      ["novice_blade", 15.0],
+      ["silver_lance", 20.0],
+      ["divine_axe", 25.0]
+     ]
+    },
+    {
+     "day": 2,
+     "level": 2,
+     "state": {
+      "cursor": 3,
+      "words": [3302661663, 1137226080, 336623554, 3023332136, 3561997254, 2622266530, 865846682, 2359998238, 4254966777, 1718306987, 829047155, 2238617211, 482484044, 1928066126, 3467078619, 3067549102]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["silver_lance", 20.0],
+      ["elven_shield", 30.0],
+      ["elven_shield", 30.0],
+      ["sword_techniques", 30.0],
+      ["regular_bow", 15.0],
+      ["molten_bow", 35.0],
+      ["molten_bow", 35.0]
+     ]
+    },
+    {
+     "day": 3,
+     "level": 3,
+     "state": {
+      "cursor": 12,
+      "words": [2351932806, 3047415236, 2671108931, 3762596273, 2419991163, 2299991861, 4123401801, 57372264, 2503014834, 306463589, 3275245833, 29768775, 2579389779, 4269245528, 1744058160, 926400618]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["sturdy_shield", 15.0],
+      ["spikey_mace", 30.0],
+      ["noble_spear", 25.0],
+      ["hoard", 35.0],
+      ["sharpsteel", 25.0],
+      ["talon", 30.0],
+      ["tome_of_blades", 35.0]
+     ]
+    },
+    {
+     "day": 4,
+     "level": 4,
+     "state": {
+      "cursor": 11,
+      "words": [2751220469, 102224547, 751785468, 903074343, 3394518185, 2285912774, 2183359464, 1558488567, 3994530128, 775711808, 591063098, 593755040, 2586386028, 2396144745, 83087245, 376726111]
+     },
+     "owned": ["refined_spear"],
+     "offers": [
+      ["healers_oath", 40.0],
+      ["elven_shield", 30.0],
+      ["how_to_grow", 30.0],
+      ["venomstrike", 40.0],
+      ["refined_spear", 15.0],
+      ["silver_lance", 20.0],
+      ["executioner", 40.0]
+     ]
+    },
+    {
+     "day": 5,
+     "level": 4,
+     "state": {
+      "cursor": 7,
+      "words": [910758644, 1298366837, 4181191827, 1228889580, 1801837760, 1749085663, 2722255924, 3692238954, 3830198527, 1992491767, 2832247213, 2714040434, 3630234192, 152240317, 4178545934, 2639341040]
+     },
+     "owned": ["refined_spear", "sharpsteel", "sharpsteel", "venomstrike", "refined_spear", "elven_shield"],
+     "offers": [
+      ["paladins_hammer", 25.0],
+      ["silver_lance", 20.0],
+      ["how_to_grow", 30.0],
+      ["heavy_bomb", 30.0],
+      ["regular_bow", 15.0],
+      ["lost_fragment", 60.0],
+      ["honing_steel", 25.0]
+     ]
+    }
+   ]
+  }
+ ]
+}

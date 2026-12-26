@@ -1,0 +1,63 @@
+{
+  "id": "roll35",
+  "display_name": "Card Shop",
+  "locale_key": "roll35",
+  "number": 35,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        "items/enchanted_deck",
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ],
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ],
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ],
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ],
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ],
+        [
+          "items/ace_of_spades",
+          "items/six_of_clubs",
+          "items/queen_of_hearts",
+          "items/jack_of_clubs",
+          "items/two_of_diamonds"
+        ]
+      ],
+      "eighth_entry": "items/enchanted_deck"
+    }
+  ],
+  "seen_in_recorded_shop": false
+}

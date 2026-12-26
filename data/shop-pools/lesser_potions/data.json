@@ -1,0 +1,15 @@
+{
+  "id": "lesser_potions",
+  "display_name": "Lesser potions",
+  "kind": "potions",
+  "products": [
+    "potions/lesser_cloud_potion",
+    "potions/lesser_crit_potion",
+    "potions/lesser_damage_potion",
+    "potions/lesser_xp_potion",
+    "potions/lesser_gold_potion",
+    "potions/lesser_heal_potion",
+    "potions/lesser_health_potion",
+    "potions/lesser_shield_potion"
+  ]
+}

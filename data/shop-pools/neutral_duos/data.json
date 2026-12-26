@@ -1,0 +1,73 @@
+{
+  "id": "neutral_duos",
+  "display_name": "Neutral (Duos)",
+  "kind": "neutral_duos",
+  "items": {
+    "Common": [
+      "bone_club",
+      "regular_bow",
+      "sturdy_shield",
+      "chopper",
+      "novice_blade",
+      "spyglass",
+      "sharpsteel",
+      "kings_shield",
+      "kings_blade",
+      "glass_knife",
+      "divine_axe"
+    ],
+    "Rare": [
+      "spikey_mace",
+      "brass_knife",
+      "hunters_tome",
+      "sword_techniques",
+      "modern_archery",
+      "goblet",
+      "mace_study",
+      "lifeguard",
+      "noble_spear",
+      "hook",
+      "tome_of_blades",
+      "bulwark",
+      "brass_shield",
+      "war_bow",
+      "blue_shard",
+      "green_shard",
+      "purple_shard",
+      "dark_shard",
+      "orange_shard"
+    ],
+    "Epic": [
+      "woodchopping",
+      "conjure_spear",
+      "midas_diary",
+      "mythic_rod",
+      "time_pendant",
+      "dream_catcher",
+      "wardbinder",
+      "natures_call",
+      "nightquill",
+      "launcher",
+      "venomstrike",
+      "turnbound_ring",
+      "silver_ring",
+      "shard_pouch",
+      "kings_bow",
+      "recharge_rod"
+    ],
+    "Legendary": [
+      "astral_hammer",
+      "warhorn",
+      "lost_fragment",
+      "trigem",
+      "cobalt_spear",
+      "warrior_shield",
+      "anvil",
+      "cutlass",
+      "whetstone",
+      "prismatic_shard",
+      "air_blast",
+      "mug_of_bock"
+    ]
+  }
+}

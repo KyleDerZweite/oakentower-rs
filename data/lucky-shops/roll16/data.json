@@ -1,0 +1,13 @@
+{
+  "id": "roll16",
+  "display_name": "Shop only contains essences",
+  "locale_key": "roll16",
+  "number": 16,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "pack_essences",
+  "seen_in_recorded_shop": false
+}

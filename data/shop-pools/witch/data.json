@@ -1,0 +1,26 @@
+{
+  "id": "witch",
+  "display_name": "Witch",
+  "kind": "pack",
+  "order": 9,
+  "items": {
+    "Common": [
+      "crook",
+      "nightbloom"
+    ],
+    "Rare": [
+      "brew_today",
+      "wicked_staff",
+      "simple_curses"
+    ],
+    "Epic": [
+      "candle",
+      "potion_belt"
+    ],
+    "Legendary": [
+      "cauldron",
+      "wand"
+    ]
+  },
+  "essence": "potions/witch_essence"
+}

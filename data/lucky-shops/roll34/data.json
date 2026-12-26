@@ -1,0 +1,17 @@
+{
+  "id": "roll34",
+  "display_name": "Shop contains Pandora's Box",
+  "locale_key": "roll34",
+  "number": 34,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "items/pandoras_box"
+  ],
+  "seen_in_recorded_shop": false
+}

@@ -1,0 +1,14 @@
+{
+  "id": "roll26",
+  "display_name": "Shop contains 1-Star items",
+  "locale_key": "roll26",
+  "number": 26,
+  "selection": {
+    "chance_percent": null,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "regular",
+  "star": 1,
+  "seen_in_recorded_shop": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll22",
+  "display_name": "Shop contains a Potion of Appearence",
+  "locale_key": "roll22",
+  "number": 22,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "potions/potion_of_appearance"
+  ],
+  "seen_in_recorded_shop": false
+}

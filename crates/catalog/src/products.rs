@@ -71,6 +71,23 @@ impl TypedProductCatalog {
     }
 }
 
+/// Reads a reference like `potions/gold_vial`.
+pub(crate) fn parse_product_ref(text: &str) -> Result<ProductRef, String> {
+    let (collection, id) = text
+        .split_once('/')
+        .ok_or_else(|| format!("invalid product '{text}'"))?;
+    [
+        ProductKind::Item,
+        ProductKind::Potion,
+        ProductKind::Candy,
+        ProductKind::Present,
+    ]
+    .into_iter()
+    .find(|kind| kind.collection() == collection)
+    .map(|kind| ProductRef::new(kind, id))
+    .ok_or_else(|| format!("invalid product '{text}'"))
+}
+
 fn parse_product(product: ProductRef, value: &Value) -> Result<ProductDef, String> {
     let text = |field: &str| value[field].as_str().map(ToOwned::to_owned);
     let price = match product.kind {

@@ -1,0 +1,33 @@
+{
+  "id": "roll23",
+  "display_name": "Charged Shop",
+  "locale_key": "roll23",
+  "number": 23,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        "potions/jar_of_charges",
+        "items/recharge_rod",
+        "potions/jar_of_charges",
+        "items/recharge_rod",
+        "potions/jar_of_charges",
+        "items/recharge_rod",
+        [
+          "items/dragons_call",
+          "items/conjure_spear",
+          "items/natures_call",
+          "items/mace_study",
+          "items/brew_today"
+        ]
+      ],
+      "eighth_entry": "potions/jar_of_charges"
+    }
+  ],
+  "seen_in_recorded_shop": false
+}

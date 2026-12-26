@@ -1,0 +1,26 @@
+{
+  "id": "elven",
+  "display_name": "Elven",
+  "kind": "pack",
+  "order": 4,
+  "items": {
+    "Common": [
+      "elven_shield",
+      "refined_spear",
+      "petal_staff"
+    ],
+    "Rare": [
+      "poison_dagger",
+      "how_to_grow"
+    ],
+    "Epic": [
+      "refined_bow",
+      "elvish_orb"
+    ],
+    "Legendary": [
+      "venom_ring",
+      "razorleaf"
+    ]
+  },
+  "essence": "potions/elf_essence"
+}

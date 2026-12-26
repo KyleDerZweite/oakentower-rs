@@ -1,0 +1,13 @@
+{
+  "id": "roll7",
+  "display_name": "Shop only contains potions",
+  "locale_key": "roll7",
+  "number": 7,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "random_potions",
+  "seen_in_recorded_shop": false
+}

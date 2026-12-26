@@ -1,0 +1,26 @@
+{
+  "id": "moon",
+  "display_name": "Moon",
+  "kind": "pack",
+  "order": 8,
+  "items": {
+    "Common": [
+      "moon_knife",
+      "silver_lance"
+    ],
+    "Rare": [
+      "crescentshot",
+      "lunar_codex"
+    ],
+    "Epic": [
+      "lapis_lazuli",
+      "high_blade",
+      "moonstone"
+    ],
+    "Legendary": [
+      "moonveil",
+      "winters_embrace"
+    ]
+  },
+  "essence": "potions/moon_essence"
+}

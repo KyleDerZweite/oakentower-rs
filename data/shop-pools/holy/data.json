@@ -1,0 +1,26 @@
+{
+  "id": "holy",
+  "display_name": "Holy",
+  "kind": "pack",
+  "order": 7,
+  "items": {
+    "Common": [
+      "paladins_hammer",
+      "fairytale",
+      "healing_word"
+    ],
+    "Rare": [
+      "lightblade",
+      "healers_oath"
+    ],
+    "Epic": [
+      "solaris",
+      "holy_sigil"
+    ],
+    "Legendary": [
+      "redemption",
+      "protector"
+    ]
+  },
+  "essence": "potions/holy_essence"
+}

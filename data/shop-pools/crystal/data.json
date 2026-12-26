@@ -1,0 +1,26 @@
+{
+  "id": "crystal",
+  "display_name": "Crystal",
+  "kind": "pack",
+  "order": 2,
+  "items": {
+    "Common": [
+      "snowflakes",
+      "ruby_knife"
+    ],
+    "Rare": [
+      "opal_knife",
+      "amethyst_bow",
+      "diamond_axe"
+    ],
+    "Epic": [
+      "topaz_spear",
+      "amber"
+    ],
+    "Legendary": [
+      "emerald_sword",
+      "shardfang"
+    ]
+  },
+  "essence": "potions/crystal_essence"
+}

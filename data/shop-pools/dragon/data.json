@@ -1,0 +1,26 @@
+{
+  "id": "dragon",
+  "display_name": "Dragon",
+  "kind": "pack",
+  "order": 11,
+  "items": {
+    "Common": [
+      "marrow",
+      "draconic_spear"
+    ],
+    "Rare": [
+      "dragonbone",
+      "talon"
+    ],
+    "Epic": [
+      "hoard",
+      "dragon_orb"
+    ],
+    "Legendary": [
+      "kingslayer",
+      "frozen_jaw",
+      "dragons_call"
+    ]
+  },
+  "essence": "potions/dragon_essence"
+}

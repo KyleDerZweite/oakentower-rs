@@ -17,11 +17,13 @@ SUBDIR_COLLECTIONS = [
     "chest",
     "encounters",
     "items",
+    "lucky-shops",
     "packs",
     "perks",
     "potions",
     "presents",
     "rarities",
+    "shop-pools",
     "slots",
     "status-effects",
     "tags",
@@ -128,6 +130,89 @@ def check_items(items: dict, packs: dict, tags: dict, rarities: dict) -> list[st
             entry = col[cid]
             if entry.get("items") != ids or entry.get("item_count") != len(ids):
                 errors.append(f"{cid}: {label} membership or count differs from items, run sync_collections.py")
+    return errors
+
+
+def check_shops(lucky: dict, pools: dict, items: dict) -> list[str]:
+    errors = []
+
+    def check_products(where: str, products) -> None:
+        if not isinstance(products, list) or not products:
+            errors.append(f"{where}: missing products")
+            return
+        for ref in products:
+            col, _, slug = ref.partition("/") if isinstance(ref, str) else ("", "", "")
+            if (col not in ("items", "potions", "candy", "presents")
+                    or not slug or not (DATA / col / slug / "data.json").is_file()):
+                errors.append(f"{where}: unknown product {ref!r}")
+
+    orders = []
+    in_pools = set()
+    for pid, pool in sorted(pools.items()):
+        where = f"shop-pools/{pid}"
+        kind = pool.get("kind")
+        if kind == "potions":
+            check_products(where, pool.get("products"))
+            continue
+        if kind not in ("neutral", "neutral_duos", "pack"):
+            errors.append(f"{where}: unknown kind {kind!r}")
+            continue
+        if kind == "pack":
+            orders.append(pool.get("order"))
+            check_products(where, [pool.get("essence")])
+        by_rarity = pool.get("items")
+        if not isinstance(by_rarity, dict) or list(by_rarity) != ["Common", "Rare", "Epic", "Legendary"]:
+            errors.append(f"{where}: invalid items")
+            continue
+        for rarity, slugs in by_rarity.items():
+            for slug in slugs:
+                item = items.get(slug)
+                if kind != "neutral_duos":
+                    in_pools.add(slug)
+                if item is None:
+                    errors.append(f"{where}: unknown item {slug!r}")
+                    continue
+                if item.get("rarity") != rarity:
+                    errors.append(f"{where}: {slug} is not {rarity}")
+                if kind == "pack" and pool.get("display_name") not in item.get("packs", []):
+                    errors.append(f"{where}: {slug} does not belong to the pack")
+    if sorted(orders, key=str) != sorted(range(1, len(orders) + 1), key=str):
+        errors.append("shop-pools: pack orders must count up from 1")
+    for slug, item in sorted(items.items()):
+        if (item.get("availability") == "shop_pool") != (slug in in_pools):
+            errors.append(f"{slug}: availability differs from shop-pools")
+
+    sources = {"regular", "owned_items", "legendary_items", "one_item",
+               "random_potions", "pack_essences", "listed", "builds"}
+    if set(lucky) != {f"roll{n}" for n in [*range(1, 36), 100]}:
+        errors.append("lucky-shops: expected roll1 to roll35 and roll100")
+    for lid, shop in sorted(lucky.items()):
+        where = f"lucky-shops/{lid}"
+        if lid != f"roll{shop.get('number')}" or shop.get("locale_key") != lid:
+            errors.append(f"{where}: number or locale_key differs from ID")
+        selection = shop.get("selection")
+        if (not isinstance(selection, dict)
+                or selection.get("chance_percent") not in (25, 35, 40, None)
+                or type(selection.get("before_day_8")) is not bool):
+            errors.append(f"{where}: invalid selection")
+        if shop.get("offers") not in ("all", "first"):
+            errors.append(f"{where}: invalid offers")
+        if type(shop.get("seen_in_recorded_shop")) is not bool:
+            errors.append(f"{where}: invalid seen_in_recorded_shop")
+        source = shop.get("source")
+        if source not in sources:
+            errors.append(f"{where}: unknown source {source!r}")
+        elif source == "listed":
+            if shop.get("draw") not in ("shuffled", "choose", "single"):
+                errors.append(f"{where}: invalid draw")
+            check_products(where, shop.get("products"))
+        elif source == "builds":
+            for build in shop.get("builds") or [{}]:
+                entries = build.get("entries") or []
+                if len(entries) != 7:
+                    errors.append(f"{where}: a build needs seven entries")
+                for entry in [*entries, build.get("eighth_entry")]:
+                    check_products(where, entry if isinstance(entry, list) else [entry])
     return errors
 
 
@@ -245,6 +330,8 @@ def main() -> int:
     rarities = {}
     slots = {}
     perks = {}
+    lucky_shops = {}
+    shop_pools = {}
     for col in SUBDIR_COLLECTIONS:
         col_dir = DATA / col
         if not col_dir.is_dir():
@@ -283,6 +370,10 @@ def main() -> int:
                 slots[entry_dir.name] = obj
             elif col == "perks":
                 perks[entry_dir.name] = obj
+            elif col == "lucky-shops":
+                lucky_shops[entry_dir.name] = obj
+            elif col == "shop-pools":
+                shop_pools[entry_dir.name] = obj
 
     # 2. Build codes: valid UTF-8 JSON
     bc_dir = DATA / "build-codes"
@@ -313,6 +404,7 @@ def main() -> int:
             errors.append(f"GAME_VERSION {game_version!r} must use canonical vX.Y.Z.W or vX.Y.Z format")
 
     errors.extend(check_items(items, packs, tags, rarities))
+    errors.extend(check_shops(lucky_shops, shop_pools, items))
     errors.extend(check_fixtures(items, slots, perks, game_version))
 
     # 5. Markdown links, em-dashes, and version literals

@@ -1,0 +1,21 @@
+{
+  "id": "roll8",
+  "display_name": "Shop contains a Forged Blade",
+  "locale_key": "roll8",
+  "number": 8,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": false
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "choose",
+  "products": [
+    "items/astralis",
+    "items/a_thousand_cuts",
+    "items/black_rose",
+    "items/harbinger",
+    "items/molten_core"
+  ],
+  "seen_in_recorded_shop": false
+}

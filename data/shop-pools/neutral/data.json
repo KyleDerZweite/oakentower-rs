@@ -1,0 +1,60 @@
+{
+  "id": "neutral",
+  "display_name": "Neutral",
+  "kind": "neutral",
+  "items": {
+    "Common": [
+      "bone_club",
+      "regular_bow",
+      "sturdy_shield",
+      "chopper",
+      "novice_blade",
+      "spyglass",
+      "sharpsteel",
+      "divine_axe"
+    ],
+    "Rare": [
+      "spikey_mace",
+      "brass_knife",
+      "hunters_tome",
+      "sword_techniques",
+      "modern_archery",
+      "goblet",
+      "mace_study",
+      "lifeguard",
+      "noble_spear",
+      "hook",
+      "tome_of_blades",
+      "bulwark",
+      "brass_shield",
+      "war_bow"
+    ],
+    "Epic": [
+      "woodchopping",
+      "conjure_spear",
+      "midas_diary",
+      "mythic_rod",
+      "time_pendant",
+      "dream_catcher",
+      "wardbinder",
+      "natures_call",
+      "nightquill",
+      "launcher",
+      "venomstrike",
+      "turnbound_ring",
+      "recharge_rod"
+    ],
+    "Legendary": [
+      "astral_hammer",
+      "warhorn",
+      "lost_fragment",
+      "trigem",
+      "cobalt_spear",
+      "warrior_shield",
+      "anvil",
+      "cutlass",
+      "air_blast",
+      "mug_of_bock"
+    ]
+  }
+}

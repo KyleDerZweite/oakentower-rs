@@ -1,0 +1,13 @@
+{
+  "id": "roll3",
+  "display_name": "Shop only contains legendary items",
+  "locale_key": "roll3",
+  "number": 3,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "legendary_items",
+  "seen_in_recorded_shop": false
+}

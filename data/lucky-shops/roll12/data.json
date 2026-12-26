@@ -1,0 +1,21 @@
+{
+  "id": "roll12",
+  "display_name": "You stumble upon a treasure vault",
+  "locale_key": "roll12",
+  "number": 12,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "shuffled",
+  "products": [
+    "items/treasure_chest",
+    "items/goblet",
+    "potions/value_potion",
+    "potions/excellence_flask",
+    "potions/beetle_potion"
+  ],
+  "seen_in_recorded_shop": false
+}

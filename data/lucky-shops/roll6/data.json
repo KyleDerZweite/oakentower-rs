@@ -1,0 +1,14 @@
+{
+  "id": "roll6",
+  "display_name": "3 random items are free",
+  "locale_key": "roll6",
+  "number": 6,
+  "selection": {
+    "chance_percent": 35,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "sale": "three_free",
+  "seen_in_recorded_shop": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll29",
+  "display_name": "Items have +1 Multicast",
+  "locale_key": "roll29",
+  "number": 29,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "regular",
+  "bonus": {
+    "stat": "multicast",
+    "amount": 1
+  },
+  "seen_in_recorded_shop": false
+}

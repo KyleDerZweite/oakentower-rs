@@ -1,0 +1,17 @@
+{
+  "id": "roll14",
+  "display_name": "Shop contains a Phantom Brew",
+  "locale_key": "roll14",
+  "number": 14,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": true
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "potions/phantom_brew"
+  ],
+  "seen_in_recorded_shop": false
+}

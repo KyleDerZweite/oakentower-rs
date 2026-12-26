@@ -1,0 +1,16 @@
+{
+  "id": "major_potions",
+  "display_name": "Major potions",
+  "kind": "potions",
+  "products": [
+    "potions/rainbow_potion",
+    "potions/phantom_brew",
+    "potions/mirror_elixir",
+    "potions/potion_of_appearance",
+    "potions/jungleblood",
+    "potions/liquid_knowledge",
+    "potions/liquid_luck",
+    "potions/jar_of_charges",
+    "potions/starlight_potion"
+  ]
+}

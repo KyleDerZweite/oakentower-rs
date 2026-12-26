@@ -1,0 +1,26 @@
+{
+  "id": "regular_potions",
+  "display_name": "Regular potions",
+  "kind": "potions",
+  "products": [
+    "potions/wrath_potion",
+    "potions/precision_flask",
+    "potions/time_tonic",
+    "potions/flask_of_venom",
+    "potions/fire_bottle",
+    "potions/blood_flask",
+    "potions/shock_potion",
+    "potions/thunder_potion",
+    "potions/potion_of_experience",
+    "potions/value_potion",
+    "potions/excellence_flask",
+    "potions/sharpness_oil",
+    "potions/fortitude_potion",
+    "potions/morph_potion",
+    "potions/beetle_potion",
+    "potions/cloud_in_a_bottle",
+    "potions/iron_potion",
+    "potions/mending_serum",
+    "potions/small_luck_potion"
+  ]
+}

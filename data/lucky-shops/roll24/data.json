@@ -1,0 +1,55 @@
+{
+  "id": "roll24",
+  "display_name": "Electric Shop",
+  "locale_key": "roll24",
+  "number": 24,
+  "selection": {
+    "chance_percent": 40,
+    "before_day_8": true
+  },
+  "offers": "all",
+  "source": "builds",
+  "builds": [
+    {
+      "entries": [
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ],
+        [
+          "potions/thunder_potion",
+          "potions/shock_vial",
+          "potions/shock_potion"
+        ]
+      ],
+      "eighth_entry": "potions/thunder_potion"
+    }
+  ],
+  "seen_in_recorded_shop": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "roll100",
+  "display_name": "The Shopkeeper tries to scam you",
+  "locale_key": "roll100",
+  "number": 100,
+  "selection": {
+    "chance_percent": null,
+    "before_day_8": false
+  },
+  "offers": "first",
+  "source": "listed",
+  "draw": "single",
+  "products": [
+    "items/log"
+  ],
+  "seen_in_recorded_shop": false
+}

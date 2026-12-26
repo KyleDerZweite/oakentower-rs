@@ -1,0 +1,24 @@
+{
+  "id": "roll20",
+  "display_name": "You've been good this year",
+  "locale_key": "roll20",
+  "number": 20,
+  "selection": {
+    "chance_percent": 25,
+    "before_day_8": false
+  },
+  "offers": "all",
+  "source": "listed",
+  "draw": "choose",
+  "products": [
+    "presents/green_present",
+    "presents/special_present",
+    "presents/purple_present",
+    "presents/blue_present",
+    "presents/shiny_present",
+    "presents/fragile_present",
+    "presents/red_present",
+    "presents/leftover_package"
+  ],
+  "seen_in_recorded_shop": false
+}
