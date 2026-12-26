@@ -86,7 +86,11 @@ impl TypedPresentCatalog {
 
 fn parse_present(catalog: &Catalog, id: &str, record: &Value) -> Result<PresentDef, String> {
     let contents = if record.get("rarity_by_roll").is_some() {
-        PresentContents::RarityRoll(value::strings(record, "rarity_by_roll")?)
+        let rarities = value::strings(record, "rarity_by_roll")?;
+        if rarities.is_empty() {
+            return Err("rarity_by_roll is empty".to_owned());
+        }
+        PresentContents::RarityRoll(rarities)
     } else {
         let base = value::array(record, "base_pool")?
             .iter()

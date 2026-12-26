@@ -137,12 +137,17 @@ pub fn open_chest(
     let pool = match &chest.contents {
         ChestContents::Rarity(rarity) => rarity_pool(context, rarity, offers)?.to_vec(),
         ChestContents::Fixed(pool) => pool.clone(),
-        ChestContents::Essences(essences) => context
-            .active_packs
-            .iter()
-            .filter_map(|pack| essences.iter().find(|entry| entry.pack == *pack))
-            .map(|entry| entry.essence.clone())
-            .collect(),
+        ChestContents::Essences(essences) => {
+            let mut pool = Vec::new();
+            for pack in context.active_packs {
+                if let Some(entry) = essences.iter().find(|entry| entry.pack == *pack)
+                    && !pool.contains(&entry.essence)
+                {
+                    pool.push(entry.essence.clone());
+                }
+            }
+            pool
+        }
         ChestContents::Sale(_) => return Err(OpenError::NotOpenable(chest.id.clone())),
     };
     draw_offers(rng, pool, offers)
@@ -358,7 +363,8 @@ mod tests {
         let chests = TypedChestCatalog::load_default().unwrap();
         let essence = chests.get("essence").unwrap();
         let mut context = OpenContext {
-            active_packs: &["neutral", "frosty", "elven", "witch"],
+            // A pack listed twice still adds one Essence.
+            active_packs: &["neutral", "frosty", "elven", "frosty", "witch"],
             ..OpenContext::default()
         };
         let mut rng = seeded(3);
