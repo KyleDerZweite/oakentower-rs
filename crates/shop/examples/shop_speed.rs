@@ -80,6 +80,11 @@ fn main() {
         }
     }
 
+    let streams: Vec<_> = (0..10)
+        .map(|_| {
+            Well512::restore(std::array::from_fn(|_| rng.next_u32()), 0).expect("valid cursor")
+        })
+        .collect();
     // More copies than 100 shops offer, so that every sample runs to the limit.
     for level in [1, 5] {
         for (pool, rarity) in pools
@@ -100,7 +105,7 @@ fn main() {
                 "shop",
                 1000,
                 || {
-                    black_box(search.run(1, 0..10).expect("samples"));
+                    black_box(search.run(streams.clone()).expect("samples"));
                 },
             );
         }

@@ -147,8 +147,9 @@ The crate draws them right away. The chances are the same, but a restored state 
 limit of shops. `ShopSearch::run` returns the number of shops for each sample, or `None` if the limit
 came first. Each day starts with a free shop without Luck, then the rerolls follow.
 
-Sample `i` depends only on `seed + i`. Callers can split the samples into blocks, for example over
-several workers, and get the same results. Different seeds share samples if their ranges overlap.
+The caller passes one WELL512 stream per sample. Samples do not affect each other, so callers can split
+them into blocks, for example over several workers, and get the same results. The streams must be
+independent. `Well512::seeded` is not suited for large batches, because it has only 65,536 streams.
 
 The context stays the same during a search: the day does not advance, found copies do not count as
 owned, gold is ignored and there are no reroll credits.

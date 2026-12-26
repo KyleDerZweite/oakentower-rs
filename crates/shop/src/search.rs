@@ -3,8 +3,7 @@
 use crate::offer::{ItemRolls, replacement, roll_rarity, salesman_sale};
 use crate::{Offer, RerollCredits, Shop, ShopContext, ShopError, TypeReads};
 use oakentower_model::ProductRef;
-use oakentower_rng::{Jump, Random, Seeded, Well512};
-use std::ops::Range;
+use oakentower_rng::{Jump, Random, Well512};
 
 /// What to look for and how the player rerolls.
 #[derive(Debug, Clone, Copy)]
@@ -55,11 +54,16 @@ impl<'a> ShopSearch<'a> {
 
     /// Shops each sample needed, `None` if the limit came first.
     ///
-    /// Sample `i` depends only on `seed + i`, so any split into blocks gives the same results.
-    pub fn run(&self, seed: u64, samples: Range<u64>) -> Result<Vec<Option<u32>>, ShopError> {
+    /// Every stream is the random state of one independent sample, so any split into
+    /// blocks gives the same results.
+    pub fn run(
+        &self,
+        streams: impl IntoIterator<Item = Well512>,
+    ) -> Result<Vec<Option<u32>>, ShopError> {
         let mut rolls = ItemRolls::default();
-        samples
-            .map(|sample| self.sample(&mut sample_stream(seed, sample), &mut rolls))
+        streams
+            .into_iter()
+            .map(|mut rng| self.sample(&mut rng, &mut rolls))
             .collect()
     }
 
@@ -145,18 +149,17 @@ impl<'a> ShopSearch<'a> {
     }
 }
 
-/// Random state of a sample. All sixteen words are mixed, so neighbors are independent.
-fn sample_stream(seed: u64, sample: u64) -> Well512 {
-    let mut words = Seeded(seed.wrapping_add(sample));
-    let words = std::array::from_fn(|_| words.next_u32());
-    Well512::restore(words, 0).expect("valid cursor")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{OwnedItem, RunPools, ShopCatalog, ShopModifiers};
     use oakentower_catalog::Catalog;
+    use oakentower_rng::Seeded;
+
+    fn stream(sample: u64) -> Well512 {
+        let mut source = Seeded(sample);
+        Well512::restore(std::array::from_fn(|_| source.next_u32()), 0).expect("valid cursor")
+    }
 
     fn shop_catalog() -> ShopCatalog {
         let raw = Catalog::load_default().expect("load catalog");
@@ -258,7 +261,7 @@ mod tests {
                 };
                 let search = ShopSearch::new(ctx, goal).expect("search");
                 for sample in 0..3 {
-                    let mut rng = sample_stream(5, sample);
+                    let mut rng = stream(sample);
                     let mut plain_rng = rng.clone();
                     let result = search.sample(&mut rng, &mut ItemRolls::default());
                     let expected = plain_sample(&ctx, &goal, &mut plain_rng);
@@ -275,7 +278,7 @@ mod tests {
     }
 
     #[test]
-    fn blocks_and_shifted_seeds_give_the_same_samples() {
+    fn blocks_give_the_same_samples() {
         let catalog = shop_catalog();
         let pools = RunPools::new(&catalog.pools, &["dark"], false).expect("run pools");
         let product = &pools.items[0][0];
@@ -287,10 +290,9 @@ mod tests {
             limit: 50,
         };
         let search = ShopSearch::new(context(&catalog, &pools, &[]), goal).expect("search");
-        let all = search.run(7, 0..30).expect("samples");
-        let blocks = [0..11, 11..30].map(|block| search.run(7, block).expect("samples"));
+        let all = search.run((0..30).map(stream)).expect("samples");
+        let blocks = [0..11, 11..30].map(|block| search.run(block.map(stream)).expect("samples"));
         assert_eq!(blocks.concat(), all);
-        assert_eq!(search.run(17, 0..20).expect("samples"), all[10..]);
         assert_ne!(all[..15], all[15..]);
     }
 
@@ -307,7 +309,7 @@ mod tests {
                 limit,
             };
             let search = ShopSearch::new(context(&catalog, &pools, &[]), goal)?;
-            search.run(1, 0..2)
+            search.run((0..2).map(stream))
         };
         let common = &pools.items[0][0];
         assert_eq!(run(common, 0, 0), Ok(vec![Some(0); 2]));
