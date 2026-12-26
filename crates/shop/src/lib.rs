@@ -6,6 +6,7 @@
 mod error;
 mod lucky;
 mod offer;
+mod plan;
 mod pools;
 mod potion_shop;
 #[cfg(test)]
@@ -18,8 +19,12 @@ mod snapshot;
 mod type_reads;
 
 pub use error::ShopError;
+pub use lucky::{LuckyShopChance, lucky_shop_chances};
 pub use oakentower_catalog::RunPools;
-pub use offer::{Offer, OwnedItem, ShopContext, ShopModifiers};
+pub use offer::{
+    Offer, OwnedItem, PRESENT_ONE_IN, PRESENTS, ShopContext, ShopModifiers, TREAT, TREAT_ONE_IN,
+};
+pub use plan::ShopPlan;
 pub use pools::ShopCatalog;
 pub use potion_shop::PotionShop;
 pub use reroll::{RerollCredits, RerollResult};

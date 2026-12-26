@@ -2,10 +2,12 @@
 //!
 //! A build step can write it to a file, so a website shows it without loading the simulators.
 
+use crate::encounters::Encounters;
 use crate::fight::{Fight, MissingInput, Recorded, needed_input};
 use crate::loot::Loot;
 use crate::placement::Placer;
 use crate::rules::RuleInfo;
+use crate::run::Run;
 use crate::shop::Shop;
 use crate::{ApiError, game_version, health};
 use oakentower_catalog::{Catalog, TypedItemCatalog, TypedSlotCatalog};
@@ -181,6 +183,8 @@ pub fn static_rules(catalog: &Catalog) -> Result<StaticRules, ApiError> {
             module("health", health::rules()),
             module("fight", Fight::rules()),
             module("placement", Placer::rules()),
+            module("encounters", Encounters::rules()),
+            module("run", Run::rules()),
         ],
     })
 }

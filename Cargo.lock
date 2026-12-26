@@ -46,6 +46,7 @@ dependencies = [
  "oakentower-records",
  "oakentower-rewards",
  "oakentower-rng",
+ "oakentower-run",
  "oakentower-search",
  "oakentower-shop",
  "serde",

@@ -68,14 +68,14 @@ impl<'a> ShopSearch<'a> {
     }
 
     fn sample(&self, rng: &mut Well512, rolls: &mut ItemRolls) -> Result<Option<u32>, ShopError> {
-        let mut shop = Shop::empty(&self.ctx);
+        let mut shop = Shop::empty(&self.ctx.modifiers);
         let mut found = 0;
         for shops in 0..self.goal.limit {
             if found >= self.goal.copies {
                 return Ok(Some(shops));
             }
             found += if shops % (self.goal.rerolls_per_day.saturating_add(1)) == 0 {
-                shop = Shop::empty(&self.ctx);
+                shop = Shop::empty(&self.ctx.modifiers);
                 self.open_day(rng, rolls)?
             } else {
                 self.reroll(rng, rolls, &mut shop)?
@@ -86,7 +86,7 @@ impl<'a> ShopSearch<'a> {
 
     /// Copies in the first shop of a day.
     fn open_day(&self, rng: &mut Well512, rolls: &mut ItemRolls) -> Result<u32, ShopError> {
-        if Shop::empty(&self.ctx).repeats_one_item(&self.ctx) {
+        if Shop::empty(&self.ctx.modifiers).repeats_one_item(&self.ctx) {
             let reads = &mut TypeReads::complete();
             let shop = Shop::open_day(rng, &self.ctx, reads, Vec::new())?;
             return Ok(self.copies_in(shop.offers()));

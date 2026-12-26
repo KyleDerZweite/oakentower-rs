@@ -3,8 +3,8 @@
 mod common;
 
 use common::{SHOP, offers, tolerance, typed};
-use oakentower_api::Product;
-use oakentower_api::shop::{ApplyRequest, ShopAction, ShopChances, ShopStep, StartRequest};
+use oakentower_api::shop::{ApplyRequest, Shop, ShopAction, ShopChances, ShopStep, StartRequest};
+use oakentower_api::{ErrorCode, Product};
 use oakentower_catalog::{Catalog, RunPools};
 use oakentower_rng::Random;
 use oakentower_shop::{
@@ -298,4 +298,101 @@ fn sampled_lucky_shops_match_the_chances() {
     let credit = json!({"level": 4, "day": 9, "packs": [], "credits": {"lucky": 1}});
     let total: f64 = chances(&credit).lucky_shops.iter().map(|s| s.chance).sum();
     assert!((total - 1.0).abs() < 1e-9);
+}
+
+fn search(change: impl FnOnce(&mut Value)) -> Result<Value, ErrorCode> {
+    let mut request = json!({
+        "setup": {
+            "level": 4, "day": 9, "packs": ["dark", "moon"], "luck": 20,
+            "owned": [{"item": "hook", "star": 1}],
+        },
+        "product": {"kind": "item", "id": "hook"},
+        "copies": 2, "rerolls_per_day": 3, "limit": 12,
+        "block": {"seed": 5, "count": 100},
+    });
+    change(&mut request);
+    common::run(&request, |r| SHOP.search(r))
+}
+
+#[test]
+fn search_blocks_combine() {
+    let all = search(|_| ()).unwrap();
+    let mut joined = Vec::new();
+    for offset in [0, 50] {
+        let block = json!({"seed": 5, "offset": offset, "count": 50});
+        let part = search(|r| r["block"] = block).unwrap();
+        joined.extend(part["shops"].as_array().unwrap().clone());
+    }
+    assert_eq!(all["shops"], Value::Array(joined.clone()));
+    assert_eq!(joined.len(), 100);
+    assert!(joined.contains(&Value::Null) && joined.iter().any(Value::is_u64));
+}
+
+#[test]
+fn a_searched_sample_equals_the_same_shops_opened_one_by_one() {
+    let samples = search(|r| r["rerolls_per_day"] = json!(11)).unwrap();
+    for (index, expected) in samples["shops"].as_array().unwrap()[..20]
+        .iter()
+        .enumerate()
+    {
+        let mut step = common::start(&json!({
+            "setup": {
+                "level": 4, "day": 9, "packs": ["dark", "moon"], "luck": 20,
+                "owned": [{"item": "hook", "star": 1}],
+            },
+            "random": {"from": "seed", "seed": 5, "index": index},
+        }))
+        .unwrap();
+        let mut found = 0;
+        let mut needed = Value::Null;
+        for shops in 1..=12 {
+            for offer in step["saved"]["state"]["shop"]["offers"].as_array().unwrap() {
+                if offer["product"] == json!({"kind": "item", "id": "hook"}) {
+                    found += offer["copies"].as_u64().unwrap();
+                }
+            }
+            if found >= 2 {
+                needed = json!(shops);
+                break;
+            }
+            step = common::apply(&step["saved"], json!({"type": "reroll"})).unwrap();
+        }
+        assert_eq!(*expected, needed, "sample {index}");
+    }
+}
+
+#[test]
+fn search_and_plan_errors_have_stable_codes() {
+    use ErrorCode::*;
+    let cases = [
+        ("copies", json!(0), OutOfRange),
+        ("limit", json!(0), OutOfRange),
+        ("limit", json!(100_001), OutOfRange),
+        ("block", json!({"seed": 1, "count": 0}), OutOfRange),
+        (
+            "product",
+            json!({"kind": "item", "id": "fish"}),
+            UnknownProduct,
+        ),
+        ("luck", json!(3), InvalidInput),
+    ];
+    for (field, value, code) in cases {
+        assert_eq!(search(|r| r[field] = value), Err(code), "{field}");
+    }
+    let plan = |request: Value| common::run(&request, Shop::plan);
+    assert_eq!(
+        plan(json!({"shops": 0, "rerolls_per_day": 1})),
+        Err(OutOfRange)
+    );
+    assert_eq!(
+        plan(json!({"shops": 36, "rerolls_per_day": 17})),
+        Ok(json!({"days": 2, "rerolls": 34, "gold": 114.0}))
+    );
+    let credits = json!({"free": 1, "half_price": 2});
+    assert_eq!(
+        plan(json!({
+            "shops": 5, "rerolls_per_day": 3, "credits": credits, "cheaper_rerolls": true,
+        })),
+        Ok(json!({"days": 2, "rerolls": 3, "gold": 3.0}))
+    );
 }

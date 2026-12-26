@@ -1,7 +1,7 @@
 //! Item pools of a setup, shared by shops and loot.
 
 use crate::error::in_range;
-use crate::{ApiError, ErrorCode};
+use crate::{ApiError, ErrorCode, Product};
 use oakentower_catalog::{RunPools, TypedProductCatalog, TypedShopPools};
 use oakentower_model::ProductRef;
 use serde::{Deserialize, Serialize};
@@ -12,6 +12,10 @@ use serde::{Deserialize, Serialize};
 pub struct ItemCopies {
     pub item: String,
     pub count: u8,
+    /// Rarity of the pool. If left out, that of the item. The items of a Backpack Chest have no
+    /// pool of their own and join `Epic`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pool: Option<String>,
 }
 
 pub(crate) fn run_pools(
@@ -36,7 +40,14 @@ pub(crate) fn run_pools(
             .get(&product)
             .ok_or_else(|| unknown_product(&product))?;
         let rarity = def.rarity.as_deref().unwrap_or_default();
-        if !run.add_copies(&copies.item, rarity, copies.count) {
+        let added = match &copies.pool {
+            None => run.add_copies(&copies.item, rarity, copies.count),
+            Some(pool) => RunPools::rarity_index(pool).is_some_and(|index| {
+                run.items[index].extend((0..copies.count).map(|_| product.clone()));
+                true
+            }),
+        };
+        if !added {
             return Err(ApiError::new(
                 ErrorCode::NoShopPool,
                 format!("'{}' has a rarity without a shop pool", copies.item),
@@ -44,6 +55,18 @@ pub(crate) fn run_pools(
         }
     }
     Ok(run)
+}
+
+/// The product if the catalog has it.
+pub(crate) fn known(
+    product: &Product,
+    products: &TypedProductCatalog,
+) -> Result<ProductRef, ApiError> {
+    let product = ProductRef::from(product);
+    match products.get(&product) {
+        Some(_) => Ok(product),
+        None => Err(unknown_product(&product)),
+    }
 }
 
 pub(crate) fn unknown_product(product: &ProductRef) -> ApiError {

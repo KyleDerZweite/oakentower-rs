@@ -10,13 +10,19 @@ pub trait Request: DeserializeOwned {
     fn check_saved(_raw: &Value) -> Result<(), ApiError> {
         Ok(())
     }
+
+    /// The same for a request that keeps saved states elsewhere.
+    #[doc(hidden)]
+    fn check_header(raw: &Value) -> Result<(), ApiError> {
+        Self::check_saved(&raw["saved"])
+    }
 }
 
 /// Reads a request from JSON.
 pub fn parse<R: Request>(json: &str) -> Result<R, ApiError> {
     let invalid = |err: serde_json::Error| ApiError::new(ErrorCode::InvalidInput, err.to_string());
     let raw: Value = serde_json::from_str(json).map_err(invalid)?;
-    R::check_saved(&raw["saved"])?;
+    R::check_header(&raw)?;
     // From the text, because errors then name the line and repeated fields are found.
     serde_json::from_str(json).map_err(invalid)
 }

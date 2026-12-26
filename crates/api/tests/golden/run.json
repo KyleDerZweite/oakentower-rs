@@ -1,0 +1,1056 @@
+[
+  {
+    "entry": "start",
+    "request": {
+      "packs": [
+        "dark",
+        "moon"
+      ],
+      "perk": "perk1",
+      "random": {
+        "from": "seed",
+        "seed": 7
+      }
+    },
+    "result": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "run",
+        "random": {
+          "cursor": 0,
+          "words": [
+            806514113,
+            678209072,
+            3408583272,
+            240497881,
+            2930843966,
+            138499843,
+            1458992752,
+            1733499738,
+            2269948152,
+            544022044,
+            3945113302,
+            2153940633,
+            142440751,
+            4123480170,
+            1221112961,
+            1905207419
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "flashes_off": false,
+          "frozen": [],
+          "hoard_ready": false,
+          "known_items": null,
+          "phase": {
+            "type": "shop"
+          },
+          "player": {
+            "candies_used": 0,
+            "cheap_rerolls": 0,
+            "daily_free_rerolls": 0,
+            "daily_max_hp": 0,
+            "daily_xp": 0,
+            "day": 1,
+            "duos": false,
+            "endless": false,
+            "extra_copies": [],
+            "free_rerolls": 0,
+            "free_slots": [
+              4,
+              5,
+              1,
+              3,
+              0,
+              2
+            ],
+            "gold": 70,
+            "income": 45,
+            "items": [],
+            "level": 1,
+            "levels_past_cap": 0,
+            "lives": 10,
+            "luck": 0,
+            "lucky_rerolls": 0,
+            "max_hp": 500,
+            "next_id": 1,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "pandora_copies": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": [],
+            "perk": "perk1",
+            "products": [],
+            "reroll_discount": 0,
+            "revived": false,
+            "rules": [],
+            "shady_dealer": false,
+            "shock_damage": 0,
+            "slots": [
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal"
+            ],
+            "trophies": 0,
+            "xp": 0
+          },
+          "potion_shop": null,
+          "shop": null
+        }
+      }
+    }
+  },
+  {
+    "entry": "apply",
+    "request": {
+      "action": {
+        "type": "open_shop"
+      },
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "run",
+        "random": {
+          "cursor": 0,
+          "words": [
+            806514113,
+            678209072,
+            3408583272,
+            240497881,
+            2930843966,
+            138499843,
+            1458992752,
+            1733499738,
+            2269948152,
+            544022044,
+            3945113302,
+            2153940633,
+            142440751,
+            4123480170,
+            1221112961,
+            1905207419
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "flashes_off": false,
+          "frozen": [],
+          "hoard_ready": false,
+          "known_items": null,
+          "phase": {
+            "type": "shop"
+          },
+          "player": {
+            "candies_used": 0,
+            "cheap_rerolls": 0,
+            "daily_free_rerolls": 0,
+            "daily_max_hp": 0,
+            "daily_xp": 0,
+            "day": 1,
+            "duos": false,
+            "endless": false,
+            "extra_copies": [],
+            "free_rerolls": 0,
+            "free_slots": [
+              4,
+              5,
+              1,
+              3,
+              0,
+              2
+            ],
+            "gold": 70,
+            "income": 45,
+            "items": [],
+            "level": 1,
+            "levels_past_cap": 0,
+            "lives": 10,
+            "luck": 0,
+            "lucky_rerolls": 0,
+            "max_hp": 500,
+            "next_id": 1,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "pandora_copies": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": [],
+            "perk": "perk1",
+            "products": [],
+            "reroll_discount": 0,
+            "revived": false,
+            "rules": [],
+            "shady_dealer": false,
+            "shock_damage": 0,
+            "slots": [
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal"
+            ],
+            "trophies": 0,
+            "xp": 0
+          },
+          "potion_shop": null,
+          "shop": null
+        }
+      }
+    },
+    "result": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "run",
+        "random": {
+          "cursor": 15,
+          "words": [
+            3517352018,
+            1090291383,
+            312857104,
+            2600107328,
+            685706408,
+            4234860025,
+            1943675070,
+            2913775387,
+            3736824833,
+            1820441092,
+            1165265222,
+            3596390523,
+            543956584,
+            171434693,
+            735703707,
+            2187544295
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "flashes_off": false,
+          "frozen": [],
+          "hoard_ready": false,
+          "known_items": null,
+          "phase": {
+            "type": "shop"
+          },
+          "player": {
+            "candies_used": 0,
+            "cheap_rerolls": 0,
+            "daily_free_rerolls": 0,
+            "daily_max_hp": 0,
+            "daily_xp": 0,
+            "day": 1,
+            "duos": false,
+            "endless": false,
+            "extra_copies": [],
+            "free_rerolls": 0,
+            "free_slots": [
+              4,
+              5,
+              1,
+              3,
+              0,
+              2
+            ],
+            "gold": 70,
+            "income": 45,
+            "items": [],
+            "level": 1,
+            "levels_past_cap": 0,
+            "lives": 10,
+            "luck": 0,
+            "lucky_rerolls": 0,
+            "max_hp": 500,
+            "next_id": 1,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "pandora_copies": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": [],
+            "perk": "perk1",
+            "products": [],
+            "reroll_discount": 0,
+            "revived": false,
+            "rules": [],
+            "shady_dealer": false,
+            "shock_damage": 0,
+            "slots": [
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal"
+            ],
+            "trophies": 0,
+            "xp": 0
+          },
+          "potion_shop": null,
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "mace_study",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "novice_blade",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "divine_axe",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "dusk_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "twilights_edge",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "entry": "legal_actions",
+    "request": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "run",
+        "random": {
+          "cursor": 15,
+          "words": [
+            3517352018,
+            1090291383,
+            312857104,
+            2600107328,
+            685706408,
+            4234860025,
+            1943675070,
+            2913775387,
+            3736824833,
+            1820441092,
+            1165265222,
+            3596390523,
+            543956584,
+            171434693,
+            735703707,
+            2187544295
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "flashes_off": false,
+          "frozen": [],
+          "hoard_ready": false,
+          "known_items": null,
+          "phase": {
+            "type": "shop"
+          },
+          "player": {
+            "candies_used": 0,
+            "cheap_rerolls": 0,
+            "daily_free_rerolls": 0,
+            "daily_max_hp": 0,
+            "daily_xp": 0,
+            "day": 1,
+            "duos": false,
+            "endless": false,
+            "extra_copies": [],
+            "free_rerolls": 0,
+            "free_slots": [
+              4,
+              5,
+              1,
+              3,
+              0,
+              2
+            ],
+            "gold": 70,
+            "income": 45,
+            "items": [],
+            "level": 1,
+            "levels_past_cap": 0,
+            "lives": 10,
+            "luck": 0,
+            "lucky_rerolls": 0,
+            "max_hp": 500,
+            "next_id": 1,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "pandora_copies": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": [],
+            "perk": "perk1",
+            "products": [],
+            "reroll_discount": 0,
+            "revived": false,
+            "rules": [],
+            "shady_dealer": false,
+            "shock_damage": 0,
+            "slots": [
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal"
+            ],
+            "trophies": 0,
+            "xp": 0
+          },
+          "potion_shop": null,
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "mace_study",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "novice_blade",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "divine_axe",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "dusk_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "twilights_edge",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    },
+    "result": {
+      "actions": [
+        {
+          "offer": 0,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 0,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 1,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 1,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 2,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 2,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 3,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 3,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 4,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 4,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 5,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 5,
+          "type": "set_frozen"
+        },
+        {
+          "offer": 6,
+          "type": "buy"
+        },
+        {
+          "frozen": true,
+          "offer": 6,
+          "type": "set_frozen"
+        },
+        {
+          "type": "reroll"
+        },
+        {
+          "type": "buy_xp"
+        },
+        {
+          "type": "buy_level"
+        },
+        {
+          "type": "leave_shop"
+        }
+      ]
+    }
+  },
+  {
+    "entry": "to_shop",
+    "request": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "run",
+        "random": {
+          "cursor": 15,
+          "words": [
+            3517352018,
+            1090291383,
+            312857104,
+            2600107328,
+            685706408,
+            4234860025,
+            1943675070,
+            2913775387,
+            3736824833,
+            1820441092,
+            1165265222,
+            3596390523,
+            543956584,
+            171434693,
+            735703707,
+            2187544295
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "flashes_off": false,
+          "frozen": [],
+          "hoard_ready": false,
+          "known_items": null,
+          "phase": {
+            "type": "shop"
+          },
+          "player": {
+            "candies_used": 0,
+            "cheap_rerolls": 0,
+            "daily_free_rerolls": 0,
+            "daily_max_hp": 0,
+            "daily_xp": 0,
+            "day": 1,
+            "duos": false,
+            "endless": false,
+            "extra_copies": [],
+            "free_rerolls": 0,
+            "free_slots": [
+              4,
+              5,
+              1,
+              3,
+              0,
+              2
+            ],
+            "gold": 70,
+            "income": 45,
+            "items": [],
+            "level": 1,
+            "levels_past_cap": 0,
+            "lives": 10,
+            "luck": 0,
+            "lucky_rerolls": 0,
+            "max_hp": 500,
+            "next_id": 1,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "pandora_copies": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": [],
+            "perk": "perk1",
+            "products": [],
+            "reroll_discount": 0,
+            "revived": false,
+            "rules": [],
+            "shady_dealer": false,
+            "shock_damage": 0,
+            "slots": [
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal",
+              "normal"
+            ],
+            "trophies": 0,
+            "xp": 0
+          },
+          "potion_shop": null,
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "mace_study",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "novice_blade",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "divine_axe",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "dusk_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "twilights_edge",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    },
+    "result": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "shop",
+        "random": {
+          "cursor": 15,
+          "words": [
+            3517352018,
+            1090291383,
+            312857104,
+            2600107328,
+            685706408,
+            4234860025,
+            1943675070,
+            2913775387,
+            3736824833,
+            1820441092,
+            1165265222,
+            3596390523,
+            543956584,
+            171434693,
+            735703707,
+            2187544295
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "known_items": null,
+          "setup": {
+            "credits": {
+              "dragons_hoard": false,
+              "free": 0,
+              "half_price": 0,
+              "lucky": 0
+            },
+            "day": 1,
+            "duos": false,
+            "extra_copies": [],
+            "gold": 70.0,
+            "level": 1,
+            "luck": 0,
+            "modifiers": {
+              "cheaper_rerolls": false,
+              "deep_freeze": false,
+              "eight_offers": false,
+              "flash_sale": false,
+              "flashes_off": false,
+              "mass_production": false,
+              "presents": false,
+              "salesman": false,
+              "trick_or_treat": false
+            },
+            "owned": [],
+            "packs": [
+              "dark",
+              "moon"
+            ]
+          },
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "mace_study",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "novice_blade",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "divine_axe",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "dusk_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "twilights_edge",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    }
+  }
+]

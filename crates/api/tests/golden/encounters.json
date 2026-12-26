@@ -1,0 +1,473 @@
+[
+  {
+    "entry": "options",
+    "request": {
+      "player": {
+        "day": 4,
+        "gold": 30,
+        "items": [
+          {
+            "id": 1,
+            "item": "hook"
+          },
+          {
+            "id": 2,
+            "item": "hook"
+          }
+        ],
+        "packs": [
+          "dark"
+        ]
+      }
+    },
+    "result": {
+      "encounters": [
+        {
+          "chance": 0.25,
+          "display_name": "Pirate",
+          "id": "pirate",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "pirate1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "pirate2",
+              "option": 1,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Warrior",
+          "id": "warrior",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "warrior1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "warrior2",
+              "option": 1,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Potion Seller",
+          "id": "potionseller",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "potionseller1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "potionseller2",
+              "option": 1,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Shieldbearer",
+          "id": "shieldbearer",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "shieldbearer1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "shieldbearer2",
+              "option": 1,
+              "possible": false,
+              "targets": [],
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Blacksmith",
+          "id": "blacksmith",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "blacksmith1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "blacksmith2",
+              "option": 1,
+              "possible": true,
+              "targets": [
+                1,
+                2
+              ],
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Home-Brewer",
+          "id": "homebrewer",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "homebrewer1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "homebrewer2",
+              "option": 1,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Traveller",
+          "id": "traveller",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "traveller1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "traveller2",
+              "option": 1,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            }
+          ]
+        },
+        {
+          "chance": 0.25,
+          "display_name": "Katya",
+          "id": "katya",
+          "options": [
+            {
+              "cost": 0,
+              "locale_key": "katya1",
+              "option": 0,
+              "possible": true,
+              "targets": null,
+              "unsupported": []
+            },
+            {
+              "cost": 0,
+              "locale_key": "katya2",
+              "option": 1,
+              "possible": true,
+              "targets": [
+                1,
+                2
+              ],
+              "unsupported": [
+                "side_event"
+              ]
+            }
+          ]
+        }
+      ],
+      "fountain": null,
+      "offered": 2
+    }
+  },
+  {
+    "entry": "draw",
+    "request": {
+      "player": {
+        "day": 4,
+        "gold": 30,
+        "items": [
+          {
+            "id": 1,
+            "item": "hook"
+          },
+          {
+            "id": 2,
+            "item": "hook"
+          }
+        ],
+        "packs": [
+          "dark"
+        ]
+      },
+      "random": {
+        "from": "seed",
+        "seed": 7
+      }
+    },
+    "result": {
+      "encounters": [
+        "pirate",
+        "potionseller"
+      ],
+      "fountain": null,
+      "random": {
+        "cursor": 0,
+        "words": [
+          2346586359,
+          2722888018,
+          2516690757,
+          3867490816,
+          43341884,
+          3311513138,
+          2437766975,
+          3615187,
+          2470713126,
+          56972829,
+          3815665828,
+          1183579954,
+          791559514,
+          3705106842,
+          3627745100,
+          1445238452
+        ]
+      }
+    }
+  },
+  {
+    "entry": "choose",
+    "request": {
+      "encounter": "pirate",
+      "option": 0,
+      "player": {
+        "day": 4,
+        "gold": 30,
+        "items": [
+          {
+            "id": 1,
+            "item": "hook"
+          },
+          {
+            "id": 2,
+            "item": "hook"
+          }
+        ],
+        "packs": [
+          "dark"
+        ]
+      },
+      "random": {
+        "from": "seed",
+        "seed": 7
+      }
+    },
+    "result": {
+      "changes": {
+        "items_changed": [],
+        "items_gained": [
+          {
+            "id": 3,
+            "item": "hook",
+            "locked": false,
+            "progress": 0.0,
+            "quarter_turns": 0,
+            "slot": null,
+            "stacks": 0.0,
+            "star": 1,
+            "stats": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "charges": null,
+              "cooldown": 2.9,
+              "cost": 70.0,
+              "crit": 90.0,
+              "damage": 30.0,
+              "heal": 0.0,
+              "lifesteal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "types": [],
+            "wished": false
+          }
+        ],
+        "items_lost": [
+          1,
+          2
+        ],
+        "pending": [],
+        "products_gained": [
+          {
+            "id": 4,
+            "product": {
+              "id": "rare",
+              "kind": "chest"
+            }
+          }
+        ],
+        "values": {}
+      },
+      "phase": {
+        "type": "shop"
+      },
+      "player": {
+        "candies_used": 0,
+        "cheap_rerolls": 0,
+        "daily_free_rerolls": 0,
+        "daily_max_hp": 0,
+        "daily_xp": 0,
+        "day": 4,
+        "duos": false,
+        "endless": false,
+        "extra_copies": [],
+        "free_rerolls": 0,
+        "free_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "gold": 30,
+        "income": 45,
+        "items": [
+          {
+            "id": 3,
+            "item": "hook",
+            "locked": false,
+            "progress": 0.0,
+            "quarter_turns": 0,
+            "slot": null,
+            "stacks": 0.0,
+            "star": 1,
+            "stats": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "charges": null,
+              "cooldown": 2.9,
+              "cost": 70.0,
+              "crit": 90.0,
+              "damage": 30.0,
+              "heal": 0.0,
+              "lifesteal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "types": [],
+            "wished": false
+          }
+        ],
+        "level": 1,
+        "levels_past_cap": 0,
+        "lives": 10,
+        "luck": 0,
+        "lucky_rerolls": 0,
+        "max_hp": 500,
+        "next_id": 5,
+        "packs": [
+          "dark"
+        ],
+        "pandora_copies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": [],
+        "perk": null,
+        "products": [
+          {
+            "id": 4,
+            "product": {
+              "id": "rare",
+              "kind": "chest"
+            }
+          }
+        ],
+        "reroll_discount": 0,
+        "revived": false,
+        "rules": [],
+        "shady_dealer": false,
+        "shock_damage": 0,
+        "slots": [
+          "normal",
+          "normal",
+          "normal",
+          "normal",
+          "normal",
+          "normal"
+        ],
+        "trophies": 0,
+        "xp": 0
+      },
+      "random": {
+        "cursor": 14,
+        "words": [
+          2374477633,
+          1599994628,
+          74111375,
+          3576074681,
+          1460248503,
+          3969894640,
+          2894149271,
+          3282484530,
+          2712427053,
+          2299089906,
+          1427335748,
+          522186777,
+          1431485835,
+          2001277721,
+          950886871,
+          463170001
+        ]
+      },
+      "unsupported": []
+    }
+  }
+]

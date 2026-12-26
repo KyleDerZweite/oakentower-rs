@@ -3,14 +3,16 @@
 [`oakentower-api`](../../crates/api) is the stable face of the simulators. It has no filesystem
 access, no system randomness and no JavaScript bindings, and it builds for `wasm32-unknown-unknown`.
 
-Every module stands alone. It takes all it needs as input and returns a result. None of them knows a
-run. [`oakentower-run`](11_run_loop.md) is one more consumer of the same simulator crates.
+Every module stands alone. It takes all it needs as input and returns a result. None of them needs a
+run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 
 | Module | Entry points |
 | --- | --- |
-| [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::rules` |
+| [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::search`, `Shop::plan`, `Shop::rules` |
 | [`loot`](#loot) | `Loot::open`, `Loot::open_next`, `Loot::chances`, `Loot::batch`, `Loot::rules` |
 | [`health`](#health) | `health::table`, `health::rules` |
+| [`encounters`](#encounters) | `Encounters::options`, `Encounters::draw`, `Encounters::choose`, `Encounters::choose_blessing`, `Encounters::rules` |
+| [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
 | [`placement`](#placement) | `Placer::score`, `Placer::finish`, `Placer::rules` |
 | [`static_rules`](#static-rules) | `static_rules::static_rules` |
@@ -60,7 +62,7 @@ unchanged to go on. A state read from JSON goes on exactly like one that was nev
 
 | Field | Content |
 | --- | --- |
-| `module` | `shop` or `loot` |
+| `module` | `shop`, `loot` or `run` |
 | `schema` | Layout of `state`, counted per module |
 | `game_version` | Version the state belongs to |
 | `random` | 16 WELL512 `words` and a `cursor` from 0 to 15 |
@@ -70,7 +72,8 @@ A wrong header gives `wrong_module`, `unsupported_schema` or `unsupported_game_v
 checked first, so an old state never fails with a confusing field error.
 
 Raise `SCHEMA` of a module whenever its state changes its layout or meaning. The types of `state` are
-separate from those of the simulator crates, so a change inside a simulator needs no new schema.
+separate from those of the simulator crates, so a change inside a simulator needs no new schema. An
+optional field that is left out when unused needs none either.
 
 `state.setup` has the same fields as the input and can be changed between two actions, for example after
 the player gained a level. It is checked again with every request.
@@ -90,11 +93,12 @@ fill all 512 bits from `seed` and `index` instead. A `seed` here is not a seed o
 A batch runs samples `offset` to `offset + count - 1` of a `seed`. One block has at most 1,000,000.
 
 - Every sample has its own stream. Blocks can run in any order, in any size and on any number of workers.
-- A result only holds counts and sums, never averages. Add the numbers of all blocks, then divide once.
+- A result only holds counts and sums, never averages. Add the numbers of all blocks, then divide once. A
+  shop search returns one value per sample instead. Put the lists of the blocks one after the other.
 - There are no callbacks. For progress or a stop button, use small blocks.
 - Sample 77 of a batch is the opening with `"index": 77` and the same seed.
 
-`Loot::batch` and `Fight::batch` work this way. The shop has no batch in this crate yet.
+`Loot::batch`, `Fight::batch` and `Shop::search` work this way.
 
 ## Shop
 
@@ -133,6 +137,40 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
   not included.
 - `repeated_item`: the item of Mass Production on day 3.
 - `lucky_shops`: each Lucky Shop the next reroll can open. Their products are not part of `offers`.
+
+`search` counts the shops until enough copies of a product were offered, once per sample. `null` means
+that the limit came first. `plan` tells what a number of shops costs.
+
+```rust
+use oakentower_api::{Catalog, call, shop::Shop};
+use serde_json::{Value, json};
+
+let shop = Shop::new(&Catalog::load_default()?)?;
+let search = json!({
+    "setup": {
+        "level": 5, "day": 9, "packs": ["dark", "moon"], "luck": 5,
+        "owned": [{"item": "hook"}],
+    },
+    "product": {"kind": "item", "id": "hook"},
+    "copies": 3,
+    "rerolls_per_day": 10,
+    "limit": 200,
+    "block": {"seed": 1, "offset": 0, "count": 20},
+});
+let found: Value = serde_json::from_str(&call(&search.to_string(), |r| shop.search(r))?)?;
+assert_eq!(found["shops"].as_array().unwrap().len(), 20);
+
+let plan = json!({"shops": 36, "rerolls_per_day": 17});
+let plan: Value = serde_json::from_str(&call(&plan.to_string(), Shop::plan)?)?;
+assert_eq!(plan, json!({"days": 2, "rerolls": 34, "gold": 114.0}));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- The setup stays the same for the whole search. The day does not advance, found copies do not count as
+  owned, and `gold` and `credits` do not matter.
+- With Luck, a sample can reach the shop that sells owned items. Without any, the whole block fails with
+  `empty_pool`.
+- `plan` counts only rerolls, with `credits` and `cheaper_rerolls` if given, and no purchases.
 
 The rules are in [Shops and rerolls](08_shop.md). The potion shop is not part of this module.
 
@@ -187,6 +225,114 @@ assert_eq!(table["levels"][2]["max_hp"], 1638);
 
 A flat reward is `{"type": "add", "level": 5, "amount": 2500}`. The rules are in
 [Run state and rules](10_run.md#max-hp-per-level).
+
+## Encounters
+
+`player` holds all numbers and belongings of a player. Every field can be left out and then has the
+value of a new run, so a request only names what matters.
+
+- `options` lists what `player.day` can offer, each with its chance. An option has its `cost`, whether it
+  is `possible`, and the IDs of the items it can be used on as `targets`.
+- `draw` picks the encounters of the day.
+- `choose` applies one option of any encounter. `changes` holds the difference, `player` all values after.
+- `choose_blessing` follows if the resulting `phase` is `blessing`.
+
+```rust
+use oakentower_api::{Catalog, call, encounters::Encounters};
+use serde_json::{Value, json};
+
+let encounters = Encounters::new(&Catalog::load_default()?)?;
+let day = json!({"player": {"day": 3}});
+let day: Value = serde_json::from_str(&call(&day.to_string(), |r| encounters.options(r))?)?;
+assert_eq!(day["encounters"][0]["id"], "priest");
+
+let choice = json!({
+    "player": {"day": 3, "gold": 5, "max_hp": 1000},
+    "encounter": "priest",
+    "option": 0,
+    "random": {"from": "seed", "seed": 7},
+});
+let chosen: Value = serde_json::from_str(&call(&choice.to_string(), |r| encounters.choose(r))?)?;
+assert_eq!(chosen["changes"]["values"]["gold"], json!({"before": 5, "after": 15}));
+assert_eq!(chosen["changes"]["values"]["max_hp"], json!({"before": 1000, "after": 1850}));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+An item in `player.items` needs an `id` and `item`. Without `stats`, it has the plain ones of its `star`.
+
+- **`pending`**: rewards, the potion shop and side events wait there. This module does not resolve them.
+- **`unsupported`** marks what no module simulates: `rating` for the Shady Dealer's trade, and
+  `side_event` for the fruit game and the wheel, whose outcome the player decides by hand.
+
+The rules are in [Run state and rules](10_run.md#encounters).
+
+## Run
+
+`start` begins a run, `legal_actions` lists what the player can do, and `apply` carries out one action.
+The saved state is complete. A run that is written to a file and loaded again goes on exactly like one
+that was never stored, with the same offers, draws and fractions.
+
+```rust
+use oakentower_api::{Catalog, call, run::Run, shop::Shop};
+use serde_json::{Value, json};
+
+let catalog = Catalog::load_default()?;
+let (run, shop) = (Run::new(&catalog)?, Shop::new(&catalog)?);
+let start = json!({"packs": ["dark", "moon"], "random": {"from": "seed", "seed": 7}});
+let step: Value = serde_json::from_str(&call(&start.to_string(), |r| run.start(r))?)?;
+
+let open = json!({"saved": step["saved"], "action": {"type": "open_shop"}});
+let step: Value = serde_json::from_str(&call(&open.to_string(), |r| run.apply(r))?)?;
+let legal = json!({"saved": step["saved"]}).to_string();
+let actions: Value = serde_json::from_str(&call(&legal, |r| run.legal_actions(r))?)?;
+assert!(actions["actions"].as_array().unwrap().contains(&json!({"type": "reroll"})));
+
+// The same shop in the shop module, and back.
+let open_shop: Value = serde_json::from_str(&call(&legal, |r| run.to_shop(r))?)?;
+let reroll = json!({"saved": open_shop["saved"], "action": {"type": "reroll"}});
+let rerolled: Value = serde_json::from_str(&call(&reroll.to_string(), |r| shop.apply(r))?)?;
+let back = json!({"saved": step["saved"], "shop": rerolled["saved"]});
+let back: Value = serde_json::from_str(&call(&back.to_string(), |r| run.return_shop(r))?)?;
+assert_eq!(back["saved"]["state"]["shop"], rerolled["saved"]["state"]["shop"]);
+assert_eq!(back["saved"]["random"], rerolled["saved"]["random"]);
+
+let leave = json!({"saved": back["saved"], "action": {"type": "leave_shop"}});
+let step: Value = serde_json::from_str(&call(&leave.to_string(), |r| run.apply(r))?)?;
+let settle = json!({
+    "saved": step["saved"],
+    "action": {"type": "settle_fight", "result": {"won": true, "gains": {"max_hp": 10}}},
+});
+let step: Value = serde_json::from_str(&call(&settle.to_string(), |r| run.apply(r))?)?;
+assert_eq!(step["saved"]["state"]["player"]["day"], 2);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- **State:** `phase`, `player` with the same fields as for [encounters](#encounters), `shop`,
+  `potion_shop`, `frozen` and a few flags. `player` can be changed between two actions.
+- **Fight:** `legal_actions` is empty during a fight. `settle_fight` takes `won`, the lasting `gains` of
+  the player's items by their ID, and the `random` state after the fight. Without `random`, the run goes on
+  with the state from before the fight.
+- **Tower:** `tower` returns `day`, `packs`, `random` and the player's [tower](#tower) as a
+  [fight](#fight) takes them. The items keep their IDs, so `gains` of a fight result name the same items. A
+  fight result does not contain the random state after the fight.
+- **Side events:** the list has every prize of the wheel and a fruit game with nothing hit. Put in the real
+  outcome.
+
+### Shop of a run
+
+`state.shop` of a run and `state.shop` of the shop module are the same type.
+
+| Entry point | Use |
+| --- | --- |
+| `to_shop` | The open shop of a run as a saved state of the shop module, with the same offers, prices and random words |
+| `from_shop` | A new run at a saved shop. `xp`, `income`, `max_hp`, `lives` and `trophies` come from the request, because a shop does not know them. The setup needs `gold` |
+| `return_shop` | The run goes on after rerolls and freezing in the shop module |
+
+Buy in the run, not in the shop module. Only the run knows merges, potions and what an item cost, so
+`return_shop` answers a shop with purchases or changed values with `shop_mismatch`. One case is not found:
+a potion that was free and taken before another reroll.
+
+The rules are in [Playing a whole run](11_run_loop.md).
 
 ## Tower
 

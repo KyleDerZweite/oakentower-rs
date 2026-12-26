@@ -18,6 +18,7 @@ oakentower-model = { path = "crates/model" }
 oakentower-records = { path = "crates/records" }
 oakentower-rewards = { path = "crates/rewards" }
 oakentower-rng = { path = "crates/rng" }
+oakentower-run = { path = "crates/run" }
 oakentower-search = { path = "crates/search" }
 oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }

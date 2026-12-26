@@ -4,8 +4,10 @@ mod common;
 
 use common::{FIGHT, LOOT, apply, run, start, version};
 use oakentower_api::ErrorCode::{self, *};
+use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::placement::Placer;
+use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::{Catalog, health, loot::Loot};
 use serde_json::{Value, json};
@@ -354,6 +356,8 @@ fn every_module_lists_its_rules() {
         &Shop::rules()[..],
         Loot::rules(),
         health::rules(),
+        Run::rules(),
+        Encounters::rules(),
         Fight::rules(),
         Placer::rules(),
     ] {

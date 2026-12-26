@@ -30,7 +30,8 @@ while !matches!(run.state.phase, Phase::Over(_)) {
 - `Run::legal_actions` lists every action that changes something. It leaves out
   turning items without a direction. `Run::is_legal` checks a single action.
 - Shops, rewards and fights draw from the same stream. The same seed and actions
-  give the same run. To save a run, clone it together with the stream.
+  give the same run. To save a run in memory, clone it together with the stream. The
+  [API](12_api.md#run) saves both as JSON and loads them again.
 
 `RunSetup` takes the active packs. The item pools follow from them. All crates
 share one type for them, `RunPools`, which also holds copies added during the run.

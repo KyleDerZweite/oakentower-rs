@@ -45,6 +45,19 @@ fn the_numbers_are_those_of_the_simulators() {
         "no_ability"
     );
     let modules = rules["modules"].as_array().unwrap();
+    let names: Vec<_> = modules.iter().map(|module| &module["module"]).collect();
+    assert_eq!(
+        names,
+        [
+            "shop",
+            "loot",
+            "health",
+            "fight",
+            "placement",
+            "encounters",
+            "run"
+        ]
+    );
     assert!(
         modules
             .iter()
