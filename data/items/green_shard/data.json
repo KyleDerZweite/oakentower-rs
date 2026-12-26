@@ -22,5 +22,10 @@
   },
   "abilities": {
     "0": "When Passed: Give your teammate +{stat} Max HP and destroy this."
+  },
+  "pass_effect": {
+    "stat": "max_hp",
+    "base": 200,
+    "per_potency": 25
   }
 }

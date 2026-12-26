@@ -1,7 +1,7 @@
 //! Whole runs through the public API.
 
-use oakentower_catalog::{Catalog, RunRule};
-use oakentower_combat::{PermanentGain, PermanentStats, SideSummary, SimConfig};
+use oakentower_catalog::{Catalog, RunRule, TypedItemCatalog};
+use oakentower_combat::{CombatEngine, PermanentGain, PermanentStats, SideSummary, SimConfig};
 use oakentower_environment::{
     Action, Pending, Phase, Purchase, RunError, RunOutcome, RunSetup, Target, WheelPrize,
 };
@@ -638,6 +638,53 @@ fn a_fight_starts_with_the_tower_of_the_run() {
     let default = oakentower_combat::effects::default_rotation("wrench").as_u8();
     let rotation = snapshot.rotation.into_option().expect("rotation");
     assert_eq!(rotation.as_u8(), (default + 1) % 4);
+}
+
+/// A slot gained today gives as much as one from the first day, and both grow together.
+#[test]
+fn a_late_slot_has_the_bonus_of_the_run_day() {
+    let items = TypedItemCatalog::load_default().expect("items");
+    let mut game = Game::new(None, 5);
+    let rules = &game.rules.environment;
+    let state = &mut game.run.state;
+    for (slot, slug) in [
+        (0, "stake"),
+        (1, "stake"),
+        (2, "bone_club"),
+        (3, "bone_club"),
+    ] {
+        let item = state.add_item(slug, 0, rules).expect("item");
+        state.item_mut(item).expect("item").state.slot = Some(slot);
+    }
+    state.slots[0] = SlotKind::Damage;
+    state.slots[2] = SlotKind::Shield;
+    let bonuses = |game: &Game| {
+        let start = game.run.fight_setup(&opponent(1), &game.rng);
+        let engine = CombatEngine::from_initial(&start, Some(&items), SimConfig::default());
+        let mut items = engine.expect("fight").state.player.items;
+        items.sort_by_key(|item| item.slot_index);
+        let [a, b, c, d] = items.as_slice() else {
+            panic!("four items");
+        };
+        [
+            a.damage_bonus,
+            b.damage_bonus,
+            c.shield_bonus,
+            d.shield_bonus,
+        ]
+    };
+    game.run.state.day = 9;
+    assert_eq!(bonuses(&game), [17.0, 0.0, 25.0, 0.0]);
+    game.run.state.slots[1] = SlotKind::Damage;
+    game.run.state.slots[3] = SlotKind::Shield;
+    for (day, damage, shield) in [(9, 17.0, 25.0), (11, 17.0, 25.0), (12, 20.0, 30.0)] {
+        game.run.state.day = day;
+        assert_eq!(
+            bonuses(&game),
+            [damage, damage, shield, shield],
+            "day {day}"
+        );
+    }
 }
 
 #[test]

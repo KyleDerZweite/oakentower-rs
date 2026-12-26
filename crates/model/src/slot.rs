@@ -104,7 +104,14 @@ impl SlotKind {
         }
     }
 
-    /// Numeric `stat_` granted by this slot on `day` in `v0.6.5.6`.
+    /// Whether a run can give this slot. Frog and Lifesteal Slots are unused artwork.
+    pub fn is_obtainable(&self) -> bool {
+        !matches!(self, Self::Frog | Self::Lifesteal | Self::Unknown(_))
+    }
+
+    /// Numeric `stat_` granted by this slot on `day` of the run in `v0.6.5.6`.
+    ///
+    /// The day the tower got the slot does not matter: a new slot starts at the current value.
     ///
     /// Returns `None` for slots whose effect is non-numeric, percentage-based, or dynamic
     /// (e.g. `Artillery`, `Frog`, `Hex`, `Lifesteal`, `Magic`, `Melee`, `Night`, `Time`).

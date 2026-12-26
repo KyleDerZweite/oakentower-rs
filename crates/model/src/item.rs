@@ -32,6 +32,36 @@ pub struct ProjectileDescriptor {
     pub bbox: SpriteBBox,
 }
 
+/// What a passed item gives the teammate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PassStat {
+    /// Discounted rerolls.
+    CheapRerolls,
+    /// Damage for each owned item.
+    ItemDamage,
+    /// Max HP, followed by a full heal.
+    MaxHp,
+    Gold,
+    Xp,
+}
+
+/// Effect of a colored Shard, which is used up when it is passed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PassEffect {
+    pub stat: PassStat,
+    /// Amount without any Shard potency.
+    pub base: u32,
+    /// Added for each point of Shard potency of the teammate who receives it.
+    pub per_potency: u32,
+}
+
+impl PassEffect {
+    /// Amount for a teammate with this Shard potency. Max HP still has to respect the HP cap.
+    pub fn amount(&self, potency: u32) -> u64 {
+        u64::from(self.base) + u64::from(self.per_potency) * u64::from(potency)
+    }
+}
+
 /// Typed definition of an Oaken Tower item.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ItemDef {
@@ -50,12 +80,19 @@ pub struct ItemDef {
     pub star_stats: [ItemStats; 4],
     /// Ability text per star level. `None` when the item has no ability at that level.
     pub abilities: [Option<String>; 4],
+    /// Only colored Shards have one.
+    pub pass_effect: Option<PassEffect>,
 }
 
 impl ItemDef {
     /// Retrieve the base stats for star tier `0..=3`.
     pub fn stats_for_star(&self, star: u8) -> Option<&ItemStats> {
         self.star_stats.get(usize::from(star))
+    }
+
+    /// Whether copies combine into a higher star level. Colored Shards never do.
+    pub fn can_merge(&self) -> bool {
+        self.pass_effect.is_none()
     }
 
     /// Case-insensitive tag membership check.

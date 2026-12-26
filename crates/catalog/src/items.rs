@@ -1,7 +1,8 @@
 use crate::error::CatalogError;
 use crate::loader::Catalog;
 use oakentower_model::{
-    ActivationPriority, DamageType, ItemDef, ItemStats, ProjectileDescriptor, SpriteBBox,
+    ActivationPriority, DamageType, ItemDef, ItemStats, PassEffect, PassStat, ProjectileDescriptor,
+    SpriteBBox,
 };
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -194,6 +195,30 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         projectile: None,
         star_stats,
         abilities,
+        pass_effect: value
+            .get("pass_effect")
+            .map(parse_pass_effect)
+            .transpose()?,
+    })
+}
+
+fn parse_pass_effect(value: &Value) -> Result<PassEffect, String> {
+    let stat = match value["stat"].as_str() {
+        Some("cheap_rerolls") => PassStat::CheapRerolls,
+        Some("item_damage") => PassStat::ItemDamage,
+        Some("max_hp") => PassStat::MaxHp,
+        Some("gold") => PassStat::Gold,
+        Some("xp") => PassStat::Xp,
+        _ => return Err("pass_effect has an unknown stat".to_owned()),
+    };
+    let number = |field: &str| {
+        let number = value[field].as_u64().and_then(|n| u32::try_from(n).ok());
+        number.ok_or_else(|| format!("pass_effect needs a whole number for '{field}'"))
+    };
+    Ok(PassEffect {
+        stat,
+        base: number("base")?,
+        per_potency: number("per_potency")?,
     })
 }
 

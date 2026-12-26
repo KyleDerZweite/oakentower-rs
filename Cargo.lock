@@ -97,6 +97,7 @@ dependencies = [
  "oakentower-model",
  "oakentower-records",
  "oakentower-rng",
+ "serde_json",
 ]
 
 [[package]]

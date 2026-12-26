@@ -11,6 +11,8 @@ pub struct SlotDef {
     pub kind: SlotKind,
     pub display_name: String,
     pub category: Option<String>,
+    /// `unobtainable` for unused slots, otherwise absent.
+    pub availability: Option<String>,
     pub applies_to: Option<String>,
     pub effect: Option<String>,
     pub scaling: Option<String>,
@@ -91,6 +93,10 @@ fn parse_slot_def(dir_id: &str, value: &Value) -> Result<SlotDef, String> {
         display_name,
         category: value
             .get("category")
+            .and_then(Value::as_str)
+            .map(ToOwned::to_owned),
+        availability: value
+            .get("availability")
             .and_then(Value::as_str)
             .map(ToOwned::to_owned),
         applies_to: value

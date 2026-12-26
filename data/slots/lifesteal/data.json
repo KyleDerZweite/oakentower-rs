@@ -2,8 +2,9 @@
   "id": "lifesteal",
   "display_name": "Lifesteal Slot",
   "category": "Stat grant",
+  "availability": "unobtainable",
   "applies_to": "Any item",
-  "effect": "Grants Lifesteal",
+  "effect": "None (unused)",
   "scaling": "None",
-  "description": "The Lifesteal Slot in Oaken Tower grants Lifesteal, which heals for half the physical damage dealt."
+  "description": "The Lifesteal Slot is unused artwork in Oaken Tower. It has no effect and cannot be obtained. Lifesteal on items is a separate mechanic."
 }

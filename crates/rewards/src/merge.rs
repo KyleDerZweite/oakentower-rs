@@ -71,6 +71,8 @@ pub struct Merge {
 /// Why copies do not merge.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MergeError {
+    /// Colored Shards never merge.
+    NeverMerges,
     /// Items of this star level do not merge in the current state of the run.
     NoMergeAtStar(u8),
     /// The merge takes exactly this many copies.
@@ -86,6 +88,7 @@ pub enum MergeError {
 impl fmt::Display for MergeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::NeverMerges => f.write_str("this item never merges"),
             Self::NoMergeAtStar(star) => write!(f, "{star}-star items do not merge now"),
             Self::WrongCount { needed, given } => {
                 write!(f, "a merge needs {needed} copies, got {given}")
@@ -127,6 +130,9 @@ pub fn merge(
     kept: usize,
     context: &MergeContext,
 ) -> Result<Merge, MergeError> {
+    if !def.can_merge() {
+        return Err(MergeError::NeverMerges);
+    }
     let kept = copies.get(kept).ok_or(MergeError::InvalidKept(kept))?;
     let star = kept.star;
     let needed = copies_needed(star, context).ok_or(MergeError::NoMergeAtStar(star))?;
@@ -254,7 +260,7 @@ mod tests {
             merge_perk_ready: true,
             ..CONTEXT
         };
-        for (slug, def) in items.iter() {
+        for (slug, def) in items.iter().filter(|(_, def)| def.can_merge()) {
             let mut item = ItemState::new(def);
             for star in 1..=3_u8 {
                 let copies = vec![item; copies_needed(star - 1, &context).unwrap()];
@@ -384,6 +390,21 @@ mod tests {
             let (error, words) = run("bone_club", two_stars, 2, blocked);
             assert_eq!((error, words), (Err(MergeError::NoMergeAtStar(2)), 0));
         }
+    }
+
+    #[test]
+    fn colored_shards_never_merge() {
+        for slug in [
+            "blue_shard",
+            "dark_shard",
+            "green_shard",
+            "orange_shard",
+            "purple_shard",
+        ] {
+            let result = run(slug, |_| {}, 3, CONTEXT);
+            assert_eq!(result, (Err(MergeError::NeverMerges), 0), "{slug}");
+        }
+        assert!(run("prismatic_shard", |_| {}, 3, CONTEXT).0.is_ok());
     }
 
     #[test]

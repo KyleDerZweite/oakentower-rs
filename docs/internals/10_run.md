@@ -92,8 +92,41 @@ Starlight Potion give no chest.
 9. Midas, Time and Wild Slots change their item.
 10. XP for the result of the fight, then daily XP from encounters.
 
-A slot gained on a morning does nothing on that day. Leaving the shop changes
-no items.
+A slot with a daily effect does nothing on the morning it is gained. Leaving the
+shop changes no items.
+
+## Slot bonuses
+
+A fixed bonus depends only on the current day of the run, not on when or how
+often the player got the slot. A new slot starts at the value of the day, and all
+slots of a kind grow on the same days. This is verified for the version in
+[GAME_VERSION](../../GAME_VERSION).
+
+| Slot | Bonus | Day 9 |
+| --- | --- | ---: |
+| Damage | `8 + 3 * floor(day / 3)` | 17 |
+| Shield, Heal | `10 + 5 * floor(day / 3)` | 25 |
+| Burn, Poison | `1 + 2 * floor(day / 4)` | 5 |
+| Bleed, Shock | 2 | 2 |
+| Crit | 25 | 25 |
+
+The Frog Slot and the Lifesteal Slot are unused artwork. They have no effect and
+no encounter, perk or reward gives them, so their records have
+`availability: "unobtainable"` and the catalog rejects effects that name them.
+Frog Idol and Lifesteal on items are separate mechanics.
+
+## Turning items
+
+Packing Lesson, the second option of Backpack Girl, allows the player to turn
+items for the rest of the run. Before that, `Action::Turn` returns
+`RunError::Locked`.
+
+- While holding an item, the right mouse button or Tab turns that item a
+  quarter clockwise. The game allows this outside of fights, The Oak, the inventory, the
+  history and the favorites, while the game is not paused and no discovery is open.
+- Every item can be turned. It only matters for items with a directional ability.
+- `Action::Turn` sets the final direction, so one action stands for up to three
+  turns in the game.
 
 ## Encounters
 
@@ -223,6 +256,31 @@ this order:
 The damage of all Whetstones is added up and goes to every owned item. A Glass
 Knife triggers passes when it is gained. No other effect at the end of the shop
 was found.
+
+### Shards
+
+A passed colored Shard is used up and helps the teammate. The amount depends on
+the Shard potency `B` of the teammate who receives it, which starts at 0. These
+rules are verified for the version in [GAME_VERSION](../../GAME_VERSION).
+
+| Shard | Gives |
+| --- | --- |
+| Blue | `1 + B` cheap rerolls |
+| Dark | `2 + B` damage for each owned item |
+| Green | `200 + 25 * B` max HP up to the HP cap, then a full heal |
+| Orange | `15 + B` gold |
+| Purple | `8 + 4 * B` XP |
+
+The item text of the Green Shard counts only 20 max HP per potency. The effect and the
+text in the shop use 25.
+
+- Each activation of a Prismatic Shard gives the teammate 1, 2, 3 or 4 potency
+  at 0, 1, 2 or 3 stars. A Flask of Shards gives 1.
+- Passing a colored Shard does not raise potency.
+- Copies of a colored Shard do not merge. Prismatic Shards do.
+
+The amounts are in `pass_effect` of the [item records](06_item_schema.md), and the
+potency is in [`shards.rs`](../../crates/environment/src/shards.rs).
 
 ## Unknown
 

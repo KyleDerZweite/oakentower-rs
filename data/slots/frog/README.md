@@ -2,6 +2,6 @@
 
 ![Frog Slot](sprite.webp)
 
-Grants buffs based on item types
+Unobtainable. Unused artwork without an effect.
 
 [Record data](data.json)

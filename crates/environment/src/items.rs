@@ -270,6 +270,15 @@ impl<R: Random> Context<'_, R> {
     ///
     /// Locked copies merge too. The item stays locked only if it was locked itself.
     pub(crate) fn merge(&mut self, id: u64) -> Result<(), RunError> {
+        let slug = &self.state.owned(id)?.state.slug;
+        if self
+            .rules
+            .items
+            .get(slug)
+            .is_some_and(|def| !def.can_merge())
+        {
+            return Ok(());
+        }
         let mut chest = self.merge_chests;
         loop {
             let kept = self.state.owned(id)?;

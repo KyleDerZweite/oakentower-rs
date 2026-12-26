@@ -61,9 +61,6 @@ pub enum Warning {
     UnknownName { field: String, name: String },
     /// The meaning of this name is likely but not confirmed. It was carried over.
     UnconfirmedName { field: String, name: String },
-    /// The bonus of the Damage or Shield slot depends on how long the tower has had it, which
-    /// codes do not contain.
-    UnknownSlotAge { slot: u16 },
     /// The player took a blessing of King Midas and the code does not say which. The Goblet in
     /// this slot may be a Midas' Goblet.
     UnclearGoblet { slot: u16 },
@@ -80,7 +77,6 @@ impl Warning {
             Self::UnknownField { .. } => "unknown_field",
             Self::UnknownName { .. } => "unknown_name",
             Self::UnconfirmedName { .. } => "unconfirmed_name",
-            Self::UnknownSlotAge { .. } => "unknown_slot_age",
             Self::UnclearGoblet { .. } => "unclear_goblet",
             Self::MissingCounter { .. } => "missing_counter",
         }
@@ -96,12 +92,6 @@ impl fmt::Display for Warning {
             Self::UnknownName { field, name } => write!(f, "unknown name '{name}' in '{field}'"),
             Self::UnconfirmedName { field, name } => {
                 write!(f, "the meaning of '{name}' in '{field}' is not confirmed")
-            }
-            Self::UnknownSlotAge { slot } => {
-                write!(
-                    f,
-                    "the bonus of slot {slot} depends on its age, which is unknown"
-                )
             }
             Self::UnclearGoblet { slot } => {
                 write!(f, "the Goblet in slot {slot} may be a Midas' Goblet")

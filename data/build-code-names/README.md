@@ -20,7 +20,7 @@ current game. In codes from 2025, `spr_chests` may have meant another option.
 Goblet and Midas' Goblet share one name. The blessing `midasBlessing4` turns
 every Goblet into a Midas' Goblet.
 
-The slots `frog` and `lifesteal` have no known name.
+The slots `frog` and `lifesteal` have no name. They are unused and cannot be obtained.
 [`scripts/validate.py`](../../scripts/validate.py) checks that every item, perk
 and encounter option has a name, that all names lead to a record and that
 every name in the stored codes is known. See

@@ -23,9 +23,8 @@ const START_LIVES: u16 = 10;
 impl Build {
     /// The tower at the start of the fight on `run_day`.
     ///
-    /// Codes do not contain the day of the run, but the bonus of a slot grows with it. The amount
-    /// is the one of a slot the tower has had from the start. Damage and Shield slots that the
-    /// player got later give less, which a code does not show.
+    /// Codes do not contain the day of the run, but the bonus of a slot grows with it. When the
+    /// player got the slot does not matter.
     ///
     /// Items get the IDs from `first_id` on, in slot order. IDs have to differ between the two
     /// boards of a fight. Stats that the code lacks come from the catalog.

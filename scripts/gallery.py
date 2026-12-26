@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = {"items": "Items", "potions": "Potions", "chest": "Chests", "presents": "Presents"}
 TIERS = ["Common", "Rare", "Epic", "Legendary", "Forged", "Cursed", "Special", "Unobtainable"]
 TABLE_PAGES = [
-    ("slots", "Slots", lambda d: f"{d.get('category') or 'N/A'}: {d.get('effect') or 'N/A'}"),
+    ("slots", "Slots", lambda d: "Unobtainable" if d.get("availability") == "unobtainable" else f"{d.get('category') or 'N/A'}: {d.get('effect') or 'N/A'}"),
     ("candy", "Candy", lambda d: f"{d.get('boosts') or 'N/A'} ({d.get('effect') or 'N/A'}, {d.get('cost')} gold)"),
     ("packs", "Packs", lambda d: f"{d.get('item_count', 0)} items"),
     ("perks", "Perks", lambda d: d.get("description") or "N/A"),

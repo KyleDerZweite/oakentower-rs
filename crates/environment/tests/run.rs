@@ -1,11 +1,11 @@
 //! Rules of a run through the public API.
 
-use oakentower_catalog::{Catalog, RunPools, RunRule};
+use oakentower_catalog::{Catalog, RunPools, RunRule, StatChange};
 use oakentower_environment::{
-    Action, Pending, Phase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState, Target,
-    WheelPrize, draw_perk, economy, potions,
+    Action, Pending, Phase, Purchase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState,
+    Target, WheelPrize, draw_perk, economy, potions, shards,
 };
-use oakentower_model::{ProductKind, ProductRef, SlotKind};
+use oakentower_model::{PassStat, ProductKind, ProductRef, SlotKind};
 use oakentower_rng::{Random, Well512};
 
 /// Counts the words that were drawn.
@@ -658,6 +658,90 @@ fn slots_work_on_the_item_they_hold() {
     assert_eq!(gained(&cursed) - gained(&base), 1.0);
     // 2 words for the Hex Slot, 2 for the rarity and 16 for each item of that rarity.
     assert!([36, 52].contains(&(game.rng.words - words)));
+}
+
+/// The counterpart to build import, which must not repeat these gains.
+#[test]
+fn time_and_hex_slots_act_once_per_new_day() {
+    let mut game = Game::new(None);
+    let (time, hex) = (game.add("bone_club", 0), game.add("stake", 0));
+    game.state.slots[0] = SlotKind::Time;
+    game.state.slots[3] = SlotKind::Hex;
+    game.act(Action::Place {
+        item: time,
+        slot: 0,
+    })
+    .unwrap();
+    game.act(Action::Place { item: hex, slot: 3 }).unwrap();
+    game.state.item_mut(time).unwrap().state.stats.cooldown = 9.5;
+    game.state.item_mut(hex).unwrap().state.stats.poison = 6.0;
+    let debuffs = |game: &Game| {
+        let stats = game.state.item(hex).unwrap().state.stats;
+        stats.poison + stats.burn + stats.bleed + stats.shock
+    };
+    let before = debuffs(&game);
+    // 5% is 0.475, then 0.45. A tie rounds to the even tenth.
+    for (days, cooldown) in [(1.0, 9.0), (2.0, 8.6)] {
+        game.next_day(true);
+        let stats = game.state.item(time).unwrap().state.stats;
+        assert!(
+            (stats.cooldown - cooldown).abs() < 1e-9,
+            "{}",
+            stats.cooldown
+        );
+        assert_eq!(debuffs(&game), before + days);
+    }
+}
+
+#[test]
+fn shard_amounts_grow_with_the_potency_of_the_receiver() {
+    let rules = rules();
+    for (slug, stat, amounts) in [
+        ("blue_shard", PassStat::CheapRerolls, [1, 2, 5]),
+        ("dark_shard", PassStat::ItemDamage, [2, 3, 6]),
+        ("green_shard", PassStat::MaxHp, [200, 225, 300]),
+        ("orange_shard", PassStat::Gold, [15, 16, 19]),
+        ("purple_shard", PassStat::Xp, [8, 12, 24]),
+    ] {
+        let effect = rules.items.get(slug).unwrap().pass_effect.expect(slug);
+        assert_eq!(effect.stat, stat, "{slug}");
+        assert_eq!(
+            [0, 1, 4].map(|potency| effect.amount(potency)),
+            amounts,
+            "{slug}"
+        );
+    }
+    let with_effect = rules
+        .items
+        .iter()
+        .filter(|(_, def)| def.pass_effect.is_some());
+    assert_eq!(with_effect.count(), 5);
+    let prismatic = [0, 1, 2, 3, 4].map(shards::prismatic_shard_potency);
+    assert_eq!(prismatic, [Some(1), Some(2), Some(3), Some(4), None]);
+    assert_eq!(shards::FLASK_OF_SHARDS_POTENCY, 1);
+}
+
+#[test]
+fn owned_copies_of_a_colored_shard_stay_separate() {
+    let mut game = Game::new(None);
+    game.state.phase = Phase::Shop;
+    game.state.gold = 100;
+    for slug in ["blue_shard", "prismatic_shard"] {
+        for _ in 0..3 {
+            let purchase = Purchase {
+                product: ProductRef::item(slug),
+                star: 0,
+                copies: 1,
+                price: 6,
+                bonus: StatChange::default(),
+            };
+            game.state
+                .buy(&purchase, &game.rules, &mut game.rng)
+                .unwrap();
+        }
+    }
+    let shards = ["blue_shard", "blue_shard", "blue_shard", "prismatic_shard"];
+    assert_eq!(game.slugs(), shards);
 }
 
 #[test]

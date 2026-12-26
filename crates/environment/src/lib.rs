@@ -22,6 +22,7 @@ mod perks;
 pub mod potions;
 mod purchase;
 mod rules;
+pub mod shards;
 mod side_events;
 mod state;
 
