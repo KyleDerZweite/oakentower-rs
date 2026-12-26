@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{ENCOUNTERS, FIGHT, LOOT, PLACER, RUN, SHOP, run, version};
+use common::{BUILD_CODE, ENCOUNTERS, FIGHT, LOOT, PLACER, RUN, SHOP, run, version};
 use oakentower_api::health;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -169,6 +169,35 @@ fn whole_run() {
             {"entry": "apply", "request": open, "result": opened},
             {"entry": "legal_actions", "request": legal, "result": actions},
             {"entry": "to_shop", "request": legal, "result": shop},
+        ]),
+    );
+}
+
+#[test]
+fn build_code() {
+    let encode = json!({
+        "tower": {
+            "max_hp": 1200, "level": 4, "shock_damage": 25, "perks": ["perk4"],
+            "encounters": [{"id": "priest1", "day": 3}],
+            "slots": [
+                {"kind": "poison", "item": {
+                    "id": 1, "item": "bone_club", "star": 1, "stats": {"damage": 12.5, "price": 6},
+                }},
+                {},
+                {"item": {"id": 2, "item": "whetstone"}},
+            ],
+        },
+        "run": {"luck": 3, "lives": 9, "trophies": 2},
+        "date": {"year": 2026, "month": 12, "day": 27},
+    });
+    let encoded = run(&encode, |r| BUILD_CODE.encode(r)).unwrap();
+    let decode = json!({"code": encoded["code"]});
+    let decoded = run(&decode, |r| BUILD_CODE.decode(r)).unwrap();
+    check(
+        "build_code",
+        &json!([
+            {"entry": "encode", "request": encode, "result": encoded},
+            {"entry": "decode", "request": decode, "result": decoded},
         ]),
     );
 }

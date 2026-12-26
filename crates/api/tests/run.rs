@@ -319,6 +319,35 @@ fn a_fight_result_changes_the_run_once() {
     assert_eq!(act(&next, again), Err(WrongPhase));
 }
 
+/// The words a fight used must not come up again in the next days.
+#[test]
+fn a_run_goes_on_with_the_random_state_after_the_fight() {
+    let mut saved = first_shop(3);
+    let offers = saved["state"]["shop"]["offers"].as_array().unwrap().clone();
+    let mut items = offers.iter().filter(|o| o["product"]["kind"] == "item");
+    let offer = &items.next().unwrap()["index"];
+    saved = act(&saved, json!({"type": "buy", "offer": offer})).unwrap();
+    let item = &saved["state"]["player"]["items"][0]["id"];
+    saved = act(&saved, json!({"type": "place", "item": item, "slot": 0})).unwrap();
+    let saved = act(&saved, json!({"type": "leave_shop"})).unwrap();
+
+    let tower = run(&json!({"saved": saved}), |r| RUN.tower(r)).unwrap();
+    assert_eq!(tower["random"], saved["random"]);
+    let mut random = tower["random"].clone();
+    random["from"] = json!("state");
+    let setup = json!({
+        "day": tower["day"], "packs": tower["packs"], "player": tower["tower"],
+        "opponent": {"type": "oak"},
+    });
+    let trace = run(&json!({"setup": setup, "random": random}), |r| FIGHT.run(r)).unwrap();
+    assert_ne!(trace["random"], saved["random"]);
+
+    let result = json!({"won": true, "random": trace["random"]});
+    let next = act(&saved, json!({"type": "settle_fight", "result": result})).unwrap();
+    // Day 2 draws nothing.
+    assert_eq!(next["random"], trace["random"]);
+}
+
 #[test]
 fn a_shop_goes_into_a_run_and_back() {
     let mut words: Vec<u32> = (100..116).collect();

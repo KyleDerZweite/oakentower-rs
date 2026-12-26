@@ -361,6 +361,39 @@ fn a_searched_sample_equals_the_same_shops_opened_one_by_one() {
     }
 }
 
+/// One Lucky Shop sells owned items. The answer must not depend on whether a sample reaches it.
+#[test]
+fn a_search_with_luck_needs_an_owned_item() {
+    use ErrorCode::EmptyPool;
+    let block = json!({"seed": 5, "offset": 0, "count": 1});
+    let without_items = |change: fn(&mut Value)| {
+        search(|r| {
+            r["setup"]["owned"] = json!([]);
+            r["block"] = block.clone();
+            change(r);
+        })
+    };
+    assert_eq!(without_items(|_| ()), Err(EmptyPool));
+    assert_eq!(without_items(|r| r["limit"] = json!(2)), Err(EmptyPool));
+    // No reroll can be lucky.
+    assert!(without_items(|r| r["setup"]["luck"] = json!(0)).is_ok());
+    assert!(without_items(|r| r["rerolls_per_day"] = json!(0)).is_ok());
+    assert!(without_items(|r| r["limit"] = json!(1)).is_ok());
+
+    let needs = |luck: u8, credits: Value, owned: Value| {
+        let setup = json!({
+            "level": 4, "day": 9, "packs": ["dark"], "luck": luck, "credits": credits,
+            "owned": owned,
+        });
+        chances(&setup).needs_owned_item
+    };
+    assert!(needs(1, json!({}), json!([])));
+    assert!(needs(0, json!({"lucky": 1}), json!([])));
+    assert!(!needs(0, json!({}), json!([])));
+    assert!(!needs(0, json!({"dragons_hoard": true}), json!([])));
+    assert!(!needs(5, json!({}), json!([{"item": "hook"}])));
+}
+
 #[test]
 fn search_and_plan_errors_have_stable_codes() {
     use ErrorCode::*;

@@ -1,6 +1,7 @@
 //! Modules built from a catalog bundle, like a consumer without a filesystem does it.
 #![allow(dead_code, reason = "every test binary uses another part")]
 
+use oakentower_api::build_code::BuildCode;
 use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
@@ -21,6 +22,8 @@ pub static LOOT: LazyLock<Loot> = LazyLock::new(|| Loot::new(&CATALOG).expect("l
 pub static FIGHT: LazyLock<Fight> = LazyLock::new(|| Fight::new(&CATALOG).expect("fight"));
 pub static PLACER: LazyLock<Placer> = LazyLock::new(|| Placer::new(&CATALOG).expect("placer"));
 
+pub static BUILD_CODE: LazyLock<BuildCode> =
+    LazyLock::new(|| BuildCode::new(&CATALOG).expect("build code"));
 pub static RUN: LazyLock<Run> = LazyLock::new(|| Run::new(&CATALOG).expect("run"));
 pub static ENCOUNTERS: LazyLock<Encounters> =
     LazyLock::new(|| Encounters::new(&CATALOG).expect("encounters"));

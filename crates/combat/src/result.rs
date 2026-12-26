@@ -4,6 +4,7 @@ use crate::state::CombatState;
 use oakentower_records::{
     CombatEvent, FinalState, ItemResult, Observed, OutcomeWinner, TickSample,
 };
+use oakentower_rng::Well512;
 
 /// Complete result returned by [`crate::resolver::CombatEngine::run`].
 #[derive(Debug, Clone, PartialEq)]
@@ -13,6 +14,8 @@ pub struct CombatResult {
     pub ticks: Vec<TickSample>,
     /// Final state with the totals of every item on both towers.
     pub outcome: FinalState,
+    /// Random state after the last tick. A run goes on with it.
+    pub random: Well512,
 }
 
 impl CombatResult {

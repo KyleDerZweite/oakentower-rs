@@ -3,7 +3,8 @@
 A build code is the text that a player copies from the game to share a tower.
 [`oakentower-build`](../../crates/build) reads it into a `Build`, turns that
 into the board of a fight and writes builds as codes. The crate has no
-filesystem access and compiles to `wasm32-unknown-unknown`.
+filesystem access and compiles to `wasm32-unknown-unknown`. Websites and bots use it
+through the [`build_code` module](12_api.md#build-codes) of the API.
 
 ```rust
 let Decoded { build, warnings } = decode(code)?;
@@ -72,6 +73,9 @@ Heavy Armor gives a tenth of max HP as Shield, rounded up. `to_board` sets it.
 ## Errors and warnings
 
 `DecodeError::code` and `Warning::code` give identifiers that stay the same.
+
+The API has [error codes of its own](12_api.md#build-codes) and keeps those of the
+warnings.
 
 | Error | Meaning |
 | --- | --- |

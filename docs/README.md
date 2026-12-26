@@ -22,6 +22,7 @@
 - [11 · Playing a whole run](internals/11_run_loop.md)
 - [12 · API for websites and bots](internals/12_api.md)
 - [13 · Build codes](internals/13_build_codes.md)
+- [14 · JavaScript bindings](internals/14_wasm.md)
 
 ## Development
 

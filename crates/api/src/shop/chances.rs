@@ -3,9 +3,10 @@
 use super::{LuckyShop, Shop, ShopSetup};
 use crate::{ApiError, Product, Request};
 use oakentower_catalog::SHOP_RARITIES;
+use oakentower_catalog::lucky_shops::LuckySource;
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_shop::{
-    PRESENT_ONE_IN, PRESENTS, TREAT, TREAT_ONE_IN, lucky_shop_chances, shop_odds,
+    PRESENT_ONE_IN, PRESENTS, RerollCredits, TREAT, TREAT_ONE_IN, lucky_shop_chances, shop_odds,
 };
 use serde::{Deserialize, Serialize};
 
@@ -30,6 +31,9 @@ pub struct ShopChances {
     pub repeated_item: Option<Vec<OfferChance>>,
     /// Lucky Shops the next reroll can open.
     pub lucky_shops: Vec<LuckyChance>,
+    /// One of them sells owned items and `owned` is empty, so the next reroll can fail with
+    /// `empty_pool`.
+    pub needs_owned_item: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -107,7 +111,17 @@ impl Shop {
             offers: offers.finish(|chance| 1.0 - missing(chance, size)),
             repeated_item: mass_production.then(|| repeated.finish(|chance| chance)),
             lucky_shops: self.lucky_chances(setup),
+            needs_owned_item: self.needs_owned_item(setup, &(&setup.credits).into()),
         })
+    }
+
+    /// Whether a reroll with these credits can open the Lucky Shop of owned items without any.
+    pub(super) fn needs_owned_item(&self, setup: &ShopSetup, credits: &RerollCredits) -> bool {
+        let (day, luck) = (setup.day.into(), setup.luck.into());
+        setup.owned.is_empty()
+            && lucky_shop_chances(&self.catalog, day, luck, credits)
+                .iter()
+                .any(|lucky| lucky.chance > 0.0 && lucky.shop.source == LuckySource::OwnedItems)
     }
 
     fn lucky_chances(&self, setup: &ShopSetup) -> Vec<LuckyChance> {

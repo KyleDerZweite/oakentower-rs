@@ -141,8 +141,9 @@ pub struct FightOutcome {
     pub won: bool,
     #[serde(default)]
     pub gains: FightGains,
-    /// Random state after the fight, which draws from the stream of the run. If left out, the run
-    /// goes on with the state from before the fight.
+    /// Random state after the fight, which draws from the stream of the run: `random` of a
+    /// [`FightTrace`](crate::fight::FightTrace). If left out, for example for a made-up result, the
+    /// run goes on with the state from before the fight.
     #[serde(default)]
     pub random: Option<RandomState>,
 }

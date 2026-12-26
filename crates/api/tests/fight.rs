@@ -93,6 +93,9 @@ fn assert_same(name: &str, mut initial: InitialState, seed: u32) -> CombatResult
     };
     assert_eq!(trace.winner, winner, "{name}");
     assert_eq!(Some(trace.ticks), end.final_tick.into_option(), "{name}");
+    let (words, cursor) = result.random.snapshot();
+    assert_eq!(trace.random.words, words, "{name}");
+    assert_eq!(usize::from(trace.random.cursor), cursor, "{name}");
     let sides = [
         (
             &trace.player,

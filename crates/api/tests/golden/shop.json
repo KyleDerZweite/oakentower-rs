@@ -1001,6 +1001,7 @@
           }
         }
       ],
+      "needs_owned_item": false,
       "offers": [
         {
           "chance": 0.045454545454545456,
