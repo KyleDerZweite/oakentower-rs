@@ -1,0 +1,123 @@
+[
+  {
+    "entry": "score",
+    "request": {
+      "block": {
+        "count": 4,
+        "offset": 0
+      },
+      "setup": {
+        "day": 5,
+        "tower": {
+          "max_hp": 1000,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            },
+            {
+              "kind": "damage"
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "candidates": [
+        {
+          "layout": 1,
+          "score": 10.8
+        },
+        {
+          "layout": 0,
+          "score": 7.5
+        },
+        {
+          "layout": 2,
+          "score": 7.5
+        },
+        {
+          "layout": 3,
+          "score": 7.5
+        }
+      ],
+      "layouts": 6,
+      "scored": 4
+    }
+  },
+  {
+    "entry": "finish",
+    "request": {
+      "candidates": [
+        {
+          "layout": 1,
+          "score": 10.8
+        },
+        {
+          "layout": 0,
+          "score": 7.5
+        },
+        {
+          "layout": 2,
+          "score": 7.5
+        },
+        {
+          "layout": 3,
+          "score": 7.5
+        }
+      ],
+      "setup": {
+        "day": 5,
+        "tower": {
+          "max_hp": 1000,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            },
+            {
+              "kind": "damage"
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "best": {
+        "items": [
+          {
+            "id": 1,
+            "rotation": null,
+            "slot": 1
+          }
+        ],
+        "score": {
+          "burst_dps": 10.800000000000006,
+          "carry_gain": 0.0,
+          "sustained_dps": 10.800000000000006,
+          "total": 10.800000000000006
+        }
+      },
+      "current": {
+        "items": [
+          {
+            "id": 1,
+            "rotation": null,
+            "slot": 0
+          }
+        ],
+        "score": {
+          "burst_dps": 7.5,
+          "carry_gain": 0.0,
+          "sustained_dps": 7.5,
+          "total": 7.5
+        }
+      },
+      "notes": []
+    }
+  }
+]

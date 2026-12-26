@@ -5,15 +5,15 @@ mod support;
 mod trace;
 
 pub use batch::{FightBatchRequest, FightSample, FightTally, MAX_FIGHTS, SampleSide, SideTally};
-pub(crate) use support::Recorded;
 pub use support::{Coverage, FightSupport, MissingInput, SupportNote, SupportRequest, TowerPart};
+pub(crate) use support::{Recorded, needed_input, notes};
 pub use trace::{FightEvent, FightEventKind, TowerVitals, Vitals};
 
 use crate::error::in_range;
 use crate::rules::{RuleInfo, assumed, confirmed};
-use crate::tower::{TowerCatalog, check_day, unknown};
+use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids, unknown};
 use crate::{ApiError, ErrorCode, RandomInput, Request, Tower};
-use oakentower_catalog::{Catalog, TypedShopPools};
+use oakentower_catalog::Catalog;
 use oakentower_combat::{
     CombatEngine, CombatResult, CombatSummary, GameQuirk, PermanentStats, QuirkSet, SideSummary,
     SimConfig,
@@ -297,10 +297,9 @@ pub struct Fight {
 
 impl Fight {
     pub fn new(catalog: &Catalog) -> Result<Self, ApiError> {
-        let pools = TypedShopPools::from_catalog(catalog)?;
         Ok(Self {
             towers: TowerCatalog::new(catalog)?,
-            packs: pools.packs.into_iter().map(|pack| pack.pack).collect(),
+            packs: pack_ids(catalog)?,
             recorded: Recorded::load(),
         })
     }
@@ -350,17 +349,7 @@ impl Fight {
         if let Some(tower) = setup.opponent.tower() {
             self.towers.check("opponent", tower)?;
         }
-        for (index, pack) in setup.packs.iter().enumerate() {
-            if !self.packs.contains(pack) {
-                return Err(unknown(ErrorCode::UnknownPack, "pack", pack));
-            }
-            if setup.packs[..index].contains(pack) {
-                return Err(ApiError::new(
-                    ErrorCode::DuplicatePack,
-                    format!("pack '{pack}' is listed twice"),
-                ));
-            }
-        }
+        check_packs(&self.packs, &setup.packs)?;
         let mut quirks = QuirkSet::default();
         for id in &setup.disabled_quirks {
             let quirk = GameQuirk::from_slug(id);

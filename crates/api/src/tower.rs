@@ -5,6 +5,7 @@ use crate::pools::unknown_product;
 use crate::{ApiError, ErrorCode};
 use oakentower_catalog::{
     Catalog, RunEffect, RunRule, TypedEncounterCatalog, TypedItemCatalog, TypedPerkCatalog,
+    TypedShopPools,
 };
 use oakentower_combat::effects::theme;
 use oakentower_model::{ItemDef, ProductRef, SLOT_COUNT, SlotKind};
@@ -487,6 +488,26 @@ impl TowerCatalog {
 
 pub(crate) fn check_day(day: u16) -> Result<(), ApiError> {
     in_range("day", day, 1, MAX_DAY)
+}
+
+pub(crate) fn pack_ids(catalog: &Catalog) -> Result<Vec<String>, ApiError> {
+    let pools = TypedShopPools::from_catalog(catalog)?;
+    Ok(pools.packs.into_iter().map(|pack| pack.pack).collect())
+}
+
+pub(crate) fn check_packs(known: &[String], packs: &[String]) -> Result<(), ApiError> {
+    for (index, pack) in packs.iter().enumerate() {
+        if !known.contains(pack) {
+            return Err(unknown(ErrorCode::UnknownPack, "pack", pack));
+        }
+        if packs[..index].contains(pack) {
+            return Err(ApiError::new(
+                ErrorCode::DuplicatePack,
+                format!("pack '{pack}' is listed twice"),
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn unknown(code: ErrorCode, what: &str, id: &str) -> ApiError {

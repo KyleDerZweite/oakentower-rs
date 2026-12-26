@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{FIGHT, LOOT, SHOP, run, version};
+use common::{FIGHT, LOOT, PLACER, SHOP, run, version};
 use oakentower_api::health;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -122,6 +122,28 @@ fn fight() {
             {"entry": "run", "request": trace, "result": trace_result},
             {"entry": "batch", "request": batch, "result": tally},
             {"entry": "support", "request": support, "result": support_result},
+        ]),
+    );
+}
+
+#[test]
+fn placement() {
+    let setup = json!({
+        "day": 5,
+        "tower": {
+            "max_hp": 1000,
+            "slots": [{"item": {"id": 1, "item": "bone_club"}}, {"kind": "damage"}],
+        },
+    });
+    let score = json!({"setup": setup, "block": {"offset": 0, "count": 4}});
+    let scored = run(&score, |r| PLACER.score(r)).unwrap();
+    let finish = json!({"setup": setup, "candidates": scored["candidates"]});
+    let finished = run(&finish, |r| PLACER.finish(r)).unwrap();
+    check(
+        "placement",
+        &json!([
+            {"entry": "score", "request": score, "result": scored},
+            {"entry": "finish", "request": finish, "result": finished},
         ]),
     );
 }

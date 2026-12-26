@@ -6,6 +6,8 @@
 //! - [`loot`]: open chests and presents, once or many times, with the chance of every reward.
 //! - [`health`]: XP, income and max HP per level.
 //! - [`fight`]: fights between two towers or against the Oak, once or many times.
+//! - [`placement`]: the order of the items on a tower that deals the most damage.
+//! - [`static_rules`]: all fixed numbers and the rules of every module in one value.
 //!
 //! Each entry point takes one request and returns one result. [`call`] runs it on JSON text.
 //! The types here are separate from those of the simulator crates, so changes inside a simulator
@@ -16,6 +18,7 @@ mod error;
 pub mod fight;
 pub mod health;
 pub mod loot;
+pub mod placement;
 mod pools;
 mod product;
 mod random;
@@ -23,6 +26,7 @@ mod request;
 mod rules;
 mod saved;
 pub mod shop;
+pub mod static_rules;
 mod tower;
 
 pub use batch::{BatchBlock, MAX_BATCH};

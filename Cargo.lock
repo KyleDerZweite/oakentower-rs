@@ -44,11 +44,13 @@ dependencies = [
 name = "oakentower-cli"
 version = "0.1.0"
 dependencies = [
+ "oakentower-api",
  "oakentower-catalog",
  "oakentower-combat",
  "oakentower-records",
  "oakentower-rng",
  "oakentower-shop",
+ "serde_json",
 ]
 
 [[package]]

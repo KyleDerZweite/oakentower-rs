@@ -11,6 +11,9 @@ run. [`oakentower-run`](11_run_loop.md) is one more consumer of the same simulat
 | [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::rules` |
 | [`loot`](#loot) | `Loot::open`, `Loot::open_next`, `Loot::chances`, `Loot::batch`, `Loot::rules` |
 | [`health`](#health) | `health::table`, `health::rules` |
+| [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
+| [`placement`](#placement) | `Placer::score`, `Placer::finish`, `Placer::rules` |
+| [`static_rules`](#static-rules) | `static_rules::static_rules` |
 
 ## Boundary
 
@@ -87,11 +90,11 @@ fill all 512 bits from `seed` and `index` instead. A `seed` here is not a seed o
 A batch runs samples `offset` to `offset + count - 1` of a `seed`. One block has at most 1,000,000.
 
 - Every sample has its own stream. Blocks can run in any order, in any size and on any number of workers.
-- A result only holds counts, never averages. Add the numbers of all blocks, then divide once.
+- A result only holds counts and sums, never averages. Add the numbers of all blocks, then divide once.
 - There are no callbacks. For progress or a stop button, use small blocks.
 - Sample 77 of a batch is the opening with `"index": 77` and the same seed.
 
-`Loot::batch` works this way. The shop has no batch in this crate yet.
+`Loot::batch` and `Fight::batch` work this way. The shop has no batch in this crate yet.
 
 ## Shop
 
@@ -185,11 +188,184 @@ assert_eq!(table["levels"][2]["max_hp"], 1638);
 A flat reward is `{"type": "add", "level": 5, "amount": 2500}`. The rules are in
 [Run state and rules](10_run.md#max-hp-per-level).
 
+## Tower
+
+`fight` and `placement` take the same tower. Only `max_hp` is required.
+
+| Part | Fields |
+| --- | --- |
+| Tower | `max_hp`, `hp`, `start_shield`, `level`, `shock_damage`, `perks`, `encounters`, `slots` |
+| Slot | `kind`, `value`, `item` |
+| Item | `id`, `item`, `star`, `rotation`, `types`, `stats`, `position` |
+| `stats` | `cooldown`, `base_cooldown`, `damage`, `crit`, `shield`, `heal`, `bleed`, `burn`, `poison`, `shock`, `multicast`, `lifesteal`, `charges`, `max_charges`, `price`, `stacks`, `projectile_speed`, `projectile_scale`, `ranged`, `start_of_combat`, `activation_priority` |
+
+- **Slot bonus:** the simulator adds the fixed bonus of a slot, such as Poison or Multicast. It is not part
+  of `stats`, just as in a [fight record](02_otfr.md#starting-state). Take it off before you pass stats
+  read from a screen that includes it.
+- **Daily slots:** Time and Hex change the item for good between fights. That gain is part of `stats`,
+  and the simulator adds nothing for it.
+- **Slot `value`:** without it, the bonus is the one for the `day` of the fight. A Damage or Shield slot
+  that the player got later gives less, so pass its number if you know it.
+- **Left out stats** have the value of the catalog for the star. An explicit `0` stays `0`, except for
+  cooldowns, where it counts as left out.
+- **Item `id`** only has to be unique within one tower. Copies of an item act from the lowest ID to the
+  highest, also across both towers. For equal IDs, the player acts first.
+- **`start_shield`** and max HP are never derived from `perks` or `encounters`. Of the perks, only Chosen,
+  Turtle and Electric act in the fight itself.
+- **`day`** is a field of the fight, because neither a tower nor a build code contains it.
+
+In Rust, `Tower::from_board` reads a tower from the board of a fight record. It keeps everything the
+simulator reads.
+
+## Fight
+
+The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `packs` and
+`disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
+
+- **`run`** simulates one fight and returns the winner, `ticks` (60 per second), `vitals`, `events` and, per
+  tower and item, the damage and lasting gains.
+- **`batch`** repeats it for a [block](#batches) of at most 10,000 fights.
+- **`support`** simulates nothing. It lists what the result leaves out.
+
+```rust
+use oakentower_api::{Catalog, call, fight::Fight};
+use serde_json::{Value, json};
+
+let fight = Fight::new(&Catalog::load_default()?)?;
+let setup = json!({
+    "day": 7,
+    "player": {
+        "max_hp": 900,
+        "perks": ["perk4"],
+        "slots": [
+            {"kind": "poison", "item": {"id": 1, "item": "bone_club", "star": 1}},
+            {"item": {"id": 2, "item": "amethyst_bow", "stats": {"crit": 40}}},
+        ],
+    },
+    "opponent": {"type": "tower", "tower": {
+        "max_hp": 700,
+        "slots": [{"item": {"id": 1, "item": "hunters_tome"}}],
+    }},
+});
+
+let request = json!({"setup": setup, "random": {"from": "seed", "seed": 7}});
+let trace: Value = serde_json::from_str(&call(&request.to_string(), |r| fight.run(r))?)?;
+assert_eq!(trace["winner"], "player");
+assert_eq!(trace["vitals"][0]["player"]["hp"], 900.0);
+assert_eq!(trace["events"][0]["type"], "triggered");
+assert!(trace["player"]["items"][0]["damage"]["poison"].as_f64().unwrap() > 0.0);
+
+let request = json!({"setup": setup, "block": {"seed": 7, "offset": 0, "count": 20}});
+let tally: Value = serde_json::from_str(&call(&request.to_string(), |r| fight.batch(r))?)?;
+assert_eq!(tally["fights"], 20);
+assert_eq!(tally["samples"][0]["player"]["hp"], trace["player"]["hp"]);
+
+let request = json!({"setup": setup});
+let support: Value = serde_json::from_str(&call(&request.to_string(), |r| fight.support(r))?)?;
+assert_eq!(support["complete"], true);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- **`vitals`** has the state before the first tick and one entry for each tick that changed it. Between two
+  entries, nothing changed.
+- **Damage** counts before Shield and includes overkill. Sudden Death belongs to no item.
+- **The Oak** always loses. Its damage is the negative `hp` in a trace and `overkill` in a batch.
+- **Draw:** nobody won within 7,200 ticks, where the simulator stops.
+- **Sums of a batch:** each value is rounded to 1/1024 before it is added, and cooldowns to about a
+  millionth. This makes sums exact, so blocks give the same numbers in any order and size. That holds up to
+  8 trillion per sum. `samples` holds the values of every fight without rounding.
+- **Frame times** of a recorded fight are no input. The simulator uses a steady 60 FPS, so the flight of
+  spinning projectiles can differ from a record that has them.
+
+Each note of `support` names a `part` and its `coverage`:
+
+| `coverage` | Meaning |
+| --- | --- |
+| `unsupported` | It acts in the fight and is left out |
+| `missing_input` | It is left out until the request has the value in `missing` |
+| `out_of_combat` | It pays off outside of the fight, which the result does not show |
+| `unconfirmed` | It is simulated, but no recorded fight in `data/fixtures` contains it, or `detail` names what is open |
+
+`complete` is `true` without notes of the first two kinds. A recorded fight with an item is evidence for the
+item, not proof of every detail of its ability.
+
+## Placement
+
+The search scores every distinct order of the items by its damage to a target that never acts. The scores
+are explained in [Find the best placement](../user/02_placement.md#score). HP and Shield do not count.
+
+1. Call `score` with blocks of layouts until they cover `layouts`. Blocks can run in any order and on any
+   number of workers.
+2. Join the `candidates` of all blocks and pass them to `finish`. After a stop, pass those you have.
+
+```rust
+use oakentower_api::{Catalog, call, placement::Placer};
+use serde_json::{Value, json};
+
+let placer = Placer::new(&Catalog::load_default()?)?;
+let setup = json!({
+    "day": 5,
+    "tower": {
+        "max_hp": 1000,
+        "slots": [{"item": {"id": 1, "item": "bone_club"}}, {"kind": "damage"}],
+    },
+});
+
+let mut candidates = Vec::new();
+let (mut offset, mut layouts) = (0, 1);
+while offset < layouts {
+    let request = json!({"setup": setup, "block": {"offset": offset, "count": 4}});
+    let block: Value = serde_json::from_str(&call(&request.to_string(), |r| placer.score(r))?)?;
+    candidates.extend(block["candidates"].as_array().unwrap().clone());
+    layouts = block["layouts"].as_u64().unwrap();
+    offset += 4;
+}
+assert_eq!(layouts, 6);
+
+let request = json!({"setup": setup, "candidates": candidates});
+let result: Value = serde_json::from_str(&call(&request.to_string(), |r| placer.finish(r))?)?;
+assert_eq!(result["current"]["items"][0]["slot"], 0);
+assert_eq!(result["best"]["items"][0]["slot"], 1);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- **`finish`** simulates up to 25 orders with 32 seeds each and cannot be split. For six items, that is
+  more simulated time than all blocks together.
+- **Rotation:** items turn only if `encounters` has the option that allows it (`backpack_girl2`). There are
+  then more layouts.
+- **`notes`** are those of `Fight::support` for this tower.
+- **`base_cooldown`** is not used. The search takes the starting `cooldown` for both.
+
+## Static rules
+
+`static_rules` returns everything that needs no input as one value. A build step can write it to a file
+with `oaken-rs rules <out.json>`, so a page shows it without loading WASM. The same version always writes the
+same bytes.
+
+| Field | Content |
+| --- | --- |
+| `schema`, `game_version` | Layout of the value and game version |
+| `shop_odds` | Percent per rarity for levels 1 to 7. The last row counts for higher levels too |
+| `luck` | Days that give Luck, and the limit |
+| `slots` | `support`, `recorded_fights` and the bonus with every day that changes it |
+| `items` | `support`, `needs` and `recorded_fights` per star |
+| `quirks` | ID for `disabled_quirks`, current and intended behavior, last confirmed version |
+| `modules` | The rules of every module with their evidence |
+
+```rust
+use oakentower_api::{Catalog, static_rules::static_rules};
+
+let rules = serde_json::to_value(static_rules(&Catalog::load_default()?)?)?;
+assert_eq!(rules["shop_odds"][0]["common"], 75);
+assert_eq!(rules["modules"][0]["module"], "shop");
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ## Evidence
 
 `rules` lists the rules of a module, each `confirmed` by a recording or only `assumed`. The shop list
 is `RULES` of [`oakentower-shop`](../../crates/shop). A Lucky Shop has its own `confirmed` flag. All loot
-rules are still assumed.
+rules are still assumed. All public recorded fights ran at 2x speed, so fights at 1x are assumed.
 
 Chances come from the rules, not from sampling. They treat a shuffled list as evenly mixed. The eight
 swaps per entry of the game miss that by less than one in a million. The tests compare every chance with
@@ -200,6 +376,9 @@ at which the simulator switches from one item to the next.
 
 - **New module:** add it next to the others with its own requests, `RuleInfo` list and golden file. If it
   has a state, implement `ModuleState`. Existing modules stay as they are.
+- **New rules:** add the list of a new module to `modules` in `static_rules`.
+- **Recorded fights:** after a change in `data/fixtures`, run
+  `UPDATE_GOLDEN=1 cargo test -p oakentower-api --test fight` to count them again.
 - **Golden files:** [`tests/golden`](../../crates/api/tests/golden) holds one exchange per module. If it
   changes, decide first whether saved states or consumers break. Then run
   `UPDATE_GOLDEN=1 cargo test -p oakentower-api --test golden`.
