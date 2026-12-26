@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use oakentower_api::static_rules::static_rules;
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
     CombatReplaySimulator, Estimate, GameQuirk, QuirkSet, SimConfig, observation_to_fight_record,
@@ -29,13 +30,14 @@ fn main() -> ExitCode {
         Some("replay") => run_replay(&args[1..]),
         Some("check-run") if args.len() == 2 => check_run(Path::new(&args[1])),
         Some("bundle") if args.len() == 2 => write_bundle(Path::new(&args[1])),
+        Some("rules") if args.len() == 2 => write_rules(Path::new(&args[1])),
         Some("--list-quirks") => {
             list_quirks();
             ExitCode::SUCCESS
         }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs bundle <out.json>\n  oaken-rs --list-quirks"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs bundle <out.json>\n  oaken-rs rules <out.json>\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -246,18 +248,32 @@ fn run_replay(args: &[String]) -> ExitCode {
 
 /// Writes the whole catalog as one JSON file for programs without a filesystem.
 fn write_bundle(path: &Path) -> ExitCode {
-    let bundle = match Catalog::load_default() {
-        Ok(catalog) => catalog.to_bundle(),
+    write_json(path, |catalog| Ok(catalog.to_bundle()))
+}
+
+/// Writes the fixed numbers and rules as one JSON file, for a website that shows them.
+fn write_rules(path: &Path) -> ExitCode {
+    write_json(path, |catalog| {
+        let rules = static_rules(catalog).map_err(|err| err.to_string())?;
+        let text = serde_json::to_string(&rules).map_err(|err| err.to_string())?;
+        Ok(text + "\n")
+    })
+}
+
+fn write_json(path: &Path, text: impl FnOnce(&Catalog) -> Result<String, String>) -> ExitCode {
+    let catalog = Catalog::load_default().map_err(|err| err.to_string());
+    let text = match catalog.and_then(|catalog| text(&catalog)) {
+        Ok(text) => text,
         Err(err) => {
             eprintln!("error: {err}");
             return ExitCode::FAILURE;
         }
     };
-    if let Err(err) = std::fs::write(path, &bundle) {
+    if let Err(err) = std::fs::write(path, &text) {
         eprintln!("error: {}: {err}", path.display());
         return ExitCode::FAILURE;
     }
-    println!("OK {} ({} bytes)", path.display(), bundle.len());
+    println!("OK {} ({} bytes)", path.display(), text.len());
     ExitCode::SUCCESS
 }
 

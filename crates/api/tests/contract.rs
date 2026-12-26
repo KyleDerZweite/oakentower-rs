@@ -2,8 +2,10 @@
 
 mod common;
 
-use common::{LOOT, apply, run, start, version};
+use common::{FIGHT, LOOT, apply, run, start, version};
 use oakentower_api::ErrorCode::{self, *};
+use oakentower_api::fight::Fight;
+use oakentower_api::placement::Placer;
 use oakentower_api::shop::Shop;
 use oakentower_api::{Catalog, health, loot::Loot};
 use serde_json::{Value, json};
@@ -192,6 +194,73 @@ fn loot_errors_have_stable_codes() {
 }
 
 #[test]
+fn fight_input_errors_have_stable_codes() {
+    let request = json!({
+        "setup": {
+            "day": 3,
+            "player": {
+                "max_hp": 500,
+                "perks": ["perk4", "perk12"],
+                "encounters": [{"id": "priest1", "day": 4}],
+                "slots": [
+                    {"item": {"id": 1, "item": "hook"}},
+                    {"kind": "damage", "item": {"id": 2, "item": "hook", "star": 2}},
+                ],
+            },
+            "opponent": {"type": "tower", "tower": {"max_hp": 500}},
+        },
+        "random": {"from": "seed", "seed": 4},
+    });
+    let fight = |request: &Value| run(request, |r| FIGHT.run(r)).map(drop);
+    assert_eq!(fight(&request), Ok(()));
+    let item = "/setup/player/slots/0/item";
+    let cases = [
+        ("/setup/day", json!(0), OutOfRange),
+        ("/setup/day", Value::Null, InvalidInput),
+        ("/setup/speed", json!(3), OutOfRange),
+        ("/setup/packs", json!(["fish"]), UnknownPack),
+        ("/setup/packs", json!(["dark", "dark"]), DuplicatePack),
+        ("/setup/disabled_quirks", json!(["fish"]), UnknownQuirk),
+        ("/setup/opponent/type", json!("fish"), InvalidInput),
+        (
+            "/setup/opponent",
+            json!({"type": "oak", "tower": {"max_hp": 1}}),
+            InvalidInput,
+        ),
+        ("/setup/opponent/tower/max_hp", json!(0), OutOfRange),
+        ("/setup/player/perks", json!(["perk99"]), UnknownPerk),
+        (
+            "/setup/player/encounters/0/id",
+            json!("fish"),
+            UnknownEncounter,
+        ),
+        ("/setup/player/slots", json!(vec![json!({}); 7]), OutOfRange),
+        ("/setup/player/slots/0/kind", json!("fish"), UnknownSlot),
+        ("/setup/player/slots/0/kind", json!("Poison"), UnknownSlot),
+        (&format!("{item}/id"), json!(0), OutOfRange),
+        (&format!("{item}/id"), json!(2), DuplicateItemId),
+        (&format!("{item}/item"), json!("fish"), UnknownProduct),
+        (&format!("{item}/star"), json!(4), OutOfRange),
+        (&format!("{item}/types"), json!(["Fish"]), UnknownType),
+        (&format!("{item}/rotation"), json!("north"), InvalidInput),
+        (&format!("{item}/stats"), json!({"damage": -1}), OutOfRange),
+        (&format!("{item}/stats"), json!({"dmg": 1}), InvalidInput),
+    ];
+    for (path, value, code) in cases {
+        let changed = with(request.clone(), path, value.clone());
+        assert_eq!(fight(&changed), Err(code), "{path} = {value}");
+    }
+
+    let batch = |count: u32| {
+        let block = json!({"seed": 1, "count": count});
+        let request = json!({"setup": request["setup"], "block": block});
+        run(&request, |r| FIGHT.batch(r)).map(drop)
+    };
+    assert_eq!(batch(0), Err(OutOfRange));
+    assert_eq!(batch(10_001), Err(OutOfRange));
+}
+
+#[test]
 fn a_shop_from_json_goes_on_like_an_uninterrupted_one() {
     let request = with(
         with(shop_request(), "/new_session", json!(true)),
@@ -281,7 +350,13 @@ fn a_catalog_of_another_version_is_rejected() {
 #[test]
 fn every_module_lists_its_rules() {
     assert_eq!(Shop::rules().len(), oakentower_shop::RULES.len());
-    for rules in [&Shop::rules()[..], Loot::rules(), health::rules()] {
+    for rules in [
+        &Shop::rules()[..],
+        Loot::rules(),
+        health::rules(),
+        Fight::rules(),
+        Placer::rules(),
+    ] {
         assert!(!rules.is_empty());
         let json = serde_json::to_value(rules).unwrap();
         assert!(matches!(

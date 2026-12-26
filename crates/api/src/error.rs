@@ -38,6 +38,15 @@ pub enum ErrorCode {
     EmptyPool,
     NoSuchOffer,
     NotEnoughGold,
+    /// No slot has this kind.
+    UnknownSlot,
+    UnknownPerk,
+    UnknownEncounter,
+    /// No item has this Type.
+    UnknownType,
+    UnknownQuirk,
+    /// Two items of a tower have the same ID.
+    DuplicateItemId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

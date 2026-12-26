@@ -1,0 +1,1213 @@
+[
+  {
+    "entry": "run",
+    "request": {
+      "random": {
+        "from": "seed",
+        "seed": 7
+      },
+      "setup": {
+        "day": 5,
+        "opponent": {
+          "tower": {
+            "max_hp": 150,
+            "slots": [
+              {
+                "item": {
+                  "id": 1,
+                  "item": "hunters_tome"
+                },
+                "kind": "burn",
+                "value": 4
+              }
+            ]
+          },
+          "type": "tower"
+        },
+        "player": {
+          "level": 4,
+          "max_hp": 150,
+          "perks": [
+            "perk4",
+            "perk6"
+          ],
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club",
+                "star": 1
+              },
+              "kind": "poison"
+            },
+            {
+              "item": {
+                "id": 2,
+                "item": "amethyst_bow",
+                "stats": {
+                  "crit": 50
+                }
+              }
+            }
+          ],
+          "start_shield": 10
+        }
+      }
+    },
+    "result": {
+      "events": [
+        {
+          "cast": 0,
+          "item": 1,
+          "side": "opponent",
+          "start_of_combat": false,
+          "tick": 174,
+          "type": "triggered"
+        },
+        {
+          "absorbed": 10.0,
+          "crit": false,
+          "damage": 25.0,
+          "item": 1,
+          "side": "opponent",
+          "target": "player",
+          "tick": 174,
+          "type": "hit"
+        },
+        {
+          "debuff": "burn",
+          "item": 1,
+          "side": "opponent",
+          "stacks": 4.0,
+          "target": "player",
+          "tick": 174,
+          "type": "debuff_applied"
+        },
+        {
+          "cast": 0,
+          "item": 1,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 192,
+          "type": "triggered"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": false,
+          "damage": 50.0,
+          "item": 1,
+          "side": "player",
+          "target": "opponent",
+          "tick": 192,
+          "type": "hit"
+        },
+        {
+          "debuff": "poison",
+          "item": 1,
+          "side": "player",
+          "stacks": 3.0,
+          "target": "opponent",
+          "tick": 192,
+          "type": "debuff_applied"
+        },
+        {
+          "damage": 4.0,
+          "debuff": "burn",
+          "stacks": 3.0,
+          "target": "player",
+          "tick": 204,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 3.0,
+          "debuff": "burn",
+          "stacks": 2.0,
+          "target": "player",
+          "tick": 234,
+          "type": "debuff_damage"
+        },
+        {
+          "casts": 2,
+          "item": 2,
+          "side": "player",
+          "tick": 234,
+          "type": "multicast"
+        },
+        {
+          "cast": 0,
+          "item": 2,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 234,
+          "type": "triggered"
+        },
+        {
+          "item": 2,
+          "projectile": 1,
+          "side": "player",
+          "target": "opponent",
+          "tick": 234,
+          "type": "projectile_launched"
+        },
+        {
+          "cast": 1,
+          "item": 2,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 240,
+          "type": "triggered"
+        },
+        {
+          "item": 2,
+          "projectile": 2,
+          "side": "player",
+          "target": "opponent",
+          "tick": 240,
+          "type": "projectile_launched"
+        },
+        {
+          "debuff": "bleed",
+          "item": 2,
+          "side": "player",
+          "stacks": 1.0,
+          "target": "opponent",
+          "tick": 250,
+          "type": "debuff_applied"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": false,
+          "damage": 9.0,
+          "item": 2,
+          "projectile": 1,
+          "side": "opponent",
+          "target": "opponent",
+          "tick": 250,
+          "type": "projectile_hit"
+        },
+        {
+          "damage": 3.0,
+          "debuff": "poison",
+          "stacks": 3.0,
+          "target": "opponent",
+          "tick": 252,
+          "type": "debuff_damage"
+        },
+        {
+          "debuff": "bleed",
+          "item": 2,
+          "side": "player",
+          "stacks": 1.0,
+          "target": "opponent",
+          "tick": 256,
+          "type": "debuff_applied"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": true,
+          "damage": 18.0,
+          "item": 2,
+          "projectile": 2,
+          "side": "opponent",
+          "target": "opponent",
+          "tick": 256,
+          "type": "projectile_hit"
+        },
+        {
+          "damage": 2.0,
+          "debuff": "burn",
+          "stacks": 1.0,
+          "target": "player",
+          "tick": 264,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 1.0,
+          "debuff": "burn",
+          "stacks": 0.0,
+          "target": "player",
+          "tick": 294,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 3.0,
+          "debuff": "poison",
+          "stacks": 3.0,
+          "target": "opponent",
+          "tick": 312,
+          "type": "debuff_damage"
+        },
+        {
+          "cast": 0,
+          "item": 1,
+          "side": "opponent",
+          "start_of_combat": false,
+          "tick": 348,
+          "type": "triggered"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": false,
+          "damage": 26.0,
+          "item": 1,
+          "side": "opponent",
+          "target": "player",
+          "tick": 348,
+          "type": "hit"
+        },
+        {
+          "debuff": "burn",
+          "item": 1,
+          "side": "opponent",
+          "stacks": 4.0,
+          "target": "player",
+          "tick": 348,
+          "type": "debuff_applied"
+        },
+        {
+          "damage": 3.0,
+          "debuff": "poison",
+          "stacks": 3.0,
+          "target": "opponent",
+          "tick": 372,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 4.0,
+          "debuff": "burn",
+          "stacks": 3.0,
+          "target": "player",
+          "tick": 378,
+          "type": "debuff_damage"
+        },
+        {
+          "cast": 0,
+          "item": 1,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 384,
+          "type": "triggered"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": false,
+          "damage": 52.0,
+          "item": 1,
+          "side": "player",
+          "target": "opponent",
+          "tick": 384,
+          "type": "hit"
+        },
+        {
+          "debuff": "poison",
+          "item": 1,
+          "side": "player",
+          "stacks": 3.0,
+          "target": "opponent",
+          "tick": 384,
+          "type": "debuff_applied"
+        },
+        {
+          "damage": 3.0,
+          "debuff": "burn",
+          "stacks": 2.0,
+          "target": "player",
+          "tick": 408,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 6.0,
+          "debuff": "poison",
+          "stacks": 6.0,
+          "target": "opponent",
+          "tick": 432,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 2.0,
+          "debuff": "burn",
+          "stacks": 1.0,
+          "target": "player",
+          "tick": 438,
+          "type": "debuff_damage"
+        },
+        {
+          "damage": 1.0,
+          "debuff": "burn",
+          "stacks": 0.0,
+          "target": "player",
+          "tick": 468,
+          "type": "debuff_damage"
+        },
+        {
+          "casts": 2,
+          "item": 2,
+          "side": "player",
+          "tick": 468,
+          "type": "multicast"
+        },
+        {
+          "cast": 0,
+          "item": 2,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 468,
+          "type": "triggered"
+        },
+        {
+          "item": 2,
+          "projectile": 3,
+          "side": "player",
+          "target": "opponent",
+          "tick": 468,
+          "type": "projectile_launched"
+        },
+        {
+          "cast": 1,
+          "item": 2,
+          "side": "player",
+          "start_of_combat": false,
+          "tick": 474,
+          "type": "triggered"
+        },
+        {
+          "item": 2,
+          "projectile": 4,
+          "side": "player",
+          "target": "opponent",
+          "tick": 474,
+          "type": "projectile_launched"
+        },
+        {
+          "debuff": "bleed",
+          "item": 2,
+          "side": "player",
+          "stacks": 1.0,
+          "target": "opponent",
+          "tick": 485,
+          "type": "debuff_applied"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": true,
+          "damage": 19.0,
+          "item": 2,
+          "projectile": 3,
+          "side": "opponent",
+          "target": "opponent",
+          "tick": 485,
+          "type": "projectile_hit"
+        },
+        {
+          "debuff": "bleed",
+          "item": 2,
+          "side": "player",
+          "stacks": 1.0,
+          "target": "opponent",
+          "tick": 485,
+          "type": "debuff_applied"
+        },
+        {
+          "absorbed": 0.0,
+          "crit": true,
+          "damage": 20.0,
+          "item": 2,
+          "projectile": 4,
+          "side": "opponent",
+          "target": "opponent",
+          "tick": 485,
+          "type": "projectile_hit"
+        },
+        {
+          "defeated": "opponent",
+          "tick": 485,
+          "type": "ended"
+        }
+      ],
+      "opponent": {
+        "damage": 71.0,
+        "gold_gain": 0.0,
+        "hp": -13.0,
+        "items": [
+          {
+            "damage": {
+              "bleed": 0.0,
+              "burn": 20.0,
+              "direct": 51.0,
+              "poison": 0.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 2.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 1,
+            "item": "hunters_tome"
+          }
+        ],
+        "max_hp_gain": 0.0,
+        "shield": 0.0,
+        "shock_damage_gain": 0.0
+      },
+      "player": {
+        "damage": 183.0,
+        "gold_gain": 0.0,
+        "hp": 89.0,
+        "items": [
+          {
+            "damage": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "direct": 100.0,
+              "poison": 15.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 0.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 1,
+            "item": "bone_club"
+          },
+          {
+            "damage": {
+              "bleed": 12.0,
+              "burn": 0.0,
+              "direct": 56.0,
+              "poison": 0.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 0.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 2,
+            "item": "amethyst_bow"
+          }
+        ],
+        "max_hp_gain": 0.0,
+        "shield": 0.0,
+        "shock_damage_gain": 0.0
+      },
+      "ticks": 485,
+      "tie_breaker": false,
+      "vitals": [
+        {
+          "opponent": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 150.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 150.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 10.0,
+            "shock": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "opponent": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 150.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 4.0,
+            "hp": 135.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 174
+        },
+        {
+          "opponent": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 100.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 4.0,
+            "hp": 135.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 192
+        },
+        {
+          "opponent": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 100.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 3.0,
+            "hp": 131.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 204
+        },
+        {
+          "opponent": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 100.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 128.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 234
+        },
+        {
+          "opponent": {
+            "bleed": 1.0,
+            "burn": 0.0,
+            "hp": 91.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 128.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 250
+        },
+        {
+          "opponent": {
+            "bleed": 1.0,
+            "burn": 0.0,
+            "hp": 88.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 128.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 252
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 70.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 128.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 256
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 70.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 1.0,
+            "hp": 126.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 264
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 70.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 125.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 294
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 67.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 125.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 312
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 67.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 4.0,
+            "hp": 99.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 348
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 64.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 4.0,
+            "hp": 99.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 372
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 64.0,
+            "max_hp": 150.0,
+            "poison": 3.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 3.0,
+            "hp": 95.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 378
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 12.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 3.0,
+            "hp": 95.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 384
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 12.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 92.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 408
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 6.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 2.0,
+            "hp": 92.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 432
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 6.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 1.0,
+            "hp": 90.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 438
+        },
+        {
+          "opponent": {
+            "bleed": 2.0,
+            "burn": 0.0,
+            "hp": 6.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 89.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 468
+        },
+        {
+          "opponent": {
+            "bleed": 4.0,
+            "burn": 0.0,
+            "hp": -13.0,
+            "max_hp": 150.0,
+            "poison": 6.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "player": {
+            "bleed": 0.0,
+            "burn": 0.0,
+            "hp": 89.0,
+            "max_hp": 150.0,
+            "poison": 0.0,
+            "shield": 0.0,
+            "shock": 0.0
+          },
+          "tick": 485
+        }
+      ],
+      "winner": "player"
+    }
+  },
+  {
+    "entry": "batch",
+    "request": {
+      "block": {
+        "count": 3,
+        "offset": 0,
+        "seed": 7
+      },
+      "setup": {
+        "day": 5,
+        "opponent": {
+          "tower": {
+            "max_hp": 150,
+            "slots": [
+              {
+                "item": {
+                  "id": 1,
+                  "item": "hunters_tome"
+                },
+                "kind": "burn",
+                "value": 4
+              }
+            ]
+          },
+          "type": "tower"
+        },
+        "player": {
+          "level": 4,
+          "max_hp": 150,
+          "perks": [
+            "perk4",
+            "perk6"
+          ],
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club",
+                "star": 1
+              },
+              "kind": "poison"
+            },
+            {
+              "item": {
+                "id": 2,
+                "item": "amethyst_bow",
+                "stats": {
+                  "crit": 50
+                }
+              }
+            }
+          ],
+          "start_shield": 10
+        }
+      }
+    },
+    "result": {
+      "draws": 0,
+      "fights": 3,
+      "losses": 0,
+      "opponent": {
+        "damage": 210.0,
+        "gold_gain": 0.0,
+        "hp_left": 0.0,
+        "items": [
+          {
+            "damage": {
+              "bleed": 0.0,
+              "burn": 57.0,
+              "direct": 153.0,
+              "poison": 0.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 6.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 1,
+            "item": "hunters_tome"
+          }
+        ],
+        "max_hp_gain": 0.0,
+        "overkill": 20.0,
+        "shield": 0.0,
+        "shock_damage_gain": 0.0
+      },
+      "player": {
+        "damage": 502.0,
+        "gold_gain": 0.0,
+        "hp_left": 270.0,
+        "items": [
+          {
+            "damage": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "direct": 300.0,
+              "poison": 45.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 0.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 1,
+            "item": "bone_club"
+          },
+          {
+            "damage": {
+              "bleed": 29.0,
+              "burn": 0.0,
+              "direct": 128.0,
+              "poison": 0.0,
+              "shock": 0.0
+            },
+            "gains": {
+              "bleed": 0.0,
+              "burn": 0.0,
+              "cooldown": 0.0,
+              "crit": 0.0,
+              "damage": 0.0,
+              "heal": 0.0,
+              "multicast": 0.0,
+              "poison": 0.0,
+              "shield": 0.0,
+              "shock": 0.0
+            },
+            "id": 2,
+            "item": "amethyst_bow"
+          }
+        ],
+        "max_hp_gain": 0.0,
+        "overkill": 0.0,
+        "shield": 0.0,
+        "shock_damage_gain": 0.0
+      },
+      "samples": [
+        {
+          "index": 0,
+          "opponent": {
+            "damage": 71.0,
+            "hp": -13.0,
+            "shield": 0.0
+          },
+          "player": {
+            "damage": 183.0,
+            "hp": 89.0,
+            "shield": 0.0
+          },
+          "ticks": 485,
+          "winner": "player"
+        },
+        {
+          "index": 1,
+          "opponent": {
+            "damage": 71.0,
+            "hp": -5.0,
+            "shield": 0.0
+          },
+          "player": {
+            "damage": 167.0,
+            "hp": 89.0,
+            "shield": 0.0
+          },
+          "ticks": 483,
+          "winner": "player"
+        },
+        {
+          "index": 2,
+          "opponent": {
+            "damage": 68.0,
+            "hp": -2.0,
+            "shield": 0.0
+          },
+          "player": {
+            "damage": 152.0,
+            "hp": 92.0,
+            "shield": 0.0
+          },
+          "ticks": 432,
+          "winner": "player"
+        }
+      ],
+      "ticks": 1400,
+      "wins": 3
+    }
+  },
+  {
+    "entry": "support",
+    "request": {
+      "setup": {
+        "day": 5,
+        "opponent": {
+          "tower": {
+            "max_hp": 150,
+            "slots": [
+              {
+                "item": {
+                  "id": 1,
+                  "item": "hunters_tome"
+                },
+                "kind": "burn",
+                "value": 4
+              }
+            ]
+          },
+          "type": "tower"
+        },
+        "player": {
+          "level": 4,
+          "max_hp": 150,
+          "perks": [
+            "perk4",
+            "perk6"
+          ],
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club",
+                "star": 1
+              },
+              "kind": "poison"
+            },
+            {
+              "item": {
+                "id": 2,
+                "item": "amethyst_bow",
+                "stats": {
+                  "crit": 50
+                }
+              }
+            }
+          ],
+          "start_shield": 10
+        }
+      }
+    },
+    "result": {
+      "complete": true,
+      "notes": [
+        {
+          "coverage": "unconfirmed",
+          "part": {
+            "id": 1,
+            "item": "bone_club",
+            "slot": 0,
+            "star": 1,
+            "type": "item"
+          },
+          "side": "player"
+        }
+      ]
+    }
+  }
+]

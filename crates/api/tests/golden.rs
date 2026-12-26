@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{LOOT, SHOP, run, version};
+use common::{FIGHT, LOOT, PLACER, SHOP, run, version};
 use oakentower_api::health;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -91,5 +91,59 @@ fn health() {
     check(
         "health",
         &json!([{"entry": "table", "request": table, "result": result}]),
+    );
+}
+
+#[test]
+fn fight() {
+    let setup = json!({
+        "day": 5,
+        "player": {
+            "max_hp": 150, "start_shield": 10, "level": 4, "perks": ["perk4", "perk6"],
+            "slots": [
+                {"kind": "poison", "item": {"id": 1, "item": "bone_club", "star": 1}},
+                {"item": {"id": 2, "item": "amethyst_bow", "stats": {"crit": 50}}},
+            ],
+        },
+        "opponent": {"type": "tower", "tower": {
+            "max_hp": 150,
+            "slots": [{"kind": "burn", "value": 4, "item": {"id": 1, "item": "hunters_tome"}}],
+        }},
+    });
+    let trace = json!({"setup": setup, "random": {"from": "seed", "seed": 7}});
+    let trace_result = run(&trace, |r| FIGHT.run(r)).unwrap();
+    let batch = json!({"setup": setup, "block": {"seed": 7, "offset": 0, "count": 3}});
+    let tally = run(&batch, |r| FIGHT.batch(r)).unwrap();
+    let support = json!({"setup": setup});
+    let support_result = run(&support, |r| FIGHT.support(r)).unwrap();
+    check(
+        "fight",
+        &json!([
+            {"entry": "run", "request": trace, "result": trace_result},
+            {"entry": "batch", "request": batch, "result": tally},
+            {"entry": "support", "request": support, "result": support_result},
+        ]),
+    );
+}
+
+#[test]
+fn placement() {
+    let setup = json!({
+        "day": 5,
+        "tower": {
+            "max_hp": 1000,
+            "slots": [{"item": {"id": 1, "item": "bone_club"}}, {"kind": "damage"}],
+        },
+    });
+    let score = json!({"setup": setup, "block": {"offset": 0, "count": 4}});
+    let scored = run(&score, |r| PLACER.score(r)).unwrap();
+    let finish = json!({"setup": setup, "candidates": scored["candidates"]});
+    let finished = run(&finish, |r| PLACER.finish(r)).unwrap();
+    check(
+        "placement",
+        &json!([
+            {"entry": "score", "request": score, "result": scored},
+            {"entry": "finish", "request": finish, "result": finished},
+        ]),
     );
 }

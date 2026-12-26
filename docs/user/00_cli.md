@@ -113,3 +113,13 @@ cargo run -p oakentower-cli --bin oaken-rs -- bundle catalog.json
 Writes the game version and all catalog collections as one JSON file, for
 programs without access to the data directory. `Catalog::from_bundle` reads it.
 See [API for websites and bots](../internals/12_api.md#catalog-without-files).
+
+## Write the rules into one file
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- rules rules.json
+```
+
+Writes shop odds, Luck per day, slot values, the support of every ability and slot, the game quirks and
+the rules of all modules as one JSON file. The same version always writes the same bytes.
+See [Static rules](../internals/12_api.md#static-rules).
