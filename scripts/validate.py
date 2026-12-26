@@ -2,12 +2,14 @@
 """Local validation gate for oakentower-rs catalog and docs.
 
 Checks JSON validity, id == directory name, pack/item cross-references,
-reward and fixture cross-references, top-level data/ allowlist, relative markdown links,
+reward, build-code and fixture cross-references, top-level data/ allowlist, relative markdown links,
 em-dash bans, and literal game version placement.
 """
+import base64
 import json
 import re
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +31,7 @@ SUBDIR_COLLECTIONS = [
     "tags",
 ]
 REQUIRED_DATA_DIRS = set(SUBDIR_COLLECTIONS) | {
+    "build-code-names",
     "build-codes",
     "fixtures",
     "locales",
@@ -394,6 +397,70 @@ def check_rewards(records: dict[str, dict]) -> list[str]:
     return errors
 
 
+def decode_build_code(code: str) -> dict:
+    raw = zlib.decompress(base64.b64decode(code[::-1], validate=True))
+    fields = json.loads(raw.partition(b"\0")[0])
+    return {key: json.loads(value) for key, value in fields.items()}
+
+
+def check_build_codes(records: dict[str, dict]) -> list[str]:
+    errors = []
+    names_file = DATA / "build-code-names" / "names.json"
+    try:
+        names = json.loads(names_file.read_text(encoding="utf-8"))
+        items, slots, choices, types = (names[key] for key in ("items", "slots", "choices", "types"))
+        after_choice = names["items_after_choice"]
+        unconfirmed = names["unconfirmed"]
+    except Exception as exc:
+        return [f"invalid {names_file.relative_to(ROOT)}: {exc!r}"]
+
+    options = [
+        option["locale_key"]
+        for encounter in records["encounters"].values()
+        for option in encounter.get("options", []) + encounter.get("blessings", [])
+    ]
+    item_records = records["items"].values()
+    known_types = {tag for item in item_records for tag in item["tags"] + item["packs"]}
+    changed = [slug for table in after_choice.values() for slug in table.values()]
+    # No code or other source shows the names of these slots.
+    named_slots = set(records["slots"]) - {"frog", "lifesteal"}
+    for label, found, expected in (
+        ("item", list(items.values()) + changed, set(records["items"])),
+        ("slot", list(slots.values()), named_slots),
+        ("choice", list(choices.values()), set(records["perks"]) | set(options)),
+        ("type", list(types.values()), known_types),
+    ):
+        if len(found) != len(set(found)):
+            errors.append(f"build-code-names: two names for the same {label}")
+        for value in sorted(set(found) ^ expected):
+            errors.append(f"build-code-names: {label} {value!r} is unknown or has no name")
+    for name in unconfirmed:
+        if name not in items and name not in choices:
+            errors.append(f"build-code-names: unconfirmed name {name!r} is not in the table")
+    for choice, table in after_choice.items():
+        if choice not in choices.values() or not set(table) <= set(items):
+            errors.append(f"build-code-names: invalid items_after_choice {choice!r}")
+
+    for path in sorted((DATA / "build-codes").glob("*.json")):
+        try:
+            codes = [decode_build_code(code) for code in json.loads(path.read_text(encoding="utf-8"))]
+        except Exception as exc:
+            errors.append(f"invalid build code in {path.relative_to(ROOT)}: {exc}")
+            continue
+        for index, code in enumerate(codes):
+            tower = [value for key, value in code.items() if key.isdigit()]
+            for table, used in (
+                (items, [item["item"] for item in tower]),
+                (types, [v for item in tower for k, v in item.items() if k.startswith("type")]),
+                (slots, code["slotBuffs"].values()),
+                (choices, code["encounters"].values()),
+            ):
+                for name in used:
+                    if name not in table:
+                        errors.append(f"{path.relative_to(ROOT)} [{index}]: unknown name {name!r}")
+    return errors
+
+
 def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> list[str]:
     errors = []
     valid_slot_kinds = set(slots) | {"normal"}
@@ -558,14 +625,8 @@ def main() -> int:
             elif col == "perks":
                 perks[entry_dir.name] = obj
 
-    # 2. Build codes: valid UTF-8 JSON
-    bc_dir = DATA / "build-codes"
-    if bc_dir.is_dir():
-        for jf in sorted(bc_dir.glob("*.json")):
-            try:
-                json.loads(jf.read_text(encoding="utf-8"))
-            except Exception as exc:
-                errors.append(f"invalid JSON {jf.relative_to(ROOT)}: {exc}")
+    # 2. Build codes and their names
+    errors.extend(check_build_codes(records))
 
     # 3. Locales: valid JSON with utf-8-sig (BOM preserved)
     loc_dir = DATA / "locales"

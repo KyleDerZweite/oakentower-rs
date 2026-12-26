@@ -9,6 +9,7 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
+oakentower-build = { path = "crates/build" }
 oakentower-catalog = { path = "crates/catalog" }
 oakentower-combat = { path = "crates/combat" }
 oakentower-environment = { path = "crates/environment" }
