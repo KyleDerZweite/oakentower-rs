@@ -31,14 +31,7 @@ impl Shop {
         reads: &mut TypeReads,
         mut frozen: Vec<ProductRef>,
     ) -> Result<Self, ShopError> {
-        let cheaper = f64::from(u8::from(ctx.modifiers.cheaper_rerolls));
-        let mut shop = Self {
-            offers: Vec::new(),
-            frozen: Vec::new(),
-            reroll_price: BASE_REROLL_PRICE - cheaper,
-            rerolls: 0,
-            paid_rerolls: 0,
-        };
+        let mut shop = Self::empty(ctx);
         let flash_sale = ctx.modifiers.flash_sale;
         let repeated = if shop.repeats_one_item(ctx) {
             // The repeated item also takes the places of frozen offers.
@@ -59,6 +52,18 @@ impl Shop {
         let created = create_offers(rng, ctx, reads, stock, rest, flash_sale)?;
         shop.offers.extend(created);
         Ok(shop)
+    }
+
+    /// The shop of a new day before its first offer.
+    pub(crate) fn empty(ctx: &ShopContext) -> Self {
+        let cheaper = f64::from(u8::from(ctx.modifiers.cheaper_rerolls));
+        Self {
+            offers: Vec::new(),
+            frozen: Vec::new(),
+            reroll_price: BASE_REROLL_PRICE - cheaper,
+            rerolls: 0,
+            paid_rerolls: 0,
+        }
     }
 
     pub fn offers(&self) -> &[Offer] {

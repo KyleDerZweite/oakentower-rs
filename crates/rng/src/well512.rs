@@ -58,6 +58,16 @@ impl Well512 {
         out
     }
 
+    /// The words starting at the cursor.
+    pub(crate) fn state(&self) -> [u32; 16] {
+        std::array::from_fn(|i| self.words[(self.cursor + i) & 15])
+    }
+
+    pub(crate) fn from_state(state: &[u32; 16], cursor: usize) -> Self {
+        let words = std::array::from_fn(|i| state[i.wrapping_sub(cursor) & 15]);
+        Self { words, cursor }
+    }
+
     pub fn cursor(&self) -> usize {
         self.cursor
     }

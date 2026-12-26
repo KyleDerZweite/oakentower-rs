@@ -1,6 +1,6 @@
 //! Variant and offers of a Lucky Shop.
 
-use crate::offer::{Offer, create_offer, put_on_sale, roll_one_item, roll_product};
+use crate::offer::{ItemRolls, Offer, create_offer, put_on_sale, roll_one_item, shuffled_last};
 use crate::{ShopContext, ShopError, TypeReads};
 use oakentower_catalog::LuckyShopDef;
 use oakentower_catalog::lucky_shops::{LOG_SHOP, ListDraw, LuckySale, LuckySource, ShopBuild};
@@ -55,13 +55,17 @@ fn variants(ctx: &ShopContext, keep: impl Fn(&LuckyShopDef) -> bool) -> Vec<u8> 
 
 /// Source of the products for one shop, resolved once before its first offer.
 pub(crate) enum Stock<'a> {
-    Regular,
+    Regular(ItemRolls),
     Same(ProductRef),
     Lucky(&'a LuckyShopDef),
     Build(Vec<ProductRef>),
 }
 
 impl<'a> Stock<'a> {
+    fn regular() -> Self {
+        Self::Regular(ItemRolls::default())
+    }
+
     /// Resolves the draws that happen before the offers.
     ///
     /// `repeated` is the item of Mass Production. Only the Lucky Shops 2 to 5 win over it.
@@ -72,14 +76,14 @@ impl<'a> Stock<'a> {
         mut repeated: Option<ProductRef>,
     ) -> Result<Self, ShopError> {
         let Some(shop) = shop else {
-            return Ok(repeated.map_or(Self::Regular, Self::Same));
+            return Ok(repeated.map_or_else(Self::regular, Self::Same));
         };
         if shop.number == PRESENT_SHOP {
             let item = roll_one_item(rng, ctx, false)?;
             repeated = repeated.map(|_| item);
         }
         let stock = match &shop.source {
-            LuckySource::Regular => Self::Regular,
+            LuckySource::Regular => Self::regular(),
             LuckySource::OneItem => Self::Same(roll_one_item(rng, ctx, false)?),
             LuckySource::Builds(builds) => {
                 Self::Build(resolve_build(rng, builds, ctx.modifiers.eight_offers)?)
@@ -100,13 +104,13 @@ impl<'a> Stock<'a> {
         reads: &mut TypeReads,
     ) -> Result<ProductRef, ShopError> {
         match self {
-            Self::Regular => roll_product(rng, ctx, reads),
+            Self::Regular(rolls) => rolls.roll_product(rng, ctx, reads),
             Self::Same(product) => Ok(product.clone()),
             Self::Build(entries) => entries.pop().ok_or(ShopError::EmptyPool("the build")),
             Self::Lucky(shop) => {
                 let product = lucky_product(rng, ctx, shop)?;
                 if shop.first_offer_only {
-                    *self = Self::Regular;
+                    *self = Self::regular();
                 }
                 Ok(product)
             }
@@ -145,39 +149,34 @@ fn lucky_product(
     if REPLACED_BLADE_SHOPS.contains(&shop.number) {
         rng.next_u32();
     }
-    match &shop.source {
+    let (product, pool) = match &shop.source {
         LuckySource::OwnedItems => {
             let owned = ctx.owned.iter().map(|o| ProductRef::item(&o.item));
-            shuffled_last(rng, owned.collect(), "owned items")
+            let owned: Vec<_> = owned.collect();
+            (shuffled_last(rng, &owned).cloned(), "owned items")
         }
         LuckySource::LegendaryItems => {
-            shuffled_last(rng, ctx.pools.items[3].clone(), "Legendary items")
+            let items = &ctx.pools.items[3];
+            (shuffled_last(rng, items).cloned(), "Legendary items")
         }
-        LuckySource::RandomPotions => random_potion(rng, ctx),
-        LuckySource::PackEssences => shuffled_last(rng, ctx.pools.essences.clone(), "essences"),
-        LuckySource::Listed { draw, products } => match draw {
-            ListDraw::Shuffled => shuffled_last(rng, products.clone(), "the Lucky Shop"),
-            ListDraw::Choose => draws::choose(rng, products)
-                .cloned()
-                .ok_or(ShopError::EmptyPool("the Lucky Shop")),
-            ListDraw::Single => products
-                .first()
-                .cloned()
-                .ok_or(ShopError::EmptyPool("the Lucky Shop")),
-        },
+        LuckySource::RandomPotions => return random_potion(rng, ctx),
+        LuckySource::PackEssences => {
+            let essences = &ctx.pools.essences;
+            (shuffled_last(rng, essences).cloned(), "essences")
+        }
+        LuckySource::Listed { draw, products } => {
+            let product = match draw {
+                ListDraw::Shuffled => shuffled_last(rng, products),
+                ListDraw::Choose => draws::choose(rng, products),
+                ListDraw::Single => products.first(),
+            };
+            (product.cloned(), "the Lucky Shop")
+        }
         LuckySource::Regular | LuckySource::OneItem | LuckySource::Builds(_) => {
             unreachable!("resolved before the first offer")
         }
-    }
-}
-
-fn shuffled_last(
-    rng: &mut impl Random,
-    mut products: Vec<ProductRef>,
-    pool: &'static str,
-) -> Result<ProductRef, ShopError> {
-    draws::shuffle(rng, &mut products);
-    products.pop().ok_or(ShopError::EmptyPool(pool))
+    };
+    product.ok_or(ShopError::EmptyPool(pool))
 }
 
 pub(crate) fn random_potion(
@@ -197,7 +196,9 @@ pub(crate) fn random_potion(
         },
         _ => &pools.major_potions,
     };
-    shuffled_last(rng, list.clone(), "potions")
+    shuffled_last(rng, list)
+        .cloned()
+        .ok_or(ShopError::EmptyPool("potions"))
 }
 
 /// Fills the free places of the shop, given by their index.

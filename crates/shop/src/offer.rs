@@ -2,6 +2,8 @@ use crate::{RunPools, ShopCatalog, ShopError, TypeReads, shop_odds};
 use oakentower_catalog::lucky_shops::LuckyBonus;
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::{Random, draws};
+use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 
 /// One offer of the shop.
 #[derive(Debug, Clone, PartialEq)]
@@ -67,7 +69,7 @@ impl ShopContext<'_> {
     }
 
     /// Owned items of a pack. An item with stars counts three times.
-    fn owned_of_pack(&self, pack: &str) -> Result<u32, ShopError> {
+    pub(crate) fn owned_of_pack(&self, pack: &str) -> Result<u32, ShopError> {
         let mut units = 0;
         for owned in self.owned {
             if self
@@ -82,21 +84,127 @@ impl ShopContext<'_> {
     }
 }
 
-/// Shuffled copies of the four pools, drawn in Common, Rare, Epic, Legendary order.
-pub(crate) fn shuffled_pools(rng: &mut impl Random, pools: &RunPools) -> [Vec<ProductRef>; 4] {
-    let mut shuffled = pools.items.clone();
-    for pool in &mut shuffled {
-        draws::shuffle(rng, pool);
-    }
-    shuffled
+/// Shuffles the places `0..len` into `order`, like the game shuffles a list of that length.
+pub(crate) fn shuffle_places(rng: &mut impl Random, order: &mut Vec<u16>, len: usize) {
+    order.clear();
+    order.extend(0..len as u16);
+    draws::shuffle(rng, order);
 }
 
-/// Rolls the product of an ordinary offer.
-pub(crate) fn roll_product(
+/// Last product of the shuffled list.
+pub(crate) fn shuffled_last<'a>(
     rng: &mut impl Random,
-    ctx: &ShopContext,
-    reads: &mut TypeReads,
-) -> Result<ProductRef, ShopError> {
+    products: &'a [ProductRef],
+) -> Option<&'a ProductRef> {
+    let mut order = Vec::new();
+    shuffle_places(rng, &mut order, products.len());
+    order.last().map(|place| &products[usize::from(*place)])
+}
+
+pub(crate) fn roll_rarity(rng: &mut impl Random, level: i32) -> usize {
+    let mut roll = draws::int_range(rng, 1, 100);
+    for (rarity, chance) in shop_odds(level).into_iter().enumerate() {
+        if roll <= i64::from(chance) {
+            return rarity;
+        }
+        roll -= i64::from(chance);
+    }
+    3
+}
+
+/// Item rolls of the ordinary offers of one [`ShopContext`].
+#[derive(Default)]
+pub(crate) struct ItemRolls {
+    /// Weight of every item by its place in the pool, filled when the rarity is first rolled.
+    weights: [Option<Vec<f64>>; 4],
+    orders: [Vec<u16>; 4],
+}
+
+impl ItemRolls {
+    /// Rolls the product of an ordinary offer.
+    pub(crate) fn roll_product(
+        &mut self,
+        rng: &mut impl Random,
+        ctx: &ShopContext,
+        reads: &mut TypeReads,
+    ) -> Result<ProductRef, ShopError> {
+        for (order, pool) in self.orders.iter_mut().zip(&ctx.pools.items) {
+            shuffle_places(rng, order, pool.len());
+        }
+        let rarity = roll_rarity(rng, ctx.level);
+        let place = self.pick(rng, ctx, reads, rarity)?;
+        Ok(replacement(rng, &ctx.modifiers)
+            .unwrap_or_else(|| ctx.pools.items[rarity][place].clone()))
+    }
+
+    /// Shuffles only one pool, whose words `rng` must have reached.
+    pub(crate) fn shuffle_pool(&mut self, rng: &mut impl Random, ctx: &ShopContext, rarity: usize) {
+        shuffle_places(rng, &mut self.orders[rarity], ctx.pools.items[rarity].len());
+    }
+
+    /// Picks an item of the shuffled pool and returns its place in the unshuffled one.
+    ///
+    /// From level 2 on, packs the player already owns items of are preferred.
+    pub(crate) fn pick(
+        &mut self,
+        rng: &mut impl Random,
+        ctx: &ShopContext,
+        reads: &mut TypeReads,
+        rarity: usize,
+    ) -> Result<usize, ShopError> {
+        let order = &self.orders[rarity];
+        if ctx.level < 2 {
+            let index = draws::int_up_to(rng, order.len() as i64 - 1) as usize;
+            return Ok(usize::from(order[index]));
+        }
+
+        let pool = &ctx.pools.items[rarity];
+        for place in order {
+            reads.read(rng, &pool[usize::from(*place)].id);
+        }
+        let weights = match &mut self.weights[rarity] {
+            Some(weights) => weights,
+            empty => empty.insert(item_weights(ctx, rarity)?),
+        };
+        // The order of the sums matters for their rounding.
+        let weights = order.iter().map(|place| weights[usize::from(*place)]);
+        let roll = draws::random(rng, weights.clone().sum());
+        let mut reached = 0.0;
+        let index = weights.into_iter().position(|weight| {
+            reached += weight;
+            roll < reached - 1e-5
+        });
+        Ok(usize::from(order[index.unwrap_or(order.len() - 1)]))
+    }
+}
+
+/// Weights of the items of a pool. Items of packs the player owns items of weigh more.
+fn item_weights(ctx: &ShopContext, rarity: usize) -> Result<Vec<f64>, ShopError> {
+    let pool = &ctx.pools.items[rarity];
+    let n = pool.len() as f64;
+    // Owned packs matter less the more likely the rarity is.
+    let rarity_chance = f64::from(shop_odds(ctx.level)[rarity]);
+    let damping = (1.0 - 0.5 * (rarity_chance / 100.0 - 0.4)).clamp(0.7, 1.0);
+    let full_boost = (1.7 - 1.0) * damping;
+
+    let mut owned_of_pack = BTreeMap::new();
+    let mut weight = |item| {
+        let mut owned = 0;
+        for pack in ctx.catalog.thematic_packs(item)? {
+            owned += match owned_of_pack.entry(pack) {
+                Entry::Occupied(known) => *known.get(),
+                Entry::Vacant(empty) => *empty.insert(ctx.owned_of_pack(pack)?),
+            };
+        }
+        let share = 1.0 / n * (1.0 + full_boost * (f64::from(owned.min(4)) / 4.0));
+        let share = share.min(0.999);
+        Ok(share * (n - 1.0) / (1.0 - share).max(1e-6))
+    };
+    pool.iter().map(&mut weight).collect()
+}
+
+/// Candy or present that an encounter puts in the place of the rolled item.
+pub(crate) fn replacement(rng: &mut impl Random, modifiers: &ShopModifiers) -> Option<ProductRef> {
     const PRESENTS: [&str; 14] = [
         "green_present",
         "green_present",
@@ -114,72 +222,17 @@ pub(crate) fn roll_product(
         "special_present",
     ];
 
-    let pools = shuffled_pools(rng, ctx.pools);
-    let odds = shop_odds(ctx.level);
-    let mut roll = draws::int_range(rng, 1, 100);
-    let mut rarity = 3;
-    for (index, chance) in odds.into_iter().enumerate() {
-        if roll <= i64::from(chance) {
-            rarity = index;
-            break;
-        }
-        roll -= i64::from(chance);
+    let mut product = None;
+    if modifiers.trick_or_treat && draws::int_range(rng, 1, 11) == 1 {
+        product = Some(ProductRef::new(ProductKind::Candy, "candy_blueberry_burst"));
     }
-
-    let pool = &pools[rarity];
-    let index = if ctx.level < 2 {
-        draws::int_up_to(rng, pool.len() as i64 - 1) as usize
-    } else {
-        weighted_index(rng, ctx, reads, pool, odds[rarity])?
-    };
-    let mut product = pool[index].clone();
-
-    if ctx.modifiers.trick_or_treat && draws::int_range(rng, 1, 11) == 1 {
-        product = ProductRef::new(ProductKind::Candy, "candy_blueberry_burst");
-    }
-    if ctx.modifiers.presents
+    if modifiers.presents
         && draws::int_range(rng, 1, 14) == 1
         && let Some(present) = draws::choose(rng, &PRESENTS)
     {
-        product = ProductRef::new(ProductKind::Present, *present);
+        product = Some(ProductRef::new(ProductKind::Present, *present));
     }
-    Ok(product)
-}
-
-/// Picks an item of the pool, preferring packs the player already owns items of.
-fn weighted_index(
-    rng: &mut impl Random,
-    ctx: &ShopContext,
-    reads: &mut TypeReads,
-    pool: &[ProductRef],
-    rarity_chance: u8,
-) -> Result<usize, ShopError> {
-    let n = pool.len() as f64;
-    // Owned packs matter less the more likely the rarity is.
-    let damping = (1.0 - 0.5 * (f64::from(rarity_chance) / 100.0 - 0.4)).clamp(0.7, 1.0);
-    let full_boost = (1.7 - 1.0) * damping;
-
-    let mut weights = Vec::with_capacity(pool.len());
-    for item in pool {
-        reads.read(rng, &item.id);
-        let mut owned = 0;
-        for pack in ctx.catalog.thematic_packs(item)? {
-            owned += ctx.owned_of_pack(pack)?;
-        }
-        let share = 1.0 / n * (1.0 + full_boost * (f64::from(owned.min(4)) / 4.0));
-        let share = share.min(0.999);
-        weights.push(share * (n - 1.0) / (1.0 - share).max(1e-6));
-    }
-
-    let roll = draws::random(rng, weights.iter().sum());
-    let mut reached = 0.0;
-    for (index, weight) in weights.iter().enumerate() {
-        reached += weight;
-        if roll < reached - 1e-5 {
-            return Ok(index);
-        }
-    }
-    Ok(pool.len() - 1)
+    product
 }
 
 /// The one item that fills a whole shop.
@@ -190,7 +243,11 @@ pub(crate) fn roll_one_item(
     ctx: &ShopContext,
     by_level: bool,
 ) -> Result<ProductRef, ShopError> {
-    let mut pools = shuffled_pools(rng, ctx.pools);
+    let last = ctx
+        .pools
+        .items
+        .each_ref()
+        .map(|pool| shuffled_last(rng, pool));
     let mut rarity = draws::int_range(rng, 1, 4) as usize - 1;
     if by_level {
         let roll = draws::random(rng, 100.0);
@@ -204,8 +261,8 @@ pub(crate) fn roll_one_item(
             }
         }
     }
-    pools[rarity]
-        .pop()
+    last[rarity]
+        .cloned()
         .ok_or(ShopError::EmptyPool("the rolled rarity"))
 }
 
@@ -218,11 +275,7 @@ pub(crate) fn create_offer(
     flash_sale: bool,
 ) -> Result<Offer, ShopError> {
     let price = ctx.catalog.product(&product)?.price;
-    // Phase and speed of the hover animation surround the Salesman roll.
-    draws::random(rng, std::f64::consts::TAU);
-    let salesman = ctx.modifiers.salesman && draws::single_word_below(rng, 4) == 3;
-    draws::int_range(rng, 10, 60);
-
+    let salesman = salesman_sale(rng, &ctx.modifiers);
     let mut offer = Offer {
         index,
         product,
@@ -237,6 +290,14 @@ pub(crate) fn create_offer(
         put_on_sale(&mut offer);
     }
     Ok(offer)
+}
+
+/// Draws of every created offer: phase and speed of the hover animation surround the Salesman roll.
+pub(crate) fn salesman_sale(rng: &mut impl Random, modifiers: &ShopModifiers) -> bool {
+    draws::random(rng, std::f64::consts::TAU);
+    let sale = modifiers.salesman && draws::single_word_below(rng, 4) == 3;
+    draws::int_range(rng, 10, 60);
+    sale
 }
 
 /// Halves the price once. Halves are rounded to the even neighbor.

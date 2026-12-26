@@ -14,6 +14,8 @@ and encounters. The caller keeps the random stream, a `TypeReads` and the `Rerol
 - `Shop::reroll_price` and `Shop::reroll` price and replace the offers.
 - `Shop::set_frozen` freezes an offer. Pass `Shop::frozen` to the next `Shop::open_day`.
 - `Shop::buy` removes an offer. Its `price` is what the player pays for all its `copies`.
+- `ShopSearch` counts the shops until enough copies of a product were offered. See
+  [Batch search](#batch-search).
 - `PotionShop::open` creates the [potion shop](#potion-shop) of Granny's encounter.
 
 Gold, experience and inventory belong to the caller. [`oakentower-run`](11_run_loop.md) does
@@ -138,6 +140,44 @@ waits. A purchase, a sale and moving an item add words for their animations.
 
 These draws decide only one thing: `roll6` picks its three free offers a moment after the last offer.
 The crate draws them right away. The chances are the same, but a restored state gives other free offers.
+
+## Batch search
+
+`ShopSearch::new` takes a `ShopContext` and a `SearchGoal`: product, copies, rerolls per day, Luck and a
+limit of shops. `ShopSearch::run` returns the number of shops for each sample, or `None` if the limit
+came first. Each day starts with a free shop without Luck, then the rerolls follow.
+
+The caller passes one WELL512 stream per sample. Samples do not affect each other, so callers can split
+them into blocks, for example over several workers, and get the same results. The streams must be
+independent. `Well512::seeded` is not suited for large batches, because it has only 65,536 streams.
+
+The context stays the same during a search: the day does not advance, found copies do not count as
+owned, gold is ignored and there are no reroll credits.
+
+The search is exact. With the same random state, it sees the same offers as `Shop::open_day` and
+`Shop::reroll`. It is faster for two reasons:
+
+- The four shuffles take 16 words per item, so their total is known in advance. `Jump` skips a fixed
+  number of WELL512 words in one step, because each later state is a linear function of the earlier one.
+- The rarity roll comes after the shuffles. Only if that rarity contains the product, a second jump goes
+  back to the shuffle of its pool, and only this pool is shuffled.
+
+There is no approximate mode, because the exact search is fast enough. These times are from one core of
+a laptop with eight packs, three owned items and 5 percent Luck. "To the limit" means 1,000 samples of
+100 shops each:
+
+| Work | Native | WebAssembly | WebAssembly with SIMD |
+| --- | ---: | ---: | ---: |
+| One reroll with `Shop::reroll` | 56 to 78 µs | 69 to 89 µs | 72 to 92 µs |
+| Search to the limit | 0.3 to 1.4 s | 1.1 to 2.4 s | 0.7 to 1.9 s |
+| Search for one copy, 1,000 samples | not measured | 0.1 to 0.5 s | 0.1 to 0.3 s |
+
+`ShopSearch::new` takes about 5 to 10 ms, so reuse it for all blocks. The
+[benchmark](../../crates/shop/examples/shop_speed.rs) measures the native times:
+
+```sh
+cargo run --release -p oakentower-shop --example shop_speed
+```
 
 ## Evidence
 

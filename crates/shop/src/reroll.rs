@@ -55,6 +55,19 @@ impl Shop {
         credits: &mut RerollCredits,
         luck: u32,
     ) -> Result<RerollResult, ShopError> {
+        let (result, repeated) = self.begin_reroll(rng, ctx, credits, luck)?;
+        self.restock(rng, ctx, reads, result.lucky_shop, repeated)?;
+        Ok(result)
+    }
+
+    /// Everything of a reroll before its offers, with the item of Mass Production if it applies.
+    pub(crate) fn begin_reroll(
+        &mut self,
+        rng: &mut impl Random,
+        ctx: &ShopContext,
+        credits: &mut RerollCredits,
+        luck: u32,
+    ) -> Result<(RerollResult, Option<ProductRef>), ShopError> {
         let paid = self.reroll_price(credits);
         coin_effect(rng);
 
@@ -92,17 +105,15 @@ impl Shop {
             None
         };
 
-        self.restock(rng, ctx, reads, number, repeated)?;
-        Ok(RerollResult {
+        let result = RerollResult {
             paid,
             lucky_shop: number,
-        })
+        };
+        Ok((result, repeated))
     }
-}
 
-impl Shop {
     /// Fills the free places, with the offers of a Lucky Shop if one is given.
-    fn restock(
+    pub(crate) fn restock(
         &mut self,
         rng: &mut impl Random,
         ctx: &ShopContext,
