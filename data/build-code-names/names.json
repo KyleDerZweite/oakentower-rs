@@ -373,16 +373,6 @@
     "spr_typeWitch": "Witch"
   },
   "unconfirmed": [
-    "obj_bock",
-    "spr_blessing",
-    "spr_chests",
-    "spr_darkSide",
-    "spr_goodSide",
-    "spr_loot",
-    "spr_mirrorElixir",
-    "spr_reviveXp",
-    "spr_shadyDeal",
-    "spr_strongestPotion",
-    "spr_value"
+    "obj_bock"
   ]
 }

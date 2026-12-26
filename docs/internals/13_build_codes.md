@@ -90,8 +90,9 @@ list of the name table are carried over with a warning.
 
 ## How well this is confirmed
 
-143 of the 171 stored codes were generated from recorded boards. They say nothing
-about the game. The following comes from the 28 codes copied from the game.
+143 of the 171 stored codes were generated from recorded boards by an earlier
+encoder. The game accepted them, but they do not show how the game
+writes codes. The following comes from the 28 codes copied from the game.
 
 Confirmed by copied codes and recorded fights:
 
@@ -109,6 +110,7 @@ Not confirmed:
 - Values of `rotation` other than 0. No copied code contains one.
 - Fixed bonuses of the other slot kinds. Generated codes show plain stats too.
 - What the blessings of King Midas look like in a code.
-- Whether the game accepts codes from `encode`. The text of copied codes comes
-  out the same except for the profile, the date and values the game writes as
-  `1.00`.
+- Whether the game accepts codes from `encode`. They have the same format as the
+  generated codes above but were not tried in the game. The text of copied codes
+  comes out the same except for the profile, the date and values the game writes
+  as `1.00`.
