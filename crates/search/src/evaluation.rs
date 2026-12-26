@@ -8,7 +8,7 @@ use oakentower_records::{
     RecordedStats, SlotSnapshot,
 };
 
-use crate::build::{Board, SearchError};
+use crate::build::{Board, PlacedItem, SearchError};
 use crate::candidate::Layout;
 use crate::optimizer::SearchConfig;
 
@@ -149,35 +149,44 @@ fn simulate(
     })
 }
 
+fn further_stats(item: &PlacedItem) -> impl Iterator<Item = (&str, f64)> {
+    let tags = item.further_stats.iter();
+    tags.map(|tag| (tag.key.as_str(), tag.value))
+}
+
 fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32) -> InitialState {
     let mut items: Vec<ItemSnapshot> = board
         .items
         .iter()
         .zip(layout)
         .zip(stats)
-        .map(|((item, &(slot, rotation)), stats)| ItemSnapshot {
-            instance_id: item.id,
-            slug: item.slug.clone(),
-            slot_index: u16::from(slot),
-            tier: item.star + 1,
-            cooldown: stats.cooldown,
-            base_cooldown: stats.cooldown,
-            damage: stats.damage,
-            crit_percent: stats.crit,
-            rotation: rotation.into(),
-            stats: RecordedStats {
-                shield: Observed::Observed(stats.shield),
-                heal: Observed::Observed(stats.heal),
-                bleed: Observed::Observed(stats.bleed),
-                burn: Observed::Observed(stats.burn),
-                poison: Observed::Observed(stats.poison),
-                shock: Observed::Observed(stats.shock),
-                multicast: Observed::Observed(stats.multicast),
-                lifesteal: Observed::Observed(stats.lifesteal),
-                charges: stats.charges.into(),
-                ..RecordedStats::default()
-            },
-            ..ItemSnapshot::default()
+        .map(|((item, &(slot, rotation)), stats)| {
+            ItemSnapshot {
+                instance_id: item.id,
+                slug: item.slug.clone(),
+                slot_index: u16::from(slot),
+                tier: item.star + 1,
+                cooldown: stats.cooldown,
+                base_cooldown: stats.cooldown,
+                damage: stats.damage,
+                crit_percent: stats.crit,
+                rotation: rotation.into(),
+                granted_tags: Observed::Observed(item.granted_types.clone()),
+                stats: RecordedStats {
+                    shield: Observed::Observed(stats.shield),
+                    heal: Observed::Observed(stats.heal),
+                    bleed: Observed::Observed(stats.bleed),
+                    burn: Observed::Observed(stats.burn),
+                    poison: Observed::Observed(stats.poison),
+                    shock: Observed::Observed(stats.shock),
+                    multicast: Observed::Observed(stats.multicast),
+                    lifesteal: Observed::Observed(stats.lifesteal),
+                    charges: stats.charges.into(),
+                    ..RecordedStats::default()
+                },
+                ..ItemSnapshot::default()
+            }
+            .with_stats(further_stats(item))
         })
         .collect();
     // Items without a known activation priority act in slot order.
@@ -191,9 +200,10 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
         ..BoardSnapshot::default()
     };
     let slots = (0..SLOT_COUNT)
-        .zip(&board.slots)
-        .map(|(index, kind)| SlotSnapshot {
+        .zip(board.slots.iter().zip(board.slot_stats))
+        .map(|(index, (kind, stat))| SlotSnapshot {
             index,
+            stat: stat.into(),
             slot_kind: Observed::Observed(kind.as_slug().to_owned()),
             ..SlotSnapshot::default()
         })
@@ -203,13 +213,17 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
         speedup: 1,
         day: Observed::Observed(board.day),
         encounter_kind: Observed::Unavailable,
-        packs: Observed::Unavailable,
+        packs: (!board.packs.is_empty())
+            .then(|| board.packs.clone())
+            .into(),
         frame_times: Vec::new(),
         prng: PrngSnapshot {
             saved_seed: Observed::Observed(seed),
             ..PrngSnapshot::default()
         },
         player: BoardSnapshot {
+            level: board.level.into(),
+            shock_damage: board.shock_damage.into(),
             encounters: Observed::Observed(board.perks.iter().map(EncounterChoice::new).collect()),
             ..tower(TOWER_HP, slots, items)
         },

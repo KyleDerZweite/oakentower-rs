@@ -14,13 +14,13 @@
 //!         "2": {"cooldown": 3.0, "damage": 80}, "3": {"cooldown": 3.0, "damage": 160}
 //!     }
 //! }"#]).unwrap();
-//! let mut slots = std::array::from_fn(|_| SlotKind::Normal);
+//! let mut slots: [SlotKind; 6] = Default::default();
 //! slots[3] = SlotKind::Multicast;
 //! let board = Board {
 //!     day: 5,
 //!     slots,
 //!     items: vec![PlacedItem::from_catalog(1, "bone_club", 0, 0, &catalog).unwrap()],
-//!     perks: vec![],
+//!     ..Board::default()
 //! };
 //! let report = optimize(&board, &catalog, &SearchConfig::default()).unwrap();
 //! assert_eq!(report.best.items[0].slot, 3);
@@ -33,4 +33,6 @@ mod optimizer;
 
 pub use build::{Board, PlacedItem, SearchError, Warning};
 pub use evaluation::Score;
-pub use optimizer::{Evaluation, Placement, Report, SearchConfig, evaluate, optimize};
+pub use optimizer::{
+    Candidate, Evaluation, Placement, Report, Search, SearchConfig, evaluate, optimize,
+};

@@ -13,6 +13,8 @@ fn interchangeable(a: &PlacedItem, b: &PlacedItem, can_rotate: bool) -> bool {
     a.slug == b.slug
         && a.star == b.star
         && a.stats == b.stats
+        && a.granted_types == b.granted_types
+        && a.further_stats == b.further_stats
         && (can_rotate || facing(a) == facing(b))
 }
 
@@ -143,25 +145,21 @@ fn canonical(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use oakentower_model::{ItemStats, SlotKind};
     use std::collections::HashSet;
 
     fn board(slugs: &[&str]) -> Board {
         Board {
             day: 1,
-            slots: std::array::from_fn(|_| SlotKind::Normal),
             items: (0u8..)
                 .zip(slugs)
                 .map(|(slot, slug)| PlacedItem {
                     id: u64::from(slot),
                     slug: (*slug).to_owned(),
-                    star: 0,
                     slot,
-                    rotation: None,
-                    stats: ItemStats::default(),
+                    ..PlacedItem::default()
                 })
                 .collect(),
-            perks: vec![],
+            ..Board::default()
         }
     }
 
