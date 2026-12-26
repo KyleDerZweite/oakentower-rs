@@ -157,6 +157,11 @@
           "type": ["number", "null"],
           "minimum": 0
         },
+        "rotation": {
+          "description": "Facing direction of a rotated item.",
+          "type": ["string", "null"],
+          "enum": ["up", "right", "down", "left", null]
+        },
         "debuffs": {
           "type": ["object", "null"],
           "additionalProperties": {
