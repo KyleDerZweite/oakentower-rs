@@ -3,6 +3,7 @@ pub mod items;
 pub mod loader;
 pub mod packs;
 pub mod perks;
+pub mod products;
 pub mod slots;
 pub mod status_effects;
 
@@ -11,6 +12,7 @@ pub use items::TypedItemCatalog;
 pub use loader::{Catalog, resolve_data_dir};
 pub use packs::{PackDef, TypedPackCatalog};
 pub use perks::{PerkDef, TypedPerkCatalog};
+pub use products::{ProductDef, TypedProductCatalog};
 pub use slots::{SlotDef, TypedSlotCatalog};
 pub use status_effects::{CLEANSE_ORDER, cleanse_order};
 
