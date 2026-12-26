@@ -11,7 +11,7 @@
 - [00 · Simulator glossary](internals/00_glossary.md)
 - [01 · Workspace architecture](internals/01_architecture.md)
 - [02 · OakenTower Fight Record](internals/02_otfr.md)
-- [03 · PvP Fixtures](internals/03_fixtures.md)
+- [03 · Combat fixtures](internals/03_fixtures.md)
 - [04 · Game quirks](internals/04_quirks.md)
 - [05 · Domain assumptions](internals/05_domain.md)
 - [06 · Item schema](internals/06_item_schema.md)

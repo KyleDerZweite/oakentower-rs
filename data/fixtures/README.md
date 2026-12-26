@@ -1,9 +1,10 @@
-# PvP Fixtures
+# Combat Fixtures
 
-Public JSON PvP fixtures live in this directory and conform to
+PvP fixtures live in [combat/](combat/) and Oak fixtures in [oak/](oak/).
+Both use
 [`fixture.schema.json`](../schema/fixture.schema.json).
 
-Every `.json` fixture in this directory is pinned to [`GAME_VERSION`](../../GAME_VERSION)
+Every `.json` fixture in these directories is pinned to [`GAME_VERSION`](../../GAME_VERSION)
 (using the canonical leading-`v` spelling in `meta.game_version`). When
 updating to a new game patch, remove outdated fixtures and replace them with
 newly recorded, verified fixtures for the new version before merging.
