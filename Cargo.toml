@@ -10,6 +10,7 @@ publish = false
 
 [workspace.dependencies]
 oakentower-api = { path = "crates/api" }
+oakentower-build = { path = "crates/build" }
 oakentower-catalog = { path = "crates/catalog" }
 oakentower-combat = { path = "crates/combat" }
 oakentower-environment = { path = "crates/environment" }

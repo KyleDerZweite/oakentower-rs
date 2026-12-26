@@ -1,0 +1,114 @@
+# Build codes
+
+A build code is the text that a player copies from the game to share a tower.
+[`oakentower-build`](../../crates/build) reads it into a `Build`, turns that
+into the board of a fight and writes builds as codes. The crate has no
+filesystem access and compiles to `wasm32-unknown-unknown`.
+
+```rust
+let Decoded { build, warnings } = decode(code)?;
+let player = build.to_board(&items, run_day, 1);
+let code = encode(&Build::from_board(&player, &items)?, date)?;
+```
+
+## Format
+
+`reverse(base64(zlib(json + 0x00 + checksum)))`. A leading `=` is the reversed
+padding.
+
+- The JSON object holds other objects as text, and those hold only text:
+  `1` to `6` for the items by slot, `stats`, `encounters` and `slotBuffs`.
+- The checksum has 32 bits, lowest byte first. It starts at 0 and becomes
+  `checksum * 167 + byte` for each byte of the JSON and then of
+  `00 00 04 2B 07 6E 4F`. It matches all codes in
+  [`data/build-codes`](../../data/build-codes/).
+- Codes from 2025 have the checksum before the zero byte, with each byte as a
+  Unicode character. `decode` reads both forms, `encode` writes the current one.
+- Other game versions used other constants. A wrong checksum is therefore only
+  a warning.
+
+`decode` accepts up to 64 KiB of text and 1 MiB of content. Known codes have
+fewer than 1,500 characters.
+
+## What a code contains
+
+| Field | In a `Build` |
+| --- | --- |
+| `item` | Catalog ID, through the [name table](../../data/build-code-names/) |
+| `slot` 1 to 6 | Slot 0 to 5 |
+| `triple` 0 to 3 | `star`. The `tier` of a board is one higher |
+| `rotation` | Clockwise quarter turns from the default direction of the item |
+| `cooldown`, `damage`, `crit` and the other stats | The stats outside of fights, with permanent gains |
+| `type1` to `type11` | Types the item gained, not those it always has |
+| `price` | Current price. It is not the `cost` of the catalog |
+| `encounters` | Choice by day. Day 1 is the perk |
+| `maxhp`, `level`, `shockdmg` | Max HP, level and total damage of each Shock trigger |
+| `luck`, `lives`, `trophies`, `miriel` | Kept in `RunStats`. They do not act in fights |
+| `day`, `month`, `year` | Dropped. This is the date of the copy, **not** the day of the run |
+| `name`, `avatar`, `title`, `towerskin`, `rank`, `rating` | Dropped. An exported code gets neutral values |
+
+## What a code lacks
+
+- **The day of the run.** Slot bonuses grow with it, so `to_board` requires it
+  from the caller. It cannot be derived from the choices, lives or trophies.
+- **The age of slots.** The bonus of a Damage or Shield slot depends on how long
+  the tower has had it. `to_board` uses the bonus for the whole run, and
+  `decode` warns.
+- **The age of items.** The oldest of several equal items can act first.
+  `to_board` numbers items by slot. One of twelve recorded fights ended
+  differently for this reason.
+- **Counters**, e.g. the stone-stacks of a Whetstone. `decode` warns.
+- **Midas' Goblet.** It has the name of the Goblet. It is recognized by the
+  blessing among the choices. If the code only shows that the player took some
+  blessing, `decode` warns.
+
+## Counting bonuses once
+
+Fixed slot bonuses (Poison, Multicast, Crit and so on) are not in the item
+stats. The simulator adds them. Slots with a daily effect (Time, Hex) change the
+item for good, so their effect is already in the stats and the simulator adds
+nothing.
+
+Heavy Armor gives a tenth of max HP as Shield, rounded up. `to_board` sets it.
+
+## Errors and warnings
+
+`DecodeError::code` and `Warning::code` give identifiers that stay the same.
+
+| Error | Meaning |
+| --- | --- |
+| `not_a_code` | The text does not have the form of a code |
+| `damaged` | The code is incomplete or changed |
+| `too_large` | Over the limits above |
+| `unknown_item` | Contains the name from the code |
+| `missing_field` | No max HP, item name or stars |
+| `unsupported_value` | A known field with an impossible value |
+
+Everything else that is missing, unknown or unclear is a warning. Missing stats
+stay `None` and come from the catalog in `to_board`. Names in the `unconfirmed`
+list of the name table are carried over with a warning.
+
+## How well this is confirmed
+
+143 of the 171 stored codes were generated from recorded boards. They say nothing
+about the game. The following comes from the 28 codes copied from the game.
+
+Confirmed by copied codes and recorded fights:
+
+- Twelve [recorded fights](03_fixtures.md) have the tower of one of nine copied
+  codes. Slots, stars, stats, level, Shock damage and slot kinds are equal, and
+  the fight ends the same with the board from the code once the item age is
+  known.
+- Items in Poison, Multicast, Bleed and Shock slots have their plain catalog
+  stats. Items in Time slots have a lower cooldown than in the catalog.
+- `rotation` is 0 for items in their default direction.
+- Heavy Armor: one fight started with 2824 Shield at 28234 max HP.
+
+Not confirmed:
+
+- Values of `rotation` other than 0. No copied code contains one.
+- Fixed bonuses of the other slot kinds. Generated codes show plain stats too.
+- What the blessings of King Midas look like in a code.
+- Whether the game accepts codes from `encode`. The text of copied codes comes
+  out the same except for the profile, the date and values the game writes as
+  `1.00`.

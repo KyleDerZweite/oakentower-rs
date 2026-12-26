@@ -53,4 +53,7 @@ the index and keep temporary plans out of permanent docs.
 - Preserve original locale bytes and filenames. Bocary assets and game data
   are outside the CC BY-NC 4.0 grant in `data/LICENSE`.
 - Validate catalog edits with `python3 scripts/validate.py`.
+- Internal names of the game stay out of this repository. The only exception is
+  names exactly as they appear inside build codes, and only for the mapping in
+  `data/build-code-names/`.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.
