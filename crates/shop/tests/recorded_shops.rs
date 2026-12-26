@@ -83,6 +83,25 @@ fn texts(value: &Value) -> Vec<&str> {
     list.iter().map(|v| v.as_str().expect("text")).collect()
 }
 
+/// Frozen offers in the order they were frozen. Empty if the recording has none.
+fn frozen(recorded: &Value) -> Vec<ProductRef> {
+    let Some(products) = recorded["frozen"].as_array() else {
+        return Vec::new();
+    };
+    products
+        .iter()
+        .map(|product| {
+            let text = product.as_str().expect("product");
+            let (collection, id) = text.split_once('/').expect("product");
+            let kind = [ProductKind::Item, ProductKind::Potion]
+                .into_iter()
+                .find(|kind| kind.collection() == collection)
+                .expect("known collection");
+            ProductRef::new(kind, id)
+        })
+        .collect()
+}
+
 fn state(recorded: &Value) -> Well512 {
     let state = &recorded["state"];
     let words: Vec<u32> = state["words"]
@@ -123,7 +142,7 @@ fn day_start_shops_match_exactly() {
         for recorded in run["shops"].as_array().expect("shops") {
             let owned = recordings.owned(recorded);
             let ctx = recordings.context(recorded, &pools, &owned);
-            let shop = Shop::open_day(&mut state(recorded), &ctx, &mut reads, Vec::new())
+            let shop = Shop::open_day(&mut state(recorded), &ctx, &mut reads, frozen(recorded))
                 .expect("open shop");
             assert_offers(
                 shop.offers(),
@@ -133,7 +152,7 @@ fn day_start_shops_match_exactly() {
             shops += 1;
         }
     }
-    assert_eq!(shops, 57);
+    assert_eq!(shops, 62);
 }
 
 #[test]
@@ -170,7 +189,10 @@ fn rerolls_match_from_the_payment_to_the_last_offer() {
         }
     }
     lucky.sort_unstable();
-    assert_eq!((ordinary, lucky), (27, vec![8, 9, 13, 19, 24, 24, 24, 35]));
+    assert_eq!(
+        (ordinary, lucky),
+        (27, vec![1, 4, 8, 9, 11, 13, 19, 22, 24, 24, 24, 35])
+    );
 }
 
 #[test]
@@ -180,24 +202,85 @@ fn frozen_offers_return_in_reverse_order() {
         let pools = recordings.pools(recorded);
         let owned = recordings.owned(recorded);
         let ctx = recordings.context(recorded, &pools, &owned);
-        let frozen = texts(&recorded["frozen"])
-            .into_iter()
-            .map(|text| {
-                let (collection, id) = text.split_once('/').expect("product");
-                let kind = [ProductKind::Item, ProductKind::Potion]
-                    .into_iter()
-                    .find(|kind| kind.collection() == collection)
-                    .expect("known collection");
-                ProductRef::new(kind, id)
-            })
-            .collect();
         let shop = Shop::open_day(
             &mut state(recorded),
             &ctx,
             &mut TypeReads::complete(),
-            frozen,
+            frozen(recorded),
         )
         .expect("open shop");
         assert_offers(shop.offers(), recorded, &format!("frozen start {index}"));
     }
+}
+
+/// A recorded day 11 with one ordinary shop, three lucky rerolls and an ordinary one.
+///
+/// That fits the three guaranteed Lucky Rerolls of Bishop, whose choice was not recorded.
+/// The scheduled Luck alone hits only the first of the three.
+#[test]
+fn guaranteed_lucky_rerolls_last_for_three_rerolls_of_a_day() {
+    const SCHEDULED_LUCK: u32 = 5;
+    let recordings = Recordings::load();
+    let day = &recordings.fixture["guaranteed_day"];
+    let reads = &mut TypeReads::complete();
+    let mut credits = RerollCredits {
+        lucky: 3,
+        ..Default::default()
+    };
+
+    let start = &day["start"];
+    let pools = recordings.pools(start);
+    let owned = recordings.owned(start);
+    let ctx = recordings.context(start, &pools, &owned);
+    let mut shop =
+        Shop::open_day(&mut state(start), &ctx, reads, frozen(start)).expect("open shop");
+    assert_offers(shop.offers(), start, "day start");
+
+    let mut hits = Vec::new();
+    for (index, recorded) in day["rerolls"]
+        .as_array()
+        .expect("rerolls")
+        .iter()
+        .enumerate()
+    {
+        let owned = recordings.owned(recorded);
+        let ctx = recordings.context(recorded, &pools, &owned);
+        let result = shop
+            .reroll(
+                &mut state(recorded),
+                &ctx,
+                reads,
+                &mut credits,
+                SCHEDULED_LUCK,
+            )
+            .expect("reroll");
+        let expected = recorded["lucky_shop"].as_u64().map(|n| n as u8);
+        assert_eq!(result.lucky_shop, expected, "reroll {index}");
+        hits.push(recorded["luck_roll"].as_u64().expect("roll") < u64::from(SCHEDULED_LUCK));
+
+        if expected == Some(6) {
+            // Animations run between the last offer and the choice of the free ones,
+            // so only the products and the number of free offers can be compared.
+            let ids: Vec<_> = shop
+                .offers()
+                .iter()
+                .map(|o| o.product.id.as_str())
+                .collect();
+            let offers = recorded["offers"].as_array().expect("offers");
+            let recorded_ids: Vec<_> = offers
+                .iter()
+                .map(|o| o[0].as_str().expect("slug"))
+                .collect();
+            assert_eq!(ids, recorded_ids);
+            let free = shop.offers().iter().filter(|o| o.price == 0.0).count();
+            assert_eq!(
+                (free, offers.iter().filter(|o| o[1] == 0.0).count()),
+                (3, 3)
+            );
+        } else {
+            assert_offers(shop.offers(), recorded, &format!("reroll {index}"));
+        }
+    }
+    assert_eq!(hits, [true, false, false, false]);
+    assert_eq!(credits.lucky, 0);
 }

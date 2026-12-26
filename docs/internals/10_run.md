@@ -141,13 +141,16 @@ Only these effects act during a fight. All others change the tower before it.
 | `heal_can_crit` | Chosen |
 | `shield_can_crit` | Turtle |
 | `fight_shield` | Heavy Armor |
-| `deep_freeze` | Deep Freeze |
 | `shock_damage` | Electric, Thunder Potion |
 
 Chests, presents and discoveries put their offers into `RunState::pending`. The
 player takes one of them. Rare Find, Foreshadowing and Refreshments offer three
 entries of a pool, which takes 16 words per entry. Effects that need the shop
 wait there too, and the player cannot leave the shop before they are resolved.
+[`oakentower-run`](11_run_loop.md) resolves them together with the shop.
+
+The Holy Water of the fountain cannot be refused. The shop opens only after the
+player took it.
 
 Two items are implemented differently from their text. A Wicked Staff with 2 stars gains 15 damage
 per potion, not 20. A Candle gives 3, 6 or 12 damage per wax with 0 to 2 stars,
@@ -163,9 +166,6 @@ not 2, 4 or 8.
 - Which copies merge if there are more than needed. Here the oldest go first.
 - Results of the side events: the fruit game, the prize wheel, the rating trade
   and the items of the Witch Bargain. They stay `Pending::SideEvent`.
-- Whether the player can refuse the Holy Water.
-- The order of the item pools at the start of a run. The caller passes them in
-  `RunSetup::pools`.
 
 The game also draws from the same random stream for effects on screen. These
 draws are left out, so a seed does not reproduce a whole recorded run.

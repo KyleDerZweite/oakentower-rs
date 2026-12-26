@@ -13,6 +13,8 @@ use crate::state::{Phase, RunError, RunState};
 pub struct Purchase {
     pub product: ProductRef,
     pub star: u8,
+    /// Copies the player gets for one price.
+    pub copies: u8,
     /// Price of the offer in gold. An item keeps it as its own price, also after a sale.
     pub price: i64,
     /// Extra stats of the offer.
@@ -91,12 +93,14 @@ impl RunState {
 }
 
 impl<R: Random> Context<'_, R> {
-    /// Adds the offer to what the player owns. The first item of a run can come with a copy.
+    /// Adds the offer to what the player owns. The first item of a run can come with one more copy.
     fn receive(&mut self, offer: &Purchase) -> Result<(), RunError> {
         if offer.product.kind != ProductKind::Item {
             return self.gain_product(&offer.product);
         }
-        self.receive_item(offer)?;
+        for _ in 0..offer.copies {
+            self.receive_item(offer)?;
+        }
         if self.state.rules.remove(&RunRule::CopyFirstPurchase) {
             self.receive_item(offer)?;
         }

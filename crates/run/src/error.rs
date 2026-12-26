@@ -8,11 +8,11 @@ use oakentower_shop::ShopError;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StepError {
     Run(RunError),
-    /// The shop could not be created, e.g. because one of its rules is not known.
+    /// The shop could not be created.
     Shop(ShopError),
-    /// The shop of the day is not open yet.
+    /// The shop is not open.
     ShopClosed,
-    /// The shop of the day is already open.
+    /// This shop or the potion shop before it is already open.
     ShopOpen,
     /// The offer is gone or never existed.
     NoSuchOffer,

@@ -8,7 +8,8 @@ use oakentower_environment::{
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::Random;
 use oakentower_shop::{
-    Offer, OwnedItem, RerollCredits, Shop, ShopCatalog, ShopContext, ShopModifiers, TypeReads,
+    Offer, OwnedItem, PotionShop, RerollCredits, Shop, ShopCatalog, ShopContext, ShopModifiers,
+    TypeReads,
 };
 
 use crate::{FightResult, StepError};
@@ -37,6 +38,13 @@ impl GameRules {
 pub enum RunAction {
     /// An action without the shop. [`Action::FinishFight`] settles a fight without gains.
     Player(Action),
+    /// Opens the potion shop of Granny's encounter. The ordinary shop opens after it.
+    OpenPotionShop,
+    /// Buys the potion with this [`Offer::index`]. A thief gets one for free, which closes the shop.
+    TakePotion {
+        offer: usize,
+    },
+    LeavePotionShop,
     /// Opens the first shop of the day. The encounters of the day come before it.
     OpenShop,
     Reroll,
@@ -73,6 +81,8 @@ pub struct Run {
     pub state: RunState,
     /// Today's shop. `None` before it opens and during the fight.
     pub shop: Option<Shop>,
+    /// The potion shop while the player is in it.
+    pub potion_shop: Option<PotionShop>,
     /// Frozen products that return with the next first shop of a day.
     pub frozen: Vec<ProductRef>,
     /// What the game client looked up before. It decides how many words an offer draws.
@@ -96,6 +106,7 @@ impl Run {
         Ok(Self {
             state: RunState::new(setup, &rules.environment, rng)?,
             shop: None,
+            potion_shop: None,
             frozen: Vec::new(),
             reads,
             hoard_ready: false,
@@ -123,6 +134,22 @@ impl Run {
                 {
                     self.frozen = shop.frozen().to_vec();
                 }
+                Ok(())
+            }
+            RunAction::OpenPotionShop => self.open_potion_shop(rules, rng),
+            RunAction::TakePotion { offer } => {
+                let purchase = purchase(self.potion(*offer)?)?;
+                self.state.buy(&purchase, &rules.environment, rng)?;
+                if let Some(shop) = &mut self.potion_shop {
+                    shop.take(*offer);
+                    if shop.offers().is_empty() {
+                        self.potion_shop = None;
+                    }
+                }
+                Ok(())
+            }
+            RunAction::LeavePotionShop => {
+                self.potion_shop = None;
                 Ok(())
             }
             RunAction::OpenShop => self.open_shop(rules, rng),
@@ -199,16 +226,42 @@ impl Run {
                 }
                 Ok(())
             }
-            RunAction::Player(Action::FinishFight { .. }) | RunAction::SettleFight(_) => {
-                match state.phase {
-                    Phase::Fight => Ok(()),
-                    _ => Err(RunError::WrongPhase.into()),
+            RunAction::Player(Action::FinishFight { .. }) if state.phase != Phase::Fight => {
+                Err(RunError::WrongPhase.into())
+            }
+            RunAction::SettleFight(_) if state.phase != Phase::Fight => {
+                Err(RunError::WrongPhase.into())
+            }
+            RunAction::SettleFight(result) => {
+                let mut gains = result.gains.permanent_gains.iter();
+                match gains.find(|gain| state.item(gain.instance_id).is_none()) {
+                    Some(gain) => Err(RunError::UnknownItem(gain.instance_id).into()),
+                    None => Ok(()),
                 }
             }
             RunAction::Player(_) => Ok(()),
+            RunAction::OpenPotionShop => {
+                if waits(|pending| matches!(pending, Pending::PotionShop { .. })) {
+                    Ok(())
+                } else {
+                    Err(StepError::NothingPending)
+                }
+            }
+            RunAction::TakePotion { offer } => {
+                self.nothing_pending()?;
+                if purchase(self.potion(*offer)?)?.price > state.gold {
+                    return Err(RunError::NotEnoughGold.into());
+                }
+                Ok(())
+            }
+            RunAction::LeavePotionShop => match self.potion_shop {
+                Some(_) => Ok(()),
+                None => Err(StepError::ShopClosed),
+            },
             RunAction::OpenShop => {
                 self.can_shop()?;
                 match self.shop {
+                    _ if self.potion_shop.is_some() => Err(StepError::ShopOpen),
                     Some(_) => Err(StepError::ShopOpen),
                     None => Ok(()),
                 }
@@ -273,6 +326,10 @@ impl Run {
         if self.state.phase != Phase::Shop {
             return Err(RunError::WrongPhase.into());
         }
+        self.nothing_pending()
+    }
+
+    fn nothing_pending(&self) -> Result<(), StepError> {
         if !self.state.pending.is_empty() {
             return Err(RunError::PendingEffects.into());
         }
@@ -281,6 +338,14 @@ impl Run {
 
     fn offer(&self, index: usize) -> Result<&Offer, StepError> {
         let mut offers = self.in_shop()?.offers().iter();
+        offers
+            .find(|offer| offer.index == index)
+            .ok_or(StepError::NoSuchOffer)
+    }
+
+    fn potion(&self, index: usize) -> Result<&Offer, StepError> {
+        let shop = self.potion_shop.as_ref().ok_or(StepError::ShopClosed)?;
+        let mut offers = shop.offers().iter();
         offers
             .find(|offer| offer.index == index)
             .ok_or(StepError::NoSuchOffer)
@@ -301,6 +366,25 @@ impl Run {
             .ok_or(StepError::NothingPending)?;
         pending.remove(index);
         Ok(picked)
+    }
+
+    fn open_potion_shop(
+        &mut self,
+        rules: &GameRules,
+        rng: &mut (impl Random + Clone),
+    ) -> Result<(), StepError> {
+        let waiting = |pending: &Pending| match pending {
+            Pending::PotionShop { steal } => Some(*steal),
+            _ => None,
+        };
+        let steal = self.state.pending.iter().find_map(waiting);
+        let steal = steal.ok_or(StepError::NothingPending)?;
+        let mut stream = rng.clone();
+        let context = self.shop_context(rules, &[]);
+        self.potion_shop = Some(PotionShop::open(&mut stream, &context, steal)?);
+        self.take_pending(waiting)?;
+        *rng = stream;
+        Ok(())
     }
 
     fn open_shop(
@@ -420,7 +504,7 @@ impl Run {
 pub(crate) fn has_no_rule(pending: &Pending) -> bool {
     matches!(
         pending,
-        Pending::DiscoverMostOwnedType | Pending::PotionShop { .. } | Pending::SideEvent(_)
+        Pending::DiscoverMostOwnedType | Pending::SideEvent(_)
     )
 }
 
@@ -436,6 +520,7 @@ fn purchase(offer: &Offer) -> Result<Purchase, StepError> {
     Ok(Purchase {
         product: offer.product.clone(),
         star: offer.star,
+        copies: offer.copies,
         price: offer.price as i64,
         bonus: bonus.unwrap_or_default(),
     })

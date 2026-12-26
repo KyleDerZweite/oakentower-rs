@@ -9,10 +9,6 @@ use crate::run::{GameRules, Run, RunAction};
 
 impl Run {
     /// Whether [`Run::apply`] accepts the action.
-    ///
-    /// It can still fail for a reason that shows only while the shop is created: a rolled Lucky
-    /// Shop without known prices gives
-    /// [`ShopError::UnknownRule`](oakentower_shop::ShopError::UnknownRule).
     pub fn is_legal(&self, action: &RunAction, rules: &GameRules) -> bool {
         if self.check(action, rules).is_err() {
             return false;
@@ -50,7 +46,11 @@ impl Run {
                 frozen: !offer.frozen,
             });
         }
+        let potions = self.potion_shop.iter().flat_map(|shop| shop.offers());
+        shop.extend(potions.map(|offer| RunAction::TakePotion { offer: offer.index }));
         shop.extend([
+            RunAction::OpenPotionShop,
+            RunAction::LeavePotionShop,
             RunAction::OpenShop,
             RunAction::Reroll,
             RunAction::TakeFountain,

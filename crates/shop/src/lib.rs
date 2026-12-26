@@ -1,4 +1,4 @@
-//! Shop simulator: ordinary shops, Lucky Shops, rerolls, freezing and prices.
+//! Shop simulator: ordinary shops, Lucky Shops, the potion shop, rerolls, freezing and prices.
 //!
 //! Every random step takes the caller's random stream and uses it in the order
 //! of the game, so a restored random state reproduces the shop of the game.
@@ -7,6 +7,7 @@ mod error;
 mod lucky;
 mod offer;
 mod pools;
+mod potion_shop;
 mod reroll;
 mod rules;
 mod shop;
@@ -16,6 +17,7 @@ pub use error::ShopError;
 pub use oakentower_catalog::RunPools;
 pub use offer::{Offer, OwnedItem, ShopContext, ShopModifiers};
 pub use pools::ShopCatalog;
+pub use potion_shop::PotionShop;
 pub use reroll::{RerollCredits, RerollResult};
 pub use rules::{RULES, Rule};
 pub use shop::Shop;

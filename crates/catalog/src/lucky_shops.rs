@@ -80,7 +80,8 @@ pub struct LuckyShopDef {
     /// Only the first offer is special, the others are ordinary.
     pub first_offer_only: bool,
     pub source: LuckySource,
-    pub star: u8,
+    /// Copies of the item the player gets for the price of one.
+    pub copies: u8,
     pub sale: Option<LuckySale>,
     pub bonus: Option<LuckyBonus>,
     /// Whether the variant was seen in a recorded shop.
@@ -174,7 +175,13 @@ fn parse_lucky_shop(id: &str, value: &Value) -> Result<LuckyShopDef, String> {
             other => return Err(format!("unknown offers {other:?}")),
         },
         source,
-        star: value["star"].as_u64().unwrap_or(0) as u8,
+        copies: match &value["copies"] {
+            Value::Null => 1,
+            copies => copies
+                .as_u64()
+                .and_then(|n| u8::try_from(n).ok())
+                .ok_or("invalid copies")?,
+        },
         sale: match value["sale"].as_str() {
             None => None,
             Some("all_half_price") => Some(LuckySale::AllHalfPrice),
