@@ -60,7 +60,7 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         "rainbow_rod" => (Rainbow, 20.0, 54.0),
         "razorleaf" => (Razorleaf, 0.015, 48.0),
         "simple_curses" | "wild_magic" => (ShadowOrb, 25.0, 50.0),
-        "snowflakes" => (Snowflake, 18.0, 74.0),
+        "snowflakes" => (Snowflake, 18.0, 72.0),
         "tempest" => (StormShot, 22.0, 48.0),
         "tome_of_blades" => (Dagger, 20.0, 64.0),
         "turnbound_ring" => (Hex, 18.0, 62.0),

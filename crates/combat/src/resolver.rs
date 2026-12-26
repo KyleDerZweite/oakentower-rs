@@ -1644,11 +1644,11 @@ impl CombatEngine {
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
     ///
     /// A projectile launched during the turns of a tick drifts once at launch speed, even if its
-    /// kind would still have a turn. One launched by a timer moves normally on the same tick. A
-    /// curved one then advances at launch speed, because its launch timer only runs on the next
-    /// tick. Recorded Multicast casts on an Artillery Slot show this for the bolts of the slot.
+    /// kind would still have a turn. One launched by a timer moves normally on the same tick.
+    /// Curved projectiles never advance on their curve on the launch tick.
     fn launch(&self, projectile: &mut ActiveProjectile) -> u32 {
-        if self.current_rank.is_none() {
+        let curved = projectile.kind.curve_kind().is_some();
+        if self.current_rank.is_none() && !curved {
             return self.state.tick;
         }
         projectile.drift();
