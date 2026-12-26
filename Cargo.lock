@@ -19,6 +19,7 @@ name = "oakentower-catalog"
 version = "0.1.0"
 dependencies = [
  "oakentower-model",
+ "serde",
  "serde_json",
 ]
 
@@ -49,6 +50,7 @@ version = "0.1.0"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
+ "oakentower-rewards",
  "oakentower-rng",
 ]
 

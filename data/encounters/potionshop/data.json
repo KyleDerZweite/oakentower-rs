@@ -2,5 +2,29 @@
   "id": "potionshop",
   "display_name": "Granny",
   "first_day": 6,
-  "description": "Granny is an encounter in Oaken Tower, first appearing on day 6. Choose between Check her assortment or Steal."
+  "description": "Granny is an encounter in Oaken Tower, first appearing on day 6. Choose between Check her assortment or Steal.",
+  "schedule": {
+    "day": 6,
+    "order": 5
+  },
+  "options": [
+    {
+      "locale_key": "potionshop1",
+      "effects": [
+        {
+          "kind": "potion_shop",
+          "steal": true
+        }
+      ]
+    },
+    {
+      "locale_key": "potionshop2",
+      "effects": [
+        {
+          "kind": "potion_shop",
+          "steal": false
+        }
+      ]
+    }
+  ]
 }

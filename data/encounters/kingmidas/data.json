@@ -2,5 +2,153 @@
   "id": "kingmidas",
   "display_name": "King Midas",
   "first_day": 9,
-  "description": "King Midas is an encounter in Oaken Tower, first appearing on day 9. Choose between Hail the King or King's Offering."
+  "description": "King Midas is an encounter in Oaken Tower, first appearing on day 9. Choose between Hail the King or King's Offering.",
+  "schedule": {
+    "day": 9,
+    "order": 3
+  },
+  "options": [
+    {
+      "locale_key": "kingmidas1",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "treasure_chest"
+        }
+      ]
+    },
+    {
+      "locale_key": "kingmidas2",
+      "effects": [
+        {
+          "kind": "choose_blessing",
+          "cost": 20
+        }
+      ]
+    }
+  ],
+  "blessings": [
+    {
+      "locale_key": "midasBlessing1",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "daily_value_potion"
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing2",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "potions/royal_drops"
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing3",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "luck",
+          "amount": 10
+        },
+        {
+          "kind": "add",
+          "stat": "lucky_rerolls",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing4",
+      "effects": [
+        {
+          "kind": "add_to_pool",
+          "item": "goblet",
+          "count": 5
+        },
+        {
+          "kind": "rule",
+          "rule": "midas_goblets"
+        },
+        {
+          "kind": "item",
+          "item": "goblet"
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing5",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "doom_guide",
+          "stats": {
+            "burn": 500
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing6",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "treasure_chest"
+        },
+        {
+          "kind": "add_to_pool",
+          "item": "treasure_chest",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing7",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "potions/phantom_brew"
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing8",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 750
+        },
+        {
+          "kind": "add",
+          "stat": "daily_max_hp",
+          "amount": 750
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing9",
+      "effects": [
+        {
+          "kind": "change_all",
+          "stats": {
+            "crit": 20
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "midasBlessing10",
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "midas",
+          "count": 2
+        }
+      ]
+    }
+  ]
 }

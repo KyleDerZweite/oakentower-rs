@@ -2,5 +2,25 @@
   "id": "perk15",
   "display_name": "HEX",
   "description": "HEX is a perk in Oaken Tower. Start with a Voidspike. Day 7: Gain a Hex Slot.",
-  "details": "Unlockable | Start | A Voidspike | Day 7 | Gain a Hex Slot | Earn the | 10 | th Trophy with a full Arcane build. | Grants | Items | arcane | Voidspike | spear | Slots | Hex Slot | Daily effect"
+  "details": "Unlockable | Start | A Voidspike | Day 7 | Gain a Hex Slot | Earn the | 10 | th Trophy with a full Arcane build. | Grants | Items | arcane | Voidspike | spear | Slots | Hex Slot | Daily effect",
+  "start": [
+    {
+      "kind": "item",
+      "item": "voidspike"
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        7
+      ],
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "hex"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

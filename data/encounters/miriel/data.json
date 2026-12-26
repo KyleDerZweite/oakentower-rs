@@ -2,5 +2,40 @@
   "id": "miriel",
   "display_name": "Miriel",
   "first_day": null,
-  "description": "Miriel is an encounter in Oaken Tower. Choose between Toss a coin to your angel or Heed the call."
+  "description": "Miriel is an encounter in Oaken Tower. Choose between Toss a coin to your angel or Heed the call.",
+  "schedule": null,
+  "options": [
+    {
+      "locale_key": "miriel1",
+      "effects": [
+        {
+          "kind": "set_lives",
+          "amount": 2
+        },
+        {
+          "kind": "add",
+          "stat": "gold",
+          "amount": 45
+        }
+      ]
+    },
+    {
+      "locale_key": "miriel2",
+      "effects": [
+        {
+          "kind": "set_lives",
+          "amount": 2
+        },
+        {
+          "kind": "add",
+          "stat": "xp",
+          "amount": 16
+        },
+        {
+          "kind": "product",
+          "product": "chest/epic"
+        }
+      ]
+    }
+  ]
 }

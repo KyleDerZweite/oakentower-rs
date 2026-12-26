@@ -2,5 +2,31 @@
   "id": "perk9",
   "display_name": "SUGAR RUSH",
   "description": "SUGAR RUSH is a perk in Oaken Tower. Start with +5 Gold. From day 4 and forward, gain a piece of candy.",
-  "details": "Unlockable | Start | +5 | Gold | Day 4+ | Gain a piece of candy | Obtain a total of | 30 | candies."
+  "details": "Unlockable | Start | +5 | Gold | Day 4+ | Gain a piece of candy | Obtain a total of | 30 | candies.",
+  "start": [
+    {
+      "kind": "add",
+      "stat": "gold",
+      "amount": 5
+    }
+  ],
+  "on_days": [
+    {
+      "from_day": 4,
+      "effects": [
+        {
+          "kind": "random_products",
+          "from": [
+            "candy/candy_blueberry_burst",
+            "candy/candy_caramel",
+            "candy/candy_cherry_bite",
+            "candy/candy_liquorice",
+            "candy/candy_mint_drop",
+            "candy/candy_sunburst"
+          ]
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

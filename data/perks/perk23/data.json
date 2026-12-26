@@ -2,5 +2,30 @@
   "id": "perk23",
   "display_name": "GAMBIT",
   "description": "GAMBIT is a perk in Oaken Tower. Day 2: Gain a random Epic item. You start with -20% HP and -15 Gold.",
-  "details": "Unlockable | Day 2 | Gain a random Epic item | Cost | -20% | HP and | -15 | Gold | Earn | 10 | trophies while only ever buying Epic items."
+  "details": "Unlockable | Day 2 | Gain a random Epic item | Cost | -20% | HP and | -15 | Gold | Earn | 10 | trophies while only ever buying Epic items.",
+  "start": [
+    {
+      "kind": "add",
+      "stat": "gold",
+      "amount": -15
+    },
+    {
+      "kind": "max_hp_percent",
+      "percent": -20
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        2
+      ],
+      "effects": [
+        {
+          "kind": "pool_item",
+          "rarity": "Epic"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

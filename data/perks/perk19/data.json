@@ -2,5 +2,25 @@
   "id": "perk19",
   "display_name": "ARTILLERY",
   "description": "ARTILLERY is a perk in Oaken Tower. Start with a Regular Bow. Day 4: Gain an Artillery Slot.",
-  "details": "Unlockable | Start | A Regular Bow | Day 4 | Gain an Artillery Slot | Earn the | 10 | th Trophy with only bows. | Grants | Items | neutral | Regular Bow | bow | Slots | Artillery Slot | Conditional"
+  "details": "Unlockable | Start | A Regular Bow | Day 4 | Gain an Artillery Slot | Earn the | 10 | th Trophy with only bows. | Grants | Items | neutral | Regular Bow | bow | Slots | Artillery Slot | Conditional",
+  "start": [
+    {
+      "kind": "item",
+      "item": "regular_bow"
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        4
+      ],
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "artillery"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

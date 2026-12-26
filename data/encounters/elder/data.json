@@ -2,5 +2,36 @@
   "id": "elder",
   "display_name": "Elder",
   "first_day": 6,
-  "description": "Elder is an encounter in Oaken Tower, first appearing on day 6. Choose between Instant Knowledge or Learn by doing."
+  "description": "Elder is an encounter in Oaken Tower, first appearing on day 6. Choose between Instant Knowledge or Learn by doing.",
+  "schedule": {
+    "day": 6,
+    "order": 1
+  },
+  "options": [
+    {
+      "locale_key": "elder1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "locale_key": "elder2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "xp",
+          "amount": 16
+        },
+        {
+          "kind": "add",
+          "stat": "daily_xp",
+          "amount": 16
+        }
+      ]
+    }
+  ]
 }

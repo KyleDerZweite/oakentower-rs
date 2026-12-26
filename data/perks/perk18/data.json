@@ -2,5 +2,25 @@
   "id": "perk18",
   "display_name": "MELEE",
   "description": "MELEE is a perk in Oaken Tower. Start with a Bone Club. Day 3: Gain a Melee Slot.",
-  "details": "Unlockable | Start | A Bone Club | Day 3 | Gain a Melee Slot | Earn the | 10 | th Trophy with | 6 | Melee items | 5 | times. | Grants | Items | neutral | Bone Club | mace | Slots | Melee Slot | Conditional"
+  "details": "Unlockable | Start | A Bone Club | Day 3 | Gain a Melee Slot | Earn the | 10 | th Trophy with | 6 | Melee items | 5 | times. | Grants | Items | neutral | Bone Club | mace | Slots | Melee Slot | Conditional",
+  "start": [
+    {
+      "kind": "item",
+      "item": "bone_club"
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        3
+      ],
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "melee"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

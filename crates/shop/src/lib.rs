@@ -34,17 +34,6 @@ pub fn shop_odds(level: i32) -> [u8; 4] {
     ODDS[level.clamp(1, 7) as usize - 1]
 }
 
-/// Luck granted on entering a day, capped at 25 total.
-pub fn scheduled_luck_gain(day: u32, luck: u32) -> u32 {
-    let gain = match day {
-        3 => 1,
-        8 | 11 => 2,
-        16 => 3,
-        _ => 0,
-    };
-    gain.min(25_u32.saturating_sub(luck))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -57,13 +46,5 @@ mod tests {
         for level in 1..=7 {
             assert_eq!(shop_odds(level).iter().sum::<u8>(), 100);
         }
-    }
-
-    #[test]
-    fn luck_only_on_scheduled_days_and_within_cap() {
-        let gains: Vec<_> = (1..=17).map(|d| scheduled_luck_gain(d, 0)).collect();
-        assert_eq!(gains, [0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0, 3, 0]);
-        assert_eq!(scheduled_luck_gain(16, 24), 1);
-        assert_eq!(scheduled_luck_gain(16, 26), 0);
     }
 }

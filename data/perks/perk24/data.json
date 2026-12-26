@@ -2,5 +2,23 @@
   "id": "perk24",
   "display_name": "RARE FIND",
   "description": "RARE FIND is a perk in Oaken Tower. Day 3: Discover a Rare item with +1 Multicast.",
-  "details": "Unlockable | Day 3 | Discover a Rare item with | +1 | Multicast | Buy | 100 | Rare items."
+  "details": "Unlockable | Day 3 | Discover a Rare item with | +1 | Multicast | Buy | 100 | Rare items.",
+  "start": [],
+  "on_days": [
+    {
+      "days": [
+        3
+      ],
+      "effects": [
+        {
+          "kind": "discover",
+          "pool": "rare_items",
+          "stats": {
+            "multicast": 1
+          }
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }
