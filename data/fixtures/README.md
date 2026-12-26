@@ -11,7 +11,3 @@ newly recorded, verified fixtures for the new version before merging.
 See [`docs/internals/03_fixtures.md`](../../docs/internals/03_fixtures.md) for
 field definitions and how fixtures are verified by
 [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs).
-
-This directory is currently empty while clean fixtures with exact end-HP
-(including negative overkill) and catalog slot kinds are collected from game
-captures.
