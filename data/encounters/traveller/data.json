@@ -2,5 +2,36 @@
   "id": "traveller",
   "display_name": "Traveller",
   "first_day": 4,
-  "description": "Traveller is an encounter in Oaken Tower, first appearing on day 4. Choose between Freerolls or Traveller's Stock."
+  "description": "Traveller is an encounter in Oaken Tower, first appearing on day 4. Choose between Freerolls or Traveller's Stock.",
+  "schedule": {
+    "day": 4,
+    "order": 6
+  },
+  "options": [
+    {
+      "locale_key": "traveller1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "free_rerolls",
+          "amount": 2
+        },
+        {
+          "kind": "add",
+          "stat": "daily_free_rerolls",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "locale_key": "traveller2",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "potions/cloud_in_a_vial",
+          "count": 4
+        }
+      ]
+    }
+  ]
 }

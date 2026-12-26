@@ -2,5 +2,14 @@
   "id": "perk1",
   "display_name": "TEMPO",
   "description": "TEMPO is a perk in Oaken Tower. Start with +15 Gold.",
-  "details": "Starter perk | Start | +15 | Gold | Unlocked from the start"
+  "details": "Starter perk | Start | +15 | Gold | Unlocked from the start",
+  "start": [
+    {
+      "kind": "add",
+      "stat": "gold",
+      "amount": 15
+    }
+  ],
+  "on_days": [],
+  "on_level": null
 }

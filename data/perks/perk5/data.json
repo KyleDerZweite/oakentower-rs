@@ -2,5 +2,34 @@
   "id": "perk5",
   "display_name": "LUCKY",
   "description": "LUCKY is a perk in Oaken Tower. Start with a random 15g item. Day 3 and 8: Gain +2% luck.",
-  "details": "Unlockable | Start | A random | 15 | g item | Day 3 & 8 | Gain | +2% | luck | Get | 10 | Lucky Rerolls."
+  "details": "Unlockable | Start | A random | 15 | g item | Day 3 & 8 | Gain | +2% | luck | Get | 10 | Lucky Rerolls.",
+  "start": [
+    {
+      "kind": "random_products",
+      "from": [
+        "items/novice_blade",
+        "items/regular_bow",
+        "items/bone_club",
+        "items/sturdy_shield",
+        "items/refined_spear",
+        "items/stake"
+      ]
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        3,
+        8
+      ],
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "luck",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

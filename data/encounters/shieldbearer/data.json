@@ -2,5 +2,38 @@
   "id": "shieldbearer",
   "display_name": "Shieldbearer",
   "first_day": 4,
-  "description": "Shieldbearer is an encounter in Oaken Tower, first appearing on day 4. Choose between Take my shield or Shield Mastery."
+  "description": "Shieldbearer is an encounter in Oaken Tower, first appearing on day 4. Choose between Take my shield or Shield Mastery.",
+  "schedule": {
+    "day": 4,
+    "order": 3
+  },
+  "options": [
+    {
+      "locale_key": "shieldbearer1",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "lifeguard",
+          "stats": {
+            "multicast": 1
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "shieldbearer2",
+      "effects": [
+        {
+          "kind": "change_target",
+          "stats": {
+            "multicast": 1,
+            "shield": 10
+          },
+          "any_type": [
+            "Shield"
+          ]
+        }
+      ]
+    }
+  ]
 }

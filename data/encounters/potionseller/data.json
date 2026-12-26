@@ -2,5 +2,39 @@
   "id": "potionseller",
   "display_name": "Potion Seller",
   "first_day": 4,
-  "description": "Potion Seller is an encounter in Oaken Tower, first appearing on day 4. Choose between Regular Stock or Special Stock."
+  "description": "Potion Seller is an encounter in Oaken Tower, first appearing on day 4. Choose between Regular Stock or Special Stock.",
+  "schedule": {
+    "day": 4,
+    "order": 2
+  },
+  "options": [
+    {
+      "locale_key": "potionseller1",
+      "effects": [
+        {
+          "kind": "random_products",
+          "from": [
+            "potions/wrath_potion",
+            "potions/precision_flask",
+            "potions/flask_of_venom",
+            "potions/blood_flask",
+            "potions/fire_bottle",
+            "potions/time_tonic",
+            "potions/mending_serum",
+            "potions/iron_potion",
+            "potions/shock_potion"
+          ]
+        }
+      ]
+    },
+    {
+      "locale_key": "potionseller2",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "potions/value_potion"
+        }
+      ]
+    }
+  ]
 }

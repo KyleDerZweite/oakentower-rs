@@ -2,5 +2,20 @@
   "id": "perk17",
   "display_name": "ESSENTIAL OILS",
   "description": "ESSENTIAL OILS is a perk in Oaken Tower. Day 5: Discover one of two Essences.",
-  "details": "Unlockable | Day 5 | Discover one of two Essences | Use an Essence to give an item a new tag | 3 | times."
+  "details": "Unlockable | Day 5 | Discover one of two Essences | Use an Essence to give an item a new tag | 3 | times.",
+  "start": [],
+  "on_days": [
+    {
+      "days": [
+        5
+      ],
+      "effects": [
+        {
+          "kind": "product",
+          "product": "chest/essence"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

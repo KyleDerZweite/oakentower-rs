@@ -2,5 +2,31 @@
   "id": "perk28",
   "display_name": "RISKY BUSINESS",
   "description": "RISKY BUSINESS is a perk in Oaken Tower. Day 2: Gain a random, 1-Star Rare item. You start with -20% HP and -15 Gold.",
-  "details": "Unlockable | Day 2 | Gain a random, | 1 | -Star Rare item | Cost | -20% | HP and | -15 | Gold | Earn the | 10 | th Trophy while only ever buying Rare items."
+  "details": "Unlockable | Day 2 | Gain a random, | 1 | -Star Rare item | Cost | -20% | HP and | -15 | Gold | Earn the | 10 | th Trophy while only ever buying Rare items.",
+  "start": [
+    {
+      "kind": "add",
+      "stat": "gold",
+      "amount": -15
+    },
+    {
+      "kind": "max_hp_percent",
+      "percent": -20
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        2
+      ],
+      "effects": [
+        {
+          "kind": "pool_item",
+          "rarity": "Rare",
+          "star": 1
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

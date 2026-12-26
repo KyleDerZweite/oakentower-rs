@@ -2,5 +2,42 @@
   "id": "bishop",
   "display_name": "Bishop",
   "first_day": 11,
-  "description": "Bishop is an encounter in Oaken Tower, first appearing on day 11. Choose between Exaltation or Benediction."
+  "description": "Bishop is an encounter in Oaken Tower, first appearing on day 11. Choose between Exaltation or Benediction.",
+  "schedule": {
+    "day": 11,
+    "order": 0
+  },
+  "options": [
+    {
+      "locale_key": "bishop1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 7000
+        },
+        {
+          "kind": "change_all",
+          "stats": {
+            "damage": 15
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "bishop2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 6500
+        },
+        {
+          "kind": "add",
+          "stat": "lucky_rerolls",
+          "amount": 3
+        }
+      ]
+    }
+  ]
 }

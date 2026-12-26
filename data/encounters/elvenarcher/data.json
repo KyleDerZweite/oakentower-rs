@@ -2,5 +2,35 @@
   "id": "elvenarcher",
   "display_name": "Elven Archer",
   "first_day": 6,
-  "description": "Elven Archer is an encounter in Oaken Tower, first appearing on day 6. Choose between Take my bow or Elven Favor."
+  "description": "Elven Archer is an encounter in Oaken Tower, first appearing on day 6. Choose between Take my bow or Elven Favor.",
+  "schedule": {
+    "day": 6,
+    "order": 3
+  },
+  "options": [
+    {
+      "locale_key": "elvenarcher1",
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "artillery"
+        }
+      ]
+    },
+    {
+      "locale_key": "elvenarcher2",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "regular_bow",
+          "stats": {
+            "multicast": 4
+          },
+          "types": [
+            "Elven"
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -2,5 +2,17 @@
   "id": "perk6",
   "display_name": "TURTLE",
   "description": "TURTLE is a perk in Oaken Tower. Start with a Shield Slot. Your shielding can crit for 2x shield.",
-  "details": "Unlockable | Start | A Shield Slot | Always | Your shielding can crit for | 2 | x shield | Buy | 30 | Shields. | Grants | Shield Slot | Stat grant"
+  "details": "Unlockable | Start | A Shield Slot | Always | Your shielding can crit for | 2 | x shield | Buy | 30 | Shields. | Grants | Shield Slot | Stat grant",
+  "start": [
+    {
+      "kind": "slot",
+      "slot": "shield"
+    },
+    {
+      "kind": "rule",
+      "rule": "shield_can_crit"
+    }
+  ],
+  "on_days": [],
+  "on_level": null
 }

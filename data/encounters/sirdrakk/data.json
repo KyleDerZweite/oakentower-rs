@@ -2,5 +2,31 @@
   "id": "sirdrakk",
   "display_name": "Drakk'Zar",
   "first_day": 9,
-  "description": "Drakk'Zar is an encounter in Oaken Tower, first appearing on day 9. Choose between Dragon's Hoard or Sharp Claws."
+  "description": "Drakk'Zar is an encounter in Oaken Tower, first appearing on day 9. Choose between Dragon's Hoard or Sharp Claws.",
+  "schedule": {
+    "day": 9,
+    "order": 6
+  },
+  "options": [
+    {
+      "locale_key": "sirdrakk1",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "dragons_hoard"
+        }
+      ]
+    },
+    {
+      "locale_key": "sirdrakk2",
+      "effects": [
+        {
+          "kind": "change_target",
+          "stats": {
+            "crit": 80
+          }
+        }
+      ]
+    }
+  ]
 }

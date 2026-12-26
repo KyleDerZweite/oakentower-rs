@@ -2,5 +2,25 @@
   "id": "perk8",
   "display_name": "DARKNESS",
   "description": "DARKNESS is a perk in Oaken Tower. Start with a Twilight's Edge. Day 7: Gain a Night Slot.",
-  "details": "Unlockable | Start | A Twilight's Edge | Day 7 | Gain a Night Slot | Earn the | 10 | th Trophy with a full Dark build. | Grants | Items | dark | Twilight's Edge | sword | Slots | Night Slot | Field effect"
+  "details": "Unlockable | Start | A Twilight's Edge | Day 7 | Gain a Night Slot | Earn the | 10 | th Trophy with a full Dark build. | Grants | Items | dark | Twilight's Edge | sword | Slots | Night Slot | Field effect",
+  "start": [
+    {
+      "kind": "item",
+      "item": "twilights_edge"
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        7
+      ],
+      "effects": [
+        {
+          "kind": "slot",
+          "slot": "night"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

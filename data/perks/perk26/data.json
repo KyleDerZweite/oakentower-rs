@@ -2,5 +2,25 @@
   "id": "perk26",
   "display_name": "FORESHADOWING",
   "description": "FORESHADOWING is a perk in Oaken Tower. Day 1: Discover a Legendary item to earn on day 6.",
-  "details": "Unlockable | Day 1 | Discover a Legendary item to earn on day | 6 | Earn the | 10 | th trophy with only Legendary items."
+  "details": "Unlockable | Day 1 | Discover a Legendary item to earn on day | 6 | Earn the | 10 | th trophy with only Legendary items.",
+  "start": [
+    {
+      "kind": "discover",
+      "pool": "legendary_items",
+      "locked": true
+    }
+  ],
+  "on_days": [
+    {
+      "days": [
+        6
+      ],
+      "effects": [
+        {
+          "kind": "unlock_items"
+        }
+      ]
+    }
+  ],
+  "on_level": null
 }

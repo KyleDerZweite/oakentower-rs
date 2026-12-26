@@ -2,5 +2,30 @@
   "id": "vlado",
   "display_name": "Count Vlado",
   "first_day": 9,
-  "description": "Count Vlado is an encounter in Oaken Tower, first appearing on day 9. Choose between Gain Amulet or Cursed Item."
+  "description": "Count Vlado is an encounter in Oaken Tower, first appearing on day 9. Choose between Gain Amulet or Cursed Item.",
+  "schedule": {
+    "day": 9,
+    "order": 5
+  },
+  "options": [
+    {
+      "locale_key": "vlado1",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "chest/cursed"
+        }
+      ]
+    },
+    {
+      "locale_key": "vlado2",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "nightquill",
+          "star": 1
+        }
+      ]
+    }
+  ]
 }

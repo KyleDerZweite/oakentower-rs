@@ -2,5 +2,35 @@
   "id": "salesman",
   "display_name": "Salesman",
   "first_day": 6,
-  "description": "Salesman is an encounter in Oaken Tower, first appearing on day 6. Choose between Bargain Contract or Discount License."
+  "description": "Salesman is an encounter in Oaken Tower, first appearing on day 6. Choose between Bargain Contract or Discount License.",
+  "schedule": {
+    "day": 6,
+    "order": 4
+  },
+  "options": [
+    {
+      "locale_key": "salesman1",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "shop_sales"
+        }
+      ]
+    },
+    {
+      "locale_key": "salesman2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "gold",
+          "amount": 15
+        },
+        {
+          "kind": "add",
+          "stat": "reroll_discount",
+          "amount": 1
+        }
+      ]
+    }
+  ]
 }

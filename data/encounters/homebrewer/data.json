@@ -2,5 +2,42 @@
   "id": "homebrewer",
   "display_name": "Home-Brewer",
   "first_day": 4,
-  "description": "Home-Brewer is an encounter in Oaken Tower, first appearing on day 4. Choose between Random Vials or Home-Brew."
+  "description": "Home-Brewer is an encounter in Oaken Tower, first appearing on day 4. Choose between Random Vials or Home-Brew.",
+  "schedule": {
+    "day": 4,
+    "order": 5
+  },
+  "options": [
+    {
+      "locale_key": "homebrewer1",
+      "effects": [
+        {
+          "kind": "random_products",
+          "from": [
+            "potions/burn_vial",
+            "potions/cloud_in_a_vial",
+            "potions/crit_vial",
+            "potions/damage_vial",
+            "potions/experience_vial",
+            "potions/gold_vial",
+            "potions/health_vial",
+            "potions/heal_vial",
+            "potions/poison_vial",
+            "potions/shield_vial",
+            "potions/time_vial"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "locale_key": "homebrewer2",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "home_brew"
+        }
+      ]
+    }
+  ]
 }

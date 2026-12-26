@@ -17,6 +17,7 @@
 - [06 · Item schema](internals/06_item_schema.md)
 - [07 · OakenTower Run Record](internals/07_otrr.md)
 - [09 · Presents, chests and merges](internals/09_rewards.md)
+- [10 · Run state and rules](internals/10_run.md)
 
 ## Development
 

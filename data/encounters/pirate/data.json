@@ -2,5 +2,37 @@
   "id": "pirate",
   "display_name": "Pirate",
   "first_day": 4,
-  "description": "Pirate is an encounter in Oaken Tower, first appearing on day 4. Choose between Hooked or Plunder."
+  "description": "Pirate is an encounter in Oaken Tower, first appearing on day 4. Choose between Hooked or Plunder.",
+  "schedule": {
+    "day": 4,
+    "order": 0
+  },
+  "options": [
+    {
+      "locale_key": "pirate1",
+      "effects": [
+        {
+          "kind": "item",
+          "item": "hook",
+          "stats": {
+            "crit": 30
+          }
+        }
+      ]
+    },
+    {
+      "locale_key": "pirate2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "gold",
+          "amount": 10
+        },
+        {
+          "kind": "item",
+          "item": "goblet"
+        }
+      ]
+    }
+  ]
 }

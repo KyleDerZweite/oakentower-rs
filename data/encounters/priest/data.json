@@ -2,5 +2,40 @@
   "id": "priest",
   "display_name": "Priest",
   "first_day": 3,
-  "description": "Priest is an encounter in Oaken Tower, first appearing on day 3. Choose between Healing Touch or Blessing."
+  "description": "Priest is an encounter in Oaken Tower, first appearing on day 3. Choose between Healing Touch or Blessing.",
+  "schedule": {
+    "day": 3,
+    "order": 0
+  },
+  "options": [
+    {
+      "locale_key": "priest1",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "gold",
+          "amount": 10
+        },
+        {
+          "kind": "max_hp_percent",
+          "percent": 85
+        }
+      ]
+    },
+    {
+      "locale_key": "priest2",
+      "effects": [
+        {
+          "kind": "add",
+          "stat": "max_hp",
+          "amount": 300
+        },
+        {
+          "kind": "add",
+          "stat": "income",
+          "amount": 10
+        }
+      ]
+    }
+  ]
 }

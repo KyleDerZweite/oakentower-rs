@@ -2,5 +2,29 @@
   "id": "backpack_girl",
   "display_name": "Backpack Girl",
   "first_day": 6,
-  "description": "Backpack Girl is an encounter in Oaken Tower, first appearing on day 6. Choose between Backpack Surprise or Packing Lesson."
+  "description": "Backpack Girl is an encounter in Oaken Tower, first appearing on day 6. Choose between Backpack Surprise or Packing Lesson.",
+  "schedule": {
+    "day": 6,
+    "order": 7
+  },
+  "options": [
+    {
+      "locale_key": "backpack_girl1",
+      "effects": [
+        {
+          "kind": "product",
+          "product": "chest/backpack"
+        }
+      ]
+    },
+    {
+      "locale_key": "backpack_girl2",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "turn_items"
+        }
+      ]
+    }
+  ]
 }
