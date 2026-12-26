@@ -49,8 +49,8 @@ crates under `crates/`.
   through encounters, shops, rewards and fights with one action type and one
   random stream. Builds the fight from the run state and applies its gains.
 - [`oakentower-api`](../../crates/api): Stable [JSON contract](12_api.md) for
-  websites and bots with standalone shop, loot and health modules, saved states,
-  exact chances and batches. Does not depend on `oakentower-run`.
+  websites and bots with standalone shop, loot, health and encounter modules, a
+  run on top of `oakentower-run`, saved states, exact chances and batches.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
