@@ -4,6 +4,8 @@ mod common;
 
 use common::{LOOT, apply, run, start, version};
 use oakentower_api::ErrorCode::{self, *};
+use oakentower_api::encounters::Encounters;
+use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::{Catalog, health, loot::Loot};
 use serde_json::{Value, json};
@@ -281,7 +283,13 @@ fn a_catalog_of_another_version_is_rejected() {
 #[test]
 fn every_module_lists_its_rules() {
     assert_eq!(Shop::rules().len(), oakentower_shop::RULES.len());
-    for rules in [&Shop::rules()[..], Loot::rules(), health::rules()] {
+    for rules in [
+        &Shop::rules()[..],
+        Loot::rules(),
+        health::rules(),
+        Run::rules(),
+        Encounters::rules(),
+    ] {
         assert!(!rules.is_empty());
         let json = serde_json::to_value(rules).unwrap();
         assert!(matches!(

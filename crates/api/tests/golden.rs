@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{LOOT, SHOP, run, version};
+use common::{ENCOUNTERS, LOOT, RUN, SHOP, run, version};
 use oakentower_api::health;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -91,5 +91,52 @@ fn health() {
     check(
         "health",
         &json!([{"entry": "table", "request": table, "result": result}]),
+    );
+}
+
+#[test]
+fn encounters() {
+    let player = json!({
+        "day": 4, "gold": 30, "packs": ["dark"],
+        "items": [{"id": 1, "item": "hook"}, {"id": 2, "item": "hook"}],
+    });
+    let random = json!({"from": "seed", "seed": 7});
+    let options = json!({"player": player});
+    let options_result = run(&options, |r| ENCOUNTERS.options(r)).unwrap();
+    let draw = json!({"player": player, "random": random});
+    let drawn = run(&draw, |r| ENCOUNTERS.draw(r)).unwrap();
+    let choose = json!({
+        "player": player, "encounter": "pirate", "option": 0, "random": random,
+    });
+    let chosen = run(&choose, |r| ENCOUNTERS.choose(r)).unwrap();
+    check(
+        "encounters",
+        &json!([
+            {"entry": "options", "request": options, "result": options_result},
+            {"entry": "draw", "request": draw, "result": drawn},
+            {"entry": "choose", "request": choose, "result": chosen},
+        ]),
+    );
+}
+
+#[test]
+fn whole_run() {
+    let start = json!({
+        "packs": ["dark", "moon"], "perk": "perk1", "random": {"from": "seed", "seed": 7},
+    });
+    let started = run(&start, |r| RUN.start(r)).unwrap();
+    let open = json!({"saved": started["saved"], "action": {"type": "open_shop"}});
+    let opened = run(&open, |r| RUN.apply(r)).unwrap();
+    let legal = json!({"saved": opened["saved"]});
+    let actions = run(&legal, |r| RUN.legal_actions(r)).unwrap();
+    let shop = run(&legal, |r| RUN.to_shop(r)).unwrap();
+    check(
+        "run",
+        &json!([
+            {"entry": "start", "request": start, "result": started},
+            {"entry": "apply", "request": open, "result": opened},
+            {"entry": "legal_actions", "request": legal, "result": actions},
+            {"entry": "to_shop", "request": legal, "result": shop},
+        ]),
     );
 }

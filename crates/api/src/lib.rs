@@ -1,24 +1,32 @@
 //! Stable JSON contract of the simulators, for a website, a bot or any other consumer.
 //!
-//! Every module stands alone. It takes all it needs as input and does not know a run:
+//! Every module stands alone. It takes all it needs as input:
 //!
 //! - [`shop`]: open, reroll, buy, freeze and go to the next day, with prices and chances.
 //! - [`loot`]: open chests and presents, once or many times, with the chance of every reward.
 //! - [`health`]: XP, income and max HP per level.
+//! - [`encounters`]: what a day offers and what an option changes.
+//!
+//! [`run`] is the only module that plays a whole run. It uses the same [`player`] values as
+//! encounters and the same shop state as [`shop`].
 //!
 //! Each entry point takes one request and returns one result. [`call`] runs it on JSON text.
 //! The types here are separate from those of the simulator crates, so changes inside a simulator
 //! do not break a [`Saved`] state.
 
 mod batch;
+pub mod encounters;
 mod error;
 pub mod health;
 pub mod loot;
+mod mirror;
+pub mod player;
 mod pools;
 mod product;
 mod random;
 mod request;
 mod rules;
+pub mod run;
 mod saved;
 pub mod shop;
 

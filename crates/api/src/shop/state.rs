@@ -1,18 +1,16 @@
 //! Setup and saved state of a shop, and the checks for both.
 
 use super::Shop;
-use crate::error::in_range;
-use crate::pools::unknown_product;
+use crate::error::{MAX_AMOUNT, in_range};
+use crate::pools::{known, unknown_product};
 use crate::{ApiError, ErrorCode, ItemCopies, ModuleState, Product};
-use oakentower_catalog::{ProductDef, lucky_shops::LuckyBonus};
+use oakentower_catalog::{ProductDef, TypedProductCatalog, lucky_shops::LuckyBonus};
 use oakentower_model::ProductRef;
 use oakentower_shop::{RerollCredits, Shop as Simulator, ShopModifiers, ShopSnapshot};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 const MAX_OFFERS: u8 = 8;
-/// Upper limit for gold, prices and counters. Far above any game, and safe to add to.
-const MAX_AMOUNT: u32 = 1_000_000_000;
 
 /// Everything outside the shop that decides what it offers and costs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -42,7 +40,7 @@ pub struct ShopSetup {
 }
 
 impl ShopSetup {
-    pub(super) fn shop_size(&self) -> usize {
+    pub(crate) fn shop_size(&self) -> usize {
         if self.modifiers.eight_offers { 8 } else { 7 }
     }
 }
@@ -228,7 +226,7 @@ impl From<&Offer> for oakentower_shop::Offer {
 }
 
 impl ShopStock {
-    pub(super) fn of(shop: &Simulator) -> Self {
+    pub(crate) fn of(shop: &Simulator) -> Self {
         let shop = shop.snapshot();
         Self {
             offers: shop.offers.iter().map(Offer::from).collect(),
@@ -239,7 +237,7 @@ impl ShopStock {
         }
     }
 
-    pub(super) fn restore(&self) -> ShopSnapshot {
+    pub(crate) fn restore(&self) -> ShopSnapshot {
         ShopSnapshot {
             offers: self.offers.iter().map(Into::into).collect(),
             frozen: self.frozen.iter().map(ProductRef::from).collect(),
@@ -256,13 +254,6 @@ impl Shop {
             .products
             .get(product)
             .ok_or_else(|| unknown_product(product))
-    }
-
-    pub(super) fn check_products(&self, products: &[Product]) -> Result<(), ApiError> {
-        in_range("number of frozen products", products.len(), 0, 8)?;
-        products
-            .iter()
-            .try_for_each(|product| self.product(&product.into()).map(drop))
     }
 
     pub(super) fn check_setup(&self, setup: &ShopSetup) -> Result<(), ApiError> {
@@ -286,28 +277,61 @@ impl Shop {
 
     pub(super) fn check_state(&self, state: &ShopState) -> Result<(), ApiError> {
         self.check_setup(&state.setup)?;
-        let shop = &state.shop;
-        in_range("reroll_price", shop.reroll_price, 0.0, MAX_AMOUNT.into())?;
-        in_range("rerolls", shop.rerolls, 0, MAX_AMOUNT)?;
-        in_range("paid_rerolls", shop.paid_rerolls, 0, shop.rerolls)?;
-        self.check_products(&shop.frozen)?;
-        let mut places = BTreeSet::new();
-        for offer in &shop.offers {
-            in_range("index", offer.index, 0, MAX_OFFERS - 1)?;
-            in_range("star", offer.star, 0, 3)?;
-            in_range("copies", offer.copies, 1, 3)?;
-            in_range("price", offer.price, 0.0, MAX_AMOUNT.into())?;
-            self.product(&(&offer.product).into())?;
-            if !places.insert(offer.index) {
-                return Err(ApiError::new(
-                    ErrorCode::InvalidState,
-                    format!("two offers have the index {}", offer.index),
-                ));
-            }
-        }
-        for item in state.known_items.iter().flatten() {
-            self.product(&ProductRef::item(item))?;
-        }
-        Ok(())
+        let products = &self.catalog.products;
+        state.shop.check(products)?;
+        check_known_items(state.known_items.as_ref(), products)
     }
+}
+
+impl ShopStock {
+    pub(crate) fn check(&self, products: &TypedProductCatalog) -> Result<(), ApiError> {
+        in_range("reroll_price", self.reroll_price, 0.0, MAX_AMOUNT.into())?;
+        in_range("rerolls", self.rerolls, 0, MAX_AMOUNT)?;
+        in_range("paid_rerolls", self.paid_rerolls, 0, self.rerolls)?;
+        check_frozen(&self.frozen, products)?;
+        check_offers(&self.offers, products)
+    }
+}
+
+pub(crate) fn check_frozen(
+    frozen: &[Product],
+    products: &TypedProductCatalog,
+) -> Result<(), ApiError> {
+    in_range("number of frozen products", frozen.len(), 0, 8)?;
+    let mut frozen = frozen.iter();
+    frozen.try_for_each(|product| known(product, products).map(drop))
+}
+
+pub(crate) fn check_offers(
+    offers: &[Offer],
+    products: &TypedProductCatalog,
+) -> Result<(), ApiError> {
+    let mut places = BTreeSet::new();
+    for offer in offers {
+        in_range("index", offer.index, 0, MAX_OFFERS - 1)?;
+        in_range("star", offer.star, 0, 3)?;
+        in_range("copies", offer.copies, 1, 3)?;
+        in_range("price", offer.price, 0.0, MAX_AMOUNT.into())?;
+        known(&offer.product, products)?;
+        if !places.insert(offer.index) {
+            return Err(ApiError::new(
+                ErrorCode::InvalidState,
+                format!("two offers have the index {}", offer.index),
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn check_known_items(
+    items: Option<&BTreeSet<String>>,
+    products: &TypedProductCatalog,
+) -> Result<(), ApiError> {
+    for item in items.into_iter().flatten() {
+        let item = ProductRef::item(item);
+        if products.get(&item).is_none() {
+            return Err(unknown_product(&item));
+        }
+    }
+    Ok(())
 }

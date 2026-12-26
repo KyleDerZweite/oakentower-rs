@@ -8,6 +8,8 @@ pub use chances::{LuckyChance, OfferChance, RarityChance, ShopChances, ShopChanc
 pub use search::{PlanRequest, SearchRequest, SearchResult, ShopPlan};
 pub use state::{Bonus, Credits, Modifiers, Offer, OwnedItem, ShopSetup, ShopState, ShopStock};
 
+pub(crate) use state::{check_frozen, check_known_items, check_offers};
+
 use crate::pools::run_pools;
 use crate::rules::{RuleInfo, assumed, confirmed};
 use crate::{ApiError, ErrorCode, Product, RandomInput, Request, Saved};
@@ -173,7 +175,7 @@ impl Shop {
         };
         let setup = request.setup.clone();
         self.check_setup(&setup)?;
-        self.check_products(&request.frozen)?;
+        check_frozen(&request.frozen, &self.catalog.products)?;
         let frozen = request.frozen.iter().map(ProductRef::from).collect();
         self.open_day(&mut random, setup, reads, frozen)
     }
