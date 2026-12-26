@@ -2,6 +2,7 @@
 //!
 //! A build step can write it to a file, so a website shows it without loading the simulators.
 
+use crate::build_code::BuildCode;
 use crate::encounters::Encounters;
 use crate::fight::{Fight, MissingInput, Recorded, needed_input};
 use crate::loot::Loot;
@@ -185,6 +186,7 @@ pub fn static_rules(catalog: &Catalog) -> Result<StaticRules, ApiError> {
             module("placement", Placer::rules()),
             module("encounters", Encounters::rules()),
             module("run", Run::rules()),
+            module("build_code", BuildCode::rules()),
         ],
     })
 }

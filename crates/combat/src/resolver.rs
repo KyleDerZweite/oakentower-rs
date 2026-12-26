@@ -181,6 +181,7 @@ impl CombatEngine {
             events: self.state.events,
             ticks,
             outcome,
+            random: self.state.rng,
         };
         (result, summary)
     }

@@ -2,6 +2,7 @@
 
 use crate::state::CombatState;
 use oakentower_records::{CombatEvent, FinalState, Observed, OutcomeWinner, TickSample};
+use oakentower_rng::Well512;
 
 /// Complete result returned by [`crate::resolver::CombatEngine::run`].
 #[derive(Debug, Clone, PartialEq)]
@@ -10,6 +11,8 @@ pub struct CombatResult {
     /// State at the end of every tick. Empty when events are not recorded.
     pub ticks: Vec<TickSample>,
     pub outcome: FinalState,
+    /// Random state after the last tick. A run goes on with it.
+    pub random: Well512,
 }
 
 impl CombatResult {

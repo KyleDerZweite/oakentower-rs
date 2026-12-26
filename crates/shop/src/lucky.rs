@@ -1,5 +1,6 @@
 //! Variant and offers of a Lucky Shop.
 
+use crate::error::OWNED_ITEMS;
 use crate::offer::{ItemRolls, Offer, create_offer, put_on_sale, roll_one_item, shuffled_last};
 use crate::{RerollCredits, ShopCatalog, ShopContext, ShopError, TypeReads};
 use oakentower_catalog::LuckyShopDef;
@@ -221,7 +222,7 @@ fn lucky_product(
         LuckySource::OwnedItems => {
             let owned = ctx.owned.iter().map(|o| ProductRef::item(&o.item));
             let owned: Vec<_> = owned.collect();
-            (shuffled_last(rng, &owned).cloned(), "owned items")
+            (shuffled_last(rng, &owned).cloned(), OWNED_ITEMS)
         }
         LuckySource::LegendaryItems => {
             let items = &ctx.pools.items[3];

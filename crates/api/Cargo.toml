@@ -6,6 +6,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+oakentower-build.workspace = true
 oakentower-catalog.workspace = true
 oakentower-combat.workspace = true
 oakentower-environment.workspace = true

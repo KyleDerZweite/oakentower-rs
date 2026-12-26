@@ -1,6 +1,9 @@
 use oakentower_model::ProductRef;
 use std::fmt;
 
+/// Pool of the Lucky Shop that sells what the player owns.
+pub(crate) const OWNED_ITEMS: &str = "owned items";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShopError {
     UnknownProduct(ProductRef),
@@ -14,6 +17,9 @@ impl fmt::Display for ShopError {
         match self {
             Self::UnknownProduct(product) => write!(f, "unknown product '{product}'"),
             Self::UnknownLuckyShop(number) => write!(f, "unknown Lucky Shop {number}"),
+            Self::EmptyPool(OWNED_ITEMS) => f.write_str(
+                "this Lucky Shop sells owned items and the player has none, add an owned item",
+            ),
             Self::EmptyPool(pool) => write!(f, "no products in {pool}"),
         }
     }

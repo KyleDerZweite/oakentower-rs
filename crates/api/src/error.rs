@@ -1,3 +1,4 @@
+use oakentower_build::{DecodeError, ExportError};
 use oakentower_catalog::CatalogError;
 use oakentower_environment::RunError;
 use oakentower_rewards::OpenError;
@@ -36,7 +37,7 @@ pub enum ErrorCode {
     NotOpenable,
     /// The setup leaves fewer rewards than the container offers.
     PoolTooSmall,
-    /// A Lucky Shop has nothing to offer, e.g. owned items without any item.
+    /// A Lucky Shop has nothing to offer. The one that sells owned items needs an item in `owned`.
     EmptyPool,
     NoSuchOffer,
     NotEnoughGold,
@@ -73,6 +74,23 @@ pub enum ErrorCode {
     UnknownQuirk,
     /// Two items of a tower have the same ID.
     DuplicateItemId,
+    /// The text does not have the form of a build code.
+    NotABuildCode,
+    /// The build code is incomplete or was changed.
+    DamagedBuildCode,
+    BuildCodeTooLarge,
+    /// The build code has an item that this version does not know.
+    UnknownBuildItem,
+    /// The build code lacks a field without which there is no tower.
+    MissingBuildField,
+    /// A field of a build code has or would get a value that no build can have.
+    UnsupportedBuildValue,
+    /// Build codes have no name for this item, slot, choice or Type.
+    NoBuildName,
+    /// Midas' Goblet needs the blessing that creates it among the `encounters`.
+    MissingBlessing,
+    /// Build codes store one choice per day. This one has no day or shares it.
+    UnclearDay,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -163,6 +181,34 @@ impl From<StepError> for ApiError {
             StepError::ShopOpen => ErrorCode::ShopOpen,
             StepError::NoSuchOffer => ErrorCode::NoSuchOffer,
             StepError::NothingPending => ErrorCode::NothingPending,
+        };
+        Self::new(code, err.to_string())
+    }
+}
+
+impl From<DecodeError> for ApiError {
+    fn from(err: DecodeError) -> Self {
+        let code = match err {
+            DecodeError::NotACode => ErrorCode::NotABuildCode,
+            DecodeError::Damaged => ErrorCode::DamagedBuildCode,
+            DecodeError::TooLarge => ErrorCode::BuildCodeTooLarge,
+            DecodeError::UnknownItem { .. } => ErrorCode::UnknownBuildItem,
+            DecodeError::MissingField { .. } => ErrorCode::MissingBuildField,
+            DecodeError::UnsupportedValue { .. } => ErrorCode::UnsupportedBuildValue,
+        };
+        Self::new(code, err.to_string())
+    }
+}
+
+impl From<ExportError> for ApiError {
+    fn from(err: ExportError) -> Self {
+        let code = match err {
+            ExportError::NoName { .. } => ErrorCode::NoBuildName,
+            ExportError::MissingBlessing => ErrorCode::MissingBlessing,
+            ExportError::InvalidValue { .. } | ExportError::SharedSlot { .. } => {
+                ErrorCode::UnsupportedBuildValue
+            }
+            ExportError::UnclearDay { .. } => ErrorCode::UnclearDay,
         };
         Self::new(code, err.to_string())
     }

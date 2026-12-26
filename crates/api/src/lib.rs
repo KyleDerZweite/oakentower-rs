@@ -8,6 +8,7 @@
 //! - [`encounters`]: what a day offers and what an option changes.
 //! - [`fight`]: fights between two towers or against the Oak, once or many times.
 //! - [`placement`]: the order of the items on a tower that deals the most damage.
+//! - [`build_code`]: the tower in a code that players copy from the game, and the way back.
 //! - [`static_rules`]: all fixed numbers and the rules of every module in one value.
 //!
 //! [`run`] is the only module that plays a whole run. It uses the same [`player`] values as
@@ -18,6 +19,7 @@
 //! do not break a [`Saved`] state.
 
 mod batch;
+pub mod build_code;
 pub mod encounters;
 mod error;
 pub mod fight;

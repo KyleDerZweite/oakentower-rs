@@ -55,7 +55,8 @@ fn the_numbers_are_those_of_the_simulators() {
             "fight",
             "placement",
             "encounters",
-            "run"
+            "run",
+            "build_code"
         ]
     );
     assert!(

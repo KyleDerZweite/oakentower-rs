@@ -1,0 +1,162 @@
+[
+  {
+    "entry": "encode",
+    "request": {
+      "date": {
+        "day": 27,
+        "month": 12,
+        "year": 2026
+      },
+      "run": {
+        "lives": 9,
+        "luck": 3,
+        "trophies": 2
+      },
+      "tower": {
+        "encounters": [
+          {
+            "day": 3,
+            "id": "priest1"
+          }
+        ],
+        "level": 4,
+        "max_hp": 1200,
+        "perks": [
+          "perk4"
+        ],
+        "shock_damage": 25,
+        "slots": [
+          {
+            "item": {
+              "id": 1,
+              "item": "bone_club",
+              "star": 1,
+              "stats": {
+                "damage": 12.5,
+                "price": 6
+              }
+            },
+            "kind": "poison"
+          },
+          {},
+          {
+            "item": {
+              "id": 2,
+              "item": "whetstone"
+            }
+          }
+        ]
+      }
+    },
+    "result": {
+      "code": "eKDaOGgv/+tHQxP7P7aj6NRbXYeCxbc33u2j6pxxTzVDm/OwK62FXm3RmRhZN3RoDrs8f+e0nGguSUzbpfV0odRoRz2fKvYTS32upQzvm9VMWhm7tImny/JKIcM2QXV6QSN5t3GJPoJwjR84s7lqdR9o16hUx74ejjmm3POSxYvgz6shgPK45cOe7PNRahI62R4JiDMkFqPM0YiKxjyyTk6OxSIHJQplqMwH9khbRJ3nUtuhbPKIofM7/PAeSx8DsaMbOrgLnp25TPSPpCbn30zMm4aU4RrGb+B1gARxS8e9iL8tlgDTbZoyUAO8LNbQ0+WaEcmcgVxvE/VMEtIvPYJiekX0RhM0GqEuvAHF1LwIkhG7BlnymFowVDwGKSUJqFiNoKl9MX1mVUmirKmuJcEIMU8UxuVOiN3szot9z8oUoW6wRt2xS9ft+ECF1wejjvYixcSIjsF00/Q6cgapeAFj4fL7QAjwutsU1yJe"
+    }
+  },
+  {
+    "entry": "decode",
+    "request": {
+      "code": "eKDaOGgv/+tHQxP7P7aj6NRbXYeCxbc33u2j6pxxTzVDm/OwK62FXm3RmRhZN3RoDrs8f+e0nGguSUzbpfV0odRoRz2fKvYTS32upQzvm9VMWhm7tImny/JKIcM2QXV6QSN5t3GJPoJwjR84s7lqdR9o16hUx74ejjmm3POSxYvgz6shgPK45cOe7PNRahI62R4JiDMkFqPM0YiKxjyyTk6OxSIHJQplqMwH9khbRJ3nUtuhbPKIofM7/PAeSx8DsaMbOrgLnp25TPSPpCbn30zMm4aU4RrGb+B1gARxS8e9iL8tlgDTbZoyUAO8LNbQ0+WaEcmcgVxvE/VMEtIvPYJiekX0RhM0GqEuvAHF1LwIkhG7BlnymFowVDwGKSUJqFiNoKl9MX1mVUmirKmuJcEIMU8UxuVOiN3szot9z8oUoW6wRt2xS9ft+ECF1wejjvYixcSIjsF00/Q6cgapeAFj4fL7QAjwutsU1yJe"
+    },
+    "result": {
+      "run": {
+        "lives": 9,
+        "luck": 3.0,
+        "revived": false,
+        "trophies": 2
+      },
+      "tower": {
+        "encounters": [
+          {
+            "day": 3,
+            "id": "priest1"
+          }
+        ],
+        "hp": 1200.0,
+        "level": 4,
+        "max_hp": 1200.0,
+        "perks": [
+          "perk4"
+        ],
+        "shock_damage": 25.0,
+        "slots": [
+          {
+            "item": {
+              "id": 1,
+              "item": "bone_club",
+              "rotation": "up",
+              "star": 1,
+              "stats": {
+                "base_cooldown": 3.2,
+                "bleed": 0.0,
+                "burn": 0.0,
+                "cooldown": 3.2,
+                "crit": 0.0,
+                "damage": 12.5,
+                "heal": 0.0,
+                "lifesteal": 0.0,
+                "multicast": 0.0,
+                "poison": 0.0,
+                "price": 6.0,
+                "shield": 0.0,
+                "shock": 0.0
+              },
+              "types": []
+            },
+            "kind": "poison"
+          },
+          {
+            "kind": "normal"
+          },
+          {
+            "item": {
+              "id": 2,
+              "item": "whetstone",
+              "rotation": "up",
+              "star": 0,
+              "stats": {
+                "base_cooldown": 2.7,
+                "bleed": 0.0,
+                "burn": 0.0,
+                "cooldown": 2.7,
+                "crit": 0.0,
+                "damage": 0.0,
+                "heal": 0.0,
+                "lifesteal": 0.0,
+                "multicast": 0.0,
+                "poison": 0.0,
+                "shield": 50.0,
+                "shock": 0.0
+              },
+              "types": []
+            },
+            "kind": "normal"
+          },
+          {
+            "kind": "normal"
+          },
+          {
+            "kind": "normal"
+          },
+          {
+            "kind": "normal"
+          }
+        ],
+        "start_shield": 0.0
+      },
+      "warnings": [
+        {
+          "code": "missing_counter",
+          "field": null,
+          "message": "the counter of the item in slot 3 is not in the code",
+          "slot": 2
+        },
+        {
+          "code": "missing_field",
+          "field": "3.price",
+          "message": "the code has no '3.price'",
+          "slot": null
+        }
+      ]
+    }
+  }
+]

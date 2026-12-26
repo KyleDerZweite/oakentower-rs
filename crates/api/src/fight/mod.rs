@@ -12,7 +12,7 @@ pub use trace::{FightEvent, FightEventKind, TowerVitals, Vitals};
 use crate::error::in_range;
 use crate::rules::{RuleInfo, assumed, confirmed};
 use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids, unknown};
-use crate::{ApiError, ErrorCode, RandomInput, Request, Tower};
+use crate::{ApiError, ErrorCode, RandomInput, RandomState, Request, Tower};
 use oakentower_catalog::Catalog;
 use oakentower_combat::{
     CombatEngine, CombatResult, CombatSummary, GameQuirk, PermanentStats, QuirkSet, SideSummary,
@@ -119,6 +119,8 @@ pub struct FightTrace {
     /// State before the first tick (0) and after every tick that changed it.
     pub vitals: Vec<Vitals>,
     pub events: Vec<FightEvent>,
+    /// Random state after the fight. A run settles the fight with it.
+    pub random: RandomState,
 }
 
 /// A tower after the fight.
@@ -322,6 +324,7 @@ impl Fight {
             opponent: end.opponent,
             vitals: trace::vitals(&result.ticks),
             events: trace::events(&result.events),
+            random: RandomState::of(&result.random),
         })
     }
 

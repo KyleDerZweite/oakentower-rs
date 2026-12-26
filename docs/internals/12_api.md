@@ -1,7 +1,8 @@
 # API for websites and bots
 
 [`oakentower-api`](../../crates/api) is the stable face of the simulators. It has no filesystem
-access, no system randomness and no JavaScript bindings, and it builds for `wasm32-unknown-unknown`.
+access and no system randomness, and it builds for `wasm32-unknown-unknown`. The JavaScript bindings are
+in a crate of their own, [`oakentower-wasm`](14_wasm.md).
 
 Every module stands alone. It takes all it needs as input and returns a result. None of them needs a
 run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
@@ -15,6 +16,7 @@ run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 | [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
 | [`placement`](#placement) | `Placer::score`, `Placer::finish`, `Placer::rules` |
+| [`build_code`](#build-codes) | `BuildCode::decode`, `BuildCode::encode`, `BuildCode::rules` |
 | [`static_rules`](#static-rules) | `static_rules::static_rules` |
 
 ## Boundary
@@ -128,8 +130,8 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
 - **`buy`** adds an item to `owned` without merging copies. Change `owned` after a merge or a sale.
 - **`next_day`** raises the day and opens its shop with the frozen offers. It adds no gold, XP or Luck.
 - **`flash_sale`** makes the first shop of a day cheaper until a reroll. Turn it on for days 3, 8 and 11.
-- **`empty_pool`**: one Lucky Shop sells owned items. Without any, the reroll fails, and the same state
-  fails again. Add an owned item to go on.
+- **`empty_pool`**: one Lucky Shop sells owned items. Without any, the reroll that opens it fails, and the
+  same state fails again. What the game does then is not known. Add an owned item to go on.
 
 `chances` returns, without a draw:
 
@@ -137,6 +139,7 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
   not included.
 - `repeated_item`: the item of Mass Production on day 3.
 - `lucky_shops`: each Lucky Shop the next reroll can open. Their products are not part of `offers`.
+- `needs_owned_item`: `true` if the next reroll can fail with `empty_pool`. Ask for an owned item then.
 
 `search` counts the shops until enough copies of a product were offered, once per sample. `null` means
 that the limit came first. `plan` tells what a number of shops costs.
@@ -168,8 +171,10 @@ assert_eq!(plan, json!({"days": 2, "rerolls": 34, "gold": 114.0}));
 
 - The setup stays the same for the whole search. The day does not advance, found copies do not count as
   owned, and `gold` and `credits` do not matter.
-- With Luck, a sample can reach the shop that sells owned items. Without any, the whole block fails with
-  `empty_pool`.
+- With Luck, a reroll can open the shop that sells owned items. A search with Luck, rerolls and an empty
+  `owned` therefore always answers `empty_pool` before the first sample, whatever the seed and block are.
+  Add an item to `owned`, or set `luck` to 0 to search ordinary shops only. An owned item also raises the
+  chance of its pack, so use one the player really has.
 - `plan` counts only rerolls, with `credits` and `cheaper_rerolls` if given, and no purchases.
 
 The rules are in [Shops and rerolls](08_shop.md). The potion shop is not part of this module.
@@ -310,11 +315,12 @@ assert_eq!(step["saved"]["state"]["player"]["day"], 2);
 - **State:** `phase`, `player` with the same fields as for [encounters](#encounters), `shop`,
   `potion_shop`, `frozen` and a few flags. `player` can be changed between two actions.
 - **Fight:** `legal_actions` is empty during a fight. `settle_fight` takes `won`, the lasting `gains` of
-  the player's items by their ID, and the `random` state after the fight. Without `random`, the run goes on
-  with the state from before the fight.
+  the player's items by their ID, and the `random` state after the fight. Pass on `random` of the fight
+  result. Without it, for example for a made-up result, the run goes on with the state from before the
+  fight and draws the same words again.
 - **Tower:** `tower` returns `day`, `packs`, `random` and the player's [tower](#tower) as a
-  [fight](#fight) takes them. The items keep their IDs, so `gains` of a fight result name the same items. A
-  fight result does not contain the random state after the fight.
+  [fight](#fight) takes them. The items keep their IDs, so `gains` of a fight result name the same items. To
+  start the fight with `random`, add `"from": "state"`.
 - **Side events:** the list has every prize of the wheel and a fruit game with nothing hit. Put in the real
   outcome.
 
@@ -358,7 +364,7 @@ The rules are in [Playing a whole run](11_run_loop.md).
   highest, also across both towers. For equal IDs, the player acts first.
 - **`start_shield`** and max HP are never derived from `perks` or `encounters`. Of the perks, only Chosen,
   Turtle and Electric act in the fight itself.
-- **`day`** is a field of the fight, because neither a tower nor a build code contains it.
+- **`day`** is a field of the fight, because neither a tower nor a [build code](#build-codes) contains it.
 
 In Rust, `Tower::from_board` reads a tower from the board of a fight record. It keeps everything the
 simulator reads.
@@ -368,8 +374,9 @@ simulator reads.
 The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `packs` and
 `disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
 
-- **`run`** simulates one fight and returns the winner, `ticks` (60 per second), `vitals`, `events` and, per
-  tower and item, the damage and lasting gains.
+- **`run`** simulates one fight and returns the winner, `ticks` (60 per second), `vitals`, `events`, per
+  tower and item the damage and lasting gains, and the `random` state after the last tick for
+  `settle_fight` of a [run](#run).
 - **`batch`** repeats it for a [block](#batches) of at most 10,000 fights.
 - **`support`** simulates nothing. It lists what the result leaves out.
 
@@ -481,6 +488,50 @@ assert_eq!(result["best"]["items"][0]["slot"], 1);
   then more layouts.
 - **`notes`** are those of `Fight::support` for this tower.
 - **`base_cooldown`** is not used. The search takes the starting `cooldown` for both.
+
+## Build codes
+
+`decode` turns the text that a player copies from the game into a [tower](#tower). `encode` writes one.
+
+```rust
+use oakentower_api::{Catalog, build_code::BuildCode, call};
+use serde_json::{Value, json};
+
+let codes = BuildCode::new(&Catalog::load_default()?)?;
+let tower = json!({
+    "max_hp": 900,
+    "perks": ["perk4"],
+    "slots": [{"kind": "poison", "item": {"id": 1, "item": "bone_club", "star": 1}}],
+});
+let request = json!({"tower": tower, "date": {"year": 2026, "month": 12, "day": 27}});
+let written: Value = serde_json::from_str(&call(&request.to_string(), |r| codes.encode(r))?)?;
+
+let request = json!({"code": written["code"]});
+let read: Value = serde_json::from_str(&call(&request.to_string(), |r| codes.decode(r))?)?;
+assert_eq!(read["tower"]["slots"][0]["item"]["item"], "bone_club");
+assert_eq!(read["tower"]["perks"], json!(["perk4"]));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- **`tower`** of `decode` is valid input for `fight` and `placement`. The caller has to ask for the `day`,
+  because no code contains it. Slots have no `value`, so their bonus follows from that day.
+- **`run`** has `luck`, `lives`, `trophies` and `revived`. They do not act in fights. If left out in
+  `encode`, they are those of a new run.
+- **`warnings`** name what is missing, unknown or unclear by `code`. `slot` counts from 0. `field` is the
+  path inside the code, where slots count from 1. The codes are in
+  [Build codes](13_build_codes.md#errors-and-warnings).
+- **`encode`** needs the `date` and a `day` for each entry of `encounters`. A perk is the choice of day 1, so
+  a tower with two perks has no code.
+- **Not in a code:** `hp`, `start_shield`, slot `value`, item `id`, `stacks`, `position` and the other
+  fields that only a fight record has. `decode` sets `start_shield` for Heavy Armor. Without `price`, the
+  code has none.
+
+| Error | Meaning |
+| --- | --- |
+| `not_a_build_code`, `damaged_build_code`, `build_code_too_large` | The text cannot be read |
+| `unknown_build_item`, `missing_build_field`, `unsupported_build_value` | The content cannot be used |
+| `out_of_range` | A value is outside the limits of a tower |
+| `no_build_name`, `missing_blessing`, `unclear_day` | The tower has no code |
 
 ## Static rules
 
