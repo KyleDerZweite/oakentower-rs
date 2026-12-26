@@ -72,7 +72,10 @@ once more for the first star, twice for the second and four times for the third.
 Its price doubles, except for a Goblet, which gains 10, 20 or 40.
 
 Copies merge as soon as there are enough, by the rules of
-[merges](09_rewards.md#merges). Merges at the start of a day and after a
+[merges](09_rewards.md#merges). Locked copies merge too, and the item that stays
+keeps its own lock. If there are more copies than needed, the first ones in the
+game's list of items are used up. Here that list runs from the oldest to the
+newest, which is an assumption. Merges at the start of a day and after a
 Starlight Potion give no chest.
 
 ## Order of a new day
@@ -105,8 +108,8 @@ Each encounter has a `schedule` and two `options` in
 | 8 | Cleric |
 | 9 | 2 of 7 |
 | 11 | Bishop |
-| 14 | A fountain that offers Holy Water |
-| 18 | Shady Dealer, if enabled for the run |
+| 14 | A fountain that gives Holy Water. The player cannot refuse it |
+| 18 | Shady Dealer, in a ranked run that goes on as an endless run |
 
 A drawn day mixes its list, which takes 16 words per encounter, and takes from
 the end. The Gathering perk takes a third one from the same draw.
@@ -123,12 +126,12 @@ Mr. Spook and Nicholas have effects but are never drawn (`schedule` is null).
 Encounters and perks share one list of typed effects, `RunEffect`:
 
 - `options[].effects`: applied when the player chooses the option. Some need an
-  owned item as target.
+  owned item as target. The list is empty if the option gives nothing.
 - `blessings[].effects`: King Midas offers 2 of 10.
 - `start`, `on_days`, `on_level`: when a perk gives its effects.
 
-The text of an option is in the locale files under `<locale_key>Text`. Options
-whose result is not known have a `side_event`.
+The text of an option is in the locale files under `<locale_key>Text`. A
+`side_event` depends on what the player hits, see [side events](#side-events).
 
 `rule` effects are flags in `RunState::rules` that the shop, chests or fights
 read. Potions and candy are matched in
@@ -149,21 +152,77 @@ player takes one of them. Rare Find, Foreshadowing and Refreshments offer three
 entries of a pool, which takes 16 words per entry. Effects that need the shop
 wait there too, and the player cannot leave the shop before they are resolved.
 
+### One Trick
+
+Each owned item counts once for each of its thematic Types, including added
+ones. Weapon Types do not count. A Type that a merged item got from several
+copies counts once per copy. The Type with the highest count wins. One draw of 2
+words decides between tied Types, and is also made for a single winner.
+
+The offers come from the item list of that Type in
+[`data/shop-pools`](../../data/shop-pools), from Common to Legendary, which takes
+16 words per item. Without any thematic Type, the neutral items are used and the
+draw between Types is left out.
+
+### Random perk
+
+A run draws one of the four chosen places with 2 words. If all four are empty or
+`perk0`, it draws one of the unlocked perks instead. Next to other choices, an
+empty place stays in the draw and gives a run without a perk.
+
+## Side events
+
+The outcome of two events depends on the player, so the caller passes it in.
+
+| Event | Rule | Actions |
+| --- | --- | --- |
+| Fruit game of Katya | 10 seconds. A lemon gives 1 gold, a lime 2. A bomb takes 3 gold, or nothing if the player has less. The chosen weapon stays | `FinishFruitGame` |
+| Prize wheel of Nicholas | The first spin costs 8 gold, each further one 3 more. The player can leave at any time | `SpinWheel`, `LeaveWheel` |
+
+A quarter of what flies in the fruit game are bombs. `FinishFruitGame` pays the
+fruit before the bombs, which only matters if the gold runs out during the game.
+
+`WheelPrize` lists the prizes. The avatar is only for the profile. Once the
+profile has it, 3 multicast for a random owned item take its place, which takes 2
+words.
+
+Two other options change nothing in the run:
+
+- The Shady Dealer trades rating. The player loses a third of the rating that a
+  run with 10 trophies would change, and gains twice the loss on day 23. The flag
+  `rating_trade` tells the caller that the player took it.
+- The Witch Bargain of Mr. Spook promises two Witch items but gives none in this
+  version.
+
+## Passing
+
+Only Duos has a pass, and every item that reacts to it only appears in Duos. A
+solo run never needs these rules, so there is no action for them. A pass changes
+all owned items, on the tower and in the inventory, in this order:
+
+| Item | 0 stars | 1 star | 2 stars | 3 stars |
+| --- | --- | --- | --- | --- |
+| King's Shield | 4 Shield | 8 Shield | 16 Shield | 16 Shield, 16 Heal |
+| King's Blade | 2 damage and crit | 4 damage and crit | 8 damage and crit | Damage equal to half its crit |
+| King's Bow | 0.1 s faster | 0.2 s faster | 0.5 s faster, 1 damage | 1 damage for every owned Bow |
+| Whetstone | One stack for 5 damage | One stack for 5 damage | One stack for 5 damage | 10 damage, no stack needed |
+
+The damage of all Whetstones is added up and goes to every owned item. A Glass
+Knife triggers passes when it is gained. No other effect at the end of the shop
+was found.
+
 Two items are implemented differently from their text. A Wicked Staff with 2 stars gains 15 damage
 per potion, not 20. A Candle gives 3, 6 or 12 damage per wax with 0 to 2 stars,
 not 2, 4 or 8.
 
 ## Unknown
 
-- How `perk0` is resolved next to other chosen perks. A second draw is assumed.
-- When the Shady Dealer is enabled.
-- One Trick: the order of the item lists per Type, and which Type wins a tie. It
-  stays `Pending::DiscoverMostOwnedType`.
-- Whether a locked item can merge. Here it does not.
-- Which copies merge if there are more than needed. Here the oldest go first.
-- Results of the side events: the fruit game, the prize wheel, the rating trade
-  and the items of the Witch Bargain. They stay `Pending::SideEvent`.
-- Whether the player can refuse the Holy Water.
+- The chance of each prize of the wheel. It depends on how the wheel comes to a
+  stop.
+- How much fruit appears in one fruit game.
+- Whether the first copies in the list of items are the oldest. A recorded merge
+  with more copies than needed, all with different stats, would show it.
+- Whether a Glass Knife triggers its passes again after a merge.
 - The order of the item pools at the start of a run. The caller passes them in
   `RunSetup::pools`.
 

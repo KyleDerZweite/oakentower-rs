@@ -5,28 +5,23 @@ use oakentower_rng::{Random, draws};
 use crate::effects::Context;
 use crate::state::RunError;
 
-/// Perk that stands for a random one.
+/// Perk without effects. It stands for a random one if nothing else is chosen.
 const RANDOM_PERK: &str = "perk0";
 
-/// Draws the perk of a run from up to four chosen ones, each with the same chance.
+/// Draws the perk of a run from the four places of the choice, each with the same chance.
 ///
-/// `perk0` stands for a random unlocked perk. With nothing else chosen, a single draw picks one of
-/// the unlocked perks. Next to other choices, `perk0` first has to win the draw. The second draw
-/// that follows is an assumption. Each draw uses 2 words.
+/// Pass an empty place as `perk0`. If every place is `perk0`, the draw picks one of the unlocked
+/// perks instead. Next to other choices, `perk0` stays in the draw and gives a run without a
+/// perk. There is a single draw of 2 words. Which choice a drawn number stands for is not
+/// confirmed.
 pub fn draw_perk(chosen: &[String], unlocked: &[String], rng: &mut impl Random) -> Option<String> {
-    let mut pick = |list: &[String]| {
-        let last = list.len().checked_sub(1)?;
-        Some(list[draws::int_up_to(rng, last as i64) as usize].clone())
+    let list = if chosen.iter().all(|id| id == RANDOM_PERK) {
+        unlocked
+    } else {
+        chosen
     };
-    if chosen.iter().any(|id| id != RANDOM_PERK) {
-        let perk = pick(chosen)?;
-        if perk != RANDOM_PERK {
-            return Some(perk);
-        }
-    } else if chosen.is_empty() {
-        return None;
-    }
-    pick(unlocked)
+    let last = list.len().checked_sub(1)?;
+    Some(list[draws::int_up_to(rng, last as i64) as usize].clone())
 }
 
 impl<R: Random> Context<'_, R> {

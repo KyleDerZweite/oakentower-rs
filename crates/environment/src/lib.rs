@@ -17,15 +17,18 @@ pub mod economy;
 mod effects;
 mod encounters;
 mod items;
+mod one_trick;
 mod perks;
 pub mod potions;
 mod rules;
+mod side_events;
 mod state;
 
 pub use effects::{Pending, Reward};
 pub use items::OwnedItem;
 pub use perks::draw_perk;
 pub use rules::Rules;
+pub use side_events::WheelPrize;
 pub use state::{
     Action, ItemPools, OwnedProduct, Phase, RunError, RunOutcome, RunSetup, RunState, Target,
 };

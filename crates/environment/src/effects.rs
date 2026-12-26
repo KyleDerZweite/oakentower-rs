@@ -1,6 +1,6 @@
 //! Applies catalog effects to a run.
 
-use oakentower_catalog::{DiscoveryPool, RunEffect, RunRule, RunStat, SideEvent, StatChange};
+use oakentower_catalog::{DiscoveryPool, RunEffect, RunRule, RunStat, StatChange};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rewards::{OpenContext, RarityPools, open_chest, open_present};
 use oakentower_rng::{
@@ -30,14 +30,11 @@ pub struct Reward {
 
 /// Something that happens next and needs a choice or the shop.
 ///
-/// Except for [`Pending::Reward`], the caller carries it out, changes the state and removes it
-/// from [`RunState::pending`].
+/// Actions resolve [`Pending::Reward`], [`Pending::FruitGame`] and [`Pending::PrizeWheel`]. The
+/// caller carries out the others, changes the state and removes them from [`RunState::pending`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum Pending {
     Reward(Reward),
-    /// The player discovers an item of the Type that most owned items have. It needs the item
-    /// lists of each Type in game order, which are not known.
-    DiscoverMostOwnedType,
     /// A shop with seven potions. With `steal`, one of them is free and nothing is for sale.
     PotionShop {
         steal: bool,
@@ -46,9 +43,12 @@ pub enum Pending {
     TakeOffer {
         copies: u8,
     },
-    /// The player is offered a product for free on day 14.
-    Fountain(ProductRef),
-    SideEvent(SideEvent),
+    /// The player cuts fruit until [`Action::FinishFruitGame`](crate::Action::FinishFruitGame).
+    FruitGame,
+    /// The player can spin the wheel for this much gold, or leave it.
+    PrizeWheel {
+        price: i64,
+    },
 }
 
 /// Everything the rules need while they change a run.
@@ -170,7 +170,7 @@ impl<R: Random> Context<'_, R> {
                 self.state.rules.insert(*rule);
             }
             RunEffect::SideEvent { event } => {
-                self.state.pending.push(Pending::SideEvent(*event));
+                self.state.pending.push((*event).into());
             }
         }
         Ok(())
@@ -282,10 +282,7 @@ impl<R: Random> Context<'_, R> {
                 let ids = PotionPool::Regular.potions(&self.state.packs);
                 ids.into_iter().map(ProductRef::potion).collect()
             }
-            DiscoveryPool::MostOwnedType => {
-                self.state.pending.push(Pending::DiscoverMostOwnedType);
-                return Ok(());
-            }
+            DiscoveryPool::MostOwnedType => self.most_owned_type_items(),
         };
         shuffle(self.rng, &mut pool);
         // Shards are only for Duos.
@@ -356,7 +353,7 @@ impl<R: Random> Context<'_, R> {
         if reward.locked {
             let id = self.state.add_item(&product.id, 0, self.rules)?;
             self.state.owned_mut(id)?.locked = true;
-            return Ok(());
+            return self.merge(id);
         }
         self.gain_item(&product.id, 0, &reward.stats, &[], 0)?;
         Ok(())

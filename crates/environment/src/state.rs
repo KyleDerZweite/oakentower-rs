@@ -10,6 +10,7 @@ use oakentower_rng::{Random, draws::shuffle};
 
 use crate::effects::{Context, Pending};
 use crate::items::OwnedItem;
+use crate::side_events::WheelPrize;
 use crate::{Rules, economy};
 
 /// Slots on a tower.
@@ -76,7 +77,8 @@ pub struct RunSetup {
     pub perk: Option<String>,
     /// The run goes on after 10 trophies.
     pub endless: bool,
-    /// The Shady Dealer comes on day 18. When the game allows it is not known.
+    /// The Shady Dealer comes on day 18. The game allows it in a ranked
+    /// run that goes on as an endless run.
     pub shady_dealer: bool,
 }
 
@@ -174,6 +176,17 @@ pub enum Action {
     ChooseBlessing {
         choice: usize,
     },
+    /// Ends the fruit game with everything the player hit.
+    FinishFruitGame {
+        lemons: u16,
+        limes: u16,
+        bombs: u16,
+    },
+    /// Pays for a spin of the wheel, which stops at this prize.
+    SpinWheel {
+        prize: WheelPrize,
+    },
+    LeaveWheel,
     /// Ends the shop. Items and slots do not change.
     LeaveShop,
     /// Ends the fight and starts the next day. Apply what items gained in the fight first.
@@ -390,6 +403,9 @@ impl RunState {
             | Action::TakeReward { .. }
             | Action::ChooseOption { .. }
             | Action::ChooseBlessing { .. }
+            | Action::FinishFruitGame { .. }
+            | Action::SpinWheel { .. }
+            | Action::LeaveWheel
             | Action::FinishFight { .. } => {
                 let mut context = Context {
                     state: &mut next,
@@ -418,6 +434,9 @@ impl RunState {
             | Action::Use { .. }
             | Action::Place { .. }
             | Action::Store { .. }
+            | Action::FinishFruitGame { .. }
+            | Action::SpinWheel { .. }
+            | Action::LeaveWheel
             | Action::Turn { .. } => !matches!(self.phase, Phase::Fight | Phase::Over(_)),
         };
         if allowed {
@@ -490,6 +509,13 @@ impl<R: Random> Context<'_, R> {
                 target,
             } => self.choose_option(encounter, option, target),
             Action::ChooseBlessing { choice } => self.choose_blessing(choice),
+            Action::FinishFruitGame {
+                lemons,
+                limes,
+                bombs,
+            } => self.finish_fruit_game(lemons, limes, bombs),
+            Action::SpinWheel { prize } => self.spin_wheel(prize),
+            Action::LeaveWheel => self.leave_wheel(),
             Action::FinishFight { won } => self.finish_fight(won),
             // `RunState::apply` handles the rest.
             _ => Err(RunError::WrongPhase),

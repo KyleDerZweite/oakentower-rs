@@ -107,7 +107,11 @@ mod tests {
         assert_eq!(catalog.len(), 30);
         for (id, def) in catalog.iter() {
             assert_eq!(def.options.len(), 2, "{id}");
-            assert!(def.options.iter().all(|option| !option.effects.is_empty()));
+            for (index, option) in def.options.iter().enumerate() {
+                // The Witch Bargain gives nothing in this version.
+                let empty = (id, index) == ("mr_spook", 1);
+                assert_eq!(option.effects.is_empty(), empty, "{id} {index}");
+            }
         }
         assert_eq!(catalog.get("kingmidas").unwrap().blessings.len(), 10);
     }
