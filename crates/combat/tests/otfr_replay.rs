@@ -587,7 +587,8 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
         })
         .collect();
     let mut slow = build_synthetic_fixture("slow", initial, config);
-    assert_ne!(first_impact(&slow), first_impact(&steady));
+    // The measured frame rate does not change how projectiles fly.
+    assert_eq!(first_impact(&slow), first_impact(&steady));
 
     slow.events = Observed::Unavailable;
     let item = slow.ticks[10].items[0];
@@ -600,8 +601,8 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
     assert_eq!(summary.events_compared, 0);
     assert_eq!(summary.ticks_compared, slow.ticks.len());
 
-    // Without the frame times, the first difference is the tick of an impact.
-    slow.initial.frame_times.clear();
+    // A changed start shows up in the tick samples.
+    slow.initial.player.items[0].damage = 21.0;
     let Err(ReplayError::Divergence(div)) = verify_replay(&slow, &mut sim, 1e-6) else {
         panic!("expected divergence");
     };

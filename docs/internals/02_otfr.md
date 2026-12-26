@@ -65,10 +65,12 @@ in doubt.
 - `encounter_kind` is `pvp` for a fight against another player.
 - `prng` is the random state the first combat tick starts with.
 - `frame_times` holds the frame rate (`fps`) and the time since the previous
-  frame (`delta_time_us`) per tick, as the game used them. The flight of cards,
-  bombs and some other projectiles depends on both, so they can move an impact
-  to another tick.
-- `packs` lists the item packs of the run. The simulator does not use it yet.
+  frame (`delta_time_us`) per tick, as the game used them. The time only turns
+  spinning projectiles. No recorded flight depends on the measured frame rate,
+  only on `room_speed`.
+- `packs` lists the item packs of the run. Items that give random Types, such as
+  Fairy Orb, choose from these packs first. Without the list, all Types are
+  equally likely. A recorded choice has not confirmed this yet.
 - `encounters` lists the chosen encounter options with their day. Perks are
   options too, e.g. `perk4`.
 - `stat` is the size of the slot bonus.

@@ -638,8 +638,17 @@ fn homing_orb_fluttering_shot_and_flipping_shot() {
     );
     // lerp(20.0, 2.0, 0.2) = 16.4
     assert!((fluttering_shot.speed - 16.4).abs() < 1e-12);
-    fluttering_shot.trigger_animation_end();
-    assert_eq!(fluttering_shot.speed, 10.0);
+    // The wings beat every 18.75 ticks. The step after a beat starts at speed 10.
+    let mut speeds = vec![];
+    for _ in 2..=38 {
+        fluttering_shot.step(clk60, timing60, None, &mut rng);
+        speeds.push(fluttering_shot.speed);
+    }
+    let beats: Vec<usize> = (0..speeds.len())
+        .filter(|&i| (speeds[i] - 8.4).abs() < 1e-9)
+        .map(|i| i + 2)
+        .collect();
+    assert_eq!(beats, [19, 38]);
 
     // `FlippingShot` flying leftward (`direction = 180°`) flips `scale_y` negative.
     let mut flipping_shot = ActiveProjectile::spawn(
