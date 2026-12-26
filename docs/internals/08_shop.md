@@ -105,20 +105,19 @@ draws the three words of its animation.
 
 ## Evidence
 
-The check covered 418 shops of 22 recorded runs, with shop levels from 1 to 16. The random state of
+The check covered 418 shops of 22 recorded runs, with shop levels from 1 to 15. The random state of
 each recording was stepped back to the first draw.
 
 | Shops | Exact as recorded | Exact with one to three more owned items | Not reproduced |
 | --- | ---: | ---: | ---: |
-| Start of a day | 164 | 45 | 9 |
+| Start of a day | 165 | 45 | 7 |
 | Start of a day with frozen offers | 34 | 0 | 0 |
-| Ordinary reroll | 79 | 63 | 15 |
-| Lucky Shop | 7 | 2 | 0 |
+| Ordinary reroll | 79 | 63 | 16 |
+| Lucky Shop | 6 | 2 | 0 |
 
 The recordings lack the pouch and the stars, so the item preference often misses owned items. The
 second group needs up to three more units of the active packs. That is a plausible fit, not a proof.
-In the last group, the early offers or most of the offers fit, but the missing items could not be
-found. Eleven of these 24 shops are from one run.
+For the last group, no such addition was found. 14 of its 23 shops are from one run.
 
 One more recorded Lucky Shop, Dragon's Hoard, has the offers and prices of its record. Its list is
 fixed, so it does not confirm any draw.
@@ -132,7 +131,7 @@ two of the Lucky Shops use inferred owned items, marked as such.
 - The draw order for ordinary offers, the coin, the Luck roll, the effects of a Lucky Shop and the
   choice of its variant from day 8 on.
 - Lucky Shops `roll8`, `roll9`, `roll13`, `roll19`, `roll24` and `roll35` with their offers and prices.
-- The first shop of a day is not lucky: none of 243 reproduced day starts was. With only the scheduled
+- The first shop of a day is not lucky: none of 244 reproduced day starts was. With only the scheduled
   Luck, the chance for that would be 0.6 percent.
 - Pools with Arcane, Dark, Dragon, Elven, Flame, Goblin, Holy, Moon and Vampire.
 - Frozen offers return in reverse order.
