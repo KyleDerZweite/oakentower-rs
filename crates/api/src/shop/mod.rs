@@ -1,9 +1,11 @@
 //! Opens and rerolls shops with a free choice of level, day, packs, Luck and perks.
 
 mod chances;
+mod search;
 mod state;
 
 pub use chances::{LuckyChance, OfferChance, RarityChance, ShopChances, ShopChancesRequest};
+pub use search::{PlanRequest, SearchRequest, SearchResult, ShopPlan};
 pub use state::{Bonus, Credits, Modifiers, Offer, OwnedItem, ShopSetup, ShopState, ShopStock};
 
 use crate::pools::run_pools;
