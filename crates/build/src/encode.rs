@@ -80,7 +80,8 @@ const ITEM_ORDER: [&str; 18] = [
 
 /// Writes `build` as a code with a neutral profile. Values that are `None` are left out.
 ///
-/// Numbers keep two decimals, as in the game. Whether the game accepts these codes is not known.
+/// Numbers keep two decimals, as in the game. The game accepts codes in this format that were
+/// generated from recorded boards. Codes from this function were not tried in the game.
 pub fn encode(build: &Build, date: CodeDate) -> Result<String, ExportError> {
     let mut stats = Fields::new("stats");
     for (key, value) in NEUTRAL_PROFILE {

@@ -14,7 +14,8 @@ item.
 | `types` | `type1`, `type2` and so on of an item | A Type from `tags` or `packs` of the items |
 
 `unconfirmed` lists names whose record is likely but was not confirmed. Reading
-one gives a warning. `spr_chests` may have meant another option in 2025.
+one gives a warning. The names of all choices are confirmed for the
+current game. In codes from 2025, `spr_chests` may have meant another option.
 
 Goblet and Midas' Goblet share one name. The blessing `midasBlessing4` turns
 every Goblet into a Midas' Goblet.

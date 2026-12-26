@@ -533,8 +533,7 @@ fn unclear_names_and_slot_ages_warn() {
             other => panic!("{other:?}"),
         }
     }
-    unconfirmed.sort_unstable();
-    assert_eq!(unconfirmed, ["1.item", "encounters.4"]);
+    assert_eq!(unconfirmed, ["1.item"]);
     assert_eq!(slots, [3, 6]);
 }
 
