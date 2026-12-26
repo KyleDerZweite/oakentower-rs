@@ -17,7 +17,9 @@ pub mod status;
 pub mod timeline;
 pub mod trace;
 
-pub use accounting::{CombatSummary, PermanentGain, PermanentStats, SideSummary, SourceDamage};
+pub use accounting::{
+    CombatSummary, ItemTotals, PermanentGain, PermanentStats, SideSummary, SourceDamage,
+};
 pub use config::SimConfig;
 pub use fixture::{observation_to_fight_record, verify_observation, verify_observation_file};
 pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};

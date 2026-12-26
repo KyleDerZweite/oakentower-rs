@@ -698,7 +698,7 @@ impl BinaryDecode for OutcomeWinner {
     }
 }
 
-/// Totals the game shows for one item after the fight. Stored, not verified yet.
+/// Totals the game shows for one item after the fight.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ItemResult {
     pub side: Side,

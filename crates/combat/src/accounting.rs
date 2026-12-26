@@ -126,6 +126,22 @@ pub struct StatusSources {
     pub(crate) shock: StackSources,
 }
 
+/// Totals the result screen shows for one item, counted from the start of the fight.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ItemTotals {
+    /// Casts, including every Multicast repeat. Start-of-Combat effects are not casts.
+    pub triggers: u32,
+    /// Damage of casts and item abilities before Shield, including overkill.
+    ///
+    /// Damage from Bleed, Burn, Poison and Shock is not part of it. A ranged item counts its
+    /// damage when it fires. [`SourceDamage`] splits the damage that landed instead.
+    pub damage: f64,
+    /// Shield given to the item's own tower.
+    pub shield: f64,
+    /// Heals and Lifesteal before the limit of max HP.
+    pub heal: f64,
+}
+
 /// Item stats that persist after a fight.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PermanentStats {
