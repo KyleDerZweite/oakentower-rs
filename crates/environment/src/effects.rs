@@ -79,8 +79,7 @@ impl<R: Random> Context<'_, R> {
             RunEffect::Add { stat, amount } => self.add(*stat, i64::from(*amount))?,
             RunEffect::SetLives { amount } => self.state.lives = *amount,
             RunEffect::MaxHpPercent { percent } => {
-                let change = self.state.max_hp as f64 * f64::from(*percent) / 100.0;
-                self.state.max_hp += change.round_ties_even() as i64;
+                self.state.max_hp = economy::change_max_hp_by_percent(self.state.max_hp, *percent);
             }
             RunEffect::Item {
                 item,

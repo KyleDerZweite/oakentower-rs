@@ -1,0 +1,16 @@
+[package]
+name = "oakentower-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+oakentower-catalog.workspace = true
+oakentower-environment.workspace = true
+oakentower-model.workspace = true
+oakentower-rewards.workspace = true
+oakentower-rng.workspace = true
+oakentower-shop.workspace = true
+serde.workspace = true
+serde_json.workspace = true

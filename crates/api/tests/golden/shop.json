@@ -1,0 +1,1531 @@
+[
+  {
+    "entry": "start",
+    "request": {
+      "random": {
+        "from": "seed",
+        "seed": 7
+      },
+      "setup": {
+        "credits": {
+          "lucky": 1
+        },
+        "day": 8,
+        "gold": 120,
+        "level": 4,
+        "luck": 3,
+        "owned": [
+          {
+            "item": "hook",
+            "star": 1
+          }
+        ],
+        "packs": [
+          "dark",
+          "moon"
+        ]
+      }
+    },
+    "result": {
+      "event": {
+        "day": 8,
+        "type": "day_opened"
+      },
+      "prices": {
+        "offers": [
+          {
+            "affordable": true,
+            "base_price": 30.0,
+            "column": 1,
+            "index": 0,
+            "price": 30.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 25.0,
+            "column": 2,
+            "index": 1,
+            "price": 25.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 35.0,
+            "column": 3,
+            "index": 2,
+            "price": 35.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 0,
+            "index": 3,
+            "price": 15.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 0,
+            "index": 4,
+            "price": 15.0,
+            "row": 1
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 1,
+            "index": 5,
+            "price": 15.0,
+            "row": 1
+          },
+          {
+            "affordable": true,
+            "base_price": 40.0,
+            "column": 2,
+            "index": 6,
+            "price": 40.0,
+            "row": 1
+          }
+        ],
+        "reroll": {
+          "affordable": true,
+          "price": 3.0
+        }
+      },
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "shop",
+        "random": {
+          "cursor": 6,
+          "words": [
+            2805898915,
+            2049893204,
+            3885559486,
+            2493873775,
+            459760764,
+            2698347691,
+            3014180964,
+            702566303,
+            3489715115,
+            3228867968,
+            491533511,
+            3731955666,
+            2473835592,
+            3784520839,
+            1761166790,
+            4220197175
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "known_items": null,
+          "setup": {
+            "credits": {
+              "dragons_hoard": false,
+              "free": 0,
+              "half_price": 0,
+              "lucky": 1
+            },
+            "day": 8,
+            "duos": false,
+            "extra_copies": [],
+            "gold": 120.0,
+            "level": 4,
+            "luck": 3,
+            "modifiers": {
+              "cheaper_rerolls": false,
+              "deep_freeze": false,
+              "eight_offers": false,
+              "flash_sale": false,
+              "flashes_off": false,
+              "mass_production": false,
+              "presents": false,
+              "salesman": false,
+              "trick_or_treat": false
+            },
+            "owned": [
+              {
+                "item": "hook",
+                "star": 1
+              }
+            ],
+            "packs": [
+              "dark",
+              "moon"
+            ]
+          },
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "turnbound_ring",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 35.0,
+                "product": {
+                  "id": "tome_of_blades",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "bone_club",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "sturdy_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 40.0,
+                "product": {
+                  "id": "venomstrike",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "entry": "apply",
+    "request": {
+      "action": {
+        "type": "reroll"
+      },
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "shop",
+        "random": {
+          "cursor": 6,
+          "words": [
+            2805898915,
+            2049893204,
+            3885559486,
+            2493873775,
+            459760764,
+            2698347691,
+            3014180964,
+            702566303,
+            3489715115,
+            3228867968,
+            491533511,
+            3731955666,
+            2473835592,
+            3784520839,
+            1761166790,
+            4220197175
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "known_items": null,
+          "setup": {
+            "credits": {
+              "dragons_hoard": false,
+              "free": 0,
+              "half_price": 0,
+              "lucky": 1
+            },
+            "day": 8,
+            "duos": false,
+            "extra_copies": [],
+            "gold": 120.0,
+            "level": 4,
+            "luck": 3,
+            "modifiers": {
+              "cheaper_rerolls": false,
+              "deep_freeze": false,
+              "eight_offers": false,
+              "flash_sale": false,
+              "flashes_off": false,
+              "mass_production": false,
+              "presents": false,
+              "salesman": false,
+              "trick_or_treat": false
+            },
+            "owned": [
+              {
+                "item": "hook",
+                "star": 1
+              }
+            ],
+            "packs": [
+              "dark",
+              "moon"
+            ]
+          },
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 30.0,
+                "product": {
+                  "id": "turnbound_ring",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 25.0,
+                "product": {
+                  "id": "chopper",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 35.0,
+                "product": {
+                  "id": "tome_of_blades",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "regular_bow",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "bone_club",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "sturdy_shield",
+                  "kind": "item"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 40.0,
+                "product": {
+                  "id": "venomstrike",
+                  "kind": "item"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 0,
+            "reroll_price": 3.0,
+            "rerolls": 0
+          }
+        }
+      }
+    },
+    "result": {
+      "event": {
+        "lucky_shop": {
+          "confirmed": false,
+          "display_name": "Shop only contains essences",
+          "id": "roll16"
+        },
+        "paid": 3.0,
+        "type": "rerolled"
+      },
+      "prices": {
+        "offers": [
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 1,
+            "index": 0,
+            "price": 15.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 2,
+            "index": 1,
+            "price": 15.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 3,
+            "index": 2,
+            "price": 15.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 0,
+            "index": 3,
+            "price": 15.0,
+            "row": 0
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 0,
+            "index": 4,
+            "price": 15.0,
+            "row": 1
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 1,
+            "index": 5,
+            "price": 15.0,
+            "row": 1
+          },
+          {
+            "affordable": true,
+            "base_price": 15.0,
+            "column": 2,
+            "index": 6,
+            "price": 15.0,
+            "row": 1
+          }
+        ],
+        "reroll": {
+          "affordable": true,
+          "price": 3.0
+        }
+      },
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "shop",
+        "random": {
+          "cursor": 11,
+          "words": [
+            403171967,
+            2305559403,
+            1739039044,
+            779763707,
+            932247831,
+            270673749,
+            918275323,
+            3151876750,
+            167871704,
+            3671502489,
+            992815744,
+            1734618060,
+            2370321055,
+            3702751519,
+            4037973863,
+            3908886766
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "known_items": null,
+          "setup": {
+            "credits": {
+              "dragons_hoard": false,
+              "free": 0,
+              "half_price": 0,
+              "lucky": 0
+            },
+            "day": 8,
+            "duos": false,
+            "extra_copies": [],
+            "gold": 117.0,
+            "level": 4,
+            "luck": 3,
+            "modifiers": {
+              "cheaper_rerolls": false,
+              "deep_freeze": false,
+              "eight_offers": false,
+              "flash_sale": false,
+              "flashes_off": false,
+              "mass_production": false,
+              "presents": false,
+              "salesman": false,
+              "trick_or_treat": false
+            },
+            "owned": [
+              {
+                "item": "hook",
+                "star": 1
+              }
+            ],
+            "packs": [
+              "dark",
+              "moon"
+            ]
+          },
+          "shop": {
+            "frozen": [],
+            "offers": [
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 0,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "dark_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 1,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "moon_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 2,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "dark_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 3,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "dark_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 4,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "moon_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 5,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "moon_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              },
+              {
+                "bonus": null,
+                "copies": 1,
+                "frozen": false,
+                "index": 6,
+                "on_sale": false,
+                "price": 15.0,
+                "product": {
+                  "id": "moon_essence",
+                  "kind": "potion"
+                },
+                "star": 0
+              }
+            ],
+            "paid_rerolls": 1,
+            "reroll_price": 3.0,
+            "rerolls": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "entry": "chances",
+    "request": {
+      "setup": {
+        "credits": {
+          "lucky": 1
+        },
+        "day": 8,
+        "gold": 120,
+        "level": 4,
+        "luck": 3,
+        "owned": [
+          {
+            "item": "hook",
+            "star": 1
+          }
+        ],
+        "packs": [
+          "dark",
+          "moon"
+        ]
+      }
+    },
+    "result": {
+      "lucky_shops": [
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": true,
+            "display_name": "All items are on sale",
+            "id": "roll1"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop only contains items you own",
+            "id": "roll2"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop only contains legendary items",
+            "id": "roll3"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop only contains orbs",
+            "id": "roll4"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop only contains one random item",
+            "id": "roll5"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": true,
+            "display_name": "3 random items are free",
+            "id": "roll6"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop only contains potions",
+            "id": "roll7"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop contains a Forged Blade",
+            "id": "roll8"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop only contains spellbooks",
+            "id": "roll9"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a random tailored build",
+            "id": "roll10"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop only contains Amulets",
+            "id": "roll11"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "You stumble upon a treasure vault",
+            "id": "roll12"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop contains a Mirror Elixir",
+            "id": "roll13"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a Phantom Brew",
+            "id": "roll14"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a cursed item",
+            "id": "roll15"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop only contains essences",
+            "id": "roll16"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Chronomancer's shop",
+            "id": "roll17"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a Crownforge Brew",
+            "id": "roll18"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Trick or treat",
+            "id": "roll19"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "You've been good this year",
+            "id": "roll20"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a Mimic Rod",
+            "id": "roll21"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Shop contains a Potion of Appearence",
+            "id": "roll22"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Charged Shop",
+            "id": "roll23"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Electric Shop",
+            "id": "roll24"
+          }
+        },
+        {
+          "chance": 0.03121875,
+          "chance_if_lucky": 0.03121875,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Carmen's Shop",
+            "id": "roll25"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains a Starlight Potion",
+            "id": "roll27"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Items have +1 Multicast",
+            "id": "roll29"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Items have +5 Burn",
+            "id": "roll30"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Items have +5 Poison",
+            "id": "roll31"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Items have +25 Heal",
+            "id": "roll32"
+          }
+        },
+        {
+          "chance": 0.028542857142857144,
+          "chance_if_lucky": 0.028542857142857144,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Items have +2 Bleed",
+            "id": "roll33"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": false,
+            "display_name": "Shop contains Pandora's Box",
+            "id": "roll34"
+          }
+        },
+        {
+          "chance": 0.03178636363636363,
+          "chance_if_lucky": 0.03178636363636363,
+          "shop": {
+            "confirmed": true,
+            "display_name": "Card Shop",
+            "id": "roll35"
+          }
+        },
+        {
+          "chance": 0.001,
+          "chance_if_lucky": 0.001,
+          "shop": {
+            "confirmed": false,
+            "display_name": "The Shopkeeper tries to scam you",
+            "id": "roll100"
+          }
+        }
+      ],
+      "offers": [
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "bone_club",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "regular_bow",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "sturdy_shield",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "chopper",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "novice_blade",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "spyglass",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "sharpsteel",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "divine_axe",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "twilights_edge",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "moon_knife",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.045454545454545456,
+          "in_shop": 0.2779349949480864,
+          "product": {
+            "id": "silver_lance",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "spikey_mace",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "brass_knife",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "hunters_tome",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "sword_techniques",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "modern_archery",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "goblet",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "mace_study",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "lifeguard",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "noble_spear",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "hook",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "tome_of_blades",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "bulwark",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "brass_shield",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "war_bow",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "dusk_shield",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "trident",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "eclipse",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "crescentshot",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.015789473684210527,
+          "in_shop": 0.10542647901478397,
+          "product": {
+            "id": "lunar_codex",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "woodchopping",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "conjure_spear",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "midas_diary",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "mythic_rod",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "time_pendant",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "dream_catcher",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "wardbinder",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "natures_call",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "nightquill",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "launcher",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "venomstrike",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "turnbound_ring",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "recharge_rod",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "executioner",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "decay",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "dark_necklace",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "lapis_lazuli",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "high_blade",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.007894736842105263,
+          "in_shop": 0.05397138020702974,
+          "product": {
+            "id": "moonstone",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "astral_hammer",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "warhorn",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "lost_fragment",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "trigem",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "cobalt_spear",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "warrior_shield",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "anvil",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "cutlass",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "air_blast",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "mug_of_bock",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "bat_wing",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "nightfall",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "moonveil",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.0035714285714285718,
+          "in_shop": 0.02473373156284331,
+          "product": {
+            "id": "winters_embrace",
+            "kind": "item"
+          }
+        }
+      ],
+      "rarities": [
+        {
+          "chance": 0.5,
+          "rarity": "Common"
+        },
+        {
+          "chance": 0.3,
+          "rarity": "Rare"
+        },
+        {
+          "chance": 0.15,
+          "rarity": "Epic"
+        },
+        {
+          "chance": 0.05,
+          "rarity": "Legendary"
+        }
+      ],
+      "repeated_item": null
+    }
+  }
+]

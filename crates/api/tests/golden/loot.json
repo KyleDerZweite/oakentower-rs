@@ -1,0 +1,627 @@
+[
+  {
+    "entry": "open",
+    "request": {
+      "container": {
+        "id": "red_present",
+        "kind": "present"
+      },
+      "random": {
+        "from": "seed",
+        "seed": 7
+      },
+      "setup": {
+        "packs": [
+          "dark",
+          "moon"
+        ]
+      }
+    },
+    "result": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "loot",
+        "random": {
+          "cursor": 14,
+          "words": [
+            704765393,
+            3282897617,
+            1557227976,
+            3103187518,
+            2128856201,
+            1175014742,
+            583252824,
+            894137870,
+            847885472,
+            419872867,
+            205159297,
+            160359665,
+            3809170867,
+            2483308100,
+            797112988,
+            1498523399
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "container": {
+            "id": "red_present",
+            "kind": "present"
+          },
+          "offers": [
+            {
+              "id": "red_rose",
+              "kind": "item"
+            },
+            {
+              "id": "fire_bottle",
+              "kind": "potion"
+            },
+            {
+              "id": "wrath_potion",
+              "kind": "potion"
+            }
+          ],
+          "setup": {
+            "duos": false,
+            "extra_copies": [],
+            "midas_goblets": false,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "treasure_perk": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "entry": "open_next",
+    "request": {
+      "container": {
+        "id": "essence",
+        "kind": "chest"
+      },
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "loot",
+        "random": {
+          "cursor": 14,
+          "words": [
+            704765393,
+            3282897617,
+            1557227976,
+            3103187518,
+            2128856201,
+            1175014742,
+            583252824,
+            894137870,
+            847885472,
+            419872867,
+            205159297,
+            160359665,
+            3809170867,
+            2483308100,
+            797112988,
+            1498523399
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "container": {
+            "id": "red_present",
+            "kind": "present"
+          },
+          "offers": [
+            {
+              "id": "red_rose",
+              "kind": "item"
+            },
+            {
+              "id": "fire_bottle",
+              "kind": "potion"
+            },
+            {
+              "id": "wrath_potion",
+              "kind": "potion"
+            }
+          ],
+          "setup": {
+            "duos": false,
+            "extra_copies": [],
+            "midas_goblets": false,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "treasure_perk": false
+          }
+        }
+      }
+    },
+    "result": {
+      "saved": {
+        "game_version": "<GAME_VERSION>",
+        "module": "loot",
+        "random": {
+          "cursor": 14,
+          "words": [
+            4191372025,
+            1807860490,
+            4088853391,
+            2880519254,
+            3737383270,
+            1636911946,
+            878792433,
+            3423423827,
+            2256215426,
+            3161270190,
+            755493763,
+            2351466356,
+            2238562755,
+            613644480,
+            215162053,
+            2248807982
+          ]
+        },
+        "schema": 1,
+        "state": {
+          "container": {
+            "id": "essence",
+            "kind": "chest"
+          },
+          "offers": [
+            {
+              "id": "moon_essence",
+              "kind": "potion"
+            },
+            {
+              "id": "dark_essence",
+              "kind": "potion"
+            }
+          ],
+          "setup": {
+            "duos": false,
+            "extra_copies": [],
+            "midas_goblets": false,
+            "packs": [
+              "dark",
+              "moon"
+            ],
+            "treasure_perk": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "entry": "chances",
+    "request": {
+      "container": {
+        "id": "red_present",
+        "kind": "present"
+      },
+      "setup": {
+        "packs": [
+          "dark",
+          "moon"
+        ]
+      }
+    },
+    "result": {
+      "offers": 3,
+      "rewards": [
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "amber",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "flare",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "fire_orb",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "dragon_orb",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "cursed_tiara",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "fiery_war_axe",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "molten_bow",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "ruby_knife",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "health_vial",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "blood_flask",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "fire_bottle",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "cursed_garnet",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "candy_cherry_bite",
+            "kind": "candy"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "fortitude_potion",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "precision_flask",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "wrath_potion",
+            "kind": "potion"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "blazing_bull",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "doom_guide",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "wildfire",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "harbinger",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "blood_pact",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "crimson_amulet",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.12935858803271633,
+          "expected": 0.12935858803271633,
+          "product": {
+            "id": "red_rose",
+            "kind": "item"
+          }
+        },
+        {
+          "chance": 0.024752475247524733,
+          "expected": 0.024752475247524757,
+          "product": {
+            "id": "crownforge_brew",
+            "kind": "potion"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "entry": "batch",
+    "request": {
+      "block": {
+        "count": 100,
+        "offset": 0,
+        "seed": 7
+      },
+      "container": {
+        "id": "red_present",
+        "kind": "present"
+      },
+      "setup": {
+        "packs": [
+          "dark",
+          "moon"
+        ]
+      }
+    },
+    "result": {
+      "openings": 100,
+      "rewards": [
+        {
+          "offers": 10,
+          "openings": 10,
+          "product": {
+            "id": "amber",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 10,
+          "openings": 10,
+          "product": {
+            "id": "flare",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 18,
+          "openings": 18,
+          "product": {
+            "id": "fire_orb",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 13,
+          "openings": 13,
+          "product": {
+            "id": "dragon_orb",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 7,
+          "openings": 7,
+          "product": {
+            "id": "cursed_tiara",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 9,
+          "openings": 9,
+          "product": {
+            "id": "fiery_war_axe",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 11,
+          "openings": 11,
+          "product": {
+            "id": "molten_bow",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 8,
+          "openings": 8,
+          "product": {
+            "id": "ruby_knife",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 16,
+          "openings": 16,
+          "product": {
+            "id": "health_vial",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 12,
+          "openings": 12,
+          "product": {
+            "id": "blood_flask",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 16,
+          "openings": 16,
+          "product": {
+            "id": "fire_bottle",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 14,
+          "openings": 14,
+          "product": {
+            "id": "cursed_garnet",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 11,
+          "openings": 11,
+          "product": {
+            "id": "candy_cherry_bite",
+            "kind": "candy"
+          }
+        },
+        {
+          "offers": 12,
+          "openings": 12,
+          "product": {
+            "id": "fortitude_potion",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 12,
+          "openings": 12,
+          "product": {
+            "id": "precision_flask",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 11,
+          "openings": 11,
+          "product": {
+            "id": "wrath_potion",
+            "kind": "potion"
+          }
+        },
+        {
+          "offers": 17,
+          "openings": 17,
+          "product": {
+            "id": "blazing_bull",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 10,
+          "openings": 10,
+          "product": {
+            "id": "doom_guide",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 13,
+          "openings": 13,
+          "product": {
+            "id": "wildfire",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 15,
+          "openings": 15,
+          "product": {
+            "id": "harbinger",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 22,
+          "openings": 22,
+          "product": {
+            "id": "blood_pact",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 12,
+          "openings": 12,
+          "product": {
+            "id": "crimson_amulet",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 17,
+          "openings": 17,
+          "product": {
+            "id": "red_rose",
+            "kind": "item"
+          }
+        },
+        {
+          "offers": 4,
+          "openings": 4,
+          "product": {
+            "id": "crownforge_brew",
+            "kind": "potion"
+          }
+        }
+      ]
+    }
+  }
+]
