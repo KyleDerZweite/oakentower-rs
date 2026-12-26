@@ -66,6 +66,13 @@ pub enum ErrorCode {
     ShopOpen,
     /// The shop state does not continue the shop of this run.
     ShopMismatch,
+    /// No slot has this kind.
+    UnknownSlot,
+    /// No item has this Type.
+    UnknownType,
+    UnknownQuirk,
+    /// Two items of a tower have the same ID.
+    DuplicateItemId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

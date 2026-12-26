@@ -6,6 +6,9 @@
 //! - [`loot`]: open chests and presents, once or many times, with the chance of every reward.
 //! - [`health`]: XP, income and max HP per level.
 //! - [`encounters`]: what a day offers and what an option changes.
+//! - [`fight`]: fights between two towers or against the Oak, once or many times.
+//! - [`placement`]: the order of the items on a tower that deals the most damage.
+//! - [`static_rules`]: all fixed numbers and the rules of every module in one value.
 //!
 //! [`run`] is the only module that plays a whole run. It uses the same [`player`] values as
 //! encounters and the same shop state as [`shop`].
@@ -17,9 +20,11 @@
 mod batch;
 pub mod encounters;
 mod error;
+pub mod fight;
 pub mod health;
 pub mod loot;
 mod mirror;
+pub mod placement;
 pub mod player;
 mod pools;
 mod product;
@@ -29,6 +34,8 @@ mod rules;
 pub mod run;
 mod saved;
 pub mod shop;
+pub mod static_rules;
+mod tower;
 
 pub use batch::{BatchBlock, MAX_BATCH};
 pub use error::{ApiError, ErrorCode};
@@ -39,6 +46,7 @@ pub use random::{RandomInput, RandomState};
 pub use request::{Request, call, parse};
 pub use rules::{Evidence, RuleInfo};
 pub use saved::{ModuleState, Saved};
+pub use tower::{Rotation, StatOverrides, Tower, TowerEncounter, TowerItem, TowerSlot};
 
 /// Compiles and runs the examples of the guide.
 #[cfg(doctest)]

@@ -2,12 +2,14 @@
 
 mod common;
 
-use common::{RUN, SHOP, run};
+use common::{FIGHT, RUN, SHOP, run};
 use oakentower_api::ErrorCode::{self, *};
-use oakentower_api::Saved;
 use oakentower_api::run::{ApplyRequest, RunAction, RunState, RunStep};
+use oakentower_api::{Saved, Tower};
 use oakentower_catalog::Catalog;
+use oakentower_combat::SimConfig;
 use oakentower_environment::{Phase, RunSetup};
+use oakentower_records::{BoardSnapshot, ItemSnapshot};
 use oakentower_rng::Well512;
 use oakentower_run::{FightResult, GameRules, Run as Simulator, RunAction as Step};
 use oakentower_shop::TypeReads;
@@ -141,6 +143,7 @@ fn play_both(seed: u32, perk: &str, rules: &GameRules) -> BTreeSet<String> {
             Some(place) => own[place].clone(),
             None => {
                 assert_eq!(action["type"], "settle_fight");
+                assert_same_fight(&saved, &whole, &rng, rules);
                 Step::SettleFight(FightResult::without_gains(action["result"]["won"] == true))
             }
         };
@@ -148,6 +151,57 @@ fn play_both(seed: u32, perk: &str, rules: &GameRules) -> BTreeSet<String> {
         saved = act(&saved, action).unwrap();
     }
     seen
+}
+
+/// The fight module gets the same fight from the saved run as the simulator from its own.
+fn assert_same_fight(saved: &Value, whole: &Simulator, rng: &Well512, rules: &GameRules) {
+    let hp = 150.0 * f64::from(whole.state.day);
+    let opponent = BoardSnapshot {
+        hp,
+        max_hp: hp,
+        items: vec![ItemSnapshot {
+            instance_id: 1000,
+            slug: "stake".to_owned(),
+            tier: 1,
+            cooldown: 4.0,
+            base_cooldown: 4.0,
+            damage: 30.0,
+            ..ItemSnapshot::default()
+        }],
+        ..BoardSnapshot::default()
+    };
+    let config = SimConfig::default();
+    let mut rng = rng.clone();
+    let expected = whole
+        .simulate_fight(&opponent, rules, config, &mut rng)
+        .unwrap();
+
+    let entry = run(&json!({"saved": saved}), |r| RUN.tower(r)).unwrap();
+    let mut random = entry["random"].clone();
+    random["from"] = json!("state");
+    let request = json!({
+        "setup": {
+            "day": entry["day"], "packs": entry["packs"], "player": entry["tower"],
+            "opponent": {"type": "tower", "tower": Tower::from_board(&opponent).unwrap()},
+        },
+        "random": random,
+    });
+    let trace = run(&request, |r| FIGHT.run(r)).unwrap();
+    assert_eq!(trace["winner"] == "player", expected.result.won);
+    assert_eq!(
+        trace["player"]["hp"].as_f64(),
+        expected.outcome.player_hp.into_option()
+    );
+    let gains = &expected.result.gains;
+    assert_eq!(
+        trace["player"]["max_hp_gain"].as_f64(),
+        Some(gains.max_hp_gain)
+    );
+    for item in trace["player"]["items"].as_array().unwrap() {
+        let mut own = gains.permanent_gains.iter();
+        let own = own.find(|gain| item["id"] == gain.instance_id).unwrap();
+        assert_eq!(item["gains"]["damage"].as_f64(), Some(own.delta.damage));
+    }
 }
 
 /// State of sample 0 of a seed.
@@ -396,7 +450,7 @@ fn wrong_input_has_stable_codes() {
         ("/state/player/packs", json!(["fish"]), UnknownPack),
         ("/state/player/perk", json!("fish"), UnknownPerk),
         ("/state/player/rules", json!(["fish"]), InvalidInput),
-        ("/state/player/slots/0", json!("fish"), UnknownProduct),
+        ("/state/player/slots/0", json!("fish"), UnknownSlot),
         ("/state/player/slots/0", json!("crit"), InvalidState),
         (
             "/state/player/free_slots",

@@ -10,8 +10,9 @@ pub const SLOT_COLUMNS: u16 = 2;
 pub const SLOT_COUNT: u16 = SLOT_ROWS * SLOT_COLUMNS;
 
 /// Tower slot types in Oaken Tower `v0.6.5.6`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub enum SlotKind {
+    #[default]
     Normal,
     Artillery,
     Bleed,

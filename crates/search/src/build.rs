@@ -5,6 +5,7 @@ use std::fmt;
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{AbilitySupport, ability_support, slot_support};
 use oakentower_model::{ItemStats, Rotation, SLOT_COUNT, SlotKind};
+use oakentower_records::NumericTag;
 
 use crate::optimizer::SearchConfig;
 
@@ -12,7 +13,7 @@ use crate::optimizer::SearchConfig;
 pub(crate) const SLOTS: usize = SLOT_COUNT as usize;
 
 /// An item with its current stats and position.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct PlacedItem {
     /// Caller-defined ID, unique on the board.
     pub id: u64,
@@ -28,6 +29,11 @@ pub struct PlacedItem {
     ///
     /// A cooldown of `0` falls back to the catalog value.
     pub stats: ItemStats,
+    /// Types gained in addition to those in the catalog.
+    pub granted_types: Vec<String>,
+    /// Values without a field in [`ItemStats`], by their key in a fight record, e.g. `price` and
+    /// `stacks`.
+    pub further_stats: Vec<NumericTag>,
 }
 
 impl PlacedItem {
@@ -45,18 +51,26 @@ impl PlacedItem {
             slug: slug.to_owned(),
             star,
             slot,
-            rotation: None,
             stats,
+            ..Self::default()
         })
     }
 }
 
 /// A tower to optimize.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Board {
     /// Current day, used by slots that scale over the run.
     pub day: u16,
     pub slots: [SlotKind; SLOTS],
+    /// Size of each slot bonus. `None` means the usual one of the day.
+    pub slot_stats: [Option<f64>; SLOTS],
+    /// Level of the tower, for Moon Knife.
+    pub level: Option<u16>,
+    /// Total damage of each Shock trigger. `None` means 20, or 25 with Electric from day 3 on.
+    pub shock_damage: Option<f64>,
+    /// Slugs of the packs in this run, for random Types.
+    pub packs: Vec<String>,
     /// Up to six items.
     pub items: Vec<PlacedItem>,
     /// Catalog perk IDs, e.g. `perk4`.
@@ -84,8 +98,12 @@ pub enum SearchError {
         id: u64,
         stat: &'static str,
     },
+    /// A number of the tower is not finite or negative.
+    InvalidBoard(&'static str),
     /// A config weight is not finite, or `finalists`, `seeds` or a seed count is zero.
     InvalidConfig(&'static str),
+    /// The board has fewer layouts.
+    UnknownLayout(usize),
     Simulation(String),
 }
 
@@ -106,7 +124,9 @@ impl fmt::Display for SearchError {
                 write!(f, "item {id} has star level {star} (expected 0..=3)")
             }
             Self::InvalidStat { id, stat } => write!(f, "item {id} has an invalid {stat} value"),
+            Self::InvalidBoard(field) => write!(f, "the tower has an invalid {field}"),
             Self::InvalidConfig(field) => write!(f, "invalid search config: {field}"),
+            Self::UnknownLayout(number) => write!(f, "there is no layout {number}"),
             Self::Simulation(message) => write!(f, "simulation failed: {message}"),
         }
     }
@@ -208,6 +228,17 @@ pub(crate) fn validate(board: &Board) -> Result<(), SearchError> {
         if let Some((stat, _)) = stats.into_iter().find(|(_, v)| !v.is_finite() || *v < 0.0) {
             return Err(SearchError::InvalidStat { id, stat });
         }
+        let mut further = item.further_stats.iter();
+        if further.any(|tag| !tag.value.is_finite() || tag.value < 0.0) {
+            return Err(SearchError::InvalidStat {
+                id,
+                stat: "further_stats",
+            });
+        }
+    }
+    let bonuses = board.slot_stats.iter().chain([&board.shock_damage]);
+    if bonuses.flatten().any(|v| !v.is_finite() || *v < 0.0) {
+        return Err(SearchError::InvalidBoard("slot_stats or shock_damage"));
     }
     Ok(())
 }
@@ -231,6 +262,14 @@ pub(crate) fn warnings(
             continue;
         };
         if def.abilities[usize::from(star)].is_none() {
+            continue;
+        }
+        let known = match slug.as_str() {
+            "midas_goblet" => item.further_stats.iter().any(|tag| tag.key == "price"),
+            "moon_knife" => star >= 3 && board.level.is_some(),
+            _ => false,
+        };
+        if known {
             continue;
         }
         match ability_support(&slug, star) {

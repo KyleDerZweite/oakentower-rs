@@ -121,52 +121,116 @@ pub fn optimize(
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
 ) -> Result<Report, SearchError> {
-    validate(board)?;
-    config.validate()?;
+    let search = Search::new(board, catalog, config)?;
+    let screened = (0..search.layouts())
+        .map(|layout| {
+            let score = search.screen(layout)?;
+            Ok(Candidate { layout, score })
+        })
+        .collect::<Result<Vec<_>, SearchError>>()?;
+    search.finish(&screened)
+}
 
-    let can_rotate = board.perks.iter().any(|perk| config.is_rotation_perk(perk));
-    let slot_crit = SlotKind::Crit.stat_value(board.day).unwrap_or(0.0);
-    let crit: f64 = board.items.iter().map(|i| i.stats.crit).sum::<f64>()
-        + board.slots.iter().filter(|s| **s == SlotKind::Crit).count() as f64 * slot_crit;
-    let screening_seeds = if crit >= CRIT_HEAVY_PERCENT {
-        CRIT_HEAVY_SEEDS
-    } else {
-        1
-    };
+/// A screened layout.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Candidate {
+    /// Number of the layout. The current one is 0.
+    pub layout: usize,
+    /// Score of the short simulation. Only good for a comparison with other candidates.
+    pub score: f64,
+}
 
-    let mut candidates = Vec::new();
-    for (index, layout) in layouts(board, can_rotate).into_iter().enumerate() {
-        let screened = score(
+/// The steps of [`optimize`] for callers that show progress, stop early or use several threads.
+#[derive(Debug)]
+pub struct Search<'a> {
+    board: &'a Board,
+    catalog: &'a TypedItemCatalog,
+    config: &'a SearchConfig,
+    /// Always the same list for the same board and config.
+    layouts: Vec<Layout>,
+    screening_seeds: u32,
+}
+
+impl<'a> Search<'a> {
+    pub fn new(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        config: &'a SearchConfig,
+    ) -> Result<Self, SearchError> {
+        validate(board)?;
+        config.validate()?;
+        let can_rotate = board.perks.iter().any(|perk| config.is_rotation_perk(perk));
+        let slots = board.slots.iter().zip(board.slot_stats);
+        let slot_crit = slots
+            .filter(|(kind, _)| **kind == SlotKind::Crit)
+            .filter_map(|(kind, stat)| stat.or_else(|| kind.stat_value(board.day)));
+        let crit = board.items.iter().map(|i| i.stats.crit).sum::<f64>() + slot_crit.sum::<f64>();
+        Ok(Self {
             board,
-            &layout,
             catalog,
             config,
-            SCREENING_SECONDS,
-            0..screening_seeds,
+            layouts: layouts(board, can_rotate),
+            screening_seeds: if crit >= CRIT_HEAVY_PERCENT {
+                CRIT_HEAVY_SEEDS
+            } else {
+                1
+            },
+        })
+    }
+
+    /// Number of distinct layouts.
+    pub fn layouts(&self) -> usize {
+        self.layouts.len()
+    }
+
+    /// Scores a layout with a short simulation. Layouts can be screened in any order.
+    pub fn screen(&self, layout: usize) -> Result<f64, SearchError> {
+        let layout = self.layout(layout)?;
+        let seeds = 0..self.screening_seeds;
+        let seconds = SCREENING_SECONDS;
+        let score = score(
+            self.board,
+            layout,
+            self.catalog,
+            self.config,
+            seconds,
+            seeds,
         )?;
-        candidates.push((index, layout, screened.total));
-    }
-    let current_layout = candidates[0].1.clone();
-    // Ties keep enumeration order, which starts with the current layout.
-    candidates.sort_by(|a, b| b.2.total_cmp(&a.2).then(a.0.cmp(&b.0)));
-
-    let current = finalize(board, &current_layout, catalog, config)?;
-    let mut best = current.clone();
-    for (index, layout, _) in candidates.iter().take(config.finalists) {
-        if *index == 0 {
-            continue;
-        }
-        let evaluation = finalize(board, layout, catalog, config)?;
-        if evaluation.score.total > best.score.total {
-            best = evaluation;
-        }
+        Ok(score.total)
     }
 
-    Ok(Report {
-        current,
-        best,
-        warnings: warnings(board, catalog, config),
-    })
+    /// Simulates the best candidates and the current layout in full. Only the best
+    /// [`SearchConfig::finalists`] matter, and their order does not.
+    pub fn finish(&self, screened: &[Candidate]) -> Result<Report, SearchError> {
+        let mut candidates = screened.to_vec();
+        // Ties keep enumeration order, which starts with the current layout.
+        candidates.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.layout.cmp(&b.layout)));
+        candidates.dedup_by_key(|candidate| candidate.layout);
+
+        let full = |layout| finalize(self.board, layout, self.catalog, self.config);
+        let current = full(self.layout(0)?)?;
+        let mut best = current.clone();
+        for candidate in candidates.iter().take(self.config.finalists) {
+            if candidate.layout == 0 {
+                continue;
+            }
+            let evaluation = full(self.layout(candidate.layout)?)?;
+            if evaluation.score.total > best.score.total {
+                best = evaluation;
+            }
+        }
+        Ok(Report {
+            current,
+            best,
+            warnings: warnings(self.board, self.catalog, self.config),
+        })
+    }
+
+    fn layout(&self, number: usize) -> Result<&Layout, SearchError> {
+        self.layouts
+            .get(number)
+            .ok_or(SearchError::UnknownLayout(number))
+    }
 }
 
 fn finalize(

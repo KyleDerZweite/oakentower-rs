@@ -12,7 +12,8 @@ pub use state::{PotionStock, RunState};
 
 use crate::player::{Phase, Player};
 use crate::rules::{RuleInfo, assumed, confirmed};
-use crate::{ApiError, RandomInput, Request, Saved};
+use crate::tower::Tower;
+use crate::{ApiError, RandomInput, RandomState, Request, Saved};
 use oakentower_catalog::Catalog;
 use oakentower_environment::RunSetup;
 use oakentower_rng::Well512;
@@ -78,6 +79,9 @@ impl Request for ActionsRequest {
     }
 }
 
+/// The same input as for the legal actions.
+pub type TowerRequest = ActionsRequest;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ApplyRequest {
@@ -104,6 +108,17 @@ pub struct LegalActions {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RunStep {
     pub saved: Saved<RunState>,
+}
+
+/// What a [`FightSetup`](crate::fight::FightSetup) needs from the run. Item IDs are those of the
+/// run.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RunTower {
+    pub day: u16,
+    pub packs: Vec<String>,
+    pub tower: Tower,
+    /// State the fight starts with.
+    pub random: RandomState,
 }
 
 /// The run simulator.
@@ -155,6 +170,18 @@ impl Run {
         let actions = run.legal_actions(&self.rules);
         Ok(LegalActions {
             actions: actions.iter().filter_map(RunAction::of).collect(),
+        })
+    }
+
+    /// The player's tower as it enters a fight now.
+    pub fn tower(&self, request: &TowerRequest) -> Result<RunTower, ApiError> {
+        let random = request.saved.stream()?;
+        let run = request.saved.state.restore(&self.rules)?;
+        Ok(RunTower {
+            day: run.state.day,
+            packs: run.state.packs.clone(),
+            tower: Tower::from_board(&run.board())?,
+            random: RandomState::of(&random),
         })
     }
 

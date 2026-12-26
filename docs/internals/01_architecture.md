@@ -48,13 +48,19 @@ crates under `crates/`.
 - [`oakentower-run`](../../crates/run): Steps a [whole run](11_run_loop.md)
   through encounters, shops, rewards and fights with one action type and one
   random stream. Builds the fight from the run state and applies its gains.
+- [`oakentower-build`](../../crates/build): Reads and writes the
+  [build codes](13_build_codes.md) that players copy from the game and converts
+  them to the board of a fight. Has no filesystem access and drops the player's
+  profile.
 - [`oakentower-api`](../../crates/api): Stable [JSON contract](12_api.md) for
-  websites and bots with standalone shop, loot, health and encounter modules, a
-  run on top of `oakentower-run`, saved states, exact chances and batches.
+  websites and bots with standalone shop, loot, health, fight, placement and
+  encounter modules, a run on top of `oakentower-run`, saved states, exact
+  chances, batches and all static rules.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
-  `oaken-rs check-run <run.otrr>`, `oaken-rs bundle <out.json>`, and `oaken-rs --list-quirks`.
+  `oaken-rs check-run <run.otrr>`, `oaken-rs bundle <out.json>`,
+  `oaken-rs rules <out.json>`, and `oaken-rs --list-quirks`.
 
 ## Simulation boundaries
 

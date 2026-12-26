@@ -2,7 +2,9 @@
 #![allow(dead_code, reason = "every test binary uses another part")]
 
 use oakentower_api::encounters::Encounters;
+use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
+use oakentower_api::placement::Placer;
 use oakentower_api::run::Run;
 use oakentower_api::shop::{Shop, ShopStep};
 use oakentower_api::{ApiError, Catalog, ErrorCode, Request, call, game_version};
@@ -10,12 +12,14 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::sync::LazyLock;
 
-static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
+pub static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
     let bundle = Catalog::load_default().expect("load catalog").to_bundle();
     Catalog::from_bundle(&bundle).expect("load bundle")
 });
 pub static SHOP: LazyLock<Shop> = LazyLock::new(|| Shop::new(&CATALOG).expect("shop"));
 pub static LOOT: LazyLock<Loot> = LazyLock::new(|| Loot::new(&CATALOG).expect("loot"));
+pub static FIGHT: LazyLock<Fight> = LazyLock::new(|| Fight::new(&CATALOG).expect("fight"));
+pub static PLACER: LazyLock<Placer> = LazyLock::new(|| Placer::new(&CATALOG).expect("placer"));
 
 pub static RUN: LazyLock<Run> = LazyLock::new(|| Run::new(&CATALOG).expect("run"));
 pub static ENCOUNTERS: LazyLock<Encounters> =

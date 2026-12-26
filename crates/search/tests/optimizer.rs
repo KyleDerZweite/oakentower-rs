@@ -1,7 +1,7 @@
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{ItemStats, Rotation, SlotKind};
 use oakentower_search::{
-    Board, PlacedItem, SearchConfig, SearchError, Warning, evaluate, optimize,
+    Board, Candidate, PlacedItem, Search, SearchConfig, SearchError, Warning, evaluate, optimize,
 };
 
 fn record(slug: &str, tag: &str, ability: Option<&str>) -> String {
@@ -34,23 +34,21 @@ fn item(id: u64, slug: &str, slot: u8, cooldown: f64, damage: f64) -> PlacedItem
     PlacedItem {
         id,
         slug: slug.to_owned(),
-        star: 0,
         slot,
-        rotation: None,
         stats: ItemStats {
             cooldown,
             damage,
             ..ItemStats::default()
         },
+        ..PlacedItem::default()
     }
 }
 
 fn board(items: Vec<PlacedItem>) -> Board {
     Board {
         day: 1,
-        slots: std::array::from_fn(|_| SlotKind::Normal),
         items,
-        perks: vec![],
+        ..Board::default()
     }
 }
 
@@ -102,6 +100,57 @@ fn rotation_is_searched_only_with_the_configured_perk() {
     assert!(rotated.best.score.total > fixed.best.score.total);
     let facing = rotated.best.items[0].rotation;
     assert!(matches!(facing, Some(Rotation::Left | Rotation::Right)));
+}
+
+#[test]
+fn layouts_can_be_screened_in_any_order() {
+    let mut board = board(vec![
+        item(1, "time_pendant", 4, 2.0, 0.0),
+        item(2, "bone_club", 0, 6.0, 100.0),
+        item(3, "twilights_edge", 1, 6.0, 5.0),
+    ]);
+    board.slots[2] = SlotKind::Night;
+    let (catalog, config) = (catalog(), quick());
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    assert_eq!(search.layouts(), 120);
+    let mut screened: Vec<_> = (0..120)
+        .rev()
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert_eq!(search.finish(&screened).unwrap(), report);
+
+    // Repeated candidates do not push others out.
+    screened.extend(screened.clone());
+    assert_eq!(search.finish(&screened).unwrap(), report);
+    let missing = SearchError::UnknownLayout(120);
+    assert_eq!(search.screen(120), Err(missing));
+}
+
+#[test]
+fn slot_bonuses_and_shock_damage_of_the_tower_count() {
+    let mut board = board(vec![item(1, "bone_club", 0, 4.0, 10.0)]);
+    let dps = |board: &Board| {
+        evaluate(board, &catalog(), &quick())
+            .unwrap()
+            .score
+            .burst_dps
+    };
+    board.slots[0] = SlotKind::Damage;
+    assert_eq!(dps(&board), 3.6);
+    board.slot_stats[0] = Some(5.0);
+    assert_eq!(dps(&board), 3.0);
+
+    board.slots[0] = SlotKind::Shock;
+    board.slot_stats[0] = None;
+    let usual = dps(&board);
+    board.shock_damage = Some(100.0);
+    assert!(dps(&board) > usual);
+    board.shock_damage = Some(-1.0);
+    assert!(evaluate(&board, &catalog(), &quick()).is_err());
 }
 
 #[test]

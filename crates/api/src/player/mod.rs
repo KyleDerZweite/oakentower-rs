@@ -304,7 +304,7 @@ impl Player {
         for (kind, slug) in slots.iter().zip(&self.slots) {
             if matches!(kind, SlotKind::Unknown(_)) || kind.as_slug() != slug {
                 return Err(ApiError::new(
-                    ErrorCode::UnknownProduct,
+                    ErrorCode::UnknownSlot,
                     format!("unknown slot '{slug}'"),
                 ));
             }
