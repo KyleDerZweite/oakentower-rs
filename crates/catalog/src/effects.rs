@@ -105,6 +105,9 @@ pub enum RunRule {
     MidasGoblets,
     /// From day 10, the next reroll that is not lucky opens the Dragon's Hoard.
     DragonsHoard,
+    /// The player loses rating points now and gains twice as many on day 23. Rating is not part
+    /// of the run.
+    RatingTrade,
 }
 
 /// What a discovery offers.
@@ -118,7 +121,7 @@ pub enum DiscoveryPool {
     RegularPotions,
 }
 
-/// Part of an encounter that happens outside of the rules of the run.
+/// Part of an encounter whose outcome depends on what the player hits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SideEvent {
@@ -126,10 +129,6 @@ pub enum SideEvent {
     FruitGame,
     /// Wheel that costs 8 gold, and 3 more after each spin.
     PrizeWheel,
-    /// Trades rating points now for rating points on day 23.
-    RatingTrade,
-    /// Two random Witch items. How they are drawn is not known.
-    WitchItems,
 }
 
 /// One effect on a run.

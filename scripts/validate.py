@@ -229,11 +229,12 @@ RUN_RULES = {
     "candy_in_shop", "presents_in_shop", "deep_freeze", "turn_items", "flash_sale",
     "mass_production", "copy_first_purchase", "merge_two_stars_once", "heal_can_crit",
     "shield_can_crit", "fight_shield", "daily_value_potion", "midas_goblets", "dragons_hoard",
+    "rating_trade",
 }
 DISCOVERY_POOLS = {
     "rare_items", "legendary_items", "most_owned_type", "regular_potions",
 }
-SIDE_EVENTS = {"fruit_game", "prize_wheel", "rating_trade", "witch_items"}
+SIDE_EVENTS = {"fruit_game", "prize_wheel"}
 # Required and optional fields of each effect kind.
 EFFECT_FIELDS = {
     "add": ({"stat", "amount"}, set()),

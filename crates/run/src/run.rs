@@ -63,8 +63,6 @@ pub enum RunAction {
     },
     /// Takes the product of the fountain on day 14. The player cannot refuse it.
     TakeFountain,
-    /// Gives up the oldest pending effect without a known rule. It moves to [`Run::skipped`].
-    SkipPending,
     /// Applies the result of the fight and starts the next day.
     SettleFight(FightResult),
 }
@@ -91,8 +89,6 @@ pub struct Run {
     pub hoard_ready: bool,
     /// The player turned flashing effects off, which changes the draws of a Lucky Shop.
     pub flashes_off: bool,
-    /// Effects that were given up because their rule is not known.
-    pub skipped: Vec<Pending>,
 }
 
 impl Run {
@@ -111,7 +107,6 @@ impl Run {
             reads,
             hoard_ready: false,
             flashes_off: false,
-            skipped: Vec::new(),
         })
     }
 
@@ -180,12 +175,6 @@ impl Run {
                     _ => None,
                 })?;
                 self.state.add_product(product);
-                Ok(())
-            }
-            RunAction::SkipPending => {
-                let skipped =
-                    self.take_pending(|pending| has_no_rule(pending).then(|| pending.clone()))?;
-                self.skipped.push(skipped);
                 Ok(())
             }
             RunAction::SettleFight(result) => self.settle(result, rules, rng),
@@ -297,13 +286,6 @@ impl Run {
             }
             RunAction::TakeFountain => {
                 if waits(|pending| matches!(pending, Pending::Fountain(_))) {
-                    Ok(())
-                } else {
-                    Err(StepError::NothingPending)
-                }
-            }
-            RunAction::SkipPending => {
-                if waits(has_no_rule) {
                     Ok(())
                 } else {
                     Err(StepError::NothingPending)
@@ -498,14 +480,6 @@ impl Run {
             },
         }
     }
-}
-
-/// Whether no action can carry out this pending effect.
-pub(crate) fn has_no_rule(pending: &Pending) -> bool {
-    matches!(
-        pending,
-        Pending::DiscoverMostOwnedType | Pending::SideEvent(_)
-    )
 }
 
 fn known(product: &ProductRef, rules: &GameRules) -> Result<(), StepError> {

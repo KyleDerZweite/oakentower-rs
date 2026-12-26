@@ -3,7 +3,7 @@
 use oakentower_catalog::{Catalog, RunPools, RunRule};
 use oakentower_environment::{
     Action, Pending, Phase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState, Target,
-    draw_perk, economy, potions,
+    WheelPrize, draw_perk, economy, potions,
 };
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rng::{Random, Well512};
@@ -397,7 +397,9 @@ fn every_option_can_be_chosen() {
             game.choose(&id, option, target)
                 .unwrap_or_else(|err| panic!("{id} {option}: {err}"));
             assert!(!matches!(game.state.phase, Phase::Encounter { .. }), "{id}");
-            assert_ne!(game.state, before, "{id} {option}");
+            // The Witch Bargain gives nothing in this version.
+            let changes = (id.as_str(), option) != ("mr_spook", 1);
+            assert_eq!(game.state != before, changes, "{id} {option}");
         }
     }
 }
@@ -575,7 +577,19 @@ fn a_perk_is_drawn_from_the_chosen_ones() {
     let perk = draw_perk(&list(&["perk0"; 4]), &list(&["perk1"]), &mut rng);
     assert_eq!(perk.as_deref(), Some("perk1"));
     assert_eq!(rng.words, 4);
-    assert_eq!(draw_perk(&[], &list(&["perk1"]), &mut rng), None);
+    assert_eq!(draw_perk(&list(&["perk0"; 4]), &[], &mut rng), None);
+    assert_eq!(rng.words, 4);
+    // Next to another choice, an empty place can win and is not drawn again.
+    let choice = list(&["perk4", "perk0", "perk0", "perk0"]);
+    let mut empty = 0;
+    for _ in 0..400 {
+        let words = rng.words;
+        let perk = draw_perk(&choice, &list(&["perk1"]), &mut rng).unwrap();
+        assert_eq!(rng.words - words, 2);
+        assert_ne!(perk, "perk1");
+        empty += usize::from(perk == "perk0");
+    }
+    assert!((250..350).contains(&empty), "{empty}");
 }
 
 #[test]
@@ -1282,4 +1296,223 @@ fn an_error_after_a_draw_restores_the_stream() {
         Action::FinishFight { won: true },
         RunError::UnknownRecord("not_an_item".to_owned()),
     );
+}
+
+/// Starts day 6 with One Trick. Returns the reward and the words drawn that day beyond a run
+/// without the perk.
+fn one_trick(items: &[&str], seed: u32) -> (Reward, usize) {
+    let mut words = [0; 2];
+    let mut reward = None;
+    for (perk, words) in [None, Some("perk29")].into_iter().zip(&mut words) {
+        let mut game = Game::new(perk);
+        game.rng = rng(seed);
+        for item in items {
+            game.add(item, 0);
+        }
+        game.state.day = 5;
+        game.next_day(true);
+        *words = game.rng.words;
+        reward = game.state.pending.pop();
+    }
+    let Some(Pending::Reward(reward)) = reward else {
+        panic!("no reward");
+    };
+    (reward, words[1] - words[0])
+}
+
+/// The Type pool that holds every offer, or `neutral`.
+fn pool_of(reward: &Reward, rules: &Rules) -> String {
+    let holds = |lists: &[Vec<ProductRef>; 4]| {
+        let mut offers = reward.offers.iter();
+        offers.all(|offer| lists.iter().any(|list| list.contains(offer)))
+    };
+    let mut packs = rules.shop_pools.packs.iter();
+    match packs.find(|pool| holds(&pool.items)) {
+        Some(pool) => pool.pack.clone(),
+        None => {
+            assert!(holds(&rules.shop_pools.neutral), "{reward:?}");
+            "neutral".to_owned()
+        }
+    }
+}
+
+#[test]
+fn one_trick_discovers_an_item_of_the_most_owned_type() {
+    let rules = rules();
+    let of = |pack: &str, index: usize| {
+        let mut packs = rules.shop_pools.packs.iter();
+        let pool = packs.find(|pool| pool.pack == pack).unwrap();
+        pool.items.concat()[index].id.clone()
+    };
+    let single = |pack: &str| -> Vec<String> {
+        let items = (0..9).map(|index| of(pack, index));
+        let one_type = |slug: &String| {
+            let def = rules.items.get(slug).unwrap();
+            def.packs.iter().filter(|name| *name != "Neutral").count() == 1
+        };
+        items.filter(one_type).take(2).collect()
+    };
+    let (dark, moon) = (single("dark"), single("moon"));
+
+    let (reward, words) = one_trick(&[&dark[0], &dark[1], &moon[0]], 1);
+    assert_eq!(pool_of(&reward, &rules), "dark");
+    // 2 words for the Type, also with a single winner, and 16 for each of the 9 items.
+    assert_eq!((reward.offers.len(), words), (3, 2 + 16 * 9));
+    assert!(!reward.locked && !reward.joins_pool);
+    assert_eq!(reward.stats, oakentower_catalog::StatChange::default());
+
+    let mut tied = [0; 2];
+    for seed in 0..40 {
+        let (reward, words) = one_trick(&[&dark[0], &moon[0]], seed);
+        assert_eq!(words, 2 + 16 * 9);
+        tied[usize::from(pool_of(&reward, &rules) == "moon")] += 1;
+    }
+    assert!(tied[0] > 5 && tied[1] > 5, "{tied:?}");
+
+    // Without a thematic Type there is nothing to draw between.
+    let (reward, words) = one_trick(&[], 1);
+    assert_eq!(pool_of(&reward, &rules), "neutral");
+    assert_eq!(words, 16 * rules.shop_pools.neutral.concat().len());
+}
+
+#[test]
+fn an_added_type_counts_for_one_trick() {
+    let mut game = Game::new(Some("perk29"));
+    let goblet = game.add("goblet", 0);
+    let tags = &mut game.state.item_mut(goblet).unwrap().state.granted_tags;
+    tags.extend(["Storm", "Storm"].map(ToOwned::to_owned));
+    game.state.day = 8;
+    game.next_day(true);
+    let Some(Pending::Reward(reward)) = game.state.pending.pop() else {
+        panic!("no reward");
+    };
+    assert_eq!(pool_of(&reward, &game.rules), "storm");
+}
+
+#[test]
+fn the_fruit_game_pays_for_what_the_player_hits() {
+    let mut game = Game::new(None);
+    let blade = game.add("novice_blade", 0);
+    let finish = |lemons, limes, bombs| Action::FinishFruitGame {
+        lemons,
+        limes,
+        bombs,
+    };
+    game.refuse(finish(1, 0, 0), RunError::NoSuchOption);
+    let words = game.rng.words;
+    game.choose("katya", 1, Some(blade)).unwrap();
+    assert_eq!(game.state.pending, [Pending::FruitGame]);
+    game.refuse(Action::LeaveShop, RunError::PendingEffects);
+    game.act(finish(5, 4, 2)).unwrap();
+    assert_eq!(game.state.gold, 55 + 5 + 8 - 6);
+    assert!(game.state.pending.is_empty() && game.state.item(blade).is_some());
+
+    // A bomb the player cannot pay for is free.
+    game.choose("katya", 1, Some(blade)).unwrap();
+    game.state.gold = 4;
+    game.act(finish(1, 0, 3)).unwrap();
+    assert_eq!((game.state.gold, game.rng.words), (2, words));
+}
+
+#[test]
+fn each_spin_of_the_wheel_costs_more() {
+    let mut game = Game::new(None);
+    game.refuse(Action::LeaveWheel, RunError::NoSuchOption);
+    let prize = WheelPrize::Avatar;
+    game.refuse(Action::SpinWheel { prize }, RunError::NoSuchOption);
+    game.choose("nicholas", 1, None).unwrap();
+    game.state.gold = 8 + 11 + 13;
+    for (gold, price) in [(24, 11), (13, 14)] {
+        game.act(Action::SpinWheel { prize }).unwrap();
+        assert_eq!(game.state.gold, gold);
+        assert_eq!(game.state.pending, [Pending::PrizeWheel { price }]);
+    }
+    game.refuse(Action::SpinWheel { prize }, RunError::NotEnoughGold);
+    game.refuse(Action::LeaveShop, RunError::PendingEffects);
+    game.act(Action::LeaveWheel).unwrap();
+    game.act(Action::LeaveShop).unwrap();
+}
+
+#[test]
+fn the_wheel_gives_its_prizes() {
+    let spin = |prize, items: usize| {
+        let mut game = Game::new(None);
+        for _ in 0..items {
+            game.add("stake", 0);
+        }
+        game.choose("nicholas", 1, None).unwrap();
+        let words = game.rng.words;
+        game.act(Action::SpinWheel { prize }).unwrap();
+        let words = game.rng.words - words;
+        (game, words)
+    };
+    for (prize, id, count) in [
+        (WheelPrize::LeftoverPackages, "leftover_package", 2),
+        (WheelPrize::PotionOfAppearance, "potion_of_appearance", 1),
+        (WheelPrize::Ink, "ink", 1),
+        (WheelPrize::TimeTonics, "time_tonic", 2),
+        (WheelPrize::SpecialPresent, "special_present", 1),
+        (WheelPrize::Jungleblood, "jungleblood", 1),
+        (WheelPrize::RainbowPotion, "rainbow_potion", 1),
+        (WheelPrize::Avatar, "", 0),
+    ] {
+        let (game, words) = spin(prize, 0);
+        assert_eq!((game.state.products.len(), words), (count, 0));
+        for owned in &game.state.products {
+            assert_eq!(owned.product.id, id);
+            let known = match owned.product.kind {
+                ProductKind::Present => game.rules.presents.get(id).is_some(),
+                _ => game.rules.products.get(&owned.product).is_some(),
+            };
+            assert!(known, "{id}");
+        }
+    }
+    let (game, words) = spin(WheelPrize::Gold, 0);
+    assert_eq!((game.state.gold, words), (55 - 8 + 20, 0));
+
+    let plain = rules().items.get("stake").unwrap().star_stats[0];
+    let (game, words) = spin(WheelPrize::Damage, 2);
+    assert_eq!(words, 0);
+    for item in &game.state.items {
+        assert_eq!(item.state.stats.damage, plain.damage + 10.0);
+    }
+    let (game, words) = spin(WheelPrize::Multicast, 2);
+    let mut gains: Vec<f64> = game
+        .state
+        .items
+        .iter()
+        .map(|item| item.state.stats.multicast)
+        .collect();
+    gains.sort_by(f64::total_cmp);
+    assert_eq!(gains, [plain.multicast, plain.multicast + 3.0]);
+    assert_eq!(words, 2);
+    assert_eq!(spin(WheelPrize::Multicast, 0).1, 0);
+}
+
+#[test]
+fn locked_items_merge() {
+    let mut game = Game::new(None);
+    let copies = [game.add("stake", 0), game.add("stake", 0)];
+    for id in copies {
+        game.state.item_mut(id).unwrap().locked = true;
+    }
+    let reward = |locked| {
+        Pending::Reward(Reward {
+            offers: vec![ProductRef::item("stake")],
+            stats: Default::default(),
+            locked,
+            joins_pool: false,
+        })
+    };
+    // The item that is gained keeps its own lock.
+    let before = game.state.clone();
+    for locked in [true, false] {
+        game.state = before.clone();
+        game.state.pending.push(reward(locked));
+        game.act(Action::TakeReward { choice: 0 }).unwrap();
+        let [item] = &game.state.items[..] else {
+            panic!("no merge");
+        };
+        assert_eq!((item.state.star, item.locked), (1, locked));
+    }
 }

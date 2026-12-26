@@ -40,7 +40,7 @@ share one type for them, `RunPools`, which also holds copies added during the ru
 1. The [new day](10_run.md#order-of-a-new-day) changes the run and draws the
    encounters.
 2. The player chooses encounters and blessings, takes rewards and the potion of
-   the fountain, and visits the potion shop.
+   the fountain, finishes side events, and visits the potion shop.
 3. `OpenShop` creates the first shop. Frozen offers of the day before come first.
    It needs `RunState::pending` to be empty.
 4. The player buys, rerolls, freezes, buys XP and arranges the tower. Items and
@@ -115,9 +115,12 @@ which gains of a fight reach the run.
 
 ## Limits
 
-- **Effects without a known rule** stay in `RunState::pending`: One Trick and side
-  events. `SkipPending` gives them up and records them in `Run::skipped`. A run
-  with entries there differs from the game.
+- **Side events:** the caller decides what the player hits in the fruit game and
+  where the prize wheel stops. `legal_actions` lists all 11 prizes and a fruit game
+  with nothing hit, so replace the outcome before you apply the action. The chance
+  of each prize is [not known](10_run.md#unknown).
+- **Rating** is not part of a run. The Shady Dealer's trade only sets the flag
+  `rating_trade`.
 - **Animations** draw from the same stream in the game, also while the player
   waits. They are left out, so a seed does not reproduce a recorded run.
 - **Shield of Heavy Armor:** 10% of max HP. How the game rounds it is not known,
@@ -127,7 +130,8 @@ which gains of a fight reach the run.
 - **Rerolls with a reward on display** are not legal. Whether the game allows them
   is not known.
 - **Opponents** come from the caller.
-- **Duos:** passing items and the partner are not part of a run yet.
+- **Duos:** [passing items](10_run.md#passing) and the partner are not part of a run
+  yet.
 
 A recording of one run with gold, items with stats and price, pending choices and
 max HP after every action would settle the rules for purchases. For Heavy Armor,

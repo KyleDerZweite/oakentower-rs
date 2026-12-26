@@ -11,7 +11,7 @@ use oakentower_catalog::RunRule;
 
 /// Encounter that brings the player back once after the last life.
 const REVIVER: &str = "miriel";
-/// Day the fountain offers Holy Water. No character appears.
+/// Day the fountain gives Holy Water. No character appears.
 const FOUNTAIN_DAY: u16 = 14;
 /// Days with a single encounter, which is not drawn.
 const FIXED_DAYS: [u16; 4] = [3, 8, 11, 18];

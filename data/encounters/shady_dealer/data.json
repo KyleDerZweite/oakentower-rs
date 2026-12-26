@@ -22,8 +22,8 @@
       "locale_key": "shadydealer2",
       "effects": [
         {
-          "kind": "side_event",
-          "event": "rating_trade"
+          "kind": "rule",
+          "rule": "rating_trade"
         }
       ]
     }

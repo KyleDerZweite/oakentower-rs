@@ -267,6 +267,8 @@ impl<R: Random> Context<'_, R> {
 
     /// Combines the item with other copies for as long as enough of them have the same star
     /// level. Only the first merge can give a chest.
+    ///
+    /// Locked copies merge too. The item stays locked only if it was locked itself.
     pub(crate) fn merge(&mut self, id: u64) -> Result<(), RunError> {
         let mut chest = self.merge_chests;
         loop {
@@ -282,12 +284,11 @@ impl<R: Random> Context<'_, R> {
             };
             let same = |item: &&OwnedItem| {
                 item.id != id
-                    && !item.locked
                     && item.state.slug == kept.state.slug
                     && item.state.star == kept.state.star
             };
             let others: Vec<u64> = self.state.items.iter().filter(same).map(|i| i.id).collect();
-            if kept.locked || others.len() + 1 < needed {
+            if others.len() + 1 < needed {
                 return Ok(());
             }
             let slug = kept.state.slug.clone();

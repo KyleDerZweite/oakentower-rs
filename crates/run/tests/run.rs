@@ -3,7 +3,7 @@
 use oakentower_catalog::{Catalog, RunRule};
 use oakentower_combat::{PermanentGain, PermanentStats, SideSummary, SimConfig};
 use oakentower_environment::{
-    Action, Pending, Phase, Purchase, RunError, RunOutcome, RunSetup, Target,
+    Action, Pending, Phase, Purchase, RunError, RunOutcome, RunSetup, Target, WheelPrize,
 };
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_records::{BoardSnapshot, ItemSnapshot, Observed, Side};
@@ -104,7 +104,8 @@ fn choose(run: &Run, rules: &GameRules) -> RunAction {
         RunAction::TakeOffer { .. } | RunAction::TakeFountain => 0,
         RunAction::Player(Action::TakeReward { choice: 0 }) => 1,
         RunAction::TakePotion { .. } => 2,
-        RunAction::OpenPotionShop | RunAction::LeavePotionShop | RunAction::SkipPending => 3,
+        RunAction::OpenPotionShop | RunAction::LeavePotionShop => 3,
+        RunAction::Player(Action::FinishFruitGame { .. } | Action::LeaveWheel) => 3,
         RunAction::Player(Action::ChooseOption { .. } | Action::ChooseBlessing { .. }) => 4,
         RunAction::OpenShop => 5,
         RunAction::Player(Action::Open { .. } | Action::Use { .. }) => 6,
@@ -227,7 +228,6 @@ fn the_shop_opens_after_the_encounter_and_once_a_day() {
     game.refuse(RunAction::Buy { offer: 9 }, StepError::NoSuchOffer);
     game.refuse(RunAction::TakeOffer { offer: 0 }, StepError::NothingPending);
     game.refuse(RunAction::TakeFountain, StepError::NothingPending);
-    game.refuse(RunAction::SkipPending, StepError::NothingPending);
     let settle = RunAction::SettleFight(FightResult::without_gains(true));
     game.refuse(settle, RunError::WrongPhase);
 
@@ -469,20 +469,80 @@ fn the_potion_shop_comes_before_the_ordinary_one() {
 }
 
 #[test]
-fn effects_without_a_rule_are_given_up_openly() {
+fn the_fountain_comes_before_the_shop() {
     let mut game = Game::new(None, 5);
     let water = ProductRef::potion("holy_water");
-    game.run.state.pending = vec![
-        Pending::DiscoverMostOwnedType,
-        Pending::Fountain(water.clone()),
-    ];
+    game.run.state.pending = vec![Pending::Fountain(water.clone())];
     game.refuse(RunAction::OpenShop, RunError::PendingEffects);
-    game.act(RunAction::SkipPending).expect("skip");
-    assert_eq!(game.run.skipped, [Pending::DiscoverMostOwnedType]);
-    // Nobody can skip the fountain.
-    game.refuse(RunAction::SkipPending, StepError::NothingPending);
     game.act(RunAction::TakeFountain).expect("take");
     assert_eq!(game.run.state.products[0].product, water);
+    game.act(RunAction::OpenShop).expect("open");
+}
+
+/// Actions that belong to side events.
+fn side_event_actions(game: &Game) -> Vec<Action> {
+    let legal = game.run.legal_actions(&game.rules);
+    let actions = legal.into_iter().filter_map(|action| match action {
+        RunAction::Player(
+            action @ (Action::FinishFruitGame { .. }
+            | Action::SpinWheel { .. }
+            | Action::LeaveWheel),
+        ) => Some(action),
+        _ => None,
+    });
+    actions.collect()
+}
+
+#[test]
+fn side_events_come_before_the_shop() {
+    let mut game = Game::new(None, 5);
+    assert_eq!(side_event_actions(&game), []);
+    game.run.state.pending = vec![Pending::FruitGame];
+    let nothing_hit = Action::FinishFruitGame {
+        lemons: 0,
+        limes: 0,
+        bombs: 0,
+    };
+    assert_eq!(side_event_actions(&game), [nothing_hit]);
+    game.refuse(RunAction::OpenShop, RunError::PendingEffects);
+    let gold = game.run.state.gold;
+    game.act(Action::FinishFruitGame {
+        lemons: 3,
+        limes: 2,
+        bombs: 1,
+    })
+    .expect("finish");
+    assert_eq!(game.run.state.gold, gold + 4);
+
+    game.run.state.pending = vec![Pending::PrizeWheel { price: 8 }];
+    game.run.state.gold = 8;
+    // Leaving and 11 prizes.
+    assert_eq!(side_event_actions(&game).len(), 12);
+    game.act(Action::SpinWheel {
+        prize: WheelPrize::Avatar,
+    })
+    .expect("spin");
+    // The next spin costs 11 gold.
+    assert_eq!(side_event_actions(&game), [Action::LeaveWheel]);
+    game.refuse(RunAction::OpenShop, RunError::PendingEffects);
+    game.act(Action::LeaveWheel).expect("leave");
+    game.act(RunAction::OpenShop).expect("open");
+}
+
+#[test]
+fn one_trick_offers_a_reward_before_the_shop() {
+    let mut game = Game::new(Some("perk29"), 5);
+    game.act(RunAction::OpenShop).expect("open");
+    game.run.state.day = 5;
+    game.act(Action::LeaveShop).expect("leave");
+    game.act(Action::FinishFight { won: true }).expect("fight");
+    game.run.state.phase = Phase::Shop;
+    game.refuse(RunAction::OpenShop, RunError::PendingEffects);
+    let legal = game.run.legal_actions(&game.rules);
+    let take = |choice| RunAction::Player(Action::TakeReward { choice });
+    assert!((0..3).all(|choice| legal.contains(&take(choice))));
+    game.act(take(0)).expect("take");
+    assert_eq!(game.run.state.items.len(), 1);
     game.act(RunAction::OpenShop).expect("open");
 }
 

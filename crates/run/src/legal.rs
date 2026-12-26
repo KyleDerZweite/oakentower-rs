@@ -1,7 +1,7 @@
 //! Lists what the player can do.
 
 use oakentower_combat::effects::is_directional;
-use oakentower_environment::{Action, Pending, Phase, Target, potions};
+use oakentower_environment::{Action, Pending, Phase, Target, WheelPrize, potions};
 use oakentower_model::{ProductKind, SLOT_COUNT};
 use oakentower_rng::Well512;
 
@@ -28,6 +28,9 @@ impl Run {
     ///
     /// Empty during a fight, which [`RunAction::SettleFight`] ends, and after the run. Items turn
     /// only if their direction matters.
+    ///
+    /// The player does not choose how a side event ends. The list has every prize of the wheel,
+    /// and [`Action::FinishFruitGame`] with nothing hit. The caller puts in the real outcome.
     pub fn legal_actions(&self, rules: &GameRules) -> Vec<RunAction> {
         let mut actions = self.candidates(rules);
         actions.retain(|action| self.is_legal(action, rules));
@@ -54,7 +57,6 @@ impl Run {
             RunAction::OpenShop,
             RunAction::Reroll,
             RunAction::TakeFountain,
-            RunAction::SkipPending,
         ]);
 
         let mut player = Vec::new();
@@ -89,6 +91,20 @@ impl Run {
             _ => None,
         });
         player.extend((0..reward.unwrap_or(0)).map(|choice| Action::TakeReward { choice }));
+        for pending in &state.pending {
+            match pending {
+                Pending::FruitGame => player.push(Action::FinishFruitGame {
+                    lemons: 0,
+                    limes: 0,
+                    bombs: 0,
+                }),
+                Pending::PrizeWheel { .. } => {
+                    player.push(Action::LeaveWheel);
+                    player.extend(WheelPrize::ALL.map(|prize| Action::SpinWheel { prize }));
+                }
+                _ => {}
+            }
+        }
         self.product_actions(&mut player);
         self.item_actions(&mut player);
         shop.extend(player.into_iter().map(RunAction::Player));
