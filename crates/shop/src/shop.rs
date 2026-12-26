@@ -1,6 +1,6 @@
 use crate::lucky::{Stock, create_offers};
 use crate::offer::{create_offer, roll_one_item};
-use crate::{Offer, ShopContext, ShopError, TypeReads};
+use crate::{Offer, ShopContext, ShopError, ShopModifiers, TypeReads};
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::Random;
 
@@ -31,7 +31,7 @@ impl Shop {
         reads: &mut TypeReads,
         mut frozen: Vec<ProductRef>,
     ) -> Result<Self, ShopError> {
-        let mut shop = Self::empty(ctx);
+        let mut shop = Self::empty(&ctx.modifiers);
         let flash_sale = ctx.modifiers.flash_sale;
         let repeated = if shop.repeats_one_item(ctx) {
             // The repeated item also takes the places of frozen offers.
@@ -55,8 +55,8 @@ impl Shop {
     }
 
     /// The shop of a new day before its first offer.
-    pub(crate) fn empty(ctx: &ShopContext) -> Self {
-        let cheaper = f64::from(u8::from(ctx.modifiers.cheaper_rerolls));
+    pub(crate) fn empty(modifiers: &ShopModifiers) -> Self {
+        let cheaper = f64::from(u8::from(modifiers.cheaper_rerolls));
         Self {
             offers: Vec::new(),
             frozen: Vec::new(),

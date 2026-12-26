@@ -5,6 +5,30 @@ use oakentower_rng::{Random, draws};
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 
+/// Presents of the Present encounter. A repeated one is more likely.
+pub const PRESENTS: [&str; 14] = [
+    "green_present",
+    "green_present",
+    "purple_present",
+    "purple_present",
+    "blue_present",
+    "shiny_present",
+    "shiny_present",
+    "fragile_present",
+    "fragile_present",
+    "red_present",
+    "leftover_package",
+    "leftover_package",
+    "leftover_package",
+    "special_present",
+];
+/// The Present encounter replaces one of this many offers.
+pub const PRESENT_ONE_IN: u8 = 14;
+/// The candy of the Trick or Treat encounter.
+pub const TREAT: &str = "candy_blueberry_burst";
+/// The Trick or Treat encounter replaces one of this many offers.
+pub const TREAT_ONE_IN: u8 = 11;
+
 /// One offer of the shop.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Offer {
@@ -51,6 +75,9 @@ pub struct ShopModifiers {
     pub presents: bool,
 }
 
+/// First level at which the shop prefers packs of owned items.
+const PREFERENCE_LEVEL: i32 = 2;
+
 /// Everything outside the shop that decides what it offers.
 #[derive(Debug, Clone, Copy)]
 pub struct ShopContext<'a> {
@@ -64,6 +91,16 @@ pub struct ShopContext<'a> {
 }
 
 impl ShopContext<'_> {
+    /// Weights of the items of a pool in an ordinary offer, by their place in the pool.
+    ///
+    /// From level 2 on, items of packs the player owns items of weigh more.
+    pub fn item_weights(&self, rarity: usize) -> Result<Vec<f64>, ShopError> {
+        if self.level < PREFERENCE_LEVEL {
+            return Ok(vec![1.0; self.pools.items[rarity].len()]);
+        }
+        item_weights(self, rarity)
+    }
+
     pub(crate) fn shop_size(&self) -> usize {
         if self.modifiers.eight_offers { 8 } else { 7 }
     }
@@ -153,7 +190,7 @@ impl ItemRolls {
         rarity: usize,
     ) -> Result<usize, ShopError> {
         let order = &self.orders[rarity];
-        if ctx.level < 2 {
+        if ctx.level < PREFERENCE_LEVEL {
             let index = draws::int_up_to(rng, order.len() as i64 - 1) as usize;
             return Ok(usize::from(order[index]));
         }
@@ -164,7 +201,7 @@ impl ItemRolls {
         }
         let weights = match &mut self.weights[rarity] {
             Some(weights) => weights,
-            empty => empty.insert(item_weights(ctx, rarity)?),
+            empty => empty.insert(ctx.item_weights(rarity)?),
         };
         // The order of the sums matters for their rounding.
         let weights = order.iter().map(|place| weights[usize::from(*place)]);
@@ -205,29 +242,12 @@ fn item_weights(ctx: &ShopContext, rarity: usize) -> Result<Vec<f64>, ShopError>
 
 /// Candy or present that an encounter puts in the place of the rolled item.
 pub(crate) fn replacement(rng: &mut impl Random, modifiers: &ShopModifiers) -> Option<ProductRef> {
-    const PRESENTS: [&str; 14] = [
-        "green_present",
-        "green_present",
-        "purple_present",
-        "purple_present",
-        "blue_present",
-        "shiny_present",
-        "shiny_present",
-        "fragile_present",
-        "fragile_present",
-        "red_present",
-        "leftover_package",
-        "leftover_package",
-        "leftover_package",
-        "special_present",
-    ];
-
     let mut product = None;
-    if modifiers.trick_or_treat && draws::int_range(rng, 1, 11) == 1 {
-        product = Some(ProductRef::new(ProductKind::Candy, "candy_blueberry_burst"));
+    if modifiers.trick_or_treat && draws::int_range(rng, 1, TREAT_ONE_IN.into()) == 1 {
+        product = Some(ProductRef::new(ProductKind::Candy, TREAT));
     }
     if modifiers.presents
-        && draws::int_range(rng, 1, 14) == 1
+        && draws::int_range(rng, 1, PRESENT_ONE_IN.into()) == 1
         && let Some(present) = draws::choose(rng, &PRESENTS)
     {
         product = Some(ProductRef::new(ProductKind::Present, *present));

@@ -1,30 +1,13 @@
-//! Chances of offers and Lucky Shops, without a draw.
-//!
-//! The formulas repeat `docs/internals/08_shop.md`. Tests compare them with the shop simulator,
-//! so a rule that changes in only one of them fails.
+//! Chances of offers and Lucky Shops, without a draw. The formulas are in `oakentower-shop`.
 
 use super::{LuckyShop, Shop, ShopSetup};
 use crate::{ApiError, Product, Request};
-use oakentower_catalog::lucky_shops::LOG_SHOP;
-use oakentower_catalog::{LuckyShopDef, SHOP_RARITIES};
+use oakentower_catalog::SHOP_RARITIES;
 use oakentower_model::{ProductKind, ProductRef};
-use oakentower_shop::shop_odds;
+use oakentower_shop::{
+    PRESENT_ONE_IN, PRESENTS, TREAT, TREAT_ONE_IN, lucky_shop_chances, shop_odds,
+};
 use serde::{Deserialize, Serialize};
-
-const HOARD_SHOP: u8 = 28;
-const CROWNFORGE_SHOP: u8 = 18;
-
-/// Presents of the Present encounter with their number of entries, 14 in total.
-const PRESENTS: [(&str, f64); 8] = [
-    ("green_present", 2.0),
-    ("purple_present", 2.0),
-    ("blue_present", 1.0),
-    ("shiny_present", 2.0),
-    ("fragile_present", 2.0),
-    ("red_present", 1.0),
-    ("leftover_package", 3.0),
-    ("special_present", 1.0),
-];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -80,28 +63,34 @@ impl Shop {
         let setup = &request.setup;
         self.check_setup(setup)?;
         let odds = shop_odds(setup.level.into());
-        let pools = self.pools(setup)?.items;
 
         let mut offers = Chances::default();
         let mut repeated = Chances::default();
-        for (pool, rarity) in pools.iter().zip(odds) {
-            let chance = f64::from(rarity) / 100.0;
-            let weights = self.weights(setup, pool, chance)?;
-            let total: f64 = weights.iter().sum();
-            for (item, weight) in pool.iter().zip(weights) {
-                offers.add(item, chance * weight / total);
-                repeated.add(item, chance / pool.len() as f64);
+        self.with_context(setup, |ctx| {
+            for (rarity, (pool, odds)) in ctx.pools.items.iter().zip(odds).enumerate() {
+                let chance = f64::from(odds) / 100.0;
+                let weights = ctx.item_weights(rarity)?;
+                let total: f64 = weights.iter().sum();
+                for (item, weight) in pool.iter().zip(weights) {
+                    offers.add(item, chance * weight / total);
+                    repeated.add(item, chance / pool.len() as f64);
+                }
             }
-        }
+            Ok(())
+        })?;
         // Both encounters replace the rolled item, the present last.
         if setup.modifiers.trick_or_treat {
-            let burst = ProductRef::new(ProductKind::Candy, "candy_blueberry_burst");
-            offers.replace(1.0 / 11.0, [(burst, 1.0)]);
+            let treat = ProductRef::new(ProductKind::Candy, TREAT);
+            offers.replace(1.0 / f64::from(TREAT_ONE_IN), [(treat, 1.0)]);
         }
         if setup.modifiers.presents {
-            let presents =
-                PRESENTS.map(|(id, n)| (ProductRef::new(ProductKind::Present, id), n / 14.0));
-            offers.replace(1.0 / 14.0, presents);
+            let presents = PRESENTS.iter().enumerate().filter_map(|(place, id)| {
+                let entries = PRESENTS.iter().filter(|other| *other == id).count();
+                let first = !PRESENTS[..place].contains(id);
+                let share = entries as f64 / PRESENTS.len() as f64;
+                first.then(|| (ProductRef::new(ProductKind::Present, *id), share))
+            });
+            offers.replace(1.0 / f64::from(PRESENT_ONE_IN), presents);
         }
 
         let size = setup.shop_size();
@@ -121,79 +110,15 @@ impl Shop {
         })
     }
 
-    /// Weight of every item in a pool. Packs of owned items are preferred from level 2 on.
-    fn weights(
-        &self,
-        setup: &ShopSetup,
-        pool: &[ProductRef],
-        rarity_chance: f64,
-    ) -> Result<Vec<f64>, ApiError> {
-        if setup.level < 2 {
-            return Ok(vec![1.0; pool.len()]);
-        }
-        let mut owned_packs = Vec::new();
-        for owned in &setup.owned {
-            let packs = self.themed_packs(&ProductRef::item(&owned.item))?;
-            owned_packs.push((packs, if owned.star > 0 { 3 } else { 1 }));
-        }
-        let n = pool.len() as f64;
-        let damping = (1.0 - 0.5 * (rarity_chance - 0.4)).clamp(0.7, 1.0);
-        pool.iter()
-            .map(|item| {
-                let units: u32 = self
-                    .themed_packs(item)?
-                    .iter()
-                    .flat_map(|pack| owned_packs.iter().filter(move |(p, _)| p.contains(pack)))
-                    .map(|(_, units)| units)
-                    .sum();
-                let boost = 0.7 * damping * f64::from(units.min(4)) / 4.0;
-                let share = ((1.0 + boost) / n).min(0.999);
-                Ok(share * (n - 1.0) / (1.0 - share))
-            })
-            .collect()
-    }
-
-    fn themed_packs(&self, item: &ProductRef) -> Result<Vec<&str>, ApiError> {
-        let packs = self.product(item)?.packs.iter().map(String::as_str);
-        Ok(packs.filter(|pack| *pack != "Neutral").collect())
-    }
-
     fn lucky_chances(&self, setup: &ShopSetup) -> Vec<LuckyChance> {
-        let lucky = match setup.credits.lucky {
-            0 => f64::from(setup.luck) / 100.0,
-            _ => 1.0,
-        };
-        let shops = &self.catalog.lucky_shops;
-        let count = |keep: &dyn Fn(&LuckyShopDef) -> bool| {
-            shops.iter().filter(|def| keep(def)).count() as f64
-        };
-        let chances = shops.iter().map(|def| {
-            let mut chance = if setup.day < 8 {
-                f64::from(u8::from(def.before_day_8)) / count(&|d| d.before_day_8)
-            } else {
-                def.group_chance.map_or(0.0, |group| {
-                    f64::from(group) / 100.0 / count(&|d| d.group_chance == Some(group))
-                })
-            };
-            // Two later rolls replace the result, the Log shop last.
-            if setup.day >= 12 {
-                chance = chance * 0.97
-                    + if def.number == CROWNFORGE_SHOP {
-                        0.03
-                    } else {
-                        0.0
-                    };
-            }
-            chance = chance * 0.999 + if def.number == LOG_SHOP { 0.001 } else { 0.0 };
-            let hoard = setup.credits.dragons_hoard && def.number == HOARD_SHOP;
-            LuckyChance {
-                shop: def.into(),
-                chance: lucky * chance + if hoard { 1.0 - lucky } else { 0.0 },
-                chance_if_lucky: chance,
-            }
-        });
-        chances
-            .filter(|shop| shop.chance > 0.0 || shop.chance_if_lucky > 0.0)
+        let credits = (&setup.credits).into();
+        lucky_shop_chances(&self.catalog, setup.day.into(), setup.luck.into(), &credits)
+            .into_iter()
+            .map(|lucky| LuckyChance {
+                shop: lucky.shop.into(),
+                chance: lucky.chance,
+                chance_if_lucky: lucky.chance_if_lucky,
+            })
             .collect()
     }
 }

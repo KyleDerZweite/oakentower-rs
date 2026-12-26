@@ -1,6 +1,6 @@
 //! Access to the parts of a shop that a saved state needs.
 
-use crate::{Offer, Shop, TypeReads};
+use crate::{Offer, PotionShop, Shop, TypeReads};
 use oakentower_model::ProductRef;
 use std::collections::BTreeSet;
 
@@ -37,6 +37,18 @@ impl Shop {
             rerolls: snapshot.rerolls,
             paid_rerolls: snapshot.paid_rerolls,
         }
+    }
+}
+
+impl PotionShop {
+    /// Continues a potion shop with the offers that are left. The values are not checked.
+    pub fn restore(offers: Vec<Offer>, stealing: bool) -> Self {
+        Self { offers, stealing }
+    }
+
+    /// Whether the player steals one potion instead of buying.
+    pub fn stealing(&self) -> bool {
+        self.stealing
     }
 }
 

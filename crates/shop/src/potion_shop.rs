@@ -14,8 +14,8 @@ const POTIONS: usize = 7;
 /// the rerolls of the ordinary shop, which opens after the player left.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PotionShop {
-    offers: Vec<Offer>,
-    stealing: bool,
+    pub(crate) offers: Vec<Offer>,
+    pub(crate) stealing: bool,
 }
 
 impl PotionShop {

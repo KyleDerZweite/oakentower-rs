@@ -1,13 +1,23 @@
 //! Variant and offers of a Lucky Shop.
 
 use crate::offer::{ItemRolls, Offer, create_offer, put_on_sale, roll_one_item, shuffled_last};
-use crate::{ShopContext, ShopError, TypeReads};
+use crate::{RerollCredits, ShopCatalog, ShopContext, ShopError, TypeReads};
 use oakentower_catalog::LuckyShopDef;
 use oakentower_catalog::lucky_shops::{LOG_SHOP, ListDraw, LuckySale, LuckySource, ShopBuild};
 use oakentower_model::ProductRef;
 use oakentower_rng::{Random, draws};
 
+/// Number of the Dragon's Hoard shop, which only its encounter opens.
+pub(crate) const HOARD_SHOP: u8 = 28;
+/// First day of the groups. Before it, one list has all allowed variants.
+const FIRST_GROUP_DAY: u32 = 8;
+/// Chances of the groups in percent, in the order their lists are shuffled.
+const GROUPS: [u8; 3] = [40, 35, 25];
 const CROWNFORGE_SHOP: u8 = 18;
+const CROWNFORGE_DAY: u32 = 12;
+const CROWNFORGE_PERCENT: u8 = 3;
+/// The Log shop replaces one of this many results.
+const LOG_ONE_IN: u16 = 1000;
 /// Draws one item like the one-item shop although its offers are presents.
 const PRESENT_SHOP: u8 = 20;
 /// Draw a Forged Blade before they replace it with their own item.
@@ -20,37 +30,95 @@ const REPLACED_BLADE_SHOPS: [u8; 2] = [21, 34];
 /// Crownforge Brew shop replaces the result with a chance of 3 percent. On every
 /// day, the Log shop replaces the result with a chance of 1 in 1000.
 pub(crate) fn roll_variant(rng: &mut impl Random, ctx: &ShopContext) -> u8 {
-    let group = |chance| variants(ctx, |shop| shop.group_chance == Some(chance));
-    let mut lists = [
-        group(40),
-        group(35),
-        group(25),
-        variants(ctx, |shop| shop.before_day_8),
-    ];
     // All four lists are shuffled on every day.
-    for list in &mut lists {
+    let mut groups = GROUPS.map(|chance| variants(ctx.catalog, Some(chance)));
+    for list in &mut groups {
         draws::shuffle(rng, list);
     }
-    let roll = draws::int_up_to(rng, 99);
-    let list = match (ctx.day, roll) {
-        (..8, _) => 3,
-        (_, ..25) => 2,
-        (_, ..60) => 1,
-        _ => 0,
+    let mut early = variants(ctx.catalog, None);
+    draws::shuffle(rng, &mut early);
+
+    let mut roll = draws::int_up_to(rng, 99);
+    let list = if ctx.day < FIRST_GROUP_DAY {
+        &early
+    } else {
+        // The lowest numbers belong to the last group.
+        let hit = GROUPS.iter().rposition(|chance| {
+            roll -= i64::from(*chance);
+            roll < 0
+        });
+        &groups[hit.unwrap_or(0)]
     };
-    let mut variant = lists[list].last().copied().unwrap_or(LOG_SHOP);
-    if ctx.day >= 12 && draws::int_up_to(rng, 99) < 3 {
+    let mut variant = list.last().copied().unwrap_or(LOG_SHOP);
+    if ctx.day >= CROWNFORGE_DAY && draws::int_up_to(rng, 99) < CROWNFORGE_PERCENT.into() {
         variant = CROWNFORGE_SHOP;
     }
-    if draws::int_up_to(rng, 999) == 0 {
+    if draws::int_up_to(rng, i64::from(LOG_ONE_IN) - 1) == 0 {
         variant = LOG_SHOP;
     }
     variant
 }
 
-fn variants(ctx: &ShopContext, keep: impl Fn(&LuckyShopDef) -> bool) -> Vec<u8> {
-    let shops = ctx.catalog.lucky_shops.iter();
-    shops.filter(|s| keep(s)).map(|s| s.number).collect()
+/// Variants of a group, or without one those that are allowed before the groups start.
+fn variants(catalog: &ShopCatalog, group: Option<u8>) -> Vec<u8> {
+    let keep = |shop: &&LuckyShopDef| match group {
+        Some(_) => shop.group_chance == group,
+        None => shop.before_day_8,
+    };
+    let shops = catalog.lucky_shops.iter();
+    shops.filter(keep).map(|shop| shop.number).collect()
+}
+
+/// How likely the next reroll opens a Lucky Shop. Chances go from 0 to 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LuckyShopChance<'a> {
+    pub shop: &'a LuckyShopDef,
+    /// With the given Luck and credits.
+    pub chance: f64,
+    /// Once the reroll is lucky.
+    pub chance_if_lucky: f64,
+}
+
+/// Chances of all Lucky Shops the next reroll can open. `luck` is in percent.
+pub fn lucky_shop_chances<'a>(
+    catalog: &'a ShopCatalog,
+    day: u32,
+    luck: u32,
+    credits: &RerollCredits,
+) -> Vec<LuckyShopChance<'a>> {
+    let lucky = match credits.lucky {
+        0 => f64::from(luck.min(100)) / 100.0,
+        _ => 1.0,
+    };
+    let lists: Vec<(f64, Vec<u8>)> = if day < FIRST_GROUP_DAY {
+        vec![(1.0, variants(catalog, None))]
+    } else {
+        let group = |chance: u8| (f64::from(chance) / 100.0, variants(catalog, Some(chance)));
+        GROUPS.map(group).into()
+    };
+    // A later roll replaces the result with `shop`.
+    let replaced = |chance: f64, number: u8, shop: u8, hits: f64, of: f64| {
+        chance * ((of - hits) / of) + if number == shop { hits / of } else { 0.0 }
+    };
+    let chances = catalog.lucky_shops.iter().map(|shop| {
+        let number = shop.number;
+        let own = lists.iter().filter(|(_, list)| list.contains(&number));
+        let mut chance = own.map(|(chance, list)| chance / list.len() as f64).sum();
+        if day >= CROWNFORGE_DAY {
+            let percent = CROWNFORGE_PERCENT.into();
+            chance = replaced(chance, number, CROWNFORGE_SHOP, percent, 100.0);
+        }
+        chance = replaced(chance, number, LOG_SHOP, 1.0, LOG_ONE_IN.into());
+        let hoard = credits.dragons_hoard && number == HOARD_SHOP;
+        LuckyShopChance {
+            shop,
+            chance: lucky * chance + if hoard { 1.0 - lucky } else { 0.0 },
+            chance_if_lucky: chance,
+        }
+    });
+    chances
+        .filter(|shop| shop.chance > 0.0 || shop.chance_if_lucky > 0.0)
+        .collect()
 }
 
 /// Source of the products for one shop, resolved once before its first offer.

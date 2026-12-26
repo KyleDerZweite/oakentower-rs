@@ -1,13 +1,11 @@
 //! Reroll price, credits and the reroll itself.
 
-use crate::lucky::{Stock, apply_effects, create_offers, roll_variant};
+use crate::lucky::{HOARD_SHOP, Stock, apply_effects, create_offers, roll_variant};
 use crate::offer::roll_one_item;
 use crate::{Shop, ShopContext, ShopError, TypeReads};
 use oakentower_model::ProductRef;
 use oakentower_rng::{Random, draws};
 
-/// Number of the Dragon's Hoard shop, which only its encounter opens.
-const HOARD_SHOP: u8 = 28;
 /// From this paid reroll of the day on, every reroll raises the price.
 const PRICE_INCREASE_AFTER: u32 = 15;
 const PRICE_INCREASE: f64 = 2.0;
@@ -68,7 +66,6 @@ impl Shop {
         credits: &mut RerollCredits,
         luck: u32,
     ) -> Result<(RerollResult, Option<ProductRef>), ShopError> {
-        let paid = self.reroll_price(credits);
         coin_effect(rng);
 
         self.rerolls += 1;
@@ -78,13 +75,8 @@ impl Shop {
             None
         };
 
-        credits.free = credits.free.saturating_sub(1);
-        credits.half_price = credits.half_price.saturating_sub(1);
-        if paid > 0.0 {
-            self.paid_rerolls += 1;
-        }
-        if self.paid_rerolls >= PRICE_INCREASE_AFTER {
-            self.reroll_price += PRICE_INCREASE;
+        let (paid, raised) = self.pay_reroll(credits);
+        if raised {
             coin_effect(rng);
         }
         self.clear_for_reroll(ctx.modifiers.deep_freeze);
@@ -110,6 +102,21 @@ impl Shop {
             lucky_shop: number,
         };
         Ok((result, repeated))
+    }
+
+    /// Uses up the credits of a reroll. Returns its price and whether the next one costs more.
+    pub(crate) fn pay_reroll(&mut self, credits: &mut RerollCredits) -> (f64, bool) {
+        let paid = self.reroll_price(credits);
+        credits.free = credits.free.saturating_sub(1);
+        credits.half_price = credits.half_price.saturating_sub(1);
+        if paid > 0.0 {
+            self.paid_rerolls += 1;
+        }
+        let raised = self.paid_rerolls >= PRICE_INCREASE_AFTER;
+        if raised {
+            self.reroll_price += PRICE_INCREASE;
+        }
+        (paid, raised)
     }
 
     /// Fills the free places, with the offers of a Lucky Shop if one is given.
