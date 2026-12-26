@@ -173,8 +173,22 @@ pub(crate) fn change(item: &mut OwnedItem, stats: &StatChange) {
 }
 
 impl<R: Random> Context<'_, R> {
-    /// Gains an item with extra stats. Returns its ID.
+    /// Gains an item with extra stats and merges it. Returns its ID.
     pub(crate) fn gain_item(
+        &mut self,
+        slug: &str,
+        star: u8,
+        stats: &StatChange,
+        types: &[String],
+        random_types: u8,
+    ) -> Result<u64, RunError> {
+        let id = self.obtain_item(slug, star, stats, types, random_types)?;
+        self.merge(id)?;
+        Ok(id)
+    }
+
+    /// Like [`Self::gain_item`], but leaves the merge to the caller.
+    pub(crate) fn obtain_item(
         &mut self,
         slug: &str,
         star: u8,
@@ -204,7 +218,6 @@ impl<R: Random> Context<'_, R> {
             };
             self.gain_xp(xp)?;
         }
-        self.merge(id)?;
         Ok(id)
     }
 
@@ -302,7 +315,7 @@ impl<R: Random> Context<'_, R> {
     ///
     /// The price is that of the rarity, not that of the new item.
     pub(crate) fn transform(&mut self, id: u64, rarity: usize) -> Result<(), RunError> {
-        let pool = self.state.pools.get(rarity);
+        let pool = &self.state.pools.items[rarity];
         let Some(slug) = shuffled_last(self.rng, pool) else {
             return Ok(());
         };

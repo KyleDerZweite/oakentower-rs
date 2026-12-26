@@ -41,6 +41,12 @@
 - **OTFR** stands for [OakenTower Fight Record](02_otfr.md), the proposed format for replaying a recorded fight.
 - **OTRR** stands for [OakenTower Run Record](07_otrr.md), the format for the decisions of a whole run.
 
+## Run
+
+- **Phase** is what a run waits for: an encounter, a blessing, the shop, a fight or nothing more.
+- **Pending effect** is a reward, free offer or event that the player has to resolve before the shop opens or ends.
+- **Settling** a fight applies its result and lasting gains to the run and starts the next day.
+
 ## Shop
 
 - **Shop odds** are the probabilities of each rarity for one roll at a given level.

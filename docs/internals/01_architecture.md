@@ -45,6 +45,9 @@ crates under `crates/`.
 - [`oakentower-rewards`](../../crates/rewards): Openings of
   [presents and chests](09_rewards.md) and item merges outside of fights. Takes
   the run's shop pools as an input.
+- [`oakentower-run`](../../crates/run): Steps a [whole run](11_run_loop.md)
+  through encounters, shops, rewards and fights with one action type and one
+  random stream. Builds the fight from the run state and applies its gains.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,

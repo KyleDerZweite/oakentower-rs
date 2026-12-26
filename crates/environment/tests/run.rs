@@ -1,9 +1,9 @@
 //! Rules of a run through the public API.
 
-use oakentower_catalog::{Catalog, RunRule};
+use oakentower_catalog::{Catalog, RunPools, RunRule};
 use oakentower_environment::{
-    Action, ItemPools, Pending, Phase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState,
-    Target, draw_perk, economy, potions,
+    Action, Pending, Phase, Reward, Rules, RunError, RunOutcome, RunSetup, RunState, Target,
+    draw_perk, economy, potions,
 };
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rng::{Random, Well512};
@@ -33,20 +33,23 @@ fn rules() -> Rules {
     Rules::from_catalog(&Catalog::load_default().expect("catalog")).expect("rules")
 }
 
-fn pools() -> ItemPools {
+/// Short pools that keep the expected results readable.
+fn pools() -> RunPools {
     let list = |items: &[&str]| items.iter().map(|&item| ProductRef::item(item)).collect();
-    ItemPools {
-        common: list(&["stake", "nightbloom"]),
-        rare: list(&["goblet", "wicked_staff", "lunar_codex"]),
-        epic: list(&["amber", "candle"]),
-        legendary: list(&["wand", "doom_guide"]),
+    RunPools {
+        items: [
+            list(&["stake", "nightbloom"]),
+            list(&["goblet", "wicked_staff", "lunar_codex"]),
+            list(&["amber", "candle"]),
+            list(&["wand", "doom_guide"]),
+        ],
+        essences: Vec::new(),
     }
 }
 
 fn setup(perk: Option<&str>) -> RunSetup {
     RunSetup {
         packs: vec!["dark".to_owned(), "moon".to_owned()],
-        pools: pools(),
         perk: perk.map(ToOwned::to_owned),
         ..RunSetup::default()
     }
@@ -62,7 +65,8 @@ impl Game {
     fn new(perk: Option<&str>) -> Self {
         let rules = rules();
         let mut rng = rng(5);
-        let state = RunState::new(setup(perk), &rules, &mut rng).expect("start");
+        let mut state = RunState::new(setup(perk), &rules, &mut rng).expect("start");
+        state.pools = pools();
         Self { rules, rng, state }
     }
 
@@ -480,7 +484,9 @@ fn king_midas_offers_two_blessings() {
         assert_ne!(game.state, before, "blessing {blessing}");
     }
     assert!(game.state.has_rule(RunRule::MidasGoblets));
-    let goblets = game.state.pools.rare.iter().filter(|id| id.id == "goblet");
+    let goblets = game.state.pools.items[1]
+        .iter()
+        .filter(|id| id.id == "goblet");
     assert_eq!(goblets.count(), 6);
     assert_eq!(game.state.daily_max_hp, 750);
 }
@@ -1210,7 +1216,7 @@ fn a_chest_offers_items_to_take() {
     game.act(Action::TakeReward { choice: 1 }).unwrap();
     assert_eq!(game.slugs(), [second.id.as_str()]);
     // The item can now come again.
-    assert_eq!(game.state.pools.epic.last(), Some(&second));
+    assert_eq!(game.state.pools.items[2].last(), Some(&second));
     game.refuse(Action::TakeReward { choice: 0 }, RunError::NoSuchOption);
 
     let present = ProductRef::new(ProductKind::Present, "red_present");
@@ -1223,7 +1229,7 @@ fn a_chest_offers_items_to_take() {
 #[test]
 fn perks_let_the_player_discover_products() {
     let mut rare = Game::new(Some("perk24"));
-    rare.state.pools.rare.push(ProductRef::item("green_shard"));
+    rare.state.pools.items[1].push(ProductRef::item("green_shard"));
     rare.state.day = 2;
     let words = rare.rng.words;
     rare.next_day(true);
@@ -1251,11 +1257,6 @@ fn perks_let_the_player_discover_products() {
     assert_eq!(potions.state.products[0].product.kind, ProductKind::Potion);
 
     let mut foresight = Game::new(Some("perk26"));
-    foresight
-        .state
-        .pools
-        .legendary
-        .push(ProductRef::item("wand"));
     foresight.act(Action::TakeReward { choice: 0 }).unwrap();
     let item = foresight.state.items[0].id;
     foresight.refuse(Action::Place { item, slot: 0 }, RunError::Locked);
@@ -1271,10 +1272,10 @@ fn an_error_after_a_draw_restores_the_stream() {
     game.state.slots[0] = SlotKind::Wild;
     game.act(Action::Place { item, slot: 0 }).expect("place");
     let unknown = vec![ProductRef::item("not_an_item")];
-    game.state.pools.common = unknown.clone();
-    game.state.pools.rare = unknown.clone();
-    game.state.pools.epic = unknown.clone();
-    game.state.pools.legendary = unknown;
+    game.state.pools.items[0] = unknown.clone();
+    game.state.pools.items[1] = unknown.clone();
+    game.state.pools.items[2] = unknown.clone();
+    game.state.pools.items[3] = unknown;
     game.state.phase = Phase::Fight;
     // The Wild Slot rolls a rarity and an item before it looks up the record.
     game.refuse(

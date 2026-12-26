@@ -16,8 +16,8 @@ and encounters. The caller keeps the random stream, a `TypeReads` and the `Rerol
 - `Shop::buy` removes an offer. Its `price` is what the player pays for all its `copies`.
 - `PotionShop::open` creates the [potion shop](#potion-shop) of Granny's encounter.
 
-Gold, experience and inventory belong to the caller. `RunPools::items` also serves
-[presents and chests](09_rewards.md).
+Gold, experience and inventory belong to the caller. [`oakentower-run`](11_run_loop.md) does
+that for a whole run. `RunPools::items` also serves [presents and chests](09_rewards.md).
 
 ## Pools
 

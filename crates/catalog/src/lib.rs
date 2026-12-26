@@ -27,7 +27,7 @@ pub use presents::{
     ConditionalReward, PresentContents, PresentDef, PresentReward, TypedPresentCatalog,
 };
 pub use products::{ProductDef, TypedProductCatalog};
-pub use shop_pools::{SHOP_RARITIES, TypedShopPools};
+pub use shop_pools::{RunPools, SHOP_RARITIES, TypedShopPools, UnknownPack};
 pub use slots::{SlotDef, TypedSlotCatalog};
 pub use status_effects::{CLEANSE_ORDER, cleanse_order};
 

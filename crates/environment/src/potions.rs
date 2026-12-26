@@ -1,6 +1,6 @@
 //! Potions, vials, essences and candy: what they do and how random ones are drawn.
 
-use oakentower_catalog::{RunStat, StatChange};
+use oakentower_catalog::{RunPools, RunStat, StatChange};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rng::{Random, draws};
 
@@ -382,7 +382,7 @@ impl<R: Random> Context<'_, R> {
                 let slug = owned.state.slug.clone();
                 let rarity = if *same_rarity {
                     let def = self.rules.items.get(&slug);
-                    def.and_then(|def| crate::ItemPools::index(&def.rarity))
+                    def.and_then(|def| RunPools::rarity_index(&def.rarity))
                         .ok_or(RunError::InvalidTarget)?
                 } else {
                     draws::inclusive(self.rng, 1, 4) as usize - 1
@@ -391,7 +391,7 @@ impl<R: Random> Context<'_, R> {
             }
             Use::Appearance => {
                 let slug = owned.state.slug.clone();
-                self.state.pools.add(&slug, 4, self.rules)?;
+                self.state.add_to_pool(&slug, 4, self.rules)?;
             }
             Use::Ink => owned.state.stats.cooldown = 100.0,
             Use::Run(_) | Use::Level | Use::TakeOffer(_) => {}

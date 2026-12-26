@@ -1,0 +1,84 @@
+{
+ "game_version": "v0.6.5.6",
+ "runs": [
+  {
+   "shops": 1,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 12, "won": true, "steps": [["level", 9]]},
+    {"gold": 74, "level": 3, "xp": 8, "won": false, "steps": [["level", 22], ["buy", "stake", 7]]},
+    {"gold": 67, "level": 4, "xp": 8, "won": false, "steps": [["level", 11]]},
+    {"gold": 76, "level": 5, "xp": 8, "won": false, "steps": [["level", 16]]},
+    {"gold": 86, "level": 6, "xp": 12, "won": true, "steps": [["level", 26], ["buy", "stake", 11]]},
+    {"gold": 86, "level": 7, "xp": 12, "won": true, "steps": [["level", 22]]},
+    {"gold": 102, "level": 8, "xp": 8, "won": false, "steps": [["level", 30], ["buy", "stake", 15]]},
+    {"gold": 100, "level": 9, "xp": 8, "won": false, "steps": [["level", 24], ["gold", 52], ["gold", 62], ["gold", 72]]},
+    {"gold": 207, "level": 10, "xp": 8, "won": false, "steps": [["level", 127], ["buy", "stake", 112], ["buy", "time_pendant", 82]]}
+   ]
+  },
+  {
+   "shops": 2,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 8, "won": false, "steps": [["level", 5]]}
+   ]
+  },
+  {
+   "shops": 3,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 12, "won": true, "steps": [["level", 9]]},
+    {"gold": 74, "level": 3, "xp": 12, "won": true, "steps": [["level", 26]]},
+    {"gold": 86, "level": 4, "xp": 12, "won": true, "steps": [["level", 34], ["buy", "novice_blade", 19]]},
+    {"gold": 84, "level": 5, "xp": 8, "won": false, "steps": [["level", 24]]},
+    {"gold": 109, "level": 6, "xp": 8, "won": false, "choice": ["salesman", 1], "steps": [["level", 45]]},
+    {"gold": 120, "level": 7, "xp": 12, "won": true, "steps": [["level", 56]]},
+    {"gold": 136, "level": 8, "xp": 12, "won": true, "steps": [["level", 68]]},
+    {"gold": 168, "level": 9, "xp": 8, "won": false, "choice": ["celestia", 0], "steps": [["level", 92], ["buy", "kingslayer", 37], ["buy", "hook", 2]]},
+    {"gold": 98, "level": 10, "xp": 8, "won": false, "other_gold": 6, "steps": [["buy", "kingslayer", 43], ["buy", "turnbound_ring", 13]]},
+    {"gold": 164, "level": 10, "xp": 16, "won": false, "other_gold": 16, "steps": [["level", 92], ["level", 0]]}
+   ]
+  },
+  {
+   "shops": 4,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 12, "won": true, "steps": [["level", 9]]},
+    {"gold": 74, "level": 3, "xp": 12, "won": true, "steps": [["level", 26]]},
+    {"gold": 86, "level": 4, "xp": 12, "won": true, "steps": [["level", 34]]},
+    {"gold": 99, "level": 5, "xp": 8, "won": false, "steps": [["level", 39], ["buy", "divine_axe", 14]]},
+    {"gold": 84, "level": 6, "xp": 12, "won": true, "steps": [["level", 24], ["buy", "bone_club", 9]]},
+    {"gold": 84, "level": 7, "xp": 12, "won": true, "steps": [["level", 20]]}
+   ]
+  },
+  {
+   "shops": 5,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 12, "won": true, "steps": [["level", 9]]},
+    {"gold": 74, "level": 3, "xp": 8, "won": false, "steps": [["level", 22], ["buy", "refined_spear", 7]]},
+    {"gold": 67, "level": 4, "xp": 12, "won": true, "steps": [["buy", "doom_guide", 7]]},
+    {"gold": 73, "level": 4, "xp": 24, "won": true, "other_gold": 6, "steps": [["buy", "hook", 38], ["buy", "dusk_shield", 8]]},
+    {"gold": 84, "level": 4, "xp": 36, "won": true, "other_gold": 16, "steps": [["level", 56], ["gold", 64], ["gold", 72], ["buy", "voidspike", 47]]},
+    {"gold": 116, "level": 5, "xp": 12, "won": true, "other_gold": 4, "steps": [["level", 60], ["buy", "dusk_shield", 30], ["buy", "voidspike", 5]]},
+    {"gold": 85, "level": 6, "xp": 12, "won": true, "other_gold": 10, "steps": [["level", 25]]},
+    {"gold": 106, "level": 7, "xp": 8, "won": false, "other_gold": 6, "steps": [["level", 38]]},
+    {"gold": 128, "level": 8, "xp": 12, "won": true, "other_gold": 10, "steps": [["level", 60], ["gold", 78], ["buy", "void_stinger", 33], ["gold", 51]]},
+    {"gold": 136, "level": 9, "xp": 12, "won": true, "steps": [["level", 64], ["buy", "runic_shield", 19], ["gold", 49]]},
+    {"gold": 139, "level": 10, "xp": 8, "won": false, "steps": [["level", 59]]},
+    {"gold": 154, "level": 11, "xp": 8, "won": false, "steps": [["buy", "runic_shield", 109], ["level", 25]]},
+    {"gold": 170, "level": 12, "xp": 8, "won": false, "steps": [["buy", "void_stinger", 125], ["level", 37]]}
+   ]
+  },
+  {
+   "shops": 6,
+   "days": [
+    {"gold": 55, "level": 1, "xp": 0, "steps": [["level", 3]]},
+    {"gold": 53, "level": 2, "xp": 12, "won": true, "steps": [["level", 9]]},
+    {"gold": 74, "level": 3, "xp": 12, "won": true, "steps": [["level", 26]]},
+    {"gold": 86, "level": 4, "xp": 12, "won": true, "steps": [["buy", "refined_spear", 71], ["buy", "venomstrike", 31], ["buy", "elven_shield", 1]]},
+    {"gold": 61, "level": 4, "xp": 24, "won": true, "steps": [["level", 21]]}
+   ]
+  }
+ ]
+}

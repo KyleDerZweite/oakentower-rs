@@ -81,7 +81,7 @@ mod tests {
     fn with_context(modifiers: ShopModifiers, test: impl Fn(&ShopContext)) {
         let raw = Catalog::load_default().expect("load catalog");
         let catalog = ShopCatalog::from_catalog(&raw).expect("shop catalog");
-        let pools = RunPools::new(&catalog, &["dark", "moon"], false).expect("run pools");
+        let pools = RunPools::new(&catalog.pools, &["dark", "moon"], false).expect("run pools");
         test(&ShopContext {
             catalog: &catalog,
             pools: &pools,

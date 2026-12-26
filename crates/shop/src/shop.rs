@@ -39,7 +39,7 @@ impl Shop {
             rerolls: 0,
             paid_rerolls: 0,
         };
-        let flash_sale = ctx.modifiers.flash_sale && matches!(ctx.day, 3 | 8 | 11);
+        let flash_sale = ctx.modifiers.flash_sale;
         let repeated = if shop.repeats_one_item(ctx) {
             // The repeated item also takes the places of frozen offers.
             frozen.clear();

@@ -34,7 +34,7 @@ impl Recordings {
     }
 
     fn pools(&self, recorded: &Value) -> RunPools {
-        RunPools::new(&self.catalog, &texts(&recorded["packs"]), false).expect("run pools")
+        RunPools::new(&self.catalog.pools, &texts(&recorded["packs"]), false).expect("run pools")
     }
 
     fn owned(&self, recorded: &Value) -> Vec<OwnedItem> {
