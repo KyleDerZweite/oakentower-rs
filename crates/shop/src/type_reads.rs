@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypeReads {
     /// `None` once every item is known.
-    known: Option<BTreeSet<String>>,
+    pub(crate) known: Option<BTreeSet<String>>,
 }
 
 impl TypeReads {

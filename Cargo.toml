@@ -9,6 +9,7 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
+oakentower-api = { path = "crates/api" }
 oakentower-build = { path = "crates/build" }
 oakentower-catalog = { path = "crates/catalog" }
 oakentower-combat = { path = "crates/combat" }
@@ -19,4 +20,5 @@ oakentower-rewards = { path = "crates/rewards" }
 oakentower-rng = { path = "crates/rng" }
 oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# Without `float_roundtrip`, a saved number can change in its last digit when it is read back.
+serde_json = { version = "1", features = ["float_roundtrip"] }

@@ -1,7 +1,9 @@
 //! Explicit random streams for deterministic simulation.
 
 pub mod draws;
+mod jump;
 mod well512;
+pub use jump::Jump;
 pub use well512::Well512;
 
 pub trait Random {

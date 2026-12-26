@@ -1,4 +1,5 @@
 use crate::error::CatalogError;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -41,7 +42,49 @@ fn resolve_data_dir_with_env(env_path: Option<&str>) -> Result<Option<PathBuf>, 
     Ok(None)
 }
 
-#[derive(Default)]
+/// Collections every catalog holds, as named under `data/`.
+const COLLECTIONS: [&str; 14] = [
+    "items",
+    "potions",
+    "presents",
+    "chest",
+    "slots",
+    "candy",
+    "packs",
+    "perks",
+    "encounters",
+    "status-effects",
+    "tags",
+    "rarities",
+    "shop-pools",
+    "lucky-shops",
+];
+
+/// The game version this build simulates, from `GAME_VERSION`.
+pub fn game_version() -> &'static str {
+    include_str!("../../../GAME_VERSION").trim()
+}
+
+fn check_version(found: &str) -> Result<(), CatalogError> {
+    let expected = game_version();
+    if found == expected {
+        return Ok(());
+    }
+    Err(CatalogError::VersionMismatch {
+        expected: expected.to_owned(),
+        found: found.to_owned(),
+    })
+}
+
+/// A whole catalog as one JSON document.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Bundle<C> {
+    game_version: String,
+    collections: C,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Catalog {
     records: BTreeMap<String, BTreeMap<String, Value>>,
 }
@@ -52,30 +95,9 @@ impl Catalog {
         let version_path = root.join("GAME_VERSION");
         let version = std::fs::read_to_string(&version_path)
             .map_err(|e| CatalogError::io(&version_path, e))?;
-        let expected = include_str!("../../../GAME_VERSION").trim();
-        if version.trim() != expected {
-            return Err(CatalogError::VersionMismatch {
-                expected: expected.to_owned(),
-                found: version.trim().to_owned(),
-            });
-        }
+        check_version(version.trim())?;
         let mut catalog = Self::default();
-        for group in [
-            "items",
-            "potions",
-            "presents",
-            "chest",
-            "slots",
-            "candy",
-            "packs",
-            "perks",
-            "encounters",
-            "status-effects",
-            "tags",
-            "rarities",
-            "shop-pools",
-            "lucky-shops",
-        ] {
+        for group in COLLECTIONS {
             let path = root.join("data").join(group);
             let dirs = std::fs::read_dir(&path).map_err(|e| CatalogError::io(&path, e))?;
             for dir in dirs {
@@ -97,11 +119,49 @@ impl Catalog {
                     &file.display().to_string(),
                 )?;
             }
-            if !catalog.records.contains_key(group) {
-                return Err(CatalogError::missing_collection(group));
+        }
+        catalog.check_complete()?;
+        Ok(catalog)
+    }
+
+    /// Builds the catalog from the JSON of [`Catalog::to_bundle`], without a filesystem.
+    pub fn from_bundle(json: &str) -> Result<Self, CatalogError> {
+        // The version comes first, because a bundle of another version can differ in shape.
+        let raw: Value =
+            serde_json::from_str(json).map_err(|e| CatalogError::json("catalog bundle", e))?;
+        if let Some(version) = raw["game_version"].as_str() {
+            check_version(version)?;
+        }
+        let bundle: Bundle<BTreeMap<String, BTreeMap<String, Value>>> =
+            serde_json::from_value(raw).map_err(|e| CatalogError::json("catalog bundle", e))?;
+        let mut catalog = Self::default();
+        for (group, records) in bundle.collections {
+            if !COLLECTIONS.contains(&group.as_str()) {
+                return Err(CatalogError::invalid_record(group, "unknown collection"));
+            }
+            for (id, record) in records {
+                let context = format!("{group}/{id}");
+                catalog.insert_record(&group, &id, record, &context)?;
             }
         }
+        catalog.check_complete()?;
         Ok(catalog)
+    }
+
+    /// All collections and the game version as one JSON document.
+    pub fn to_bundle(&self) -> String {
+        let bundle = Bundle {
+            game_version: game_version().to_owned(),
+            collections: &self.records,
+        };
+        serde_json::to_string(&bundle).expect("records with text keys are valid JSON")
+    }
+
+    fn check_complete(&self) -> Result<(), CatalogError> {
+        match COLLECTIONS.iter().find(|g| !self.records.contains_key(**g)) {
+            Some(group) => Err(CatalogError::missing_collection(*group)),
+            None => Ok(()),
+        }
     }
 
     /// Load `Catalog` from `OAKEN_DATA_DIR`, the workspace root, or the current directory.
@@ -119,10 +179,20 @@ impl Catalog {
     ) -> Result<(), CatalogError> {
         let record: Value =
             serde_json::from_slice(bytes).map_err(|e| CatalogError::json(context, e))?;
+        self.insert_record(group, id, record, context)
+    }
+
+    fn insert_record(
+        &mut self,
+        group: &str,
+        id: &str,
+        record: Value,
+        context: &str,
+    ) -> Result<(), CatalogError> {
         if record["id"].as_str() != Some(id) {
             return Err(CatalogError::invalid_record(
                 context,
-                "record ID differs from directory",
+                "record ID differs from its key",
             ));
         }
         if group == "items" {
@@ -170,6 +240,44 @@ fn missing_stats_are_distinct_from_zero() {
     assert_eq!(c.item_stat("test", 0, "damage"), Some(0.0));
     assert_eq!(c.item_stat("test", 1, "crit"), None);
     assert_eq!(c.item_stat("test", 4, "damage"), None);
+}
+
+#[test]
+fn a_bundle_gives_the_same_catalog() {
+    let catalog = Catalog::load_default().unwrap();
+    let json = catalog.to_bundle();
+    let bundled = Catalog::from_bundle(&json).unwrap();
+    assert!(bundled == catalog, "the bundle changed a record");
+    assert_eq!(bundled.to_bundle(), json);
+}
+
+#[test]
+fn unusable_bundles_are_rejected() {
+    let bundle = |version: &str, collections: &str| {
+        Catalog::from_bundle(&format!(
+            r#"{{"game_version":"{version}","collections":{collections}}}"#
+        ))
+    };
+    assert!(matches!(
+        bundle("v0", r#"{"new":1}"#),
+        Err(CatalogError::VersionMismatch { .. })
+    ));
+    assert!(matches!(
+        bundle(game_version(), "{}"),
+        Err(CatalogError::MissingCollection { .. })
+    ));
+    assert!(matches!(
+        bundle(game_version(), r#"{"maps":{}}"#),
+        Err(CatalogError::InvalidRecord { .. })
+    ));
+    assert!(matches!(
+        bundle(game_version(), r#"{"tags":{"bow":{"id":"axe"}}}"#),
+        Err(CatalogError::InvalidRecord { .. })
+    ));
+    assert!(matches!(
+        Catalog::from_bundle(r#"{"collections":{}}"#),
+        Err(CatalogError::Json { .. })
+    ));
 }
 
 #[test]

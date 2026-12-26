@@ -8,9 +8,13 @@ mod lucky;
 mod offer;
 mod pools;
 mod potion_shop;
+#[cfg(test)]
+mod reference;
 mod reroll;
 mod rules;
+mod search;
 mod shop;
+mod snapshot;
 mod type_reads;
 
 pub use error::ShopError;
@@ -20,7 +24,9 @@ pub use pools::ShopCatalog;
 pub use potion_shop::PotionShop;
 pub use reroll::{RerollCredits, RerollResult};
 pub use rules::{RULES, Rule};
+pub use search::{SearchGoal, ShopSearch};
 pub use shop::Shop;
+pub use snapshot::ShopSnapshot;
 pub use type_reads::TypeReads;
 
 /// Percentages in Common, Rare, Epic, Legendary order.

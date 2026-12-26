@@ -18,6 +18,9 @@ An entry is offered at most once. A reward repeats only if the pool holds it mor
 run's shop pools can. A pool of `n` entries costs `16 n` words. If the pool is too small, opening
 fails before the first draw.
 
+`present_chances` and `chest_chances` give the chance of every reward from the same pools, without
+a draw.
+
 The crate takes the shop pools per rarity as an input, because they depend on the active packs and
 on everything the run added. It has no copy of these rules.
 

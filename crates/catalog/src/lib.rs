@@ -19,7 +19,7 @@ pub use effects::{DiscoveryPool, RunEffect, RunRule, RunStat, SideEvent, StatCha
 pub use encounters::{EncounterDef, EncounterOption, EncounterSchedule, TypedEncounterCatalog};
 pub use error::CatalogError;
 pub use items::TypedItemCatalog;
-pub use loader::{Catalog, resolve_data_dir};
+pub use loader::{Catalog, game_version, resolve_data_dir};
 pub use lucky_shops::{LuckyShopDef, TypedLuckyShops};
 pub use packs::{PackDef, TypedPackCatalog};
 pub use perks::{PerkDays, PerkDef, PerkLevel, TypedPerkCatalog};

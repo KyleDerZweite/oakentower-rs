@@ -36,6 +36,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "oakentower-api"
+version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-environment",
+ "oakentower-model",
+ "oakentower-rewards",
+ "oakentower-rng",
+ "oakentower-shop",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "oakentower-build"
 version = "0.1.0"
 dependencies = [

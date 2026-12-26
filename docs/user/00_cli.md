@@ -103,3 +103,13 @@ cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr>
 Reads a binary [`.otrr` run record](../internals/07_otrr.md), checks it for
 contradictions and prints a summary of its contents. An invalid file prints one line
 per problem and exits with an error. The command does not simulate the run.
+
+## Write the catalog into one file
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- bundle catalog.json
+```
+
+Writes the game version and all catalog collections as one JSON file, for
+programs without access to the data directory. `Catalog::from_bundle` reads it.
+See [API for websites and bots](../internals/12_api.md#catalog-without-files).

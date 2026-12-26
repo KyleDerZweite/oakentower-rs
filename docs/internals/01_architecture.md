@@ -52,10 +52,13 @@ crates under `crates/`.
   [build codes](13_build_codes.md) that players copy from the game and converts
   them to the board of a fight. Has no filesystem access and drops the player's
   profile.
+- [`oakentower-api`](../../crates/api): Stable [JSON contract](12_api.md) for
+  websites and bots with standalone shop, loot and health modules, saved states,
+  exact chances and batches. Does not depend on `oakentower-run`.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
-  `oaken-rs check-run <run.otrr>`, and `oaken-rs --list-quirks`.
+  `oaken-rs check-run <run.otrr>`, `oaken-rs bundle <out.json>`, and `oaken-rs --list-quirks`.
 
 ## Simulation boundaries
 
