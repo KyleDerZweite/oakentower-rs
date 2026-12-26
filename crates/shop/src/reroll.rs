@@ -347,6 +347,50 @@ mod tests {
     }
 
     #[test]
+    fn a_new_day_resets_the_reroll_price() {
+        let setup = Setup::new();
+        let mut rng = Seeded(29);
+        let mut credits = RerollCredits::default();
+        for day in [4, 5] {
+            let ctx = setup.ctx(3, day, ShopModifiers::default());
+            let mut shop = open(&mut rng, &ctx);
+            let paid: Vec<_> = (0..17)
+                .map(|_| reroll(&mut shop, &mut rng, &ctx, &mut credits, 0).paid)
+                .collect();
+            assert_eq!(paid[..15], [3.0; 15]);
+            assert_eq!(paid[15..], [5.0, 7.0]);
+        }
+    }
+
+    #[test]
+    fn rarities_follow_the_shop_odds() {
+        let setup = Setup::new();
+        for level in [1, 4, 7] {
+            let ctx = setup.ctx(level, 5, ShopModifiers::default());
+            let mut rng = Seeded(level as u64);
+            let mut counts = [0; 4];
+            for _ in 0..400 {
+                for offer in open(&mut rng, &ctx).offers() {
+                    let rarity = setup
+                        .pools
+                        .items()
+                        .iter()
+                        .position(|p| p.contains(&offer.product));
+                    counts[rarity.expect("item of the run")] += 1;
+                }
+            }
+            for (count, chance) in counts.into_iter().zip(crate::shop_odds(level)) {
+                let expected = f64::from(chance) * 28.0;
+                assert!(
+                    (f64::from(count) - expected).abs() < 170.0,
+                    "level {level}: {counts:?}"
+                );
+                assert!(chance > 0 || count == 0);
+            }
+        }
+    }
+
+    #[test]
     fn frozen_offers_survive_a_reroll_only_with_deep_freeze() {
         let setup = Setup::new();
         let plain = setup.ctx(3, 9, ShopModifiers::default());
