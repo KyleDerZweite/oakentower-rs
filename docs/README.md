@@ -20,6 +20,7 @@
 - [09 · Presents, chests and merges](internals/09_rewards.md)
 - [10 · Run state and rules](internals/10_run.md)
 - [11 · Playing a whole run](internals/11_run_loop.md)
+- [12 · API for websites and bots](internals/12_api.md)
 
 ## Development
 

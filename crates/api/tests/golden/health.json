@@ -1,0 +1,115 @@
+[
+  {
+    "entry": "table",
+    "request": {
+      "rewards": [
+        {
+          "level": 2,
+          "percent": 85,
+          "type": "percent"
+        },
+        {
+          "amount": 2500,
+          "level": 5,
+          "type": "add"
+        }
+      ],
+      "start_max_hp": 500,
+      "to_level": 10
+    },
+    "result": {
+      "levels": [
+        {
+          "income": 45,
+          "level": 1,
+          "level_gain": 0,
+          "max_hp": 500,
+          "reward_gain": 0,
+          "total_xp": 0,
+          "xp_to_next": 52
+        },
+        {
+          "income": 50,
+          "level": 2,
+          "level_gain": 158,
+          "max_hp": 1217,
+          "reward_gain": 559,
+          "total_xp": 52,
+          "xp_to_next": 56
+        },
+        {
+          "income": 55,
+          "level": 3,
+          "level_gain": 421,
+          "max_hp": 1638,
+          "reward_gain": 0,
+          "total_xp": 108,
+          "xp_to_next": 60
+        },
+        {
+          "income": 60,
+          "level": 4,
+          "level_gain": 664,
+          "max_hp": 2302,
+          "reward_gain": 0,
+          "total_xp": 168,
+          "xp_to_next": 64
+        },
+        {
+          "income": 65,
+          "level": 5,
+          "level_gain": 1032,
+          "max_hp": 5834,
+          "reward_gain": 2500,
+          "total_xp": 232,
+          "xp_to_next": 68
+        },
+        {
+          "income": 70,
+          "level": 6,
+          "level_gain": 2063,
+          "max_hp": 7897,
+          "reward_gain": 0,
+          "total_xp": 300,
+          "xp_to_next": 72
+        },
+        {
+          "income": 75,
+          "level": 7,
+          "level_gain": 2789,
+          "max_hp": 10686,
+          "reward_gain": 0,
+          "total_xp": 372,
+          "xp_to_next": 76
+        },
+        {
+          "income": 80,
+          "level": 8,
+          "level_gain": 3693,
+          "max_hp": 14379,
+          "reward_gain": 0,
+          "total_xp": 448,
+          "xp_to_next": 80
+        },
+        {
+          "income": 85,
+          "level": 9,
+          "level_gain": 3825,
+          "max_hp": 18204,
+          "reward_gain": 0,
+          "total_xp": 528,
+          "xp_to_next": 84
+        },
+        {
+          "income": 90,
+          "level": 10,
+          "level_gain": 2798,
+          "max_hp": 21002,
+          "reward_gain": 0,
+          "total_xp": 612,
+          "xp_to_next": 88
+        }
+      ]
+    }
+  }
+]

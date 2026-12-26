@@ -25,3 +25,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The lookup uses the item ID, star level and stat name. A missing value returns
 `None`. A stat explicitly set to zero returns `Some(0.0)`.
+
+Without a filesystem, such as in a browser, use
+[one bundled JSON file](../internals/12_api.md#catalog-without-files) instead.

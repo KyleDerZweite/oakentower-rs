@@ -28,13 +28,14 @@ fn main() -> ExitCode {
         }
         Some("replay") => run_replay(&args[1..]),
         Some("check-run") if args.len() == 2 => check_run(Path::new(&args[1])),
+        Some("bundle") if args.len() == 2 => write_bundle(Path::new(&args[1])),
         Some("--list-quirks") => {
             list_quirks();
             ExitCode::SUCCESS
         }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs --list-quirks"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs bundle <out.json>\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -241,6 +242,23 @@ fn run_replay(args: &[String]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Writes the whole catalog as one JSON file for programs without a filesystem.
+fn write_bundle(path: &Path) -> ExitCode {
+    let bundle = match Catalog::load_default() {
+        Ok(catalog) => catalog.to_bundle(),
+        Err(err) => {
+            eprintln!("error: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(err) = std::fs::write(path, &bundle) {
+        eprintln!("error: {}: {err}", path.display());
+        return ExitCode::FAILURE;
+    }
+    println!("OK {} ({} bytes)", path.display(), bundle.len());
+    ExitCode::SUCCESS
 }
 
 /// Validates a run record and prints how much it covers.

@@ -1,4 +1,4 @@
-use oakentower_catalog::{ChestContents, ChestDef, PresentContents, PresentDef};
+use oakentower_catalog::{ChestContents, ChestDef, PresentContents, PresentDef, PresentReward};
 use oakentower_model::ProductRef;
 use oakentower_rng::{Random, draws};
 use std::fmt;
@@ -96,13 +96,7 @@ pub fn open_present(
 ) -> Result<Offers, OpenError> {
     let pool = match &present.contents {
         PresentContents::Pool { base, additions } => {
-            let mut pool: Vec<_> = base
-                .iter()
-                .map(|reward| match &reward.upgraded {
-                    Some(upgraded) if context.midas_goblets => upgraded.clone(),
-                    _ => reward.product.clone(),
-                })
-                .collect();
+            let mut pool = base_pool(base, context);
             for addition in additions {
                 let roll = draws::int_up_to(rng, i64::from(addition.roll_max));
                 if roll < i64::from(addition.below) {
@@ -113,10 +107,7 @@ pub fn open_present(
         }
         PresentContents::RarityRoll(rarities) => {
             // Checked before the roll, so that an unusable run state never moves the stream.
-            let pools = rarities
-                .iter()
-                .map(|rarity| rarity_pool(context, rarity, present.offers))
-                .collect::<Result<Vec<_>, _>>()?;
+            let pools = rolled_pools(rarities, context, present.offers)?;
             let roll = draws::int_range(rng, 1, pools.len() as i64) as usize;
             let mut pool = pools[roll - 1].to_vec();
             // This pool is shuffled here and again with all other presents below.
@@ -133,8 +124,43 @@ pub fn open_chest(
     chest: &ChestDef,
     context: &OpenContext,
 ) -> Result<Offers, OpenError> {
-    let offers = chest.offers + usize::from(context.treasure_perk);
-    let pool = match &chest.contents {
+    let offers = chest_offers(chest, context);
+    let pool = chest_pool(chest, context, offers)?;
+    draw_offers(rng, pool, offers)
+}
+
+pub(crate) fn chest_offers(chest: &ChestDef, context: &OpenContext) -> usize {
+    chest.offers + usize::from(context.treasure_perk)
+}
+
+/// The pool of a present before its conditional rewards.
+pub(crate) fn base_pool(base: &[PresentReward], context: &OpenContext) -> Vec<ProductRef> {
+    base.iter()
+        .map(|reward| match &reward.upgraded {
+            Some(upgraded) if context.midas_goblets => upgraded.clone(),
+            _ => reward.product.clone(),
+        })
+        .collect()
+}
+
+/// The shop pools a present picks one from.
+pub(crate) fn rolled_pools<'a>(
+    rarities: &[String],
+    context: &OpenContext<'a>,
+    offers: usize,
+) -> Result<Vec<&'a [ProductRef]>, OpenError> {
+    rarities
+        .iter()
+        .map(|rarity| rarity_pool(context, rarity, offers))
+        .collect()
+}
+
+pub(crate) fn chest_pool(
+    chest: &ChestDef,
+    context: &OpenContext,
+    offers: usize,
+) -> Result<Vec<ProductRef>, OpenError> {
+    Ok(match &chest.contents {
         ChestContents::Rarity(rarity) => rarity_pool(context, rarity, offers)?.to_vec(),
         ChestContents::Fixed(pool) => pool.clone(),
         ChestContents::Essences(essences) => {
@@ -149,8 +175,7 @@ pub fn open_chest(
             pool
         }
         ChestContents::Sale(_) => return Err(OpenError::NotOpenable(chest.id.clone())),
-    };
-    draw_offers(rng, pool, offers)
+    })
 }
 
 fn rarity_pool<'a>(
@@ -166,7 +191,7 @@ fn rarity_pool<'a>(
     Ok(pool)
 }
 
-fn check_size(pool: &[ProductRef], needed: usize) -> Result<(), OpenError> {
+pub(crate) fn check_size(pool: &[ProductRef], needed: usize) -> Result<(), OpenError> {
     if pool.len() < needed {
         return Err(OpenError::PoolTooSmall {
             needed,

@@ -79,6 +79,12 @@ pub fn level_up_max_hp(max_hp: i64, level: u16, levels_past_cap: u16) -> (i64, u
     (max_hp + gain as i64, 0)
 }
 
+/// Max HP after a change by a share of the current max HP.
+pub fn change_max_hp_by_percent(max_hp: i64, percent: i32) -> i64 {
+    let change = max_hp as f64 * f64::from(percent) / 100.0;
+    max_hp + change.round_ties_even() as i64
+}
+
 /// Gold for selling an item with this price.
 pub fn sell_value(price: f64) -> i64 {
     (price / 2.0).ceil() as i64
