@@ -1,6 +1,6 @@
 //! Per-tower combat state.
 
-use crate::accounting::{DamageLedger, StatusSources};
+use crate::accounting::{DamageLedger, ItemTotals, StatusSources};
 use crate::mechanics::damage::Health;
 use crate::state::item::CombatItem;
 use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
@@ -63,6 +63,13 @@ impl TowerCombatState {
             damage_ledger: DamageLedger::default(),
             status_sources: StatusSources::default(),
         }
+    }
+
+    /// Result screen totals of the item with `instance_id`.
+    pub(crate) fn totals_mut(&mut self, instance_id: u64) -> Option<&mut ItemTotals> {
+        let mut items = self.items.iter_mut();
+        let item = items.find(|it| it.instance_id == instance_id)?;
+        Some(&mut item.totals)
     }
 
     /// Collects star tiers of active friendly Sapphire items.

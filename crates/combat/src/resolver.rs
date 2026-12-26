@@ -413,6 +413,20 @@ impl CombatEngine {
         );
     }
 
+    /// Counts damage for the result screen. Projectiles count on launch, not when they hit.
+    fn count_damage(&mut self, owner: Side, source_instance_id: u64, damage: f64) {
+        if let Some(totals) = self.state.tower_mut(owner).totals_mut(source_instance_id) {
+            totals.damage += damage;
+        }
+    }
+
+    /// Counts a heal or Lifesteal for the result screen.
+    fn count_heal(&mut self, owner: Side, source_instance_id: u64, heal: f64) {
+        if let Some(totals) = self.state.tower_mut(owner).totals_mut(source_instance_id) {
+            totals.heal += heal;
+        }
+    }
+
     /// Credits a hit to its item and the Bleed bonus to the items that applied Bleed.
     fn credit_hit(
         &mut self,
@@ -822,6 +836,7 @@ impl CombatEngine {
                 *c = (*c - 1.0).max(0.0);
             }
             item.casts = item.casts.saturating_add(1);
+            item.totals.triggers = item.totals.triggers.saturating_add(1);
             item.cast_queue.activating = true;
             (
                 item.instance_id,
@@ -1112,6 +1127,7 @@ impl CombatEngine {
                 self.add_bleed_stacks(phase, owner, target_side, source, outcome.bleed);
             }
             if outcome.orb_damage > 0.0 {
+                self.count_damage(owner, source, outcome.orb_damage);
                 self.launch_orb(owner, source, outcome.orb_damage);
             }
         }
@@ -1202,6 +1218,7 @@ impl CombatEngine {
         source_instance_id: u64,
         damage: f64,
     ) {
+        self.count_damage(owner, source_instance_id, damage);
         self.credit_hit(owner, target_side, source_instance_id, damage, 0.0);
         self.deal_extra_damage(phase, owner, target_side, source_instance_id, damage);
     }
@@ -1248,7 +1265,11 @@ impl CombatEngine {
     fn add_shield(&mut self, phase: EventPhase, owner: Side, source_instance_id: u64, shield: f64) {
         let before = self.state.vital_snapshot();
         apply_shield(&mut self.state.tower_mut(owner).health, shield);
-        self.state.tower_mut(owner).total_defense += shield;
+        let tower = self.state.tower_mut(owner);
+        tower.total_defense += shield;
+        if let Some(totals) = tower.totals_mut(source_instance_id) {
+            totals.shield += shield;
+        }
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
         self.recorder.push(
@@ -1278,8 +1299,11 @@ impl CombatEngine {
         if target.health.hp > 0.0
             && target.health.hp <= (target.max_hp * threshold).round_ties_even()
         {
+            let executed = target.health.hp;
             target.health.hp = 0.0;
-            self.state.tower_mut(owner).items[item_ref.index].trigger_count = 1;
+            let it = &mut self.state.tower_mut(owner).items[item_ref.index];
+            it.trigger_count = 1;
+            it.totals.damage += executed;
             self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
         }
     }
@@ -1414,6 +1438,10 @@ impl CombatEngine {
             cursor,
         );
 
+        // The result screen uses the Crit of the cast, even if the projectile rolls again.
+        let cast_damage = self.scale_if(spawn_crit.is_crit, payload.owner, payload.damage);
+        self.count_damage(payload.owner, payload.instance_id, cast_damage);
+
         // A ranged item heals when it fires. Everything else lands with the projectile.
         let heal = self.heal_with_crit(payload.owner, payload.heal, spawn_crit.is_crit);
         self.gain_heal(
@@ -1493,6 +1521,7 @@ impl CombatEngine {
         };
 
         if total_damage > 0.0 {
+            self.count_damage(owner, source, eff_damage);
             let before = self.state.vital_snapshot();
             let dmg_res = apply_direct_damage(
                 &mut self.state.tower_mut(payload.target_side).health,
@@ -1557,6 +1586,7 @@ impl CombatEngine {
         // The heal comes first, so the higher maximum only helps later ones.
         apply_heal(&mut tower.health, ls);
         tower.max_hp += new_max_hp;
+        self.count_heal(owner, source, ls);
         self.use_vitality_charge(owner, source, ls);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -1791,6 +1821,7 @@ impl CombatEngine {
         }
         let before = self.state.vital_snapshot();
         apply_heal(&mut self.state.tower_mut(owner).health, heal);
+        self.count_heal(owner, source_instance_id, heal);
         self.use_vitality_charge(owner, source_instance_id, heal);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();

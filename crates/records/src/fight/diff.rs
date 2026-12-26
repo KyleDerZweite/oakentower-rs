@@ -4,7 +4,7 @@ use std::fmt;
 
 use crate::check::{Divergence, diff_eq, diff_observed_eq, diff_observed_f64};
 use crate::fight::record::{
-    CombatEvent, EventKind, EventPhase, FightRecord, FinalState, VitalSnapshot,
+    CombatEvent, EventKind, EventPhase, FightRecord, FinalState, ItemResult, VitalSnapshot,
 };
 use crate::fight::ticks::{ItemSample, TickSample};
 use crate::observed::Observed;
@@ -108,7 +108,8 @@ pub fn diff_events(
 /// Compares two final combat outcomes exactly and returns the first divergence.
 ///
 /// Any expected field marked [`Observed::Unavailable`] is skipped. HP values are
-/// compared directly without clamping (negative overkill HP is preserved).
+/// compared directly without clamping (negative overkill HP is preserved). Only items listed in
+/// `expected` are compared.
 pub fn diff_outcome(
     expected: &FinalState,
     actual: &FinalState,
@@ -150,6 +151,36 @@ pub fn diff_outcome(
                 tol,
             )
         })
+        .or_else(|| {
+            let mut items = expected.items.iter();
+            items.find_map(|item| diff_item_result(&ctx, item, &actual.items, tol))
+        })
+}
+
+fn diff_item_result(
+    ctx: &EventCtx,
+    expected: &ItemResult,
+    actual: &[ItemResult],
+    tol: f64,
+) -> Option<FightDivergence> {
+    let (side, id) = (expected.side, expected.instance_id);
+    let name = format!("items[{side:?} id={id}]");
+    let Some(actual) = actual
+        .iter()
+        .find(|item| (item.side, item.instance_id) == (side, id))
+    else {
+        return Some(Divergence::new(
+            ctx.location,
+            ctx.field(&name),
+            "a result",
+            "no result",
+        ));
+    };
+    let field = |field: &str| format!("{name}.{field}");
+    ctx.observed_eq(&field("triggers"), &expected.triggers, &actual.triggers)
+        .or_else(|| ctx.observed_f64(&field("damage"), expected.damage, actual.damage, tol))
+        .or_else(|| ctx.observed_f64(&field("shield"), expected.shield, actual.shield, tol))
+        .or_else(|| ctx.observed_f64(&field("heal"), expected.heal, actual.heal, tol))
 }
 
 /// Compares every expected tick sample with the actual sample of the same tick.

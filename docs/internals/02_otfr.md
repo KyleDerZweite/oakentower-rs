@@ -162,7 +162,17 @@ each one occurs. A recorder that cannot reproduce this stores `Unavailable`.
 - A tower loses below 1 HP. If both do on the same tick, the player wins and
   `tie_breaker_used` is `true`.
 - `items` holds the totals the game shows per item after the fight: `triggers`,
-  `damage`, `shield` and `heal`. They are stored but not compared yet.
+  `damage`, `shield` and `heal`. A recording can list only some of the items.
+  The verifier skips the others.
+
+The simulator fills `items` for both towers, also without recorded events:
+
+| Total | Counts | Does not count |
+| --- | --- | --- |
+| `triggers` | Every cast, including each Multicast repeat | Start-of-Combat effects |
+| `damage` | Damage of casts with the Crit of the cast, before Shield and with overkill. Separate damage of Decay, Dragonbone, Executioner, Log, Silver Lance and Warrior Shield. A ranged item counts when it fires. | Bleed bonus, Burn, Poison, Shock, extra bolts of an Artillery Slot |
+| `shield` | Shield of casts and abilities, including Dusk Shield and Warrior Shield | Shield the tower starts with |
+| `heal` | Heals and Lifesteal before the limit of max HP. Lifesteal of a projectile counts when it hits. | |
 
 ## Comparison
 

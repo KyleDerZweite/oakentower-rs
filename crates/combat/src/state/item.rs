@@ -1,6 +1,6 @@
 //! Per-item combat runtime state.
 
-use crate::accounting::PermanentStats;
+use crate::accounting::{ItemTotals, PermanentStats};
 use crate::mechanics::activation::check_charge_gate;
 use crate::mechanics::cooldown::{FreezeState, restart_cooldown_timer};
 use crate::mechanics::multicast::CastQueue;
@@ -95,6 +95,8 @@ pub struct CombatItem {
     pub vitality_charges: u32,
     /// Permanent stats at the start of combat.
     pub starting_stats: PermanentStats,
+    /// Totals for the result screen.
+    pub totals: ItemTotals,
 }
 
 impl CombatItem {

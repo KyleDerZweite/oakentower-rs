@@ -14,7 +14,7 @@ use oakentower_records::{
 };
 use oakentower_rng::Well512;
 
-use crate::accounting::PermanentStats;
+use crate::accounting::{ItemTotals, PermanentStats};
 use crate::config::SimConfig;
 use crate::mechanics::activation::{
     SlotBuffKind, opening_result_guard_frames, setup_item_for_combat,
@@ -522,6 +522,7 @@ fn build_item(
         buy_price: stat("price"),
         vitality_charges,
         starting_stats: PermanentStats::default(),
+        totals: ItemTotals::default(),
     };
     item.starting_stats = PermanentStats::of(&item);
     Ok(item)

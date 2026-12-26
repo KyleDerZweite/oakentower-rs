@@ -1754,6 +1754,28 @@ fn lower_stars_of_poison_dagger_gain_one_poison() {
 }
 
 #[test]
+fn every_cast_of_poison_dagger_applies_the_poison_from_before_it() {
+    // (star, Poison on the enemy after the casts at 1 s, 2 s and 3 s)
+    // Star 3 applies its Poison a second time after the gain of 3.
+    for (star, pools) in [
+        (0, [3.0, 6.0, 9.0]),
+        (1, [3.0, 7.0, 12.0]),
+        (2, [3.0, 7.0, 12.0]),
+        (3, [9.0, 24.0, 45.0]),
+    ] {
+        let dagger = item("poison_dagger", 0, star, 1.0, &[("poison", 3.0)]);
+        let mut engine = fight(vec![dagger]);
+        for tick in 1..=180 {
+            engine.step_tick(tick);
+            if tick % 60 == 0 {
+                let poison = engine.state.opponent.statuses.poison;
+                assert_eq!(poison, pools[tick as usize / 60 - 1], "star {star}, {tick}");
+            }
+        }
+    }
+}
+
+#[test]
 fn dream_catcher_rounds_half_steps_to_the_even_number() {
     // 5% of 5 s and 7 s are 0.25 s and 0.35 s.
     for (cooldown, left) in [(5.0, 4.8), (7.0, 6.6)] {

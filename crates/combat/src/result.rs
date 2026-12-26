@@ -1,7 +1,9 @@
 //! Final combat outcome construction for [`oakentower_records::FinalState`].
 
 use crate::state::CombatState;
-use oakentower_records::{CombatEvent, FinalState, Observed, OutcomeWinner, TickSample};
+use oakentower_records::{
+    CombatEvent, FinalState, ItemResult, Observed, OutcomeWinner, TickSample,
+};
 use oakentower_rng::Well512;
 
 /// Complete result returned by [`crate::resolver::CombatEngine::run`].
@@ -10,6 +12,7 @@ pub struct CombatResult {
     pub events: Vec<CombatEvent>,
     /// State at the end of every tick. Empty when events are not recorded.
     pub ticks: Vec<TickSample>,
+    /// Final state with the totals of every item on both towers.
     pub outcome: FinalState,
     /// Random state after the last tick. A run goes on with it.
     pub random: Well512,
@@ -27,7 +30,18 @@ impl CombatResult {
             player_shield: Observed::Observed(state.player.health.shield),
             opponent_hp: Observed::Observed(state.opponent.health.hp),
             opponent_shield: Observed::Observed(state.opponent.health.shield),
-            items: Vec::new(),
+            items: [&state.player, &state.opponent]
+                .into_iter()
+                .flat_map(|tower| tower.items.iter().map(|item| (tower.side, item)))
+                .map(|(side, item)| ItemResult {
+                    side,
+                    instance_id: item.instance_id,
+                    triggers: Observed::Observed(item.totals.triggers),
+                    damage: Observed::Observed(item.totals.damage),
+                    shield: Observed::Observed(item.totals.shield),
+                    heal: Observed::Observed(item.totals.heal),
+                })
+                .collect(),
         }
     }
 }
