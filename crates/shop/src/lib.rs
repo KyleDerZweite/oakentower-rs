@@ -13,8 +13,9 @@ mod shop;
 mod type_reads;
 
 pub use error::ShopError;
+pub use oakentower_catalog::RunPools;
 pub use offer::{Offer, OwnedItem, ShopContext, ShopModifiers};
-pub use pools::{RunPools, ShopCatalog};
+pub use pools::ShopCatalog;
 pub use reroll::{RerollCredits, RerollResult};
 pub use rules::{RULES, Rule};
 pub use shop::Shop;

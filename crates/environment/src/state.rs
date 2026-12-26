@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use oakentower_catalog::{ChestContents, RunRule};
+use oakentower_catalog::{ChestContents, RunPools, RunRule};
 use oakentower_model::{ProductKind, ProductRef, SlotKind};
 use oakentower_rewards::{OpenError, merge::MergeError};
 use oakentower_rng::{Random, draws::shuffle};
@@ -15,63 +15,13 @@ use crate::{Rules, economy};
 /// Slots on a tower.
 const SLOTS: usize = oakentower_model::SLOT_COUNT as usize;
 
-/// Items that shops and random draws can give, by rarity.
-///
-/// An item can be in a list more than once, which makes it more likely.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ItemPools {
-    pub common: Vec<ProductRef>,
-    pub rare: Vec<ProductRef>,
-    pub epic: Vec<ProductRef>,
-    pub legendary: Vec<ProductRef>,
-}
-
-impl ItemPools {
-    /// 0 for Common up to 3 for Legendary.
-    pub(crate) fn index(rarity: &str) -> Option<usize> {
-        ["Common", "Rare", "Epic", "Legendary"]
-            .iter()
-            .position(|name| *name == rarity)
-    }
-
-    pub(crate) fn get(&self, index: usize) -> &[ProductRef] {
-        match index {
-            0 => &self.common,
-            1 => &self.rare,
-            2 => &self.epic,
-            _ => &self.legendary,
-        }
-    }
-
-    pub fn of_rarity(&self, rarity: &str) -> Option<&[ProductRef]> {
-        Some(self.get(Self::index(rarity)?))
-    }
-
-    /// Adds copies of an item. A Treasure Chest goes to the Epic items.
-    pub(crate) fn add(&mut self, slug: &str, count: u8, rules: &Rules) -> Result<(), RunError> {
-        let def = rules
-            .items
-            .get(slug)
-            .ok_or_else(|| RunError::UnknownRecord(slug.to_owned()))?;
-        let list = match (slug, Self::index(&def.rarity)) {
-            ("treasure_chest", _) => &mut self.epic,
-            (_, Some(0)) => &mut self.common,
-            (_, Some(1)) => &mut self.rare,
-            (_, Some(2)) => &mut self.epic,
-            (_, Some(_)) => &mut self.legendary,
-            (_, None) => return Err(RunError::InvalidTarget),
-        };
-        list.extend((0..count).map(|_| ProductRef::item(slug)));
-        Ok(())
-    }
-}
-
 /// Everything that is decided before a run starts.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunSetup {
     /// Slugs of the chosen packs without `neutral`, e.g. `dark`, in the order of the run.
     pub packs: Vec<String>,
-    pub pools: ItemPools,
+    /// The run is played in Duos, which has its own neutral items.
+    pub duos: bool,
     /// Catalog ID of the perk, e.g. `perk4`. See [`draw_perk`](crate::draw_perk).
     pub perk: Option<String>,
     /// The run goes on after 10 trophies.
@@ -276,7 +226,8 @@ pub struct RunState {
     pub candies_used: u32,
 
     pub packs: Vec<String>,
-    pub pools: ItemPools,
+    /// Items that shops, chests and random draws can give.
+    pub pools: RunPools,
     pub perk: Option<String>,
     pub endless: bool,
     pub shady_dealer: bool,
@@ -303,6 +254,8 @@ impl RunState {
     /// Starts a run on day 1. Mixes the order in which slots get a bonus (96 words), then
     /// applies the perk.
     pub fn new(setup: RunSetup, rules: &Rules, rng: &mut impl Random) -> Result<Self, RunError> {
+        let pools = RunPools::new(&rules.shop_pools, &setup.packs, setup.duos)
+            .map_err(|unknown| RunError::UnknownRecord(unknown.0))?;
         let mut free_slots: Vec<u8> = (0..SLOTS as u8).collect();
         shuffle(rng, &mut free_slots);
         let mut state = Self {
@@ -327,7 +280,7 @@ impl RunState {
             daily_max_hp: 0,
             candies_used: 0,
             packs: setup.packs,
-            pools: setup.pools,
+            pools,
             perk: setup.perk,
             endless: setup.endless,
             shady_dealer: setup.shady_dealer,

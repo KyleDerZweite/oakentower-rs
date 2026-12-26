@@ -87,7 +87,7 @@ pub enum RunRule {
     DeepFreeze,
     /// Items with a direction can be turned.
     TurnItems,
-    /// The next shop only has offers on sale. The shop removes it with the first paid reroll.
+    /// The next shop only has offers on sale. Any reroll removes it.
     FlashSale,
     /// The shops of day 3 contain only one item. Two rerolls keep the rule.
     MassProduction,
@@ -103,7 +103,7 @@ pub enum RunRule {
     DailyValuePotion,
     /// Goblets also gain damage equal to their sell value.
     MidasGoblets,
-    /// The Dragon's Hoard shop opens on day 10.
+    /// From day 10, the next reroll that is not lucky opens the Dragon's Hoard.
     DragonsHoard,
 }
 

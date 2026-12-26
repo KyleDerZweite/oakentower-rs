@@ -212,6 +212,8 @@ pub struct SideSummary {
     /// Permanent increase of the damage each Shock trigger deals.
     pub shock_damage_gain: f64,
     pub max_hp_gain: f64,
+    /// Gold the items earned.
+    pub gold_gain: f64,
 }
 
 impl SideSummary {
@@ -245,6 +247,7 @@ impl CombatSummary {
                     .collect(),
                 shock_damage_gain: tower.shock_damage_gain,
                 max_hp_gain: tower.max_hp - tower.starting_max_hp,
+                gold_gain: tower.gold_gain,
             }
         };
         Self {

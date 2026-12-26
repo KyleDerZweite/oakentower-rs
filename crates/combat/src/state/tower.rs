@@ -32,6 +32,8 @@ pub struct TowerCombatState {
     pub starting_max_hp: f64,
     /// Permanent increase of the Shock damage this tower deals.
     pub shock_damage_gain: f64,
+    /// Gold this tower's items earned in the fight.
+    pub gold_gain: f64,
     /// Damage dealt by this tower's items.
     pub damage_ledger: DamageLedger,
     /// Items that applied the debuffs on this tower.
@@ -57,6 +59,7 @@ impl TowerCombatState {
             total_defense: 0.0,
             starting_max_hp: max_hp,
             shock_damage_gain: 0.0,
+            gold_gain: 0.0,
             damage_ledger: DamageLedger::default(),
             status_sources: StatusSources::default(),
         }

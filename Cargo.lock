@@ -81,6 +81,20 @@ name = "oakentower-rng"
 version = "0.1.0"
 
 [[package]]
+name = "oakentower-run"
+version = "0.1.0"
+dependencies = [
+ "oakentower-catalog",
+ "oakentower-combat",
+ "oakentower-environment",
+ "oakentower-model",
+ "oakentower-records",
+ "oakentower-rng",
+ "oakentower-shop",
+ "serde_json",
+]
+
+[[package]]
 name = "oakentower-search"
 version = "0.1.0"
 dependencies = [

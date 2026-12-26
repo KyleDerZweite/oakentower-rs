@@ -196,8 +196,8 @@ mod tests {
         fn new() -> Self {
             let raw = Catalog::load_default().expect("load catalog");
             let catalog = ShopCatalog::from_catalog(&raw).expect("shop catalog");
-            let pools = RunPools::new(&catalog, &PACKS, false).expect("run pools");
-            assert_eq!(pools.items().iter().map(Vec::len).sum::<usize>(), 117);
+            let pools = RunPools::new(&catalog.pools, &PACKS, false).expect("run pools");
+            assert_eq!(pools.items.iter().map(Vec::len).sum::<usize>(), 117);
             let owned = vec![OwnedItem {
                 item: "hook".into(),
                 star: 1,
@@ -373,7 +373,7 @@ mod tests {
                 for offer in open(&mut rng, &ctx).offers() {
                     let rarity = setup
                         .pools
-                        .items()
+                        .items
                         .iter()
                         .position(|p| p.contains(&offer.product));
                     counts[rarity.expect("item of the run")] += 1;
@@ -473,17 +473,16 @@ mod tests {
     }
 
     #[test]
-    fn flash_sale_halves_the_first_shop_of_its_days() {
+    fn flash_sale_halves_the_shop_until_a_reroll() {
         let setup = Setup::new();
-        let modifiers = ShopModifiers {
-            flash_sale: true,
-            ..Default::default()
-        };
-        for day in 1..=12 {
-            let ctx = setup.ctx(4, day, modifiers);
-            let mut rng = Seeded(u64::from(day));
+        for sale in [false, true] {
+            let modifiers = ShopModifiers {
+                flash_sale: sale,
+                ..Default::default()
+            };
+            let ctx = setup.ctx(4, 9, modifiers);
+            let mut rng = Seeded(9);
             let mut shop = open(&mut rng, &ctx);
-            let sale = [3, 8, 11].contains(&day);
             for offer in shop.offers() {
                 let full = setup.catalog.product(&offer.product).unwrap().price;
                 let price = if sale {
@@ -491,7 +490,7 @@ mod tests {
                 } else {
                     full
                 };
-                assert_eq!((offer.on_sale, offer.price), (sale, price), "day {day}");
+                assert_eq!((offer.on_sale, offer.price), (sale, price));
             }
             reroll(&mut shop, &mut rng, &ctx, &mut RerollCredits::default(), 0);
             assert!(shop.offers().iter().all(|o| !o.on_sale));
