@@ -23,6 +23,8 @@ pub struct CombatState {
     pub freeze_combat_timer: Option<f64>,
     pub player: TowerCombatState,
     pub opponent: TowerCombatState,
+    /// Packs of the run. Empty if unknown, then random Types prefer no pack.
+    pub run_packs: Vec<String>,
     pub projectiles: Vec<CombatProjectile>,
     pub next_projectile_id: u64,
     pub sudden_death: SuddenDeathState,
