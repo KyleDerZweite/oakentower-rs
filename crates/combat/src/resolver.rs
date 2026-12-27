@@ -114,6 +114,20 @@ const fn projectile_team(owner: Side) -> Team {
     }
 }
 
+/// Bit of `kind` in a set of projectile kinds.
+const fn kind_bit(kind: ProjectileKind) -> u64 {
+    const { assert!(ProjectileKind::ALL.len() <= 64) };
+    1 << kind as u32
+}
+
+/// The turns of items and towers, in the same order.
+fn beat_turns(turns: &[Turn]) -> Vec<Turn> {
+    let turns = turns.iter().copied();
+    turns
+        .filter(|turn| matches!(turn.actor, TurnActor::Item(_) | TurnActor::Tower(_)))
+        .collect()
+}
+
 /// Ledger ID for stacks a tower applied to itself. No item gets credit for their damage.
 const SELF_INFLICTED: u64 = u64::MAX;
 
@@ -128,7 +142,11 @@ pub struct CombatEngine {
     /// Activation order. It only changes when Wild Magic replaces an item.
     item_order: Arc<[ItemRef]>,
     /// Turns of a tick after the timers.
-    turns: Arc<[Turn]>,
+    turns: Vec<Turn>,
+    /// The turns with a Multicast beat or a Shock timer: items and towers.
+    beat_turns: Vec<Turn>,
+    /// Bit set of the projectile kinds that may be in the air.
+    flying_kinds: u64,
     /// Rank of the running turn. `None` while timers run.
     current_rank: Option<u32>,
     /// HP of the player and the opponent when the result check ended the fight.
@@ -145,7 +163,7 @@ impl CombatEngine {
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
         let item_order = global_item_order(&state).into();
-        let turns = build_turns(&state).into();
+        let turns = build_turns(&state);
         let mut frame_times = initial.frame_times.clone();
         frame_times.sort_by_key(|time| time.tick);
         Ok(Self {
@@ -154,7 +172,9 @@ impl CombatEngine {
             recorder,
             frame_times,
             item_order,
+            beat_turns: beat_turns(&turns),
             turns,
+            flying_kinds: 0,
             current_rank: None,
             final_hp: None,
             is_oak: initial.is_oak(),
@@ -252,7 +272,8 @@ impl CombatEngine {
         sort_tower_items(&mut self.state.player.items);
         sort_tower_items(&mut self.state.opponent.items);
         self.item_order = global_item_order(&self.state).into();
-        self.turns = build_turns(&self.state).into();
+        self.turns = build_turns(&self.state);
+        self.beat_turns = beat_turns(&self.turns);
     }
 
     /// Recorded frame timing of the current tick, or the configured one.
@@ -285,9 +306,8 @@ impl CombatEngine {
 
     /// Runs the Multicast beat of every item and the Shock timer of both towers in turn order.
     fn on_beats_and_shock(&mut self) {
-        let turns = Arc::clone(&self.turns);
-        for turn in turns.iter() {
-            match turn.actor {
+        for index in 0..self.beat_turns.len() {
+            match self.beat_turns[index].actor {
                 TurnActor::Item(item_ref) => self.on_multicast_beat(item_ref),
                 TurnActor::Tower(side) => self.on_shock_tick(side),
                 _ => {}
@@ -711,8 +731,16 @@ impl CombatEngine {
 
     /// Gives every item, projectile and step of the fight its turn.
     fn run_main_step(&mut self) {
-        let turns = Arc::clone(&self.turns);
-        for turn in turns.iter() {
+        let projectiles = self.state.projectiles.iter();
+        self.flying_kinds = projectiles.fold(0, |kinds, proj| kinds | kind_bit(proj.active.kind));
+        for index in 0..self.turns.len() {
+            let turn = self.turns[index];
+            // Most kinds are not in the air on most ticks.
+            if let TurnActor::Projectiles(kind) = turn.actor
+                && self.flying_kinds & kind_bit(kind) == 0
+            {
+                continue;
+            }
             // After the result check, only projectiles still act on that tick.
             if !self.state.in_combat && !matches!(turn.actor, TurnActor::Projectiles(_)) {
                 continue;
@@ -1250,6 +1278,7 @@ impl CombatEngine {
         let id = self.state.next_projectile_id;
         self.state.next_projectile_id = id.saturating_add(1);
         let target_side = CombatState::opposing_side(owner);
+        self.flying_kinds |= kind_bit(active.kind);
         self.state.projectiles.push(CombatProjectile {
             id,
             source_instance_id,
@@ -1480,6 +1509,7 @@ impl CombatEngine {
         let projectile_id = self.state.next_projectile_id;
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
 
+        self.flying_kinds |= kind_bit(active.kind);
         self.state.projectiles.push(CombatProjectile {
             id: projectile_id,
             source_instance_id: payload.instance_id,
@@ -1685,9 +1715,6 @@ impl CombatEngine {
 
     /// Moves all projectiles of one kind and resolves their hits.
     fn step_projectiles(&mut self, kind: ProjectileKind) {
-        if !self.state.projectiles.iter().any(|p| p.active.kind == kind) {
-            return;
-        }
         let clock = self.state.clock;
         let timing = self.frame_timing();
         let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
