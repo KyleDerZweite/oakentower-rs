@@ -32,7 +32,7 @@ crates under `crates/`.
   JSON [fixture](03_fixtures.md) replay. Also provides the independent
   SplitMix64 synthetic benchmark.
 - [`oakentower-search`](../../crates/search): Two-stage exhaustive placement
-  optimizer that scores layouts by [simulated damage](../user/02_placement.md)
+  optimizer that scores layouts by [simulated damage or wins](../user/02_placement.md)
   using `CombatEngine` and `CombatSummary`. It has no filesystem or threading
   dependencies and compiles to `wasm32-unknown-unknown`.
 - [`oakentower-shop`](../../crates/shop): Creates and rerolls

@@ -1,7 +1,8 @@
 # Find the best placement
 
 `oakentower-search` simulates every way to place up to six items on a tower
-and returns the layout with the best score. It is a Rust library without file
+and returns the layout with the best score: the most damage, or the most wins
+[against a rival](#against-a-rival). It is a Rust library without file
 access or threads, so it also compiles to WASM.
 
 ```rust
@@ -28,12 +29,14 @@ strings with `TypedItemCatalog::from_records`.
 
 `Board` also takes the level, the Shock damage, the packs and the size of each slot bonus. An item takes
 gained Types in `granted_types`. Its price, the stone-stacks of Whetstone and other values of a
-[fight record](../internals/02_otfr.md#starting-state) belong into `further_stats`.
+[fight record](../internals/02_otfr.md#starting-state) belong into `further_stats`. `Board::from_initial` takes all of this over from the start of a fight.
+
+`SearchConfig::speed` is the speed setting of the game, 1 (default) or 2.
 
 ## Score
 
-`report.current` scores your board. `report.best` scores the best layout found.
-All values are damage per second at 1x speed against a target that never acts.
+`report.current` scores your board. `report.best` scores the best layout found. Without a rival,
+all values are damage per second at 1x speed against a target that never acts.
 Sudden Death damage is excluded.
 
 | Value | Meaning | Default weight |
@@ -47,10 +50,38 @@ simulates the top 24 layouts for 30 seconds with 32 shared seeds. A tower with s
 different items has 720 layouts and takes about a second in a release build.
 
 `Search` runs the same steps one by one, for a progress bar, a stop button or several threads:
-`screen` scores one layout, `finish` compares the best ones. The [API](../internals/12_api.md#placement)
+`screen` scores one layout, `finish` compares the best ones. To split `finish` as well, call `evaluate`
+for layout 0 and for each of the `finalists`, then `report`. After a stop, `report` takes those you have. The [API](../internals/12_api.md#placement)
 offers them in blocks.
 
-Shield and healing do not count toward the score.
+Shield and healing do not count toward the score without a rival.
+
+## Against a rival
+
+The order with the most damage can win fewer fights than one that protects the tower. Set
+`SearchConfig::rival` to the tower you want to beat and `Board::max_hp` to your own HP:
+
+```rust
+// `initial` is the input of `simulate_seeds`.
+let board = Board::from_initial(&initial, &catalog);
+let config = SearchConfig {
+    rival: Some(initial.opponent.clone()),
+    speed: initial.speedup,
+    ..SearchConfig::default()
+};
+let report = optimize(&board, &catalog, &config)?;
+let result = report.best.score.rival.unwrap();
+println!("{} {}", result.win_rate, result.hp_lead);
+```
+
+The best order is the one with the highest `win_rate`. If two orders win equally often, the larger
+`hp_lead` decides: your HP left minus that of the rival, on average, with a fallen tower as 0. The
+weights and the DPS values are not used. Every fight runs to its end, with 4 seeds per layout in the
+first pass and 32 in the second. This takes two to four times as long as a search without a rival.
+
+`simulate_seeds` with the seeds 0 to 31 gives the same win rate for the same order. Item IDs must be
+unique across both towers. Recorded item positions of your own tower are ignored, because the search
+moves the items.
 
 ## Rotation
 
@@ -66,4 +97,4 @@ the catalog turns items. Packing Lesson, an option of Backpack Girl, does. Add i
 Read `report.warnings` before you trust a result. It names every item, slot
 and perk whose effect is missing from the score. A few item abilities are still
 missing, such as Wild Magic. Midas' Goblet needs a `price`, and Moon Knife
-with 3 stars needs a level.
+with 3 stars needs a level. Warnings about the rival start with `rival:`.

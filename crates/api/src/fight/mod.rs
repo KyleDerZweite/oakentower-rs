@@ -57,7 +57,7 @@ pub struct FightSetup {
     pub disabled_quirks: Vec<String>,
 }
 
-const fn normal_speed() -> u8 {
+pub(crate) const fn normal_speed() -> u8 {
     1
 }
 
@@ -201,11 +201,11 @@ impl From<PermanentStats> for ItemGains {
 
 /// The simulator looks IDs up on both towers together. Doubling them keeps their order and makes
 /// them unique, so two towers can use the same IDs.
-fn instance_id(side: FightSide, id: u64) -> u64 {
+pub(crate) fn instance_id(side: FightSide, id: u64) -> u64 {
     2 * id + u64::from(side == FightSide::Opponent)
 }
 
-fn item_id(instance_id: u64) -> u64 {
+pub(crate) fn item_id(instance_id: u64) -> u64 {
     instance_id / 2
 }
 

@@ -64,6 +64,7 @@ fn every_entry_point_is_known() {
         "fight.batch",
         "fight.support",
         "placement.score",
+        "placement.compare",
         "placement.finish",
         "build_code.decode",
         "build_code.encode",

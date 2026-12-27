@@ -234,7 +234,7 @@ fn star_rules(id: &str, star: u8, has_ability: bool, recorded: &Recorded) -> Sta
     } else if needs.is_some() {
         Support::Simulated
     } else {
-        ability_support(id, star).into()
+        ability_support(id, star, |_| true).into()
     };
     StarRules {
         star,

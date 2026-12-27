@@ -119,5 +119,157 @@
       },
       "notes": []
     }
+  },
+  {
+    "entry": "compare",
+    "request": {
+      "block": {
+        "count": 2,
+        "offset": 0
+      },
+      "candidates": [
+        {
+          "layout": 1,
+          "score": 10.8
+        },
+        {
+          "layout": 0,
+          "score": 7.5
+        },
+        {
+          "layout": 2,
+          "score": 7.5
+        },
+        {
+          "layout": 3,
+          "score": 7.5
+        }
+      ],
+      "setup": {
+        "day": 5,
+        "rival": {
+          "max_hp": 900,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            }
+          ]
+        },
+        "speed": 2,
+        "tower": {
+          "max_hp": 1000,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            },
+            {
+              "kind": "damage"
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "compared": [
+        {
+          "layout": 1,
+          "score": 1.0006450688073394
+        },
+        {
+          "layout": 2,
+          "score": 1.00017289629439
+        }
+      ],
+      "finalists": 3
+    }
+  },
+  {
+    "entry": "finish",
+    "request": {
+      "candidates": [
+        {
+          "layout": 1,
+          "score": 10.8
+        },
+        {
+          "layout": 0,
+          "score": 7.5
+        },
+        {
+          "layout": 2,
+          "score": 7.5
+        },
+        {
+          "layout": 3,
+          "score": 7.5
+        }
+      ],
+      "setup": {
+        "day": 5,
+        "rival": {
+          "max_hp": 900,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            }
+          ]
+        },
+        "speed": 2,
+        "tower": {
+          "max_hp": 1000,
+          "slots": [
+            {
+              "item": {
+                "id": 1,
+                "item": "bone_club"
+              }
+            },
+            {
+              "kind": "damage"
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "best": {
+        "items": [
+          {
+            "id": 1,
+            "rotation": null,
+            "slot": 1
+          }
+        ],
+        "score": {
+          "hp_lead": 171.0,
+          "total": 1.0006450688073394,
+          "win_rate": 1.0
+        }
+      },
+      "current": {
+        "items": [
+          {
+            "id": 1,
+            "rotation": null,
+            "slot": 0
+          }
+        ],
+        "score": {
+          "hp_lead": 43.0,
+          "total": 1.00017289629439,
+          "win_rate": 1.0
+        }
+      },
+      "notes": []
+    }
   }
 ]

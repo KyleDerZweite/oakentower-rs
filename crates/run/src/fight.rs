@@ -1,7 +1,9 @@
 //! Hands the tower of a run to the combat simulator and reads the result.
 
 use oakentower_catalog::RunRule;
-use oakentower_combat::effects::{AbilitySupport, ability_support, default_rotation, slot_support};
+use oakentower_combat::effects::{
+    AbilitySupport, NeededInput, ability_support, default_rotation, slot_support,
+};
 use oakentower_combat::status::BASE_SHOCK_DAMAGE;
 use oakentower_combat::{CombatEngine, CombatResult, SideSummary, SimConfig, TowerCombatState};
 use oakentower_environment::{OwnedItem, Phase};
@@ -214,13 +216,11 @@ fn item_snapshot(owned: &OwnedItem) -> Option<ItemSnapshot> {
 
 fn unsupported_parts(side: Side, tower: &TowerCombatState) -> Vec<Unsupported> {
     let items = tower.items.iter().filter(|item| {
-        // These two are complete once price and level are known.
-        let known = match item.slug.as_str() {
-            "midas_goblet" => item.buy_price.is_some(),
-            "moon_knife" => tower.level.is_some(),
-            _ => false,
+        let known = |input| match input {
+            NeededInput::Price => item.buy_price.is_some(),
+            NeededInput::Level => tower.level.is_some(),
         };
-        !known && ability_support(&item.slug, item.tier) == AbilitySupport::Unmodelled
+        ability_support(&item.slug, item.tier, known) == AbilitySupport::Unmodelled
     });
     let items = items.map(|item| Unsupported::Ability {
         side,

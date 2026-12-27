@@ -14,7 +14,7 @@ pub mod wire;
 
 pub use board::{
     BoardSnapshot, EncounterChoice, ItemSnapshot, NumericTag, PrngSnapshot, RecordedStats,
-    SlotSnapshot,
+    SlotSnapshot, validate_board,
 };
 pub use check::{Divergence, Issue};
 pub use fight::{
