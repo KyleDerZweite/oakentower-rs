@@ -49,7 +49,8 @@ The owner can add `github:username` to
 `vouch:unvouched` to `vouch:trusted`. Remove the entry to revoke trust.
 Review entries when usernames change. A merge never grants trust.
 
-Labels are advisory. Owner and bot PRs are skipped. Run **PR Vouch**
+Labels are advisory. Owner PRs are skipped. Dependabot PRs get
+`vouch:trusted` without an entry. Other bots need one. Run **PR Vouch**
 manually to refresh all open PRs.
 
 ## License
