@@ -1,0 +1,14 @@
+{
+  "combat": {
+    "count": 156,
+    "exact": 47,
+    "right": 155
+  },
+  "first_seed": 0,
+  "game_version": "v0.6.5.6",
+  "oak": {
+    "count": 14,
+    "exact": 6
+  },
+  "runs": 40
+}
