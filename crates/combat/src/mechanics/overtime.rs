@@ -65,9 +65,15 @@ impl SuddenDeathState {
     }
 
     /// Creates a new `SuddenDeathState` with `intro_running = true` (combat started).
+    ///
+    /// The countdown already runs on tick 0, the tick that starts the fight, while the simulator
+    /// steps from tick 1. That first step counts at the 1x rate at both speeds, because the 2x rate
+    /// only applies shortly after the start. At 2x it is half a step and does not move the first
+    /// damage.
     pub fn started(clock: Clock) -> Self {
         let mut s = Self::new(clock);
         s.intro_running = true;
+        s.intro_remaining -= Self::countdown_rate_for(Speed::Normal) * 4.0;
         s
     }
 
@@ -168,8 +174,8 @@ mod tests {
     }
 
     #[test]
-    fn sudden_death_first_tick_1699_at_1x_and_879_at_2x_with_exact_periods() {
-        // 1x: first tick at 1699, steady-state period 31f.
+    fn sudden_death_first_tick_1698_at_1x_with_exact_periods() {
+        // 1x: first tick at 1698, steady-state period 31f.
         let c1 = clock(Speed::Normal);
         let mut sd1 = SuddenDeathState::started(c1);
         let mut e1 = Health {
@@ -187,11 +193,11 @@ mod tests {
                 ticks_1x.push((frame, tick));
             }
         }
-        assert_eq!(ticks_1x[0].0, 1699);
-        assert_eq!(ticks_1x[1].0, 1730); // +31
-        assert_eq!(ticks_1x[2].0, 1761); // +31
-        assert_eq!(ticks_1x[3].0, 1792); // +31
-        assert_eq!(ticks_1x[4].0, 1823); // +31
+        assert_eq!(ticks_1x[0].0, 1698);
+        assert_eq!(ticks_1x[1].0, 1729); // +31
+        assert_eq!(ticks_1x[2].0, 1760); // +31
+        assert_eq!(ticks_1x[3].0, 1791); // +31
+        assert_eq!(ticks_1x[4].0, 1822); // +31
 
         // Damage doubles every 4th tick: 2, 2, 2, 2, 4, 4, 4, 4, 8...
         let dmgs_1x: Vec<f64> = ticks_1x.iter().take(9).map(|(_, t)| t.damage).collect();
@@ -202,7 +208,10 @@ mod tests {
         assert_eq!(ticks_1x[0].1.enemy.hp_lost, 0.0);
         assert!(!ticks_1x[0].1.enemy.counts_toward_totals);
         assert!(!ticks_1x[0].1.player.counts_toward_totals);
+    }
 
+    #[test]
+    fn sudden_death_first_tick_879_at_2x_with_exact_periods() {
         // 2x: first tick at 879, steady-state period 16f.
         let c2 = clock(Speed::Double);
         let mut sd2 = SuddenDeathState::started(c2);

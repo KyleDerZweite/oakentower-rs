@@ -350,7 +350,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
 
     let config = SimConfig::default();
 
-    // 1x stalemate with equal HP = 2.0: first Sudden Death tick at exact tick 1699,
+    // 1x stalemate with equal HP = 2.0: first Sudden Death tick at exact tick 1698,
     // killing both towers simultaneously -> Player wins via tie_breaker_used = true.
     let mut sim1 = CombatReplaySimulator::new(config);
     let out1 = sim1
@@ -361,7 +361,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
         .iter()
         .find(|e| e.phase == EventPhase::SuddenDeath)
         .expect("1x stalemate must reach Sudden Death");
-    assert_eq!(first_sd_1x.tick, 1699);
+    assert_eq!(first_sd_1x.tick, 1698);
     assert_eq!(
         out1.outcome.winner,
         Observed::Observed(OutcomeWinner::Player)
