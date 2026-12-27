@@ -62,7 +62,8 @@ Ties favor lower combined absolute error, then the lower seed.
 | At least 5% and below 50% | 50 |
 | At least 50% | 25 |
 
-The file groups counts and points by encounter and randomness. Sum points
+The file publishes the points per band in `weights` and groups counts and
+points by encounter and randomness. Sum points
 and divide by the number of fights for the average score out of 100.
 Report the exact count separately.
 

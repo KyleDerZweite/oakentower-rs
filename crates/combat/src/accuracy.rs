@@ -178,6 +178,15 @@ pub struct Bands {
 }
 
 impl Bands {
+    /// Points per recording, published with the counts for consumers.
+    pub const WEIGHTS: Self = Self {
+        exact: 100,
+        under_five: 75,
+        under_fifty: 50,
+        at_least_fifty: 25,
+        wrong_winner: 0,
+    };
+
     pub fn add(&mut self, result: Reproduction) {
         match result {
             Reproduction::Exact { .. } => self.exact += 1,
@@ -197,7 +206,12 @@ impl Bands {
     }
 
     pub fn points(&self) -> usize {
-        100 * self.exact + 75 * self.under_five + 50 * self.under_fifty + 25 * self.at_least_fifty
+        let w = Self::WEIGHTS;
+        w.exact * self.exact
+            + w.under_five * self.under_five
+            + w.under_fifty * self.under_fifty
+            + w.at_least_fifty * self.at_least_fifty
+            + w.wrong_winner * self.wrong_winner
     }
 }
 

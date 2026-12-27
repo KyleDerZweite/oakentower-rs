@@ -5,7 +5,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
-use oakentower_combat::accuracy::{Reproduction, STOCHASTIC_SEEDS, reproduce, seeded_outcome};
+use oakentower_combat::accuracy::{
+    REPLAY_LIMIT, Reproduction, STOCHASTIC_SEEDS, reproduce, seeded_outcome,
+};
 use oakentower_combat::{
     Accuracy, CombatEngine, SimConfig, observation_to_fight_record, verify_observation,
 };
@@ -13,11 +15,6 @@ use oakentower_records::{
     FightObservation, ObservationWinner, Observed, OutcomeWinner, diff_outcome,
 };
 use serde_json::json;
-
-/// Seeds after which a recorded result counts as unreachable. Most fights stop after a few seeds.
-/// The limit is far above what rare results need, so a rule change that only reorders the random
-/// draws does not fail this check.
-const MAX_SEEDS: u32 = 10_000;
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
@@ -248,7 +245,7 @@ fn check_observation(
     let mut varies = false;
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
-    for seed in 0..MAX_SEEDS {
+    for seed in 0..REPLAY_LIMIT {
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         varies |= outcome.winner != output.outcome.winner
@@ -274,12 +271,12 @@ fn check_observation(
     }
     if matching == 0 {
         return Some(format!(
-            "  {name}: recorded winner {:?} never seen in {MAX_SEEDS} seeds",
+            "  {name}: recorded winner {:?} never seen in {REPLAY_LIMIT} seeds",
             recorded.winner
         ));
     }
     Some(format!(
-        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {MAX_SEEDS} seeds",
+        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {REPLAY_LIMIT} seeds",
         recorded.player_hp,
         recorded.opponent_hp,
         player.min,

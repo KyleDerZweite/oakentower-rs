@@ -6,9 +6,16 @@ use oakentower_records::FightObservation;
 use serde_json::json;
 use std::{fs, num::NonZeroU32};
 
-fn counts(b: &Bands) -> serde_json::Value {
-    json!({"count": b.count(), "points": b.points(), "exact": b.exact, "under_five": b.under_five,
+fn bands(b: &Bands) -> serde_json::Value {
+    json!({"exact": b.exact, "under_five": b.under_five,
         "under_fifty": b.under_fifty, "at_least_fifty": b.at_least_fifty, "wrong_winner": b.wrong_winner})
+}
+
+fn counts(b: &Bands) -> serde_json::Value {
+    let mut result = bands(b);
+    result["count"] = json!(b.count());
+    result["points"] = json!(b.points());
+    result
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -22,8 +29,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let runs = NonZeroU32::new(40).unwrap();
     let mut totals = Accuracy::new(runs);
 
-    let mut published =
-        json!({"game_version":game_version(), "first_seed":0, "max_runs":REPLAY_LIMIT});
+    let mut published = json!({"game_version":game_version(), "first_seed":0, "max_runs":REPLAY_LIMIT, "weights":bands(&Bands::WEIGHTS)});
     let mut misses = std::collections::BTreeMap::new();
     for group in ["combat", "oak"] {
         let mut deterministic = Bands::default();

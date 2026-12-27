@@ -152,6 +152,7 @@ fn one_order_can_win_both_goals() {
     assert_ne!(result.best_total.layout, 0);
     assert_eq!(result.best_opening, result.best_total);
     assert_eq!(result.best_total.items[0].slot, 1);
+    assert_all_like_a_batch(&setup, &result);
 }
 
 #[test]

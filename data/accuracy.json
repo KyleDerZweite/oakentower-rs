@@ -41,5 +41,12 @@
       "under_five": 1,
       "wrong_winner": 0
     }
+  },
+  "weights": {
+    "at_least_fifty": 25,
+    "exact": 100,
+    "under_fifty": 50,
+    "under_five": 75,
+    "wrong_winner": 0
   }
 }
