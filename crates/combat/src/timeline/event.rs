@@ -13,6 +13,8 @@ pub enum FramePhase {
 /// Ordered scheduled sub-steps executed during [`FramePhase::Scheduled`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScheduledStep {
+    /// Cooldown timers of the items. They cast on their own turn.
+    Cooldown,
     FreezeExpiry,
     BurnTick,
     ProjectileLaunch,
@@ -26,7 +28,8 @@ pub enum ScheduledStep {
 
 impl ScheduledStep {
     /// Scheduled step iteration order within a frame.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
+        Self::Cooldown,
         Self::FreezeExpiry,
         Self::BurnTick,
         Self::ProjectileLaunch,
@@ -42,7 +45,7 @@ impl ScheduledStep {
             Self::BeatsAndShock => EventPhase::Trigger,
             Self::ItemStartOfCombat => EventPhase::StartOfCombat,
             Self::ProjectileLaunch => EventPhase::ProjectileStep,
-            Self::FreezeExpiry => EventPhase::Cooldown,
+            Self::Cooldown | Self::FreezeExpiry => EventPhase::Cooldown,
             Self::BurnTick | Self::PoisonTick => EventPhase::StatusTick,
             Self::ResultFreeze => EventPhase::CombatEnd,
         }
