@@ -145,7 +145,8 @@ pub(super) fn give_debuffs_from(
     count: u32,
 ) {
     for _ in 0..count {
-        let pick = draws::int_up_to(&mut state.rng, outcomes.len() as i64 - 1) as usize;
+        let pick =
+            draws::int_up_to(state.rng.pick(outcomes.len()), outcomes.len() as i64 - 1) as usize;
         let it = &mut state.tower_mut(owner).items[idx];
         match outcomes[pick] {
             Some(StatusKind::Burn) => it.base_burn += 1.0,

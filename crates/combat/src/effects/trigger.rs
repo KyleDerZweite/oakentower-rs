@@ -170,7 +170,7 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     let max_picks = picks.min(pool.len());
     let mut chosen = Vec::with_capacity(max_picks);
     for _ in 0..max_picks {
-        let pick = draws::int_up_to(&mut state.rng, (pool.len() - 1) as i64) as usize;
+        let pick = draws::int_up_to(state.rng.pick(pool.len()), (pool.len() - 1) as i64) as usize;
         chosen.push(pool.swap_remove(pick));
     }
     for idx in chosen {
@@ -590,7 +590,8 @@ pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize
         if missing.is_empty() {
             break;
         }
-        let pick = draws::int_up_to(&mut state.rng, (missing.len() - 1) as i64) as usize;
+        let pick =
+            draws::int_up_to(state.rng.pick(missing.len()), (missing.len() - 1) as i64) as usize;
         state.tower_mut(owner).items[idx].add_theme(missing[pick]);
     }
     share_types_with_turnbound_rings(&mut state.tower_mut(owner).items);
@@ -793,7 +794,12 @@ pub(super) fn trigger_icicle(state: &mut CombatState, owner: Side, star: u8) {
                 .collect()
         };
         let (unfrozen, frozen) = (with_state(false), with_state(true));
-        let Some((idx, _)) = pick_icicle_target(&mut state.rng, &unfrozen, &frozen) else {
+        let choices = if unfrozen.is_empty() {
+            frozen.len()
+        } else {
+            unfrozen.len()
+        };
+        let Some((idx, _)) = pick_icicle_target(state.rng.pick(choices), &unfrozen, &frozen) else {
             return;
         };
         state.tower_mut(enemy).items[idx]

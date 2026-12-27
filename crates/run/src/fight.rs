@@ -174,7 +174,7 @@ impl Run {
         unsupported.extend(missing_rewards(&engine.state.player));
         let outcome = CombatResult::final_state_from(&engine.state);
         let gains = engine.summary().player;
-        *rng = engine.state.rng;
+        *rng = engine.state.rng.into_stream();
         Ok(FightReport {
             result: FightResult { won, gains },
             outcome,

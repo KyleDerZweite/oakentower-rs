@@ -16,6 +16,8 @@ pub struct CombatResult {
     pub outcome: FinalState,
     /// Random state after the last tick. A run goes on with it.
     pub random: Well512,
+    /// None only if no draw could affect combat. The outgoing RNG still depends on the seed.
+    pub first_decision: Option<crate::state::random::Decision>,
 }
 
 impl CombatResult {

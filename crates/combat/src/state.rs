@@ -3,6 +3,7 @@
 pub mod fight;
 pub mod item;
 pub mod projectile;
+pub mod random;
 pub mod tower;
 
 pub use fight::CombatState;
