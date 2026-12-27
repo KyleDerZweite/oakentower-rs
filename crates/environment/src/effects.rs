@@ -144,7 +144,7 @@ impl<R: Random> Context<'_, R> {
                     .owned_mut(target.ok_or(RunError::TargetNeeded)?)?;
                 items::change(item, stats);
                 for name in types {
-                    item.add_type(name, self.rules);
+                    item.add_type(name, items::ENCOUNTER_TYPE_LIMIT, self.rules);
                 }
             }
             RunEffect::UpgradeTarget { cost, .. } => {

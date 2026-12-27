@@ -358,11 +358,8 @@ impl<R: Random> Context<'_, R> {
                 }
                 owned.state.stats.cooldown -= seconds;
             }
-            Use::AddType(name) => {
-                if !owned.add_type(name, self.rules) {
-                    return Err(RunError::InvalidTarget);
-                }
-            }
+            // An Essence is used up even if it adds nothing.
+            Use::AddType(name) => owned.add_type(name, items::ESSENCE_TYPE_LIMIT, self.rules),
             Use::Star(star) => {
                 if owned.state.star != *star {
                     return Err(RunError::InvalidTarget);

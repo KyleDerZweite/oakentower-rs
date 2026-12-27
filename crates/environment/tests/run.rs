@@ -798,11 +798,11 @@ fn potions_change_items_and_the_run() {
     assert_eq!(item.state.stats.crit, plain.state.stats.crit + 15.0);
     assert_eq!(item.state.stats.cost, 2.0 * plain.state.stats.cost);
     assert!(item.has_type("dark", &game.rules));
-    assert_eq!(
-        game.drink("dark_essence", Target::Item(stake)),
-        Err(RunError::InvalidTarget)
-    );
-    game.state.products.clear();
+    // A second one is used up without an effect.
+    let before = item.clone();
+    game.drink("dark_essence", Target::Item(stake)).unwrap();
+    assert_eq!(game.state.item(stake), Some(&before));
+    assert!(game.state.products.is_empty());
 
     game.drink("mirror_elixir", Target::Item(stake)).unwrap();
     let copy = game.state.items.last().unwrap();
@@ -825,6 +825,21 @@ fn potions_change_items_and_the_run() {
             .contains(&Pending::TakeOffer { copies: 1 })
     );
     assert!(game.state.products.is_empty());
+}
+
+#[test]
+fn essences_add_types_up_to_fourteen() {
+    let mut game = Game::new(None);
+    let stake = game.add("stake", 0);
+    // Stake is a Dagger and a Vampire.
+    let filler = |count: usize| (0..count).map(|i| format!("Filler {i}")).collect();
+    for (granted, added) in [(11, true), (12, false)] {
+        game.state.items[0].state.granted_tags = filler(granted);
+        game.drink("dark_essence", Target::Item(stake)).unwrap();
+        let item = game.state.item(stake).unwrap();
+        assert_eq!(item.has_type("dark", &game.rules), added);
+        assert!(game.state.products.is_empty());
+    }
 }
 
 #[test]
