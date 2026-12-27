@@ -3,6 +3,7 @@
 //! Items, projectiles, the result check, both towers, Freeze and Sudden Death take turns in one
 //! shared order. Both sides use the same order, and copies of an item act in creation order.
 
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::mechanics::projectile::ProjectileKind;
@@ -49,20 +50,21 @@ fn entries() -> &'static [&'static str] {
     ENTRIES.get_or_init(|| ORDER.split_whitespace().collect())
 }
 
-fn rank(is_entry: impl Fn(&str) -> bool) -> u32 {
-    let entries = entries();
-    let position = entries.iter().position(|entry| is_entry(entry));
-    position.unwrap_or(entries.len()) as u32
+fn rank(entry: &str) -> u32 {
+    static RANKS: OnceLock<HashMap<&'static str, u32>> = OnceLock::new();
+    let ranks = RANKS.get_or_init(|| entries().iter().copied().zip(0..).collect());
+    let last = entries().len() as u32;
+    ranks.get(entry).copied().unwrap_or(last)
 }
 
 /// Position of an item in the order of a tick.
 pub fn item_rank(slug: &str) -> u32 {
-    rank(|entry| entry == slug)
+    rank(slug)
 }
 
 /// Position of a projectile kind in the order of a tick.
 pub fn projectile_rank(kind: ProjectileKind) -> u32 {
-    rank(|entry| entry.strip_prefix('>') == Some(kind.slug()))
+    rank(&format!(">{}", kind.slug()))
 }
 
 /// Something that takes a turn within a tick.
@@ -86,30 +88,40 @@ pub struct Turn {
     pub actor: TurnActor,
 }
 
+/// Turns that every fight has, in order.
+fn shared_turns() -> &'static [Turn] {
+    static SHARED: OnceLock<Vec<Turn>> = OnceLock::new();
+    SHARED.get_or_init(|| {
+        let steps = [
+            ("#result_check", TurnActor::ResultCheck),
+            ("#opponent_tower", TurnActor::Tower(Side::Opponent)),
+            ("#player_tower", TurnActor::Tower(Side::Player)),
+            ("#freeze", TurnActor::Freeze),
+            ("#sudden_death", TurnActor::SuddenDeath),
+        ];
+        let mut turns: Vec<Turn> = ProjectileKind::ALL
+            .into_iter()
+            .map(|kind| Turn {
+                rank: projectile_rank(kind),
+                actor: TurnActor::Projectiles(kind),
+            })
+            .chain(steps.into_iter().map(|(name, actor)| Turn {
+                rank: rank(name),
+                actor,
+            }))
+            .collect();
+        turns.sort_by_key(|turn| turn.rank);
+        turns
+    })
+}
+
 /// Builds the turns of every tick. The order only changes when an item is replaced.
 pub fn build_turns(state: &CombatState) -> Vec<Turn> {
-    let steps = [
-        ("#result_check", TurnActor::ResultCheck),
-        ("#opponent_tower", TurnActor::Tower(Side::Opponent)),
-        ("#player_tower", TurnActor::Tower(Side::Player)),
-        ("#freeze", TurnActor::Freeze),
-        ("#sudden_death", TurnActor::SuddenDeath),
-    ];
-    let mut turns: Vec<Turn> = global_item_order(state)
-        .into_iter()
-        .map(|item| Turn {
-            rank: item.key.turn_rank,
-            actor: TurnActor::Item(item),
-        })
-        .chain(ProjectileKind::ALL.into_iter().map(|kind| Turn {
-            rank: projectile_rank(kind),
-            actor: TurnActor::Projectiles(kind),
-        }))
-        .chain(steps.into_iter().map(|(name, actor)| Turn {
-            rank: rank(|entry| entry == name),
-            actor,
-        }))
-        .collect();
+    let items = global_item_order(state).into_iter().map(|item| Turn {
+        rank: item.key.turn_rank,
+        actor: TurnActor::Item(item),
+    });
+    let mut turns: Vec<Turn> = items.chain(shared_turns().iter().copied()).collect();
     // Stable, so items keep their creation order.
     turns.sort_by_key(|turn| turn.rank);
     turns

@@ -120,6 +120,30 @@ const fn kind_bit(kind: ProjectileKind) -> u64 {
     1 << kind as u32
 }
 
+/// Projectile kinds that take their turns one after the other.
+#[derive(Debug, Clone, Copy, Default)]
+struct KindsAhead {
+    /// Set of [`kind_bit`].
+    kinds: u64,
+    count: usize,
+}
+
+fn kinds_ahead(turns: &[Turn]) -> Vec<KindsAhead> {
+    let mut ahead = vec![KindsAhead::default(); turns.len()];
+    let mut next = KindsAhead::default();
+    for (turn, slot) in turns.iter().zip(&mut ahead).rev() {
+        next = match turn.actor {
+            TurnActor::Projectiles(kind) => KindsAhead {
+                kinds: next.kinds | kind_bit(kind),
+                count: next.count + 1,
+            },
+            _ => KindsAhead::default(),
+        };
+        *slot = next;
+    }
+    ahead
+}
+
 /// The turns of items and towers, in the same order.
 fn beat_turns(turns: &[Turn]) -> Vec<Turn> {
     let turns = turns.iter().copied();
@@ -143,6 +167,8 @@ pub struct CombatEngine {
     item_order: Vec<ItemRef>,
     /// Turns of a tick after the timers.
     turns: Vec<Turn>,
+    /// For every turn, the projectile kinds from it up to the next turn of another actor.
+    kinds_ahead: Vec<KindsAhead>,
     /// The turns with a Multicast beat or a Shock timer: items and towers.
     beat_turns: Vec<Turn>,
     /// Bit set of the projectile kinds that may be in the air.
@@ -173,6 +199,7 @@ impl CombatEngine {
             frame_times,
             item_order,
             beat_turns: beat_turns(&turns),
+            kinds_ahead: kinds_ahead(&turns),
             turns,
             flying_kinds: 0,
             current_rank: None,
@@ -274,6 +301,7 @@ impl CombatEngine {
         self.item_order = global_item_order(&self.state);
         self.turns = build_turns(&self.state);
         self.beat_turns = beat_turns(&self.turns);
+        self.kinds_ahead = kinds_ahead(&self.turns);
     }
 
     /// Recorded frame timing of the current tick, or the configured one.
@@ -728,14 +756,16 @@ impl CombatEngine {
     fn run_main_step(&mut self) {
         let projectiles = self.state.projectiles.iter();
         self.flying_kinds = projectiles.fold(0, |kinds, proj| kinds | kind_bit(proj.active.kind));
-        for index in 0..self.turns.len() {
-            let turn = self.turns[index];
+        let mut next = 0;
+        while next < self.turns.len() {
             // Most kinds are not in the air on most ticks.
-            if let TurnActor::Projectiles(kind) = turn.actor
-                && self.flying_kinds & kind_bit(kind) == 0
-            {
+            let ahead = self.kinds_ahead[next];
+            if ahead.count > 0 && self.flying_kinds & ahead.kinds == 0 {
+                next += ahead.count;
                 continue;
             }
+            let turn = self.turns[next];
+            next += 1;
             // After the result check, only projectiles still act on that tick.
             if !self.state.in_combat && !matches!(turn.actor, TurnActor::Projectiles(_)) {
                 continue;
