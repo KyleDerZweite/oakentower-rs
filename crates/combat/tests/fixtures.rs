@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
-use oakentower_combat::accuracy::{STOCHASTIC_SEEDS, seeded_outcome};
+use oakentower_combat::accuracy::{Reproduction, STOCHASTIC_SEEDS, reproduce, seeded_outcome};
 use oakentower_combat::{
     Accuracy, CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record,
     verify_observation,
@@ -410,4 +410,8 @@ fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
     assert_eq!(miss.baseline_matches, 12);
     assert_eq!(miss.first_outcome_seed, Some(65));
     assert_eq!(miss.outcome_matches, 1);
+    assert_eq!(
+        reproduce(&fight, &catalog, SimConfig::default()).unwrap(),
+        Reproduction::Exact { seed: 65 }
+    );
 }
