@@ -174,13 +174,22 @@ impl CombatEngine {
     }
 
     /// Like [`Self::run`], and also returns per-source damage and permanent gains.
-    pub fn run_with_summary(mut self) -> (CombatResult, CombatSummary) {
+    pub fn run_with_summary(self) -> (CombatResult, CombatSummary) {
+        self.run_watched(|_| {})
+    }
+
+    /// Like [`Self::run_with_summary`], and shows the state after every tick, also the last one.
+    pub fn run_watched(
+        mut self,
+        mut after_tick: impl FnMut(&CombatState),
+    ) -> (CombatResult, CombatSummary) {
         let mut ticks = Vec::new();
         if self.config.record_events {
             ticks.push(self.state.tick_sample());
         }
         for tick in 1..=self.config.max_ticks {
             let ended = self.step_tick(tick);
+            after_tick(&self.state);
             if self.config.record_events {
                 ticks.push(self.state.tick_sample());
             }

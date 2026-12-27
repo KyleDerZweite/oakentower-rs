@@ -67,6 +67,9 @@ impl Simulator {
             "placement.score" => call(request, |r| self.placement.score(r)),
             "placement.compare" => call(request, |r| self.placement.compare(r)),
             "placement.finish" => call(request, |r| self.placement.finish(r)),
+            "placement.oak_score" => call(request, |r| self.placement.oak_score(r)),
+            "placement.oak_compare" => call(request, |r| self.placement.oak_compare(r)),
+            "placement.oak_finish" => call(request, |r| self.placement.oak_finish(r)),
             "build_code.decode" => call(request, |r| self.build_code.decode(r)),
             "build_code.encode" => call(request, |r| self.build_code.encode(r)),
             _ => Err(to_json(&ApiError {

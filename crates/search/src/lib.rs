@@ -35,5 +35,5 @@ mod optimizer;
 pub use build::{Board, PlacedItem, SearchError, Warning};
 pub use evaluation::{RivalScore, Score};
 pub use optimizer::{
-    Candidate, Evaluation, Placement, Report, Search, SearchConfig, evaluate, optimize,
+    Candidate, Evaluation, Layouts, Placement, Report, Search, SearchConfig, evaluate, optimize,
 };
