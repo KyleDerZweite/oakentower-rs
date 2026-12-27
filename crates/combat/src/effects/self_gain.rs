@@ -3,6 +3,7 @@
 use oakentower_records::Side;
 
 use crate::mechanics::critical::scale_crit_value;
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState};
 
 use super::gain::{BONUS, PERMANENT, StatGain, by_star, lasting};
@@ -147,7 +148,7 @@ fn self_gain(slug: &str, star: u8) -> Option<SelfGain> {
             ..PERMANENT
         },
         "queen_of_hearts" => StatGain {
-            heal: stars([2.0, 4.0, 8.0, 8.0]),
+            heal: stars([2.0, 4.0, 8.0, 16.0]),
             max_hp: stars([0.0, 0.0, 0.0, 100.0]),
             ..PERMANENT
         },
@@ -212,11 +213,17 @@ pub(super) fn apply_self_gain(
     let Some(SelfGain {
         first_casts,
         every,
-        stats,
+        mut stats,
     }) = self_gain(&source.slug, star)
     else {
         return;
     };
+    if source.slug == "queen_of_hearts"
+        && star >= 3
+        && !state.clock.quirks.has(GameQuirk::QueenOfHeartsStar3Gains16)
+    {
+        stats.heal = 8.0;
+    }
     let items = &state.tower(owner).items;
     let count = |filter: &dyn Fn(&CombatItem) -> bool| {
         items.iter().filter(|it| it.active && filter(it)).count() as f64

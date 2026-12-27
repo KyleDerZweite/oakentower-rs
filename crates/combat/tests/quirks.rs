@@ -717,3 +717,29 @@ fn wild_magic_halves_cooldown_twice() {
         assert_eq!(goblet.base_cooldown, 2.3);
     }
 }
+
+#[test]
+fn queen_of_hearts_star_3_gains_16() {
+    let quirk = GameQuirk::QueenOfHeartsStar3Gains16;
+    // Bone Club is not the matching card, so it gives nothing.
+    for (star, neighbor, on, heal, max_hp) in [
+        (0, "jack_of_clubs", true, 2.0, 0.0),
+        (1, "jack_of_clubs", true, 4.0, 0.0),
+        (2, "jack_of_clubs", true, 8.0, 0.0),
+        (2, "jack_of_clubs", false, 8.0, 0.0),
+        (3, "jack_of_clubs", true, 16.0, 100.0),
+        (3, "jack_of_clubs", false, 8.0, 100.0),
+        (3, "bone_club", true, 0.0, 0.0),
+    ] {
+        let board = vec![
+            item(("queen_of_hearts", 0, star, 1.0), &[]),
+            item((neighbor, 1, 0, 0.0), &[]),
+        ];
+        // Two casts.
+        let end = Fight::new(board, 1).after(120, quirk, on);
+        let queen = at(&end, Side::Player, 0);
+        assert_eq!(queen.base_heal, 2.0 * heal, "star {star}, {neighbor}, {on}");
+        assert_eq!(queen.heal_bonus, 0.0);
+        assert_eq!(end.state.player.max_hp, 100_000.0 + 2.0 * max_hp);
+    }
+}
