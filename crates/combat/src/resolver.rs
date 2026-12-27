@@ -299,6 +299,7 @@ impl CombatEngine {
         let single_step = self.projectile_steps() == 1;
         let (config, frame_times) = (self.config, &self.frame_times);
         skip_quiet_ticks(&mut self.state, last, single_step, |state| {
+            state.rng.tick = state.tick;
             let timing = frame_timing(frame_times, state.tick, config);
             let clock = state.clock;
             for proj in &mut state.projectiles {
@@ -307,6 +308,7 @@ impl CombatEngine {
                 debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
             }
         });
+        self.state.rng.tick = self.state.tick;
     }
 
     /// How often a projectile moves per tick.

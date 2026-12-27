@@ -7,16 +7,12 @@ use std::thread;
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::accuracy::{Reproduction, STOCHASTIC_SEEDS, reproduce, seeded_outcome};
 use oakentower_combat::{
-    Accuracy, CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record,
-    verify_observation,
+    Accuracy, CombatEngine, SimConfig, observation_to_fight_record, verify_observation,
 };
 use oakentower_records::{
-    FightObservation, ObservationWinner, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+    FightObservation, ObservationWinner, Observed, OutcomeWinner, diff_outcome,
 };
 use serde_json::json;
-
-/// Seeds after which a fight counts as deterministic if every result was the same.
-const DETERMINISTIC_SEEDS: u32 = 100;
 
 /// Seeds after which a recorded result counts as unreachable. Most fights stop after a few seeds.
 /// The limit is far above what rare results need, so a rule change that only reorders the random
@@ -239,20 +235,20 @@ fn check_observation(
         record_events: false,
         ..SimConfig::default()
     };
-    let output = CombatReplaySimulator::with_catalog(catalog, sim_config)
-        .simulate(&record.initial)
+    let output = CombatEngine::from_initial(&record.initial, Some(catalog), sim_config)
+        .map(CombatEngine::run)
         .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 
     let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
+    if output.first_decision.is_none() {
+        return Some(format!("  {name}: {div}"));
+    }
     let recorded = &record.outcome;
     let mut varies = false;
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
     for seed in 0..MAX_SEEDS {
-        if seed == DETERMINISTIC_SEEDS && !varies {
-            return Some(format!("  {name}: {div}"));
-        }
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         varies |= outcome.winner != output.outcome.winner
@@ -273,6 +269,9 @@ fn check_observation(
         }
     }
 
+    if !varies {
+        return Some(format!("  {name}: {div}"));
+    }
     if matching == 0 {
         return Some(format!(
             "  {name}: recorded winner {:?} never seen in {MAX_SEEDS} seeds",

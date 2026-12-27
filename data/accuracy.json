@@ -12,10 +12,10 @@
     "stochastic": {
       "at_least_fifty": 0,
       "count": 128,
-      "exact": 106,
-      "points": 12125,
+      "exact": 107,
+      "points": 12150,
       "under_fifty": 5,
-      "under_five": 17,
+      "under_five": 16,
       "wrong_winner": 0
     }
   },
