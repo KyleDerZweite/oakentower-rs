@@ -185,9 +185,13 @@ fn simulate(
     engine.state.opponent.shock_damage += shock_damage_gain;
 
     let mut burst = 0.0;
-    for tick in 1..=seconds * ticks_per_second {
-        engine.step_tick(tick);
-        if tick == BURST_SECONDS * ticks_per_second {
+    for (last, is_burst) in [(BURST_SECONDS, true), (seconds, false)] {
+        let last = last * ticks_per_second;
+        // The end of a fight does not stop the clock.
+        while engine.state.tick < last {
+            engine.step_to(last);
+        }
+        if is_burst {
             burst = engine.state.player.damage_ledger.total();
         }
     }

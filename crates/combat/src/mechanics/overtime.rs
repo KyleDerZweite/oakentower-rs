@@ -89,6 +89,11 @@ impl SuddenDeathState {
         self.countdown_rate = Self::countdown_rate_for(speed);
     }
 
+    /// Whether the next step only counts down and deals no damage.
+    pub fn waits(&self) -> bool {
+        self.disabled || self.timer > 0.0
+    }
+
     /// Advances Sudden Death by one frame.
     ///
     /// A phase that finishes hands over to the next one within the same frame.

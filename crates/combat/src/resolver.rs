@@ -5,7 +5,8 @@ use std::sync::Arc;
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SlotKind;
 use oakentower_records::{
-    EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, VitalSnapshot,
+    EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, TickSample,
+    VitalSnapshot,
 };
 use oakentower_rng::draws;
 
@@ -16,8 +17,7 @@ use crate::effects::{
 };
 use crate::mechanics::activation::soc_execution_count;
 use crate::mechanics::cooldown::{
-    SHORT_COOLDOWN, clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown,
-    restart_cooldown_timer,
+    clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
@@ -36,6 +36,7 @@ use crate::state::{CombatProjectile, CombatState};
 use crate::status::{ShockTickResult, StatusKind, discharge_shock, status_vfx_draw};
 use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
+use crate::timeline::quiet::{skip_quiet_ticks, turn_cooldown};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 
 use crate::timeline::tick::Speed;
@@ -97,16 +98,6 @@ const fn extra_shot_offset(team: Team) -> f64 {
     }
 }
 
-/// Share of max HP at which Executioner kills the enemy.
-fn execute_threshold(star: u8) -> f64 {
-    match star {
-        0 => 0.15,
-        1 => 0.20,
-        2 => 0.25,
-        _ => 0.40,
-    }
-}
-
 const fn projectile_team(owner: Side) -> Team {
     match owner {
         Side::Opponent => Team::Enemy,
@@ -118,6 +109,16 @@ const fn projectile_team(owner: Side) -> Team {
 const fn kind_bit(kind: ProjectileKind) -> u64 {
     const { assert!(ProjectileKind::ALL.len() <= 64) };
     1 << kind as u32
+}
+
+/// Recorded frame timing of `tick`, or the configured one.
+fn frame_timing(times: &[FrameTime], tick: u32, config: SimConfig) -> FrameTiming {
+    match times.binary_search_by_key(&tick, |time| time.tick) {
+        Ok(idx) => FrameTiming {
+            delta_time_us: times[idx].delta_time_us,
+        },
+        Err(_) => config.frame_timing,
+    }
 }
 
 /// Projectile kinds that take their turns one after the other.
@@ -221,11 +222,17 @@ impl CombatEngine {
     }
 
     /// Like [`Self::run`], and also returns per-source damage and permanent gains.
-    pub fn run_with_summary(self) -> (CombatResult, CombatSummary) {
-        self.run_watched(|_| {})
+    pub fn run_with_summary(mut self) -> (CombatResult, CombatSummary) {
+        if self.config.record_events {
+            return self.run_watched(|_| {});
+        }
+        self.state.tick = 0;
+        self.step_to(self.config.max_ticks);
+        self.finish(Vec::new())
     }
 
     /// Like [`Self::run_with_summary`], and shows the state after every tick, also the last one.
+    /// This is slower, because no tick is skipped.
     pub fn run_watched(
         mut self,
         mut after_tick: impl FnMut(&CombatState),
@@ -244,6 +251,10 @@ impl CombatEngine {
                 break;
             }
         }
+        self.finish(ticks)
+    }
+
+    fn finish(mut self, ticks: Vec<TickSample>) -> (CombatResult, CombatSummary) {
         let summary = self.summary();
         self.state.events = self.recorder.into_events();
         let outcome = CombatResult::final_state_from(&self.state);
@@ -259,6 +270,51 @@ impl CombatEngine {
     /// Per-source damage and permanent gains so far.
     pub fn summary(&self) -> CombatSummary {
         CombatSummary::from_state(&self.state)
+    }
+
+    /// Runs every tick after the current one up to `last`, or until combat ends. Returns `true` if
+    /// it did.
+    ///
+    /// Without recorded events, this is much faster than [`Self::step_tick`] in a loop and leaves
+    /// the same state.
+    pub fn step_to(&mut self, last: u32) -> bool {
+        while self.state.tick < last {
+            if !self.config.record_events && self.state.tick >= SPEED_SWITCH_TICK {
+                self.skip_quiet_ticks(last);
+                if self.state.tick == last {
+                    break;
+                }
+            }
+            if self.step_tick(self.state.tick + 1) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn skip_quiet_ticks(&mut self, last: u32) {
+        let single_step = self.projectile_steps() == 1;
+        let (config, frame_times) = (self.config, &self.frame_times);
+        skip_quiet_ticks(&mut self.state, last, single_step, |state| {
+            let timing = frame_timing(frame_times, state.tick, config);
+            let clock = state.clock;
+            for proj in &mut state.projectiles {
+                let rng = &mut state.rng;
+                let result = proj.active.step(clock, timing, proj.parent_pos, rng);
+                debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
+            }
+        });
+    }
+
+    /// How often a projectile moves per tick.
+    fn projectile_steps(&self) -> u32 {
+        let clock = self.state.clock;
+        let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
+        if ignores_speed || clock.speed == Speed::Normal {
+            1
+        } else {
+            2
+        }
     }
 
     /// Executes a single tick (scheduled timers, main step, end-of-tick cleanup).
@@ -302,17 +358,6 @@ impl CombatEngine {
         self.turns = build_turns(&self.state);
         self.beat_turns = beat_turns(&self.turns);
         self.kinds_ahead = kinds_ahead(&self.turns);
-    }
-
-    /// Recorded frame timing of the current tick, or the configured one.
-    fn frame_timing(&self) -> FrameTiming {
-        let times = &self.frame_times;
-        match times.binary_search_by_key(&self.state.tick, |time| time.tick) {
-            Ok(idx) => FrameTiming {
-                delta_time_us: times[idx].delta_time_us,
-            },
-            Err(_) => self.config.frame_timing,
-        }
     }
 
     fn prng_cursor(&self) -> u8 {
@@ -902,11 +947,7 @@ impl CombatEngine {
             item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
             // The minimum only takes effect after a restart on this turn.
             let restart_length = item.active_cooldown;
-            item.active_cooldown = if item.keeps_short_cooldown {
-                SHORT_COOLDOWN / clock.speedup()
-            } else {
-                clamp_active_cooldown(item.active_cooldown, clock.speed, false)
-            };
+            item.active_cooldown = turn_cooldown(item, clock);
             // An item without Charges stays at its full cooldown, so a refill starts a new one.
             if !item.has_charge() {
                 item.hold_cooldown(clock);
@@ -1421,23 +1462,16 @@ impl CombatEngine {
     /// Executioner kills an enemy tower whose HP fell to its threshold, once per fight.
     fn step_executioner(&mut self, item_ref: ItemRef) {
         let owner = item_ref.side;
-        let it = &self.state.tower(owner).items[item_ref.index];
-        if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
+        if !crate::effects::can_execute(&self.state, owner, item_ref.index) {
             return;
         }
-        let threshold = execute_threshold(it.tier);
         let before = self.state.vital_snapshot();
         let target = self.state.tower_mut(CombatState::opposing_side(owner));
-        if target.health.hp > 0.0
-            && target.health.hp <= (target.max_hp * threshold).round_ties_even()
-        {
-            let executed = target.health.hp;
-            target.health.hp = 0.0;
-            let it = &mut self.state.tower_mut(owner).items[item_ref.index];
-            it.trigger_count = 1;
-            it.totals.damage += executed;
-            self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
-        }
+        let executed = std::mem::take(&mut target.health.hp);
+        let it = &mut self.state.tower_mut(owner).items[item_ref.index];
+        it.trigger_count = 1;
+        it.totals.damage += executed;
+        self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
     }
 
     /// Shield of a cast. It can only Crit with the Turtle perk.
@@ -1742,13 +1776,8 @@ impl CombatEngine {
     /// Moves all projectiles of one kind and resolves their hits.
     fn step_projectiles(&mut self, kind: ProjectileKind) {
         let clock = self.state.clock;
-        let timing = self.frame_timing();
-        let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
-        let steps = if ignores_speed || clock.speed == Speed::Normal {
-            1
-        } else {
-            2
-        };
+        let timing = frame_timing(&self.frame_times, self.state.tick, self.config);
+        let steps = self.projectile_steps();
         let mut index = 0;
         // Projectiles launched by the hits go to the end of the list and wait for the next tick.
         let mut end = self.state.projectiles.len();

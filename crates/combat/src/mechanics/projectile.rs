@@ -1260,6 +1260,20 @@ impl ActiveProjectile {
         }
     }
 
+    /// Whether the next [`Self::step`] could end in anything but [`StepResult::Flying`].
+    pub fn may_hit_next(&self) -> bool {
+        // The target of a homing orb changes with every step.
+        if self.kind == ProjectileKind::HomingOrb {
+            return true;
+        }
+        if let ProjectileMotion::Curve(curve) = &self.motion
+            && curve.t + curve.increment >= 1.0
+        {
+            return true;
+        }
+        self.bounds().intersects(self.target, self.hit_distance)
+    }
+
     /// Advances one tick: checks for a hit, then moves.
     ///
     /// `home` is the position a `HomingOrb` returns to. Without it the orb disappears.

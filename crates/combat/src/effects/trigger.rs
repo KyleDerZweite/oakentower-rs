@@ -662,6 +662,33 @@ pub fn acts_every_turn(slug: &str) -> bool {
     )
 }
 
+/// Whether the enemy's HP is low enough for the Executioner at `source_idx` to kill it now.
+pub fn can_execute(state: &CombatState, owner: Side, source_idx: usize) -> bool {
+    let it = &state.tower(owner).items[source_idx];
+    if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
+        return false;
+    }
+    let share = by_star(it.tier, [0.15, 0.20, 0.25, 0.40]);
+    let target = state.tower(CombatState::opposing_side(owner));
+    target.health.hp > 0.0 && target.health.hp <= (target.max_hp * share).round_ties_even()
+}
+
+/// Whether the item at `source_idx`, one that [`acts_every_turn`], does nothing on its next turns
+/// unless something else happens first.
+pub fn waits_for_change(state: &CombatState, owner: Side, source_idx: usize) -> bool {
+    let it = &state.tower(owner).items[source_idx];
+    let faced =
+        || find_facing_item(state, owner, source_idx).map(|idx| &state.tower(owner).items[idx]);
+    match it.slug.as_str() {
+        "recharge_rod" => {
+            it.tier < 3 || faced().is_none_or(|item| item.charges_left == item.max_charges)
+        }
+        "diamond_axe" | "goobert" => faced().is_none_or(|item| item.casts == it.seen_casts),
+        "executioner" => !can_execute(state, owner, source_idx),
+        _ => false,
+    }
+}
+
 /// Recharge Rod star 3 sets the item it faces to its full Charges on every tick.
 pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
     let rod = &state.tower(owner).items[source_idx];
