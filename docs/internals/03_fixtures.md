@@ -21,6 +21,17 @@ recorded outcome. When bumping `GAME_VERSION` for a new game patch, remove
 outdated fixtures and replace them with newly recorded, verified fixtures for
 the new version before merging.
 
+## How fixtures are checked
+
+A fight without randomness must match the recorded result. For a random fight,
+the test simulates seeds 0, 1, 2 and so on until the recorded winner was seen
+with final HP values on both sides of the recorded ones. It fails if 10,000 seeds
+are not enough.
+
+The limit is high on purpose. Any change to the order of random draws gives each
+seed a different result, and a rare result can then need hundreds of seeds. If a
+fixture fails, look for a wrong rule instead of raising the limit.
+
 ## Accuracy across recordings
 
 The simulator tries seeds 0 through 9,999 until one reproduces the recording.

@@ -235,6 +235,12 @@ game_quirks! {
         intended: "The cooldown is halved once, like that of every other item.",
         confirmed_in: "0.6.5.6",
     }
+    SpinChangesHitDistance {
+        slug: "spin_changes_hit_distance",
+        current: "Snowflakes and Bio Bomb hit when the box around their spinning sprite touches the target, so a hit can land a frame earlier or later depending on their rotation.",
+        intended: "They hit at a fixed distance from their center.",
+        confirmed_in: "0.6.5.6",
+    }
 }
 
 impl GameQuirk {

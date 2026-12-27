@@ -1,6 +1,14 @@
 //! Projectile kind, launch speed and hit distance of each ranged item.
 
-use crate::mechanics::projectile::ProjectileKind;
+use crate::mechanics::projectile::{ProjectileKind, SpriteBBox};
+use crate::quirks::{GameQuirk, QuirkSet};
+
+/// Spinning sprite outline used for hit checks when [`GameQuirk::SpinChangesHitDistance`] is on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HitOutline {
+    pub bbox: SpriteBBox,
+    pub scale: f64,
+}
 
 /// How the projectile of an item flies.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -13,6 +21,8 @@ pub struct FlightProfile {
     /// Half the side of a square that spins in flight, in pixels. It hits when its outline comes
     /// within `hit_distance`. 0 for projectiles measured from their center.
     pub half_size: f64,
+    /// Rotated sprite box and scale used instead of `hit_distance` when the spin quirk is on.
+    pub outline: Option<HitOutline>,
 }
 
 impl FlightProfile {
@@ -23,9 +33,47 @@ impl FlightProfile {
             speed: kind.default_speed(),
             hit_distance: kind.collision_radius(),
             half_size: 0.0,
+            outline: None,
+        }
+    }
+
+    /// Active spinning outline under `quirks`, if this profile has one.
+    pub const fn active_outline(&self, quirks: QuirkSet) -> Option<HitOutline> {
+        if quirks.has(GameQuirk::SpinChangesHitDistance) {
+            self.outline
+        } else {
+            None
         }
     }
 }
+
+const SNOWFLAKES_OUTLINE: HitOutline = HitOutline {
+    bbox: SpriteBBox {
+        width: 32,
+        height: 32,
+        left: 2,
+        top: 0,
+        right: 27,
+        bottom: 30,
+        origin_x: 16,
+        origin_y: 14,
+    },
+    scale: 2.0,
+};
+
+const BIO_BOMB_OUTLINE: HitOutline = HitOutline {
+    bbox: SpriteBBox {
+        width: 96,
+        height: 96,
+        left: 0,
+        top: 0,
+        right: 95,
+        bottom: 95,
+        origin_x: 49,
+        origin_y: 52,
+    },
+    scale: 1.0,
+};
 
 /// Flight of the ranged items, calibrated with flight times measured in recorded fights.
 ///
@@ -80,10 +128,16 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         "moonveil" => 39.0,
         _ => 0.0,
     };
+    let outline = match slug {
+        "snowflakes" => Some(SNOWFLAKES_OUTLINE),
+        "bio_bomb" => Some(BIO_BOMB_OUTLINE),
+        _ => None,
+    };
     Some(FlightProfile {
         kind,
         speed,
         hit_distance,
         half_size,
+        outline,
     })
 }

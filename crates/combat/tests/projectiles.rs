@@ -1,5 +1,5 @@
 use oakentower_combat::{
-    QuirkSet,
+    GameQuirk, QuirkSet,
     mechanics::{damage::*, flight::flight_profile, projectile::*},
     status,
     timeline::tick::{Clock, Speed},
@@ -165,6 +165,15 @@ fn diagonal_motion_and_transformed_bounds() {
         origin_x: 32,
         origin_y: 12,
     };
+    // Inclusive right/bottom edges add 1 px before scaling and rotating, making this box
+    // `[-32, 32] x [-12, 12]` around its origin `(32, 12)`.
+    let unrotated = world_bounds(synthetic_bbox, arrow.position, 2.0, 2.0, 0.0);
+    assert!((unrotated.min.x - -58.0).abs() < 1e-6);
+    assert!((unrotated.min.y - -16.0).abs() < 1e-6);
+    assert!((unrotated.max.x - 70.0).abs() < 1e-6);
+    assert!((unrotated.max.y - 32.0).abs() < 1e-6);
+
+    // Along `(30, 40)` (`cos = 0.6, sin = -0.8`), half-extents are `(28.8, 32.8)`.
     let transformed = world_bounds(
         synthetic_bbox,
         arrow.position,
@@ -172,6 +181,10 @@ fn diagonal_motion_and_transformed_bounds() {
         1.0,
         arrow.direction_deg(),
     );
+    assert!((transformed.min.x - -22.8).abs() < 1e-5);
+    assert!((transformed.min.y - -24.8).abs() < 1e-5);
+    assert!((transformed.max.x - 34.8).abs() < 1e-5);
+    assert!((transformed.max.y - 40.8).abs() < 1e-5);
     assert!(arrow.arrived(transformed));
     assert!(!arrow.arrived(Bounds {
         min: Point { x: 0., y: 0. },
@@ -827,13 +840,16 @@ fn ordinary_arrow_from_destination_draw_to_hp_write() {
     assert_eq!(rng.snapshot().1, 11);
 }
 
-/// Ticks from cast to hit for every row of a column and every target height.
-fn flight_ticks(slug: &str, team: Team, slots: [u16; 3]) -> Vec<u32> {
+/// Ticks from cast to hit for each slot and every target height.
+fn flight_ticks_for_slots(slug: &str, team: Team, slots: &[u16], quirks: QuirkSet) -> Vec<u32> {
     let profile = flight_profile(slug).unwrap();
-    let clk = clock(60, Speed::Double);
+    let clk = Clock {
+        quirks,
+        ..clock(60, Speed::Double)
+    };
     let timing = FrameTiming::from_clock(clk);
     let mut ticks = Vec::new();
-    for slot in slots {
+    for &slot in slots {
         for y in 180..=575 {
             let mut rng = Well512::seeded(y);
             let target = Point {
@@ -851,6 +867,12 @@ fn flight_ticks(slug: &str, team: Team, slots: [u16; 3]) -> Vec<u32> {
                 &mut rng,
             );
             shot.hit_distance = profile.hit_distance;
+            if let Some(outline) = profile.active_outline(clk.quirks) {
+                shot.scale_x = outline.scale;
+                shot.scale_y = outline.scale;
+                shot.hit_distance = profile.kind.collision_radius();
+                shot.bbox = Some(outline.bbox);
+            }
             // The projectile only drifts on the tick of its cast.
             shot.drift();
             let mut flight = 1;
@@ -863,6 +885,31 @@ fn flight_ticks(slug: &str, team: Team, slots: [u16; 3]) -> Vec<u32> {
     }
     ticks.sort_unstable();
     ticks
+}
+
+/// Ticks from cast to hit for every row of a column and every target height.
+fn flight_ticks(slug: &str, team: Team, slots: [u16; 3]) -> Vec<u32> {
+    flight_ticks_for_slots(slug, team, &slots, QuirkSet::default())
+}
+
+#[test]
+fn spinning_outlines_reach_recorded_snowflakes_and_bio_bomb_flights() {
+    let with_quirk = QuirkSet::default();
+    let without_quirk = with_quirk.without(GameQuirk::SpinChangesHitDistance);
+
+    // Bio Bomb from Player slot 0: recorded 58 and 59 ticks.
+    let mut bio_on = flight_ticks_for_slots("bio_bomb", Team::Player, &[0], with_quirk);
+    bio_on.dedup();
+    assert_eq!(bio_on, [58, 59]);
+    let mut bio_off = flight_ticks_for_slots("bio_bomb", Team::Player, &[0], without_quirk);
+    bio_off.dedup();
+    assert_eq!(bio_off, [58]);
+
+    // Snowflakes from Enemy slot 3: recorded 56 ticks.
+    let snow_on = flight_ticks_for_slots("snowflakes", Team::Enemy, &[3], with_quirk);
+    assert!(snow_on.contains(&56), "expected 56 in {snow_on:?}");
+    let snow_off = flight_ticks_for_slots("snowflakes", Team::Enemy, &[3], without_quirk);
+    assert!(!snow_off.contains(&56), "unexpected 56 in {snow_off:?}");
 }
 
 #[test]
