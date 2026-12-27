@@ -1099,11 +1099,48 @@ fn a_projectile_of_a_multicast_beat_moves_normally_on_that_tick() {
     let shot = beat("dread");
     let moved = (shot.position.x - 165.0).hypot(shot.position.y - 237.0);
     assert!((moved - 32.32).abs() < 1e-9, "moved {moved}");
-    // A curve starts on the next tick.
-    let ProjectileMotion::Curve(curve) = beat("razorleaf").motion else {
-        panic!("razorleaf launches a curve");
-    };
-    assert_eq!(curve.t(), 0.0);
+    // A curve takes its first step at launch speed, which is twice the value per 1/120 s.
+    // Launcher's recorded extra shots land 26 ticks after their cast instead of 33.
+    for (slug, progress) in [("launcher", 0.2), ("skybolt", 0.08)] {
+        let ProjectileMotion::Curve(curve) = beat(slug).motion else {
+            panic!("{slug} launches a curve");
+        };
+        assert!(
+            (curve.t() - progress).abs() < 1e-9,
+            "{slug} at {}",
+            curve.t()
+        );
+    }
+}
+
+/// Four recorded fights have an extra shot of Moonveil that hits after 25 ticks. It starts slower
+/// than the shot of the cast itself, which already hits after 24.
+#[test]
+fn an_extra_moon_shot_hits_after_25_ticks_at_the_earliest() {
+    let stats = [("damage", 1.0), ("ranged", 1.0), ("multicast", 1.0)];
+    let mut earliest = [u32::MAX; 2];
+    for seed in 0..60 {
+        let items = vec![item("moonveil", 0, 0, 5.0, &stats)];
+        let mut engine = fight_from(items, vec![], &[], |start| {
+            start.prng.saved_seed = Observed::Observed(seed);
+        });
+        engine.config.max_ticks = 400;
+        let mut launched = std::collections::HashMap::new();
+        for event in engine.run().events {
+            match event.kind {
+                EventKind::ProjectileSpawn { projectile_id, .. } => {
+                    let shot = launched.len();
+                    launched.insert(projectile_id.into_option(), (shot, event.tick));
+                }
+                EventKind::ProjectileImpact { projectile_id, .. } => {
+                    let (shot, tick) = launched[&projectile_id.into_option()];
+                    earliest[shot] = earliest[shot].min(event.tick - tick);
+                }
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(earliest, [24, 25]);
 }
 
 #[test]
