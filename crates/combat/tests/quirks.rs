@@ -757,3 +757,53 @@ fn queen_of_hearts_star_3_gains_16() {
         assert_eq!(end.state.player.max_hp, 100_000.0 + 2.0 * max_hp);
     }
 }
+
+#[test]
+fn spin_changes_hit_distance() {
+    let quirk = GameQuirk::SpinChangesHitDistance;
+    let first_flight = |side: Side, slug: &str, slot: u16, seed: u32, on: bool| -> u32 {
+        let board = vec![item((slug, slot, 0, 1.0), &[("ranged", 1.0)])];
+        let mut fight = match side {
+            Side::Player => Fight::new(board, 1),
+            Side::Opponent => Fight::new(vec![], 1).against(board),
+            _ => unreachable!(),
+        };
+        fight.seed = seed;
+        let events = fight.events(140, quirk, on);
+        let spawn = events
+            .iter()
+            .find(|e| matches!(e.kind, EventKind::ProjectileSpawn { .. }))
+            .expect("spawn")
+            .tick;
+        let hit = events
+            .iter()
+            .find(|e| matches!(e.kind, EventKind::ProjectileImpact { .. }))
+            .expect("hit")
+            .tick;
+        hit - spawn
+    };
+
+    // Bio Bomb from Player slot 0: outline lands on 58 or 59, fixed distance always on 58.
+    let mut bio_on: Vec<u32> = (0..40)
+        .map(|s| first_flight(Side::Player, "bio_bomb", 0, s, true))
+        .collect();
+    let mut bio_off: Vec<u32> = (0..40)
+        .map(|s| first_flight(Side::Player, "bio_bomb", 0, s, false))
+        .collect();
+    bio_on.sort_unstable();
+    bio_on.dedup();
+    bio_off.sort_unstable();
+    bio_off.dedup();
+    assert_eq!(bio_on, [58, 59]);
+    assert_eq!(bio_off, [58]);
+
+    // Snowflakes from Opponent slot 3: outline reaches 56, fixed distance stops at 55.
+    let snow_on: Vec<u32> = (0..200)
+        .map(|s| first_flight(Side::Opponent, "snowflakes", 3, s, true))
+        .collect();
+    let snow_off: Vec<u32> = (0..200)
+        .map(|s| first_flight(Side::Opponent, "snowflakes", 3, s, false))
+        .collect();
+    assert!(snow_on.contains(&56), "snow_on={snow_on:?}");
+    assert!(!snow_off.contains(&56), "snow_off={snow_off:?}");
+}

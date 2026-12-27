@@ -238,3 +238,28 @@ fn a_recharge_rod_refills_the_item_it_faces_at_once() {
         }
     }
 }
+
+#[test]
+fn skipped_ticks_match_full_ticks_for_spinning_outlines() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let base = fights(&catalog, 2, 0).swap_remove(0);
+    for quirks in [
+        QuirkSet::default(),
+        QuirkSet::default().without(oakentower_combat::GameQuirk::SpinChangesHitDistance),
+    ] {
+        let config = SimConfig {
+            record_events: false,
+            quirks,
+            ..SimConfig::default()
+        };
+        for slug in ["snowflakes", "bio_bomb"] {
+            for seed in 0..20 {
+                let mut fight = base.clone();
+                fight.prng.saved_seed = Observed::Observed(seed);
+                fight.player = tower(&catalog, 1, &[slug], 0);
+                fight.opponent = tower(&catalog, 11, &[slug], 0);
+                assert_same_fight(&catalog, &fight, config, (1..=20).map(|n| n * 25));
+            }
+        }
+    }
+}
