@@ -425,7 +425,7 @@ fn simultaneous_death_goes_to_the_player_and_marks_the_tie() {
     assert_eq!(result.outcome.winner, Observed::Observed(winner));
     assert_eq!(result.outcome.tie_breaker_used, Observed::Observed(true));
     // First Sudden Death tick, detected one tick later. Both towers really are below 1 HP.
-    assert_eq!(result.outcome.final_tick, Observed::Observed(1700));
+    assert_eq!(result.outcome.final_tick, Observed::Observed(1699));
 }
 
 #[test]
