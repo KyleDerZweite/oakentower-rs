@@ -101,15 +101,12 @@ impl StackSources {
     }
 
     /// Splits `damage` by stack share.
-    pub(crate) fn split(&self, damage: f64) -> Vec<(u64, f64)> {
+    pub(crate) fn split(&self, damage: f64) -> impl Iterator<Item = (u64, f64)> {
         let total: f64 = self.stacks.iter().map(|(_, stacks)| stacks).sum();
-        if total <= 0.0 {
-            return Vec::new();
-        }
-        self.stacks
+        let stacks = if total <= 0.0 { &[] } else { &self.stacks[..] };
+        stacks
             .iter()
-            .map(|(id, stacks)| (*id, damage * stacks / total))
-            .collect()
+            .map(move |(id, stacks)| (*id, damage * stacks / total))
     }
 
     /// Shrinks every share evenly to `remaining` stacks after decay.

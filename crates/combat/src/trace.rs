@@ -41,12 +41,13 @@ impl EventRecorder {
         self.next_order
     }
 
-    /// Appends an event at `(self.current_tick, self.next_order)` and increments `order`.
+    /// Appends an event at `(self.current_tick, self.next_order)` and increments `order`. A
+    /// disabled recorder never calls `kind`.
     pub fn push(
         &mut self,
         phase: EventPhase,
         side: Side,
-        kind: EventKind,
+        kind: impl FnOnce() -> EventKind,
         before: VitalSnapshot,
         after: VitalSnapshot,
         prng_cursor: u8,
@@ -61,7 +62,7 @@ impl EventRecorder {
             order,
             phase,
             side,
-            kind,
+            kind: kind(),
             before,
             after,
             prng_cursor: Observed::Observed(prng_cursor),

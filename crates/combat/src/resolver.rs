@@ -443,17 +443,14 @@ impl CombatEngine {
             };
             for idx in 0..soc_runs {
                 let vitals = self.state.vital_snapshot();
-                let (instance_id, slug) = {
-                    let it = &self.state.tower(item_ref.side).items[item_ref.index];
-                    (it.instance_id, it.slug.clone())
-                };
+                let it = &self.state.tower(item_ref.side).items[item_ref.index];
                 let cursor = self.prng_cursor();
                 self.recorder.push(
                     EventPhase::StartOfCombat,
                     item_ref.side,
-                    EventKind::Trigger {
-                        source_instance_id: Observed::Observed(instance_id),
-                        source_slug: Observed::Observed(slug),
+                    || EventKind::Trigger {
+                        source_instance_id: Observed::Observed(it.instance_id),
+                        source_slug: Observed::Observed(it.slug.clone()),
                         multicast_index: Observed::Observed(idx as u16),
                     },
                     vitals,
@@ -553,7 +550,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "bleed".to_owned(),
@@ -580,44 +577,31 @@ impl CombatEngine {
     }
 
     /// Credits a hit to its item and the Bleed bonus to the items that applied Bleed.
-    fn credit_hit(
-        &mut self,
-        owner: Side,
-        target_side: Side,
-        source_instance_id: u64,
-        direct: f64,
-        bleed_bonus: f64,
-    ) {
+    fn credit_hit(&mut self, owner: Side, source_instance_id: u64, direct: f64, bleed_bonus: f64) {
         self.state.tower_mut(owner).damage_ledger.credit(
             source_instance_id,
             DamageChannel::Direct,
             direct,
         );
-        self.credit_status(owner, target_side, DamageChannel::Bleed, bleed_bonus);
+        self.credit_status(owner, DamageChannel::Bleed, bleed_bonus);
     }
 
-    /// Credits debuff damage on `target_side` to the items that applied the stacks.
-    fn credit_status(
-        &mut self,
-        owner: Side,
-        target_side: Side,
-        channel: DamageChannel,
-        damage: f64,
-    ) {
+    /// Credits debuff damage on the enemy of `owner` to the items that applied the stacks.
+    fn credit_status(&mut self, owner: Side, channel: DamageChannel, damage: f64) {
         if damage <= 0.0 {
             return;
         }
-        let sources = &self.state.tower(target_side).status_sources;
-        let shares = match channel {
+        let (tower, enemy) = self.state.tower_and_enemy(owner);
+        let sources = &enemy.status_sources;
+        let sources = match channel {
             DamageChannel::Direct => return,
-            DamageChannel::Bleed => sources.bleed.split(damage),
-            DamageChannel::Burn => sources.burn.split(damage),
-            DamageChannel::Poison => sources.poison.split(damage),
-            DamageChannel::Shock => sources.shock.split(damage),
+            DamageChannel::Bleed => &sources.bleed,
+            DamageChannel::Burn => &sources.burn,
+            DamageChannel::Poison => &sources.poison,
+            DamageChannel::Shock => &sources.shock,
         };
-        let ledger = &mut self.state.tower_mut(owner).damage_ledger;
-        for (instance_id, share) in shares {
-            ledger.credit(instance_id, channel, share);
+        for (instance_id, share) in sources.split(damage) {
+            tower.damage_ledger.credit(instance_id, channel, share);
         }
     }
 
@@ -671,7 +655,7 @@ impl CombatEngine {
                 enemy.active_zeus_stars(),
             );
             if let Some(res) = tick_res {
-                self.credit_status(opposing, side, DamageChannel::Burn, res.damage.requested);
+                self.credit_status(opposing, DamageChannel::Burn, res.damage.requested);
                 self.state
                     .tower_mut(side)
                     .status_sources
@@ -682,7 +666,7 @@ impl CombatEngine {
                 self.recorder.push(
                     EventPhase::StatusTick,
                     side,
-                    EventKind::StatusTick {
+                    || EventKind::StatusTick {
                         target_side: side,
                         status: "burn".to_owned(),
                         stacks: Observed::Observed(res.remaining_burn),
@@ -713,7 +697,6 @@ impl CombatEngine {
             if let Some(res) = tick_res {
                 self.credit_status(
                     CombatState::opposing_side(side),
-                    side,
                     DamageChannel::Poison,
                     res.damage.requested,
                 );
@@ -722,7 +705,7 @@ impl CombatEngine {
                 self.recorder.push(
                     EventPhase::StatusTick,
                     side,
-                    EventKind::StatusTick {
+                    || EventKind::StatusTick {
                         target_side: side,
                         status: "poison".to_owned(),
                         stacks: Observed::Observed(res.remaining_poison),
@@ -770,7 +753,7 @@ impl CombatEngine {
     ) {
         let owner = CombatState::opposing_side(side);
         let damage = event.trigger_damage_total + event.detonation_damage;
-        self.credit_status(owner, side, DamageChannel::Shock, damage);
+        self.credit_status(owner, DamageChannel::Shock, damage);
         self.state
             .tower_mut(side)
             .status_sources
@@ -902,7 +885,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::SuddenDeath,
                 Side::Environment,
-                EventKind::SuddenDeathTick {
+                || EventKind::SuddenDeathTick {
                     target_side: Side::Opponent,
                     damage: Observed::Observed(tick.damage),
                     tick_index: Observed::Observed(tick_idx),
@@ -915,7 +898,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::SuddenDeath,
                 Side::Environment,
-                EventKind::SuddenDeathTick {
+                || EventKind::SuddenDeathTick {
                     target_side: Side::Player,
                     damage: Observed::Observed(tick.damage),
                     tick_index: Observed::Observed(tick_idx),
@@ -978,7 +961,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 item_ref.side,
-                EventKind::Multicast {
+                || EventKind::Multicast {
                     source_instance_id: Observed::Observed(source_instance_id),
                     count: Observed::Observed(count),
                 },
@@ -999,33 +982,27 @@ impl CombatEngine {
 
     /// Executes one item activation cast.
     fn activate_item(&mut self, side: Side, index: usize) {
-        let (instance_id, slug, multicast_index) = {
-            let item = &mut self.state.tower_mut(side).items[index];
-            if !item.active || !item.has_charge() {
-                return;
-            }
-            if let Some(c) = item.charges_left.as_mut() {
-                *c = (*c - 1.0).max(0.0);
-            }
-            item.casts = item.casts.saturating_add(1);
-            item.totals.triggers = item.totals.triggers.saturating_add(1);
-            item.cast_queue.activating = true;
-            (
-                item.instance_id,
-                item.slug.clone(),
-                item.multicast_cast_index,
-            )
-        };
+        let item = &mut self.state.tower_mut(side).items[index];
+        if !item.active || !item.has_charge() {
+            return;
+        }
+        if let Some(c) = item.charges_left.as_mut() {
+            *c = (*c - 1.0).max(0.0);
+        }
+        item.casts = item.casts.saturating_add(1);
+        item.totals.triggers = item.totals.triggers.saturating_add(1);
+        item.cast_queue.activating = true;
 
         let vitals = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
+        let item = &self.state.tower(side).items[index];
         self.recorder.push(
             EventPhase::Trigger,
             side,
-            EventKind::Trigger {
-                source_instance_id: Observed::Observed(instance_id),
-                source_slug: Observed::Observed(slug),
-                multicast_index: Observed::Observed(multicast_index),
+            || EventKind::Trigger {
+                source_instance_id: Observed::Observed(item.instance_id),
+                source_slug: Observed::Observed(item.slug.clone()),
+                multicast_index: Observed::Observed(item.multicast_cast_index),
             },
             vitals,
             vitals,
@@ -1110,7 +1087,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Custom {
+            || EventKind::Custom {
                 name: "ability".to_owned(),
                 value: Observed::Unavailable,
                 note: source.to_owned(),
@@ -1148,7 +1125,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 owner,
-                EventKind::StatusApply {
+                || EventKind::StatusApply {
                     source_instance_id: Observed::Observed(payload.instance_id),
                     target_side: owner,
                     status: "poison".to_owned(),
@@ -1252,7 +1229,7 @@ impl CombatEngine {
             return;
         }
         apply_poison_damage(&mut tower.health, stacks);
-        self.credit_status(owner, target_side, DamageChannel::Poison, stacks);
+        self.credit_status(owner, DamageChannel::Poison, stacks);
         let phase = EventPhase::Trigger;
         self.record_status_damage(phase, target_side, "poison", stacks, stacks, before);
         self.signal(phase, owner, CombatSignal::PoisonTriggered);
@@ -1272,7 +1249,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             target_side,
-            EventKind::StatusTick {
+            || EventKind::StatusTick {
                 target_side,
                 status: status.to_owned(),
                 stacks: Observed::Observed(stacks),
@@ -1369,7 +1346,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::Trigger,
             owner,
-            EventKind::ProjectileSpawn {
+            || EventKind::ProjectileSpawn {
                 projectile_id: Observed::Observed(id),
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
@@ -1392,14 +1369,14 @@ impl CombatEngine {
         damage: f64,
     ) {
         self.count_damage(owner, source_instance_id, damage);
-        self.credit_hit(owner, target_side, source_instance_id, damage, 0.0);
+        self.credit_hit(owner, source_instance_id, damage, 0.0);
         self.deal_extra_damage(phase, owner, target_side, source_instance_id, damage);
     }
 
     /// Deals the Bleed damage of a hit once more.
     fn deal_bleed_damage(&mut self, owner: Side, target_side: Side, source: u64, damage: f64) {
         if damage > 0.0 {
-            self.credit_hit(owner, target_side, source, 0.0, damage);
+            self.credit_hit(owner, source, 0.0, damage);
             self.deal_extra_damage(EventPhase::Trigger, owner, target_side, source, damage);
         }
     }
@@ -1422,7 +1399,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::DirectDamage {
+            || EventKind::DirectDamage {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 amount: Observed::Observed(dmg_res.requested),
@@ -1448,7 +1425,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::ShieldGain {
+            || EventKind::ShieldGain {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side: owner,
                 amount: Observed::Observed(shield),
@@ -1594,7 +1571,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::Trigger,
             payload.owner,
-            EventKind::ProjectileSpawn {
+            || EventKind::ProjectileSpawn {
                 projectile_id: Observed::Observed(projectile_id),
                 source_instance_id: Observed::Observed(payload.instance_id),
                 target_side: payload.target_side,
@@ -1699,7 +1676,6 @@ impl CombatEngine {
             self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
             self.credit_hit(
                 payload.owner,
-                payload.target_side,
                 payload.instance_id,
                 eff_damage,
                 total_damage - eff_damage,
@@ -1709,7 +1685,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 payload.owner,
-                EventKind::DirectDamage {
+                || EventKind::DirectDamage {
                     source_instance_id: Observed::Observed(payload.instance_id),
                     target_side: payload.target_side,
                     amount: Observed::Observed(dmg_res.requested),
@@ -1761,7 +1737,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Heal {
+            || EventKind::Heal {
                 source_instance_id: Observed::Observed(source),
                 target_side: owner,
                 amount: Observed::Observed(ls),
@@ -1822,7 +1798,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::ProjectileStep,
             proj.owner,
-            EventKind::Custom {
+            || EventKind::Custom {
                 name: "projectile_step".to_owned(),
                 value: Observed::Observed(proj.active.position.x),
                 note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
@@ -1897,7 +1873,6 @@ impl CombatEngine {
             self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
             self.credit_hit(
                 proj.owner,
-                proj.target_side,
                 proj.source_instance_id,
                 eff_damage,
                 total_damage - eff_damage,
@@ -1917,7 +1892,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::ProjectileImpact,
             proj.target_side,
-            EventKind::ProjectileImpact {
+            || EventKind::ProjectileImpact {
                 projectile_id: Observed::Observed(proj.id),
                 source_instance_id: Observed::Observed(proj.source_instance_id),
                 target_side: proj.target_side,
@@ -1988,7 +1963,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Heal {
+            || EventKind::Heal {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side: owner,
                 amount: Observed::Observed(heal),
@@ -2063,7 +2038,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "burn".to_owned(),
@@ -2113,7 +2088,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "poison".to_owned(),
@@ -2157,7 +2132,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "shock".to_owned(),
@@ -2219,7 +2194,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::CombatEnd,
             defeated_side,
-            EventKind::Death {
+            || EventKind::Death {
                 target_side: defeated_side,
             },
             vitals,

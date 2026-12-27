@@ -152,7 +152,7 @@ pub fn build_combat_state(
     recorder.push(
         EventPhase::StartOfCombat,
         Side::Both,
-        EventKind::PrngCheckpoint {
+        || EventKind::PrngCheckpoint {
             words: Observed::Observed(words),
             cursor: Observed::Observed(cursor as u8),
         },
