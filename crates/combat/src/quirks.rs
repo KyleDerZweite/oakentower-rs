@@ -73,6 +73,12 @@ game_quirks! {
         intended: "The timer restarts before the cast, so no cast is lost.",
         confirmed_in: "0.6.5.6",
     }
+    EarlyStatusTimersHalveTwice {
+        slug: "early_status_timers_halve_twice",
+        current: "Burn, Poison and Shock timers that run before tick 2 are halved twice at 2x speed. Decay's opening Poison first deals damage after 15 ticks instead of 30. Not yet seen in a recorded fight.",
+        intended: "The first interval is as long as the later ones.",
+        confirmed_in: "0.6.5.6",
+    }
     NightquillDelayIgnores2x {
         slug: "nightquill_delay_ignores_2x",
         current: "Nightquill's Start of Combat runs 6 frames after all others at both speeds.",

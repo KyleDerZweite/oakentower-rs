@@ -267,6 +267,20 @@ fn multicast_rearms_after_cast() {
 }
 
 #[test]
+fn early_status_timers_halve_twice() {
+    let quirk = GameQuirk::EarlyStatusTimersHalveTwice;
+    let poison = |speedup, on| {
+        let decay = item(("decay", 0, 2, 0.0), &[]);
+        let tick = |kind: &EventKind| matches!(kind, EventKind::StatusTick { .. });
+        Fight::new(vec![decay], speedup).ticks(130, quirk, on, tick)[..2].to_vec()
+    };
+    // Decay applies Poison on tick 1. Only the first interval changes.
+    assert_eq!(poison(2, true), [16, 46]);
+    assert_eq!(poison(2, false), [31, 61]);
+    assert_eq!(poison(1, true), [61, 121]);
+}
+
+#[test]
 fn nightquill_delay_ignores_2x() {
     let quirk = GameQuirk::NightquillDelayIgnores2x;
     for (speedup, on, tick) in [(1, true, 7), (1, false, 7), (2, true, 7), (2, false, 4)] {
