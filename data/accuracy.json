@@ -1,14 +1,19 @@
 {
   "combat": {
     "count": 156,
-    "exact": 47,
-    "right": 155
+    "different_outcome": 48,
+    "exact": 108,
+    "mean_hp_error": 26.625,
+    "wrong_winner": 0
   },
   "first_seed": 0,
   "game_version": "v0.6.5.6",
   "oak": {
     "count": 14,
-    "exact": 6
+    "different_outcome": 2,
+    "exact": 12,
+    "mean_hp_error": 30.0,
+    "outside_tolerance": 0
   },
-  "runs": 40
+  "runs": 100
 }

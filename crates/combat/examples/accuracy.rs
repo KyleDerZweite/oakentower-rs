@@ -1,6 +1,6 @@
 //! Print aggregate results for the current catalog and its fixtures.
 use oakentower_catalog::{Catalog, TypedItemCatalog, game_version, resolve_data_dir};
-use oakentower_combat::accuracy::STOCHASTIC_SEEDS;
+use oakentower_combat::accuracy::{Reproduction, STOCHASTIC_SEEDS, reproduce};
 use oakentower_combat::{Accuracy, SimConfig};
 use oakentower_records::FightObservation;
 use serde_json::json;
@@ -17,10 +17,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let runs = NonZeroU32::new(40).unwrap();
     let mut totals = Accuracy::new(runs);
 
+    let mut published =
+        json!({"game_version":game_version(), "first_seed":0, "runs":STOCHASTIC_SEEDS});
     let mut misses = std::collections::BTreeMap::new();
     for group in ["combat", "oak"] {
-        for entry in fs::read_dir(root.join("data/fixtures").join(group))? {
-            let path = entry?.path();
+        let mut exact = 0usize;
+        let mut missed = 0usize;
+        let mut differences = Vec::new();
+        let mut paths = fs::read_dir(root.join("data/fixtures").join(group))?
+            .map(|entry| entry.map(|file| file.path()))
+            .collect::<Result<Vec<_>, _>>()?;
+        paths.sort();
+        for path in paths {
             if path.extension().is_none_or(|ext| ext != "json") {
                 continue;
             }
@@ -29,9 +37,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return Err(format!("{}: unexpected game version", path.display()).into());
             }
             if totals_only {
-                totals
-                    .observe(&observation, &catalog, SimConfig::default())
-                    .map_err(|error| format!("{}: {error}", path.display()))?;
+                if (group == "oak") != (observation.meta.encounter.as_deref() == Some("the_oak")) {
+                    return Err(format!("{}: wrong fixture group", path.display()).into());
+                }
+                match reproduce(&observation, &catalog, SimConfig::default())
+                    .map_err(|error| format!("{}: {error}", path.display()))?
+                {
+                    Reproduction::Exact { .. } => exact += 1,
+                    Reproduction::DifferentOutcome { hp_error, .. } => differences.push(hp_error),
+                    Reproduction::WrongWinner | Reproduction::OutsideTolerance { .. } => {
+                        missed += 1
+                    }
+                }
                 continue;
             }
             if let Some(sample) = totals
@@ -54,18 +71,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 );
             }
         }
+        if totals_only {
+            let different = differences.len();
+            let mean = (different > 0).then(|| differences.iter().sum::<f64>() / different as f64);
+            published[group] = json!({
+                "count": exact + different + missed,
+                "exact": exact,
+                "different_outcome": different,
+                (if group == "oak" { "outside_tolerance" } else { "wrong_winner" }): missed,
+                "mean_hp_error": mean,
+            });
+        }
     }
-    let mut report = json!({
-        "runs": runs.get(),
-        "combat": {"count": totals.duels.count, "exact": totals.duels.exact, "right": totals.right_winner},
-        "oak": {"count": totals.oak.count, "exact": totals.oak.exact},
-    });
     if totals_only {
-        report["game_version"] = json!(game_version());
-        report["first_seed"] = json!(0);
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        println!("{}", serde_json::to_string_pretty(&published)?);
     } else {
-        report["stochastic"] = json!({"runs": STOCHASTIC_SEEDS, "winner_misses": misses});
+        let report = json!({
+            "runs": runs.get(),
+            "combat": {"count": totals.duels.count, "exact": totals.duels.exact, "right": totals.right_winner},
+            "oak": {"count": totals.oak.count, "exact": totals.oak.exact},
+            "stochastic": {"runs": STOCHASTIC_SEEDS, "winner_misses": misses},
+        });
         println!("{report}");
     }
     Ok(())

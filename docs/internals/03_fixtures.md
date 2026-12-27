@@ -23,6 +23,36 @@ the new version before merging.
 
 ## Accuracy across recordings
 
+The published counts measure how many recordings the simulator can reproduce
+with seeds 0 through 99. A match on any one seed counts once, including a
+match on the first seed. This measures whether an outcome is possible in the
+sample, not how likely it is.
+
+For duels, `accuracy::reproduce` compares all observed final fields on the
+same seed, including both HP values, shields and the final tick when recorded.
+It uses the same numeric tolerance as the fixture checks (0.000001).
+
+- **Exact** means at least one seed matches all observed fields.
+- **Different outcome** means at least one seed matches the winner, but none
+  reproduces the full result. The simulator selects the seed with the smallest
+  sum of absolute HP differences across both towers. Ties favor the first seed. The mean
+  HP error covers only this group. It can be zero if only timing or shields differ.
+- **Wrong winner** means no seed matches the recorded winner.
+
+For the Oak, the simulator compares player final HP and damage dealt to the Oak.
+It divides each absolute error by the magnitude of the recorded value and ranks
+seeds by the larger relative error. Ties favor lower combined absolute error,
+then the lower seed. If the recorded value is zero, any difference above
+0.000001 exceeds the 25% threshold.
+
+- **Exact** means both values match on the same seed within 0.000001.
+- **Different outcome** means neither error exceeds 25% on the best seed,
+  but the two values never match together. The mean HP error covers this
+  group and sums absolute errors in player HP and damage per fight.
+- **Outside tolerance** means at least one error exceeds 25% on every seed.
+
+### Original 40-seed diagnostics
+
 Use `oakentower_combat::Accuracy::new` to choose the number of seeds per fight.
 Call `observe` once per recording with the catalog and simulation settings.
 A duel counts as correct if at least half the seeded replays match the recorded winner.
