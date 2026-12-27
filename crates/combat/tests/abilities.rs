@@ -1463,15 +1463,45 @@ fn a_critical_opening_of_kingslayer_uses_its_own_frozen_jaw_multipliers() {
 }
 
 #[test]
-fn extra_lifesteals_ignore_bleed() {
-    // Critical hit: 20 damage and 100 Bleed heal 60. One or five more heals of 10 follow.
-    for (star, heal) in [(0, 60.0 + 10.0), (3, 60.0 + 50.0)] {
-        let stats = [("damage", 10.0), ("crit", 100.0), ("lifesteal", 1.0)];
-        let mut engine = fight(vec![item("sanguine_blade", 0, star, 1.0, &stats)]);
+fn sanguine_blade_extra_lifesteals_include_bleed_and_stake_is_unchanged() {
+    // Recorded 0-star Sanguine Blade (15 damage, x2 crit) with Bleed on the target:
+    // (bleed, damage dealt, total owner heal across the hit and its extra Lifesteal).
+    for (bleed, damage, heal) in [
+        (2.0, 32.0, 32.0),
+        (4.0, 34.0, 34.0),
+        (6.0, 36.0, 36.0),
+        (8.0, 38.0, 38.0),
+        (20.0, 50.0, 50.0),
+    ] {
+        let stats = [("damage", 15.0), ("crit", 100.0), ("lifesteal", 1.0)];
+        let mut engine = fight(vec![item("sanguine_blade", 0, 0, 1.0, &stats)]);
         engine.state.player.health.hp = 5000.0;
-        engine.state.opponent.statuses.bleed = 100.0;
-        assert_eq!(run(engine, 60).state.player.health.hp, 5000.0 + heal);
+        engine.state.opponent.statuses.bleed = bleed;
+        let end = run(engine, 60);
+        assert_eq!(end.state.opponent.health.hp, 10_000.0 - damage);
+        assert_eq!(end.state.player.health.hp, 5000.0 + heal);
     }
+
+    // Higher star counts, Frozen Jaw, and Bleed applied by the blade itself all carry into the
+    // extra Lifesteals: 15 * 2.5 = 38 (ties to even), + 4 Bleed = 42 -> 21 per Lifesteal, x6.
+    let jaw = item("frozen_jaw", 1, 0, 0.0, &[]);
+    let stats = [
+        ("damage", 15.0),
+        ("crit", 100.0),
+        ("bleed", 4.0),
+        ("lifesteal", 1.0),
+    ];
+    let mut engine = fight(vec![item("sanguine_blade", 0, 3, 1.0, &stats), jaw]);
+    engine.state.player.health.hp = 5000.0;
+    assert_eq!(run(engine, 60).state.player.health.hp, 5000.0 + 6.0 * 21.0);
+
+    // Stake keeps its existing rule: the hit heals half of (20 + 100) = 60, while the extra
+    // Lifesteal uses 20 without Bleed = 10.
+    let stake_stats = [("damage", 10.0), ("crit", 100.0), ("lifesteal", 1.0)];
+    let mut engine = fight(vec![item("stake", 0, 2, 1.0, &stake_stats)]);
+    engine.state.player.health.hp = 5000.0;
+    engine.state.opponent.statuses.bleed = 100.0;
+    assert_eq!(run(engine, 60).state.player.health.hp, 5000.0 + 60.0 + 10.0);
 }
 
 #[test]
