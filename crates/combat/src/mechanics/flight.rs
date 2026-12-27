@@ -10,6 +10,9 @@ pub struct FlightProfile {
     pub speed: f64,
     /// Distance in pixels from the center of the projectile to its target at which it hits.
     pub hit_distance: f64,
+    /// Half the side of a square that spins in flight, in pixels. It hits when its outline comes
+    /// within `hit_distance`. 0 for projectiles measured from their center.
+    pub half_size: f64,
 }
 
 impl FlightProfile {
@@ -19,6 +22,7 @@ impl FlightProfile {
             kind,
             speed: kind.default_speed(),
             hit_distance: kind.collision_radius(),
+            half_size: 0.0,
         }
     }
 }
@@ -54,8 +58,8 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         "home_brew" => (HomeBrew, 0.012, 65.0),
         "launcher" => (ArcingArrow, 0.1, 43.0),
         "skybolt" => (Skybolt, 0.04, 58.0),
-        "lunar_codex" => (Moon, 18.0, 66.0),
-        "moonveil" => (Moon, 25.0, 71.0),
+        "lunar_codex" => (Moon, 18.0, 30.0),
+        "moonveil" => (Moon, 25.0, 30.0),
         "mythic_rod" => (BurstOrb, 22.0, 71.0),
         "rainbow_rod" => (Rainbow, 20.0, 54.0),
         "razorleaf" => (Razorleaf, 0.015, 48.0),
@@ -70,9 +74,16 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         "winters_embrace" => (Ice, 22.0, 56.0),
         _ => return None,
     };
+    // Calibrated with the recorded hits of both items.
+    let half_size = match slug {
+        "lunar_codex" => 26.0,
+        "moonveil" => 39.0,
+        _ => 0.0,
+    };
     Some(FlightProfile {
         kind,
         speed,
         hit_distance,
+        half_size,
     })
 }

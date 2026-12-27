@@ -375,6 +375,7 @@ pub(crate) fn build_item(
     let mut projectile_base_speed = 0.0;
     let mut projectile_scale = DEFAULT_RANGED_SCALE;
     let mut projectile_hit_distance = 0.0;
+    let mut projectile_half_size = 0.0;
     if is_ranged {
         let metadata = def.and_then(|d| d.projectile.as_ref());
         let calibrated = flight_profile(&snap.slug);
@@ -394,6 +395,7 @@ pub(crate) fn build_item(
             .or_else(|| metadata.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
         projectile_hit_distance = profile.hit_distance;
+        projectile_half_size = profile.half_size;
     }
 
     let base_cooldown = if snap.base_cooldown > 0.0 {
@@ -486,6 +488,7 @@ pub(crate) fn build_item(
         projectile_base_speed,
         projectile_scale,
         projectile_hit_distance,
+        projectile_half_size,
         base_cooldown,
         active_cooldown: setup.active_cooldown,
         base_damage,

@@ -835,6 +835,8 @@ pub struct ActiveProjectile {
     pub bbox: Option<SpriteBBox>,
     /// The projectile hits once its center, or its outline if it has one, is this close to the target.
     pub hit_distance: f64,
+    /// Half the side of a spinning square outline, 0 for a point.
+    pub half_size: f64,
     pub motion: ProjectileMotion,
 }
 
@@ -882,6 +884,7 @@ impl ActiveProjectile {
                     launch_timer: Some(1),
                     bbox: None,
                     hit_distance: kind.collision_radius(),
+                    half_size: 0.0,
                     motion: ProjectileMotion::Curve(curve),
                 }
             }
@@ -900,6 +903,7 @@ impl ActiveProjectile {
                     launch_timer: None,
                     bbox: None,
                     hit_distance: kind.collision_radius(),
+                    half_size: 0.0,
                     motion: ProjectileMotion::Linear {
                         slows_while_spinning: kind == ProjectileKind::SpinningBomb,
                     },
@@ -938,6 +942,7 @@ impl ActiveProjectile {
                     launch_timer: Some(1),
                     bbox: None,
                     hit_distance: kind.collision_radius(),
+                    half_size: 0.0,
                     motion: ProjectileMotion::Wave(WaveMotion {
                         base_direction: direction_deg,
                         elapsed: 0.0,
@@ -996,6 +1001,7 @@ impl ActiveProjectile {
                     launch_timer: None,
                     bbox: None,
                     hit_distance: kind.collision_radius(),
+                    half_size: 0.0,
                     motion: ProjectileMotion::Lerp(lerp_motion),
                 }
             }
@@ -1064,6 +1070,7 @@ impl ActiveProjectile {
                     launch_timer: None,
                     bbox: None,
                     hit_distance: kind.collision_radius(),
+                    half_size: 0.0,
                     motion: ProjectileMotion::DragAccel(drag_accel),
                 }
             }
@@ -1175,10 +1182,21 @@ impl ActiveProjectile {
                 self.scale_y,
                 self.draw_angle,
             ),
-            None => Bounds {
-                min: self.position,
-                max: self.position,
-            },
+            None => {
+                let (sin, cos) = self.draw_angle.to_radians().sin_cos();
+                let reach = self.half_size * (sin.abs() + cos.abs());
+                let Point { x, y } = self.position;
+                Bounds {
+                    min: Point {
+                        x: x - reach,
+                        y: y - reach,
+                    },
+                    max: Point {
+                        x: x + reach,
+                        y: y + reach,
+                    },
+                }
+            }
         }
     }
 

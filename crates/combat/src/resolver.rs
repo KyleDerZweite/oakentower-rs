@@ -57,6 +57,7 @@ struct CastPayload {
     projectile_base_speed: f64,
     projectile_scale: f64,
     projectile_hit_distance: f64,
+    projectile_half_size: f64,
     damage: f64,
     crit: f64,
     shield: f64,
@@ -942,6 +943,7 @@ impl CombatEngine {
                 projectile_base_speed: item.projectile_base_speed,
                 projectile_scale: item.projectile_scale,
                 projectile_hit_distance: item.projectile_hit_distance,
+                projectile_half_size: item.projectile_half_size,
                 damage: item.effective_damage(),
                 crit: item.effective_crit(),
                 shield: item.effective_shield(),
@@ -1463,6 +1465,7 @@ impl CombatEngine {
         };
 
         active.hit_distance = payload.projectile_hit_distance;
+        active.half_size = payload.projectile_half_size;
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
@@ -1741,11 +1744,10 @@ impl CombatEngine {
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
     ///
     /// A projectile launched during the turns of a tick drifts once at launch speed, even if its
-    /// kind would still have a turn. One launched by a timer moves normally on the same tick.
-    /// Curved projectiles never advance on their curve on the launch tick.
+    /// kind would still have a turn. One launched by a timer moves normally on the same tick, so a
+    /// curve takes its first step at launch speed.
     fn launch(&self, projectile: &mut ActiveProjectile) -> u32 {
-        let curved = projectile.kind.curve_kind().is_some();
-        if self.current_rank.is_none() && !curved {
+        if self.current_rank.is_none() {
             return self.state.tick;
         }
         projectile.drift();
