@@ -5,12 +5,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
+use oakentower_combat::accuracy::{STOCHASTIC_SEEDS, seeded_outcome};
 use oakentower_combat::{
     Accuracy, CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record,
     verify_observation,
 };
 use oakentower_records::{
-    FightObservation, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator, diff_outcome,
+    FightObservation, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
 };
 use serde_json::json;
 
@@ -199,18 +200,13 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
     let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
     // Auto-detect stochastic fights by sampling 100 fixed seeds.
-    const STOCHASTIC_SEEDS: u32 = 100;
     let mut initial = record.initial.clone();
     let mut outcomes = Vec::with_capacity(STOCHASTIC_SEEDS as usize);
     for seed in 0..STOCHASTIC_SEEDS {
-        initial.prng = PrngSnapshot {
-            saved_seed: Observed::Observed(seed),
-            ..PrngSnapshot::default()
-        };
-        let run = CombatReplaySimulator::with_catalog(catalog, sim_config)
-            .simulate(&initial)
-            .unwrap_or_else(|e| panic!("{name}: simulation setup failed (seed {seed}): {e}"));
-        outcomes.push(run.outcome);
+        outcomes.push(
+            seeded_outcome(&mut initial, catalog, sim_config, seed)
+                .unwrap_or_else(|e| panic!("{name}: {e}")),
+        );
     }
 
     let first = &outcomes[0];
@@ -392,4 +388,26 @@ fn fixture_rotation_picks_the_faced_item() {
         let other = 7 - target;
         assert!(timer(target) < timer(other), "{rotation:?}");
     }
+}
+
+#[test]
+fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
+    let catalog = load_catalog();
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures/combat/fight_118.json");
+    let fight = FightObservation::from_path(&path).unwrap();
+    let mut totals = Accuracy::new(std::num::NonZeroU32::new(40).unwrap());
+    let mut baseline = totals;
+    baseline
+        .observe(&fight, &catalog, SimConfig::default())
+        .unwrap();
+    let miss = totals
+        .observe_with_check(&fight, &catalog, SimConfig::default(), STOCHASTIC_SEEDS)
+        .unwrap()
+        .unwrap();
+    assert_eq!(totals, baseline);
+    assert_eq!(totals.right_winner, 0);
+    assert_eq!(miss.baseline_matches, 12);
+    assert_eq!(miss.first_outcome_seed, Some(65));
+    assert_eq!(miss.outcome_matches, 1);
 }
