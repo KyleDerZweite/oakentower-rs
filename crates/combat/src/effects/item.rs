@@ -207,8 +207,17 @@ pub fn apply_on_trigger_effect(
         "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
         "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
         "sanguine_blade" if crit_mult > 1.0 => {
+            let hit = scale_crit_value(damage(state), crit_mult);
+            let bleed = if hit > 0.0 {
+                state
+                    .tower(CombatState::opposing_side(owner))
+                    .statuses
+                    .bleed
+            } else {
+                0.0
+            };
             outcome.extra_lifesteals = by_star(tier, [1, 2, 3, 5]);
-            outcome.lifesteal_damage = scale_crit_value(damage(state), crit_mult);
+            outcome.lifesteal_damage = hit + bleed;
         }
         "silver_lance" => {
             let deals_15 = quirks.has(GameQuirk::SilverLanceDeals15);
