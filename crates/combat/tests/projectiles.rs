@@ -930,3 +930,25 @@ fn only_ranged_items_have_a_flight_profile() {
     assert_eq!((profile.speed, profile.hit_distance), (20.0, 48.0));
     assert_eq!(flight_profile("bone_club"), None);
 }
+
+#[test]
+fn a_projectile_follows_a_changed_direction() {
+    let clk = clock(60, Speed::Double);
+    let mut rng = Well512::seeded(3);
+    let origin = Point { x: 300.0, y: 400.0 };
+    let target = Point {
+        x: 1005.0,
+        y: 200.0,
+    };
+    let kind = ProjectileKind::Arrow;
+    let mut arrow =
+        ActiveProjectile::spawn(kind, Team::Player, origin, target, 22.0, 1.0, clk, &mut rng);
+    for direction in [arrow.direction_deg, arrow.direction_deg, 0.0, 271.5] {
+        arrow.direction_deg = direction;
+        let before = arrow.position;
+        let delta = velocity_step(direction, arrow.speed);
+        arrow.step(clk, FrameTiming::from_clock(clk), None, &mut rng);
+        assert_eq!(arrow.position.x, before.x + delta.x);
+        assert_eq!(arrow.position.y, before.y + delta.y);
+    }
+}
