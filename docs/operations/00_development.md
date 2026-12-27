@@ -32,6 +32,23 @@ Check RNG draws before changing expected damage. Re-run the
 [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
 (against [`data/fixtures/`](../../data/fixtures/)).
 
+## Fight speed
+
+After a change to `oakentower-combat` that should only affect speed, compare this
+[benchmark](../../crates/combat/examples/fight_speed.rs) before and after:
+
+```sh
+cargo run --release -p oakentower-combat --example fight_speed
+```
+
+It prints fights per second on one core and a digest of all events, tick samples and
+totals. The digest must not change. The benchmarked fights record no events and skip
+ticks on which nothing happens.
+[`quiet_ticks.rs`](../../crates/combat/tests/quiet_ticks.rs) compares their state with
+that of a fight that runs every tick. A new timer, or an ability that acts between casts,
+must also be added to
+[`timeline/quiet.rs`](../../crates/combat/src/timeline/quiet.rs) or `acts_every_turn`.
+
 ## Catalog records
 
 Edit `data.json` directly under `data/`. After catalog changes, run the

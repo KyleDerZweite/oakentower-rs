@@ -329,13 +329,12 @@ pub fn apply_start_of_combat_effect(
         }
         "kingslayer" => {
             let crit = state.tower(owner).items[source_idx].effective_crit();
-            let jaws = state.tower(owner).active_sapphire_stars();
             let mult = if draws::float_range(&mut state.rng, 0.0, 100.0) >= crit {
                 1.0
             } else if clock.quirks.has(GameQuirk::KingslayerOpeningMultiplier) {
-                opening_growth_multiplier(jaws)
+                opening_growth_multiplier(state.tower(owner).active_sapphire_stars())
             } else {
-                sapphire_crit_multiplier(jaws)
+                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
             };
             let dragons = f64::from(count_items(state, owner, |it| it.in_pack("Dragon")));
             state.tower_mut(owner).items[source_idx].base_damage += 4.0 * dragons * mult;

@@ -838,6 +838,34 @@ pub struct ActiveProjectile {
     /// Half the side of a spinning square outline, 0 for a point.
     pub half_size: f64,
     pub motion: ProjectileMotion,
+    heading: Heading,
+}
+
+/// Sine and cosine of the last direction. Most projectiles never turn.
+#[derive(Clone, Copy, Debug)]
+struct Heading {
+    direction_deg: f64,
+    unit: Point,
+}
+
+impl Heading {
+    fn new(direction_deg: f64) -> Self {
+        Self {
+            direction_deg,
+            unit: velocity_step(direction_deg, 1.0),
+        }
+    }
+
+    /// Same as [`velocity_step`].
+    fn step(&mut self, direction_deg: f64, speed: f64) -> Point {
+        if direction_deg.to_bits() != self.direction_deg.to_bits() {
+            *self = Self::new(direction_deg);
+        }
+        Point {
+            x: self.unit.x * speed,
+            y: self.unit.y * speed,
+        }
+    }
 }
 
 impl ActiveProjectile {
@@ -885,6 +913,7 @@ impl ActiveProjectile {
                     bbox: None,
                     hit_distance: kind.collision_radius(),
                     half_size: 0.0,
+                    heading: Heading::new(direction_deg),
                     motion: ProjectileMotion::Curve(curve),
                 }
             }
@@ -904,6 +933,7 @@ impl ActiveProjectile {
                     bbox: None,
                     hit_distance: kind.collision_radius(),
                     half_size: 0.0,
+                    heading: Heading::new(direction_deg),
                     motion: ProjectileMotion::Linear {
                         slows_while_spinning: kind == ProjectileKind::SpinningBomb,
                     },
@@ -943,6 +973,7 @@ impl ActiveProjectile {
                     bbox: None,
                     hit_distance: kind.collision_radius(),
                     half_size: 0.0,
+                    heading: Heading::new(direction_deg),
                     motion: ProjectileMotion::Wave(WaveMotion {
                         base_direction: direction_deg,
                         elapsed: 0.0,
@@ -1002,6 +1033,7 @@ impl ActiveProjectile {
                     bbox: None,
                     hit_distance: kind.collision_radius(),
                     half_size: 0.0,
+                    heading: Heading::new(direction_deg),
                     motion: ProjectileMotion::Lerp(lerp_motion),
                 }
             }
@@ -1071,6 +1103,7 @@ impl ActiveProjectile {
                     bbox: None,
                     hit_distance: kind.collision_radius(),
                     half_size: 0.0,
+                    heading: Heading::new(direction_deg),
                     motion: ProjectileMotion::DragAccel(drag_accel),
                 }
             }
@@ -1140,7 +1173,7 @@ impl ActiveProjectile {
 
     /// Drifts for one tick at launch speed, without curving, accelerating or hitting.
     pub fn drift(&mut self) {
-        let delta = velocity_step(self.direction_deg, self.speed);
+        let delta = self.heading.step(self.direction_deg, self.speed);
         self.position.x += delta.x;
         self.position.y += delta.y;
     }
@@ -1183,8 +1216,12 @@ impl ActiveProjectile {
                 self.draw_angle,
             ),
             None => {
-                let (sin, cos) = self.draw_angle.to_radians().sin_cos();
-                let reach = self.half_size * (sin.abs() + cos.abs());
+                let reach = if self.half_size == 0.0 {
+                    0.0
+                } else {
+                    let (sin, cos) = self.draw_angle.to_radians().sin_cos();
+                    self.half_size * (sin.abs() + cos.abs())
+                };
                 let Point { x, y } = self.position;
                 Bounds {
                     min: Point {
@@ -1221,6 +1258,20 @@ impl ActiveProjectile {
             }
             _ => (None, None),
         }
+    }
+
+    /// Whether the next [`Self::step`] could end in anything but [`StepResult::Flying`].
+    pub fn may_hit_next(&self) -> bool {
+        // The target of a homing orb changes with every step.
+        if self.kind == ProjectileKind::HomingOrb {
+            return true;
+        }
+        if let ProjectileMotion::Curve(curve) = &self.motion
+            && curve.t + curve.increment >= 1.0
+        {
+            return true;
+        }
+        self.bounds().intersects(self.target, self.hit_distance)
     }
 
     /// Advances one tick: checks for a hit, then moves.
@@ -1296,7 +1347,7 @@ impl ActiveProjectile {
                 } else if self.kind == ProjectileKind::FallingShot {
                     self.draw_angle = self.direction_deg;
                 }
-                let delta = velocity_step(self.direction_deg, self.speed);
+                let delta = self.heading.step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
                 self.position.y += delta.y;
                 StepResult::Flying
@@ -1312,7 +1363,7 @@ impl ActiveProjectile {
                 } else {
                     self.draw_angle = 0.0;
                 }
-                let delta = velocity_step(self.direction_deg, self.speed);
+                let delta = self.heading.step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
                 self.position.y += delta.y;
                 StepResult::Flying
@@ -1351,7 +1402,7 @@ impl ActiveProjectile {
                     }
                     _ => {}
                 }
-                let delta = velocity_step(self.direction_deg, self.speed);
+                let delta = self.heading.step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
                 self.position.y += delta.y;
                 StepResult::Flying
@@ -1367,7 +1418,7 @@ impl ActiveProjectile {
                     }
                     self.draw_angle += da.spin * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 }
-                let delta = velocity_step(self.direction_deg, self.speed);
+                let delta = self.heading.step(self.direction_deg, self.speed);
                 self.position.x += delta.x;
                 self.position.y += delta.y;
                 StepResult::Flying

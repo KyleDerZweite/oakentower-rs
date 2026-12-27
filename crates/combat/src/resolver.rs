@@ -5,7 +5,8 @@ use std::sync::Arc;
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::SlotKind;
 use oakentower_records::{
-    EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, VitalSnapshot,
+    EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, TickSample,
+    VitalSnapshot,
 };
 use oakentower_rng::draws;
 
@@ -16,8 +17,7 @@ use crate::effects::{
 };
 use crate::mechanics::activation::soc_execution_count;
 use crate::mechanics::cooldown::{
-    SHORT_COOLDOWN, clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown,
-    restart_cooldown_timer,
+    clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
@@ -36,6 +36,7 @@ use crate::state::{CombatProjectile, CombatState};
 use crate::status::{ShockTickResult, StatusKind, discharge_shock, status_vfx_draw};
 use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
+use crate::timeline::quiet::{skip_quiet_ticks, turn_cooldown};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 
 use crate::timeline::tick::Speed;
@@ -97,21 +98,59 @@ const fn extra_shot_offset(team: Team) -> f64 {
     }
 }
 
-/// Share of max HP at which Executioner kills the enemy.
-fn execute_threshold(star: u8) -> f64 {
-    match star {
-        0 => 0.15,
-        1 => 0.20,
-        2 => 0.25,
-        _ => 0.40,
-    }
-}
-
 const fn projectile_team(owner: Side) -> Team {
     match owner {
         Side::Opponent => Team::Enemy,
         _ => Team::Player,
     }
+}
+
+/// Bit of `kind` in a set of projectile kinds.
+const fn kind_bit(kind: ProjectileKind) -> u64 {
+    const { assert!(ProjectileKind::ALL.len() <= 64) };
+    1 << kind as u32
+}
+
+/// Recorded frame timing of `tick`, or the configured one.
+fn frame_timing(times: &[FrameTime], tick: u32, config: SimConfig) -> FrameTiming {
+    match times.binary_search_by_key(&tick, |time| time.tick) {
+        Ok(idx) => FrameTiming {
+            delta_time_us: times[idx].delta_time_us,
+        },
+        Err(_) => config.frame_timing,
+    }
+}
+
+/// Projectile kinds that take their turns one after the other.
+#[derive(Debug, Clone, Copy, Default)]
+struct KindsAhead {
+    /// Set of [`kind_bit`].
+    kinds: u64,
+    count: usize,
+}
+
+fn kinds_ahead(turns: &[Turn]) -> Vec<KindsAhead> {
+    let mut ahead = vec![KindsAhead::default(); turns.len()];
+    let mut next = KindsAhead::default();
+    for (turn, slot) in turns.iter().zip(&mut ahead).rev() {
+        next = match turn.actor {
+            TurnActor::Projectiles(kind) => KindsAhead {
+                kinds: next.kinds | kind_bit(kind),
+                count: next.count + 1,
+            },
+            _ => KindsAhead::default(),
+        };
+        *slot = next;
+    }
+    ahead
+}
+
+/// The turns of items and towers, in the same order.
+fn beat_turns(turns: &[Turn]) -> Vec<Turn> {
+    let turns = turns.iter().copied();
+    turns
+        .filter(|turn| matches!(turn.actor, TurnActor::Item(_) | TurnActor::Tower(_)))
+        .collect()
 }
 
 /// Ledger ID for stacks a tower applied to itself. No item gets credit for their damage.
@@ -126,9 +165,15 @@ pub struct CombatEngine {
     /// Recorded frame times, sorted by tick.
     frame_times: Vec<FrameTime>,
     /// Activation order. It only changes when Wild Magic replaces an item.
-    item_order: Arc<[ItemRef]>,
+    item_order: Vec<ItemRef>,
     /// Turns of a tick after the timers.
-    turns: Arc<[Turn]>,
+    turns: Vec<Turn>,
+    /// For every turn, the projectile kinds from it up to the next turn of another actor.
+    kinds_ahead: Vec<KindsAhead>,
+    /// The turns with a Multicast beat or a Shock timer: items and towers.
+    beat_turns: Vec<Turn>,
+    /// Bit set of the projectile kinds that may be in the air.
+    flying_kinds: u64,
     /// Rank of the running turn. `None` while timers run.
     current_rank: Option<u32>,
     /// HP of the player and the opponent when the result check ended the fight.
@@ -144,8 +189,8 @@ impl CombatEngine {
         config: SimConfig,
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
-        let item_order = global_item_order(&state).into();
-        let turns = build_turns(&state).into();
+        let item_order = global_item_order(&state);
+        let turns = build_turns(&state);
         let mut frame_times = initial.frame_times.clone();
         frame_times.sort_by_key(|time| time.tick);
         Ok(Self {
@@ -154,7 +199,10 @@ impl CombatEngine {
             recorder,
             frame_times,
             item_order,
+            beat_turns: beat_turns(&turns),
+            kinds_ahead: kinds_ahead(&turns),
             turns,
+            flying_kinds: 0,
             current_rank: None,
             final_hp: None,
             is_oak: initial.is_oak(),
@@ -174,11 +222,17 @@ impl CombatEngine {
     }
 
     /// Like [`Self::run`], and also returns per-source damage and permanent gains.
-    pub fn run_with_summary(self) -> (CombatResult, CombatSummary) {
-        self.run_watched(|_| {})
+    pub fn run_with_summary(mut self) -> (CombatResult, CombatSummary) {
+        if self.config.record_events {
+            return self.run_watched(|_| {});
+        }
+        self.state.tick = 0;
+        self.step_to(self.config.max_ticks);
+        self.finish(Vec::new())
     }
 
     /// Like [`Self::run_with_summary`], and shows the state after every tick, also the last one.
+    /// This is slower, because no tick is skipped.
     pub fn run_watched(
         mut self,
         mut after_tick: impl FnMut(&CombatState),
@@ -197,6 +251,10 @@ impl CombatEngine {
                 break;
             }
         }
+        self.finish(ticks)
+    }
+
+    fn finish(mut self, ticks: Vec<TickSample>) -> (CombatResult, CombatSummary) {
         let summary = self.summary();
         self.state.events = self.recorder.into_events();
         let outcome = CombatResult::final_state_from(&self.state);
@@ -212,6 +270,51 @@ impl CombatEngine {
     /// Per-source damage and permanent gains so far.
     pub fn summary(&self) -> CombatSummary {
         CombatSummary::from_state(&self.state)
+    }
+
+    /// Runs every tick after the current one up to `last`, or until combat ends. Returns `true` if
+    /// it did.
+    ///
+    /// Without recorded events, this is much faster than [`Self::step_tick`] in a loop and leaves
+    /// the same state.
+    pub fn step_to(&mut self, last: u32) -> bool {
+        while self.state.tick < last {
+            if !self.config.record_events && self.state.tick >= SPEED_SWITCH_TICK {
+                self.skip_quiet_ticks(last);
+                if self.state.tick == last {
+                    break;
+                }
+            }
+            if self.step_tick(self.state.tick + 1) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn skip_quiet_ticks(&mut self, last: u32) {
+        let single_step = self.projectile_steps() == 1;
+        let (config, frame_times) = (self.config, &self.frame_times);
+        skip_quiet_ticks(&mut self.state, last, single_step, |state| {
+            let timing = frame_timing(frame_times, state.tick, config);
+            let clock = state.clock;
+            for proj in &mut state.projectiles {
+                let rng = &mut state.rng;
+                let result = proj.active.step(clock, timing, proj.parent_pos, rng);
+                debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
+            }
+        });
+    }
+
+    /// How often a projectile moves per tick.
+    fn projectile_steps(&self) -> u32 {
+        let clock = self.state.clock;
+        let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
+        if ignores_speed || clock.speed == Speed::Normal {
+            1
+        } else {
+            2
+        }
     }
 
     /// Executes a single tick (scheduled timers, main step, end-of-tick cleanup).
@@ -251,19 +354,10 @@ impl CombatEngine {
         }
         sort_tower_items(&mut self.state.player.items);
         sort_tower_items(&mut self.state.opponent.items);
-        self.item_order = global_item_order(&self.state).into();
-        self.turns = build_turns(&self.state).into();
-    }
-
-    /// Recorded frame timing of the current tick, or the configured one.
-    fn frame_timing(&self) -> FrameTiming {
-        let times = &self.frame_times;
-        match times.binary_search_by_key(&self.state.tick, |time| time.tick) {
-            Ok(idx) => FrameTiming {
-                delta_time_us: times[idx].delta_time_us,
-            },
-            Err(_) => self.config.frame_timing,
-        }
+        self.item_order = global_item_order(&self.state);
+        self.turns = build_turns(&self.state);
+        self.beat_turns = beat_turns(&self.turns);
+        self.kinds_ahead = kinds_ahead(&self.turns);
     }
 
     fn prng_cursor(&self) -> u8 {
@@ -285,9 +379,8 @@ impl CombatEngine {
 
     /// Runs the Multicast beat of every item and the Shock timer of both towers in turn order.
     fn on_beats_and_shock(&mut self) {
-        let turns = Arc::clone(&self.turns);
-        for turn in turns.iter() {
-            match turn.actor {
+        for index in 0..self.beat_turns.len() {
+            match self.beat_turns[index].actor {
                 TurnActor::Item(item_ref) => self.on_multicast_beat(item_ref),
                 TurnActor::Tower(side) => self.on_shock_tick(side),
                 _ => {}
@@ -324,8 +417,8 @@ impl CombatEngine {
             return;
         }
         let tick = self.state.tick;
-        let order = Arc::clone(&self.item_order);
-        for &item_ref in order.iter() {
+        for order_index in 0..self.item_order.len() {
+            let item_ref = self.item_order[order_index];
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 // An item created in this pass starts its own timer on the next tick.
@@ -350,17 +443,14 @@ impl CombatEngine {
             };
             for idx in 0..soc_runs {
                 let vitals = self.state.vital_snapshot();
-                let (instance_id, slug) = {
-                    let it = &self.state.tower(item_ref.side).items[item_ref.index];
-                    (it.instance_id, it.slug.clone())
-                };
+                let it = &self.state.tower(item_ref.side).items[item_ref.index];
                 let cursor = self.prng_cursor();
                 self.recorder.push(
                     EventPhase::StartOfCombat,
                     item_ref.side,
-                    EventKind::Trigger {
-                        source_instance_id: Observed::Observed(instance_id),
-                        source_slug: Observed::Observed(slug),
+                    || EventKind::Trigger {
+                        source_instance_id: Observed::Observed(it.instance_id),
+                        source_slug: Observed::Observed(it.slug.clone()),
                         multicast_index: Observed::Observed(idx as u16),
                     },
                     vitals,
@@ -460,7 +550,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "bleed".to_owned(),
@@ -487,44 +577,31 @@ impl CombatEngine {
     }
 
     /// Credits a hit to its item and the Bleed bonus to the items that applied Bleed.
-    fn credit_hit(
-        &mut self,
-        owner: Side,
-        target_side: Side,
-        source_instance_id: u64,
-        direct: f64,
-        bleed_bonus: f64,
-    ) {
+    fn credit_hit(&mut self, owner: Side, source_instance_id: u64, direct: f64, bleed_bonus: f64) {
         self.state.tower_mut(owner).damage_ledger.credit(
             source_instance_id,
             DamageChannel::Direct,
             direct,
         );
-        self.credit_status(owner, target_side, DamageChannel::Bleed, bleed_bonus);
+        self.credit_status(owner, DamageChannel::Bleed, bleed_bonus);
     }
 
-    /// Credits debuff damage on `target_side` to the items that applied the stacks.
-    fn credit_status(
-        &mut self,
-        owner: Side,
-        target_side: Side,
-        channel: DamageChannel,
-        damage: f64,
-    ) {
+    /// Credits debuff damage on the enemy of `owner` to the items that applied the stacks.
+    fn credit_status(&mut self, owner: Side, channel: DamageChannel, damage: f64) {
         if damage <= 0.0 {
             return;
         }
-        let sources = &self.state.tower(target_side).status_sources;
-        let shares = match channel {
+        let (tower, enemy) = self.state.tower_and_enemy(owner);
+        let sources = &enemy.status_sources;
+        let sources = match channel {
             DamageChannel::Direct => return,
-            DamageChannel::Bleed => sources.bleed.split(damage),
-            DamageChannel::Burn => sources.burn.split(damage),
-            DamageChannel::Poison => sources.poison.split(damage),
-            DamageChannel::Shock => sources.shock.split(damage),
+            DamageChannel::Bleed => &sources.bleed,
+            DamageChannel::Burn => &sources.burn,
+            DamageChannel::Poison => &sources.poison,
+            DamageChannel::Shock => &sources.shock,
         };
-        let ledger = &mut self.state.tower_mut(owner).damage_ledger;
-        for (instance_id, share) in shares {
-            ledger.credit(instance_id, channel, share);
+        for (instance_id, share) in sources.split(damage) {
+            tower.damage_ledger.credit(instance_id, channel, share);
         }
     }
 
@@ -568,20 +645,17 @@ impl CombatEngine {
         let clock = self.state.clock;
         for side in [Side::Opponent, Side::Player] {
             let opposing = CombatState::opposing_side(side);
-            let zeus_stars = self.state.tower(opposing).active_zeus_stars();
             let before = self.state.vital_snapshot();
-            let tick_res = {
-                let tower = self.state.tower_mut(side);
-                tower.status_timers.tick_burn(
-                    &mut tower.statuses,
-                    &mut tower.health,
-                    tower.frozen,
-                    clock,
-                    zeus_stars,
-                )
-            };
+            let (tower, enemy) = self.state.tower_and_enemy(side);
+            let tick_res = tower.status_timers.tick_burn(
+                &mut tower.statuses,
+                &mut tower.health,
+                tower.frozen,
+                clock,
+                enemy.active_zeus_stars(),
+            );
             if let Some(res) = tick_res {
-                self.credit_status(opposing, side, DamageChannel::Burn, res.damage.requested);
+                self.credit_status(opposing, DamageChannel::Burn, res.damage.requested);
                 self.state
                     .tower_mut(side)
                     .status_sources
@@ -592,7 +666,7 @@ impl CombatEngine {
                 self.recorder.push(
                     EventPhase::StatusTick,
                     side,
-                    EventKind::StatusTick {
+                    || EventKind::StatusTick {
                         target_side: side,
                         status: "burn".to_owned(),
                         stacks: Observed::Observed(res.remaining_burn),
@@ -623,7 +697,6 @@ impl CombatEngine {
             if let Some(res) = tick_res {
                 self.credit_status(
                     CombatState::opposing_side(side),
-                    side,
                     DamageChannel::Poison,
                     res.damage.requested,
                 );
@@ -632,7 +705,7 @@ impl CombatEngine {
                 self.recorder.push(
                     EventPhase::StatusTick,
                     side,
-                    EventKind::StatusTick {
+                    || EventKind::StatusTick {
                         target_side: side,
                         status: "poison".to_owned(),
                         stacks: Observed::Observed(res.remaining_poison),
@@ -654,10 +727,8 @@ impl CombatEngine {
     /// Shock status timer of one tower, skipping when frozen.
     fn on_shock_tick(&mut self, side: Side) {
         let clock = self.state.clock;
-        let opposing = CombatState::opposing_side(side);
-        let zeus_stars = self.state.tower(opposing).active_zeus_stars();
         let before = self.state.vital_snapshot();
-        let tower = self.state.tower_mut(side);
+        let (tower, enemy) = self.state.tower_and_enemy(side);
         let shock_dmg = tower.shock_damage;
         let tick_res = tower.status_timers.tick_shock(
             &mut tower.statuses,
@@ -665,7 +736,7 @@ impl CombatEngine {
             shock_dmg,
             tower.frozen,
             clock,
-            zeus_stars,
+            enemy.active_zeus_stars(),
         );
         if let Some(res) = tick_res {
             self.report_shock(EventPhase::StatusTick, side, res, before);
@@ -682,7 +753,7 @@ impl CombatEngine {
     ) {
         let owner = CombatState::opposing_side(side);
         let damage = event.trigger_damage_total + event.detonation_damage;
-        self.credit_status(owner, side, DamageChannel::Shock, damage);
+        self.credit_status(owner, DamageChannel::Shock, damage);
         self.state
             .tower_mut(side)
             .status_sources
@@ -711,8 +782,18 @@ impl CombatEngine {
 
     /// Gives every item, projectile and step of the fight its turn.
     fn run_main_step(&mut self) {
-        let turns = Arc::clone(&self.turns);
-        for turn in turns.iter() {
+        let projectiles = self.state.projectiles.iter();
+        self.flying_kinds = projectiles.fold(0, |kinds, proj| kinds | kind_bit(proj.active.kind));
+        let mut next = 0;
+        while next < self.turns.len() {
+            // Most kinds are not in the air on most ticks.
+            let ahead = self.kinds_ahead[next];
+            if ahead.count > 0 && self.flying_kinds & ahead.kinds == 0 {
+                next += ahead.count;
+                continue;
+            }
+            let turn = self.turns[next];
+            next += 1;
             // After the result check, only projectiles still act on that tick.
             if !self.state.in_combat && !matches!(turn.actor, TurnActor::Projectiles(_)) {
                 continue;
@@ -804,7 +885,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::SuddenDeath,
                 Side::Environment,
-                EventKind::SuddenDeathTick {
+                || EventKind::SuddenDeathTick {
                     target_side: Side::Opponent,
                     damage: Observed::Observed(tick.damage),
                     tick_index: Observed::Observed(tick_idx),
@@ -817,7 +898,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::SuddenDeath,
                 Side::Environment,
-                EventKind::SuddenDeathTick {
+                || EventKind::SuddenDeathTick {
                     target_side: Side::Player,
                     damage: Observed::Observed(tick.damage),
                     tick_index: Observed::Observed(tick_idx),
@@ -832,9 +913,11 @@ impl CombatEngine {
     /// Casts an item whose cooldown has run out.
     fn step_item(&mut self, item_ref: ItemRef) {
         let clock = self.state.clock;
-        self.step_executioner(item_ref);
-        crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
-        crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        if self.state.tower(item_ref.side).items[item_ref.index].acts_every_turn {
+            self.step_executioner(item_ref);
+            crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
+            crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        }
         let (should_fire_now, multicast_event) = {
             let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
             if !item.active {
@@ -847,11 +930,7 @@ impl CombatEngine {
             item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
             // The minimum only takes effect after a restart on this turn.
             let restart_length = item.active_cooldown;
-            item.active_cooldown = if item.keeps_short_cooldown {
-                SHORT_COOLDOWN / clock.speedup()
-            } else {
-                clamp_active_cooldown(item.active_cooldown, clock.speed, false)
-            };
+            item.active_cooldown = turn_cooldown(item, clock);
             // An item without Charges stays at its full cooldown, so a refill starts a new one.
             if !item.has_charge() {
                 item.hold_cooldown(clock);
@@ -882,7 +961,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 item_ref.side,
-                EventKind::Multicast {
+                || EventKind::Multicast {
                     source_instance_id: Observed::Observed(source_instance_id),
                     count: Observed::Observed(count),
                 },
@@ -903,33 +982,27 @@ impl CombatEngine {
 
     /// Executes one item activation cast.
     fn activate_item(&mut self, side: Side, index: usize) {
-        let (instance_id, slug, multicast_index) = {
-            let item = &mut self.state.tower_mut(side).items[index];
-            if !item.active || !item.has_charge() {
-                return;
-            }
-            if let Some(c) = item.charges_left.as_mut() {
-                *c = (*c - 1.0).max(0.0);
-            }
-            item.casts = item.casts.saturating_add(1);
-            item.totals.triggers = item.totals.triggers.saturating_add(1);
-            item.cast_queue.activating = true;
-            (
-                item.instance_id,
-                item.slug.clone(),
-                item.multicast_cast_index,
-            )
-        };
+        let item = &mut self.state.tower_mut(side).items[index];
+        if !item.active || !item.has_charge() {
+            return;
+        }
+        if let Some(c) = item.charges_left.as_mut() {
+            *c = (*c - 1.0).max(0.0);
+        }
+        item.casts = item.casts.saturating_add(1);
+        item.totals.triggers = item.totals.triggers.saturating_add(1);
+        item.cast_queue.activating = true;
 
         let vitals = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
+        let item = &self.state.tower(side).items[index];
         self.recorder.push(
             EventPhase::Trigger,
             side,
-            EventKind::Trigger {
-                source_instance_id: Observed::Observed(instance_id),
-                source_slug: Observed::Observed(slug),
-                multicast_index: Observed::Observed(multicast_index),
+            || EventKind::Trigger {
+                source_instance_id: Observed::Observed(item.instance_id),
+                source_slug: Observed::Observed(item.slug.clone()),
+                multicast_index: Observed::Observed(item.multicast_cast_index),
             },
             vitals,
             vitals,
@@ -1014,7 +1087,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Custom {
+            || EventKind::Custom {
                 name: "ability".to_owned(),
                 value: Observed::Unavailable,
                 note: source.to_owned(),
@@ -1052,7 +1125,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 owner,
-                EventKind::StatusApply {
+                || EventKind::StatusApply {
                     source_instance_id: Observed::Observed(payload.instance_id),
                     target_side: owner,
                     status: "poison".to_owned(),
@@ -1119,7 +1192,7 @@ impl CombatEngine {
     /// If the enemy has more stacks than that, the regular Shock timer starts again. Otherwise the
     /// events stop once their number reaches the stacks that are left: 4 stacks allow 2 of 4 events.
     /// Hits without such events leave the timer alone.
-    fn discharge_after_hit(&mut self, owner: Side, target_side: Side, limit: u32) {
+    fn discharge_after_hit(&mut self, target_side: Side, limit: u32) {
         if limit == 0 {
             return;
         }
@@ -1131,14 +1204,13 @@ impl CombatEngine {
             if stacks < 1.0 || (!enough && f64::from(event) >= stacks) {
                 break;
             }
-            let zeus_stars = self.state.tower(owner).active_zeus_stars();
             let before = self.state.vital_snapshot();
-            let tower = self.state.tower_mut(target_side);
+            let (tower, enemy) = self.state.tower_and_enemy(target_side);
             let result = discharge_shock(
                 &mut tower.statuses,
                 &mut tower.health,
                 tower.shock_damage,
-                zeus_stars,
+                enemy.active_zeus_stars(),
             );
             self.report_shock(EventPhase::ProjectileImpact, target_side, result, before);
         }
@@ -1157,7 +1229,7 @@ impl CombatEngine {
             return;
         }
         apply_poison_damage(&mut tower.health, stacks);
-        self.credit_status(owner, target_side, DamageChannel::Poison, stacks);
+        self.credit_status(owner, DamageChannel::Poison, stacks);
         let phase = EventPhase::Trigger;
         self.record_status_damage(phase, target_side, "poison", stacks, stacks, before);
         self.signal(phase, owner, CombatSignal::PoisonTriggered);
@@ -1177,7 +1249,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             target_side,
-            EventKind::StatusTick {
+            || EventKind::StatusTick {
                 target_side,
                 status: status.to_owned(),
                 stacks: Observed::Observed(stacks),
@@ -1250,6 +1322,7 @@ impl CombatEngine {
         let id = self.state.next_projectile_id;
         self.state.next_projectile_id = id.saturating_add(1);
         let target_side = CombatState::opposing_side(owner);
+        self.flying_kinds |= kind_bit(active.kind);
         self.state.projectiles.push(CombatProjectile {
             id,
             source_instance_id,
@@ -1273,7 +1346,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::Trigger,
             owner,
-            EventKind::ProjectileSpawn {
+            || EventKind::ProjectileSpawn {
                 projectile_id: Observed::Observed(id),
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
@@ -1296,14 +1369,14 @@ impl CombatEngine {
         damage: f64,
     ) {
         self.count_damage(owner, source_instance_id, damage);
-        self.credit_hit(owner, target_side, source_instance_id, damage, 0.0);
+        self.credit_hit(owner, source_instance_id, damage, 0.0);
         self.deal_extra_damage(phase, owner, target_side, source_instance_id, damage);
     }
 
     /// Deals the Bleed damage of a hit once more.
     fn deal_bleed_damage(&mut self, owner: Side, target_side: Side, source: u64, damage: f64) {
         if damage > 0.0 {
-            self.credit_hit(owner, target_side, source, 0.0, damage);
+            self.credit_hit(owner, source, 0.0, damage);
             self.deal_extra_damage(EventPhase::Trigger, owner, target_side, source, damage);
         }
     }
@@ -1326,7 +1399,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::DirectDamage {
+            || EventKind::DirectDamage {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 amount: Observed::Observed(dmg_res.requested),
@@ -1352,7 +1425,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::ShieldGain {
+            || EventKind::ShieldGain {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side: owner,
                 amount: Observed::Observed(shield),
@@ -1366,23 +1439,16 @@ impl CombatEngine {
     /// Executioner kills an enemy tower whose HP fell to its threshold, once per fight.
     fn step_executioner(&mut self, item_ref: ItemRef) {
         let owner = item_ref.side;
-        let it = &self.state.tower(owner).items[item_ref.index];
-        if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
+        if !crate::effects::can_execute(&self.state, owner, item_ref.index) {
             return;
         }
-        let threshold = execute_threshold(it.tier);
         let before = self.state.vital_snapshot();
         let target = self.state.tower_mut(CombatState::opposing_side(owner));
-        if target.health.hp > 0.0
-            && target.health.hp <= (target.max_hp * threshold).round_ties_even()
-        {
-            let executed = target.health.hp;
-            target.health.hp = 0.0;
-            let it = &mut self.state.tower_mut(owner).items[item_ref.index];
-            it.trigger_count = 1;
-            it.totals.damage += executed;
-            self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
-        }
+        let executed = std::mem::take(&mut target.health.hp);
+        let it = &mut self.state.tower_mut(owner).items[item_ref.index];
+        it.trigger_count = 1;
+        it.totals.damage += executed;
+        self.record_vital_change(EventPhase::Trigger, owner, "executioner", before);
     }
 
     /// Shield of a cast. It can only Crit with the Turtle perk.
@@ -1480,6 +1546,7 @@ impl CombatEngine {
         let projectile_id = self.state.next_projectile_id;
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
 
+        self.flying_kinds |= kind_bit(active.kind);
         self.state.projectiles.push(CombatProjectile {
             id: projectile_id,
             source_instance_id: payload.instance_id,
@@ -1504,7 +1571,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::Trigger,
             payload.owner,
-            EventKind::ProjectileSpawn {
+            || EventKind::ProjectileSpawn {
                 projectile_id: Observed::Observed(projectile_id),
                 source_instance_id: Observed::Observed(payload.instance_id),
                 target_side: payload.target_side,
@@ -1609,7 +1676,6 @@ impl CombatEngine {
             self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
             self.credit_hit(
                 payload.owner,
-                payload.target_side,
                 payload.instance_id,
                 eff_damage,
                 total_damage - eff_damage,
@@ -1619,7 +1685,7 @@ impl CombatEngine {
             self.recorder.push(
                 EventPhase::Trigger,
                 payload.owner,
-                EventKind::DirectDamage {
+                || EventKind::DirectDamage {
                     source_instance_id: Observed::Observed(payload.instance_id),
                     target_side: payload.target_side,
                     amount: Observed::Observed(dmg_res.requested),
@@ -1671,7 +1737,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Heal {
+            || EventKind::Heal {
                 source_instance_id: Observed::Observed(source),
                 target_side: owner,
                 amount: Observed::Observed(ls),
@@ -1685,23 +1751,16 @@ impl CombatEngine {
 
     /// Moves all projectiles of one kind and resolves their hits.
     fn step_projectiles(&mut self, kind: ProjectileKind) {
-        if !self.state.projectiles.iter().any(|p| p.active.kind == kind) {
-            return;
-        }
         let clock = self.state.clock;
-        let timing = self.frame_timing();
-        let ignores_speed = clock.quirks.has(GameQuirk::ProjectileSpeedIgnores2x);
-        let steps = if ignores_speed || clock.speed == Speed::Normal {
-            1
-        } else {
-            2
-        };
-        let projectiles = std::mem::take(&mut self.state.projectiles);
-        let mut survivors = Vec::with_capacity(projectiles.len());
-
-        for mut proj in projectiles {
+        let timing = frame_timing(&self.frame_times, self.state.tick, self.config);
+        let steps = self.projectile_steps();
+        let mut index = 0;
+        // Projectiles launched by the hits go to the end of the list and wait for the next tick.
+        let mut end = self.state.projectiles.len();
+        while index < end {
+            let proj = &mut self.state.projectiles[index];
             if proj.active.kind != kind || proj.first_step > self.state.tick {
-                survivors.push(proj);
+                index += 1;
                 continue;
             }
             let mut result = StepResult::Flying;
@@ -1713,41 +1772,41 @@ impl CombatEngine {
                     break;
                 }
             }
-            match result {
-                StepResult::Flying => {
-                    if self.config.emit_projectile_steps {
-                        let vitals = self.state.vital_snapshot();
-                        let cursor = self.prng_cursor();
-                        self.recorder.push(
-                            EventPhase::ProjectileStep,
-                            proj.owner,
-                            EventKind::Custom {
-                                name: "projectile_step".to_owned(),
-                                value: Observed::Observed(proj.active.position.x),
-                                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
-                            },
-                            vitals,
-                            vitals,
-                            cursor,
-                        );
-                    }
-                    survivors.push(proj);
+            if result == StepResult::Flying {
+                if self.config.emit_projectile_steps {
+                    self.record_projectile_step(index);
                 }
-                StepResult::Impact {
-                    deals_impact_damage,
-                    ..
-                } => {
-                    if deals_impact_damage {
-                        self.resolve_projectile_impact(&proj);
-                    }
-                }
-                StepResult::RemovedWithoutImpact => {}
+                index += 1;
+                continue;
+            }
+            let proj = self.state.projectiles.remove(index);
+            end -= 1;
+            if let StepResult::Impact {
+                deals_impact_damage: true,
+                ..
+            } = result
+            {
+                self.resolve_projectile_impact(&proj);
             }
         }
+    }
 
-        // Keep projectiles launched by the hits.
-        survivors.append(&mut self.state.projectiles);
-        self.state.projectiles = survivors;
+    fn record_projectile_step(&mut self, index: usize) {
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        let proj = &self.state.projectiles[index];
+        self.recorder.push(
+            EventPhase::ProjectileStep,
+            proj.owner,
+            || EventKind::Custom {
+                name: "projectile_step".to_owned(),
+                value: Observed::Observed(proj.active.position.x),
+                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
     }
 
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
@@ -1814,7 +1873,6 @@ impl CombatEngine {
             self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
             self.credit_hit(
                 proj.owner,
-                proj.target_side,
                 proj.source_instance_id,
                 eff_damage,
                 total_damage - eff_damage,
@@ -1834,7 +1892,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::ProjectileImpact,
             proj.target_side,
-            EventKind::ProjectileImpact {
+            || EventKind::ProjectileImpact {
                 projectile_id: Observed::Observed(proj.id),
                 source_instance_id: Observed::Observed(proj.source_instance_id),
                 target_side: proj.target_side,
@@ -1862,7 +1920,7 @@ impl CombatEngine {
                     .find(|it| it.instance_id == source)
                     .map_or(0, |it| shock_events_on_hit(&it.slug, it.tier))
             };
-            self.discharge_after_hit(owner, proj.target_side, events);
+            self.discharge_after_hit(proj.target_side, events);
         }
     }
 
@@ -1905,7 +1963,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::Heal {
+            || EventKind::Heal {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side: owner,
                 amount: Observed::Observed(heal),
@@ -1940,7 +1998,8 @@ impl CombatEngine {
         } else {
             owner
         };
-        let zeus_stars = self.state.tower(staff_side).active_zeus_stars();
+        // The target can be the tower with the Staffs.
+        let zeus_stars: Vec<u8> = self.state.tower(staff_side).active_zeus_stars().collect();
         let extra_burn: f64 = self
             .state
             .tower(owner)
@@ -1979,7 +2038,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "burn".to_owned(),
@@ -2029,7 +2088,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "poison".to_owned(),
@@ -2073,7 +2132,7 @@ impl CombatEngine {
         self.recorder.push(
             phase,
             owner,
-            EventKind::StatusApply {
+            || EventKind::StatusApply {
                 source_instance_id: Observed::Observed(source_instance_id),
                 target_side,
                 status: "shock".to_owned(),
@@ -2135,7 +2194,7 @@ impl CombatEngine {
         self.recorder.push(
             EventPhase::CombatEnd,
             defeated_side,
-            EventKind::Death {
+            || EventKind::Death {
                 target_side: defeated_side,
             },
             vitals,

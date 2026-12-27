@@ -101,6 +101,17 @@ impl CombatState {
         }
     }
 
+    /// The tower of `side` and its enemy.
+    pub(crate) fn tower_and_enemy(
+        &mut self,
+        side: Side,
+    ) -> (&mut TowerCombatState, &mut TowerCombatState) {
+        match side {
+            Side::Opponent => (&mut self.opponent, &mut self.player),
+            _ => (&mut self.player, &mut self.opponent),
+        }
+    }
+
     /// Returns the opposing combatant [`Side`] for `Player` / `Opponent`.
     pub const fn opposing_side(side: Side) -> Side {
         match side {
