@@ -264,7 +264,8 @@ impl CombatEngine {
             events: self.state.events,
             ticks,
             outcome,
-            random: self.state.rng,
+            first_decision: self.state.rng.first,
+            random: self.state.rng.into_stream(),
         };
         (result, summary)
     }
@@ -298,6 +299,7 @@ impl CombatEngine {
         let single_step = self.projectile_steps() == 1;
         let (config, frame_times) = (self.config, &self.frame_times);
         skip_quiet_ticks(&mut self.state, last, single_step, |state| {
+            state.rng.tick = state.tick;
             let timing = frame_timing(frame_times, state.tick, config);
             let clock = state.clock;
             for proj in &mut state.projectiles {
@@ -306,6 +308,7 @@ impl CombatEngine {
                 debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
             }
         });
+        self.state.rng.tick = self.state.tick;
     }
 
     /// How often a projectile moves per tick.
@@ -323,6 +326,7 @@ impl CombatEngine {
     /// Returns `true` if combat terminated during cleanup.
     pub fn step_tick(&mut self, tick: u32) -> bool {
         self.state.tick = tick;
+        self.state.rng.tick = tick;
         self.recorder.set_tick(tick);
         self.state.order = self.recorder.next_order();
         self.sort_new_items();
@@ -1295,7 +1299,11 @@ impl CombatEngine {
         let team = projectile_team(owner);
         let target = Point {
             x: orb_target_x(team),
-            y: draw_projectile_y_target(&mut self.state.rng) as f64,
+            y: draw_projectile_y_target(
+                self.state
+                    .rng
+                    .decision(crate::state::random::Cause::Projectile),
+            ) as f64,
         };
         let kind = ProjectileKind::GlowingOrb;
         let mut orb = ActiveProjectile::spawn(
@@ -1487,14 +1495,14 @@ impl CombatEngine {
         let clock = self.state.clock;
 
         // Early target Y-coordinate draw during ranged item activation
-        let _yy = draw_projectile_y_target(&mut self.state.rng);
+        let _yy = draw_projectile_y_target(self.state.rng.cosmetic());
 
         if self.config.model_extra_activation_rng {
-            let _ = draws::single_word_below(&mut self.state.rng, 3);
+            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
         }
 
         // Cast-time crit roll (projectile impact rolls its own independent crit)
-        let spawn_crit = crit_roll(&mut self.state.rng, payload.crit);
+        let spawn_crit = crit_roll(self.state.rng.crit(payload.crit), payload.crit);
         if spawn_crit.is_crit {
             self.respond_to_crit(payload.owner, payload.instance_id);
             // The projectile already carries damage gained from this Crit.
@@ -1502,7 +1510,11 @@ impl CombatEngine {
         }
 
         let team = projectile_team(payload.owner);
-        let target_y = draw_projectile_y_target(&mut self.state.rng) as f64;
+        let target_y = draw_projectile_y_target(
+            self.state
+                .rng
+                .decision(crate::state::random::Cause::Projectile),
+        ) as f64;
         let item = &mut self.state.tower_mut(payload.owner).items[index];
         let shots_before = f64::from(item.shots_since_turn);
         item.shots_since_turn += 1;
@@ -1630,16 +1642,16 @@ impl CombatEngine {
     /// Resolves the hit of one cast and returns its Crit multiplier.
     fn execute_melee_cast(&mut self, payload: &CastPayload) -> f64 {
         if self.config.model_extra_activation_rng {
-            let _ = draws::single_word_below(&mut self.state.rng, 3);
+            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
         }
 
-        let crit = crit_roll(&mut self.state.rng, payload.crit);
+        let crit = crit_roll(self.state.rng.crit(payload.crit), payload.crit);
         if crit.is_crit {
             self.respond_to_crit(payload.owner, payload.instance_id);
         }
         let mult = if crit.is_crit {
             if self.config.model_vfx_rng {
-                let _ = crit_vfx_rng_burn(&mut self.state.rng);
+                let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
             let stars = self.state.tower(payload.owner).active_sapphire_stars();
             sapphire_crit_multiplier(stars)
@@ -1834,13 +1846,13 @@ impl CombatEngine {
             .quirks
             .has(GameQuirk::RangedCastRollsTwoCrits);
         let is_crit = if rolls_again {
-            crit_roll(&mut self.state.rng, proj.crit_percent).is_crit
+            crit_roll(self.state.rng.crit(proj.crit_percent), proj.crit_percent).is_crit
         } else {
             proj.cast_is_crit
         };
         let mult = if is_crit {
             if self.config.model_vfx_rng {
-                let _ = crit_vfx_rng_burn(&mut self.state.rng);
+                let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
             let stars = self.state.tower(proj.owner).active_sapphire_stars();
             sapphire_crit_multiplier(stars)
@@ -2035,7 +2047,7 @@ impl CombatEngine {
             }
         }
         if self.config.model_vfx_rng {
-            let _ = status_vfx_draw(&mut self.state.rng);
+            let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -2085,7 +2097,7 @@ impl CombatEngine {
             target.status_sources.poison.add(source_instance_id, poison);
         }
         if self.config.model_vfx_rng {
-            let _ = status_vfx_draw(&mut self.state.rng);
+            let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -2129,7 +2141,7 @@ impl CombatEngine {
             target.status_sources.shock.add(source_instance_id, shock);
         }
         if self.config.model_vfx_rng {
-            let _ = status_vfx_draw(&mut self.state.rng);
+            let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();

@@ -91,7 +91,7 @@ pub(super) fn transform_faced_item(state: &mut CombatState, owner: Side, source_
     let Some(target_idx) = find_facing_item(state, owner, source_idx) else {
         return;
     };
-    let Some(def) = pools.draw(&mut state.rng) else {
+    let Some(def) = pools.draw(state.rng.decision(crate::state::random::Cause::Effect)) else {
         return;
     };
     let clock = state.clock;

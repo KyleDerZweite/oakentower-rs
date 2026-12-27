@@ -126,7 +126,11 @@ pub fn apply_on_trigger_effect(
         "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
         "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
         "amethyst_bow" if tier >= 2 => {
-            let roll = draws::int_range(&mut state.rng, 1, 10);
+            let roll = draws::int_range(
+                state.rng.decision(crate::state::random::Cause::Effect),
+                1,
+                10,
+            );
             outcome.bleed = if roll == 10 { 12.0 } else { 0.0 };
         }
         "arcane_cleaver" => {

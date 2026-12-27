@@ -94,6 +94,13 @@ pub fn simulate_seeds(
         for (list, value) in samples.iter_mut().zip(values) {
             list.push(value);
         }
+        if offset == 0 && result.first_decision.is_none() {
+            // Preserve the original summation order and sample count.
+            for list in &mut samples {
+                list.resize(fights as usize, list[0]);
+            }
+            break;
+        }
     }
     let [
         player_win_rate,

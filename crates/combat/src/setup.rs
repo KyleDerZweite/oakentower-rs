@@ -113,7 +113,7 @@ pub fn build_combat_state(
 
     let mut state = CombatState {
         clock,
-        rng,
+        rng: rng.into(),
         tick: 0,
         order: 0,
         result_check_delay: opening_result_guard_frames(clock),

@@ -34,6 +34,41 @@ fixture fails, look for a wrong rule instead of raising the limit.
 
 ## Accuracy across recordings
 
+The simulator tries seeds 0 through 9,999 until one reproduces the recording.
+Each recording counts once. An exact match shows the recorded outcome can
+occur in this sample. It says nothing about how often it occurs.
+
+Combat tracks the first draw that might affect gameplay, including during
+setup. Forced choices and cosmetic effects still consume their random draws.
+If no decision depends on a draw, one replay suffices (deterministic).
+The stochastic group includes every other fight, even when all tested seeds
+agree. Unclassified draws always prevent reuse. Only combat results and
+summaries can be reused. A continuing run needs its own final random state.
+
+A duel earns 100 points if one seed matches all observed final fields,
+including the winner, HP, shields and final tick when recorded. Against the
+Oak only player final HP and damage dealt must match. Numeric comparisons
+allow a difference of 0.000001. A duel earns zero if no seed gets the winner.
+
+For partial matches, compare both final HP values (Oak damage is negative HP).
+Divide each absolute difference by the magnitude of the recorded value.
+A difference above the numeric tolerance from zero has infinite relative error.
+Choose the seed with the smallest maximum relative error among eligible seeds.
+Ties favor lower combined absolute error, then the lower seed.
+
+| Larger error | Points |
+| --- | ---: |
+| Below 5%, including identical HP with a different end tick or shield | 75 |
+| At least 5% and below 50% | 50 |
+| At least 50% | 25 |
+
+The file publishes the points per band in `weights` and groups counts and
+points by encounter and randomness. Sum points
+and divide by the number of fights for the average score out of 100.
+Report the exact count separately.
+
+### Original 40-seed diagnostics
+
 Use `oakentower_combat::Accuracy::new` to choose the number of seeds per fight.
 Call `observe` once per recording with the catalog and simulation settings.
 A duel counts as correct if at least half the seeded replays match the recorded winner.
@@ -45,6 +80,26 @@ Run the example to print JSON totals for both fixture directories using seeds 0 
 ```sh
 cargo run --locked -p oakentower-combat --example accuracy
 ```
+
+For duels below the winner threshold, the example also checks seeds 0 through 99
+and lists the results by filename. These extra seeds never change the totals.
+
+### Refresh the published totals
+
+After changing fixtures, combat rules or catalog data, run this from the repository root.
+
+```sh
+OAKEN_DATA_DIR="$PWD" cargo run --locked --release -p oakentower-combat --example accuracy -- --totals > accuracy.new.json && mv accuracy.new.json data/accuracy.json
+```
+
+Review and commit any change to [`data/accuracy.json`](../../data/accuracy.json) with the
+inputs that produced it. The file contains the game version, first seed, replay
+limit and aggregate totals. It omits per-fight diagnostics. Consumers can read
+the file from the same commit they use for the simulator and catalog.
+
+CI on Linux x86-64 regenerates the file and compares it byte for byte.
+A decrease in accuracy alone does not fail this check. These counts describe
+the recorded fixtures. They do not measure performance on unseen fights.
 
 ## The Oak
 

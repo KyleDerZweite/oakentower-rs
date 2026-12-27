@@ -216,10 +216,16 @@ impl OakSearch<'_> {
             });
             // The Oak starts at 0 HP and only loses some.
             let end = result.outcome.opponent_hp.unwrap_or(0.0);
-            opening += 0.0 - hp_at_cutoff.unwrap_or(end);
-            total += 0.0 - end;
-            let draw = Observed::Observed(OutcomeWinner::Draw);
-            unfinished += u32::from(result.outcome.winner == draw);
+            let repeat = index == 0 && result.first_decision.is_none();
+            for _ in 0..if repeat { fights } else { 1 } {
+                opening += 0.0 - hp_at_cutoff.unwrap_or(end);
+                total += 0.0 - end;
+                let draw = Observed::Observed(OutcomeWinner::Draw);
+                unfinished += u32::from(result.outcome.winner == draw);
+            }
+            if repeat {
+                break;
+            }
         }
         let items = placements.iter().map(|place| PlacedAt {
             id: item_id(place.id),

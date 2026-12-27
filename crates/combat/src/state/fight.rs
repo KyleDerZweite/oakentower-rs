@@ -1,5 +1,6 @@
 //! Combat fight state.
 
+use super::random::CombatRandom;
 use crate::effects::TransformPools;
 use crate::mechanics::overtime::SuddenDeathState;
 use crate::state::projectile::CombatProjectile;
@@ -8,14 +9,13 @@ use crate::timeline::tick::Clock;
 use oakentower_records::{
     CombatEvent, ItemSample, Observed, OutcomeWinner, Side, TickSample, TowerSample, VitalSnapshot,
 };
-use oakentower_rng::Well512;
 use std::sync::Arc;
 
 /// Complete deterministic state of a single combat encounter.
 #[derive(Debug, Clone)]
 pub struct CombatState {
     pub clock: Clock,
-    pub rng: Well512,
+    pub rng: CombatRandom,
     pub tick: u32,
     pub order: u32,
     /// Victory-check delay counter.

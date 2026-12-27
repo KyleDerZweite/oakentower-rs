@@ -314,6 +314,18 @@ fn merge(a: &Value, b: &Value) -> Value {
 }
 
 #[test]
+fn seed_independent_batch_matches_single_fights_at_each_offset() {
+    let mut setup = duel();
+    setup["player"]["slots"] = json!([{"item":{"id":1,"item":"bone_club","star":1}}]);
+    setup["opponent"]["tower"]["slots"] = json!([{"item":{"id":1,"item":"bone_club"}}]);
+    let singles = (7..11)
+        .map(|offset| batch(&setup, 91, offset, 1))
+        .reduce(|a, b| merge(&a, &b))
+        .unwrap();
+    assert_eq!(batch(&setup, 91, 7, 4), singles);
+}
+
+#[test]
 fn blocks_add_up_to_one_large_block() {
     // Burn and Poison of several items are shared out in fractions.
     let shared = fixtures()

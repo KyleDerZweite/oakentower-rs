@@ -123,3 +123,37 @@ fn a_batch_is_reproducible_and_covers_consecutive_seeds() {
         .sum();
     assert_near(batch.player_win_rate.mean, wins / 10.0, 1e-9);
 }
+
+#[test]
+fn forced_crits_keep_the_same_outcome_but_each_stream_advances() {
+    let mut initial = coin_flip();
+    for chance in [0., 100.] {
+        initial.player.items[0].crit_percent = chance;
+        let mut baseline = None;
+        for seed in 0..100 {
+            initial.prng.saved_seed = Observed::Observed(seed);
+            let result = CombatEngine::from_initial(
+                &initial,
+                None,
+                SimConfig {
+                    record_events: false,
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+            .run();
+            assert_eq!(result.first_decision, None);
+            assert_ne!(result.random, oakentower_rng::Well512::seeded(seed));
+            assert_eq!(
+                baseline.get_or_insert_with(|| result.outcome.clone()),
+                &result.outcome
+            );
+        }
+        let summary = simulate_seeds(&initial, None, SimConfig::default(), 0, 100).unwrap();
+        assert_eq!(summary.fights, 100);
+        assert_eq!(
+            summary.player_win_rate.mean,
+            if chance == 0. { 0. } else { 1. }
+        );
+    }
+}

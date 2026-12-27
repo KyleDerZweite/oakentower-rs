@@ -1315,7 +1315,7 @@ fn arcane_items_draw_from_their_own_debuffs() {
             ("arcane_mace", 3, 2.0, 2.0, true),
         ] {
             let mut engine = fight(vec![item(slug, 0, star, 1.0, &[])]);
-            engine.state.rng = oakentower_rng::Well512::seeded(seed);
+            engine.state.rng = oakentower_rng::Well512::seeded(seed).into();
             let end = run(engine, 60);
             let it = at(&end, 0);
             let sum = it.base_bleed + it.base_burn + it.base_poison + it.base_shock;
@@ -1549,7 +1549,7 @@ fn the_shield_of_a_projectile_follows_the_crit_of_its_cast() {
         ];
         let items = vec![item("bone_club", 0, 0, 1.0, &stats)];
         let mut engine = fight_with(items, vec![], &["perk6"]);
-        engine.state.rng = oakentower_rng::Well512::seeded(seed);
+        engine.state.rng = oakentower_rng::Well512::seeded(seed).into();
         engine.config.max_ticks = 200;
         let mut shield = 0.0;
         for event in engine.run().events {
@@ -2021,7 +2021,7 @@ fn the_orb_of_warrior_shield_hits_after_the_recorded_21_ticks() {
                 item("bone_club", 1, 0, 1.0, &[("shield", 1.0), ("charges", 1.0)]),
             ],
         );
-        engine.state.rng = oakentower_rng::Well512::seeded(seed);
+        engine.state.rng = oakentower_rng::Well512::seeded(seed).into();
         for tick in 1..=100 {
             engine.step_tick(tick);
             if tick > 60 && engine.state.projectiles.is_empty() {

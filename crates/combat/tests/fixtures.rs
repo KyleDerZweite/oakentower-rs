@@ -5,23 +5,16 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
-use oakentower_combat::accuracy::{STOCHASTIC_SEEDS, seeded_outcome};
+use oakentower_combat::accuracy::{
+    REPLAY_LIMIT, Reproduction, STOCHASTIC_SEEDS, reproduce, seeded_outcome,
+};
 use oakentower_combat::{
-    Accuracy, CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record,
-    verify_observation,
+    Accuracy, CombatEngine, SimConfig, observation_to_fight_record, verify_observation,
 };
 use oakentower_records::{
-    FightObservation, ObservationWinner, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+    FightObservation, ObservationWinner, Observed, OutcomeWinner, diff_outcome,
 };
 use serde_json::json;
-
-/// Seeds after which a fight counts as deterministic if every result was the same.
-const DETERMINISTIC_SEEDS: u32 = 100;
-
-/// Seeds after which a recorded result counts as unreachable. Most fights stop after a few seeds.
-/// The limit is far above what rare results need, so a rule change that only reorders the random
-/// draws does not fail this check.
-const MAX_SEEDS: u32 = 10_000;
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
@@ -239,20 +232,20 @@ fn check_observation(
         record_events: false,
         ..SimConfig::default()
     };
-    let output = CombatReplaySimulator::with_catalog(catalog, sim_config)
-        .simulate(&record.initial)
+    let output = CombatEngine::from_initial(&record.initial, Some(catalog), sim_config)
+        .map(CombatEngine::run)
         .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 
     let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
+    if output.first_decision.is_none() {
+        return Some(format!("  {name}: {div}"));
+    }
     let recorded = &record.outcome;
     let mut varies = false;
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
-    for seed in 0..MAX_SEEDS {
-        if seed == DETERMINISTIC_SEEDS && !varies {
-            return Some(format!("  {name}: {div}"));
-        }
+    for seed in 0..REPLAY_LIMIT {
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         varies |= outcome.winner != output.outcome.winner
@@ -273,14 +266,17 @@ fn check_observation(
         }
     }
 
+    if !varies {
+        return Some(format!("  {name}: {div}"));
+    }
     if matching == 0 {
         return Some(format!(
-            "  {name}: recorded winner {:?} never seen in {MAX_SEEDS} seeds",
+            "  {name}: recorded winner {:?} never seen in {REPLAY_LIMIT} seeds",
             recorded.winner
         ));
     }
     Some(format!(
-        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {MAX_SEEDS} seeds",
+        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {REPLAY_LIMIT} seeds",
         recorded.player_hp,
         recorded.opponent_hp,
         player.min,
@@ -457,4 +453,28 @@ fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
     assert_eq!(miss.baseline_matches, 12);
     assert_eq!(miss.first_outcome_seed, Some(65));
     assert_eq!(miss.outcome_matches, 1);
+    assert_eq!(
+        reproduce(&fight, &catalog, SimConfig::default())
+            .unwrap()
+            .outcome,
+        Reproduction::Exact { seed: 65 }
+    );
+}
+
+#[test]
+fn rare_variation_is_detected_before_the_first_different_seed() {
+    let catalog = load_catalog();
+    for (name, seed) in [("fight_22", 172), ("fight_155", 104), ("fight_157", 1336)] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../data/fixtures/combat/{name}.json"));
+        let observation = FightObservation::from_path(&path).unwrap();
+        let evaluation = reproduce(&observation, &catalog, SimConfig::default()).unwrap();
+        assert!(evaluation.first_decision.is_some(), "{name}");
+        let mut initial = observation_to_fight_record(&observation, Some(&catalog))
+            .unwrap()
+            .initial;
+        let mut outcome =
+            |seed| seeded_outcome(&mut initial, &catalog, SimConfig::default(), seed).unwrap();
+        assert_ne!(outcome(0), outcome(seed), "{name}");
+    }
 }

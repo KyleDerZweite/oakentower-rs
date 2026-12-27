@@ -1,7 +1,6 @@
 //! Start-of-Combat item effects.
 
 use oakentower_records::Side;
-use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::{
     SHORT_COOLDOWN, clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
@@ -329,7 +328,8 @@ pub fn apply_start_of_combat_effect(
         }
         "kingslayer" => {
             let crit = state.tower(owner).items[source_idx].effective_crit();
-            let mult = if draws::float_range(&mut state.rng, 0.0, 100.0) >= crit {
+            let roll = state.rng.opening_crit(crit);
+            let mult = if roll >= crit {
                 1.0
             } else if clock.quirks.has(GameQuirk::KingslayerOpeningMultiplier) {
                 opening_growth_multiplier(state.tower(owner).active_sapphire_stars())

@@ -41,7 +41,7 @@ ALLOWED_DATA_DIRS = REQUIRED_DATA_DIRS | {
     "patch-notes",
     "ui",
 }
-ALLOWED_DATA_FILES = {"LICENSE"}
+ALLOWED_DATA_FILES = {"LICENSE", "accuracy.json"}
 VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
 FIXTURE_VERSION_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")

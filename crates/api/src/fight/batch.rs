@@ -159,21 +159,29 @@ impl Fight {
         for (index, random) in (block.offset..).zip(streams) {
             let (result, summary) = self.simulate(&mut prepared, &random)?;
             let end = Ending::new(setup, &result, &summary);
-            *match end.winner {
-                Winner::Player => &mut tally.wins,
-                Winner::Opponent => &mut tally.losses,
-                Winner::Draw => &mut tally.draws,
-            } += 1;
-            tally.ticks += u64::from(end.ticks);
-            tally.player.add(&end.player);
-            tally.opponent.add(&end.opponent);
-            tally.samples.push(FightSample {
-                index,
-                winner: end.winner,
-                ticks: end.ticks,
-                player: (&end.player).into(),
-                opponent: (&end.opponent).into(),
-            });
+            // Only reuse the ending. A run that continues needs its own RNG state.
+            let repeat = index == block.offset && result.first_decision.is_none();
+            let count = if repeat { block.count } else { 1 };
+            for index in index..index + count {
+                *match end.winner {
+                    Winner::Player => &mut tally.wins,
+                    Winner::Opponent => &mut tally.losses,
+                    Winner::Draw => &mut tally.draws,
+                } += 1;
+                tally.ticks += u64::from(end.ticks);
+                tally.player.add(&end.player);
+                tally.opponent.add(&end.opponent);
+                tally.samples.push(FightSample {
+                    index,
+                    winner: end.winner,
+                    ticks: end.ticks,
+                    player: (&end.player).into(),
+                    opponent: (&end.opponent).into(),
+                });
+            }
+            if repeat {
+                break;
+            }
         }
         Ok(tally)
     }
