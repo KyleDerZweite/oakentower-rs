@@ -38,7 +38,8 @@ pub struct CombatItem {
     pub has_dagger_tag: bool,
     pub intrinsic_lifesteal: bool,
     pub has_start_of_combat: bool,
-    pub is_astral_hammer: bool,
+    /// Astral Hammer keeps a cooldown of 0.5 s for the rest of the fight.
+    pub keeps_short_cooldown: bool,
     pub projectile_kind: Option<ProjectileKind>,
     pub projectile_base_speed: f64,
     pub projectile_scale: f64,

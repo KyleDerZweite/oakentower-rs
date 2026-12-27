@@ -16,7 +16,8 @@ use crate::effects::{
 };
 use crate::mechanics::activation::soc_execution_count;
 use crate::mechanics::cooldown::{
-    clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
+    SHORT_COOLDOWN, clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown,
+    restart_cooldown_timer,
 };
 use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
@@ -799,8 +800,11 @@ impl CombatEngine {
             item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
             // The minimum only takes effect after a restart on this turn.
             let restart_length = item.active_cooldown;
-            item.active_cooldown =
-                clamp_active_cooldown(item.active_cooldown, clock.speed, item.is_astral_hammer);
+            item.active_cooldown = if item.keeps_short_cooldown {
+                SHORT_COOLDOWN / clock.speedup()
+            } else {
+                clamp_active_cooldown(item.active_cooldown, clock.speed, false)
+            };
             let next = rem - 1.0;
             // An item without Charges stays at its full cooldown, so a refill starts a new one.
             if !item.has_charge() {

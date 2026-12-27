@@ -371,8 +371,6 @@ pub(crate) fn build_item(
         || def.is_some_and(|d| d.has_start_of_combat)
         || stat("has_start_of_combat").is_some_and(|v| v > 0.0);
 
-    let is_astral_hammer = snap.slug == "astral_hammer";
-
     let mut projectile_kind = None;
     let mut projectile_base_speed = 0.0;
     let mut projectile_scale = DEFAULT_RANGED_SCALE;
@@ -483,7 +481,7 @@ pub(crate) fn build_item(
         has_dagger_tag,
         intrinsic_lifesteal,
         has_start_of_combat,
-        is_astral_hammer,
+        keeps_short_cooldown: false,
         projectile_kind,
         projectile_base_speed,
         projectile_scale,
