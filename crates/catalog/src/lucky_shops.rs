@@ -86,6 +86,15 @@ pub struct LuckyShopDef {
     pub bonus: Option<LuckyBonus>,
     /// Whether the variant was seen in a recorded shop.
     pub seen_in_recorded_shop: bool,
+    /// Game version for which a static check confirmed the offers, prices and selection.
+    pub statically_verified_version: Option<String>,
+}
+
+impl LuckyShopDef {
+    /// Whether a recorded shop or a static check confirms the variant.
+    pub fn is_confirmed(&self) -> bool {
+        self.seen_in_recorded_shop || self.statically_verified_version.is_some()
+    }
 }
 
 /// All Lucky Shop variants, sorted by number.
@@ -198,6 +207,15 @@ fn parse_lucky_shop(id: &str, value: &Value) -> Result<LuckyShopDef, String> {
         seen_in_recorded_shop: value["seen_in_recorded_shop"]
             .as_bool()
             .ok_or("missing seen_in_recorded_shop")?,
+        statically_verified_version: match &value["statically_verified_version"] {
+            Value::Null => None,
+            version => Some(
+                version
+                    .as_str()
+                    .ok_or("invalid statically_verified_version")?
+                    .to_owned(),
+            ),
+        },
     })
 }
 
@@ -244,5 +262,24 @@ mod tests {
             .map(|s| s.number)
             .collect();
         assert_eq!(never, [26, 28, LOG_SHOP]);
+    }
+
+    #[test]
+    fn recordings_and_static_checks_confirm_variants() {
+        let catalog = Catalog::load_default().expect("load catalog");
+        let shops = TypedLuckyShops::from_catalog(&catalog).expect("parse lucky shops");
+        let numbers = |keep: fn(&LuckyShopDef) -> bool| {
+            let kept = shops.iter().filter(|s| keep(s));
+            kept.map(|s| s.number).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            numbers(|s| s.seen_in_recorded_shop),
+            [1, 4, 6, 8, 9, 11, 13, 19, 22, 24, 28, 35]
+        );
+        assert_eq!(
+            numbers(|s| s.statically_verified_version.as_deref() == Some("v0.6.5.6")),
+            [10, 12, 17, 23, 25]
+        );
+        assert_eq!(numbers(LuckyShopDef::is_confirmed).len(), 17);
     }
 }

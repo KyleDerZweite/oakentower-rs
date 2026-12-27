@@ -1,6 +1,6 @@
 /// A rule of the shop and whether shops recorded in the game confirm it.
 ///
-/// For single Lucky Shops, see `LuckyShopDef::seen_in_recorded_shop`.
+/// For single Lucky Shops, see `LuckyShopDef::is_confirmed`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rule {
     pub name: &'static str,

@@ -17,5 +17,6 @@
     "potions/excellence_flask",
     "potions/beetle_potion"
   ],
-  "seen_in_recorded_shop": false
+  "seen_in_recorded_shop": false,
+  "statically_verified_version": "v0.6.5.6"
 }

@@ -73,8 +73,9 @@ The first shop of a day does not roll Luck and does not use up a guaranteed Luck
 ## Lucky Shops
 
 [`data/lucky-shops`](../../data/lucky-shops/README.md) has one record per variant with its offers, its
-sale and whether a recorded shop shows it. Prices are the base prices of the products unless the
-record has a `sale`.
+sale and what confirms it: `seen_in_recorded_shop` for a recording, `statically_verified_version` for a
+static check of that game version. Prices are the base prices of the products unless the record has a
+`sale`.
 
 - **Before day 8**, all 25 variants with `before_day_8` are equally likely.
 - **From day 8 on**, a group is rolled first: 25, 35 or 40 percent. All variants of a group are equally
@@ -224,9 +225,14 @@ Lucky Rerolls. Some use inferred owned items, marked as such.
 - Frozen offers return in reverse order.
 - A reroll costs 3 gold.
 
+**Confirmed by a static check, but not seen in a recording:**
+
+- Lucky Shops `roll10`, `roll12`, `roll17`, `roll23` and `roll25` with their offers, base prices and chances.
+
 **Not yet confirmed by a recording:**
 
-- All other Lucky Shops and the choice before day 8.
+- All other Lucky Shops. The choice before day 8 is only checked statically, for `roll10`, `roll12`,
+  `roll17`, `roll23` and `roll25`.
 - The potion shop, the copies of `roll26` and the effect of a bought potion on frozen offers.
 - The packs Crystal, Frosty, Witch, Storm and Fairy, and Duos.
 - Free and half-price rerolls, the Discount License and the price increase. No recorded day has 15

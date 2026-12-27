@@ -104,7 +104,7 @@ pub enum ShopEvent {
 pub struct LuckyShop {
     pub id: String,
     pub display_name: String,
-    /// Whether a recorded shop shows this variant.
+    /// Whether a recorded shop or a static check confirms this variant.
     pub confirmed: bool,
 }
 
@@ -113,7 +113,7 @@ impl From<&LuckyShopDef> for LuckyShop {
         Self {
             id: def.id.clone(),
             display_name: def.display_name.clone(),
-            confirmed: def.seen_in_recorded_shop,
+            confirmed: def.is_confirmed(),
         }
     }
 }
