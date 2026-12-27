@@ -211,6 +211,10 @@ def check_shops(lucky: dict, pools: dict, items: dict) -> list[str]:
             errors.append(f"{where}: invalid offers")
         if type(shop.get("seen_in_recorded_shop")) is not bool:
             errors.append(f"{where}: invalid seen_in_recorded_shop")
+        if "statically_verified_version" in shop:
+            version = shop["statically_verified_version"]
+            if not isinstance(version, str) or not FIXTURE_VERSION_RE.match(version):
+                errors.append(f"{where}: invalid statically_verified_version")
         source = shop.get("source")
         if source not in sources:
             errors.append(f"{where}: unknown source {source!r}")

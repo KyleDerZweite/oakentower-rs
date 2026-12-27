@@ -574,8 +574,9 @@ assert_eq!(rules["modules"][0]["module"], "shop");
 ## Evidence
 
 `rules` lists the rules of a module, each `confirmed` by a recording or only `assumed`. The shop list
-is `RULES` of [`oakentower-shop`](../../crates/shop). A Lucky Shop has its own `confirmed` flag. All loot
-rules are still assumed. All public recorded fights ran at 2x speed, so fights at 1x are assumed.
+is `RULES` of [`oakentower-shop`](../../crates/shop). A Lucky Shop has its own `confirmed` flag, which a
+recording or a static check can set. All loot rules are still assumed. All public recorded fights ran at
+2x speed, so fights at 1x are assumed.
 
 Chances come from the rules, not from sampling. They treat a shuffled list as evenly mixed. The eight
 swaps per entry of the game miss that by less than one in a million. The tests compare every chance with

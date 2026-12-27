@@ -658,6 +658,147 @@ mod tests {
     }
 
     #[test]
+    fn statically_verified_shops_have_the_checked_offers_and_odds() {
+        const SHOPS: u32 = 2400;
+        let setup = Setup::new();
+        let restock = |number: u8, eight_offers: bool, seed: u32| {
+            let modifiers = ShopModifiers {
+                eight_offers,
+                ..Default::default()
+            };
+            let ctx = setup.ctx(3, 9, modifiers);
+            let mut shop = Shop::empty(&modifiers);
+            let mut rng = Seeded(seed.into());
+            let reads = &mut TypeReads::complete();
+            shop.restock(&mut rng, &ctx, reads, Some(number), None)
+                .expect("restock");
+            for offer in shop.offers() {
+                let base = setup.catalog.product(&offer.product).unwrap().price;
+                assert_eq!((offer.price, offer.on_sale), (base, false));
+            }
+            shop
+        };
+        let assert_share = |count: u32, total: u32, chance: f64, what: &str| {
+            let share = f64::from(count) / f64::from(total);
+            let limit = 5.0 * (chance * (1.0 - chance) / f64::from(total)).sqrt();
+            assert!((share - chance).abs() < limit, "{what}: {share}");
+        };
+
+        // Each offer draws from the whole list.
+        let vault = [
+            ("treasure_chest", 1),
+            ("goblet", 1),
+            ("value_potion", 1),
+            ("excellence_flask", 1),
+            ("beetle_potion", 1),
+        ];
+        let chronomancer = [
+            ("time_vial", 1),
+            ("time_tonic", 1),
+            ("ink", 1),
+            ("time_pendant", 2),
+            ("dream_catcher", 2),
+        ];
+        for (number, weights) in [(12, vault), (17, chronomancer)] {
+            let mut counts = BTreeMap::new();
+            for seed in 0..SHOPS {
+                for id in ids(&restock(number, false, seed)) {
+                    *counts.entry(id.to_owned()).or_insert(0) += 1;
+                }
+            }
+            assert_eq!(counts.len(), weights.len());
+            let sum: u32 = weights.iter().map(|(_, weight)| weight).sum();
+            for (id, weight) in weights {
+                let chance = f64::from(weight) / f64::from(sum);
+                assert_share(counts[id], 7 * SHOPS, chance, id);
+            }
+        }
+
+        // Fixed lists are handed out from their end.
+        let picks = [
+            "dragons_call",
+            "conjure_spear",
+            "natures_call",
+            "mace_study",
+            "brew_today",
+        ];
+        let mut picked = [0; 5];
+        for seed in 0..SHOPS {
+            let shop = restock(23, true, seed);
+            let mut slots = ids(&shop);
+            slots.reverse();
+            assert_eq!(slots[..6], ["jar_of_charges", "recharge_rod"].repeat(3));
+            assert_eq!(slots[7], "jar_of_charges");
+            let pick = picks.iter().position(|id| *id == slots[6]);
+            picked[pick.expect("listed item")] += 1;
+        }
+        for (count, id) in picked.into_iter().zip(picks) {
+            assert_share(count, SHOPS, 1.0 / 5.0, id);
+        }
+
+        let carmen = [
+            "rainbow_potion",
+            "liquid_luck",
+            "rainbow_potion",
+            "small_luck_potion",
+            "rainbow_potion",
+            "potion_of_appearance",
+            "small_luck_potion",
+            "rainbow_potion",
+        ];
+        for size in [7, 8] {
+            let shop = restock(25, size == 8, 1);
+            assert!(
+                ids(&shop)
+                    .into_iter()
+                    .eq(carmen[..size].iter().rev().copied())
+            );
+        }
+
+        let tailored = setup.catalog.lucky_shops.get(10).unwrap();
+        let LuckySource::Builds(builds) = &tailored.source else {
+            panic!("roll10 has builds");
+        };
+        assert_eq!(builds.len(), 12);
+        let mut counts = [0; 12];
+        for seed in 0..SHOPS {
+            let shop = restock(10, true, seed);
+            let build = builds.iter().position(|build| {
+                let slots = build.entries.iter().chain([&build.eighth_entry]).rev();
+                let offers = shop.offers().iter().map(|o| &o.product);
+                offers.eq(slots.map(|entry| &entry.0[0]))
+            });
+            counts[build.expect("a whole build")] += 1;
+        }
+        for (index, count) in counts.into_iter().enumerate() {
+            assert_share(count, SHOPS, 1.0 / 12.0, &format!("build {index}"));
+        }
+    }
+
+    #[test]
+    fn statically_verified_shops_have_the_checked_chances() {
+        let setup = Setup::new();
+        let chance = |day, number| {
+            let credits = RerollCredits::default();
+            let chances = crate::lucky_shop_chances(&setup.catalog, day, 100, &credits);
+            let shop = chances.iter().find(|c| c.shop.number == number);
+            shop.map_or(0.0, |c| c.chance_if_lucky)
+        };
+        // The Log shop replaces one in 1000 results.
+        let close = |actual: f64, before_log: f64| (actual - before_log * 0.999).abs() < 1e-12;
+        for (number, early, late) in [
+            (10, 0.0, 0.35 / 11.0),
+            (12, 1.0 / 25.0, 0.25 / 8.0),
+            (17, 1.0 / 25.0, 0.4 / 14.0),
+            (23, 1.0 / 25.0, 0.4 / 14.0),
+            (25, 0.0, 0.25 / 8.0),
+        ] {
+            assert!(close(chance(7, number), early), "roll{number}");
+            assert!(close(chance(8, number), late), "roll{number}");
+        }
+    }
+
+    #[test]
     fn dragons_hoard_opens_on_the_next_reroll_without_luck() {
         let setup = Setup::new();
         let ctx = setup.ctx(3, 9, ShopModifiers::default());
