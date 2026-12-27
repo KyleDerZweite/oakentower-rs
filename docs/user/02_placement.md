@@ -94,7 +94,7 @@ for the order that takes the most HP from the Oak. One search answers two questi
 | `best_opening` | HP the Oak lost in the first 30 seconds of game time |
 | `best_total` | HP the Oak lost until your tower fell |
 
-- **30 seconds of game time** are 1,800 ticks at 1x speed. At 2x, they are 900 ticks, so 15 seconds on your
+- **30 seconds of game time** is 1,800 ticks at 1x speed. At 2x, it is 900 ticks, or 15 seconds on your
   clock.
 - **Sudden Death counts** for both goals, so the values match a fight against the Oak. If your tower falls
   within the 30 seconds, both values are equal.

@@ -501,8 +501,8 @@ assert_eq!(result["best"]["items"][0]["slot"], 1);
 
 ### Against the Oak
 
-`oak_score`, `oak_compare` and `oak_finish` are the same three steps for the HP that the Oak loses. `setup` is
-the one of a [fight](#fight) with `{"type": "oak"}` as `opponent`, with all its options. Another opponent gives
+`oak_score`, `oak_compare` and `oak_finish` are the same three steps for the HP that the Oak loses. `setup`
+is the same as for a [fight](#fight) with `{"type": "oak"}` as `opponent`, with all its options. Another opponent gives
 `invalid_input`. The goals are explained in [Find the best placement](../user/02_placement.md#against-the-oak).
 
 | Entry point | Request | Result |
@@ -539,7 +539,7 @@ assert_eq!(result["best_opening"]["layout"], result["best_total"]["layout"]);
 - **`opening_damage`** is the HP the Oak lost up to and including tick 1,800 at 1x speed and tick 900 at 2x.
   **`total_damage`** is the HP it lost until the tower fell. Both are means and include Sudden Death. They are
   equal if the tower fell before that tick.
-- **Same fights as a batch:** the final pass uses the samples 0 to 31 of seed 0. `total_damage` is the mean of
+- **Same fights as a batch:** the final pass uses samples 0 to 31 of seed 0. `total_damage` is the mean of
   the negative `opponent.hp` in the `samples` of `Fight::batch` with the items at their new places. Slots keep
   their `kind` and `value`. A moved item loses its recorded `position`.
 - **`candidates`** of a block are its top 24 for each goal, up to 48. The final pass takes the top 24 of all
