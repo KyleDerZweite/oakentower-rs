@@ -161,7 +161,7 @@ impl Run {
             let pools = TransformPools::new(&self.state.pools, items)?;
             engine = engine.with_transform_pools(Arc::new(pools));
         }
-        if !(1..=config.max_ticks).any(|tick| engine.step_tick(tick)) {
+        if !engine.step_to(config.max_ticks) {
             return Err(FightError::NoWinner);
         }
         let won = match engine.state.winner {

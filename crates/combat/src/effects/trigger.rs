@@ -655,7 +655,7 @@ pub(super) fn trigger_recharge_rod(
 }
 
 /// Items whose ability also acts on turns without a cast.
-pub fn acts_every_turn(slug: &str) -> bool {
+pub(crate) fn acts_every_turn(slug: &str) -> bool {
     matches!(
         slug,
         "diamond_axe" | "executioner" | "goobert" | "recharge_rod"
@@ -663,7 +663,7 @@ pub fn acts_every_turn(slug: &str) -> bool {
 }
 
 /// Whether the enemy's HP is low enough for the Executioner at `source_idx` to kill it now.
-pub fn can_execute(state: &CombatState, owner: Side, source_idx: usize) -> bool {
+pub(crate) fn can_execute(state: &CombatState, owner: Side, source_idx: usize) -> bool {
     let it = &state.tower(owner).items[source_idx];
     if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
         return false;
@@ -675,7 +675,7 @@ pub fn can_execute(state: &CombatState, owner: Side, source_idx: usize) -> bool 
 
 /// Whether the item at `source_idx`, one that [`acts_every_turn`], does nothing on its next turns
 /// unless something else happens first.
-pub fn waits_for_change(state: &CombatState, owner: Side, source_idx: usize) -> bool {
+pub(crate) fn waits_for_change(state: &CombatState, owner: Side, source_idx: usize) -> bool {
     let it = &state.tower(owner).items[source_idx];
     let faced =
         || find_facing_item(state, owner, source_idx).map(|idx| &state.tower(owner).items[idx]);
