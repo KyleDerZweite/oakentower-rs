@@ -23,4 +23,6 @@ pub use start_of_combat::{
 };
 pub use support::{AbilitySupport, NeededInput, ability_support, needed_input, slot_support};
 pub use transform::TransformPools;
-pub use trigger::{refill_faced_item, share_types_with_turnbound_rings, watch_faced_item};
+pub use trigger::{
+    acts_every_turn, refill_faced_item, share_types_with_turnbound_rings, watch_faced_item,
+};

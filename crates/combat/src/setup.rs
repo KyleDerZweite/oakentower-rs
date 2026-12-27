@@ -483,6 +483,7 @@ pub(crate) fn build_item(
         has_dagger_tag,
         intrinsic_lifesteal,
         has_start_of_combat,
+        acts_every_turn: crate::effects::acts_every_turn(&snap.slug),
         keeps_short_cooldown: false,
         projectile_kind,
         projectile_base_speed,

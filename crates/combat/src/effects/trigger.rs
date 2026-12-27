@@ -654,6 +654,14 @@ pub(super) fn trigger_recharge_rod(
     }
 }
 
+/// Items whose ability also acts on turns without a cast.
+pub fn acts_every_turn(slug: &str) -> bool {
+    matches!(
+        slug,
+        "diamond_axe" | "executioner" | "goobert" | "recharge_rod"
+    )
+}
+
 /// Recharge Rod star 3 sets the item it faces to its full Charges on every tick.
 pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
     let rod = &state.tower(owner).items[source_idx];

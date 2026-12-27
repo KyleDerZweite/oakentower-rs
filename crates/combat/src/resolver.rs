@@ -140,7 +140,7 @@ pub struct CombatEngine {
     /// Recorded frame times, sorted by tick.
     frame_times: Vec<FrameTime>,
     /// Activation order. It only changes when Wild Magic replaces an item.
-    item_order: Arc<[ItemRef]>,
+    item_order: Vec<ItemRef>,
     /// Turns of a tick after the timers.
     turns: Vec<Turn>,
     /// The turns with a Multicast beat or a Shock timer: items and towers.
@@ -162,7 +162,7 @@ impl CombatEngine {
         config: SimConfig,
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
-        let item_order = global_item_order(&state).into();
+        let item_order = global_item_order(&state);
         let turns = build_turns(&state);
         let mut frame_times = initial.frame_times.clone();
         frame_times.sort_by_key(|time| time.tick);
@@ -271,7 +271,7 @@ impl CombatEngine {
         }
         sort_tower_items(&mut self.state.player.items);
         sort_tower_items(&mut self.state.opponent.items);
-        self.item_order = global_item_order(&self.state).into();
+        self.item_order = global_item_order(&self.state);
         self.turns = build_turns(&self.state);
         self.beat_turns = beat_turns(&self.turns);
     }
@@ -344,8 +344,8 @@ impl CombatEngine {
             return;
         }
         let tick = self.state.tick;
-        let order = Arc::clone(&self.item_order);
-        for &item_ref in order.iter() {
+        for order_index in 0..self.item_order.len() {
+            let item_ref = self.item_order[order_index];
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 // An item created in this pass starts its own timer on the next tick.
@@ -588,18 +588,15 @@ impl CombatEngine {
         let clock = self.state.clock;
         for side in [Side::Opponent, Side::Player] {
             let opposing = CombatState::opposing_side(side);
-            let zeus_stars = self.state.tower(opposing).active_zeus_stars();
             let before = self.state.vital_snapshot();
-            let tick_res = {
-                let tower = self.state.tower_mut(side);
-                tower.status_timers.tick_burn(
-                    &mut tower.statuses,
-                    &mut tower.health,
-                    tower.frozen,
-                    clock,
-                    zeus_stars,
-                )
-            };
+            let (tower, enemy) = self.state.tower_and_enemy(side);
+            let tick_res = tower.status_timers.tick_burn(
+                &mut tower.statuses,
+                &mut tower.health,
+                tower.frozen,
+                clock,
+                enemy.active_zeus_stars(),
+            );
             if let Some(res) = tick_res {
                 self.credit_status(opposing, side, DamageChannel::Burn, res.damage.requested);
                 self.state
@@ -674,10 +671,8 @@ impl CombatEngine {
     /// Shock status timer of one tower, skipping when frozen.
     fn on_shock_tick(&mut self, side: Side) {
         let clock = self.state.clock;
-        let opposing = CombatState::opposing_side(side);
-        let zeus_stars = self.state.tower(opposing).active_zeus_stars();
         let before = self.state.vital_snapshot();
-        let tower = self.state.tower_mut(side);
+        let (tower, enemy) = self.state.tower_and_enemy(side);
         let shock_dmg = tower.shock_damage;
         let tick_res = tower.status_timers.tick_shock(
             &mut tower.statuses,
@@ -685,7 +680,7 @@ impl CombatEngine {
             shock_dmg,
             tower.frozen,
             clock,
-            zeus_stars,
+            enemy.active_zeus_stars(),
         );
         if let Some(res) = tick_res {
             self.report_shock(EventPhase::StatusTick, side, res, before);
@@ -860,9 +855,11 @@ impl CombatEngine {
     /// Casts an item whose cooldown has run out.
     fn step_item(&mut self, item_ref: ItemRef) {
         let clock = self.state.clock;
-        self.step_executioner(item_ref);
-        crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
-        crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        if self.state.tower(item_ref.side).items[item_ref.index].acts_every_turn {
+            self.step_executioner(item_ref);
+            crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
+            crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        }
         let (should_fire_now, multicast_event) = {
             let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
             if !item.active {
@@ -1147,7 +1144,7 @@ impl CombatEngine {
     /// If the enemy has more stacks than that, the regular Shock timer starts again. Otherwise the
     /// events stop once their number reaches the stacks that are left: 4 stacks allow 2 of 4 events.
     /// Hits without such events leave the timer alone.
-    fn discharge_after_hit(&mut self, owner: Side, target_side: Side, limit: u32) {
+    fn discharge_after_hit(&mut self, target_side: Side, limit: u32) {
         if limit == 0 {
             return;
         }
@@ -1159,14 +1156,13 @@ impl CombatEngine {
             if stacks < 1.0 || (!enough && f64::from(event) >= stacks) {
                 break;
             }
-            let zeus_stars = self.state.tower(owner).active_zeus_stars();
             let before = self.state.vital_snapshot();
-            let tower = self.state.tower_mut(target_side);
+            let (tower, enemy) = self.state.tower_and_enemy(target_side);
             let result = discharge_shock(
                 &mut tower.statuses,
                 &mut tower.health,
                 tower.shock_damage,
-                zeus_stars,
+                enemy.active_zeus_stars(),
             );
             self.report_shock(EventPhase::ProjectileImpact, target_side, result, before);
         }
@@ -1890,7 +1886,7 @@ impl CombatEngine {
                     .find(|it| it.instance_id == source)
                     .map_or(0, |it| shock_events_on_hit(&it.slug, it.tier))
             };
-            self.discharge_after_hit(owner, proj.target_side, events);
+            self.discharge_after_hit(proj.target_side, events);
         }
     }
 
@@ -1968,7 +1964,8 @@ impl CombatEngine {
         } else {
             owner
         };
-        let zeus_stars = self.state.tower(staff_side).active_zeus_stars();
+        // The target can be the tower with the Staffs.
+        let zeus_stars: Vec<u8> = self.state.tower(staff_side).active_zeus_stars().collect();
         let extra_burn: f64 = self
             .state
             .tower(owner)

@@ -72,21 +72,19 @@ impl TowerCombatState {
         Some(&mut item.totals)
     }
 
-    /// Collects star tiers of active friendly Sapphire items.
-    pub fn active_sapphire_stars(&self) -> Vec<u8> {
+    /// Star tiers of active friendly Sapphire items.
+    pub fn active_sapphire_stars(&self) -> impl Iterator<Item = u8> {
         self.items
             .iter()
             .filter(|it| it.active && (it.slug == "frozen_jaw" || it.slug == "sapphire"))
             .map(|it| it.tier)
-            .collect()
     }
 
-    /// Collects star tiers of active friendly Staff of Zeus items.
-    pub fn active_zeus_stars(&self) -> Vec<u8> {
+    /// Star tiers of active friendly Staff of Zeus items.
+    pub fn active_zeus_stars(&self) -> impl Iterator<Item = u8> {
         self.items
             .iter()
             .filter(|it| it.active && it.slug == "staff_of_zeus")
             .map(|it| it.tier)
-            .collect()
     }
 }
