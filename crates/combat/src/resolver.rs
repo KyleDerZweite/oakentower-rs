@@ -25,7 +25,8 @@ use crate::mechanics::critical::{
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
 use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
 use crate::mechanics::projectile::{
-    ActiveProjectile, FrameTiming, Point, ProjectileKind, StepResult, Team, linear_target_x,
+    ActiveProjectile, FrameTiming, Point, ProjectileKind, SpriteBBox, StepResult, Team,
+    linear_target_x,
 };
 use crate::mechanics::shield::apply_shield;
 use crate::mechanics::targeting::draw_projectile_y_target;
@@ -59,6 +60,7 @@ struct CastPayload {
     projectile_scale: f64,
     projectile_hit_distance: f64,
     projectile_half_size: f64,
+    projectile_bbox: Option<SpriteBBox>,
     damage: f64,
     crit: f64,
     shield: f64,
@@ -1026,6 +1028,7 @@ impl CombatEngine {
                 projectile_scale: item.projectile_scale,
                 projectile_hit_distance: item.projectile_hit_distance,
                 projectile_half_size: item.projectile_half_size,
+                projectile_bbox: item.projectile_bbox,
                 damage: item.effective_damage(),
                 crit: item.effective_crit(),
                 shield: item.effective_shield(),
@@ -1541,6 +1544,7 @@ impl CombatEngine {
 
         active.hit_distance = payload.projectile_hit_distance;
         active.half_size = payload.projectile_half_size;
+        active.bbox = payload.projectile_bbox;
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;

@@ -102,10 +102,11 @@ pub fn world_bounds(
     yscale: f64,
     draw_angle_deg: f64,
 ) -> Bounds {
+    // Both ends of `bbox` are inclusive, so right and bottom extend 1 px past their index.
     let l = f64::from(bbox.left - bbox.origin_x) * xscale;
-    let r = f64::from(bbox.right - bbox.origin_x) * xscale;
+    let r = f64::from(bbox.right + 1 - bbox.origin_x) * xscale;
     let t = f64::from(bbox.top - bbox.origin_y) * yscale;
-    let b = f64::from(bbox.bottom - bbox.origin_y) * yscale;
+    let b = f64::from(bbox.bottom + 1 - bbox.origin_y) * yscale;
 
     if draw_angle_deg == 0.0 {
         return Bounds {

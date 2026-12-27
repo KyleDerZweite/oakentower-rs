@@ -108,7 +108,7 @@ impl Accuracy {
     }
 }
 
-/// Shared sample size for fixture verification and winner diagnostics.
+/// Sample size for diagnosing missed winners.
 pub const STOCHASTIC_SEEDS: u32 = 100;
 
 /// Replace the initial RNG snapshot and replay one seed without collecting events.

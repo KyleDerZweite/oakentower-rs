@@ -4,7 +4,7 @@ use crate::accounting::{ItemTotals, PermanentStats};
 use crate::mechanics::activation::check_charge_gate;
 use crate::mechanics::cooldown::{FreezeState, restart_cooldown_timer};
 use crate::mechanics::multicast::CastQueue;
-use crate::mechanics::projectile::{Point, ProjectileKind};
+use crate::mechanics::projectile::{Point, ProjectileKind, SpriteBBox};
 use crate::mechanics::targeting::ItemOrderKey;
 use crate::timeline::tick::Clock;
 use oakentower_model::{Rotation, SlotKind};
@@ -47,6 +47,7 @@ pub struct CombatItem {
     pub projectile_scale: f64,
     pub projectile_hit_distance: f64,
     pub projectile_half_size: f64,
+    pub projectile_bbox: Option<SpriteBBox>,
 
     // Base + per-combat temp stats
     pub base_cooldown: f64,
