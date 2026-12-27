@@ -86,7 +86,7 @@ pub struct Turn {
     pub actor: TurnActor,
 }
 
-/// Builds the turns of every tick. The order is fixed for the fight.
+/// Builds the turns of every tick. The order only changes when an item is replaced.
 pub fn build_turns(state: &CombatState) -> Vec<Turn> {
     let steps = [
         ("#result_check", TurnActor::ResultCheck),

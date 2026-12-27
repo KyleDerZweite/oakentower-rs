@@ -86,7 +86,8 @@ without a simulation.
 - `Slot`: a slot whose effect in fights is missing, currently Frog and Lifesteal.
 - `Reward`: an item that gives products, income or progress for its casts, such
   as Piggy Bank or Brew Today. The entry has the number of casts. The caller can
-  add the reward to the state before it settles the fight.
+  add the reward to the state before it settles the fight. Wild Magic is listed
+  here too, because the run keeps the old item and does not learn the new one.
 
 A fight without a winner within the tick limit is an error, not a loss.
 

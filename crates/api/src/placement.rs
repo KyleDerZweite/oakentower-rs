@@ -1,7 +1,9 @@
 //! Finds the order of the items on a tower that deals the most damage or beats a rival most often.
 
 use crate::error::in_range;
-use crate::fight::{FightSide, Recorded, SupportNote, instance_id, item_id, normal_speed, notes};
+use crate::fight::{
+    FightSide, Known, Recorded, SupportNote, instance_id, item_id, normal_speed, notes,
+};
 use crate::rules::{RuleInfo, assumed};
 use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids};
 use crate::{ApiError, ErrorCode, Request, Rotation, Tower};
@@ -272,8 +274,12 @@ impl Placer {
         self.with_search(&request.setup, |search, _| {
             let report = search.finish(&candidates)?;
             // In the game, Moon Knife reads the player's level on both towers.
-            let level_known = tower.level.is_some();
-            let list = |tower, side| notes(&self.towers, &self.recorded, tower, side, level_known);
+            let known = Known {
+                level: tower.level.is_some(),
+                // The search does not know the item pools.
+                packs: None,
+            };
+            let list = |tower, side| notes(&self.towers, &self.recorded, tower, side, known);
             let mut notes = list(tower, FightSide::Player);
             if let Some(rival) = &request.setup.rival {
                 notes.extend(list(rival, FightSide::Opponent));

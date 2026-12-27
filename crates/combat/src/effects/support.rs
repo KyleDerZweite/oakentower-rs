@@ -26,6 +26,8 @@ pub enum NeededInput {
     Price,
     /// Level of the tower.
     Level,
+    /// [Item pools](super::TransformPools) of the run.
+    Pools,
 }
 
 /// The input without which the ability of `slug` does nothing in a simulated fight.
@@ -33,6 +35,7 @@ pub fn needed_input(slug: &str, star: u8) -> Option<NeededInput> {
     match slug {
         "midas_goblet" => Some(NeededInput::Price),
         "moon_knife" if star >= 3 => Some(NeededInput::Level),
+        "wild_magic" => Some(NeededInput::Pools),
         _ => None,
     }
 }

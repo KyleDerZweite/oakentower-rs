@@ -1,5 +1,6 @@
 //! Combat fight state.
 
+use crate::effects::TransformPools;
 use crate::mechanics::overtime::SuddenDeathState;
 use crate::state::projectile::CombatProjectile;
 use crate::state::tower::TowerCombatState;
@@ -8,6 +9,7 @@ use oakentower_records::{
     CombatEvent, ItemSample, Observed, OutcomeWinner, Side, TickSample, TowerSample, VitalSnapshot,
 };
 use oakentower_rng::Well512;
+use std::sync::Arc;
 
 /// Complete deterministic state of a single combat encounter.
 #[derive(Debug, Clone)]
@@ -25,6 +27,14 @@ pub struct CombatState {
     pub opponent: TowerCombatState,
     /// Packs of the run. Empty if unknown, then random Types prefer no pack.
     pub run_packs: Vec<String>,
+    /// Items Wild Magic can create. Without them, it does nothing.
+    pub transform_pools: Option<Arc<TransformPools>>,
+    /// Day of the run, which sets the bonus of the slots.
+    pub day: u16,
+    /// Creation order of the next item created during the fight.
+    pub next_creation_order: u64,
+    /// Set when an item was replaced, until the engine has sorted the items again.
+    pub order_changed: bool,
     pub projectiles: Vec<CombatProjectile>,
     pub next_projectile_id: u64,
     pub sudden_death: SuddenDeathState,

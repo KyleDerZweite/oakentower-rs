@@ -69,6 +69,8 @@ fn setup(initial: &InitialState) -> FightSetup {
         },
         speed: initial.speedup,
         packs: initial.packs.clone().unwrap_or(Vec::new()),
+        duos: false,
+        extra_copies: Vec::new(),
         disabled_quirks: Vec::new(),
     }
 }
@@ -453,7 +455,7 @@ fn support_names_gaps_and_open_points() {
     let first = support(&setup);
     assert_eq!(first["complete"], false);
     for (name, coverage) in [
-        ("wild_magic", "unsupported"),
+        ("wild_magic", "missing_input"),
         ("frog", "unsupported"),
         ("midas_goblet", "missing_input"),
         ("blacksmith1", "missing_input"),
@@ -464,6 +466,12 @@ fn support_names_gaps_and_open_points() {
     }
     let detail = find(&first, "player", "rainbow_rod", "unconfirmed").unwrap();
     assert!(detail["detail"].is_string());
+    let magic = find(&first, "player", "wild_magic", "missing_input").unwrap();
+    assert_eq!(magic["missing"], "packs");
+    setup["packs"] = json!(["arcane"]);
+    let known = support(&setup);
+    assert!(find(&known, "player", "wild_magic", "missing_input").is_none());
+    assert!(find(&known, "player", "wild_magic", "unconfirmed").is_some());
     let knife = find(&first, "opponent", "moon_knife", "missing_input").unwrap();
     assert_eq!(knife["missing"], "level");
 
@@ -476,6 +484,23 @@ fn support_names_gaps_and_open_points() {
     setup["player"]["start_shield"] = json!(10);
     setup["player"]["slots"] = json!([item(1, "bone_club", 0)]);
     assert_eq!(support(&setup)["complete"], true);
+}
+
+#[test]
+fn wild_magic_creates_items_of_the_run() {
+    let slot = |id: u64, item: &str| json!({"item": {"id": id, "item": item, "star": 0}});
+    let mut setup = duel();
+    setup["player"]["slots"] = json!([slot(1, "wild_magic"), slot(2, "bone_club")]);
+    let without = batch(&setup, 1, 0, 5);
+    setup["packs"] = json!(["arcane", "dark"]);
+    let solo = batch(&setup, 1, 0, 5);
+    assert_ne!(solo, without);
+    assert_eq!(solo, batch(&setup, 1, 0, 5));
+    setup["duos"] = json!(true);
+    assert_ne!(batch(&setup, 1, 0, 5), solo);
+    setup["duos"] = json!(false);
+    setup["extra_copies"] = json!([{"item": "goblet", "count": 200}]);
+    assert_ne!(batch(&setup, 1, 0, 5), solo);
 }
 
 /// Counts the recorded fights with each item and slot. `UPDATE_GOLDEN=1` writes the file.

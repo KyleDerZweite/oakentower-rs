@@ -217,6 +217,12 @@ game_quirks! {
         intended: "Both projectiles aim at the same distance.",
         confirmed_in: "0.6.5.6",
     }
+    WildMagicHalvesCooldownTwice {
+        slug: "wild_magic_halves_cooldown_twice",
+        current: "At 2x speed, the cooldown of an item that Wild Magic creates is halved twice, so it attacks twice as often as it should. Not yet measured in a fight.",
+        intended: "The cooldown is halved once, like that of every other item.",
+        confirmed_in: "0.6.5.6",
+    }
 }
 
 impl GameQuirk {

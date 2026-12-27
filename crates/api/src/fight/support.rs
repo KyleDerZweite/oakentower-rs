@@ -82,6 +82,8 @@ pub enum MissingInput {
     Level,
     /// `start_shield` of the tower.
     StartShield,
+    /// `packs` of the setup.
+    Packs,
 }
 
 /// Number of fights in `data/fixtures` that contain an item or a slot. The simulator reproduces
@@ -116,15 +118,17 @@ pub(crate) fn needed_input(item: &str, star: u8) -> Option<MissingInput> {
     effects::needed_input(item, star).map(|input| match input {
         NeededInput::Price => MissingInput::Price,
         NeededInput::Level => MissingInput::Level,
+        NeededInput::Pools => MissingInput::Packs,
     })
 }
 
-/// Recorded items with a detail that no recording has settled.
+/// Items with a detail that no recording has settled.
 fn open_detail(item: &str) -> Option<&'static str> {
     Some(match item {
         "fairy_orb" => "rounding of the cooldown it takes off, and which Type it picks",
         "frog_idol" => "number of Type buffs",
         "lunar_codex" => "hit distance of its projectile from some slots",
+        "wild_magic" => WILD_MAGIC_DETAIL,
         "rainbow_rod" => "number and choice of its Types and Type buffs",
         _ => return None,
     })
@@ -132,13 +136,24 @@ fn open_detail(item: &str) -> Option<&'static str> {
 
 const ARTILLERY_DETAIL: &str = "the extra bolts may land one tick earlier";
 
-/// Notes for one tower. `level_known` tells whether the level that Moon Knife reads is given.
+/// Input outside of a tower that its items need.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Known {
+    /// Whether the level that Moon Knife reads is given.
+    pub level: bool,
+    /// Whether the packs for Wild Magic are given. `None` if the module cannot use them.
+    pub packs: Option<bool>,
+}
+
+const WILD_MAGIC_DETAIL: &str = "random draws, the first tick and the 2x speed of the new item";
+
+/// Notes for one tower.
 pub(crate) fn notes(
     towers: &TowerCatalog,
     recorded: &Recorded,
     tower: &Tower,
     side: FightSide,
-    level_known: bool,
+    known: Known,
 ) -> Vec<SupportNote> {
     let mut notes = Vec::new();
     let mut push = |part: &TowerPart, coverage, missing, detail| {
@@ -162,11 +177,14 @@ pub(crate) fn notes(
         let has_ability = def.is_some_and(|def| def.abilities[usize::from(star)].is_some());
         let needed = needed_input(id, star);
         if let Some(needed) = needed {
-            let known = match needed {
+            let given = match needed {
                 MissingInput::Price => item.stats.price.is_some(),
-                _ => level_known,
+                MissingInput::Packs => known.packs.unwrap_or(false),
+                _ => known.level,
             };
-            if !known {
+            if needed == MissingInput::Packs && known.packs.is_none() {
+                push(&part, Coverage::Unsupported, None, None);
+            } else if !given {
                 push(&part, Coverage::MissingInput, Some(needed), None);
             }
         } else if has_ability {
@@ -227,8 +245,10 @@ impl Fight {
         let setup = &request.setup;
         let quirks = self.check(setup)?;
         let own = |tower: &Tower| tower.level.is_some();
-        let list = |tower, side, level_known| {
-            notes(&self.towers, &self.recorded, tower, side, level_known)
+        let packs = Some(!setup.packs.is_empty());
+        let list = |tower, side, level| {
+            let known = Known { level, packs };
+            notes(&self.towers, &self.recorded, tower, side, known)
         };
         let mut notes = list(&setup.player, FightSide::Player, own(&setup.player));
         if let Opponent::Tower { tower } = &setup.opponent {

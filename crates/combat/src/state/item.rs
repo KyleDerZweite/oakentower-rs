@@ -19,6 +19,8 @@ pub struct CombatItem {
     pub side: Side,
     pub slot_index: u16,
     pub slot_kind: SlotKind,
+    /// Observed bonus of the slot. `None` for the usual one of the day.
+    pub slot_stat: Option<f64>,
     pub tier: u8,
     pub position: Point,
     /// Direction the item faces. Directional abilities target the slot it points at.
@@ -89,6 +91,8 @@ pub struct CombatItem {
     pub shots_since_turn: u32,
     /// Casts of the faced item that Goobert already reacted to.
     pub seen_casts: u32,
+    /// Tick on which Wild Magic created the item. `None` for items from the start of the fight.
+    pub created_tick: Option<u32>,
     /// Price the item is bought for. `None` if unknown.
     pub buy_price: Option<f64>,
     /// Heals of this item that still raise max HP. Only a Vitality Slot gives any.

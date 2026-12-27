@@ -7,6 +7,7 @@ mod reaction;
 mod self_gain;
 mod start_of_combat;
 mod support;
+mod transform;
 mod trigger;
 mod type_buffs;
 
@@ -21,4 +22,5 @@ pub use start_of_combat::{
     has_start_of_combat_effect, nightquill_rounds, repeats_on_trigger, start_of_combat_delay,
 };
 pub use support::{AbilitySupport, NeededInput, ability_support, needed_input, slot_support};
+pub use transform::TransformPools;
 pub use trigger::{refill_faced_item, share_types_with_turnbound_rings, watch_faced_item};

@@ -736,6 +736,42 @@ fn a_simulated_fight_continues_the_stream_and_names_what_is_missing() {
 }
 
 #[test]
+fn wild_magic_uses_the_pools_of_the_run_and_leaves_its_items_alone() {
+    let mut game = Game::new(None, 5);
+    game.act(RunAction::OpenShop).expect("open");
+    let rules = &game.rules.environment;
+    let state = &mut game.run.state;
+    let [magic, club] = [("wild_magic", 0), ("bone_club", 1)].map(|(slug, slot)| {
+        let id = state.add_item(slug, 0, rules).expect("item");
+        state.item_mut(id).expect("item").state.slot = Some(slot);
+        id
+    });
+    state.max_hp = 100_000;
+    game.act(Action::LeaveShop).expect("leave");
+    let report = game.simulate(&opponent(1));
+    let gains = &report.result.gains;
+    let mut sources = gains.damage_by_source.iter();
+    let source = sources.find(|source| source.instance_id == club);
+    assert_ne!(source.expect("source").slug, "bone_club");
+    assert!(
+        gains
+            .permanent_gains
+            .iter()
+            .all(|gain| gain.instance_id != club)
+    );
+    // The run does not learn about the new item, so the report names Wild Magic.
+    let of_magic = |part: &&Unsupported| match part {
+        Unsupported::Reward { item, .. } | Unsupported::Ability { item, .. } => *item == magic,
+        Unsupported::Slot { .. } => false,
+    };
+    let parts: Vec<_> = report.unsupported.iter().filter(of_magic).collect();
+    assert!(
+        matches!(parts[..], [Unsupported::Reward { .. }]),
+        "{parts:?}"
+    );
+}
+
+#[test]
 fn gold_from_a_fight_reaches_the_run() {
     let mut game = Game::new(None, 5);
     game.act(RunAction::OpenShop).expect("open");

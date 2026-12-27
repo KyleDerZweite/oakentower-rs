@@ -453,6 +453,8 @@ fn item_warning(
     let known = |input| match input {
         NeededInput::Price => has_price,
         NeededInput::Level => level_known,
+        // The search has no input for them.
+        NeededInput::Pools => false,
     };
     match ability_support(slug, star, known) {
         AbilitySupport::Modelled => None,

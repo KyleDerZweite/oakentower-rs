@@ -49,10 +49,15 @@ pub fn initial_cooldown_setup(active_cooldown: f64, clock: Clock) -> (f64, f64) 
     let mut cooldown_timer = clock.timer_frames(active_cooldown * clock.rate());
     let mut active = active_cooldown;
     if clock.speed == Speed::Double {
-        cooldown_timer = clock.timer_frames(cooldown_timer / 2.0);
-        active /= 2.0;
+        (cooldown_timer, active) = halve_cooldown(cooldown_timer, active, clock);
     }
     (cooldown_timer, active)
+}
+
+/// Halves a cooldown timer and the active cooldown for 2x speed.
+pub fn halve_cooldown(cooldown_timer: f64, active_cooldown: f64, clock: Clock) -> (f64, f64) {
+    let timer = clock.timer_frames(cooldown_timer / 2.0);
+    (timer, active_cooldown / 2.0)
 }
 
 /// Cooldown timer value after an activation.

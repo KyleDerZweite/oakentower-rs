@@ -36,9 +36,10 @@ fn the_numbers_are_those_of_the_simulators() {
         (&goblet["support"], &goblet["needs"]),
         (&json!("simulated"), &json!("price"))
     );
+    let magic = &find(&rules["items"], "wild_magic")["stars"][0];
     assert_eq!(
-        find(&rules["items"], "wild_magic")["stars"][0]["support"],
-        "unsupported"
+        (&magic["support"], &magic["needs"]),
+        (&json!("simulated"), &json!("packs"))
     );
     assert_eq!(
         find(&rules["items"], "bone_club")["stars"][0]["support"],
