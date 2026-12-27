@@ -26,7 +26,7 @@ const bundle = await (await fetch("./catalog.json")).text();
 const simulator = new Simulator(bundle);
 
 const request = { code: "..." };
-const { tower, warnings } = JSON.parse(simulator.call("build_code.decode", JSON.stringify(request)));
+const { tower, estimated_day, warnings } = JSON.parse(simulator.call("build_code.decode", JSON.stringify(request)));
 ```
 
 | Export | Use |

@@ -44,6 +44,19 @@ fn every_code_gives_the_same_tower_after_a_round_trip() {
 }
 
 #[test]
+fn the_estimated_day_is_null_if_no_day_fits() {
+    let tower = json!({"max_hp": 500, "perks": ["perk4"]});
+    let estimate = |values: Value| {
+        let code = encode(&tower, &values).unwrap();
+        decode(code["code"].as_str().unwrap())["estimated_day"].clone()
+    };
+    assert_eq!(estimate(json!({})), 1);
+    assert_eq!(estimate(json!({"trophies": 1})), 2);
+    // The encounter of day 3 is missing.
+    assert_eq!(estimate(json!({"trophies": 5})), Value::Null);
+}
+
+#[test]
 fn a_decoded_tower_can_fight() {
     for code in codes().iter().step_by(20) {
         let tower = &decode(code)["tower"];

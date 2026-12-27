@@ -2,6 +2,7 @@
 
 use crate::error::in_range;
 use crate::rules::{RuleInfo, assumed, confirmed};
+use crate::run_day::RunDays;
 use crate::tower::TowerCatalog;
 use crate::{ApiError, Request, Tower};
 use oakentower_build::{Build, CodeDate, Decoded, Warning, decode, encode};
@@ -16,6 +17,7 @@ const FIRST_ITEM_ID: u64 = 1;
 const RULES: &[RuleInfo] = &[
     confirmed("slots, stars, stats, level and Shock damage of a copied code"),
     confirmed("the bonus of a slot is not part of the stats"),
+    assumed("estimated day of the run"),
     assumed("directions of turned items"),
     assumed("blessings of King Midas"),
     assumed("the game accepts written codes"),
@@ -35,6 +37,9 @@ pub struct DecodedTower {
     /// Ready for a fight or the placement search. Items have the IDs 1, 2 and so on in slot order.
     pub tower: Tower,
     pub run: RunValues,
+    /// Most likely day of the run. It is an estimate from trophies, lives and choices, because
+    /// codes do not contain the day. `null` if no day fits, e.g. for codes from other modes.
+    pub estimated_day: Option<u16>,
     pub warnings: Vec<CodeWarning>,
 }
 
@@ -113,12 +118,14 @@ pub struct EncodedTower {
 #[derive(Debug, Clone)]
 pub struct BuildCode {
     towers: TowerCatalog,
+    days: RunDays,
 }
 
 impl BuildCode {
     pub fn new(catalog: &Catalog) -> Result<Self, ApiError> {
         Ok(Self {
             towers: TowerCatalog::new(catalog)?,
+            days: RunDays::new(catalog)?,
         })
     }
 
@@ -143,6 +150,7 @@ impl BuildCode {
                 trophies: build.run.trophies,
                 revived: build.run.revived,
             },
+            estimated_day: self.days.estimate(&build, &warnings),
             warnings: warnings.iter().map(CodeWarning::from).collect(),
         })
     }
