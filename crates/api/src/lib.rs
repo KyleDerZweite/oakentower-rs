@@ -34,6 +34,7 @@ mod random;
 mod request;
 mod rules;
 pub mod run;
+mod run_day;
 mod saved;
 pub mod shop;
 pub mod static_rules;

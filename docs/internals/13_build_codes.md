@@ -51,7 +51,8 @@ fewer than 1,500 characters.
 ## What a code lacks
 
 - **The day of the run.** Slot bonuses grow with it, so `to_board` requires it
-  from the caller. Choices, lives and trophies only narrow it down to a few days.
+  from the caller. Choices, lives and trophies only narrow it down to a few days, from which the API gives an
+  [estimated day](#estimated-day).
   The day a slot was gained is [not needed](10_run.md#slot-bonuses).
 - **The age of items.** The oldest of several equal items can act first.
   `to_board` numbers items by slot. One of twelve recorded fights ended
@@ -60,6 +61,36 @@ fewer than 1,500 characters.
 - **Midas' Goblet.** It has the name of the Goblet. It is recognized by the
   blessing among the choices. If the code only shows that the player took some
   blessing, `decode` warns.
+
+## Estimated day
+
+`decode` of the API returns `estimated_day`, an estimate that is never read from the
+code. It goes through all possible wins and losses with the
+[rules of a run](10_run.md) and keeps the days that fit:
+
+- **Trophies and lives** match, including the lives from Lifesurge and Miriel.
+- **Choices:** the last one sets the earliest day. The next scheduled encounter is
+  missing, so its day has not come. After a revival it can come one day later.
+- **End of the run:** a code copied after the last fight belongs to the day of that
+  fight.
+
+The estimate is the middle of these days, and the later one of two in the middle.
+Compared on the 28 codes copied from the game:
+
+| Choice | Exact | 1 day off | 2 days off |
+| --- | ---: | ---: | ---: |
+| First day | 10 | 9 | 9 |
+| Last day | 13 | 14 | 1 |
+| Middle, earlier of two | 14 | 12 | 2 |
+| **Middle, later of two** | **21** | **7** | **0** |
+
+At most 4 days fit each code. The real day is among them for 25 codes. The other 3
+are equal to the code of the day before, so no rule can get both right.
+
+The estimate is `null` if trophies, lives or the revival are missing, or if no day
+fits. This happens with codes from other modes or versions, with endless runs past 10
+trophies, and with generated codes that have placeholders. The caller then has to ask
+for the day. A code from another mode can also fit a day by chance.
 
 ## Counting bonuses once
 

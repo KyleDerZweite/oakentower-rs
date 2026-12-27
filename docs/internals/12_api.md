@@ -520,11 +520,14 @@ let request = json!({"code": written["code"]});
 let read: Value = serde_json::from_str(&call(&request.to_string(), |r| codes.decode(r))?)?;
 assert_eq!(read["tower"]["slots"][0]["item"]["item"], "bone_club");
 assert_eq!(read["tower"]["perks"], json!(["perk4"]));
+assert_eq!(read["estimated_day"], 1);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-- **`tower`** of `decode` is valid input for `fight` and `placement`. The caller has to ask for the `day`,
-  because no code contains it. Slots have no `value`, so their bonus follows from that day.
+- **`tower`** of `decode` is valid input for `fight` and `placement`. Slots have no `value`, so their bonus
+  follows from the `day` of the fight, which no code contains.
+- **`estimated_day`** is the most likely day of the run, or `null` if no day fits. Set it for the user, mark
+  it as estimated and allow changes. See [how it is chosen](13_build_codes.md#estimated-day).
 - **`run`** has `luck`, `lives`, `trophies` and `revived`. They do not act in fights. If left out in
   `encode`, they are those of a new run.
 - **`warnings`** name what is missing, unknown or unclear by `code`. `slot` counts from 0. `field` is the
