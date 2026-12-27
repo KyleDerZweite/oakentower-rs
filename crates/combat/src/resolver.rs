@@ -1696,12 +1696,13 @@ impl CombatEngine {
         } else {
             2
         };
-        let projectiles = std::mem::take(&mut self.state.projectiles);
-        let mut survivors = Vec::with_capacity(projectiles.len());
-
-        for mut proj in projectiles {
+        let mut index = 0;
+        // Projectiles launched by the hits go to the end of the list and wait for the next tick.
+        let mut end = self.state.projectiles.len();
+        while index < end {
+            let proj = &mut self.state.projectiles[index];
             if proj.active.kind != kind || proj.first_step > self.state.tick {
-                survivors.push(proj);
+                index += 1;
                 continue;
             }
             let mut result = StepResult::Flying;
@@ -1713,41 +1714,41 @@ impl CombatEngine {
                     break;
                 }
             }
-            match result {
-                StepResult::Flying => {
-                    if self.config.emit_projectile_steps {
-                        let vitals = self.state.vital_snapshot();
-                        let cursor = self.prng_cursor();
-                        self.recorder.push(
-                            EventPhase::ProjectileStep,
-                            proj.owner,
-                            EventKind::Custom {
-                                name: "projectile_step".to_owned(),
-                                value: Observed::Observed(proj.active.position.x),
-                                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
-                            },
-                            vitals,
-                            vitals,
-                            cursor,
-                        );
-                    }
-                    survivors.push(proj);
+            if result == StepResult::Flying {
+                if self.config.emit_projectile_steps {
+                    self.record_projectile_step(index);
                 }
-                StepResult::Impact {
-                    deals_impact_damage,
-                    ..
-                } => {
-                    if deals_impact_damage {
-                        self.resolve_projectile_impact(&proj);
-                    }
-                }
-                StepResult::RemovedWithoutImpact => {}
+                index += 1;
+                continue;
+            }
+            let proj = self.state.projectiles.remove(index);
+            end -= 1;
+            if let StepResult::Impact {
+                deals_impact_damage: true,
+                ..
+            } = result
+            {
+                self.resolve_projectile_impact(&proj);
             }
         }
+    }
 
-        // Keep projectiles launched by the hits.
-        survivors.append(&mut self.state.projectiles);
-        self.state.projectiles = survivors;
+    fn record_projectile_step(&mut self, index: usize) {
+        let vitals = self.state.vital_snapshot();
+        let cursor = self.prng_cursor();
+        let proj = &self.state.projectiles[index];
+        self.recorder.push(
+            EventPhase::ProjectileStep,
+            proj.owner,
+            EventKind::Custom {
+                name: "projectile_step".to_owned(),
+                value: Observed::Observed(proj.active.position.x),
+                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
+            },
+            vitals,
+            vitals,
+            cursor,
+        );
     }
 
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
