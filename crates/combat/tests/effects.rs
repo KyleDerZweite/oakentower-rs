@@ -243,6 +243,59 @@ fn a_repeat_restarts_the_short_cooldown_of_astral_hammer() {
 }
 
 #[test]
+fn a_repeat_restarts_the_cooldown_of_astral_hammer_without_stars() {
+    let mut items = vec![item("astral_hammer", 0, 0, 5.0, 10.0)];
+    items.extend((1..4).map(|slot| item("log", slot, 0, 0.0, 0.0)));
+    items.push(item("nightquill", 4, 0, 0.0, 0.0));
+    let mut fight = engine(items, None);
+    run(&mut fight, 6);
+    assert_eq!(at(&fight, 0).cooldown_timer, Some(54.0));
+    fight.step_tick(7);
+    assert_eq!(at(&fight, 0).cooldown_timer, Some(59.0));
+}
+
+#[test]
+fn astral_hammer_keeps_the_short_cooldown_only_at_one_and_two_stars() {
+    for (speedup, star, first, later) in [
+        (1, 0, 60.0, 60.0),
+        (1, 1, 30.0, 30.0),
+        (1, 2, 30.0, 30.0),
+        (1, 3, 30.0, 60.0),
+        (2, 1, 15.0, 15.0),
+        (2, 3, 15.0, 30.0),
+    ] {
+        let mut items = vec![item("astral_hammer", 0, star, 5.0, 10.0)];
+        items.extend((1..4).map(|slot| item("log", slot, 0, 0.0, 0.0)));
+        let mut state = initial(items, None);
+        state.speedup = speedup;
+        let mut fight =
+            CombatEngine::from_initial(&state, Some(&catalog()), SimConfig::default()).unwrap();
+        // The timer jumps up whenever a cooldown starts.
+        let mut starts = Vec::new();
+        let mut last = 0.0;
+        for tick in 1..=200 {
+            fight.step_tick(tick);
+            let timer = at(&fight, 0).cooldown_timer.unwrap();
+            if timer > last {
+                starts.push(f64::from(tick));
+            }
+            last = timer;
+        }
+        let waits: Vec<f64> = starts.windows(2).map(|pair| pair[1] - pair[0]).collect();
+        assert_eq!(waits[1], later, "star {star} at {speedup}x: {waits:?}");
+        assert!((waits[0] - first).abs() <= 1.0, "star {star}: {waits:?}");
+    }
+}
+
+#[test]
+fn astral_hammer_without_the_short_cooldown_has_the_normal_minimum() {
+    let mut fight = engine(vec![item("astral_hammer", 0, 0, 1.0, 10.0)], None);
+    fight.state.player.items[0].active_cooldown = 0.3;
+    run(&mut fight, 1);
+    assert_eq!(at(&fight, 0).active_cooldown, 1.0);
+}
+
+#[test]
 fn midas_goblet_gains_half_of_a_known_price() {
     let goblet = item("midas_goblet", 0, 0, 0.0, 1.0);
     let priced = goblet.clone().with_stats([("price", 61.0)]);

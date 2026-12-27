@@ -6,6 +6,9 @@ use crate::timeline::tick::{Clock, Speed};
 /// Lower floor for base cooldown.
 pub const BASE_COOLDOWN_FLOOR: f64 = 1.0;
 
+/// Cooldown in seconds of an Astral Hammer that keeps its short cooldown.
+pub const SHORT_COOLDOWN: f64 = 0.5;
+
 /// Lower floor for Time Slot cooldown reduction.
 pub const SLOT_TIME_FLOOR: f64 = 0.1;
 
@@ -29,8 +32,8 @@ pub fn clamp_base_cooldown(cd: f64) -> f64 {
 }
 
 /// Enforces the active cooldown floor.
-pub fn clamp_active_cooldown(cd: f64, speed: Speed, astral_hammer_stay_05: bool) -> f64 {
-    let floor = match (speed, astral_hammer_stay_05) {
+pub fn clamp_active_cooldown(cd: f64, speed: Speed, keeps_short_cooldown: bool) -> f64 {
+    let floor = match (speed, keeps_short_cooldown) {
         (Speed::Normal, false) => 1.0,
         (Speed::Double, false) => 0.5,
         (Speed::Normal, true) => 0.5,

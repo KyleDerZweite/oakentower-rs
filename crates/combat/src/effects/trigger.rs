@@ -253,8 +253,11 @@ pub(super) fn trigger_dream_catcher(
         if tier >= 3 {
             if it.base_cooldown > 1.0 {
                 it.base_cooldown = 1.0;
-                it.active_cooldown =
-                    clamp_active_cooldown(1.0 / clock.speedup(), clock.speed, it.is_astral_hammer);
+                it.active_cooldown = clamp_active_cooldown(
+                    1.0 / clock.speedup(),
+                    clock.speed,
+                    it.keeps_short_cooldown,
+                );
                 it.cooldown_timer = Some(restart_cooldown_timer(1.0 / clock.speedup(), clock));
             }
         } else {
@@ -521,17 +524,6 @@ pub(super) fn queue_item_trigger(state: &mut CombatState, owner: Side, idx: usiz
         .queue_trigger(count, bonus_mc, clock, in_combat);
 }
 
-/// Sets an item's cooldown for this fight and restarts its timer. Never slows the item down.
-pub(super) fn set_fight_cooldown(it: &mut CombatItem, seconds: f64, clock: Clock) {
-    let target = clamp_active_cooldown(seconds / clock.speedup(), clock.speed, it.is_astral_hammer);
-    if target < it.active_cooldown {
-        it.active_cooldown = target;
-        if it.cooldown_timer.is_some() {
-            it.cooldown_timer = Some(restart_cooldown_timer(target, clock));
-        }
-    }
-}
-
 /// Permanently shortens an item's cooldown by `seconds`. The running cooldown loses the same
 /// time divided by `speedup`.
 pub(super) fn reduce_permanent_cooldown(
@@ -546,8 +538,11 @@ pub(super) fn reduce_permanent_cooldown(
     }
     it.base_cooldown = clamp_base_cooldown(before - seconds).min(before);
     let step = (before - it.base_cooldown) / speedup;
-    it.active_cooldown =
-        clamp_active_cooldown(it.active_cooldown - step, clock.speed, it.is_astral_hammer);
+    it.active_cooldown = clamp_active_cooldown(
+        it.active_cooldown - step,
+        clock.speed,
+        it.keeps_short_cooldown,
+    );
     if let Some(rem) = it.cooldown_timer.as_mut() {
         *rem = shorten_cooldown_timer(*rem, step * clock.rate(), clock);
     }
@@ -836,7 +831,7 @@ pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
                     it.active_cooldown = clamp_active_cooldown(
                         it.base_cooldown / speedup,
                         clock.speed,
-                        it.is_astral_hammer,
+                        it.keeps_short_cooldown,
                     );
                 }
                 it.base_damage += by_star(star, [0.0, 0.0, 1.0, 0.0]);

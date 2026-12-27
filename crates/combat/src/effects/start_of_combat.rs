@@ -4,7 +4,7 @@ use oakentower_records::Side;
 use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::{
-    clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
+    SHORT_COOLDOWN, clamp_base_cooldown, restart_cooldown_timer, shorten_cooldown_timer,
 };
 use crate::mechanics::critical::{opening_growth_multiplier, sapphire_crit_multiplier};
 use crate::quirks::GameQuirk;
@@ -144,17 +144,18 @@ pub fn apply_start_of_combat_effect(
         "astral_hammer" => {
             let maces = count_items(state, owner, |it| it.has_tag("Mace"));
             let it = &mut state.tower_mut(owner).items[source_idx];
+            let enough = maces >= 4;
+            if enough || star == 2 {
+                // Every repeat starts the short cooldown again. At star 3 only the running one is
+                // short, the normal minimum applies from the next one on.
+                it.keeps_short_cooldown |= star == 1 || star == 2;
+                it.active_cooldown = if star == 0 { 1.0 } else { SHORT_COOLDOWN } / clock.speedup();
+                it.cooldown_timer = it
+                    .cooldown_timer
+                    .map(|_| restart_cooldown_timer(it.active_cooldown, clock));
+            }
             match star {
-                0 if maces >= 4 => trigger::set_fight_cooldown(it, 1.0, clock),
-                1 if maces >= 4 => trigger::set_fight_cooldown(it, 0.5, clock),
-                2 => {
-                    trigger::set_fight_cooldown(it, 0.5, clock);
-                    // A repeat starts the short cooldown again.
-                    it.cooldown_timer = it
-                        .cooldown_timer
-                        .map(|_| restart_cooldown_timer(it.active_cooldown, clock));
-                    it.base_damage += 3.0 * f64::from(maces);
-                }
+                2 => it.base_damage += 3.0 * f64::from(maces),
                 3.. => {
                     it.base_damage += 50.0;
                     it.cast_queue.queue_endless(clock, in_combat);
