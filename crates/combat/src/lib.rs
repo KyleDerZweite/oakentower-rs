@@ -2,6 +2,7 @@
 //! independent synthetic benchmark.
 
 pub mod accounting;
+pub mod accuracy;
 pub mod config;
 pub mod effects;
 pub mod fixture;
@@ -20,6 +21,7 @@ pub mod trace;
 pub use accounting::{
     CombatSummary, ItemTotals, PermanentGain, PermanentStats, SideSummary, SourceDamage,
 };
+pub use accuracy::{Accuracy, HpAccuracy};
 pub use config::SimConfig;
 pub use fixture::{observation_to_fight_record, verify_observation, verify_observation_file};
 pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};

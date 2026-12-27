@@ -6,7 +6,8 @@ use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
-    CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record, verify_observation,
+    Accuracy, CombatEngine, CombatReplaySimulator, SimConfig, observation_to_fight_record,
+    verify_observation,
 };
 use oakentower_records::{
     FightObservation, Observed, OutcomeWinner, PrngSnapshot, ReplaySimulator, diff_outcome,
@@ -28,9 +29,7 @@ fn load_catalog() -> TypedItemCatalog {
         .expect("failed to load typed item catalog")
 }
 
-#[test]
-fn synthetic_fixture_verifies_exact_overkill_outcome() {
-    let catalog = load_catalog();
+fn overkill() -> FightObservation {
     let json = r#"{
       "schema_version": 1,
       "meta": {
@@ -67,7 +66,42 @@ fn synthetic_fixture_verifies_exact_overkill_outcome() {
       }
     }"#;
 
-    let parsed = FightObservation::from_json_str(json).expect("synthetic observation parses");
+    FightObservation::from_json_str(json).expect("synthetic observation parses")
+}
+
+#[test]
+fn accuracy_counts_winners_and_exact_hp_independently() {
+    let catalog = load_catalog();
+    let mut totals = Accuracy::new(std::num::NonZeroU32::new(2).unwrap());
+    let mut fight = overkill();
+    let config = SimConfig::default();
+    totals.observe(&fight, &catalog, config).unwrap();
+    assert_eq!(
+        (totals.duels.count, totals.right_winner, totals.duels.exact),
+        (1, 1, 1)
+    );
+    fight.opponent.end_hp = 0.0;
+    totals.observe(&fight, &catalog, config).unwrap();
+    assert_eq!(
+        (totals.duels.count, totals.right_winner, totals.duels.exact),
+        (2, 2, 1)
+    );
+    fight.winner = None;
+    let before = totals;
+    assert!(totals.observe(&fight, &catalog, config).is_err());
+    assert_eq!(totals, before);
+    fight.meta.encounter = Some("the_oak".into());
+    fight.opponent.start_hp = 0.0;
+    totals.observe(&fight, &catalog, config).unwrap();
+    assert_eq!(totals.oak.count, 1);
+    assert_eq!(totals.duels, before.duels);
+    assert_eq!(totals.right_winner, before.right_winner);
+}
+
+#[test]
+fn synthetic_fixture_verifies_exact_overkill_outcome() {
+    let catalog = load_catalog();
+    let parsed = overkill();
     let summary = verify_observation(&parsed, Some(&catalog), SimConfig::default(), 1e-6)
         .expect("synthetic overkill observation matches exact outcome");
     assert_eq!(summary.winner, Observed::Observed(OutcomeWinner::Player));

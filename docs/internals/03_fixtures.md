@@ -21,6 +21,20 @@ recorded outcome. When bumping `GAME_VERSION` for a new game patch, remove
 outdated fixtures and replace them with newly recorded, verified fixtures for
 the new version before merging.
 
+## Accuracy across recordings
+
+Use `oakentower_combat::Accuracy::new` to choose the number of seeds per fight.
+Call `observe` once per recording with the catalog and simulation settings.
+A duel counts as correct if at least half the seeded replays match the recorded winner.
+Exact HP requires final HP for both sides to match on every seed, including negative HP.
+Fights against the Oak have their own HP counts and do not count toward the winner total.
+
+Run the example to print JSON totals for both fixture directories using seeds 0 through 39.
+
+```sh
+cargo run --locked -p oakentower-combat --example accuracy
+```
+
 ## The Oak
 
 Set `meta.encounter` to `"the_oak"` and `opponent.start_hp` to `0`.
