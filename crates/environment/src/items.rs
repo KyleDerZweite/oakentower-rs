@@ -10,8 +10,11 @@ use crate::effects::Context;
 use crate::state::{RunError, RunState};
 use crate::{Rules, economy};
 
-/// Types an item can have before potions and encounters stop adding more.
-const MAX_TYPES: usize = 12;
+/// Types an item can have before encounters stop adding more.
+pub(crate) const ENCOUNTER_TYPE_LIMIT: usize = 12;
+
+/// Types an item can have before Essences stop adding more.
+pub(crate) const ESSENCE_TYPE_LIMIT: usize = 14;
 
 /// Thematic Types, in the order random picks use.
 const THEMES: [&str; 14] = [
@@ -65,18 +68,18 @@ impl OwnedItem {
         names.is_empty() || names.iter().any(|name| self.has_type(name, rules))
     }
 
-    /// Adds a Type unless the item already has it or has too many.
-    pub(crate) fn add_type(&mut self, name: &str, rules: &Rules) -> bool {
+    /// Adds a Type unless the item already has it or has `limit` Types.
+    pub(crate) fn add_type(&mut self, name: &str, limit: usize, rules: &Rules) {
         let own = rules.items.get(&self.state.slug).map_or(0, |def| {
+            // Some items list their theme as a tag too. It is still one Type.
+            let classes = def.tags.iter().filter(|tag| !def.packs.contains(tag));
             let themes = def.packs.iter().filter(|pack| *pack != "Neutral");
-            def.tags.len() + themes.count()
+            classes.count() + themes.count()
         });
-        let free = own + self.state.granted_tags.len() < MAX_TYPES;
-        let add = free && !self.has_type(name, rules);
-        if add {
+        let free = own + self.state.granted_tags.len() < limit;
+        if free && !self.has_type(name, rules) {
             self.state.granted_tags.push(name.to_owned());
         }
-        add
     }
 
     /// Raises the star level by one without a merge. Everything the item gained so far stays.
@@ -204,7 +207,7 @@ impl<R: Random> Context<'_, R> {
         let item = self.state.owned_mut(id)?;
         stats.apply(&mut item.state.stats);
         for name in types {
-            item.add_type(name, self.rules);
+            item.add_type(name, ENCOUNTER_TYPE_LIMIT, self.rules);
         }
         for _ in 0..random_types {
             self.add_random_type(id)?;
