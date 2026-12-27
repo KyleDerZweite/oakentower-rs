@@ -23,33 +23,37 @@ the new version before merging.
 
 ## Accuracy across recordings
 
-The published counts measure how many recordings the simulator can reproduce
-with seeds 0 through 99. A match on any one seed counts once, including a
-match on the first seed. This measures whether an outcome is possible in the
-sample, not how likely it is.
+The simulator tries seeds 0 through 9,999 until one reproduces the recording.
+Each recording counts once. An exact match shows the recorded outcome can
+occur in this sample. It says nothing about how often it occurs.
 
-For duels, `accuracy::reproduce` compares all observed final fields on the
-same seed, including both HP values, shields and the final tick when recorded.
-It uses the same numeric tolerance as the fixture checks (0.000001).
+Combat tracks the first draw that might affect gameplay, including during
+setup. Forced choices and cosmetic effects still consume their random draws.
+If no decision depends on a draw, one replay suffices (deterministic).
+The stochastic group includes every other fight, even when all tested seeds
+agree. Unclassified draws always prevent reuse. Only combat results and
+summaries can be reused. A continuing run needs its own final random state.
 
-- **Exact** means at least one seed matches all observed fields.
-- **Different outcome** means at least one seed matches the winner, but none
-  reproduces the full result. The simulator selects the seed with the smallest
-  sum of absolute HP differences across both towers. Ties favor the first seed. The mean
-  HP error covers only this group. It can be zero if only timing or shields differ.
-- **Wrong winner** means no seed matches the recorded winner.
+A duel earns 100 points if one seed matches all observed final fields,
+including the winner, HP, shields and final tick when recorded. Against the
+Oak only player final HP and damage dealt must match. Numeric comparisons
+allow a difference of 0.000001. A duel earns zero if no seed gets the winner.
 
-For the Oak, the simulator compares player final HP and damage dealt to the Oak.
-It divides each absolute error by the magnitude of the recorded value and ranks
-seeds by the larger relative error. Ties favor lower combined absolute error,
-then the lower seed. If the recorded value is zero, any difference above
-0.000001 exceeds the 25% threshold.
+For partial matches, compare both final HP values (Oak damage is negative HP).
+Divide each absolute difference by the magnitude of the recorded value.
+A difference above the numeric tolerance from zero has infinite relative error.
+Choose the seed with the smallest maximum relative error among eligible seeds.
+Ties favor lower combined absolute error, then the lower seed.
 
-- **Exact** means both values match on the same seed within 0.000001.
-- **Different outcome** means neither error exceeds 25% on the best seed,
-  but the two values never match together. The mean HP error covers this
-  group and sums absolute errors in player HP and damage per fight.
-- **Outside tolerance** means at least one error exceeds 25% on every seed.
+| Larger error | Points |
+| --- | ---: |
+| Below 5%, including identical HP with a different end tick or shield | 75 |
+| At least 5% and below 50% | 50 |
+| At least 50% | 25 |
+
+The file groups counts and points by encounter and randomness. Sum points
+and divide by the number of fights for the average score out of 100.
+Report the exact count separately.
 
 ### Original 40-seed diagnostics
 
@@ -77,8 +81,8 @@ OAKEN_DATA_DIR="$PWD" cargo run --locked --release -p oakentower-combat --exampl
 ```
 
 Review and commit any change to [`data/accuracy.json`](../../data/accuracy.json) with the
-inputs that produced it. The file contains the game version, first seed, run
-count and aggregate totals. It omits per-fight diagnostics. Consumers can read
+inputs that produced it. The file contains the game version, first seed, replay
+limit and aggregate totals. It omits per-fight diagnostics. Consumers can read
 the file from the same commit they use for the simulator and catalog.
 
 CI on Linux x86-64 regenerates the file and compares it byte for byte.

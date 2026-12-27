@@ -411,7 +411,27 @@ fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
     assert_eq!(miss.first_outcome_seed, Some(65));
     assert_eq!(miss.outcome_matches, 1);
     assert_eq!(
-        reproduce(&fight, &catalog, SimConfig::default()).unwrap(),
+        reproduce(&fight, &catalog, SimConfig::default())
+            .unwrap()
+            .outcome,
         Reproduction::Exact { seed: 65 }
     );
+}
+
+#[test]
+fn rare_variation_is_detected_before_the_first_different_seed() {
+    let catalog = load_catalog();
+    for (name, seed) in [("fight_22", 172), ("fight_155", 104), ("fight_157", 1336)] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../data/fixtures/combat/{name}.json"));
+        let observation = FightObservation::from_path(&path).unwrap();
+        let evaluation = reproduce(&observation, &catalog, SimConfig::default()).unwrap();
+        assert!(evaluation.first_decision.is_some(), "{name}");
+        let mut initial = observation_to_fight_record(&observation, Some(&catalog))
+            .unwrap()
+            .initial;
+        let mut outcome =
+            |seed| seeded_outcome(&mut initial, &catalog, SimConfig::default(), seed).unwrap();
+        assert_ne!(outcome(0), outcome(seed), "{name}");
+    }
 }

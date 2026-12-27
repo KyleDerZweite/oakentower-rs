@@ -1,10 +1,9 @@
 //! Compare recorded fights with seeded replays, keeping only aggregate counts.
 
-use crate::{CombatReplaySimulator, SimConfig, observation_to_fight_record};
+use crate::{CombatEngine, SimConfig, observation_to_fight_record};
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_records::{
-    FightObservation, FightRecord, FinalState, InitialState, Observed, PrngSnapshot,
-    ReplaySimulator, diff_outcome,
+    FightObservation, FightRecord, FinalState, InitialState, Observed, PrngSnapshot, diff_outcome,
 };
 use std::num::NonZeroU32;
 
@@ -110,19 +109,28 @@ pub fn seeded_outcome(
     config: SimConfig,
     seed: u32,
 ) -> Result<FinalState, String> {
+    seeded_result(initial, catalog, config, seed).map(|result| result.outcome)
+}
+
+fn seeded_result(
+    initial: &mut InitialState,
+    catalog: &TypedItemCatalog,
+    config: SimConfig,
+    seed: u32,
+) -> Result<crate::CombatResult, String> {
     initial.prng = PrngSnapshot {
         saved_seed: Observed::Observed(seed),
         ..PrngSnapshot::default()
     };
-    CombatReplaySimulator::with_catalog(
-        catalog,
+    CombatEngine::from_initial(
+        initial,
+        Some(catalog),
         SimConfig {
             record_events: false,
             ..config
         },
     )
-    .simulate(initial)
-    .map(|run| run.outcome)
+    .map(CombatEngine::run)
     .map_err(|error| format!("seed {seed}: {error}"))
 }
 
@@ -149,31 +157,78 @@ pub enum Reproduction {
     Exact {
         seed: u32,
     },
-    /// Correct winner (or Oak) with at least one differing observed field.
     DifferentOutcome {
         seed: u32,
         hp_error: f64,
+        relative_error: f64,
     },
     WrongWinner,
-    /// No seed brought both player HP and Oak damage within 25% of the recording.
-    OutsideTolerance {
-        seed: u32,
-        hp_error: f64,
-    },
 }
 
-/// Try seeds in order until the recorded duel outcome or both Oak values match.
+pub const REPLAY_LIMIT: u32 = 10_000;
+
+/// Counts in descending order of agreement. A wrong winner earns no points.
+#[derive(Default, Debug)]
+pub struct Bands {
+    pub exact: usize,
+    pub under_five: usize,
+    pub under_fifty: usize,
+    pub at_least_fifty: usize,
+    pub wrong_winner: usize,
+}
+
+impl Bands {
+    pub fn add(&mut self, result: Reproduction) {
+        match result {
+            Reproduction::Exact { .. } => self.exact += 1,
+            Reproduction::WrongWinner => self.wrong_winner += 1,
+            Reproduction::DifferentOutcome { relative_error, .. } if relative_error < 0.05 => {
+                self.under_five += 1
+            }
+            Reproduction::DifferentOutcome { relative_error, .. } if relative_error < 0.50 => {
+                self.under_fifty += 1
+            }
+            Reproduction::DifferentOutcome { .. } => self.at_least_fifty += 1,
+        }
+    }
+
+    pub fn count(&self) -> usize {
+        self.exact + self.under_five + self.under_fifty + self.at_least_fifty + self.wrong_winner
+    }
+
+    pub fn points(&self) -> usize {
+        100 * self.exact + 75 * self.under_five + 50 * self.under_fifty + 25 * self.at_least_fifty
+    }
+}
+
+pub struct Evaluation {
+    pub outcome: Reproduction,
+    pub first_decision: Option<crate::state::random::Decision>,
+}
+
+/// A first replay without any seed-dependent decision needs no further samples.
 pub fn reproduce(
     observation: &FightObservation,
     catalog: &TypedItemCatalog,
     config: SimConfig,
-) -> Result<Reproduction, String> {
+) -> Result<Evaluation, String> {
     let (mut fight, oak) = prepare(observation, catalog)?;
-    best_outcome(
+    let first = seeded_result(&mut fight.initial, catalog, config, 0)?;
+    let limit = if first.first_decision.is_none() {
+        1
+    } else {
+        REPLAY_LIMIT
+    };
+    let rest = (1..limit).map(|seed| seeded_outcome(&mut fight.initial, catalog, config, seed));
+    let outcome = best_outcome(
         &fight.outcome,
         oak,
-        (0..STOCHASTIC_SEEDS).map(|seed| seeded_outcome(&mut fight.initial, catalog, config, seed)),
-    )
+        std::iter::once(Ok(first.outcome)).chain(rest),
+    )?;
+    Ok(Evaluation {
+        outcome,
+        first_decision: first.first_decision,
+    })
 }
 
 fn best_outcome(
@@ -212,21 +267,19 @@ fn best_outcome(
             return Ok(Reproduction::Exact { seed });
         }
         let hp_error = player_error + opponent_error;
-        let score = if oak {
-            relative_error(player_error, player).max(relative_error(opponent_error, opponent))
-        } else {
-            hp_error
-        };
+        let score =
+            relative_error(player_error, player).max(relative_error(opponent_error, opponent));
         if best.is_none_or(|(previous, previous_hp, _)| (score, hp_error) < (previous, previous_hp))
         {
             best = Some((score, hp_error, seed));
         }
     }
     Ok(match best {
-        Some((score, hp_error, seed)) if oak && score > 0.25 => {
-            Reproduction::OutsideTolerance { seed, hp_error }
-        }
-        Some((_, hp_error, seed)) => Reproduction::DifferentOutcome { seed, hp_error },
+        Some((relative_error, hp_error, seed)) => Reproduction::DifferentOutcome {
+            seed,
+            hp_error,
+            relative_error,
+        },
         None => Reproduction::WrongWinner,
     })
 }
@@ -283,7 +336,8 @@ mod tests {
             best_outcome(&duel(1., -1.), false, results.into_iter().map(Ok)),
             Ok(Reproduction::DifferentOutcome {
                 seed: 2,
-                hp_error: 3.
+                hp_error: 3.,
+                relative_error: 3.
             })
         );
     }
@@ -302,7 +356,8 @@ mod tests {
             best_outcome(&expected, false, [Ok(actual)].into_iter()),
             Ok(Reproduction::DifferentOutcome {
                 seed: 0,
-                hp_error: 0.
+                hp_error: 0.,
+                relative_error: 0.
             })
         );
     }
@@ -317,14 +372,16 @@ mod tests {
             score(vec![duel(-126., -1000.), duel(-100., -750.)]),
             Reproduction::DifferentOutcome {
                 seed: 1,
-                hp_error: 250.
+                hp_error: 250.,
+                relative_error: 0.25
             }
         );
         assert_eq!(
             score(vec![duel(-130., -1000.), duel(-100., -1260.)]),
-            Reproduction::OutsideTolerance {
+            Reproduction::DifferentOutcome {
                 seed: 1,
-                hp_error: 260.
+                hp_error: 260.,
+                relative_error: 0.26
             }
         );
         assert_eq!(
@@ -333,5 +390,20 @@ mod tests {
         );
         assert_eq!(relative_error(0., 0.), 0.);
         assert!(relative_error(1., 0.).is_infinite());
+    }
+
+    #[test]
+    fn score_boundaries_are_exclusive() {
+        let mut bands = Bands::default();
+        for relative_error in [0., 0.05, 0.5] {
+            bands.add(Reproduction::DifferentOutcome {
+                seed: 0,
+                hp_error: 0.,
+                relative_error,
+            });
+        }
+        bands.add(Reproduction::WrongWinner);
+        bands.add(Reproduction::Exact { seed: 9999 });
+        assert_eq!((bands.count(), bands.points()), (5, 250));
     }
 }

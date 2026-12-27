@@ -1,10 +1,15 @@
 //! Print aggregate results for the current catalog and its fixtures.
 use oakentower_catalog::{Catalog, TypedItemCatalog, game_version, resolve_data_dir};
-use oakentower_combat::accuracy::{Reproduction, STOCHASTIC_SEEDS, reproduce};
+use oakentower_combat::accuracy::{Bands, REPLAY_LIMIT, STOCHASTIC_SEEDS, reproduce};
 use oakentower_combat::{Accuracy, SimConfig};
 use oakentower_records::FightObservation;
 use serde_json::json;
 use std::{fs, num::NonZeroU32};
+
+fn counts(b: &Bands) -> serde_json::Value {
+    json!({"count": b.count(), "points": b.points(), "exact": b.exact, "under_five": b.under_five,
+        "under_fifty": b.under_fifty, "at_least_fifty": b.at_least_fifty, "wrong_winner": b.wrong_winner})
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let totals_only = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
@@ -18,12 +23,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut totals = Accuracy::new(runs);
 
     let mut published =
-        json!({"game_version":game_version(), "first_seed":0, "runs":STOCHASTIC_SEEDS});
+        json!({"game_version":game_version(), "first_seed":0, "max_runs":REPLAY_LIMIT});
     let mut misses = std::collections::BTreeMap::new();
     for group in ["combat", "oak"] {
-        let mut exact = 0usize;
-        let mut missed = 0usize;
-        let mut differences = Vec::new();
+        let mut deterministic = Bands::default();
+        let mut stochastic = Bands::default();
         let mut paths = fs::read_dir(root.join("data/fixtures").join(group))?
             .map(|entry| entry.map(|file| file.path()))
             .collect::<Result<Vec<_>, _>>()?;
@@ -40,14 +44,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 if (group == "oak") != (observation.meta.encounter.as_deref() == Some("the_oak")) {
                     return Err(format!("{}: wrong fixture group", path.display()).into());
                 }
-                match reproduce(&observation, &catalog, SimConfig::default())
-                    .map_err(|error| format!("{}: {error}", path.display()))?
-                {
-                    Reproduction::Exact { .. } => exact += 1,
-                    Reproduction::DifferentOutcome { hp_error, .. } => differences.push(hp_error),
-                    Reproduction::WrongWinner | Reproduction::OutsideTolerance { .. } => {
-                        missed += 1
-                    }
+                let evaluation = reproduce(&observation, &catalog, SimConfig::default())
+                    .map_err(|error| format!("{}: {error}", path.display()))?;
+                if evaluation.first_decision.is_some() {
+                    stochastic.add(evaluation.outcome);
+                } else {
+                    deterministic.add(evaluation.outcome);
                 }
                 continue;
             }
@@ -72,15 +74,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         if totals_only {
-            let different = differences.len();
-            let mean = (different > 0).then(|| differences.iter().sum::<f64>() / different as f64);
-            published[group] = json!({
-                "count": exact + different + missed,
-                "exact": exact,
-                "different_outcome": different,
-                (if group == "oak" { "outside_tolerance" } else { "wrong_winner" }): missed,
-                "mean_hp_error": mean,
-            });
+            published[group] =
+                json!({"deterministic":counts(&deterministic),"stochastic":counts(&stochastic)});
         }
     }
     if totals_only {

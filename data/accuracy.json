@@ -1,19 +1,45 @@
 {
   "combat": {
-    "count": 156,
-    "different_outcome": 48,
-    "exact": 108,
-    "mean_hp_error": 26.625,
-    "wrong_winner": 0
+    "deterministic": {
+      "at_least_fifty": 0,
+      "count": 28,
+      "exact": 28,
+      "points": 2800,
+      "under_fifty": 0,
+      "under_five": 0,
+      "wrong_winner": 0
+    },
+    "stochastic": {
+      "at_least_fifty": 0,
+      "count": 128,
+      "exact": 106,
+      "points": 12125,
+      "under_fifty": 5,
+      "under_five": 17,
+      "wrong_winner": 0
+    }
   },
   "first_seed": 0,
   "game_version": "v0.6.5.6",
+  "max_runs": 10000,
   "oak": {
-    "count": 14,
-    "different_outcome": 2,
-    "exact": 12,
-    "mean_hp_error": 30.0,
-    "outside_tolerance": 0
-  },
-  "runs": 100
+    "deterministic": {
+      "at_least_fifty": 0,
+      "count": 3,
+      "exact": 3,
+      "points": 300,
+      "under_fifty": 0,
+      "under_five": 0,
+      "wrong_winner": 0
+    },
+    "stochastic": {
+      "at_least_fifty": 0,
+      "count": 11,
+      "exact": 10,
+      "points": 1075,
+      "under_fifty": 0,
+      "under_five": 1,
+      "wrong_winner": 0
+    }
+  }
 }
