@@ -1,4 +1,5 @@
-//! Placement optimizer: finds the item layout with the best simulated damage.
+//! Placement optimizer: finds the item layout with the best simulated damage, or the one that wins
+//! most often against a rival.
 //!
 //! Pure computation without file access, threads or clocks, so it also runs in WASM.
 //!
@@ -32,7 +33,7 @@ mod evaluation;
 mod optimizer;
 
 pub use build::{Board, PlacedItem, SearchError, Warning};
-pub use evaluation::Score;
+pub use evaluation::{RivalScore, Score};
 pub use optimizer::{
     Candidate, Evaluation, Placement, Report, Search, SearchConfig, evaluate, optimize,
 };

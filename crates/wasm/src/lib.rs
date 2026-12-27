@@ -65,6 +65,7 @@ impl Simulator {
             "fight.batch" => call(request, |r| self.fight.batch(r)),
             "fight.support" => call(request, |r| self.fight.support(r)),
             "placement.score" => call(request, |r| self.placement.score(r)),
+            "placement.compare" => call(request, |r| self.placement.compare(r)),
             "placement.finish" => call(request, |r| self.placement.finish(r)),
             "build_code.decode" => call(request, |r| self.build_code.decode(r)),
             "build_code.encode" => call(request, |r| self.build_code.encode(r)),

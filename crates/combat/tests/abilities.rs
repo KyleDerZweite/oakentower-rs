@@ -1,7 +1,7 @@
 //! Item ability tests on synthetic boards. Expected values follow observed fights and the ability texts.
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::effects::{AbilitySupport, ability_support};
+use oakentower_combat::effects::{AbilitySupport, NeededInput, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SetupError, SimConfig};
 use oakentower_records::{
@@ -885,9 +885,8 @@ fn mug_of_bock_poisons_its_own_tower() {
 #[test]
 fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
     for star in 0..4 {
-        for slug in ["midas_goblet", "wild_magic"] {
-            assert_eq!(ability_support(slug, star), AbilitySupport::Unmodelled);
-        }
+        let wild = ability_support("wild_magic", star, |_| true);
+        assert_eq!(wild, AbilitySupport::Unmodelled);
         for (slug, ..) in ITEMS {
             // Without an ability text at that star level there is nothing to simulate.
             let silent = matches!(
@@ -903,12 +902,27 @@ fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
             let outside = matches!((*slug, star), ("whetstone" | "kings_blade", _))
                 || matches!((*slug, star), ("glass_knife", 0..=2));
             if !silent && !outside {
-                let support = ability_support(slug, star);
+                let support = ability_support(slug, star, |_| false);
                 assert_eq!(support, AbilitySupport::Modelled, "{slug} star {star}");
             }
         }
     }
-    assert_eq!(ability_support("moon_knife", 3), AbilitySupport::Unmodelled);
+}
+
+#[test]
+fn support_depends_on_the_input_an_ability_needs() {
+    for (slug, star, needed) in [
+        ("midas_goblet", 0, NeededInput::Price),
+        ("midas_goblet", 3, NeededInput::Price),
+        ("moon_knife", 3, NeededInput::Level),
+    ] {
+        let with = ability_support(slug, star, |input| input == needed);
+        assert_eq!(with, AbilitySupport::Modelled, "{slug} star {star}");
+        let without = ability_support(slug, star, |input| input != needed);
+        assert_eq!(without, AbilitySupport::Unmodelled, "{slug} star {star}");
+    }
+    let knife = ability_support("moon_knife", 2, |_| false);
+    assert_eq!(knife, AbilitySupport::OutOfCombat);
 }
 
 /// A stat line with every debuff, Shield and Heal, and a guaranteed Crit.

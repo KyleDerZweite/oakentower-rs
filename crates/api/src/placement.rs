@@ -1,13 +1,12 @@
-//! Finds the order of the items on a tower that deals the most damage.
+//! Finds the order of the items on a tower that deals the most damage or beats a rival most often.
 
 use crate::error::in_range;
-use crate::fight::{FightSide, Recorded, SupportNote, notes};
+use crate::fight::{FightSide, Recorded, SupportNote, instance_id, item_id, normal_speed, notes};
 use crate::rules::{RuleInfo, assumed};
 use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids};
 use crate::{ApiError, ErrorCode, Request, Rotation, Tower};
 use oakentower_catalog::{Catalog, RunRule};
-use oakentower_model::{ItemStats, SlotKind};
-use oakentower_records::NumericTag;
+use oakentower_model::SlotKind;
 use oakentower_search::{
     Board, Candidate, Evaluation, PlacedItem, Score, Search, SearchConfig, SearchError,
 };
@@ -18,8 +17,9 @@ const MAX_LAYOUTS: u32 = 10_000;
 
 /// The rules of the simulated fights are those of [`Fight`](crate::fight::Fight).
 const RULES: &[RuleInfo] = &[
-    assumed("the order with the most damage to a target that never acts is the best one"),
+    assumed("without a rival, the order with the most damage to a target that never acts is best"),
     assumed("weights: half the first 10 s, half the next 20 s and a quarter of lasting gains"),
+    assumed("with a rival, the order that wins most often is best, and the HP lead breaks ties"),
 ];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -32,6 +32,12 @@ pub struct PlacementSetup {
     /// Slugs of the active packs. Only items that give random Types read them.
     #[serde(default)]
     pub packs: Vec<String>,
+    /// Tower to win against. Without one, the score is the damage to a target that never acts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rival: Option<Tower>,
+    /// Speed setting of the game, 1 or 2, as in a fight.
+    #[serde(default = "normal_speed")]
+    pub speed: u8,
 }
 
 /// Scores a part of all layouts.
@@ -67,8 +73,32 @@ pub struct ScoredBlock {
 pub struct LayoutScore {
     /// Number of the layout. The current one is 0.
     pub layout: u32,
-    /// Result of a short simulation. Only good for a comparison with other candidates.
+    /// Result of a short simulation, or of a long one in [`ComparedBlock`]. Only good for a
+    /// comparison with others of the same kind.
     pub score: f64,
+}
+
+/// Compares a part of the best candidates in long simulations.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompareRequest {
+    /// The same as for the blocks.
+    pub setup: PlacementSetup,
+    /// The same joined candidates for every block, in any order.
+    pub candidates: Vec<LayoutScore>,
+    /// Counts the finalists from the best one, not the layouts.
+    pub block: LayoutBlock,
+}
+
+impl Request for CompareRequest {}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ComparedBlock {
+    /// Number of all finalists. The comparison is done once the blocks cover them.
+    pub finalists: u32,
+    /// Results of the long simulations in the order of the finalists. The scores are those of
+    /// `finish` and are not comparable with those of `score`.
+    pub compared: Vec<LayoutScore>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -107,26 +137,39 @@ pub struct PlacedAt {
     pub rotation: Option<Rotation>,
 }
 
-/// Damage per second at 1x speed.
+/// Without a rival, damage per second at 1x speed. With one, the results of the fights.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct PlacementScore {
-    /// Weighted sum of the others.
+    /// The higher one is better. Without a rival, the weighted sum of the others. With one, the
+    /// win rate plus a share of the HP lead that is always worth less than a single win.
     pub total: f64,
-    /// During the first 10 seconds.
-    pub burst_dps: f64,
+    /// During the first 10 seconds. Only without a rival, like the next two.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub burst_dps: Option<f64>,
     /// During the next 20 seconds.
-    pub sustained_dps: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sustained_dps: Option<f64>,
     /// Added to the next fight by lasting gains.
-    pub carry_gain: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub carry_gain: Option<f64>,
+    /// Share of fights won, from 0 to 1. Only with a rival, like the next one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub win_rate: Option<f64>,
+    /// Average HP left minus the HP the rival has left. A fallen tower counts as 0.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hp_lead: Option<f64>,
 }
 
 impl From<Score> for PlacementScore {
     fn from(score: Score) -> Self {
+        let damage = |value| score.rival.is_none().then_some(value);
         Self {
             total: score.total,
-            burst_dps: score.burst_dps,
-            sustained_dps: score.sustained_dps,
-            carry_gain: score.carry_gain,
+            burst_dps: damage(score.burst_dps),
+            sustained_dps: damage(score.sustained_dps),
+            carry_gain: damage(score.carry_gain),
+            win_rate: score.rival.map(|rival| rival.win_rate),
+            hp_lead: score.rival.map(|rival| rival.hp_lead),
         }
     }
 }
@@ -134,7 +177,7 @@ impl From<Score> for PlacementScore {
 impl From<Evaluation> for Placement {
     fn from(evaluation: Evaluation) -> Self {
         let items = evaluation.items.into_iter().map(|item| PlacedAt {
-            id: item.id,
+            id: item_id(item.id),
             slot: item.slot,
             rotation: item.rotation.map(Rotation::from),
         });
@@ -201,30 +244,44 @@ impl Placer {
         })
     }
 
+    /// Simulates one block of the best candidates in full, for progress during [`Self::finish`].
+    pub fn compare(&self, request: &CompareRequest) -> Result<ComparedBlock, ApiError> {
+        let LayoutBlock { offset, count } = request.block;
+        in_range("count", count, 1, MAX_LAYOUTS)?;
+        let candidates = candidates(&request.candidates);
+        self.with_search(&request.setup, |search, _| {
+            let finalists = search.finalists(&candidates);
+            let block = finalists.iter().skip(offset as usize).take(count as usize);
+            let compared = block.map(|&layout| {
+                Ok(LayoutScore {
+                    layout: layout as u32,
+                    score: search.evaluate(layout)?.score.total,
+                })
+            });
+            Ok(ComparedBlock {
+                compared: compared.collect::<Result<_, ApiError>>()?,
+                finalists: finalists.len() as u32,
+            })
+        })
+    }
+
     /// Compares the best candidates with the current order in long simulations.
     pub fn finish(&self, request: &FinishRequest) -> Result<Placements, ApiError> {
-        let candidates: Vec<_> = request
-            .candidates
-            .iter()
-            .map(|candidate| Candidate {
-                layout: candidate.layout as usize,
-                score: candidate.score,
-            })
-            .collect();
+        let candidates = candidates(&request.candidates);
         let tower = &request.setup.tower;
         self.with_search(&request.setup, |search, _| {
             let report = search.finish(&candidates)?;
+            // In the game, Moon Knife reads the player's level on both towers.
             let level_known = tower.level.is_some();
+            let list = |tower, side| notes(&self.towers, &self.recorded, tower, side, level_known);
+            let mut notes = list(tower, FightSide::Player);
+            if let Some(rival) = &request.setup.rival {
+                notes.extend(list(rival, FightSide::Opponent));
+            }
             Ok(Placements {
                 current: report.current.into(),
                 best: report.best.into(),
-                notes: notes(
-                    &self.towers,
-                    &self.recorded,
-                    tower,
-                    FightSide::Player,
-                    level_known,
-                ),
+                notes,
             })
         })
     }
@@ -235,10 +292,20 @@ impl Placer {
         run: impl FnOnce(&Search, &SearchConfig) -> Result<T, ApiError>,
     ) -> Result<T, ApiError> {
         check_day(setup.day)?;
+        in_range("speed", setup.speed, 1, 2)?;
         self.towers.check("tower", &setup.tower)?;
+        if let Some(rival) = &setup.rival {
+            self.towers.check("rival", rival)?;
+        }
         check_packs(&self.packs, &setup.packs)?;
+        let rival = setup.rival.as_ref().map(|rival| {
+            let id = |id| instance_id(FightSide::Opponent, id);
+            self.towers.board(rival, id)
+        });
         let config = SearchConfig {
             rotation_perks: self.towers.options_with(&setup.tower, RunRule::TurnItems),
+            rival: rival.transpose()?,
+            speed: setup.speed,
             ..SearchConfig::default()
         };
         let board = self.board(setup)?;
@@ -254,6 +321,9 @@ impl Placer {
             shock_damage: tower.shock_damage,
             packs: setup.packs.clone(),
             perks: tower.perks.clone(),
+            max_hp: Some(tower.max_hp),
+            hp: tower.hp,
+            start_shield: tower.start_shield,
             ..Board::default()
         };
         let choices = tower.encounters.iter().map(|choice| choice.id.clone());
@@ -263,51 +333,19 @@ impl Placer {
             board.slot_stats[index] = slot.value;
         }
         for (slot, item) in tower.items() {
-            let snapshot = self.towers.item_snapshot(slot, item)?;
-            let known = snapshot.stats;
-            let base = &self
-                .towers
-                .items
-                .get(&item.item)
-                .expect("checked")
-                .star_stats[usize::from(item.star)];
-            // Only the values that `ItemStats` cannot hold.
-            let further = ["max_charges", "price", "stacks", "ranged"].into_iter();
-            let further = further.filter_map(|key| {
-                Some(NumericTag {
-                    key: key.to_owned(),
-                    value: snapshot.stat(key).into_option()?,
-                })
-            });
-            board.items.push(PlacedItem {
-                id: item.id,
-                slug: item.item.clone(),
-                star: item.star,
-                slot,
-                rotation: item.rotation.map(Into::into),
-                stats: ItemStats {
-                    cooldown: snapshot.cooldown,
-                    damage: snapshot.damage,
-                    crit: snapshot.crit_percent,
-                    shield: known.shield.unwrap_or(base.shield),
-                    heal: known.heal.unwrap_or(base.heal),
-                    bleed: known.bleed.unwrap_or(base.bleed),
-                    burn: known.burn.unwrap_or(base.burn),
-                    poison: known.poison.unwrap_or(base.poison),
-                    shock: known.shock.unwrap_or(base.shock),
-                    multicast: known.multicast.unwrap_or(base.multicast),
-                    lifesteal: known.lifesteal.unwrap_or(base.lifesteal),
-                    cost: base.cost,
-                    charges: known
-                        .charges
-                        .into_option()
-                        .or(known.max_charges.into_option())
-                        .or(base.charges),
-                },
-                granted_types: item.types.clone(),
-                further_stats: further.chain(snapshot.extra_tags.iter().cloned()).collect(),
-            });
+            let mut snapshot = self.towers.item_snapshot(slot, item)?;
+            snapshot.instance_id = instance_id(FightSide::Player, item.id);
+            let placed = PlacedItem::from_snapshot(&snapshot, &self.towers.items);
+            board.items.push(placed);
         }
         Ok(board)
     }
+}
+
+fn candidates(scores: &[LayoutScore]) -> Vec<Candidate> {
+    let candidates = scores.iter().map(|candidate| Candidate {
+        layout: candidate.layout as usize,
+        score: candidate.score,
+    });
+    candidates.collect()
 }

@@ -215,11 +215,21 @@ fn placement() {
     let scored = run(&score, |r| PLACER.score(r)).unwrap();
     let finish = json!({"setup": setup, "candidates": scored["candidates"]});
     let finished = run(&finish, |r| PLACER.finish(r)).unwrap();
+    let mut setup = setup;
+    setup["speed"] = json!(2);
+    setup["rival"] = json!({"max_hp": 900, "slots": [{"item": {"id": 1, "item": "bone_club"}}]});
+    let rival = json!({"setup": setup, "candidates": scored["candidates"]});
+    let won = run(&rival, |r| PLACER.finish(r)).unwrap();
+    let mut compare = rival.clone();
+    compare["block"] = json!({"offset": 0, "count": 2});
+    let compared = run(&compare, |r| PLACER.compare(r)).unwrap();
     check(
         "placement",
         &json!([
             {"entry": "score", "request": score, "result": scored},
             {"entry": "finish", "request": finish, "result": finished},
+            {"entry": "compare", "request": compare, "result": compared},
+            {"entry": "finish", "request": rival, "result": won},
         ]),
     );
 }

@@ -5,7 +5,9 @@ use crate::tower::TowerCatalog;
 use crate::{ApiError, Request, Tower};
 use oakentower_catalog::RunRule;
 use oakentower_combat::GameQuirk;
-use oakentower_combat::effects::{AbilitySupport, ability_support, slot_support};
+use oakentower_combat::effects::{
+    self, AbilitySupport, NeededInput, ability_support, slot_support,
+};
 use oakentower_model::SlotKind;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -111,11 +113,10 @@ impl Recorded {
 
 /// Input the ability needs. The simulator covers it as soon as the value is known.
 pub(crate) fn needed_input(item: &str, star: u8) -> Option<MissingInput> {
-    match item {
-        "midas_goblet" => Some(MissingInput::Price),
-        "moon_knife" if star >= 3 => Some(MissingInput::Level),
-        _ => None,
-    }
+    effects::needed_input(item, star).map(|input| match input {
+        NeededInput::Price => MissingInput::Price,
+        NeededInput::Level => MissingInput::Level,
+    })
 }
 
 /// Recorded items with a detail that no recording has settled.
@@ -169,7 +170,7 @@ pub(crate) fn notes(
                 push(&part, Coverage::MissingInput, Some(needed), None);
             }
         } else if has_ability {
-            match ability_support(id, star) {
+            match ability_support(id, star, |_| true) {
                 AbilitySupport::Modelled => {}
                 AbilitySupport::OutOfCombat => push(&part, Coverage::OutOfCombat, None, None),
                 AbilitySupport::Unmodelled => push(&part, Coverage::Unsupported, None, None),

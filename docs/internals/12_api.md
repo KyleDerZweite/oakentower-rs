@@ -15,7 +15,7 @@ run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 | [`encounters`](#encounters) | `Encounters::options`, `Encounters::draw`, `Encounters::choose`, `Encounters::choose_blessing`, `Encounters::rules` |
 | [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
-| [`placement`](#placement) | `Placer::score`, `Placer::finish`, `Placer::rules` |
+| [`placement`](#placement) | `Placer::score`, `Placer::compare`, `Placer::finish`, `Placer::rules` |
 | [`build_code`](#build-codes) | `BuildCode::decode`, `BuildCode::encode`, `BuildCode::rules` |
 | [`static_rules`](#static-rules) | `static_rules::static_rules` |
 
@@ -444,8 +444,10 @@ item, not proof of every detail of its ability.
 
 ## Placement
 
-The search scores every distinct order of the items by its damage to a target that never acts. The scores
-are explained in [Find the best placement](../user/02_placement.md#score). HP and Shield do not count.
+The search scores every distinct order of the items by its damage to a target that never acts. HP and
+Shield do not count then. With a `rival` in `setup`, the order that wins most often is the best one, and the
+HP lead breaks ties. The scores are explained in
+[Find the best placement](../user/02_placement.md#score).
 
 1. Call `score` with blocks of layouts until they cover `layouts`. Blocks can run in any order and on any
    number of workers.
@@ -482,12 +484,17 @@ assert_eq!(result["best"]["items"][0]["slot"], 1);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-- **`finish`** simulates up to 25 orders with 32 seeds each and cannot be split. For six items, that is
-  more simulated time than all blocks together.
+- **`rival`** is a [tower](#tower) like `tower`. The score then has `win_rate` and `hp_lead` instead of
+  `burst_dps`, `sustained_dps` and `carry_gain`.
+- **`speed`** is the speed setting of the game, 1 (default) or 2, as in a fight.
+- **`finish`** simulates up to 25 orders with 32 seeds each. For six items without a rival, that is more
+  simulated time than all blocks together.
+- **`compare`** splits that work for a progress bar or a stop button. It takes the joined `candidates` and a
+  `block` of `finalists`. Join the `compared` lists in order, take the first entry with the highest `score`
+  and pass it to `finish` as the only candidate. The result is the same as with all candidates.
 - **Rotation:** items turn only if `encounters` has the option that allows it (`backpack_girl2`). There are
   then more layouts.
-- **`notes`** are those of `Fight::support` for this tower.
-- **`base_cooldown`** is not used. The search takes the starting `cooldown` for both.
+- **`notes`** are those of `Fight::support` for this tower and the rival.
 
 ## Build codes
 

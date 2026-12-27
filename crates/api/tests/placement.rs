@@ -130,3 +130,87 @@ fn placement_errors_have_stable_codes() {
     wrong["tower"]["slots"][1]["item"]["id"] = json!(7);
     assert_eq!(score(&wrong, 0, 1), Err(DuplicateItemId));
 }
+
+fn with_rival() -> Value {
+    let mut setup = setup();
+    // The same IDs as on the other tower are fine.
+    setup["rival"] = json!({
+        "max_hp": 900,
+        "slots": [{"item": {"id": 7, "item": "bone_club", "star": 2}}],
+    });
+    setup["speed"] = json!(2);
+    setup
+}
+
+/// The win rate of the current order is the one of a batch with the same seeds.
+#[test]
+fn a_rival_is_fought_like_in_a_fight() {
+    let mut setup = with_rival();
+    setup["tower"]["start_shield"] = json!(30);
+    setup["tower"]["hp"] = json!(700);
+    setup["tower"]["slots"][1]["item"]["stats"] = json!({"cooldown": 2, "base_cooldown": 4});
+    let result = finish(&setup, &json!([])).unwrap();
+    let score = &result["current"]["score"];
+    assert!(score.get("burst_dps").is_none());
+    let (mut wins, mut lead) = (0.0, 0.0);
+    for seed in 0..32 {
+        let fight = json!({
+            "setup": {"day": 5, "speed": 2, "player": setup["tower"],
+                "opponent": {"type": "tower", "tower": setup["rival"]}},
+            "random": {"from": "seed", "seed": seed},
+        });
+        let trace = run(&fight, |r| FIGHT.run(r)).unwrap();
+        wins += f64::from(u8::from(trace["winner"] == "player"));
+        let hp = |side: &str| trace[side]["hp"].as_f64().unwrap().max(0.0);
+        lead += hp("player") - hp("opponent");
+    }
+    assert_eq!(score["win_rate"], json!(wins / 32.0));
+    assert!((score["hp_lead"].as_f64().unwrap() - lead / 32.0).abs() < 1e-6);
+    let notes = result["notes"].as_array().unwrap();
+    assert!(
+        notes
+            .iter()
+            .all(|note| note["part"]["id"] == 7 || note["side"] == "player")
+    );
+    assert_eq!(result["current"]["items"][0]["id"], 7);
+}
+
+#[test]
+fn compared_blocks_lead_to_the_result_of_finish() {
+    let mut setup = with_rival();
+    // Short fights.
+    setup["rival"]["max_hp"] = json!(150);
+    let candidates = score(&setup, 0, 100).unwrap()["candidates"].clone();
+    let compare = |offset: u32, count: u32| {
+        let block = json!({"offset": offset, "count": count});
+        let request = json!({"setup": setup, "candidates": candidates, "block": block});
+        run(&request, |r| PLACER.compare(r))
+    };
+    let first = compare(0, 10).unwrap();
+    let finalists = first["finalists"].as_u64().unwrap() as u32;
+    assert!((23..=24).contains(&finalists));
+    let rest = compare(10, 100).unwrap();
+    let blocks = [first, rest].map(|block| block["compared"].as_array().unwrap().clone());
+    let compared = blocks.concat();
+    assert_eq!(compared.len(), finalists as usize);
+    let total = |c: &Value| c["score"].as_f64().unwrap();
+    // The first one wins a tie.
+    let best = compared
+        .iter()
+        .rev()
+        .max_by(|a, b| total(a).total_cmp(&total(b)));
+    let short = finish(&setup, &json!([best.unwrap()])).unwrap();
+    assert_eq!(short, finish(&setup, &candidates).unwrap());
+    assert_eq!(compare(finalists, 5).unwrap()["compared"], json!([]));
+    assert_eq!(compare(0, 0), Err(OutOfRange));
+}
+
+#[test]
+fn rival_and_speed_are_checked() {
+    let mut wrong = with_rival();
+    wrong["speed"] = json!(3);
+    assert_eq!(score(&wrong, 0, 1), Err(OutOfRange));
+    wrong = with_rival();
+    wrong["rival"]["slots"][0]["item"]["item"] = json!("nothing");
+    assert_eq!(score(&wrong, 0, 1), Err(UnknownProduct));
+}

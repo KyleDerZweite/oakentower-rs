@@ -3,9 +3,11 @@
 use std::fmt;
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::effects::{AbilitySupport, ability_support, slot_support};
+use oakentower_combat::effects::{AbilitySupport, NeededInput, ability_support, slot_support};
 use oakentower_model::{ItemStats, Rotation, SLOT_COUNT, SlotKind};
-use oakentower_records::NumericTag;
+use oakentower_records::{
+    BoardSnapshot, InitialState, ItemSnapshot, NumericTag, Observed, RecordedStats, validate_board,
+};
 
 use crate::optimizer::SearchConfig;
 
@@ -29,6 +31,8 @@ pub struct PlacedItem {
     ///
     /// A cooldown of `0` falls back to the catalog value.
     pub stats: ItemStats,
+    /// Lasting cooldown, if the fight starts with a different one. `None` means `stats.cooldown`.
+    pub base_cooldown: Option<f64>,
     /// Types gained in addition to those in the catalog.
     pub granted_types: Vec<String>,
     /// Values without a field in [`ItemStats`], by their key in a fight record, e.g. `price` and
@@ -55,6 +59,63 @@ impl PlacedItem {
             ..Self::default()
         })
     }
+
+    /// Takes an item over from a fight record, with every value the simulator reads except its
+    /// position. A stat that was not observed has its catalog value.
+    pub fn from_snapshot(item: &ItemSnapshot, catalog: &TypedItemCatalog) -> Self {
+        let star = item.tier.saturating_sub(1);
+        let def = catalog.get(&item.slug);
+        let base = def.and_then(|def| def.stats_for_star(star));
+        let base = base.copied().unwrap_or_default();
+        let known = &item.stats;
+        let own = [
+            "shield",
+            "heal",
+            "bleed",
+            "burn",
+            "poison",
+            "shock",
+            "multicast",
+            "lifesteal",
+            "charges",
+        ];
+        let further = RecordedStats::KEYS.iter().filter(|key| !own.contains(key));
+        let further = further.filter_map(|&key| {
+            Some(NumericTag {
+                key: key.to_owned(),
+                value: item.stat(key).into_option()?,
+            })
+        });
+        Self {
+            id: item.instance_id,
+            slug: item.slug.clone(),
+            star,
+            slot: u8::try_from(item.slot_index).unwrap_or(u8::MAX),
+            rotation: item.rotation.into_option(),
+            stats: ItemStats {
+                cooldown: item.cooldown,
+                damage: item.damage,
+                crit: item.crit_percent,
+                shield: known.shield.unwrap_or(base.shield),
+                heal: known.heal.unwrap_or(base.heal),
+                bleed: known.bleed.unwrap_or(base.bleed),
+                burn: known.burn.unwrap_or(base.burn),
+                poison: known.poison.unwrap_or(base.poison),
+                shock: known.shock.unwrap_or(base.shock),
+                multicast: known.multicast.unwrap_or(base.multicast),
+                lifesteal: known.lifesteal.unwrap_or(base.lifesteal),
+                cost: base.cost,
+                charges: known
+                    .charges
+                    .into_option()
+                    .or(known.max_charges.into_option())
+                    .or(base.charges),
+            },
+            base_cooldown: Some(item.base_cooldown),
+            granted_types: item.granted_tags.clone().unwrap_or(Vec::new()),
+            further_stats: further.chain(item.extra_tags.iter().cloned()).collect(),
+        }
+    }
 }
 
 /// A tower to optimize.
@@ -75,6 +136,52 @@ pub struct Board {
     pub items: Vec<PlacedItem>,
     /// Catalog perk IDs, e.g. `perk4`.
     pub perks: Vec<String>,
+    /// Required against a rival. Ignored without one, like the next two fields.
+    pub max_hp: Option<f64>,
+    /// HP at the start. `None` means full HP.
+    pub hp: Option<f64>,
+    /// Shield at the start.
+    pub start_shield: f64,
+}
+
+impl Board {
+    /// Takes over the player's tower from the start of a fight, the input of
+    /// [`simulate_seeds`](oakentower_combat::simulate_seeds). For the same fights, set
+    /// [`SearchConfig::rival`] to `initial.opponent` and [`SearchConfig::speed`] to
+    /// `initial.speedup`.
+    pub fn from_initial(initial: &InitialState, catalog: &TypedItemCatalog) -> Self {
+        let tower = &initial.player;
+        let items = tower.items.iter();
+        let choices = tower.encounters.as_ref().into_option();
+        let mut board = Self {
+            day: initial.day.unwrap_or(1),
+            level: tower.level.into_option(),
+            shock_damage: tower.shock_damage.into_option(),
+            packs: initial.packs.clone().unwrap_or(Vec::new()),
+            items: items
+                .map(|item| PlacedItem::from_snapshot(item, catalog))
+                .collect(),
+            perks: choices
+                .into_iter()
+                .flatten()
+                .map(|choice| choice.slug.clone())
+                .collect(),
+            max_hp: Some(tower.max_hp),
+            hp: Some(tower.hp),
+            start_shield: tower.shield,
+            ..Self::default()
+        };
+        for slot in &tower.slots {
+            let index = usize::from(slot.index);
+            if let (Some(kind), Observed::Observed(name)) =
+                (board.slots.get_mut(index), &slot.slot_kind)
+            {
+                *kind = SlotKind::parse(name);
+                board.slot_stats[index] = slot.stat.into_option();
+            }
+        }
+        board
+    }
 }
 
 /// Invalid optimizer input.
@@ -98,9 +205,11 @@ pub enum SearchError {
         id: u64,
         stat: &'static str,
     },
-    /// A number of the tower is not finite or negative.
+    /// A number of the tower is not finite or negative, or `max_hp` is missing against a rival.
     InvalidBoard(&'static str),
-    /// A config weight is not finite, or `finalists`, `seeds` or a seed count is zero.
+    /// What is wrong with the rival's tower.
+    InvalidRival(String),
+    /// A config weight is not finite, `finalists` or `seeds` is zero, or `speed` is not 1 or 2.
     InvalidConfig(&'static str),
     /// The board has fewer layouts.
     UnknownLayout(usize),
@@ -125,6 +234,7 @@ impl fmt::Display for SearchError {
             }
             Self::InvalidStat { id, stat } => write!(f, "item {id} has an invalid {stat} value"),
             Self::InvalidBoard(field) => write!(f, "the tower has an invalid {field}"),
+            Self::InvalidRival(problem) => write!(f, "invalid rival: {problem}"),
             Self::InvalidConfig(field) => write!(f, "invalid search config: {field}"),
             Self::UnknownLayout(number) => write!(f, "there is no layout {number}"),
             Self::Simulation(message) => write!(f, "simulation failed: {message}"),
@@ -149,6 +259,8 @@ pub enum Warning {
     OutOfCombatSlot { slot: u8, kind: String },
     /// The perk ID is not in the known catalog range.
     UnknownPerk { perk: String },
+    /// The same about the tower of the rival.
+    Rival(Box<Warning>),
 }
 
 impl fmt::Display for Warning {
@@ -179,6 +291,7 @@ impl fmt::Display for Warning {
                 )
             }
             Self::UnknownPerk { perk } => write!(f, "{perk}: unknown perk, ignored"),
+            Self::Rival(warning) => write!(f, "rival: {warning}"),
         }
     }
 }
@@ -224,6 +337,7 @@ pub(crate) fn validate(board: &Board) -> Result<(), SearchError> {
             ("multicast", s.multicast),
             ("lifesteal", s.lifesteal),
             ("charges", s.charges.unwrap_or(0.0)),
+            ("base_cooldown", item.base_cooldown.unwrap_or(0.0)),
         ];
         if let Some((stat, _)) = stats.into_iter().find(|(_, v)| !v.is_finite() || *v < 0.0) {
             return Err(SearchError::InvalidStat { id, stat });
@@ -240,7 +354,42 @@ pub(crate) fn validate(board: &Board) -> Result<(), SearchError> {
     if bonuses.flatten().any(|v| !v.is_finite() || *v < 0.0) {
         return Err(SearchError::InvalidBoard("slot_stats or shock_damage"));
     }
+    for (field, hp) in [("max_hp", board.max_hp), ("hp", board.hp)] {
+        if hp.is_some_and(|hp| !hp.is_finite() || hp <= 0.0) {
+            return Err(SearchError::InvalidBoard(field));
+        }
+    }
+    if !board.start_shield.is_finite() || board.start_shield < 0.0 {
+        return Err(SearchError::InvalidBoard("start_shield"));
+    }
     Ok(())
+}
+
+/// Checks the rival of a valid `board`.
+pub(crate) fn validate_rival(board: &Board, rival: &BoardSnapshot) -> Result<(), SearchError> {
+    if board.max_hp.is_none() {
+        return Err(SearchError::InvalidBoard("max_hp"));
+    }
+    let mut issues = Vec::new();
+    validate_board("rival", rival, &mut issues);
+    if let Some(issue) = issues.first() {
+        return Err(SearchError::InvalidRival(issue.to_string()));
+    }
+    // The simulator looks items up by ID on both towers together.
+    let ids = rival.items.iter().map(|item| item.instance_id);
+    for id in ids {
+        if board.items.iter().any(|item| item.id == id) {
+            return Err(SearchError::DuplicateId(id));
+        }
+    }
+    Ok(())
+}
+
+/// Collects warnings without repeats.
+fn push(found: &mut Vec<Warning>, warning: Warning) {
+    if !found.contains(&warning) {
+        found.push(warning);
+    }
 }
 
 pub(crate) fn warnings(
@@ -249,43 +398,15 @@ pub(crate) fn warnings(
     config: &SearchConfig,
 ) -> Vec<Warning> {
     let mut found = Vec::new();
-    let mut push = |warning: Warning| {
-        if !found.contains(&warning) {
-            found.push(warning);
-        }
-    };
-
+    let level_known = board.level.is_some();
     for item in &board.items {
-        let (slug, star) = (item.slug.clone(), item.star);
-        let Some(def) = catalog.get(&slug) else {
-            push(Warning::UnknownItem { slug });
-            continue;
-        };
-        if def.abilities[usize::from(star)].is_none() {
-            continue;
-        }
-        let known = match slug.as_str() {
-            "midas_goblet" => item.further_stats.iter().any(|tag| tag.key == "price"),
-            "moon_knife" => star >= 3 && board.level.is_some(),
-            _ => false,
-        };
-        if known {
-            continue;
-        }
-        match ability_support(&slug, star) {
-            AbilitySupport::Modelled => {}
-            AbilitySupport::OutOfCombat => push(Warning::OutOfCombatItem { slug, star }),
-            AbilitySupport::Unmodelled => push(Warning::UnmodelledItem { slug, star }),
-        }
+        let has_price = item.further_stats.iter().any(|tag| tag.key == "price");
+        let warning = item_warning(&item.slug, item.star, has_price, level_known, catalog);
+        warning.into_iter().for_each(|w| push(&mut found, w));
     }
-
     for (slot, kind) in (0u8..).zip(&board.slots) {
-        let name = kind.as_slug().to_owned();
-        match slot_support(kind) {
-            AbilitySupport::Modelled => {}
-            AbilitySupport::Unmodelled => push(Warning::UnmodelledSlot { slot, kind: name }),
-            AbilitySupport::OutOfCombat => push(Warning::OutOfCombatSlot { slot, kind: name }),
-        }
+        let warning = slot_warning(slot, kind);
+        warning.into_iter().for_each(|w| push(&mut found, w));
     }
 
     for perk in &board.perks {
@@ -294,8 +415,57 @@ pub(crate) fn warnings(
         match number {
             Some(0..=31) => {}
             _ if config.is_rotation_perk(perk) => {}
-            _ => push(Warning::UnknownPerk { perk: perk.clone() }),
+            _ => push(&mut found, Warning::UnknownPerk { perk: perk.clone() }),
         }
     }
+
+    let Some(rival) = &config.rival else {
+        return found;
+    };
+    let items = rival.items.iter().filter_map(|item| {
+        let has_price = item.stats.price.into_option().is_some();
+        let star = item.tier.saturating_sub(1);
+        // In the game, Moon Knife reads the player's level on both towers.
+        item_warning(&item.slug, star, has_price, level_known, catalog)
+    });
+    let slots = rival.slots.iter().filter_map(|slot| {
+        let kind = slot.slot_kind.as_ref().into_option()?;
+        slot_warning(slot.index as u8, &SlotKind::parse(kind))
+    });
+    for warning in items.chain(slots) {
+        push(&mut found, Warning::Rival(Box::new(warning)));
+    }
     found
+}
+
+fn item_warning(
+    slug: &str,
+    star: u8,
+    has_price: bool,
+    level_known: bool,
+    catalog: &TypedItemCatalog,
+) -> Option<Warning> {
+    let name = slug.to_owned();
+    let Some(def) = catalog.get(slug) else {
+        return Some(Warning::UnknownItem { slug: name });
+    };
+    def.abilities[usize::from(star)].as_ref()?;
+    let known = |input| match input {
+        NeededInput::Price => has_price,
+        NeededInput::Level => level_known,
+    };
+    match ability_support(slug, star, known) {
+        AbilitySupport::Modelled => None,
+        AbilitySupport::OutOfCombat => Some(Warning::OutOfCombatItem { slug: name, star }),
+        AbilitySupport::Unmodelled => Some(Warning::UnmodelledItem { slug: name, star }),
+    }
+}
+
+fn slot_warning(slot: u8, kind: &SlotKind) -> Option<Warning> {
+    let name = kind.as_slug().to_owned();
+    match slot_support(kind) {
+        AbilitySupport::Modelled => None,
+        AbilitySupport::Unmodelled => Some(Warning::UnmodelledSlot { slot, kind: name }),
+        AbilitySupport::OutOfCombat => Some(Warning::OutOfCombatSlot { slot, kind: name }),
+    }
 }

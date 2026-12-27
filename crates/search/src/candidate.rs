@@ -13,6 +13,7 @@ fn interchangeable(a: &PlacedItem, b: &PlacedItem, can_rotate: bool) -> bool {
     a.slug == b.slug
         && a.star == b.star
         && a.stats == b.stats
+        && a.base_cooldown == b.base_cooldown
         && a.granted_types == b.granted_types
         && a.further_stats == b.further_stats
         && (can_rotate || facing(a) == facing(b))

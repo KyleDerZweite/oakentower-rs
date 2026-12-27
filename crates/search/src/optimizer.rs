@@ -2,8 +2,9 @@
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{Rotation, SlotKind};
+use oakentower_records::BoardSnapshot;
 
-use crate::build::{Board, SearchError, Warning, validate, warnings};
+use crate::build::{Board, SearchError, Warning, validate, validate_rival, warnings};
 use crate::candidate::{Layout, layouts};
 use crate::evaluation::{Score, score};
 
@@ -14,6 +15,8 @@ const FINAL_SECONDS: u32 = 30;
 /// Crit chance, summed over the board, from which one screening seed is too noisy.
 const CRIT_HEAVY_PERCENT: f64 = 50.0;
 const CRIT_HEAVY_SEEDS: u32 = 4;
+/// One fight against a rival is either won or lost, which says little about the win rate.
+const RIVAL_SEEDS: u32 = 4;
 
 /// Search settings.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,6 +33,13 @@ pub struct SearchConfig {
     /// Empty by default because the pinned catalog lists no such perk. Without a match, every
     /// item keeps its facing.
     pub rotation_perks: Vec<String>,
+    /// Tower to win against. The score is then the win rate, a tie goes to the larger HP lead, and
+    /// the weights do not matter. Its item IDs must differ from those of the board.
+    ///
+    /// `None` scores damage against a target that never acts.
+    pub rival: Option<BoardSnapshot>,
+    /// Speed setting of the game, 1 or 2. It changes results, because timers count whole frames.
+    pub speed: u8,
 }
 
 impl Default for SearchConfig {
@@ -41,6 +51,8 @@ impl Default for SearchConfig {
             finalists: 24,
             seeds: 32,
             rotation_perks: Vec::new(),
+            rival: None,
+            speed: 1,
         }
     }
 }
@@ -67,6 +79,9 @@ impl SearchConfig {
         }
         if self.seeds == 0 {
             return Err(SearchError::InvalidConfig("seeds"));
+        }
+        if !(1..=2).contains(&self.speed) {
+            return Err(SearchError::InvalidConfig("speed"));
         }
         Ok(())
     }
@@ -100,14 +115,22 @@ pub struct Report {
     pub warnings: Vec<Warning>,
 }
 
+fn check(board: &Board, config: &SearchConfig) -> Result<(), SearchError> {
+    validate(board)?;
+    config.validate()?;
+    match &config.rival {
+        Some(rival) => validate_rival(board, rival),
+        None => Ok(()),
+    }
+}
+
 /// Scores the board as given, with the same seeds as the final pass of [`optimize`].
 pub fn evaluate(
     board: &Board,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
 ) -> Result<Evaluation, SearchError> {
-    validate(board)?;
-    config.validate()?;
+    check(board, config)?;
     let current = board.items.iter().map(|i| (i.slot, i.rotation)).collect();
     finalize(board, &current, catalog, config)
 }
@@ -115,7 +138,8 @@ pub fn evaluate(
 /// Finds the layout with the highest score.
 ///
 /// Every distinct layout is screened for 20 seconds. The best `finalists` and the current
-/// layout are then simulated for 30 seconds with `seeds` shared seeds.
+/// layout are then simulated for 30 seconds with `seeds` shared seeds. Fights against a rival run
+/// to their end in both passes.
 pub fn optimize(
     board: &Board,
     catalog: &TypedItemCatalog,
@@ -157,8 +181,7 @@ impl<'a> Search<'a> {
         catalog: &'a TypedItemCatalog,
         config: &'a SearchConfig,
     ) -> Result<Self, SearchError> {
-        validate(board)?;
-        config.validate()?;
+        check(board, config)?;
         let can_rotate = board.perks.iter().any(|perk| config.is_rotation_perk(perk));
         let slots = board.slots.iter().zip(board.slot_stats);
         let slot_crit = slots
@@ -170,7 +193,9 @@ impl<'a> Search<'a> {
             catalog,
             config,
             layouts: layouts(board, can_rotate),
-            screening_seeds: if crit >= CRIT_HEAVY_PERCENT {
+            screening_seeds: if config.rival.is_some() {
+                RIVAL_SEEDS
+            } else if crit >= CRIT_HEAVY_PERCENT {
                 CRIT_HEAVY_SEEDS
             } else {
                 1
@@ -186,7 +211,7 @@ impl<'a> Search<'a> {
     /// Scores a layout with a short simulation. Layouts can be screened in any order.
     pub fn screen(&self, layout: usize) -> Result<f64, SearchError> {
         let layout = self.layout(layout)?;
-        let seeds = 0..self.screening_seeds;
+        let seeds = self.screening_seeds;
         let seconds = SCREENING_SECONDS;
         let score = score(
             self.board,
@@ -201,29 +226,50 @@ impl<'a> Search<'a> {
 
     /// Simulates the best candidates and the current layout in full. Only the best
     /// [`SearchConfig::finalists`] matter, and their order does not.
+    ///
+    /// This is [`Self::finalists`], [`Self::evaluate`] and [`Self::report`] in one piece.
     pub fn finish(&self, screened: &[Candidate]) -> Result<Report, SearchError> {
+        let current = self.evaluate(0)?;
+        let finalists = self.finalists(screened).into_iter();
+        let others = finalists.map(|layout| self.evaluate(layout));
+        Ok(self.report(current, others.collect::<Result<Vec<_>, _>>()?))
+    }
+
+    /// The layouts of the final pass, best first. The current layout is not among them, because it
+    /// is always part of the final pass.
+    pub fn finalists(&self, screened: &[Candidate]) -> Vec<usize> {
         let mut candidates = screened.to_vec();
         // Ties keep enumeration order, which starts with the current layout.
         candidates.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.layout.cmp(&b.layout)));
         candidates.dedup_by_key(|candidate| candidate.layout);
+        candidates.truncate(self.config.finalists);
+        let layouts = candidates.iter().map(|candidate| candidate.layout);
+        layouts.filter(|&layout| layout != 0).collect()
+    }
 
-        let full = |layout| finalize(self.board, layout, self.catalog, self.config);
-        let current = full(self.layout(0)?)?;
+    /// Simulates one layout in full. Layout 0 is the current one.
+    pub fn evaluate(&self, layout: usize) -> Result<Evaluation, SearchError> {
+        finalize(self.board, self.layout(layout)?, self.catalog, self.config)
+    }
+
+    /// Picks the best layout. After a stop, `others` are the finalists evaluated so far. The
+    /// current layout wins a tie, then the earlier finalist.
+    pub fn report(
+        &self,
+        current: Evaluation,
+        others: impl IntoIterator<Item = Evaluation>,
+    ) -> Report {
         let mut best = current.clone();
-        for candidate in candidates.iter().take(self.config.finalists) {
-            if candidate.layout == 0 {
-                continue;
-            }
-            let evaluation = full(self.layout(candidate.layout)?)?;
+        for evaluation in others {
             if evaluation.score.total > best.score.total {
                 best = evaluation;
             }
         }
-        Ok(Report {
+        Report {
             current,
             best,
             warnings: warnings(self.board, self.catalog, self.config),
-        })
+        }
     }
 
     fn layout(&self, number: usize) -> Result<&Layout, SearchError> {
@@ -239,14 +285,7 @@ fn finalize(
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
 ) -> Result<Evaluation, SearchError> {
-    let score = score(
-        board,
-        layout,
-        catalog,
-        config,
-        FINAL_SECONDS,
-        0..config.seeds,
-    )?;
+    let score = score(board, layout, catalog, config, FINAL_SECONDS, config.seeds)?;
     let items = board
         .items
         .iter()

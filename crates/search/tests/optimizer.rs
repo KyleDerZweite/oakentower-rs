@@ -1,5 +1,7 @@
 use oakentower_catalog::TypedItemCatalog;
+use oakentower_combat::{SimConfig, observation_to_fight_record, simulate_seeds};
 use oakentower_model::{ItemStats, Rotation, SlotKind};
+use oakentower_records::{BoardSnapshot, FightObservation, ItemSnapshot, NumericTag};
 use oakentower_search::{
     Board, Candidate, PlacedItem, Search, SearchConfig, SearchError, Warning, evaluate, optimize,
 };
@@ -286,6 +288,190 @@ fn invalid_boards_are_rejected() {
     );
 }
 
+/// A tower with one Bone Club.
+fn rival(hp: f64, cooldown: f64, damage: f64) -> BoardSnapshot {
+    BoardSnapshot {
+        hp,
+        max_hp: hp,
+        items: vec![ItemSnapshot {
+            instance_id: 100,
+            slug: "bone_club".to_owned(),
+            tier: 1,
+            cooldown,
+            base_cooldown: cooldown,
+            damage,
+            ..ItemSnapshot::default()
+        }],
+        ..BoardSnapshot::default()
+    }
+}
+
+fn against(rival: BoardSnapshot) -> SearchConfig {
+    SearchConfig {
+        rival: Some(rival),
+        seeds: 8,
+        ..SearchConfig::default()
+    }
+}
+
+#[test]
+fn the_order_with_the_most_damage_is_not_the_one_with_the_most_wins() {
+    // One Multicast slot: more damage with the attacker in it, more wins with the defender.
+    let mut defender = item(2, "bone_club", 1, 3.0, 0.0);
+    defender.stats.shield = 40.0;
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 20.0), defender]);
+    board.slots[5] = SlotKind::Multicast;
+    board.max_hp = Some(100.0);
+
+    let damage = optimize(&board, &catalog(), &quick()).unwrap().best;
+    assert_eq!(damage.items[0].slot, 5);
+    assert_eq!(damage.score.rival, None);
+
+    let config = against(rival(300.0, 3.0, 80.0));
+    let wins = optimize(&board, &catalog(), &config).unwrap().best;
+    assert_eq!(wins.items[1].slot, 5);
+    assert_eq!(wins.score.rival.unwrap().win_rate, 1.0);
+
+    // The other order loses the same fights.
+    for (item, placement) in board.items.iter_mut().zip(&damage.items) {
+        item.slot = placement.slot;
+    }
+    let loser = evaluate(&board, &catalog(), &config).unwrap().score;
+    assert_eq!(loser.rival.unwrap().win_rate, 0.0);
+}
+
+#[test]
+fn the_hp_lead_breaks_ties_between_win_rates() {
+    // Every order wins. More Multicast wins sooner and with more HP.
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 20.0)]);
+    board.slots[4] = SlotKind::Multicast;
+    board.max_hp = Some(1000.0);
+    let report = optimize(&board, &catalog(), &against(rival(200.0, 2.0, 5.0))).unwrap();
+    let [current, best] = [&report.current, &report.best].map(|e| e.score.rival.unwrap());
+    assert_eq!((current.win_rate, best.win_rate), (1.0, 1.0));
+    assert!(best.hp_lead > current.hp_lead);
+    assert_eq!(report.best.items[0].slot, 4);
+    // The lead never outweighs a win.
+    assert!(report.best.score.total - report.current.score.total < 0.5 / 8.0);
+}
+
+/// Every recorded fight gives the search the same results as `simulate_seeds`.
+#[test]
+fn a_rival_is_fought_like_in_a_batch_of_seeds() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/fixtures/combat");
+    let mut fights = 0;
+    for file in std::fs::read_dir(dir).unwrap() {
+        let path = file.unwrap().path();
+        let observation = FightObservation::from_path(&path).unwrap();
+        let record = observation_to_fight_record(&observation, Some(&catalog)).unwrap();
+        let mut initial = record.initial;
+        initial.frame_times.clear();
+        let board = Board::from_initial(&initial, &catalog);
+        let config = SearchConfig {
+            rival: Some(initial.opponent.clone()),
+            speed: initial.speedup,
+            seeds: 2,
+            ..SearchConfig::default()
+        };
+        let score = evaluate(&board, &catalog, &config).unwrap().score;
+        let batch = simulate_seeds(&initial, Some(&catalog), SimConfig::default(), 0, 2).unwrap();
+        let rival = score.rival.unwrap();
+        assert_eq!(rival.win_rate, batch.player_win_rate.mean, "{path:?}");
+        let lead = batch.player_hp.mean - batch.opponent_hp.mean;
+        assert_eq!(rival.hp_lead, lead, "{path:?}");
+        fights += 1;
+    }
+    assert!(fights > 0);
+}
+
+#[test]
+fn a_higher_price_raises_the_score_of_midas_goblet() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut board = board(vec![
+        PlacedItem::from_catalog(1, "midas_goblet", 0, 0, &catalog).unwrap(),
+    ]);
+    let unknown = optimize(&board, &catalog, &quick()).unwrap();
+    assert_eq!(unknown.warnings.len(), 1);
+    let mut score = |price: f64| {
+        board.items[0].further_stats = vec![NumericTag {
+            key: "price".to_owned(),
+            value: price,
+        }];
+        let report = optimize(&board, &catalog, &quick()).unwrap();
+        assert!(report.warnings.is_empty());
+        report.best.score.total
+    };
+    assert!(score(60.0) > score(20.0));
+}
+
+#[test]
+fn speed_changes_the_fight_but_not_the_unit_of_the_score() {
+    let board = board(vec![item(1, "bone_club", 0, 4.1, 10.0)]);
+    let dps = |speed| {
+        let config = SearchConfig { speed, ..quick() };
+        evaluate(&board, &catalog(), &config).map(|e| e.score.burst_dps)
+    };
+    assert_eq!((dps(1), dps(2)), (Ok(2.0), Ok(2.0)));
+    let wrong = SearchError::InvalidConfig("speed");
+    assert_eq!((dps(0), dps(3)), (Err(wrong.clone()), Err(wrong)));
+}
+
+#[test]
+fn the_final_pass_can_be_split_and_stopped() {
+    let mut board = board(vec![
+        item(1, "time_pendant", 4, 2.0, 0.0),
+        item(2, "bone_club", 0, 6.0, 100.0),
+    ]);
+    board.max_hp = Some(500.0);
+    let catalog = catalog();
+    for config in [quick(), against(rival(900.0, 2.0, 20.0))] {
+        let search = Search::new(&board, &catalog, &config).unwrap();
+        let screened: Vec<_> = (0..search.layouts())
+            .map(|layout| Candidate {
+                layout,
+                score: search.screen(layout).unwrap(),
+            })
+            .collect();
+        let finalists = search.finalists(&screened);
+        assert!(!finalists.contains(&0) && finalists.len() <= config.finalists);
+        let current = search.evaluate(0).unwrap();
+        let all = finalists.iter().map(|&n| search.evaluate(n).unwrap());
+        let report = search.report(current.clone(), all);
+        assert_eq!(report, search.finish(&screened).unwrap());
+        assert_eq!(report, optimize(&board, &catalog, &config).unwrap());
+
+        let stopped = search.report(current.clone(), []);
+        assert_eq!(stopped.best, current);
+        let missing = SearchError::UnknownLayout(search.layouts());
+        assert_eq!(search.evaluate(search.layouts()), Err(missing));
+    }
+}
+
+#[test]
+fn a_rival_needs_a_complete_and_valid_input() {
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 5.0)]);
+    let check = |board: &Board, rival| evaluate(board, &catalog(), &against(rival)).unwrap_err();
+    let valid = rival(100.0, 3.0, 5.0);
+    let missing = SearchError::InvalidBoard("max_hp");
+    assert_eq!(check(&board, valid.clone()), missing);
+    board.max_hp = Some(100.0);
+    let mut wrong = valid.clone();
+    wrong.items[0].instance_id = 1;
+    assert_eq!(check(&board, wrong), SearchError::DuplicateId(1));
+    let wrong = check(&board, rival(f64::NAN, 3.0, 5.0));
+    assert!(matches!(wrong, SearchError::InvalidRival(_)));
+
+    let mut incomplete = valid;
+    incomplete.items[0].slug = "wild_magic".to_owned();
+    let report = optimize(&board, &catalog(), &against(incomplete)).unwrap();
+    let found: Vec<_> = report.warnings.iter().map(ToString::to_string).collect();
+    assert_eq!(
+        found,
+        ["rival: wild_magic (star 0): ability is not simulated"]
+    );
+}
+
 /// Run with `cargo test --release -p oakentower-search -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing on a full six-item board"]
@@ -310,5 +496,18 @@ fn full_board_timing() {
         let start = std::time::Instant::now();
         let report = optimize(&board, &catalog(), &config).unwrap();
         println!("{label}: {:?}, {:?}", start.elapsed(), report.best.score);
+
+        board.max_hp = Some(2000.0);
+        let config = SearchConfig {
+            rival: Some(rival(2000.0, 3.0, 60.0)),
+            ..config
+        };
+        let start = std::time::Instant::now();
+        let report = optimize(&board, &catalog(), &config).unwrap();
+        println!(
+            "{label} against a rival: {:?}, {:?}",
+            start.elapsed(),
+            report.best.score
+        );
     }
 }

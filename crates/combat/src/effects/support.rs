@@ -19,13 +19,38 @@ pub enum AbilitySupport {
     Unmodelled,
 }
 
+/// A value that an ability reads and that a caller may not know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NeededInput {
+    /// Current price of the item.
+    Price,
+    /// Level of the tower.
+    Level,
+}
+
+/// The input without which the ability of `slug` does nothing in a simulated fight.
+pub fn needed_input(slug: &str, star: u8) -> Option<NeededInput> {
+    match slug {
+        "midas_goblet" => Some(NeededInput::Price),
+        "moon_knife" if star >= 3 => Some(NeededInput::Level),
+        _ => None,
+    }
+}
+
 /// Reports whether the ability of `slug` at star level `star` (`0..=3`) is simulated.
 ///
+/// `known` tells whether the fight has the value that the ability [needs](needed_input). An
+/// ability without it counts as not simulated.
+///
 /// Items without an ability text at that star level need no support entry.
-pub fn ability_support(slug: &str, star: u8) -> AbilitySupport {
+pub fn ability_support(
+    slug: &str,
+    star: u8,
+    known: impl Fn(NeededInput) -> bool,
+) -> AbilitySupport {
     if is_out_of_combat(slug, star) {
         AbilitySupport::OutOfCombat
-    } else if is_incomplete(slug, star) {
+    } else if needed_input(slug, star).is_some_and(|input| !known(input)) {
         AbilitySupport::Unmodelled
     } else if has_start_of_combat_effect(slug, star)
         || has_self_gain(slug, star)
@@ -51,16 +76,6 @@ pub fn slot_support(kind: &SlotKind) -> AbilitySupport {
     }
 }
 
-/// Items with only a part of their combat effect simulated.
-fn is_incomplete(slug: &str, star: u8) -> bool {
-    // They need a buy price and a level, which most callers do not know.
-    match slug {
-        "midas_goblet" => true,
-        "moon_knife" => star >= 3,
-        _ => false,
-    }
-}
-
 fn is_modelled(slug: &str, star: u8) -> bool {
     match slug {
         "arcane_cleaver" | "arcane_mace" | "arcane_orb" | "arson_bomb" | "bio_bomb"
@@ -76,6 +91,7 @@ fn is_modelled(slug: &str, star: u8) -> bool {
         | "wrench" => true,
         "amethyst_bow" | "glass_knife" => star >= 2,
         "poison_dagger" => star >= 1,
+        "moon_knife" => star >= 3,
         "hook" => star < 3,
         _ => false,
     }

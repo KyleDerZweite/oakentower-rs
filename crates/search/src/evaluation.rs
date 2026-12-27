@@ -1,7 +1,7 @@
-//! Scores one layout against a passive target.
+//! Scores one layout against a passive target or a rival.
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::{CombatEngine, CombatSummary, PermanentGain, SimConfig};
+use oakentower_combat::{CombatEngine, CombatSummary, PermanentGain, SimConfig, simulate_seeds};
 use oakentower_model::{ItemStats, SLOT_COUNT};
 use oakentower_records::{
     BoardSnapshot, EncounterChoice, InitialState, ItemSnapshot, Observed, PrngSnapshot,
@@ -21,10 +21,14 @@ pub(crate) const BURST_SECONDS: u32 = 10;
 const TARGET_HP: f64 = 1e12;
 const TOWER_HP: f64 = 1e9;
 
-/// Score of a layout. All values are damage per second at 1x speed.
+/// Score of a layout.
+///
+/// Without a rival, all values are damage per second at 1x speed, whatever the speed of the fight
+/// is. With one, only `total` and `rival` are set.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Score {
-    /// Weighted sum of the other values.
+    /// Decides between layouts. Without a rival, the weighted sum of the DPS values. With one, the
+    /// win rate plus a share of the HP lead that is always worth less than a single win.
     pub total: f64,
     /// DPS during the first 10 seconds.
     pub burst_dps: f64,
@@ -32,6 +36,17 @@ pub struct Score {
     pub sustained_dps: f64,
     /// DPS added to the next fight by permanent gains.
     pub carry_gain: f64,
+    /// Results against [`SearchConfig::rival`].
+    pub rival: Option<RivalScore>,
+}
+
+/// Results of the fights against a rival, averaged over the seeds.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct RivalScore {
+    /// Share of fights won, from 0 to 1. A draw is not a win.
+    pub win_rate: f64,
+    /// HP left minus the HP the rival has left. A defeated tower counts as 0.
+    pub hp_lead: f64,
 }
 
 /// Result of one simulated fight.
@@ -43,27 +58,33 @@ struct Fight {
     summary: CombatSummary,
 }
 
-/// Simulates `layout` for `seconds` with each seed and averages the results.
+/// Scores `layout` with the seeds `0..seeds`. Fights against a rival run to their end, others for
+/// `seconds`.
 pub(crate) fn score(
     board: &Board,
     layout: &Layout,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
     seconds: u32,
-    seeds: impl Iterator<Item = u32>,
+    seeds: u32,
 ) -> Result<Score, SearchError> {
     let stats: Vec<ItemStats> = board.items.iter().map(|i| i.stats).collect();
-    let (mut burst, mut sustained, mut carry, mut runs) = (0.0, 0.0, 0.0, 0u32);
-    for seed in seeds {
-        let fight = simulate(board, layout, &stats, 0.0, catalog, seconds, seed)?;
+    if let Some(rival) = &config.rival {
+        let initial = initial_state(board, layout, &stats, config, 0);
+        return score_against(rival, &initial, catalog, seeds);
+    }
+    let (mut burst, mut sustained, mut carry) = (0.0, 0.0, 0.0);
+    for seed in 0..seeds {
+        let fight = simulate(board, layout, &stats, 0.0, catalog, config, seconds, seed)?;
         burst += fight.burst / f64::from(BURST_SECONDS);
         sustained += (fight.total - fight.burst) / f64::from(seconds - BURST_SECONDS);
         if config.carry_weight != 0.0 {
-            carry += carry_gain(board, layout, &stats, &fight, catalog, seconds, seed)?;
+            carry += carry_gain(
+                board, layout, &stats, &fight, catalog, config, seconds, seed,
+            )?;
         }
-        runs += 1;
     }
-    let mean = |sum: f64| sum / f64::from(runs.max(1));
+    let mean = |sum: f64| sum / f64::from(seeds);
     let (burst_dps, sustained_dps, carry_gain) = (mean(burst), mean(sustained), mean(carry));
     Ok(Score {
         total: config.burst_weight * burst_dps
@@ -72,16 +93,39 @@ pub(crate) fn score(
         burst_dps,
         sustained_dps,
         carry_gain,
+        rival: None,
+    })
+}
+
+fn score_against(
+    rival: &BoardSnapshot,
+    initial: &InitialState,
+    catalog: &TypedItemCatalog,
+    seeds: u32,
+) -> Result<Score, SearchError> {
+    let summary = simulate_seeds(initial, Some(catalog), SimConfig::default(), 0, seeds)
+        .map_err(|e| SearchError::Simulation(e.to_string()))?;
+    let win_rate = summary.player_win_rate.mean;
+    let hp_lead = summary.player_hp.mean - summary.opponent_hp.mean;
+    // Between -1 and 1 and growing with the lead, however large it gets.
+    let share = hp_lead / (initial.player.max_hp + rival.max_hp + hp_lead.abs());
+    Ok(Score {
+        // Two leads differ by at most half of a win.
+        total: win_rate + share / (4.0 * f64::from(seeds)),
+        rival: Some(RivalScore { win_rate, hp_lead }),
+        ..Score::default()
     })
 }
 
 /// Repeats the fight with the permanent gains it produced and returns the DPS difference.
+#[allow(clippy::too_many_arguments)]
 fn carry_gain(
     board: &Board,
     layout: &Layout,
     stats: &[ItemStats],
     fight: &Fight,
     catalog: &TypedItemCatalog,
+    config: &SearchConfig,
     seconds: u32,
     seed: u32,
 ) -> Result<f64, SearchError> {
@@ -111,34 +155,39 @@ fn carry_gain(
         &carried,
         side.shock_damage_gain,
         catalog,
+        config,
         seconds,
         seed,
     )?;
     Ok((next.total - fight.total) / f64::from(seconds))
 }
 
+/// `seconds` are those at 1x speed. At 2x speed, the same fight takes half of the ticks.
+#[allow(clippy::too_many_arguments)]
 fn simulate(
     board: &Board,
     layout: &Layout,
     stats: &[ItemStats],
     shock_damage_gain: f64,
     catalog: &TypedItemCatalog,
+    config: &SearchConfig,
     seconds: u32,
     seed: u32,
 ) -> Result<Fight, SearchError> {
-    let config = SimConfig {
+    let ticks_per_second = TICKS_PER_SECOND / u32::from(config.speed);
+    let initial = initial_state(board, layout, stats, config, seed);
+    let sim_config = SimConfig {
         record_events: false,
         ..SimConfig::default()
     };
-    let initial = initial_state(board, layout, stats, seed);
-    let mut engine = CombatEngine::from_initial(&initial, Some(catalog), config)
+    let mut engine = CombatEngine::from_initial(&initial, Some(catalog), sim_config)
         .map_err(|e| SearchError::Simulation(e.to_string()))?;
     engine.state.opponent.shock_damage += shock_damage_gain;
 
     let mut burst = 0.0;
-    for tick in 1..=seconds * TICKS_PER_SECOND {
+    for tick in 1..=seconds * ticks_per_second {
         engine.step_tick(tick);
-        if tick == BURST_SECONDS * TICKS_PER_SECOND {
+        if tick == BURST_SECONDS * ticks_per_second {
             burst = engine.state.player.damage_ledger.total();
         }
     }
@@ -154,20 +203,30 @@ fn further_stats(item: &PlacedItem) -> impl Iterator<Item = (&str, f64)> {
     tags.map(|tag| (tag.key.as_str(), tag.value))
 }
 
-fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32) -> InitialState {
+/// `stats` are the current ones of the items. They can include gains of an earlier fight.
+fn initial_state(
+    board: &Board,
+    layout: &Layout,
+    stats: &[ItemStats],
+    config: &SearchConfig,
+    seed: u32,
+) -> InitialState {
     let mut items: Vec<ItemSnapshot> = board
         .items
         .iter()
         .zip(layout)
         .zip(stats)
         .map(|((item, &(slot, rotation)), stats)| {
+            // A lasting gain changes both cooldowns.
+            let gained = stats.cooldown - item.stats.cooldown;
+            let base_cooldown = item.base_cooldown.map(|base| (base + gained).max(0.0));
             ItemSnapshot {
                 instance_id: item.id,
                 slug: item.slug.clone(),
                 slot_index: u16::from(slot),
                 tier: item.star + 1,
                 cooldown: stats.cooldown,
-                base_cooldown: stats.cooldown,
+                base_cooldown: base_cooldown.unwrap_or(stats.cooldown),
                 damage: stats.damage,
                 crit_percent: stats.crit,
                 rotation: rotation.into(),
@@ -192,12 +251,20 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
     // Items without a known activation priority act in slot order.
     items.sort_by_key(|item| item.slot_index);
 
-    let tower = |hp: f64, slots: Vec<SlotSnapshot>, items: Vec<ItemSnapshot>| BoardSnapshot {
-        hp,
-        max_hp: hp,
-        slots,
-        items,
-        ..BoardSnapshot::default()
+    let (hp, max_hp, shield, opponent) = match &config.rival {
+        Some(rival) => {
+            let max_hp = board.max_hp.expect("checked with the rival");
+            let hp = board.hp.unwrap_or(max_hp);
+            (hp, max_hp, board.start_shield, rival.clone())
+        }
+        None => {
+            let target = BoardSnapshot {
+                hp: TARGET_HP,
+                max_hp: TARGET_HP,
+                ..BoardSnapshot::default()
+            };
+            (TOWER_HP, TOWER_HP, 0.0, target)
+        }
     };
     let slots = (0..SLOT_COUNT)
         .zip(board.slots.iter().zip(board.slot_stats))
@@ -210,7 +277,7 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
         .collect();
     InitialState {
         room_speed: TICKS_PER_SECOND,
-        speedup: 1,
+        speedup: config.speed,
         day: Observed::Observed(board.day),
         encounter_kind: Observed::Unavailable,
         packs: (!board.packs.is_empty())
@@ -222,11 +289,15 @@ fn initial_state(board: &Board, layout: &Layout, stats: &[ItemStats], seed: u32)
             ..PrngSnapshot::default()
         },
         player: BoardSnapshot {
+            hp,
+            max_hp,
+            shield,
+            slots,
+            items,
             level: board.level.into(),
             shock_damage: board.shock_damage.into(),
             encounters: Observed::Observed(board.perks.iter().map(EncounterChoice::new).collect()),
-            ..tower(TOWER_HP, slots, items)
         },
-        opponent: tower(TARGET_HP, Vec::new(), Vec::new()),
+        opponent,
     }
 }
