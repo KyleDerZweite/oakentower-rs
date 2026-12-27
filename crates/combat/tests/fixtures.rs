@@ -259,13 +259,16 @@ fn check_observation(
             || outcome.final_tick != output.outcome.final_tick
             || outcome.player_hp != output.outcome.player_hp
             || outcome.opponent_hp != output.outcome.opponent_hp;
-        if recorded.winner != Observed::Unavailable && outcome.winner != recorded.winner {
-            continue;
+        if recorded.winner == Observed::Unavailable || outcome.winner == recorded.winner {
+            matching += 1;
+            player.add(&outcome.player_hp);
+            opponent.add(&outcome.opponent_hp);
         }
-        matching += 1;
-        player.add(&outcome.player_hp);
-        opponent.add(&outcome.opponent_hp);
-        if varies && player.covers(&recorded.player_hp) && opponent.covers(&recorded.opponent_hp) {
+        if varies
+            && matching > 0
+            && player.covers(&recorded.player_hp)
+            && opponent.covers(&recorded.opponent_hp)
+        {
             return None;
         }
     }
