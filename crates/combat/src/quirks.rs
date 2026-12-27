@@ -211,6 +211,12 @@ game_quirks! {
         intended: "It gains 2 bonus Multicast, as the item text says.",
         confirmed_in: "0.6.5.6",
     }
+    QueenOfHeartsStar3Gains16 {
+        slug: "queen_of_hearts_star_3_gains_16",
+        current: "A star 3 Queen of Hearts that touches Jack of Clubs gains 16 Heal per trigger.",
+        intended: "It gains 8 Heal, as the item text says.",
+        confirmed_in: "0.6.5.6",
+    }
     SecondShotAimsFurther {
         slug: "second_shot_aims_further",
         current: "If a Multicast beat and the regular cast of a ranged item fall on the same tick, the second projectile aims 70 px further away and hits later.",
