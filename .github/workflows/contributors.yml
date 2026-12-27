@@ -29,11 +29,14 @@ jobs:
             });
             const trusted = new Set(Buffer.from(data.content, 'base64').toString()
               .split(/\r?\n/).map(line => line.trim().toLowerCase()));
+            // The account ID of dependabot[bot]. Other bots need an entry in VOUCHED.td.
+            const DEPENDABOT_ID = 49699333;
             const event = context.payload.pull_request;
             const open = event ? [event] : await list(pulls.list, { state: 'open' });
             for (const pr of open) {
-              if (pr.user.type !== 'User' || pr.user.id === context.payload.repository.owner.id) continue;
-              const vouched = trusted.has('github:' + pr.user.login.toLowerCase());
+              if (pr.user.id === context.payload.repository.owner.id) continue;
+              const vouched = pr.user.id === DEPENDABOT_ID
+                || trusted.has('github:' + pr.user.login.toLowerCase());
               const target = { ...repo, issue_number: pr.number };
               const current = new Set((await list(issues.listLabelsOnIssue, target)).map(l => l.name));
               for (const [name, wanted] of Object.entries({
