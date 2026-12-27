@@ -12,6 +12,20 @@ rustup target add wasm32-unknown-unknown
 cargo build --workspace --locked --lib --target wasm32-unknown-unknown
 ```
 
+[CI](../../.github/workflows/ci.yml) runs the same checks in two jobs, `lint` and
+`test`. The `test` job uses [cargo-nextest](https://nexte.st), which runs all test
+binaries in parallel, then runs the doc tests with `cargo test --doc`. Its job
+summary lists the slowest tests. With nextest installed, run the same locally:
+
+```sh
+cargo nextest run --workspace --locked
+cargo test --workspace --locked --doc
+```
+
+The `test` profile optimizes only `oakentower-combat` and keeps debug assertions
+and overflow checks on. Test builds have line numbers in backtraces but no
+variables for a debugger. Set `CARGO_PROFILE_TEST_DEBUG=full` to get them.
+
 For a replay regression, record the revision, seed and first differing hit.
 Check RNG draws before changing expected damage. Re-run the
 [CLI examples](../user/00_cli.md) and fixture tests in

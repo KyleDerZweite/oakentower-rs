@@ -1,0 +1,4 @@
+# CI reads the test times from this report.
+[profile.ci]
+fail-fast = false
+junit.path = "junit.xml"

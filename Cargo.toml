@@ -24,3 +24,10 @@ oakentower-shop = { path = "crates/shop" }
 serde = { version = "1", features = ["derive"] }
 # Without `float_roundtrip`, a saved number can change in its last digit when it is read back.
 serde_json = { version = "1", features = ["float_roundtrip"] }
+
+# Optimizing every crate costs more compile time than the tests save.
+[profile.test]
+debug = "line-tables-only"
+
+[profile.test.package.oakentower-combat]
+opt-level = 1
