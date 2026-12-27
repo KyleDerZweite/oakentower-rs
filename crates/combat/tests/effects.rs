@@ -218,6 +218,26 @@ fn astral_hammer_needs_four_maces_below_star_two() {
     }
 }
 
+/// Recorded at 2x: 30 ticks left at the end of tick 1, first cast on tick 31.
+#[test]
+fn a_cooldown_restarted_at_the_start_of_combat_loses_no_tick() {
+    let mut items = vec![item("astral_hammer", 0, 0, 3.5, 50.0)];
+    items.extend((1..4).map(|slot| item("log", slot, 0, 0.0, 0.0)));
+    let mut start = initial(items, None);
+    start.speedup = 2;
+    let mut fight =
+        CombatEngine::from_initial(&start, Some(&catalog()), SimConfig::default()).unwrap();
+    run(&mut fight, 1);
+    assert_eq!(at(&fight, 0).cooldown_timer, Some(30.0));
+    let full = fight.state.opponent.health.hp;
+    for tick in 2..=30 {
+        fight.step_tick(tick);
+    }
+    assert_eq!(fight.state.opponent.health.hp, full);
+    fight.step_tick(31);
+    assert_eq!(fight.state.opponent.health.hp, full - 50.0);
+}
+
 #[test]
 fn a_repeat_restarts_the_short_cooldown_of_astral_hammer() {
     let mut fight = engine(
@@ -232,13 +252,13 @@ fn a_repeat_restarts_the_short_cooldown_of_astral_hammer() {
     let hammer = at(&fight, 0);
     assert_eq!(
         (hammer.cooldown_timer, hammer.base_damage),
-        (Some(24.0), 13.0)
+        (Some(25.0), 13.0)
     );
     fight.step_tick(7);
     let hammer = at(&fight, 0);
     assert_eq!(
         (hammer.cooldown_timer, hammer.base_damage),
-        (Some(29.0), 16.0)
+        (Some(30.0), 16.0)
     );
 }
 
@@ -249,9 +269,9 @@ fn a_repeat_restarts_the_cooldown_of_astral_hammer_without_stars() {
     items.push(item("nightquill", 4, 0, 0.0, 0.0));
     let mut fight = engine(items, None);
     run(&mut fight, 6);
-    assert_eq!(at(&fight, 0).cooldown_timer, Some(54.0));
+    assert_eq!(at(&fight, 0).cooldown_timer, Some(55.0));
     fight.step_tick(7);
-    assert_eq!(at(&fight, 0).cooldown_timer, Some(59.0));
+    assert_eq!(at(&fight, 0).cooldown_timer, Some(60.0));
 }
 
 #[test]

@@ -140,11 +140,8 @@ fn the_new_item_has_base_stats_times_the_star_factor() {
         assert_eq!(item.buy_price, Some(base.cost * factor));
         assert_eq!(item.base_cooldown, base.cooldown);
         assert_eq!(item.rotation, Rotation::Up);
-        // One tick of the full cooldown has passed.
-        assert_eq!(
-            item.cooldown_timer,
-            Some((base.cooldown * 60.0).trunc() - 1.0)
-        );
+        // The cooldowns of this tick have already counted down.
+        assert_eq!(item.cooldown_timer, Some((base.cooldown * 60.0).trunc()));
     }
 }
 
@@ -220,11 +217,12 @@ fn at_2x_speed_the_new_cooldown_is_halved_twice() {
     };
     let all = QuirkSet::default();
     let fixed = all.without(GameQuirk::WildMagicHalvesCooldownTwice);
-    // Goblet has 2.3 s, which is 138 frames.
-    assert_eq!(cooldown(1, all), (2.3, Some(137.0), 138));
+    // Goblet has 2.3 s, which is 138 frames. In a recording, an item created on tick 1 also starts
+    // to count down on tick 2.
+    assert_eq!(cooldown(1, all), (2.3, Some(138.0), 139));
     assert_eq!(cooldown(1, fixed), cooldown(1, all));
-    assert_eq!(cooldown(2, all), (2.3 / 4.0, Some(33.0), 34));
-    assert_eq!(cooldown(2, fixed), (2.3 / 2.0, Some(68.0), 69));
+    assert_eq!(cooldown(2, all), (2.3 / 4.0, Some(34.0), 35));
+    assert_eq!(cooldown(2, fixed), (2.3 / 2.0, Some(69.0), 70));
 
     // Other items keep their speed.
     let mut setup = Setup::new(0, "goblet");

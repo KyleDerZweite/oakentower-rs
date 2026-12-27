@@ -265,6 +265,7 @@ impl CombatEngine {
             ScheduledStep::BeatsAndShock => self.on_beats_and_shock(),
             ScheduledStep::ItemStartOfCombat => self.on_start_of_combat(),
             ScheduledStep::ProjectileLaunch => self.on_projectile_launch(),
+            ScheduledStep::Cooldown => self.on_cooldown_countdown(),
             ScheduledStep::FreezeExpiry => self.on_freeze_expiry(),
             ScheduledStep::BurnTick => self.on_burn_tick(),
             ScheduledStep::PoisonTick => self.on_poison_tick(),
@@ -525,6 +526,23 @@ impl CombatEngine {
         }
     }
 
+    /// Counts down the cooldown of all items. A cooldown restarted later on this tick keeps its
+    /// full length until the next one.
+    fn on_cooldown_countdown(&mut self) {
+        let CombatState {
+            player, opponent, ..
+        } = &mut self.state;
+        for item in player.items.iter_mut().chain(&mut opponent.items) {
+            // Another item can shorten a timer to 0, which then stays there.
+            if item.active
+                && let Some(rem) = item.cooldown_timer.as_mut()
+                && *rem > 0.0
+            {
+                *rem -= 1.0;
+            }
+        }
+    }
+
     /// Expires active Freeze countdowns on all items.
     fn on_freeze_expiry(&mut self) {
         for item in &mut self.state.player.items {
@@ -740,7 +758,7 @@ impl CombatEngine {
         self.stop_all_items();
     }
 
-    /// Adds back the frame a frozen item loses on its own turn.
+    /// Adds back the frame a frozen item lost to the countdown.
     fn pause_frozen_items(&mut self) {
         for side in [Side::Player, Side::Opponent] {
             for item in &mut self.state.tower_mut(side).items {
@@ -801,7 +819,7 @@ impl CombatEngine {
         }
     }
 
-    /// Counts down one item's cooldown and casts it when the cooldown runs out.
+    /// Casts an item whose cooldown has run out.
     fn step_item(&mut self, item_ref: ItemRef) {
         let clock = self.state.clock;
         self.step_executioner(item_ref);
@@ -824,20 +842,17 @@ impl CombatEngine {
             } else {
                 clamp_active_cooldown(item.active_cooldown, clock.speed, false)
             };
-            let next = rem - 1.0;
             // An item without Charges stays at its full cooldown, so a refill starts a new one.
             if !item.has_charge() {
                 item.hold_cooldown(clock);
                 return;
             }
-            if next > 0.0 {
-                item.cooldown_timer = Some(next);
+            if rem > 0.0 {
                 return;
             }
             // The timer ends below 0 only if it keeps partial frames. The next cooldown is shorter
-            // by that much. A timer already at 0 was shortened to 0 by another item.
-            let overshoot = if rem > 0.0 { next } else { 0.0 };
-            item.cooldown_timer = Some(restart_cooldown_timer(restart_length, clock) + overshoot);
+            // by that much.
+            item.cooldown_timer = Some(restart_cooldown_timer(restart_length, clock) + rem);
             let bonus_mc = item.bonus_multicast();
             let fire_now = item.cast_queue.trigger_activation(bonus_mc, clock);
             if fire_now {
