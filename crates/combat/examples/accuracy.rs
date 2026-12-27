@@ -7,6 +7,11 @@ use serde_json::json;
 use std::{fs, num::NonZeroU32};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let totals_only = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => false,
+        [flag] if flag == "--totals" => true,
+        _ => return Err("usage: accuracy [--totals]".into()),
+    };
     let root = resolve_data_dir()?.ok_or("catalog root not found")?;
     let catalog = TypedItemCatalog::from_catalog(&Catalog::load(&root)?)?;
     let runs = NonZeroU32::new(40).unwrap();
@@ -22,6 +27,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let observation = FightObservation::from_path(&path)?;
             if observation.meta.game_version != game_version() {
                 return Err(format!("{}: unexpected game version", path.display()).into());
+            }
+            if totals_only {
+                totals
+                    .observe(&observation, &catalog, SimConfig::default())
+                    .map_err(|error| format!("{}: {error}", path.display()))?;
+                continue;
             }
             if let Some(sample) = totals
                 .observe_with_check(
@@ -44,12 +55,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    let report = json!({
+    let mut report = json!({
         "runs": runs.get(),
-        "stochastic": {"runs": STOCHASTIC_SEEDS, "winner_misses": misses},
         "combat": {"count": totals.duels.count, "exact": totals.duels.exact, "right": totals.right_winner},
         "oak": {"count": totals.oak.count, "exact": totals.oak.exact},
     });
-    println!("{report}");
+    if totals_only {
+        report["game_version"] = json!(game_version());
+        report["first_seed"] = json!(0);
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        report["stochastic"] = json!({"runs": STOCHASTIC_SEEDS, "winner_misses": misses});
+        println!("{report}");
+    }
     Ok(())
 }
