@@ -6,14 +6,16 @@ mod trace;
 
 pub use batch::{FightBatchRequest, FightSample, FightTally, MAX_FIGHTS, SampleSide, SideTally};
 pub use support::{Coverage, FightSupport, MissingInput, SupportNote, SupportRequest, TowerPart};
-pub(crate) use support::{Recorded, needed_input, notes};
+pub(crate) use support::{Known, Recorded, needed_input, notes};
 pub use trace::{FightEvent, FightEventKind, TowerVitals, Vitals};
 
 use crate::error::in_range;
+use crate::pools::{ItemCopies, run_pools};
 use crate::rules::{RuleInfo, assumed, confirmed};
 use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids, unknown};
 use crate::{ApiError, ErrorCode, RandomInput, RandomState, Request, Tower};
-use oakentower_catalog::Catalog;
+use oakentower_catalog::{Catalog, RunPools, TypedProductCatalog, TypedShopPools};
+use oakentower_combat::effects::TransformPools;
 use oakentower_combat::{
     CombatEngine, CombatResult, CombatSummary, GameQuirk, PermanentStats, QuirkSet, SideSummary,
     SimConfig,
@@ -21,6 +23,7 @@ use oakentower_combat::{
 use oakentower_records::{BoardSnapshot, InitialState, Observed, OutcomeWinner, PrngSnapshot};
 use oakentower_rng::Well512;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 const TICKS_PER_SECOND: u32 = 60;
 
@@ -35,6 +38,7 @@ const RULES: &[RuleInfo] = &[
     assumed("the extra bolts of an Artillery Slot"),
     assumed("random Types come from the packs of the run first"),
     assumed("rounding of the cooldown that Fairy Orb takes off"),
+    assumed("the items Wild Magic creates, their first tick and their double speed at 2x"),
     assumed("copies of an item on both towers act from the lowest ID to the highest"),
 ];
 
@@ -49,9 +53,15 @@ pub struct FightSetup {
     /// Speed setting of the game, 1 or 2. It changes results, because timers count whole frames.
     #[serde(default = "normal_speed")]
     pub speed: u8,
-    /// Slugs of the active packs. Only items that give random Types read them.
+    /// Slugs of the active packs. Only Wild Magic and items that give random Types read them.
     #[serde(default)]
     pub packs: Vec<String>,
+    /// Whether the run is in Duos, which has other neutral items. Only Wild Magic reads it.
+    #[serde(default)]
+    pub duos: bool,
+    /// Extra copies in the item pools of the run. Only Wild Magic reads them.
+    #[serde(default)]
+    pub extra_copies: Vec<ItemCopies>,
     /// IDs of game quirks to leave out. The game has all of them.
     #[serde(default)]
     pub disabled_quirks: Vec<String>,
@@ -150,9 +160,11 @@ pub struct SideTotals {
 pub struct ItemTotals {
     /// [`TowerItem::id`](crate::TowerItem::id)
     pub id: u64,
+    /// The item of the request, also if Wild Magic replaced it.
     pub item: String,
     pub damage: ItemDamage,
-    /// Lasting changes of the stats. A negative cooldown is a faster item.
+    /// Lasting changes of the stats. A negative cooldown is a faster item. Always 0 for an item
+    /// that Wild Magic replaced.
     pub gains: ItemGains,
 }
 
@@ -287,6 +299,8 @@ impl Ending {
 struct Prepared {
     initial: InitialState,
     config: SimConfig,
+    /// Items Wild Magic can create, if it is on a tower and the packs are known.
+    transform_pools: Option<Arc<TransformPools>>,
 }
 
 /// The fight simulator.
@@ -294,6 +308,8 @@ struct Prepared {
 pub struct Fight {
     towers: TowerCatalog,
     packs: Vec<String>,
+    products: TypedProductCatalog,
+    pools: TypedShopPools,
     recorded: Recorded,
 }
 
@@ -302,6 +318,8 @@ impl Fight {
         Ok(Self {
             towers: TowerCatalog::new(catalog)?,
             packs: pack_ids(catalog)?,
+            products: TypedProductCatalog::from_catalog(catalog)?,
+            pools: TypedShopPools::from_catalog(catalog)?,
             recorded: Recorded::load(),
         })
     }
@@ -340,8 +358,11 @@ impl Fight {
             saved_seed: Observed::Unavailable,
         };
         let items = Some(&self.towers.items);
-        let engine = CombatEngine::from_initial(&prepared.initial, items, prepared.config)
+        let mut engine = CombatEngine::from_initial(&prepared.initial, items, prepared.config)
             .map_err(|err| ApiError::new(ErrorCode::InvalidInput, err.to_string()))?;
+        if let Some(pools) = &prepared.transform_pools {
+            engine = engine.with_transform_pools(Arc::clone(pools));
+        }
         Ok(engine.run_with_summary())
     }
 
@@ -353,6 +374,7 @@ impl Fight {
             self.towers.check("opponent", tower)?;
         }
         check_packs(&self.packs, &setup.packs)?;
+        self.run_pools(setup)?;
         let mut quirks = QuirkSet::default();
         for id in &setup.disabled_quirks {
             let quirk = GameQuirk::from_slug(id);
@@ -360,6 +382,28 @@ impl Fight {
             quirks = quirks.without(quirk);
         }
         Ok(quirks)
+    }
+
+    fn run_pools(&self, setup: &FightSetup) -> Result<RunPools, ApiError> {
+        let FightSetup {
+            packs,
+            duos,
+            extra_copies,
+            ..
+        } = setup;
+        run_pools(&self.products, &self.pools, packs, *duos, extra_copies)
+    }
+
+    /// `None` if no tower has Wild Magic or the packs are missing.
+    fn transform_pools(&self, setup: &FightSetup) -> Result<Option<Arc<TransformPools>>, ApiError> {
+        let towers = [Some(&setup.player), setup.opponent.tower()];
+        let mut items = towers.into_iter().flatten().flat_map(Tower::items);
+        if setup.packs.is_empty() || !items.any(|(_, item)| item.item == "wild_magic") {
+            return Ok(None);
+        }
+        let pools = TransformPools::new(&self.run_pools(setup)?, &self.towers.items)
+            .map_err(|err| ApiError::new(ErrorCode::InvalidInput, err.to_string()))?;
+        Ok(Some(Arc::new(pools)))
     }
 
     fn prepare(&self, setup: &FightSetup, record_events: bool) -> Result<Prepared, ApiError> {
@@ -374,6 +418,7 @@ impl Fight {
         };
         let packs = (!setup.packs.is_empty()).then(|| setup.packs.clone());
         Ok(Prepared {
+            transform_pools: self.transform_pools(setup)?,
             initial: InitialState {
                 room_speed: TICKS_PER_SECOND,
                 speedup: setup.speed,

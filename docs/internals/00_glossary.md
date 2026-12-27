@@ -22,6 +22,7 @@
   only drifts straight ahead at launch speed. If a Multicast timer launches it, it moves normally.
   Curved projectiles start their curve on the next tick in both cases.
 - **Start of Combat** effects run once on the first tick, or twice on a Night Slot.
+  The effect of an item that Wild Magic creates runs one tick later.
 - **Bonus** stats last for one fight. **Permanent** stats stay on the item afterwards.
 - **Trigger** is one cast of an item. Every Multicast cast and every cast caused by another item counts.
 - **Type** is an item's class, such as `Sword`, or a thematic Type, such as `Frosty`. The thematic

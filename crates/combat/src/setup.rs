@@ -7,7 +7,7 @@ use std::num::NonZeroU32;
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{
-    BoardSlot, SLOT_COUNT, SlotKind, Team, slot_position as model_slot_pos, tower_position,
+    BoardSlot, ItemDef, SLOT_COUNT, SlotKind, Team, slot_position as model_slot_pos, tower_position,
 };
 use oakentower_records::{
     BoardSnapshot, EventKind, EventPhase, InitialState, ItemSnapshot, Observed, PrngSnapshot, Side,
@@ -127,6 +127,10 @@ pub fn build_combat_state(
             .into_option()
             .cloned()
             .unwrap_or_default(),
+        transform_pools: None,
+        day,
+        next_creation_order: (initial.player.items.len() + initial.opponent.items.len()) as u64,
+        order_changed: false,
         projectiles: Vec::new(),
         next_projectile_id: 1,
         sudden_death: SuddenDeathState::started(clock),
@@ -263,6 +267,10 @@ fn build_tower(
     tower.shield_can_crit = board.has_encounter("perk6");
 
     for (item, &order) in board.items.iter().zip(creation_order) {
+        let def = catalog.and_then(|c| c.get(&item.slug));
+        if catalog.is_some() && def.is_none() && strict_unavailable {
+            return Err(SetupError::UnknownItem(item.slug.clone()));
+        }
         let mut slots = board.slots.iter();
         let slot_stat = slots
             .find(|slot| slot.index == item.slot_index)
@@ -275,10 +283,9 @@ fn build_tower(
             &tower.slots,
             day,
             clock,
-            catalog,
-            strict_unavailable,
+            def,
             order,
-        )?;
+        );
         tower
             .damage_ledger
             .register(combat_item.instance_id, &combat_item.slug);
@@ -291,7 +298,7 @@ fn build_tower(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn build_item(
+pub(crate) fn build_item(
     side: Side,
     team: Team,
     snap: &ItemSnapshot,
@@ -299,15 +306,9 @@ fn build_item(
     slots: &[BoardSlot],
     day: u16,
     clock: Clock,
-    catalog: Option<&TypedItemCatalog>,
-    strict_unavailable: bool,
+    def: Option<&ItemDef>,
     creation_order: u64,
-) -> Result<CombatItem, SetupError> {
-    let def = catalog.and_then(|c| c.get(&snap.slug));
-    if catalog.is_some() && def.is_none() && strict_unavailable {
-        return Err(SetupError::UnknownItem(snap.slug.clone()));
-    }
-
+) -> CombatItem {
     let slot_entry = slots.iter().find(|s| s.index == snap.slot_index);
     let slot_kind = slot_entry
         .map(|s| s.kind.clone())
@@ -468,6 +469,7 @@ fn build_item(
         side,
         slot_index: snap.slot_index,
         slot_kind,
+        slot_stat,
         tier,
         position,
         rotation,
@@ -519,13 +521,14 @@ fn build_item(
         casts: 0,
         shots_since_turn: 0,
         seen_casts: 0,
+        created_tick: None,
         buy_price: stat("price"),
         vitality_charges,
         starting_stats: PermanentStats::default(),
         totals: ItemTotals::default(),
     };
     item.starting_stats = PermanentStats::of(&item);
-    Ok(item)
+    item
 }
 
 /// An observed `stat` replaces the usual bonus of the slot.

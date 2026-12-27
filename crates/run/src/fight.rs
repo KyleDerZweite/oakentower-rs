@@ -2,7 +2,7 @@
 
 use oakentower_catalog::RunRule;
 use oakentower_combat::effects::{
-    AbilitySupport, NeededInput, ability_support, default_rotation, slot_support,
+    AbilitySupport, NeededInput, TransformPools, ability_support, default_rotation, slot_support,
 };
 use oakentower_combat::status::BASE_SHOCK_DAMAGE;
 use oakentower_combat::{CombatEngine, CombatResult, SideSummary, SimConfig, TowerCombatState};
@@ -13,6 +13,7 @@ use oakentower_records::{
     OutcomeWinner, PrngSnapshot, RecordedStats, Side, SlotSnapshot,
 };
 use oakentower_rng::Well512;
+use std::sync::Arc;
 
 use crate::FightError;
 use crate::run::{GameRules, Run};
@@ -56,8 +57,8 @@ pub enum Unsupported {
         slot: u16,
         kind: SlotKind,
     },
-    /// This item of the player gives products, income or progress for its casts, which
-    /// [`FightResult::gains`] lacks. Gold is never missing.
+    /// This item of the player gives products, income or progress for its casts, or the new item of
+    /// Wild Magic, which [`FightResult::gains`] lacks. Gold is never missing.
     Reward {
         item: u64,
         slug: String,
@@ -155,6 +156,11 @@ impl Run {
         let initial = self.fight_setup(opponent, rng);
         let items = &rules.environment.items;
         let mut engine = CombatEngine::from_initial(&initial, Some(items), config)?;
+        let mut boards = [&initial.player, &initial.opponent].into_iter();
+        if boards.any(|board| board.items.iter().any(|item| item.slug == "wild_magic")) {
+            let pools = TransformPools::new(&self.state.pools, items)?;
+            engine = engine.with_transform_pools(Arc::new(pools));
+        }
         if !(1..=config.max_ticks).any(|tick| engine.step_tick(tick)) {
             return Err(FightError::NoWinner);
         }
@@ -219,6 +225,8 @@ fn unsupported_parts(side: Side, tower: &TowerCombatState) -> Vec<Unsupported> {
         let known = |input| match input {
             NeededInput::Price => item.buy_price.is_some(),
             NeededInput::Level => tower.level.is_some(),
+            // A run always knows its pools.
+            NeededInput::Pools => true,
         };
         ability_support(&item.slug, item.tier, known) == AbilitySupport::Unmodelled
     });
@@ -240,8 +248,9 @@ fn unsupported_parts(side: Side, tower: &TowerCombatState) -> Vec<Unsupported> {
 
 fn missing_rewards(tower: &TowerCombatState) -> impl Iterator<Item = Unsupported> {
     let items = tower.items.iter().filter(|item| {
-        // The Cursed Garnet pays at the start of the fight, without a cast.
-        rewards_casts(&item.slug, item.tier) && (item.casts > 0 || item.slug == "cursed_garnet")
+        // These two act at the start of the fight, without a cast.
+        let at_start = matches!(item.slug.as_str(), "cursed_garnet" | "wild_magic");
+        rewards_casts(&item.slug, item.tier) && (item.casts > 0 || at_start)
     });
     items.map(|item| Unsupported::Reward {
         item: item.instance_id,
@@ -256,7 +265,9 @@ fn rewards_casts(slug: &str, star: u8) -> bool {
     match slug {
         "anvil" | "brew_today" | "cauldron" | "coffin" | "conjure_spear" | "crook"
         | "cursed_garnet" | "lucky_clover" | "mimic_rod" | "pandoras_box" | "piggy_bank"
-        | "prismatic_shard" | "shard_pouch" | "silver_ring" | "simple_curses" => true,
+        | "prismatic_shard" | "shard_pouch" | "silver_ring" | "simple_curses" | "wild_magic" => {
+            true
+        }
         "candle" | "whetstone" => star < 3,
         "hook" => star >= 3,
         "brass_knife" | "midas_diary" => star >= 2,

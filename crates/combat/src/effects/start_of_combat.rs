@@ -13,7 +13,7 @@ use crate::timeline::tick::Clock;
 
 use super::gain::{by_star, give_random_debuffs};
 use super::modifier::find_facing_item;
-use super::{trigger, type_buffs};
+use super::{transform, trigger, type_buffs};
 
 /// Tower-level results of one Start-of-Combat execution. The engine applies and records these.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -31,9 +31,8 @@ pub fn has_start_of_combat_effect(slug: &str, star: u8) -> bool {
         | "cursed_tiara" | "dark_orb" | "decay" | "dusk_shield" | "eclipse" | "emerald_sword"
         | "high_blade" | "marrow" | "midas_goblet" | "molten_core" | "moonveil" | "nightfall"
         | "nightquill" | "outdoor_knife" | "refined_bow" | "soulsplitter" | "spikey_mace"
-        | "talon" | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow" => {
-            true
-        }
+        | "talon" | "the_pyramid" | "tome_of_blades" | "trident" | "twilights_edge" | "war_bow"
+        | "wild_magic" => true,
         "chopper" | "rainbow_rod" => star < 3,
         "molten_bow" => star == 2,
         "butterflies" | "doom_guide" | "harbinger" | "moonstone" | "noble_spear"
@@ -527,6 +526,7 @@ pub fn apply_start_of_combat_effect(
                 .base_multicast
                 .saturating_add(by_star(star, [0, 0, 0, 8]) * bows);
         }
+        "wild_magic" => transform::transform_faced_item(state, owner, source_idx),
         _ => {}
     }
     outcome

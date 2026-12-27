@@ -67,7 +67,7 @@ pub fn default_rotation(slug: &str) -> Rotation {
         | "time_pendant" => Rotation::Down,
         "amber" | "goobert" | "holy_sigil" | "modern_archery" => Rotation::Left,
         "draconic_spear" | "fire_orb" | "how_to_grow" | "recharge_rod" | "the_pyramid"
-        | "wrench" => Rotation::Right,
+        | "wild_magic" | "wrench" => Rotation::Right,
         _ => Rotation::Up,
     }
 }
@@ -78,7 +78,7 @@ pub fn is_directional(slug: &str, star: u8) -> bool {
         "amber" | "arcane_orb" | "diamond_axe" | "draconic_spear" | "dream_catcher"
         | "elvish_orb" | "fairy_orb" | "fire_orb" | "goobert" | "holy_sigil" | "lily_pad_charm"
         | "lost_fragment" | "natures_call" | "recharge_rod" | "the_pyramid" | "time_pendant"
-        | "wrench" => true,
+        | "wild_magic" | "wrench" => true,
         "how_to_grow" | "mace_study" | "sword_techniques" => star < 3,
         "modern_archery" => star < 2,
         _ => false,

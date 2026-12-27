@@ -371,8 +371,8 @@ simulator reads.
 
 ## Fight
 
-The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `packs` and
-`disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
+The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `packs`, `duos`,
+`extra_copies` and `disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
 
 - **`run`** simulates one fight and returns the winner, `ticks` (60 per second), `vitals`, `events`, per
   tower and item the damage and lasting gains, and the `random` state after the last tick for
@@ -427,6 +427,9 @@ assert_eq!(support["complete"], true);
 - **Sums of a batch:** each value is rounded to 1/1024 before it is added, and cooldowns to about a
   millionth. This makes sums exact, so blocks give the same numbers in any order and size. That holds up to
   8 trillion per sum. `samples` holds the values of every fight without rounding.
+- **Wild Magic** picks its new items from the pools of the run. They follow from `packs`, `duos` and
+  `extra_copies`, as in [Loot](#loot). Without `packs`, it does nothing. The result lists the new item under
+  the `id` and name of the old one, without `gains`.
 - **Frame times** of a recorded fight are no input. The simulator uses a steady 60 FPS, so the flight of
   spinning projectiles can differ from a record that has them.
 

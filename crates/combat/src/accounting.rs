@@ -52,6 +52,14 @@ impl DamageLedger {
         });
     }
 
+    /// Names the item that now has this ID, after Wild Magic replaced the old one.
+    pub(crate) fn rename(&mut self, instance_id: u64, slug: &str) {
+        let mut entries = self.entries.iter_mut();
+        if let Some(entry) = entries.find(|e| e.instance_id == instance_id) {
+            slug.clone_into(&mut entry.slug);
+        }
+    }
+
     pub(crate) fn credit(&mut self, instance_id: u64, channel: DamageChannel, amount: f64) {
         let Some(entry) = self
             .entries
@@ -224,6 +232,7 @@ impl PermanentGain {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SideSummary {
     pub damage_by_source: Vec<SourceDamage>,
+    /// Leaves out items that Wild Magic created, because the ID belongs to the old item.
     pub permanent_gains: Vec<PermanentGain>,
     /// Permanent increase of the damage each Shock trigger deals.
     pub shock_damage_gain: f64,
@@ -255,6 +264,7 @@ impl CombatSummary {
                 permanent_gains: tower
                     .items
                     .iter()
+                    .filter(|item| item.created_tick.is_none())
                     .map(|item| PermanentGain {
                         instance_id: item.instance_id,
                         slug: item.slug.clone(),

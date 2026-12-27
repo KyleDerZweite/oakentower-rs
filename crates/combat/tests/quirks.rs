@@ -1,7 +1,11 @@
 //! One test per game quirk, each with the quirk on and off.
 
-use oakentower_catalog::TypedItemCatalog;
+use std::sync::Arc;
+
+use oakentower_catalog::{RunPools, TypedItemCatalog};
+use oakentower_combat::effects::TransformPools;
 use oakentower_combat::{CombatEngine, CombatItem, GameQuirk, QuirkSet, SimConfig};
+use oakentower_model::ProductRef;
 use oakentower_records::{
     BoardSnapshot, CombatEvent, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
     Side, SlotSnapshot,
@@ -683,5 +687,33 @@ fn snowflakes_count_double_2x() {
         assert!((flakes.base_cooldown - 1.8).abs() < 1e-9);
         let timer = flakes.cooldown_timer.unwrap();
         assert!((timer - (first - 1.0)).abs() <= 1.0, "{timer}");
+    }
+}
+
+#[test]
+fn wild_magic_halves_cooldown_twice() {
+    let quirk = GameQuirk::WildMagicHalvesCooldownTwice;
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let pools = RunPools {
+        items: std::array::from_fn(|_| vec![ProductRef::item("goblet")]),
+        essences: Vec::new(),
+    };
+    let pools = Arc::new(TransformPools::new(&pools, &catalog).unwrap());
+    for (speedup, on, share) in [
+        (2, true, 4.0),
+        (2, false, 2.0),
+        (1, true, 1.0),
+        (1, false, 1.0),
+    ] {
+        let board = vec![
+            item(("wild_magic", 0, 0, 2.9), &[]),
+            item(("bone_club", 1, 0, 2.0), &[]),
+        ];
+        let engine = Fight::new(board, speedup).engine(quirk, on);
+        let mut engine = engine.with_transform_pools(Arc::clone(&pools));
+        engine.step_tick(1);
+        let goblet = at(&engine, Side::Player, 1);
+        assert_eq!(goblet.active_cooldown, 2.3 / share, "{speedup}x");
+        assert_eq!(goblet.base_cooldown, 2.3);
     }
 }

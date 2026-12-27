@@ -11,7 +11,9 @@ use oakentower_rng::draws;
 
 use crate::accounting::{CombatSummary, DamageChannel};
 use crate::config::SimConfig;
-use crate::effects::{CombatSignal, TriggerOutcome, apply_reactions, shock_events_on_hit};
+use crate::effects::{
+    CombatSignal, TransformPools, TriggerOutcome, apply_reactions, shock_events_on_hit,
+};
 use crate::mechanics::activation::soc_execution_count;
 use crate::mechanics::cooldown::{
     clamp_active_cooldown, clamp_base_cooldown, freeze_pause_cooldown, restart_cooldown_timer,
@@ -32,7 +34,7 @@ use crate::setup::{SetupError, build_combat_state};
 use crate::state::{CombatProjectile, CombatState};
 use crate::status::{ShockTickResult, StatusKind, discharge_shock, status_vfx_draw};
 use crate::timeline::event::ScheduledStep;
-use crate::timeline::ordering::{ItemRef, global_item_order};
+use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
 
 use crate::timeline::tick::Speed;
@@ -118,7 +120,7 @@ pub struct CombatEngine {
     recorder: EventRecorder,
     /// Recorded frame times, sorted by tick.
     frame_times: Vec<FrameTime>,
-    /// Activation order. Fixed for the fight, because order keys never change.
+    /// Activation order. It only changes when Wild Magic replaces an item.
     item_order: Arc<[ItemRef]>,
     /// Turns of a tick after the timers.
     turns: Arc<[Turn]>,
@@ -152,6 +154,13 @@ impl CombatEngine {
             final_hp: None,
             is_oak: initial.is_oak(),
         })
+    }
+
+    /// Gives Wild Magic the items it can create. Without them, it does nothing.
+    #[must_use]
+    pub fn with_transform_pools(mut self, pools: Arc<TransformPools>) -> Self {
+        self.state.transform_pools = Some(pools);
+        self
     }
 
     /// Runs the frame loop from tick `1` until combat ends or `config.max_ticks` is reached.
@@ -197,10 +206,23 @@ impl CombatEngine {
         self.state.tick = tick;
         self.recorder.set_tick(tick);
         self.state.order = self.recorder.next_order();
+        self.sort_new_items();
 
         let ended = run_frame(self);
         self.state.order = self.recorder.next_order();
         ended
+    }
+
+    /// Gives items that replaced others their place in the order. Item indices change, so no
+    /// turn may be running.
+    fn sort_new_items(&mut self) {
+        if !std::mem::take(&mut self.state.order_changed) {
+            return;
+        }
+        sort_tower_items(&mut self.state.player.items);
+        sort_tower_items(&mut self.state.opponent.items);
+        self.item_order = global_item_order(&self.state).into();
+        self.turns = build_turns(&self.state).into();
     }
 
     /// Recorded frame timing of the current tick, or the configured one.
@@ -270,10 +292,15 @@ impl CombatEngine {
         if !self.state.in_combat {
             return;
         }
+        let tick = self.state.tick;
         let order = Arc::clone(&self.item_order);
         for &item_ref in order.iter() {
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
+                // An item created in this pass starts its own timer on the next tick.
+                if item.created_tick == Some(tick) {
+                    continue;
+                }
                 let Some(rem) = item.soc_timer else {
                     continue;
                 };
@@ -316,6 +343,7 @@ impl CombatEngine {
                 );
             }
         }
+        self.sort_new_items();
     }
 
     /// Runs one item's Start-of-Combat effect once and applies its tower-level results.

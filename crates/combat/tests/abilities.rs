@@ -885,8 +885,6 @@ fn mug_of_bock_poisons_its_own_tower() {
 #[test]
 fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
     for star in 0..4 {
-        let wild = ability_support("wild_magic", star, |_| true);
-        assert_eq!(wild, AbilitySupport::Unmodelled);
         for (slug, ..) in ITEMS {
             // Without an ability text at that star level there is nothing to simulate.
             let silent = matches!(
@@ -915,6 +913,8 @@ fn support_depends_on_the_input_an_ability_needs() {
         ("midas_goblet", 0, NeededInput::Price),
         ("midas_goblet", 3, NeededInput::Price),
         ("moon_knife", 3, NeededInput::Level),
+        ("wild_magic", 0, NeededInput::Pools),
+        ("wild_magic", 3, NeededInput::Pools),
     ] {
         let with = ability_support(slug, star, |input| input == needed);
         assert_eq!(with, AbilitySupport::Modelled, "{slug} star {star}");
