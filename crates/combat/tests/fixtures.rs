@@ -162,9 +162,7 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
         .simulate(&record.initial)
         .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 
-    let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) else {
-        return None;
-    };
+    let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
     // Auto-detect stochastic fights by sampling 100 fixed seeds.
     const STOCHASTIC_SEEDS: u32 = 100;
