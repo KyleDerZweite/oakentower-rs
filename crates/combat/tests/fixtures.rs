@@ -1,5 +1,8 @@
 use std::fs;
-use std::path::PathBuf;
+use std::panic::resume_unwind;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
 
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
@@ -130,6 +133,114 @@ fn fixture_version_matching_distinguishes_current_and_older_versions() {
     assert!(!parsed_older.matches_game_version(current));
 }
 
+/// Checks one recorded fight and describes the mismatch, if any.
+fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str) -> Option<String> {
+    let name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("<unknown>");
+    let parsed = FightObservation::from_path(path)
+        .unwrap_or_else(|e| panic!("{name}: failed to parse FightObservation: {e}"));
+    if !parsed.matches_game_version(current_version) {
+        return Some(format!(
+            "  {name}: meta.game_version {:?} does not match GAME_VERSION {:?} (remove or re-record outdated fixtures for the new patch)",
+            parsed.meta.game_version, current_version
+        ));
+    }
+    let mut record = observation_to_fight_record(&parsed, Some(catalog))
+        .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
+    if let Some(duration) = parsed.duration_sec {
+        let tick = (duration * f64::from(record.initial.room_speed)).round() as u32;
+        record.outcome.final_tick = Observed::Observed(tick);
+    }
+
+    let sim_config = SimConfig {
+        record_events: false,
+        ..SimConfig::default()
+    };
+    let output = CombatReplaySimulator::with_catalog(catalog, sim_config)
+        .simulate(&record.initial)
+        .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
+
+    let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) else {
+        return None;
+    };
+
+    // Auto-detect stochastic fights by sampling 100 fixed seeds.
+    const STOCHASTIC_SEEDS: u32 = 100;
+    let mut initial = record.initial.clone();
+    let mut outcomes = Vec::with_capacity(STOCHASTIC_SEEDS as usize);
+    for seed in 0..STOCHASTIC_SEEDS {
+        initial.prng = PrngSnapshot {
+            saved_seed: Observed::Observed(seed),
+            ..PrngSnapshot::default()
+        };
+        let run = CombatReplaySimulator::with_catalog(catalog, sim_config)
+            .simulate(&initial)
+            .unwrap_or_else(|e| panic!("{name}: simulation setup failed (seed {seed}): {e}"));
+        outcomes.push(run.outcome);
+    }
+
+    let first = &outcomes[0];
+    let is_deterministic = outcomes.iter().all(|o| {
+        o.winner == first.winner
+            && o.final_tick == first.final_tick
+            && o.player_hp == first.player_hp
+            && o.opponent_hp == first.opponent_hp
+    });
+    if is_deterministic {
+        return Some(format!("  {name}: {div}"));
+    }
+
+    let matching: Vec<_> = match record.outcome.winner {
+        Observed::Observed(w) => outcomes
+            .iter()
+            .filter(|o| o.winner == Observed::Observed(w))
+            .collect(),
+        Observed::Unavailable => outcomes.iter().collect(),
+    };
+    if matching.is_empty() {
+        return Some(format!(
+            "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds): recorded winner {:?} never observed",
+            record.outcome.winner
+        ));
+    }
+
+    let mut p_min = f64::INFINITY;
+    let mut p_max = f64::NEG_INFINITY;
+    let mut o_min = f64::INFINITY;
+    let mut o_max = f64::NEG_INFINITY;
+    for o in &matching {
+        if let Observed::Observed(hp) = o.player_hp {
+            p_min = p_min.min(hp);
+            p_max = p_max.max(hp);
+        }
+        if let Observed::Observed(hp) = o.opponent_hp {
+            o_min = o_min.min(hp);
+            o_max = o_max.max(hp);
+        }
+    }
+
+    let tol = 1e-6;
+    let p_ok = match record.outcome.player_hp {
+        Observed::Observed(hp) => hp >= p_min - tol && hp <= p_max + tol,
+        Observed::Unavailable => true,
+    };
+    let o_ok = match record.outcome.opponent_hp {
+        Observed::Observed(hp) => hp >= o_min - tol && hp <= o_max + tol,
+        Observed::Unavailable => true,
+    };
+    if !p_ok || !o_ok {
+        return Some(format!(
+            "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds, {} matching winner): recorded HP ({:?}, {:?}) outside simulated range ([{p_min}..={p_max}], [{o_min}..={o_max}])",
+            matching.len(),
+            record.outcome.player_hp,
+            record.outcome.opponent_hp,
+        ));
+    }
+    None
+}
+
 #[test]
 fn public_fixtures_match_recorded_outcomes() {
     let catalog = load_catalog();
@@ -144,115 +255,33 @@ fn public_fixtures_match_recorded_outcomes() {
         .collect();
     paths.sort();
 
-    let mut failures = Vec::new();
-    for path in &paths {
-        let name = path
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("<unknown>");
-        let parsed = FightObservation::from_path(path)
-            .unwrap_or_else(|e| panic!("{name}: failed to parse FightObservation: {e}"));
-        if !parsed.matches_game_version(current_version) {
-            failures.push(format!(
-                "  {name}: meta.game_version {:?} does not match GAME_VERSION {:?} (remove or re-record outdated fixtures for the new patch)",
-                parsed.meta.game_version, current_version
-            ));
-            continue;
-        }
-        let mut record = observation_to_fight_record(&parsed, Some(&catalog))
-            .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
-        if let Some(duration) = parsed.duration_sec {
-            let tick = (duration * f64::from(record.initial.room_speed)).round() as u32;
-            record.outcome.final_tick = Observed::Observed(tick);
-        }
-
-        let sim_config = SimConfig {
-            record_events: false,
-            ..SimConfig::default()
-        };
-        let output = CombatReplaySimulator::with_catalog(&catalog, sim_config)
-            .simulate(&record.initial)
-            .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
-
-        let Some(div) = diff_outcome(&record.outcome, &output.outcome, 1e-6) else {
-            continue;
-        };
-
-        // Auto-detect stochastic fights by sampling 100 fixed seeds.
-        const STOCHASTIC_SEEDS: u32 = 100;
-        let mut initial = record.initial.clone();
-        let mut outcomes = Vec::with_capacity(STOCHASTIC_SEEDS as usize);
-        for seed in 0..STOCHASTIC_SEEDS {
-            initial.prng = PrngSnapshot {
-                saved_seed: Observed::Observed(seed),
-                ..PrngSnapshot::default()
-            };
-            let run = CombatReplaySimulator::with_catalog(&catalog, sim_config)
-                .simulate(&initial)
-                .unwrap_or_else(|e| panic!("{name}: simulation setup failed (seed {seed}): {e}"));
-            outcomes.push(run.outcome);
-        }
-
-        let first = &outcomes[0];
-        let is_deterministic = outcomes.iter().all(|o| {
-            o.winner == first.winner
-                && o.final_tick == first.final_tick
-                && o.player_hp == first.player_hp
-                && o.opponent_hp == first.opponent_hp
-        });
-        if is_deterministic {
-            failures.push(format!("  {name}: {div}"));
-            continue;
-        }
-
-        let matching: Vec<_> = match record.outcome.winner {
-            Observed::Observed(w) => outcomes
-                .iter()
-                .filter(|o| o.winner == Observed::Observed(w))
-                .collect(),
-            Observed::Unavailable => outcomes.iter().collect(),
-        };
-        if matching.is_empty() {
-            failures.push(format!(
-                "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds): recorded winner {:?} never observed",
-                record.outcome.winner
-            ));
-            continue;
-        }
-
-        let mut p_min = f64::INFINITY;
-        let mut p_max = f64::NEG_INFINITY;
-        let mut o_min = f64::INFINITY;
-        let mut o_max = f64::NEG_INFINITY;
-        for o in &matching {
-            if let Observed::Observed(hp) = o.player_hp {
-                p_min = p_min.min(hp);
-                p_max = p_max.max(hp);
-            }
-            if let Observed::Observed(hp) = o.opponent_hp {
-                o_min = o_min.min(hp);
-                o_max = o_max.max(hp);
-            }
-        }
-
-        let tol = 1e-6;
-        let p_ok = match record.outcome.player_hp {
-            Observed::Observed(hp) => hp >= p_min - tol && hp <= p_max + tol,
-            Observed::Unavailable => true,
-        };
-        let o_ok = match record.outcome.opponent_hp {
-            Observed::Observed(hp) => hp >= o_min - tol && hp <= o_max + tol,
-            Observed::Unavailable => true,
-        };
-        if !p_ok || !o_ok {
-            failures.push(format!(
-                "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds, {} matching winner): recorded HP ({:?}, {:?}) outside simulated range ([{p_min}..={p_max}], [{o_min}..={o_max}])",
-                matching.len(),
-                record.outcome.player_hp,
-                record.outcome.opponent_hp,
-            ));
-        }
-    }
+    // Recorded fights are independent, so every core takes the next unchecked one.
+    let next = AtomicUsize::new(0);
+    let workers = thread::available_parallelism().map_or(1, |n| n.get());
+    let mut failures: Vec<(usize, String)> = thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut failures = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(path) = paths.get(index) else {
+                            return failures;
+                        };
+                        if let Some(failure) = check_fixture(path, &catalog, current_version) {
+                            failures.push((index, failure));
+                        }
+                    }
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| handle.join().unwrap_or_else(|e| resume_unwind(e)))
+            .collect()
+    });
+    failures.sort();
+    let failures: Vec<String> = failures.into_iter().map(|(_, failure)| failure).collect();
 
     if !failures.is_empty() {
         panic!(
