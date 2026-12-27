@@ -296,8 +296,8 @@ impl Ending {
 }
 
 /// A checked setup, ready for any number of fights.
-struct Prepared {
-    initial: InitialState,
+pub(crate) struct Prepared {
+    pub initial: InitialState,
     config: SimConfig,
     /// Items Wild Magic can create, if it is on a tower and the packs are known.
     transform_pools: Option<Arc<TransformPools>>,
@@ -306,11 +306,11 @@ struct Prepared {
 /// The fight simulator.
 #[derive(Debug, Clone)]
 pub struct Fight {
-    towers: TowerCatalog,
-    packs: Vec<String>,
+    pub(crate) towers: TowerCatalog,
+    pub(crate) packs: Vec<String>,
     products: TypedProductCatalog,
     pools: TypedShopPools,
-    recorded: Recorded,
+    pub(crate) recorded: Recorded,
 }
 
 impl Fight {
@@ -351,6 +351,15 @@ impl Fight {
         prepared: &mut Prepared,
         random: &Well512,
     ) -> Result<(CombatResult, CombatSummary), ApiError> {
+        Ok(self.engine(prepared, random)?.run_with_summary())
+    }
+
+    /// A fight before its first tick.
+    pub(crate) fn engine(
+        &self,
+        prepared: &mut Prepared,
+        random: &Well512,
+    ) -> Result<CombatEngine, ApiError> {
         let (words, cursor) = random.snapshot();
         prepared.initial.prng = PrngSnapshot {
             words: Observed::Observed(words),
@@ -363,7 +372,7 @@ impl Fight {
         if let Some(pools) = &prepared.transform_pools {
             engine = engine.with_transform_pools(Arc::clone(pools));
         }
-        Ok(engine.run_with_summary())
+        Ok(engine)
     }
 
     fn check(&self, setup: &FightSetup) -> Result<QuirkSet, ApiError> {
@@ -406,13 +415,19 @@ impl Fight {
         Ok(Some(Arc::new(pools)))
     }
 
-    fn prepare(&self, setup: &FightSetup, record_events: bool) -> Result<Prepared, ApiError> {
+    /// A tower as the simulator takes it, with IDs that are unique across both sides.
+    pub(crate) fn board(&self, tower: &Tower, side: FightSide) -> Result<BoardSnapshot, ApiError> {
+        self.towers.board(tower, |id| instance_id(side, id))
+    }
+
+    pub(crate) fn prepare(
+        &self,
+        setup: &FightSetup,
+        record_events: bool,
+    ) -> Result<Prepared, ApiError> {
         let quirks = self.check(setup)?;
-        let board = |tower, side| -> Result<_, ApiError> {
-            self.towers.board(tower, |id| instance_id(side, id))
-        };
         let (kind, opponent) = match setup.opponent.tower() {
-            Some(tower) => ("pvp", board(tower, FightSide::Opponent)?),
+            Some(tower) => ("pvp", self.board(tower, FightSide::Opponent)?),
             // The Oak starts at 0 HP without items.
             None => ("the_oak", BoardSnapshot::default()),
         };
@@ -427,7 +442,7 @@ impl Fight {
                 packs: packs.into(),
                 prng: PrngSnapshot::default(),
                 frame_times: Vec::new(),
-                player: board(&setup.player, FightSide::Player)?,
+                player: self.board(&setup.player, FightSide::Player)?,
                 opponent,
             },
             config: SimConfig {

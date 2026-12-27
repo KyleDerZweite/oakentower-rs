@@ -1,11 +1,19 @@
-//! Finds the order of the items on a tower that deals the most damage or beats a rival most often.
+//! Finds the order of the items on a tower that deals the most damage, to a target or the Oak, or
+//! beats a rival most often.
+
+mod oak;
+
+pub use oak::{
+    OakCompareRequest, OakComparedBlock, OakFinishRequest, OakPlacement, OakPlacements, OakScore,
+    OakScoreRequest, OakScoredBlock,
+};
 
 use crate::error::in_range;
 use crate::fight::{
-    FightSide, Known, Recorded, SupportNote, instance_id, item_id, normal_speed, notes,
+    Fight, FightSide, Known, SupportNote, instance_id, item_id, normal_speed, notes,
 };
 use crate::rules::{RuleInfo, assumed};
-use crate::tower::{TowerCatalog, check_day, check_packs, pack_ids};
+use crate::tower::{check_day, check_packs};
 use crate::{ApiError, ErrorCode, Request, Rotation, Tower};
 use oakentower_catalog::{Catalog, RunRule};
 use oakentower_model::SlotKind;
@@ -22,6 +30,7 @@ const RULES: &[RuleInfo] = &[
     assumed("without a rival, the order with the most damage to a target that never acts is best"),
     assumed("weights: half the first 10 s, half the next 20 s and a quarter of lasting gains"),
     assumed("with a rival, the order that wins most often is best, and the HP lead breaks ties"),
+    assumed("against the Oak, the order with the highest mean damage in 32 fights is best"),
 ];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -203,17 +212,13 @@ impl From<SearchError> for ApiError {
 /// The placement search.
 #[derive(Debug, Clone)]
 pub struct Placer {
-    towers: TowerCatalog,
-    packs: Vec<String>,
-    recorded: Recorded,
+    fight: Fight,
 }
 
 impl Placer {
     pub fn new(catalog: &Catalog) -> Result<Self, ApiError> {
         Ok(Self {
-            towers: TowerCatalog::new(catalog)?,
-            packs: pack_ids(catalog)?,
-            recorded: Recorded::load(),
+            fight: Fight::new(catalog)?,
         })
     }
 
@@ -279,7 +284,8 @@ impl Placer {
                 // The search does not know the item pools.
                 packs: None,
             };
-            let list = |tower, side| notes(&self.towers, &self.recorded, tower, side, known);
+            let list =
+                |tower, side| notes(&self.fight.towers, &self.fight.recorded, tower, side, known);
             let mut notes = list(tower, FightSide::Player);
             if let Some(rival) = &request.setup.rival {
                 notes.extend(list(rival, FightSide::Opponent));
@@ -299,33 +305,35 @@ impl Placer {
     ) -> Result<T, ApiError> {
         check_day(setup.day)?;
         in_range("speed", setup.speed, 1, 2)?;
-        self.towers.check("tower", &setup.tower)?;
+        self.fight.towers.check("tower", &setup.tower)?;
         if let Some(rival) = &setup.rival {
-            self.towers.check("rival", rival)?;
+            self.fight.towers.check("rival", rival)?;
         }
-        check_packs(&self.packs, &setup.packs)?;
+        check_packs(&self.fight.packs, &setup.packs)?;
         let rival = setup.rival.as_ref().map(|rival| {
             let id = |id| instance_id(FightSide::Opponent, id);
-            self.towers.board(rival, id)
+            self.fight.towers.board(rival, id)
         });
         let config = SearchConfig {
-            rotation_perks: self.towers.options_with(&setup.tower, RunRule::TurnItems),
+            rotation_perks: self
+                .fight
+                .towers
+                .options_with(&setup.tower, RunRule::TurnItems),
             rival: rival.transpose()?,
             speed: setup.speed,
             ..SearchConfig::default()
         };
-        let board = self.board(setup)?;
-        let search = Search::new(&board, &self.towers.items, &config)?;
+        let board = self.board(setup.day, &setup.tower, &setup.packs)?;
+        let search = Search::new(&board, &self.fight.towers.items, &config)?;
         run(&search, &config)
     }
 
-    fn board(&self, setup: &PlacementSetup) -> Result<Board, ApiError> {
-        let tower = &setup.tower;
+    fn board(&self, day: u16, tower: &Tower, packs: &[String]) -> Result<Board, ApiError> {
         let mut board = Board {
-            day: setup.day,
+            day,
             level: tower.level,
             shock_damage: tower.shock_damage,
-            packs: setup.packs.clone(),
+            packs: packs.to_vec(),
             perks: tower.perks.clone(),
             max_hp: Some(tower.max_hp),
             hp: tower.hp,
@@ -339,9 +347,9 @@ impl Placer {
             board.slot_stats[index] = slot.value;
         }
         for (slot, item) in tower.items() {
-            let mut snapshot = self.towers.item_snapshot(slot, item)?;
+            let mut snapshot = self.fight.towers.item_snapshot(slot, item)?;
             snapshot.instance_id = instance_id(FightSide::Player, item.id);
-            let placed = PlacedItem::from_snapshot(&snapshot, &self.towers.items);
+            let placed = PlacedItem::from_snapshot(&snapshot, &self.fight.towers.items);
             board.items.push(placed);
         }
         Ok(board)

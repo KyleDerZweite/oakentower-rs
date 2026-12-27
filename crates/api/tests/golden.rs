@@ -223,6 +223,19 @@ fn placement() {
     let mut compare = rival.clone();
     compare["block"] = json!({"offset": 0, "count": 2});
     let compared = run(&compare, |r| PLACER.compare(r)).unwrap();
+    let setup = json!({
+        "day": 5,
+        "player": {"max_hp": 200, "slots": setup["tower"]["slots"]},
+        "opponent": {"type": "oak"},
+        "speed": 2,
+    });
+    let oak_score = json!({"setup": setup, "block": {"offset": 0, "count": 4}});
+    let oak_scored = run(&oak_score, |r| PLACER.oak_score(r)).unwrap();
+    let oak_finish = json!({"setup": setup, "candidates": oak_scored["candidates"]});
+    let oak_finished = run(&oak_finish, |r| PLACER.oak_finish(r)).unwrap();
+    let mut oak_compare = oak_finish.clone();
+    oak_compare["block"] = json!({"offset": 0, "count": 2});
+    let oak_compared = run(&oak_compare, |r| PLACER.oak_compare(r)).unwrap();
     check(
         "placement",
         &json!([
@@ -230,6 +243,9 @@ fn placement() {
             {"entry": "finish", "request": finish, "result": finished},
             {"entry": "compare", "request": compare, "result": compared},
             {"entry": "finish", "request": rival, "result": won},
+            {"entry": "oak_score", "request": oak_score, "result": oak_scored},
+            {"entry": "oak_compare", "request": oak_compare, "result": oak_compared},
+            {"entry": "oak_finish", "request": oak_finish, "result": oak_finished},
         ]),
     );
 }

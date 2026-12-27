@@ -57,11 +57,14 @@ impl Default for SearchConfig {
     }
 }
 
+fn is_listed(perks: &[String], perk: &str) -> bool {
+    let mut perks = perks.iter();
+    perks.any(|id| id.trim().eq_ignore_ascii_case(perk.trim()))
+}
+
 impl SearchConfig {
     pub(crate) fn is_rotation_perk(&self, perk: &str) -> bool {
-        self.rotation_perks
-            .iter()
-            .any(|id| id.trim().eq_ignore_ascii_case(perk.trim()))
+        is_listed(&self.rotation_perks, perk)
     }
 
     fn validate(&self) -> Result<(), SearchError> {
@@ -164,14 +167,69 @@ pub struct Candidate {
     pub score: f64,
 }
 
+/// Every distinct layout of a board, for callers that simulate them in their own way.
+///
+/// The same board and rotation perks always give the same list.
+#[derive(Debug)]
+pub struct Layouts<'a> {
+    board: &'a Board,
+    list: Vec<Layout>,
+}
+
+impl<'a> Layouts<'a> {
+    /// Items turn only if the board has one of the `rotation_perks`, as in
+    /// [`SearchConfig::rotation_perks`].
+    pub fn new(board: &'a Board, rotation_perks: &[String]) -> Result<Self, SearchError> {
+        validate(board)?;
+        let can_rotate = board.perks.iter().any(|p| is_listed(rotation_perks, p));
+        Ok(Self {
+            board,
+            list: layouts(board, can_rotate),
+        })
+    }
+
+    /// Number of distinct layouts, at least 1.
+    #[allow(
+        clippy::len_without_is_empty,
+        reason = "the current layout always exists"
+    )]
+    pub fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    /// Placements of a layout in the order of `Board::items`. Layout 0 is the current one.
+    pub fn placements(&self, layout: usize) -> Result<Vec<Placement>, SearchError> {
+        Ok(placements(self.board, self.get(layout)?))
+    }
+
+    /// Seeds per layout for a first pass without a rival. Many crits need more than one.
+    pub fn screening_seeds(&self) -> u32 {
+        let board = self.board;
+        let slots = board.slots.iter().zip(board.slot_stats);
+        let slot_crit = slots
+            .filter(|(kind, _)| **kind == SlotKind::Crit)
+            .filter_map(|(kind, stat)| stat.or_else(|| kind.stat_value(board.day)));
+        let crit = board.items.iter().map(|i| i.stats.crit).sum::<f64>() + slot_crit.sum::<f64>();
+        if crit >= CRIT_HEAVY_PERCENT {
+            CRIT_HEAVY_SEEDS
+        } else {
+            1
+        }
+    }
+
+    fn get(&self, number: usize) -> Result<&Layout, SearchError> {
+        let layout = self.list.get(number);
+        layout.ok_or(SearchError::UnknownLayout(number))
+    }
+}
+
 /// The steps of [`optimize`] for callers that show progress, stop early or use several threads.
 #[derive(Debug)]
 pub struct Search<'a> {
     board: &'a Board,
     catalog: &'a TypedItemCatalog,
     config: &'a SearchConfig,
-    /// Always the same list for the same board and config.
-    layouts: Vec<Layout>,
+    layouts: Layouts<'a>,
     screening_seeds: u32,
 }
 
@@ -182,24 +240,17 @@ impl<'a> Search<'a> {
         config: &'a SearchConfig,
     ) -> Result<Self, SearchError> {
         check(board, config)?;
-        let can_rotate = board.perks.iter().any(|perk| config.is_rotation_perk(perk));
-        let slots = board.slots.iter().zip(board.slot_stats);
-        let slot_crit = slots
-            .filter(|(kind, _)| **kind == SlotKind::Crit)
-            .filter_map(|(kind, stat)| stat.or_else(|| kind.stat_value(board.day)));
-        let crit = board.items.iter().map(|i| i.stats.crit).sum::<f64>() + slot_crit.sum::<f64>();
+        let layouts = Layouts::new(board, &config.rotation_perks)?;
         Ok(Self {
             board,
             catalog,
             config,
-            layouts: layouts(board, can_rotate),
             screening_seeds: if config.rival.is_some() {
                 RIVAL_SEEDS
-            } else if crit >= CRIT_HEAVY_PERCENT {
-                CRIT_HEAVY_SEEDS
             } else {
-                1
+                layouts.screening_seeds()
             },
+            layouts,
         })
     }
 
@@ -210,7 +261,7 @@ impl<'a> Search<'a> {
 
     /// Scores a layout with a short simulation. Layouts can be screened in any order.
     pub fn screen(&self, layout: usize) -> Result<f64, SearchError> {
-        let layout = self.layout(layout)?;
+        let layout = self.layouts.get(layout)?;
         let seeds = self.screening_seeds;
         let seconds = SCREENING_SECONDS;
         let score = score(
@@ -249,7 +300,12 @@ impl<'a> Search<'a> {
 
     /// Simulates one layout in full. Layout 0 is the current one.
     pub fn evaluate(&self, layout: usize) -> Result<Evaluation, SearchError> {
-        finalize(self.board, self.layout(layout)?, self.catalog, self.config)
+        finalize(
+            self.board,
+            self.layouts.get(layout)?,
+            self.catalog,
+            self.config,
+        )
     }
 
     /// Picks the best layout. After a stop, `others` are the finalists evaluated so far. The
@@ -271,12 +327,16 @@ impl<'a> Search<'a> {
             warnings: warnings(self.board, self.catalog, self.config),
         }
     }
+}
 
-    fn layout(&self, number: usize) -> Result<&Layout, SearchError> {
-        self.layouts
-            .get(number)
-            .ok_or(SearchError::UnknownLayout(number))
-    }
+fn placements(board: &Board, layout: &Layout) -> Vec<Placement> {
+    let items = board.items.iter().zip(layout);
+    let placements = items.map(|(item, &(slot, rotation))| Placement {
+        id: item.id,
+        slot,
+        rotation,
+    });
+    placements.collect()
 }
 
 fn finalize(
@@ -286,15 +346,8 @@ fn finalize(
     config: &SearchConfig,
 ) -> Result<Evaluation, SearchError> {
     let score = score(board, layout, catalog, config, FINAL_SECONDS, config.seeds)?;
-    let items = board
-        .items
-        .iter()
-        .zip(layout)
-        .map(|(item, &(slot, rotation))| Placement {
-            id: item.id,
-            slot,
-            rotation,
-        })
-        .collect();
-    Ok(Evaluation { items, score })
+    Ok(Evaluation {
+        items: placements(board, layout),
+        score,
+    })
 }

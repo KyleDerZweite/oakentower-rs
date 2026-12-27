@@ -66,6 +66,9 @@ fn every_entry_point_is_known() {
         "placement.score",
         "placement.compare",
         "placement.finish",
+        "placement.oak_score",
+        "placement.oak_compare",
+        "placement.oak_finish",
         "build_code.decode",
         "build_code.encode",
     ] {

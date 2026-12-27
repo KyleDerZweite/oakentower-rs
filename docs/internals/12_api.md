@@ -15,7 +15,7 @@ run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 | [`encounters`](#encounters) | `Encounters::options`, `Encounters::draw`, `Encounters::choose`, `Encounters::choose_blessing`, `Encounters::rules` |
 | [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
-| [`placement`](#placement) | `Placer::score`, `Placer::compare`, `Placer::finish`, `Placer::rules` |
+| [`placement`](#placement) | `Placer::score`, `Placer::compare`, `Placer::finish`, `Placer::oak_score`, `Placer::oak_compare`, `Placer::oak_finish`, `Placer::rules` |
 | [`build_code`](#build-codes) | `BuildCode::decode`, `BuildCode::encode`, `BuildCode::rules` |
 | [`static_rules`](#static-rules) | `static_rules::static_rules` |
 
@@ -498,6 +498,60 @@ assert_eq!(result["best"]["items"][0]["slot"], 1);
 - **Rotation:** items turn only if `encounters` has the option that allows it (`backpack_girl2`). There are
   then more layouts.
 - **`notes`** are those of `Fight::support` for this tower and the rival.
+
+### Against the Oak
+
+`oak_score`, `oak_compare` and `oak_finish` are the same three steps for the HP that the Oak loses. `setup` is
+the one of a [fight](#fight) with `{"type": "oak"}` as `opponent`, with all its options. Another opponent gives
+`invalid_input`. The goals are explained in [Find the best placement](../user/02_placement.md#against-the-oak).
+
+| Entry point | Request | Result |
+| --- | --- | --- |
+| `oak_score` | `setup`, `block` of layouts | `layouts`, `scored`, `candidates` |
+| `oak_compare` | `setup`, `candidates`, `block` of finalists | `finalists`, `compared` |
+| `oak_finish` | `setup`, `candidates` | `current`, `best_opening`, `best_total`, `notes` |
+
+```rust
+use oakentower_api::{Catalog, call, placement::Placer};
+use serde_json::{Value, json};
+
+let placer = Placer::new(&Catalog::load_default()?)?;
+let setup = json!({
+    "day": 5,
+    "player": {
+        "max_hp": 200,
+        "slots": [{"item": {"id": 1, "item": "bone_club"}}, {"kind": "damage"}],
+    },
+    "opponent": {"type": "oak"},
+});
+
+let request = json!({"setup": setup, "block": {"offset": 0, "count": 1000}});
+let block: Value = serde_json::from_str(&call(&request.to_string(), |r| placer.oak_score(r))?)?;
+assert_eq!(block["layouts"], block["scored"]);
+
+let request = json!({"setup": setup, "candidates": block["candidates"]});
+let result: Value = serde_json::from_str(&call(&request.to_string(), |r| placer.oak_finish(r))?)?;
+assert_eq!(result["best_total"]["items"][0]["slot"], 1);
+assert_eq!(result["best_opening"]["layout"], result["best_total"]["layout"]);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- **`opening_damage`** is the HP the Oak lost up to and including tick 1,800 at 1x speed and tick 900 at 2x.
+  **`total_damage`** is the HP it lost until the tower fell. Both are means and include Sudden Death. They are
+  equal if the tower fell before that tick.
+- **Same fights as a batch:** the final pass uses the samples 0 to 31 of seed 0. `total_damage` is the mean of
+  the negative `opponent.hp` in the `samples` of `Fight::batch` with the items at their new places. Slots keep
+  their `kind` and `value`. A moved item loses its recorded `position`.
+- **`candidates`** of a block are its top 24 for each goal, up to 48. The final pass takes the top 24 of all
+  blocks for each goal and the current order.
+- **Ties** go to the current order, then to the higher value for the other goal, then to the lower `layout`.
+- **`oak_compare`** leaves out layout 0, which `oak_finish` always simulates. Pick the winner of each goal from
+  the joined `compared` lists by the rule for ties, and pass only these two to `oak_finish`. The result is the
+  same as with all candidates.
+- **`unfinished`** counts the fights of the final pass that reached the limit of 7,200 ticks. Their damage is
+  cut off there.
+- **Block size:** every request lists all layouts first. With rotation there can be tens of thousands, so use
+  blocks of a few hundred.
 
 ## Build codes
 

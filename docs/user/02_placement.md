@@ -2,7 +2,8 @@
 
 `oakentower-search` simulates every way to place up to six items on a tower
 and returns the layout with the best score: the most damage, or the most wins
-[against a rival](#against-a-rival). It is a Rust library without file
+[against a rival](#against-a-rival). The API can also look for the most damage
+[against the Oak](#against-the-oak). It is a Rust library without file
 access or threads, so it also compiles to WASM.
 
 ```rust
@@ -82,6 +83,32 @@ first pass and 32 in the second. This takes two to four times as long as a searc
 `simulate_seeds` with the seeds 0 to 31 gives the same win rate for the same order. Item IDs must be
 unique across both towers. Recorded item positions of your own tower are ignored, because the search
 moves the items.
+
+## Against the Oak
+
+`Placer::oak_score`, `oak_compare` and `oak_finish` of the [API](../internals/12_api.md#against-the-oak) search
+for the order that takes the most HP from the Oak. One search answers two questions:
+
+| Goal | Counts |
+| --- | --- |
+| `best_opening` | HP the Oak lost in the first 30 seconds of game time |
+| `best_total` | HP the Oak lost until your tower fell |
+
+- **30 seconds of game time** are 1,800 ticks at 1x speed. At 2x, they are 900 ticks, so 15 seconds on your
+  clock.
+- **Sudden Death counts** for both goals, so the values match a fight against the Oak. If your tower falls
+  within the 30 seconds, both values are equal.
+- **HP, Shield and healing matter**, because a tower that stands longer deals more damage.
+- **Ties** keep your current order. After that, the higher value for the other goal decides.
+- **Time limit:** the simulator stops a fight after 7,200 ticks. `unfinished` says how many of the 32 fights
+  of a result that affects.
+
+The first pass fights once with every order, or four times if the tower has a lot of crit. The second pass
+repeats the best 24 orders for each goal and your current one in 32 fights. An order that is nearly as good
+as the best ones can drop out in the first pass, so the search can miss a winner with a very small lead.
+
+Six different items have 720 orders and take a few seconds in a release build. With [rotation](#rotation),
+several directional items can make this tens of thousands of orders and more than a minute on one thread.
 
 ## Rotation
 
