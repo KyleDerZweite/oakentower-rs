@@ -11,9 +11,17 @@ use oakentower_combat::{
     verify_observation,
 };
 use oakentower_records::{
-    FightObservation, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
+    FightObservation, ObservationWinner, Observed, OutcomeWinner, ReplaySimulator, diff_outcome,
 };
 use serde_json::json;
+
+/// Seeds after which a fight counts as deterministic if every result was the same.
+const DETERMINISTIC_SEEDS: u32 = 100;
+
+/// Seeds after which a recorded result counts as unreachable. Most fights stop after a few seeds.
+/// The limit is far above what rare results need, so a rule change that only reorders the random
+/// draws does not fail this check.
+const MAX_SEEDS: u32 = 10_000;
 
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
@@ -168,7 +176,35 @@ fn fixture_version_matching_distinguishes_current_and_older_versions() {
     assert!(!parsed_older.matches_game_version(current));
 }
 
-/// Checks one recorded fight and describes the mismatch, if any.
+/// Final HP values of one side across the simulated seeds.
+struct HpRange {
+    min: f64,
+    max: f64,
+}
+
+impl HpRange {
+    const EMPTY: Self = Self {
+        min: f64::INFINITY,
+        max: f64::NEG_INFINITY,
+    };
+
+    fn add(&mut self, hp: &Observed<f64>) {
+        if let Observed::Observed(hp) = *hp {
+            self.min = self.min.min(hp);
+            self.max = self.max.max(hp);
+        }
+    }
+
+    /// Whether the recorded HP is inside the range. HP that was not recorded always is.
+    fn covers(&self, recorded: &Observed<f64>) -> bool {
+        match *recorded {
+            Observed::Observed(hp) => hp >= self.min - 1e-6 && hp <= self.max + 1e-6,
+            Observed::Unavailable => true,
+        }
+    }
+}
+
+/// Checks the recorded fight in `path` and describes the mismatch, if any.
 fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str) -> Option<String> {
     let name = path
         .file_name()
@@ -182,9 +218,19 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
             parsed.meta.game_version, current_version
         ));
     }
-    let mut record = observation_to_fight_record(&parsed, Some(catalog))
+    check_observation(name, &parsed, catalog)
+}
+
+/// A deterministic fight must match its recording. A random one must reach the recorded winner,
+/// with final HP values on both sides of the recorded ones.
+fn check_observation(
+    name: &str,
+    observation: &FightObservation,
+    catalog: &TypedItemCatalog,
+) -> Option<String> {
+    let mut record = observation_to_fight_record(observation, Some(catalog))
         .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
-    if let Some(duration) = parsed.duration_sec {
+    if let Some(duration) = observation.duration_sec {
         let tick = (duration * f64::from(record.initial.room_speed)).round() as u32;
         record.outcome.final_tick = Observed::Observed(tick);
     }
@@ -199,74 +245,72 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
 
     let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
-    // Auto-detect stochastic fights by sampling 100 fixed seeds.
-    let mut initial = record.initial.clone();
-    let mut outcomes = Vec::with_capacity(STOCHASTIC_SEEDS as usize);
-    for seed in 0..STOCHASTIC_SEEDS {
-        outcomes.push(
-            seeded_outcome(&mut initial, catalog, sim_config, seed)
-                .unwrap_or_else(|e| panic!("{name}: {e}")),
-        );
-    }
-
-    let first = &outcomes[0];
-    let is_deterministic = outcomes.iter().all(|o| {
-        o.winner == first.winner
-            && o.final_tick == first.final_tick
-            && o.player_hp == first.player_hp
-            && o.opponent_hp == first.opponent_hp
-    });
-    if is_deterministic {
-        return Some(format!("  {name}: {div}"));
-    }
-
-    let matching: Vec<_> = match record.outcome.winner {
-        Observed::Observed(w) => outcomes
-            .iter()
-            .filter(|o| o.winner == Observed::Observed(w))
-            .collect(),
-        Observed::Unavailable => outcomes.iter().collect(),
-    };
-    if matching.is_empty() {
-        return Some(format!(
-            "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds): recorded winner {:?} never observed",
-            record.outcome.winner
-        ));
-    }
-
-    let mut p_min = f64::INFINITY;
-    let mut p_max = f64::NEG_INFINITY;
-    let mut o_min = f64::INFINITY;
-    let mut o_max = f64::NEG_INFINITY;
-    for o in &matching {
-        if let Observed::Observed(hp) = o.player_hp {
-            p_min = p_min.min(hp);
-            p_max = p_max.max(hp);
+    let recorded = &record.outcome;
+    let mut varies = false;
+    let mut matching = 0;
+    let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
+    for seed in 0..MAX_SEEDS {
+        if seed == DETERMINISTIC_SEEDS && !varies {
+            return Some(format!("  {name}: {div}"));
         }
-        if let Observed::Observed(hp) = o.opponent_hp {
-            o_min = o_min.min(hp);
-            o_max = o_max.max(hp);
+        let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        varies |= outcome.winner != output.outcome.winner
+            || outcome.final_tick != output.outcome.final_tick
+            || outcome.player_hp != output.outcome.player_hp
+            || outcome.opponent_hp != output.outcome.opponent_hp;
+        if recorded.winner != Observed::Unavailable && outcome.winner != recorded.winner {
+            continue;
+        }
+        matching += 1;
+        player.add(&outcome.player_hp);
+        opponent.add(&outcome.opponent_hp);
+        if varies && player.covers(&recorded.player_hp) && opponent.covers(&recorded.opponent_hp) {
+            return None;
         }
     }
 
-    let tol = 1e-6;
-    let p_ok = match record.outcome.player_hp {
-        Observed::Observed(hp) => hp >= p_min - tol && hp <= p_max + tol,
-        Observed::Unavailable => true,
-    };
-    let o_ok = match record.outcome.opponent_hp {
-        Observed::Observed(hp) => hp >= o_min - tol && hp <= o_max + tol,
-        Observed::Unavailable => true,
-    };
-    if !p_ok || !o_ok {
+    if matching == 0 {
         return Some(format!(
-            "  {name}: stochastic ({STOCHASTIC_SEEDS} seeds, {} matching winner): recorded HP ({:?}, {:?}) outside simulated range ([{p_min}..={p_max}], [{o_min}..={o_max}])",
-            matching.len(),
-            record.outcome.player_hp,
-            record.outcome.opponent_hp,
+            "  {name}: recorded winner {:?} never seen in {MAX_SEEDS} seeds",
+            recorded.winner
         ));
     }
-    None
+    Some(format!(
+        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {MAX_SEEDS} seeds",
+        recorded.player_hp,
+        recorded.opponent_hp,
+        player.min,
+        player.max,
+        opponent.min,
+        opponent.max,
+    ))
+}
+
+#[test]
+fn fixture_check_rejects_unreachable_results() {
+    let catalog = load_catalog();
+    let check = |crit_percent: f64, end_hp: f64, winner: ObservationWinner| {
+        let mut fight = overkill();
+        fight.duration_sec = None;
+        fight.winner = Some(winner);
+        fight.opponent.end_hp = end_hp;
+        let item = fight.player.slots[0].item.as_mut().unwrap();
+        item.crit_percent = Some(crit_percent);
+        check_observation("fight", &fight, &catalog)
+    };
+    let player = ObservationWinner::Player;
+
+    // 75 damage against 50 HP always leaves -25 without a Crit.
+    assert_eq!(check(0.0, -25.0, player), None);
+    assert!(check(0.0, -24.0, player).is_some());
+
+    // A Crit goes below -25, and nothing ends above it.
+    assert_eq!(check(50.0, -26.0, player), None);
+    let error = check(50.0, -24.0, player).unwrap();
+    assert!(error.contains("outside the simulated range"), "{error}");
+    let error = check(50.0, -25.0, ObservationWinner::Opponent).unwrap();
+    assert!(error.contains("never seen"), "{error}");
 }
 
 #[test]
