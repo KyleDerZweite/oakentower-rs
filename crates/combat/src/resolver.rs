@@ -68,6 +68,9 @@ struct CastPayload {
     lifesteal: f64,
 }
 
+/// Tick on which a fight at 2x speed takes over that speed. Start of Combat runs one tick earlier.
+const SPEED_SWITCH_TICK: u32 = 2;
+
 /// Launch speed of Warrior Shield's orb in pixels per 1/120 s.
 const ORB_SPEED: f64 = 15.0;
 
@@ -208,10 +211,26 @@ impl CombatEngine {
         self.recorder.set_tick(tick);
         self.state.order = self.recorder.next_order();
         self.sort_new_items();
+        if tick == SPEED_SWITCH_TICK {
+            self.halve_early_status_timers();
+        }
 
         let ended = run_frame(self);
         self.state.order = self.recorder.next_order();
         ended
+    }
+
+    /// The game switches to 2x shortly after the start and halves all running status timers, even
+    /// those that Start of Combat set to their 2x length.
+    fn halve_early_status_timers(&mut self) {
+        let clock = self.state.clock;
+        if clock.quirks.has(GameQuirk::EarlyStatusTimersHalveTwice) {
+            for tower in [&mut self.state.player, &mut self.state.opponent] {
+                tower
+                    .status_timers
+                    .scale_for_speed_toggle(Speed::Normal, clock);
+            }
+        }
     }
 
     /// Gives items that replaced others their place in the order. Item indices change, so no
