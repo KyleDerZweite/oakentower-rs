@@ -35,6 +35,26 @@ Run the example to print JSON totals for both fixture directories using seeds 0 
 cargo run --locked -p oakentower-combat --example accuracy
 ```
 
+For duels below the winner threshold, the example also checks seeds 0 through 99
+and lists the results by filename. These extra seeds never change the totals.
+
+### Refresh the published totals
+
+After changing fixtures, combat rules or catalog data, run this from the repository root.
+
+```sh
+OAKEN_DATA_DIR="$PWD" cargo run --locked --release -p oakentower-combat --example accuracy -- --totals > accuracy.new.json && mv accuracy.new.json data/accuracy.json
+```
+
+Review and commit any change to [`data/accuracy.json`](../../data/accuracy.json) with the
+inputs that produced it. The file contains the game version, first seed, run
+count and aggregate totals. It omits per-fight diagnostics. Consumers can read
+the file from the same commit they use for the simulator and catalog.
+
+CI on Linux x86-64 regenerates the file and compares it byte for byte.
+A decrease in accuracy alone does not fail this check. These counts describe
+the recorded fixtures. They do not measure performance on unseen fights.
+
 ## The Oak
 
 Set `meta.encounter` to `"the_oak"` and `opponent.start_hp` to `0`.
