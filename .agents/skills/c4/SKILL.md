@@ -1,25 +1,35 @@
 ---
 name: c4
-description: Maintain and validate this repository's native LikeC4 architecture model in docs/architecture.c4.
+description: Maintain and validate this repository's LikeC4 model in docs/architecture.c4.
 ---
 
-## Update checklist
+Use this skill when updating `docs/architecture.c4` or after changes that add, remove, rename, or rewire modules, interfaces, or data flows.
 
-- Check changed crate boundaries, interfaces and data flows against
-  `crates/`, `apps/cli` and the crate map in `docs/internals/01_architecture.md`.
-- Keep `docs/architecture.c4` self-contained. Include only this repository's
-  elements and relationships. Omit local paths and private details.
-- Preserve the root ID `rs` and stable element and view IDs.
-- Label arrows with the data, contract or computation they carry. Verify
-  direction in the source before drawing an arrow from a Cargo dependency.
-- Run `likec4 validate docs` from the repository root and fix all errors.
-- Leave generated HTML and JSON exports out of Git.
+## Rules
 
-## Simulator views
+- **Repo scope only:** Model only elements and edges owned by this repository. No undeclared external elements, cross-repo edges, local paths, or unverified claims.
+- **Stable IDs:** Keep element identifiers stable; only rename or remove an ID when the component itself changes.
+- **Concrete labels:** Name edges after the actual data, contract, or computation flowing across them.
+- **Focused views:** Keep a top-level map plus targeted flow views rather than one cluttered diagram.
+- **No generated exports:** Never commit LikeC4 HTML/JSON exports unless explicitly tracked.
 
-Start with `rustMap` for the workspace overview. Check the affected views.
+## Workflow
 
-- `combatLoop` covers scheduling, effects and fight results.
-- `layoutSearch` and `runCycle` show how callers use fight results.
-- `replayChecks` traces fixture comparisons and accuracy totals.
-- `contracts` covers catalog inputs, record formats, the API, WASM and CLI.
+1. Compare changed source files against `docs/architecture.c4`.
+2. Update `specification`, `model`, and `views` to match the current code.
+3. Validate from the repository root and fix all errors/warnings:
+   ```sh
+   likec4 validate docs
+   ```
+
+## Repository guide
+
+- **Root and boundaries:** Keep the root element ID `rs` (`oakentower-rs`) and its top-level groups (`foundation`, `combat`, `search`, `run`, `evidence`, `ports`) aligned with `crates/`, `apps/cli`, `data/`, and `docs/internals/01_architecture.md`.
+- **Edge direction:** Verify data and computation direction in source code before adding an arrow; do not mirror Cargo dependencies blindly.
+- **Views:**
+  - `rustMap`: top-level workspace overview of `rs`.
+  - `combatLoop`: combat setup, timeline, mechanics, effects, trace, and accounting inside `rs.combat`.
+  - `layoutSearch`: search board, layout candidates, evaluation, optimization, and API output.
+  - `runCycle`: run loop, environment, shop, rewards, RNG, fight gains, and API.
+  - `replayChecks`: observed fixtures, replay diffs, accuracy totals, records, and CLI checks.
+  - `contracts`: shared inputs (`rs.foundation`) and public interfaces (`rs.ports`: API, static rules, WASM, CLI).
