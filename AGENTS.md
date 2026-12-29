@@ -57,3 +57,25 @@ the index and keep temporary plans out of permanent docs.
   names exactly as they appear inside build codes, and only for the mapping in
   `data/build-code-names/`.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.
+
+## Project directory
+
+| Repository | Role | Owns |
+| --- | --- | --- |
+| `oakentower-rs` | Simulator | Game catalog, record formats, combat and run rules, CLI, WASM |
+| `oakentower-re` | Private research | Gameplay research, OTFR recording, video analysis, fixture preparation |
+| `oakhall` | Web application | Wiki, simulator UI, statistics, static site build |
+| `oakentower-cloud` | Private operations | Hosting and deployment |
+
+Use this directory to identify the owner of a change. If a local architecture
+MCP is available, use it to trace consumers and verify the result against
+the relevant checkout. Work from the local contracts when it is unavailable.
+Keep private findings, paths and diagrams out of shared changes. The names
+and roles of private repositories are cleared for this table only.
+
+## Keep docs/architecture.c4 up to date
+
+When a change affects a crate boundary, public interface or data flow,
+update the [architecture model](docs/architecture.c4) in the same PR.
+Use the [c4 skill](.agents/skills/c4/SKILL.md) to check the affected
+views and validate the model.
