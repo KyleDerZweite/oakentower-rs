@@ -8,9 +8,9 @@ It is implemented as `RunRecord` in the `run` module of the
 
 ## Status
 
-Version 2 is the first version meant for recorded runs. Version 1 was only used
-for synthetic runs and is no longer readable. The tests in this repository still
-use synthetic runs, and no tool in it writes `.otrr` files or replays a run.
+The format stays at version 1 while in development. The tests in this
+repository still use synthetic runs, and no tool in it writes `.otrr` files or
+replays a run.
 
 Check a file with the [CLI](../user/00_cli.md#check-a-run-record):
 
@@ -21,7 +21,7 @@ cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> --report
 ## Layout
 
 All numbers are little-endian. A file consists of the magic `OTRR`, the format
-version (`u16`, currently 2), flags (`u16`, always 0), the payload length
+version (`u16`, currently 1), flags (`u16`, always 0), the payload length
 (`u32`), the payload, and a CRC32 of everything before it. The payload holds
 these sections in order, each with a `u8` tag and a `u32` length:
 
@@ -35,10 +35,11 @@ these sections in order, each with a `u8` tag and a `u32` length:
 
 The tags belong to OTRR. OTFR uses the same numbers for other sections.
 
-Fields are stored without names or lengths, so any change to them makes older
-files unreadable. Increase the version with every such change. The decoder only
-accepts the current version. New enum variants go at the end and get a new tag.
-Files without them then stay readable.
+The format version stays at 1 while the format is in development. Fields are
+stored without names or lengths, so changes during development update version 1
+in place instead of bumping to version 2. Once a stable release needs backward
+compatibility, increase the version with incompatible field changes; new enum
+variants go at the end and get a new tag.
 
 ## Metadata
 

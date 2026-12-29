@@ -421,7 +421,7 @@ fn round_trip_covers_every_action() {
 
     let bytes = encode(&record).expect("encode run");
     assert_eq!(&bytes[..4], b"OTRR");
-    assert_eq!(bytes[4..6], [2, 0]);
+    assert_eq!(bytes[4..6], [1, 0]);
     assert_eq!(decode::<RunRecord>(&bytes).expect("decode run"), record);
 
     let mut tags: Vec<u8> = record
@@ -481,12 +481,12 @@ fn rejects_other_formats_and_damaged_files() {
         Err(WireError::InvalidMagic { .. })
     ));
 
-    for version in [1, 3] {
+    for version in [0, 2] {
         let mut other = run.clone();
         other[4] = version;
         assert!(matches!(
             decode::<RunRecord>(&other),
-            Err(WireError::UnsupportedVersion { found, supported: 2 }) if found == u16::from(version)
+            Err(WireError::UnsupportedVersion { found, supported: 1 }) if found == u16::from(version)
         ));
     }
 

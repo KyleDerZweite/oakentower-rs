@@ -56,6 +56,10 @@ the index and keep temporary plans out of permanent docs.
 - Internal names of the game stay out of this repository. The only exception is
   names exactly as they appear inside build codes, and only for the mapping in
   `data/build-code-names/`.
+- **No format version bumps during development:** Keep `OTFR_FORMAT_VERSION`,
+  `OTRR_FORMAT_VERSION`, and other record/schema versions at `1` until the first
+  stable release. Update schemas in place rather than bumping to v2 or adding
+  multi-version compatibility layers.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.
 
 ## Project directory

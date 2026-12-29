@@ -17,8 +17,8 @@ use crate::wire::{CHECKSUM_LEN, Record, SectionReader, SectionWriter, WireError,
 /// Four-byte file magic identifying an OakenTower Run Record (`.otrr`).
 pub const OTRR_MAGIC: [u8; 4] = *b"OTRR";
 
-/// Current binary `.otrr` format version. Version 1 was only used for synthetic runs.
-pub const OTRR_FORMAT_VERSION: u16 = 2;
+/// Current binary `.otrr` format version.
+pub const OTRR_FORMAT_VERSION: u16 = 1;
 
 /// Section tags inside an `.otrr` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
