@@ -232,7 +232,7 @@ fn check_observation(
         record_events: false,
         ..SimConfig::default()
     };
-    let output = CombatEngine::from_initial(&record.initial, Some(catalog), sim_config)
+    let output = CombatEngine::from_recorded(&record.initial, Some(catalog), sim_config)
         .map(CombatEngine::run)
         .unwrap_or_else(|e| panic!("{name}: simulation setup failed: {e}"));
 

@@ -131,8 +131,8 @@ fn nightquill_repeats_the_tower_in_full_passes() {
     run(&mut fight, 6);
     assert_eq!(at(&fight, 0).base_damage, 6.0 * 7.0);
 
-    // Two copies add their passes, and neither repeats the other. The one on a Night Slot
-    // runs its pass twice.
+    // Two copies add their passes, and neither repeats the other. The Night Slot does not
+    // double the pass of the one on it.
     let mut fight = engine(
         vec![
             item("twilights_edge", 0, 0, 3.0, 0.0),
@@ -142,7 +142,24 @@ fn nightquill_repeats_the_tower_in_full_passes() {
         Some(1),
     );
     run(&mut fight, 7);
-    assert_eq!(at(&fight, 0).base_damage, 4.0 * 7.0);
+    assert_eq!(at(&fight, 0).base_damage, 3.0 * 7.0);
+}
+
+#[test]
+fn a_night_slot_does_not_double_nightquill() {
+    for star in 0..=3 {
+        let damage = |night_slot| {
+            let items = vec![
+                item("twilights_edge", 0, 0, 3.0, 0.0),
+                item("nightquill", 1, star, 0.0, 0.0),
+            ];
+            let mut fight = engine(items, night_slot);
+            run(&mut fight, 20);
+            at(&fight, 0).base_damage
+        };
+        assert!(damage(None) > 7.0);
+        assert_eq!(damage(Some(1)), damage(None), "star {star}");
+    }
 }
 
 #[test]

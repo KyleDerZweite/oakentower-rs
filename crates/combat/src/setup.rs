@@ -45,6 +45,7 @@ pub enum SetupError {
     UnknownItem(String),
     /// Slots count from 0 (top left) to 5 (bottom right) on each side.
     InvalidSlot(u16),
+    UnknownPack(String),
 }
 
 impl fmt::Display for SetupError {
@@ -58,6 +59,7 @@ impl fmt::Display for SetupError {
             }
             Self::UnknownItem(slug) => write!(f, "unknown item slug '{slug}' in catalog"),
             Self::InvalidSlot(v) => write!(f, "invalid slot index: {v} (expected 0 to 5)"),
+            Self::UnknownPack(pack) => write!(f, "unknown pack '{pack}'"),
         }
     }
 }
@@ -364,8 +366,11 @@ pub(crate) fn build_item(
     let has_bow_tag = has_type("Bow");
     let has_dagger_tag = has_type("Dagger");
 
-    let intrinsic_lifesteal =
-        def.is_some_and(|d| d.intrinsic_lifesteal) || stat("lifesteal").is_some_and(|v| v > 0.0);
+    // An observed value wins, because an item can have lost the Lifesteal of its catalog entry.
+    let intrinsic_lifesteal = match stat("lifesteal") {
+        Some(observed) => observed >= 1.0,
+        None => def.is_some_and(|d| d.intrinsic_lifesteal),
+    };
 
     let has_start_of_combat = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
         || def.is_some_and(|d| d.has_start_of_combat)

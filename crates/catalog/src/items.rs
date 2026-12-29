@@ -1,5 +1,6 @@
 use crate::error::CatalogError;
 use crate::loader::Catalog;
+use crate::shop_pools::TypedShopPools;
 use oakentower_model::{
     ActivationPriority, DamageType, ItemDef, ItemStats, PassEffect, PassStat, ProjectileDescriptor,
     SpriteBBox,
@@ -13,6 +14,7 @@ use std::path::Path;
 #[derive(Debug, Clone, Default)]
 pub struct TypedItemCatalog {
     items: BTreeMap<String, ItemDef>,
+    shop_pools: Option<TypedShopPools>,
 }
 
 impl TypedItemCatalog {
@@ -27,7 +29,11 @@ impl TypedItemCatalog {
                 .map_err(|msg| CatalogError::invalid_record(format!("item '{slug}'"), msg))?;
             items.insert(slug.clone(), def);
         }
-        Ok(Self { items })
+        let shop_pools = catalog
+            .collection("shop-pools")
+            .map(|_| TypedShopPools::from_catalog(catalog))
+            .transpose()?;
+        Ok(Self { items, shop_pools })
     }
 
     /// Parse item records held in memory, for hosts without file access such as WASM.
@@ -43,7 +49,10 @@ impl TypedItemCatalog {
                 .map_err(|msg| CatalogError::invalid_record(format!("item '{slug}'"), msg))?;
             items.insert(slug, def);
         }
-        Ok(Self { items })
+        Ok(Self {
+            items,
+            shop_pools: None,
+        })
     }
 
     /// Load `Catalog` from the default data directory and build a [`TypedItemCatalog`].
@@ -115,6 +124,11 @@ impl TypedItemCatalog {
         Ok(())
     }
 
+    /// Shop pools of the same catalog. Records held in memory have none.
+    pub fn shop_pools(&self) -> Option<&TypedShopPools> {
+        self.shop_pools.as_ref()
+    }
+
     pub fn get(&self, id: &str) -> Option<&ItemDef> {
         self.items.get(id)
     }
@@ -167,12 +181,17 @@ fn parse_item_def(_slug: &str, value: &Value) -> Result<ItemDef, String> {
         .and_then(Value::as_object)
         .ok_or("missing object field 'star_stats'")?;
 
-    let star_stats = [
+    let mut star_stats = [
         parse_star_stats(stars_obj, "0")?,
         parse_star_stats(stars_obj, "1")?,
         parse_star_stats(stars_obj, "2")?,
         parse_star_stats(stars_obj, "3")?,
     ];
+    if intrinsic_lifesteal {
+        for stats in &mut star_stats {
+            stats.lifesteal = 1.0;
+        }
+    }
 
     let abilities = ["0", "1", "2", "3"].map(|star| {
         value

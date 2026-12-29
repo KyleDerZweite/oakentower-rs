@@ -231,13 +231,13 @@ game_quirks! {
     }
     WildMagicHalvesCooldownTwice {
         slug: "wild_magic_halves_cooldown_twice",
-        current: "At 2x speed, the cooldown of an item that Wild Magic creates is halved twice, so it attacks twice as often as it should. Not yet measured in a fight.",
-        intended: "The cooldown is halved once, like that of every other item.",
+        current: "At 2x speed, the first cooldown of an item that Wild Magic creates is halved twice, and all later ones are not halved at all. It attacks early once and then half as often as it should.",
+        intended: "Every cooldown is halved once, like that of every other item.",
         confirmed_in: "0.6.5.6",
     }
     SpinChangesHitDistance {
         slug: "spin_changes_hit_distance",
-        current: "Snowflakes and Bio Bomb hit when the box around their spinning sprite touches the target, so a hit can land a frame earlier or later depending on their rotation.",
+        current: "Snowflakes, Bio Bomb, Launcher and Home-Brew hit when the box around their rotated sprite touches the target, so a hit can land a frame earlier or later depending on their rotation.",
         intended: "They hit at a fixed distance from their center.",
         confirmed_in: "0.6.5.6",
     }

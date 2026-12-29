@@ -145,7 +145,7 @@ pub(crate) struct Known {
     pub packs: Option<bool>,
 }
 
-const WILD_MAGIC_DETAIL: &str = "random draws, the first tick and the 2x speed of the new item";
+const WILD_MAGIC_DETAIL: &str = "random draws and the first tick of the new item";
 
 /// Notes for one tower.
 pub(crate) fn notes(

@@ -41,7 +41,7 @@ impl ReplaySimulator for CombatReplaySimulator<'_> {
     type Error = SetupError;
 
     fn simulate(&mut self, initial: &InitialState) -> Result<ReplayOutput, Self::Error> {
-        let engine = CombatEngine::from_initial(initial, self.catalog, self.config)?;
+        let engine = CombatEngine::from_recorded(initial, self.catalog, self.config)?;
         let result = engine.run();
         Ok(ReplayOutput {
             events: result.events,
