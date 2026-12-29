@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 10,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 17.533333333333335,
+  "player": {
+    "start_hp": 13831.0,
+    "end_hp": 8123.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 8,
+    "perks": [
+      "perk3"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "poison",
+        "stat": 5.0,
+        "item": {
+          "instance_id": 162073,
+          "slug": "emerald_sword",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "bleed",
+        "stat": 2.0,
+        "item": {
+          "instance_id": 160950,
+          "slug": "topaz_spear",
+          "tier": 1,
+          "cooldown": 4.6,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 8.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "burn",
+        "stat": 5.0,
+        "item": {
+          "instance_id": 163969,
+          "slug": "coldshot",
+          "tier": 1,
+          "cooldown": 3.0,
+          "damage": 8.0,
+          "crit_percent": 50.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "heal",
+        "stat": 25.0,
+        "item": {
+          "instance_id": 162100,
+          "slug": "turnbound_ring",
+          "tier": 1,
+          "cooldown": 3.4,
+          "damage": 20.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "slot_kind": "midas",
+        "item": {
+          "instance_id": 160383,
+          "slug": "wild_magic",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 35.0,
+          "crit_percent": 0.0,
+          "buy_price": 85.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "damage",
+        "stat": 17.0,
+        "item": {
+          "instance_id": 163224,
+          "slug": "fire_orb",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 5.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 13831.0,
+    "end_hp": -28.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 8,
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 164008,
+          "slug": "dragonbone",
+          "tier": 4,
+          "cooldown": 3.3,
+          "damage": 120.0,
+          "crit_percent": 80.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1
+      },
+      {
+        "slot_index": 2
+      },
+      {
+        "slot_index": 3
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5
+      }
+    ]
+  }
+}
