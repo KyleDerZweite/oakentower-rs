@@ -47,7 +47,8 @@ them in the same patch. `data/fixtures/*.json` is pinned to `GAME_VERSION`:
 remove outdated fixtures from the previous patch and replace them with newly
 recorded, verified fixtures for the new version before merging. Investigate
 any fixture or replay failures; never change verified records or recorded fight
-outcomes just to make tests pass.
+outcomes just to make tests pass. Then follow the
+[update-accuracy skill](../update-accuracy/SKILL.md).
 Review added, changed and deleted records against the patch. Check JSON,
 references and sprite changes. Show the diff before committing. After approval,
 make one commit and tag `game/<version>`. Tags are immutable; if a post-tag
