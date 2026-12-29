@@ -70,8 +70,9 @@ model {
       api = library 'api' 'JSON requests, saved states, batches and error codes'
       rules = library 'Static rules' 'Support, quirks, odds and slot values'
       wasm = library 'wasm' 'Simulator.call dispatch and bundle initialization'
-      cli = library 'apps/cli' 'Combat, replay, run checks, shop, bundle and rules commands'
+      cli = library 'apps/cli' 'Combat, replay, run checks, placement search, build codes, shop, bundle, rules and JSON API commands'
       api -> wasm
+      api -> cli 'Placement, fight, build codes and JSON dispatch'
       rules -> cli
       rules -> wasm
     }
@@ -82,7 +83,8 @@ model {
     foundation.records -> evidence.replay
     combat.visuals -> evidence.replay 'Recorded or estimated particle carry'
     foundation.build -> ports.api
-    foundation.catalog -> ports.cli 'Bundle'
+    foundation.catalog -> ports.cli 'Catalog and bundle'
+    foundation.data -> ports.cli 'Embedded catalog'
     combat.accounting -> search.evaluate
     combat.accounting -> run.loop 'Fight gains'
     combat.trace -> ports.api 'fight.run'
