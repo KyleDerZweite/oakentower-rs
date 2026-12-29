@@ -138,7 +138,7 @@ macro_rules! diff_struct {
                 ctx: &$crate::run::diff::DiffCtx,
                 path: &str,
             ) -> Result<(), $crate::run::diff::RunDivergence> {
-                let Self { $($field),+ } = self;
+                let Self { $($field),+, .. } = self;
                 $(
                     let path_of_field = format!("{path}.{}", stringify!($field));
                     $crate::run::diff::DiffValue::diff(
@@ -224,6 +224,9 @@ impl<T: DiffValue> DiffValue for Vec<T> {
     }
 }
 
+/// Compares the stats like any other [`Observed`] value, which is not symmetric: a stat that only
+/// `self` (the expected run) has is a divergence with the actual value `Unavailable`. A stat that
+/// only the actual run has is skipped.
 impl DiffValue for RecordedStats {
     fn diff(&self, actual: &Self, ctx: &DiffCtx, path: &str) -> Result<(), RunDivergence> {
         for key in Self::KEYS {

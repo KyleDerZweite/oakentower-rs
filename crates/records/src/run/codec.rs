@@ -1,9 +1,9 @@
 //! Derives the wire codec and field-by-field diff of a type from one list of its fields.
 
-/// Implements `BinaryEncode`, `BinaryDecode` and `DiffValue` for a struct.
+/// Implements `BinaryEncode` and `BinaryDecode` for a struct without deriving `DiffValue`.
 ///
-/// The fields are stored in the listed order. A missing field does not compile.
-macro_rules! record_struct {
+/// Use when a struct has capture-session metadata that [`crate::run::diff::diff_runs`] skips.
+macro_rules! record_struct_wire {
     ($name:ident { $($field:ident),+ $(,)? }) => {
         impl $crate::wire::BinaryEncode for $name {
             fn encode(
@@ -25,7 +25,15 @@ macro_rules! record_struct {
                 })
             }
         }
+    };
+}
 
+/// Implements `BinaryEncode`, `BinaryDecode` and `DiffValue` for a struct.
+///
+/// The fields are stored in the listed order. A missing field does not compile.
+macro_rules! record_struct {
+    ($name:ident { $($field:ident),+ $(,)? }) => {
+        $crate::run::codec::record_struct_wire!($name { $($field),+ });
         $crate::run::diff::diff_struct!($name { $($field),+ });
     };
 }
@@ -107,4 +115,4 @@ macro_rules! record_enum {
     };
 }
 
-pub(super) use {record_enum, record_struct};
+pub(super) use {record_enum, record_struct, record_struct_wire};

@@ -9,15 +9,16 @@ use crate::check::Issue;
 use crate::fight::{FightRecord, FinalState, diff_outcome};
 use crate::observed::Observed;
 use crate::provenance::BuildHeader;
-use crate::run::codec::{record_enum, record_struct};
+use crate::run::codec::{record_enum, record_struct, record_struct_wire};
+use crate::run::diff::diff_struct;
 use crate::run::validate::validate_run;
 use crate::wire::{CHECKSUM_LEN, Record, SectionReader, SectionWriter, WireError, encode};
 
 /// Four-byte file magic identifying an OakenTower Run Record (`.otrr`).
 pub const OTRR_MAGIC: [u8; 4] = *b"OTRR";
 
-/// Current binary `.otrr` format version.
-pub const OTRR_FORMAT_VERSION: u16 = 1;
+/// Current binary `.otrr` format version. Version 1 was only used for synthetic runs.
+pub const OTRR_FORMAT_VERSION: u16 = 2;
 
 /// Section tags inside an `.otrr` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -235,6 +236,91 @@ record_struct!(RunState {
     effects,
 });
 
+/// Goal that the run was played for, e.g. to own an item at a certain star level.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct RunObjective {
+    /// E.g. `item_tier`, `opponent_board` or `custom`.
+    pub kind: String,
+    /// Slug of the target item or entity.
+    pub slug: String,
+    /// 1-based: `1` is an item without stars, `4` an item with 3 stars.
+    pub target_tier: Observed<u8>,
+    /// Whether the item must not go beyond `target_tier`.
+    pub exact_tier: Observed<bool>,
+}
+
+record_struct!(RunObjective {
+    kind,
+    slug,
+    target_tier,
+    exact_tier,
+});
+
+/// Action that was considered for a [`DecisionTrace`].
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DecisionCandidate {
+    /// E.g. `buy_offer`, `train`, `reroll`, `freeze`, `sell`, `merge`, `encounter`,
+    /// `encounter_option`, `reward` or `leave_shop`.
+    pub kind: String,
+    /// Slug of the item, encounter or option. Empty when the action has none.
+    pub slug: String,
+    /// 1-based: `1` is an item without stars.
+    pub tier: Observed<u8>,
+    /// Position in the current shop.
+    pub offer_index: Observed<u16>,
+    /// Gold cost of the action.
+    pub price: Observed<f64>,
+    /// Rating by whoever decided. Only comparable within one trace.
+    pub score: Observed<f64>,
+    /// Copies on the tower at the time of the decision.
+    pub owned_board_copies: Observed<u16>,
+    /// Copies in the inventory at the time of the decision.
+    pub owned_bench_copies: Observed<u16>,
+    pub selected: bool,
+    pub rejection_reason: Observed<String>,
+}
+
+record_struct!(DecisionCandidate {
+    kind,
+    slug,
+    tier,
+    offer_index,
+    price,
+    score,
+    owned_board_copies,
+    owned_bench_copies,
+    selected,
+    rejection_reason,
+});
+
+/// Why an action was chosen over its alternatives.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DecisionTrace {
+    /// E.g. `shop`, `encounter`, `encounter_option`, `chest_reward` or `loadout`.
+    pub context: String,
+    /// Short summary of the chosen action or option.
+    pub chosen: String,
+    /// Tag of the main reason.
+    pub reason: String,
+    /// Gold that could be spent.
+    pub budget_gold: Observed<f64>,
+    /// Rules that limited the decision, e.g. `objective_max_tier:iron_sword:2`.
+    pub constraints: Vec<String>,
+    pub candidates: Vec<DecisionCandidate>,
+    /// Attempts before the action was confirmed. `0` when the first one worked.
+    pub retries: Observed<u16>,
+}
+
+record_struct!(DecisionTrace {
+    context,
+    chosen,
+    reason,
+    budget_gold,
+    constraints,
+    candidates,
+    retries,
+});
+
 /// State in which the recording starts.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunStart {
@@ -248,15 +334,47 @@ pub struct RunStart {
     pub choices: Observed<Vec<EncounterChoice>>,
     pub prng: PrngSnapshot,
     pub state: RunState,
+    /// Unix time in milliseconds.
+    pub started_at_ms: Observed<u64>,
+    /// Whether the opponents were picked by hand instead of by the game.
+    pub custom_opponents: Observed<bool>,
+    /// Group for statistics: `standard`, `objective_capture`, `custom_opponents` or
+    /// `custom_objective`.
+    pub cohort: Observed<String>,
+    /// Revision of the program that recorded the run.
+    pub recorder_revision: Observed<String>,
+    pub objectives: Observed<Vec<RunObjective>>,
+    /// Whether the recording started after the run did.
+    pub attached_mid_run: Observed<bool>,
 }
 
-record_struct!(RunStart {
+record_struct_wire!(RunStart {
     mode,
     teammate_run_id,
     packs,
     choices,
     prng,
     state,
+    started_at_ms,
+    custom_opponents,
+    cohort,
+    recorder_revision,
+    objectives,
+    attached_mid_run,
+});
+
+// Wall-clock start time and recorder revision are capture metadata, not run gameplay.
+diff_struct!(RunStart {
+    mode,
+    teammate_run_id,
+    packs,
+    choices,
+    prng,
+    state,
+    custom_opponents,
+    cohort,
+    objectives,
+    attached_mid_run,
 });
 
 /// Single offer of a shop.
@@ -620,6 +738,14 @@ pub enum RunAction {
         value: Observed<f64>,
         note: String,
     },
+    /// Recording gap, lost observation, unconfirmed input, or missing or rejected fight.
+    ///
+    /// Anything can have happened in between, e.g. a reroll.
+    Gap {
+        /// Short tag that is the same for every gap of this kind.
+        reason: String,
+        details: String,
+    },
 }
 
 record_enum!(RunAction {
@@ -639,6 +765,7 @@ record_enum!(RunAction {
     13 => Remove { item },
     14 => Fight { fight },
     15 => Custom { name, value, note },
+    16 => Gap { reason, details },
 });
 
 /// One [`RunAction`] with the state around it.
@@ -651,6 +778,9 @@ pub struct RunStep {
     pub changes: Observed<Vec<ItemChange>>,
     /// Counters after the action.
     pub after: ProgressSnapshot,
+    /// Unix time in milliseconds.
+    pub timestamp_ms: Observed<u64>,
+    pub decision: Observed<DecisionTrace>,
 }
 
 impl RunStep {
@@ -661,15 +791,28 @@ impl RunStep {
             action,
             changes: Observed::Unavailable,
             after: ProgressSnapshot::default(),
+            timestamp_ms: Observed::Unavailable,
+            decision: Observed::Unavailable,
         }
     }
 }
 
-record_struct!(RunStep {
+record_struct_wire!(RunStep {
     prng,
     action,
     changes,
     after,
+    timestamp_ms,
+    decision,
+});
+
+// Step timestamps are capture metadata and skipped so two recordings of one run compare equal.
+diff_struct!(RunStep {
+    prng,
+    action,
+    changes,
+    after,
+    decision,
 });
 
 /// All recorded steps of one day in the order they happened.
@@ -712,12 +855,31 @@ pub struct RunOutcome {
     pub result: Observed<RunResult>,
     pub final_day: Observed<u16>,
     pub state: RunState,
+    /// Unix time in milliseconds.
+    pub ended_at_ms: Observed<u64>,
+    /// Why the recording is incomplete, e.g. `interrupted_recovered` or `abandoned_before_end`.
+    /// Unavailable when it ended normally.
+    pub incomplete_reason: Observed<String>,
+    /// Bonus fight after the run was decided, e.g. against The Oak. It belongs to no day.
+    pub post_run_fight: Observed<FightReference>,
 }
 
-record_struct!(RunOutcome {
+record_struct_wire!(RunOutcome {
     result,
     final_day,
     state,
+    ended_at_ms,
+    incomplete_reason,
+    post_run_fight,
+});
+
+// End timestamps are capture metadata and skipped in diff_runs.
+diff_struct!(RunOutcome {
+    result,
+    final_day,
+    state,
+    incomplete_reason,
+    post_run_fight,
 });
 
 /// Complete `.otrr` run record document.
@@ -730,7 +892,9 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
-    /// References to all fights of the run in order.
+    /// References to all fights on the days of the run in order.
+    ///
+    /// Does not include [`RunOutcome::post_run_fight`].
     pub fn fights(&self) -> impl Iterator<Item = &FightReference> {
         self.days
             .iter()
