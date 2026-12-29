@@ -999,3 +999,34 @@ fn a_projectile_follows_a_changed_direction() {
         assert_eq!(arrow.position.y, before.y + delta.y);
     }
 }
+
+#[test]
+fn rotated_outlines_of_launcher_and_home_brew_change_the_hit_tick() {
+    let with_quirk = QuirkSet::default();
+    let without_quirk = with_quirk.without(GameQuirk::SpinChangesHitDistance);
+    let ticks = |slug, team, slot, quirks| {
+        let mut ticks = flight_ticks_for_slots(slug, team, &[slot], quirks);
+        ticks.dedup();
+        ticks
+    };
+    for (slug, team, slot, outline, fixed) in [
+        ("launcher", Team::Player, 0, vec![33], vec![33]),
+        ("launcher", Team::Enemy, 1, vec![33, 34], vec![33]),
+        ("home_brew", Team::Player, 0, vec![39, 40], vec![40]),
+        ("home_brew", Team::Player, 1, vec![39], vec![39, 40]),
+        ("home_brew", Team::Enemy, 1, vec![39, 40], vec![40]),
+    ] {
+        assert_eq!(
+            ticks(slug, team, slot, with_quirk),
+            outline,
+            "{slug} {slot}"
+        );
+        assert_eq!(
+            ticks(slug, team, slot, without_quirk),
+            fixed,
+            "{slug} {slot}"
+        );
+    }
+    let radius = |slug| flight_profile(slug).unwrap().kind.collision_radius();
+    assert_eq!((radius("launcher"), radius("home_brew")), (30.0, 10.0));
+}

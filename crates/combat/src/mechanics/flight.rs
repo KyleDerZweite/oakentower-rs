@@ -3,7 +3,7 @@
 use crate::mechanics::projectile::{ProjectileKind, SpriteBBox};
 use crate::quirks::{GameQuirk, QuirkSet};
 
-/// Spinning sprite outline used for hit checks when [`GameQuirk::SpinChangesHitDistance`] is on.
+/// Rotated sprite outline used for hit checks when [`GameQuirk::SpinChangesHitDistance`] is on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HitOutline {
     pub bbox: SpriteBBox,
@@ -37,7 +37,7 @@ impl FlightProfile {
         }
     }
 
-    /// Active spinning outline under `quirks`, if this profile has one.
+    /// Active rotated outline under `quirks`, if this profile has one.
     pub const fn active_outline(&self, quirks: QuirkSet) -> Option<HitOutline> {
         if quirks.has(GameQuirk::SpinChangesHitDistance) {
             self.outline
@@ -71,6 +71,34 @@ const BIO_BOMB_OUTLINE: HitOutline = HitOutline {
         bottom: 95,
         origin_x: 49,
         origin_y: 52,
+    },
+    scale: 1.0,
+};
+
+const LAUNCHER_OUTLINE: HitOutline = HitOutline {
+    bbox: SpriteBBox {
+        width: 130,
+        height: 50,
+        left: 9,
+        top: 8,
+        right: 93,
+        bottom: 19,
+        origin_x: 88,
+        origin_y: 24,
+    },
+    scale: 1.0,
+};
+
+const HOME_BREW_OUTLINE: HitOutline = HitOutline {
+    bbox: SpriteBBox {
+        width: 96,
+        height: 96,
+        left: 0,
+        top: 0,
+        right: 95,
+        bottom: 95,
+        origin_x: 48,
+        origin_y: 48,
     },
     scale: 1.0,
 };
@@ -131,6 +159,8 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
     let outline = match slug {
         "snowflakes" => Some(SNOWFLAKES_OUTLINE),
         "bio_bomb" => Some(BIO_BOMB_OUTLINE),
+        "launcher" => Some(LAUNCHER_OUTLINE),
+        "home_brew" => Some(HOME_BREW_OUTLINE),
         _ => None,
     };
     Some(FlightProfile {
