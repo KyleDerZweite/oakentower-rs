@@ -18,6 +18,7 @@
 - **Cooldown** is the interval between activations. Catalog values use seconds. The benchmark API uses milliseconds.
 - **Hit** is a damage event. A projectile can land later than the activation that launched it.
 - **Hit distance** is how close the center of a projectile must be to its target to hit, in pixels.
+- **Strict replay** also repeats the random draws of visual effects. See [Repeat the random draws](../user/00_cli.md#repeat-the-random-draws).
 - **Launch tick** is the tick on which a projectile appears. If an item launches it during its turn, it
   only drifts straight ahead at launch speed. If a Multicast timer launches it, it moves normally.
   Curved projectiles start their curve on the next tick in both cases.
