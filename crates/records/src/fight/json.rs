@@ -63,6 +63,9 @@ pub struct ObservationMeta {
     pub day: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encounter: Option<String>,
+    /// Slugs of the item packs in this run. Wild Magic needs them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub packs: Option<Vec<String>>,
     pub source: ObservationSource,
     #[serde(default)]
     pub notes: Option<String>,
@@ -261,6 +264,9 @@ impl FightObservation {
         {
             return Err(format!("invalid meta.speedup {speedup} (expected 1 or 2)"));
         }
+        if self.meta.packs.iter().flatten().any(String::is_empty) {
+            return Err("meta.packs must not contain empty slugs".to_owned());
+        }
         if self.meta.day == Some(0) {
             return Err("meta.day must be at least 1".to_owned());
         }
@@ -345,7 +351,9 @@ impl FightObservation {
                 encounter_kind: Observed::Observed(
                     self.meta.encounter.as_deref().unwrap_or("pvp").to_owned(),
                 ),
-                packs: Observed::Unavailable,
+                packs: Observed::from_option(
+                    self.meta.packs.clone().filter(|packs| !packs.is_empty()),
+                ),
                 prng,
                 frame_times: Vec::new(),
                 player: player_board,
@@ -780,6 +788,31 @@ mod tests {
             .to_fight_record()
             .expect_err("duplicate slot_index must be rejected by validate_fight");
         assert!(err.contains("duplicate slot index 0"), "unexpected: {err}");
+    }
+
+    #[test]
+    fn packs_survive_a_round_trip() {
+        let mut json: serde_json::Value = serde_json::from_str(SAMPLE_JSON).unwrap();
+        for (packs, expected) in [
+            (None, Observed::Unavailable),
+            (Some(serde_json::Value::Null), Observed::Unavailable),
+            (Some(serde_json::json!([])), Observed::Unavailable),
+            (
+                Some(serde_json::json!(["fairy", "moon"])),
+                Observed::Observed(vec!["fairy".to_owned(), "moon".to_owned()]),
+            ),
+        ] {
+            if let Some(packs) = packs {
+                json["meta"]["packs"] = packs;
+            }
+            let parsed = FightObservation::from_json_str(&json.to_string()).unwrap();
+            let written = serde_json::to_string(&parsed).unwrap();
+            assert_eq!(written.contains("packs"), parsed.meta.packs.is_some());
+            assert_eq!(FightObservation::from_json_str(&written).unwrap(), parsed);
+            assert_eq!(parsed.to_fight_record().unwrap().initial.packs, expected);
+        }
+        json["meta"]["packs"] = serde_json::json!([""]);
+        assert!(FightObservation::from_json_str(&json.to_string()).is_err());
     }
 
     #[test]

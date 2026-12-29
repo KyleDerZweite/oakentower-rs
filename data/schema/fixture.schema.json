@@ -36,6 +36,14 @@
           "type": ["integer", "null"],
           "minimum": 1
         },
+        "packs": {
+          "description": "Slugs of the item packs in this run.",
+          "type": ["array", "null"],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "source": {
           "type": "string",
           "enum": ["manual", "ocr"]
