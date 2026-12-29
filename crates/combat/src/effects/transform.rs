@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use oakentower_catalog::{RunPools, TypedItemCatalog};
 use oakentower_model::{ItemDef, ItemStats, Team};
-use oakentower_records::{ItemSnapshot, Observed, RecordedStats, Side};
+use oakentower_records::{InitialState, ItemSnapshot, Observed, RecordedStats, Side};
 use oakentower_rng::draws;
 
 use crate::mechanics::cooldown::halve_cooldown;
@@ -49,6 +49,32 @@ impl TransformPools {
             }
         }
         Ok(Self(found))
+    }
+
+    /// Pools of the packs observed in `initial`, for a solo run.
+    ///
+    /// `None` if no item needs them, or if the packs or the shop pools of the catalog are missing.
+    pub(crate) fn of_recorded(
+        initial: &InitialState,
+        catalog: Option<&TypedItemCatalog>,
+    ) -> Result<Option<Arc<Self>>, SetupError> {
+        let boards = [&initial.player, &initial.opponent];
+        let mut items = boards.into_iter().flat_map(|board| &board.items);
+        if !items.any(|item| item.slug == "wild_magic") {
+            return Ok(None);
+        }
+        let Observed::Observed(packs) = &initial.packs else {
+            return Ok(None);
+        };
+        let Some((catalog, shop)) = catalog.and_then(|c| Some((c, c.shop_pools()?))) else {
+            return Ok(None);
+        };
+        if packs.is_empty() {
+            return Ok(None);
+        }
+        let run = RunPools::new(shop, packs, false)
+            .map_err(|unknown| SetupError::UnknownPack(unknown.0))?;
+        Self::new(&run, catalog).map(|pools| Some(Arc::new(pools)))
     }
 
     /// Picks a rarity with equal chances, then the last item of its shuffled pool.
@@ -147,9 +173,10 @@ pub(super) fn transform_faced_item(state: &mut CombatState, owner: Side, source_
     item.created_tick = Some(state.tick);
     if clock.speed == Speed::Double && clock.quirks.has(GameQuirk::WildMagicHalvesCooldownTwice) {
         let timer = item.cooldown_timer.unwrap_or(0.0);
-        let (timer, active) = halve_cooldown(timer, item.active_cooldown, clock);
+        let (timer, _) = halve_cooldown(timer, item.active_cooldown, clock);
         item.cooldown_timer = item.cooldown_timer.map(|_| timer);
-        item.active_cooldown = active;
+        // Only the timer that already runs is short. The next one starts at the 1x cooldown.
+        item.active_cooldown = item.base_cooldown;
     }
 
     let tower = state.tower_mut(owner);

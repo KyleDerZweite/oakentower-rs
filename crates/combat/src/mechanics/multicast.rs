@@ -67,8 +67,13 @@ impl CastQueue {
     }
 
     /// Queues casts that never run out during a fight ("trigger this infinitely").
-    pub fn queue_endless(&mut self, clock: Clock, in_combat: bool) {
-        self.queue_trigger(u32::MAX, 0, clock, in_combat);
+    ///
+    /// The first one fires on the next frame, even if a beat was already running.
+    pub fn queue_endless(&mut self, in_combat: bool) {
+        if in_combat {
+            self.queued_casts = u32::MAX;
+            self.multicast_timer = Some(1.0);
+        }
     }
 
     /// Handles a natural cooldown activation, returning `true` to fire immediately.
@@ -183,6 +188,26 @@ mod tests {
         assert_eq!(fire_ticks_2x, vec![6, 9, 12]);
         assert!(!q2.is_armed());
         assert_eq!(q2.queued_casts, 0);
+    }
+
+    #[test]
+    fn endless_casts_start_on_the_next_frame() {
+        for (speed, expected) in [
+            (Speed::Normal, [1, 7, 13, 19]),
+            (Speed::Double, [1, 4, 7, 10]),
+        ] {
+            let clock = clock(speed);
+            let mut queue = CastQueue::new();
+            queue.queue_endless(true);
+            let fires: Vec<_> = (1..=20)
+                .filter(|_| beat(&mut queue, clock))
+                .take(4)
+                .collect();
+            assert_eq!(fires, expected);
+        }
+        let mut queue = CastQueue::new();
+        queue.queue_endless(false);
+        assert_eq!(queue, CastQueue::new());
     }
 
     #[test]

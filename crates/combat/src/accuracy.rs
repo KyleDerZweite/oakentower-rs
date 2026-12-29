@@ -1,11 +1,13 @@
 //! Compare recorded fights with seeded replays, keeping only aggregate counts.
 
+use crate::effects::TransformPools;
 use crate::{CombatEngine, SimConfig, observation_to_fight_record};
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_records::{
     FightObservation, FightRecord, FinalState, InitialState, Observed, PrngSnapshot, diff_outcome,
 };
 use std::num::NonZeroU32;
+use std::sync::Arc;
 
 /// Counts for one group of recordings.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +69,7 @@ impl Accuracy {
     ) -> Result<Option<WinnerMiss>, String> {
         let (mut fight, oak) = prepare(observation, catalog)?;
         let expected = fight.outcome;
+        let pools = recorded_pools(&fight.initial, catalog)?;
         let mut sample = WinnerMiss::default();
         let baseline = self.runs.get();
         let threshold = baseline.div_ceil(2);
@@ -75,7 +78,8 @@ impl Accuracy {
             if seed == baseline && (oak || sample.baseline_matches >= threshold) {
                 break;
             }
-            let result = seeded_outcome(&mut fight.initial, catalog, config, seed)?;
+            let result =
+                seeded_result(&mut fight.initial, catalog, config, seed, pools.as_ref())?.outcome;
             sample.winner_matches += u32::from(result.winner == expected.winner);
             if !oak && diff_outcome(&expected, &result, 1e-6).is_none() {
                 sample.outcome_matches += 1;
@@ -109,7 +113,15 @@ pub fn seeded_outcome(
     config: SimConfig,
     seed: u32,
 ) -> Result<FinalState, String> {
-    seeded_result(initial, catalog, config, seed).map(|result| result.outcome)
+    let pools = recorded_pools(initial, catalog)?;
+    seeded_result(initial, catalog, config, seed, pools.as_ref()).map(|result| result.outcome)
+}
+
+fn recorded_pools(
+    initial: &InitialState,
+    catalog: &TypedItemCatalog,
+) -> Result<Option<Arc<TransformPools>>, String> {
+    TransformPools::of_recorded(initial, Some(catalog)).map_err(|error| error.to_string())
 }
 
 fn seeded_result(
@@ -117,18 +129,20 @@ fn seeded_result(
     catalog: &TypedItemCatalog,
     config: SimConfig,
     seed: u32,
+    pools: Option<&Arc<TransformPools>>,
 ) -> Result<crate::CombatResult, String> {
     initial.prng = PrngSnapshot {
         saved_seed: Observed::Observed(seed),
         ..PrngSnapshot::default()
     };
-    CombatEngine::from_initial(
+    CombatEngine::with_recorded_pools(
         initial,
         Some(catalog),
         SimConfig {
             record_events: false,
             ..config
         },
+        pools,
     )
     .map(CombatEngine::run)
     .map_err(|error| format!("seed {seed}: {error}"))
@@ -227,13 +241,17 @@ pub fn reproduce(
     config: SimConfig,
 ) -> Result<Evaluation, String> {
     let (mut fight, oak) = prepare(observation, catalog)?;
-    let first = seeded_result(&mut fight.initial, catalog, config, 0)?;
+    let pools = recorded_pools(&fight.initial, catalog)?;
+    let first = seeded_result(&mut fight.initial, catalog, config, 0, pools.as_ref())?;
     let limit = if first.first_decision.is_none() {
         1
     } else {
         REPLAY_LIMIT
     };
-    let rest = (1..limit).map(|seed| seeded_outcome(&mut fight.initial, catalog, config, seed));
+    let rest = (1..limit).map(|seed| {
+        seeded_result(&mut fight.initial, catalog, config, seed, pools.as_ref())
+            .map(|result| result.outcome)
+    });
     let outcome = best_outcome(
         &fight.outcome,
         oak,

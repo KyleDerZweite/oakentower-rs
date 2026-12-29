@@ -218,6 +218,32 @@ impl CombatEngine {
         self
     }
 
+    /// Like [`Self::from_initial`], with the item pools of the recorded packs for Wild Magic.
+    ///
+    /// Records do not tell Duos apart, so the pools are those of a solo run.
+    pub fn from_recorded(
+        initial: &InitialState,
+        catalog: Option<&TypedItemCatalog>,
+        config: SimConfig,
+    ) -> Result<Self, SetupError> {
+        let pools = TransformPools::of_recorded(initial, catalog)?;
+        Self::with_recorded_pools(initial, catalog, config, pools.as_ref())
+    }
+
+    /// [`Self::from_recorded`] with pools that several fights share.
+    pub(crate) fn with_recorded_pools(
+        initial: &InitialState,
+        catalog: Option<&TypedItemCatalog>,
+        config: SimConfig,
+        pools: Option<&Arc<TransformPools>>,
+    ) -> Result<Self, SetupError> {
+        let engine = Self::from_initial(initial, catalog, config)?;
+        Ok(match pools {
+            Some(pools) => engine.with_transform_pools(Arc::clone(pools)),
+            None => engine,
+        })
+    }
+
     /// Runs the frame loop from tick `1` until combat ends or `config.max_ticks` is reached.
     pub fn run(self) -> CombatResult {
         self.run_with_summary().0
@@ -441,7 +467,10 @@ impl CombatEngine {
                 } else {
                     item.soc_timer = None;
                     if item.active && item.has_start_of_combat {
-                        soc_execution_count(item.slot_kind == SlotKind::Night)
+                        // The Night Slot does not double Nightquill's own passes.
+                        let doubled =
+                            item.slot_kind == SlotKind::Night && item.slug != "nightquill";
+                        soc_execution_count(doubled)
                     } else {
                         0
                     }
@@ -1166,10 +1195,9 @@ impl CombatEngine {
             self.deal_bleed_damage(owner, target_side, source, bleed);
         }
         self.gain_shield(phase, owner, source, outcome.shield);
-        if payload.intrinsic_lifesteal || payload.lifesteal > 0.0 {
-            for _ in 0..outcome.extra_lifesteals {
-                self.apply_lifesteal(phase, owner, source, outcome.lifesteal_damage);
-            }
+        // These do not depend on the Lifesteal of the item itself.
+        for _ in 0..outcome.extra_lifesteals {
+            self.apply_lifesteal(phase, owner, source, outcome.lifesteal_damage);
         }
         for &kind in outcome.repeated_debuffs {
             let items = &self.state.tower(owner).items;

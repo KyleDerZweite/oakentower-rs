@@ -713,11 +713,12 @@ fn wild_magic_halves_cooldown_twice() {
         essences: Vec::new(),
     };
     let pools = Arc::new(TransformPools::new(&pools, &catalog).unwrap());
-    for (speedup, on, share) in [
-        (2, true, 4.0),
-        (2, false, 2.0),
-        (1, true, 1.0),
-        (1, false, 1.0),
+    // Frames of the running timer, then the cooldown of every later cast.
+    for (speedup, on, timer, cooldown) in [
+        (2, true, 34.0, 2.3),
+        (2, false, 69.0, 2.3 / 2.0),
+        (1, true, 138.0, 2.3),
+        (1, false, 138.0, 2.3),
     ] {
         let board = vec![
             item(("wild_magic", 0, 0, 2.9), &[]),
@@ -727,7 +728,8 @@ fn wild_magic_halves_cooldown_twice() {
         let mut engine = engine.with_transform_pools(Arc::clone(&pools));
         engine.step_tick(1);
         let goblet = at(&engine, Side::Player, 1);
-        assert_eq!(goblet.active_cooldown, 2.3 / share, "{speedup}x");
+        assert_eq!(goblet.cooldown_timer, Some(timer), "{speedup}x");
+        assert_eq!(goblet.active_cooldown, cooldown, "{speedup}x");
         assert_eq!(goblet.base_cooldown, 2.3);
     }
 }

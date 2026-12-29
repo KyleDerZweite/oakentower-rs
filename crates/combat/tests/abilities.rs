@@ -5,8 +5,8 @@ use oakentower_combat::effects::{AbilitySupport, NeededInput, ability_support};
 use oakentower_combat::mechanics::projectile::ProjectileMotion;
 use oakentower_combat::{CombatEngine, CombatItem, SetupError, SimConfig};
 use oakentower_records::{
-    BoardSnapshot, EncounterChoice, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot,
-    Side, SlotSnapshot,
+    BoardSnapshot, EncounterChoice, EventKind, EventPhase, InitialState, ItemSnapshot, Observed,
+    PrngSnapshot, Side, SlotSnapshot,
 };
 
 /// `(slug, types, pack, rarity)` of the items on the test boards.
@@ -166,7 +166,21 @@ fn fight_from(
     perks: &[&str],
     change: impl Fn(&mut InitialState),
 ) -> CombatEngine {
-    let mut initial = InitialState {
+    let mut initial = fight_initial(items);
+    initial.player.encounters = Observed::Observed(
+        perks
+            .iter()
+            .map(|&perk| EncounterChoice::new(perk))
+            .collect(),
+    );
+    initial.opponent = board(enemies);
+    change(&mut initial);
+    CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap()
+}
+
+/// `items` at 1x speed against an empty board.
+fn fight_initial(items: Vec<ItemSnapshot>) -> InitialState {
+    InitialState {
         room_speed: 60,
         speedup: 1,
         day: Observed::Observed(1),
@@ -177,19 +191,9 @@ fn fight_from(
             saved_seed: Observed::Observed(3),
             ..PrngSnapshot::default()
         },
-        player: BoardSnapshot {
-            encounters: Observed::Observed(
-                perks
-                    .iter()
-                    .map(|&perk| EncounterChoice::new(perk))
-                    .collect(),
-            ),
-            ..board(items)
-        },
-        opponent: board(enemies),
-    };
-    change(&mut initial);
-    CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap()
+        player: board(items),
+        opponent: board(vec![]),
+    }
 }
 
 fn fight(items: Vec<ItemSnapshot>) -> CombatEngine {
@@ -2044,4 +2048,77 @@ fn a_cooldown_that_restarts_with_dream_catcher_can_be_shorter_than_the_minimum()
     let end = run(engine, 60);
     assert_eq!(at(&end, 0).cooldown_timer, Some(54.0));
     assert_eq!(at(&end, 0).base_cooldown, 1.0);
+}
+
+/// Amounts of all Lifesteal heals until `ticks`, with Lifesteal from the real catalog.
+fn lifesteal_heals(items: &[ItemSnapshot], ticks: u32) -> Vec<f64> {
+    let initial = fight_initial(items.to_vec());
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut engine =
+        CombatEngine::from_initial(&initial, Some(&catalog), SimConfig::default()).unwrap();
+    engine.config.max_ticks = ticks;
+    let events = engine.run().events.into_iter();
+    events
+        .filter_map(|event| match event.kind {
+            EventKind::Heal { amount, .. } => amount.into_option(),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn an_observed_lifesteal_wins_over_the_catalog() {
+    let blade = |stats: &[(&str, f64)]| {
+        let mut all = vec![("damage", 100.0), ("crit", 100.0)];
+        all.extend(stats);
+        lifesteal_heals(&[item("sanguine_blade", 1, 3, 1.0, &all)], 61).len()
+    };
+    // The five extra ones do not need Lifesteal on the item, the normal hit does.
+    assert_eq!(blade(&[("lifesteal", 0.0)]), 5);
+    assert_eq!(blade(&[("lifesteal", 1.0)]), 6);
+    assert_eq!(blade(&[]), 6);
+
+    let amulet = |stats: &[(&str, f64)]| {
+        let mut all = vec![("damage", 100.0)];
+        all.extend(stats);
+        lifesteal_heals(&[item("crimson_amulet", 1, 0, 1.0, &all)], 110).len()
+    };
+    assert_eq!(amulet(&[("lifesteal", 0.0)]), 0);
+    assert_eq!(amulet(&[("lifesteal", 1.0)]), 1);
+    assert_eq!(amulet(&[]), 1);
+}
+
+#[test]
+fn endless_casts_start_on_tick_2() {
+    // Star 3 hammers never stop, at 1x after every 6 ticks and at 2x after every 3.
+    for (speedup, expected) in [(1, [2, 8, 14, 20]), (2, [2, 5, 8, 11])] {
+        let hammer = item("astral_hammer", 1, 3, 5.0, &[("damage", 1.0)]);
+        let mut initial = fight_initial(vec![hammer]);
+        initial.speedup = speedup;
+        let mut engine =
+            CombatEngine::from_initial(&initial, Some(&catalog()), SimConfig::default()).unwrap();
+        engine.config.max_ticks = 21;
+        let ticks: Vec<u32> = engine
+            .run()
+            .events
+            .iter()
+            .filter(|event| event.phase != EventPhase::StartOfCombat)
+            .filter(|event| matches!(event.kind, EventKind::Trigger { .. }))
+            .map(|event| event.tick)
+            .take(4)
+            .collect();
+        assert_eq!(ticks, expected, "{speedup}x");
+    }
+}
+
+#[test]
+fn the_catalog_gives_every_star_of_a_lifesteal_item_lifesteal() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    for (slug, def) in catalog.iter() {
+        let expected = f64::from(u8::from(def.intrinsic_lifesteal));
+        for stats in &def.star_stats {
+            assert_eq!(stats.lifesteal, expected, "{slug}");
+        }
+    }
+    assert!(catalog.get("crimson_amulet").unwrap().intrinsic_lifesteal);
 }

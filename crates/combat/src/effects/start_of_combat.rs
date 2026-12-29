@@ -138,7 +138,7 @@ pub fn apply_start_of_combat_effect(
         "a_thousand_cuts" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             it.base_damage += 10.0;
-            it.cast_queue.queue_endless(clock, in_combat);
+            it.cast_queue.queue_endless(in_combat);
         }
         "astral_hammer" => {
             let maces = count_items(state, owner, |it| it.has_tag("Mace"));
@@ -157,7 +157,7 @@ pub fn apply_start_of_combat_effect(
                 2 => it.base_damage += 3.0 * f64::from(maces),
                 3.. => {
                     it.base_damage += 50.0;
-                    it.cast_queue.queue_endless(clock, in_combat);
+                    it.cast_queue.queue_endless(in_combat);
                 }
                 _ => {}
             }
@@ -411,7 +411,7 @@ pub fn apply_start_of_combat_effect(
             });
             let it = &mut state.tower_mut(owner).items[source_idx];
             if star >= 3 {
-                it.cast_queue.queue_endless(clock, in_combat);
+                it.cast_queue.queue_endless(in_combat);
             } else {
                 it.multicast_bonus = it
                     .multicast_bonus
@@ -503,7 +503,7 @@ pub fn apply_start_of_combat_effect(
             if armed {
                 let it = &mut state.tower_mut(owner).items[source_idx];
                 if star >= 3 {
-                    it.cast_queue.queue_endless(clock, in_combat);
+                    it.cast_queue.queue_endless(in_combat);
                 } else {
                     it.multicast_bonus = it
                         .multicast_bonus

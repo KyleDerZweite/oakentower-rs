@@ -1,14 +1,19 @@
 //! Wild Magic on synthetic boards. Expected values follow the rules in issue #24, which no
-//! recorded fight has confirmed yet.
+//! recorded fight has confirmed yet, except for the cooldown at 2x speed.
 
 use std::sync::Arc;
 
 use oakentower_catalog::{RunPools, TypedItemCatalog};
+use oakentower_combat::accuracy::{Reproduction, reproduce, seeded_outcome};
 use oakentower_combat::effects::TransformPools;
-use oakentower_combat::{CombatEngine, CombatItem, GameQuirk, QuirkSet, SimConfig};
+use oakentower_combat::{
+    CombatEngine, CombatItem, CombatReplaySimulator, GameQuirk, QuirkSet, SimConfig,
+    observation_to_fight_record,
+};
 use oakentower_model::{ProductRef, Rotation};
 use oakentower_records::{
-    BoardSnapshot, EventKind, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
+    BoardSnapshot, EventKind, FightObservation, InitialState, ItemSnapshot, Observed, PrngSnapshot,
+    ReplaySimulator, SlotSnapshot,
 };
 
 /// Bone Club before the fight, with stats that must not survive.
@@ -206,23 +211,24 @@ fn its_own_start_of_combat_runs_one_tick_later() {
 }
 
 #[test]
-fn at_2x_speed_the_new_cooldown_is_halved_twice() {
+fn at_2x_speed_only_the_first_cooldown_is_halved_twice() {
     let cooldown = |speedup, quirks| {
         let mut setup = Setup::new(0, "goblet");
         (setup.speedup, setup.quirks) = (speedup, quirks);
         let engine = setup.after(1);
         let item = at(&engine, 1);
-        let casts = setup.triggers("goblet", 200);
-        (item.active_cooldown, item.cooldown_timer, casts[0])
+        let casts = setup.triggers("goblet", 320);
+        let gap = casts[1] - casts[0];
+        (item.active_cooldown, item.cooldown_timer, casts[0], gap)
     };
     let all = QuirkSet::default();
     let fixed = all.without(GameQuirk::WildMagicHalvesCooldownTwice);
     // Goblet has 2.3 s, which is 138 frames. In a recording, an item created on tick 1 also starts
     // to count down on tick 2.
-    assert_eq!(cooldown(1, all), (2.3, Some(138.0), 139));
+    assert_eq!(cooldown(1, all), (2.3, Some(138.0), 139, 138));
     assert_eq!(cooldown(1, fixed), cooldown(1, all));
-    assert_eq!(cooldown(2, all), (2.3 / 4.0, Some(34.0), 35));
-    assert_eq!(cooldown(2, fixed), (2.3 / 2.0, Some(69.0), 70));
+    assert_eq!(cooldown(2, all), (2.3, Some(34.0), 35, 138));
+    assert_eq!(cooldown(2, fixed), (2.3 / 2.0, Some(69.0), 70, 69));
 
     // Other items keep their speed.
     let mut setup = Setup::new(0, "goblet");
@@ -275,4 +281,79 @@ fn nothing_changes_without_pools_or_a_target() {
     let engine = alone.after(1);
     assert_eq!(at(&engine, 0).slug, "bone_club");
     assert_eq!(engine.state.rng.snapshot(), random);
+}
+
+/// Wild Magic faces Bone Club in a recorded fight with these packs.
+fn observation(packs: serde_json::Value) -> FightObservation {
+    let json = serde_json::json!({
+        "schema_version": 1,
+        "meta": {"game_version": "v0.6.5.6", "source": "manual", "packs": packs},
+        "winner": "player",
+        "player": {"start_hp": 100_000, "end_hp": 100_000, "slots": [
+            {"slot_index": 0, "item": {"slug": "wild_magic", "tier": 1}},
+            {"slot_index": 1, "item": {"slug": "bone_club", "tier": 1}},
+        ]},
+        "opponent": {"start_hp": 500, "end_hp": 0, "slots": []},
+    });
+    FightObservation::from_json_str(&json.to_string()).unwrap()
+}
+
+#[test]
+fn recorded_packs_let_a_replay_transform_the_faced_item() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let config = SimConfig::default();
+    let slug = |packs| {
+        let mut initial = observation(packs).to_fight_record().unwrap().initial;
+        initial.prng.saved_seed = Observed::Observed(3);
+        let mut engine = CombatEngine::from_recorded(&initial, Some(&catalog), config).unwrap();
+        let has_pools = engine.state.transform_pools.is_some();
+        engine.step_tick(1);
+        (has_pools, at(&engine, 1).slug.clone())
+    };
+    let (has_pools, new) = slug(serde_json::json!(["dark", "moon"]));
+    assert!(has_pools);
+    assert_ne!(new, "bone_club");
+    for packs in [serde_json::json!(null), serde_json::json!([])] {
+        assert_eq!(slug(packs), (false, "bone_club".to_owned()));
+    }
+
+    let unknown = observation(serde_json::json!(["no_such_pack"]));
+    let error = reproduce(&unknown, &catalog, config).err().unwrap();
+    assert!(error.contains("no_such_pack"), "{error}");
+}
+
+#[test]
+fn replay_seeds_and_accuracy_use_the_recorded_packs() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let config = SimConfig::default();
+    let packs = || serde_json::json!(["dark", "moon"]);
+    let initial = |packs| {
+        let record = observation_to_fight_record(&observation(packs), Some(&catalog)).unwrap();
+        let mut initial = record.initial;
+        initial.prng.saved_seed = Observed::Observed(3);
+        initial
+    };
+    let (with, without) = (initial(packs()), initial(serde_json::Value::Null));
+    let expected = CombatEngine::from_recorded(&with, Some(&catalog), config).unwrap();
+    let expected = expected.run().outcome;
+
+    let mut simulator = CombatReplaySimulator::with_catalog(&catalog, config);
+    assert_eq!(simulator.simulate(&with).unwrap().outcome, expected);
+    assert_ne!(simulator.simulate(&without).unwrap().outcome, expected);
+
+    let seeded = seeded_outcome(&mut with.clone(), &catalog, config, 3).unwrap();
+    assert_eq!(seeded.final_tick, expected.final_tick);
+    let ticks = f64::from(expected.final_tick.unwrap_or(0));
+
+    // Without the packs, no seed ends like the fight with the new item.
+    let mut recorded = observation(packs());
+    recorded.duration_sec = Some(ticks / 60.0);
+    recorded.opponent.end_hp = expected.opponent_hp.unwrap_or(0.0);
+    let result = |observation: &FightObservation| {
+        let result = reproduce(observation, &catalog, config).unwrap();
+        matches!(result.outcome, Reproduction::Exact { .. })
+    };
+    assert!(result(&recorded));
+    recorded.meta.packs = None;
+    assert!(!result(&recorded));
 }

@@ -38,7 +38,7 @@ const RULES: &[RuleInfo] = &[
     assumed("the extra bolts of an Artillery Slot"),
     assumed("random Types come from the packs of the run first"),
     assumed("rounding of the cooldown that Fairy Orb takes off"),
-    assumed("the items Wild Magic creates, their first tick and their double speed at 2x"),
+    assumed("the items Wild Magic creates and their first tick"),
     assumed("copies of an item on both towers act from the lowest ID to the highest"),
 ];
 
