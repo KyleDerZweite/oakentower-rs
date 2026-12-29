@@ -75,6 +75,7 @@ fn build(
         },
         player: board(items),
         opponent: board(enemies),
+        particle_carry: Observed::Unavailable,
     };
     let config = SimConfig {
         record_events,

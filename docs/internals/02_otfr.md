@@ -9,7 +9,7 @@ and the `fight` module (`FightRecord`, codec, validator, diffing, and fallible
 You can verify a capture with the `oaken-rs` CLI:
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
+cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--strict] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
 ```
 
 Raw binary `.otfr` captures are used for internal validation and are not
@@ -57,7 +57,7 @@ in doubt.
 
 | Part | Fields |
 | --- | --- |
-| Fight | `room_speed`, `speedup`, `day`, `encounter_kind`, `packs`, `prng`, `frame_times` |
+| Fight | `room_speed`, `speedup`, `day`, `encounter_kind`, `packs`, `prng`, `frame_times`, `particle_carry` |
 | Tower | `hp`, `max_hp`, `shield`, `level`, `shock_damage`, `encounters` |
 | Slot | `index`, `slot_kind`, `stat`, `position` |
 | Item | `slug`, `slot_index`, `tier`, `cooldown`, `base_cooldown`, `damage`, `crit_percent`, `position`, `rotation`, `granted_tags`, `stats`, `extra_tags` |
@@ -66,8 +66,14 @@ in doubt.
 - `prng` is the random state the first combat tick starts with.
 - `frame_times` holds the frame rate (`fps`) and the time since the previous
   frame (`delta_time_us`) per tick, as the game used them. The time only turns
-  spinning projectiles. No recorded flight depends on the measured frame rate,
-  only on `room_speed`.
+  spinning projectiles and creates background dust. No recorded flight depends
+  on the measured frame rate, only on `room_speed`.
+- `particle_carry` is the fraction of the next dust particle that the background
+  had collected before tick 1, from 0 to below 1. The background creates 80
+  particles per second of real time, and each one uses random numbers. Only a
+  [strict replay](../user/00_cli.md#repeat-the-random-draws) uses it. It is the last value of the
+  initial state and is left out if unknown, so older files stay valid. Older versions of
+  the simulator reject files that contain this field.
 - `packs` lists the item packs of the run. Items that give random Types, such as
   Fairy Orb, choose from these packs first. Without the list, all Types are
   equally likely. A recorded choice has not confirmed this yet.
@@ -120,6 +126,7 @@ For missing values the simulator uses:
 | `level` | None. Moon Knife gains no damage at star 3 |
 | `shock_damage` | 20, or 25 with Electric from day 3 onward |
 | `encounters`, `granted_tags` | None |
+| `particle_carry` | None. A strict replay estimates it from the random states of all ticks |
 | A tick in `frame_times` | The configured timing, by default a steady 60 FPS |
 
 ## Ticks and events

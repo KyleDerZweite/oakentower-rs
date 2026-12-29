@@ -197,6 +197,9 @@ pub struct InitialState {
     pub frame_times: Vec<FrameTime>,
     pub player: BoardSnapshot,
     pub opponent: BoardSnapshot,
+    /// Fraction of the next ambient particle that the background effect of the fight had
+    /// collected before the first tick, from 0 to below 1. Only the visual random draws need it.
+    pub particle_carry: Observed<f64>,
 }
 
 impl InitialState {
@@ -216,6 +219,10 @@ impl BinaryEncode for InitialState {
         writer.write_vec(&self.frame_times)?;
         self.player.encode(writer)?;
         self.opponent.encode(writer)?;
+        // Last and only if known, so files from before this field stay valid and unchanged.
+        if self.particle_carry.is_observed() {
+            self.particle_carry.encode(writer)?;
+        }
         Ok(())
     }
 }
@@ -232,6 +239,11 @@ impl BinaryDecode for InitialState {
             frame_times: reader.read_vec()?,
             player: BoardSnapshot::decode(reader)?,
             opponent: BoardSnapshot::decode(reader)?,
+            particle_carry: if reader.is_eof() {
+                Observed::Unavailable
+            } else {
+                Observed::decode(reader)?
+            },
         })
     }
 }

@@ -132,6 +132,7 @@ impl Run {
             frame_times: Vec::new(),
             player: self.board(),
             opponent: opponent.clone(),
+            particle_carry: Observed::Unavailable,
         }
     }
 

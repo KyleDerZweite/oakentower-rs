@@ -156,6 +156,7 @@ pub(crate) mod tests {
                 },
                 player: sample_board(100.0, 1001, "iron_sword"),
                 opponent: sample_board(90.0, 2001, "rusty_dagger"),
+                particle_carry: Observed::Unavailable,
             },
             events: Observed::Observed(vec![
                 CombatEvent {
@@ -480,6 +481,29 @@ pub(crate) mod tests {
         let from_file: FightRecord = read_from_path(&tmp_path).expect("read from path");
         let _ = std::fs::remove_file(&tmp_path);
         assert_eq!(from_file, record);
+    }
+
+    #[test]
+    fn particle_carry_is_optional_and_leaves_older_files_unchanged() {
+        let mut fight = sample_fight();
+        let without = encode(&fight).unwrap();
+        assert_eq!(
+            decode::<FightRecord>(&without).unwrap().initial,
+            fight.initial
+        );
+
+        fight.initial.particle_carry = Observed::Observed(0.25);
+        let with = encode(&fight).unwrap();
+        // One tag byte and an f64.
+        assert_eq!(with.len(), without.len() + 9);
+        let decoded: FightRecord = decode(&with).unwrap();
+        assert_eq!(decoded.initial.particle_carry, Observed::Observed(0.25));
+
+        for carry in [-0.1, 1.0, f64::NAN] {
+            fight.initial.particle_carry = Observed::Observed(carry);
+            let issues = validate_fight(&fight).unwrap_err();
+            assert_eq!(issues[0].field, "initial.particle_carry");
+        }
     }
 
     #[test]

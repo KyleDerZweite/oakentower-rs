@@ -79,6 +79,7 @@ fn initial(items: Vec<ItemSnapshot>, night_slot: Option<u16>) -> InitialState {
         },
         player: tower(slots, items),
         opponent: tower(vec![], vec![]),
+        particle_carry: Observed::Unavailable,
     }
 }
 
