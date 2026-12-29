@@ -61,7 +61,7 @@ crates under `crates/`.
 - [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
   directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
-  `oaken-rs check-run <run.otrr>`, `oaken-rs bundle <out.json>`,
+  `oaken-rs check-run <run.otrr> [--fights-dir <dir>] [--report]`, `oaken-rs bundle <out.json>`,
   `oaken-rs rules <out.json>`, and `oaken-rs --list-quirks`.
 
 ## Simulation boundaries

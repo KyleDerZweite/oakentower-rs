@@ -96,13 +96,30 @@ without one. To add or remove a quirk, see [Game quirks](../internals/04_quirks.
 ## Check a run record
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr>
+cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> [--fights-dir <dir>] [--report]
 # OK run.otrr (game_version=<version>, days=2, steps=24, fights=2, result=Abandoned)
 ```
 
 Reads a binary [`.otrr` run record](../internals/07_otrr.md), checks it for
 contradictions and prints a summary of its contents. An invalid file prints one line
 per problem and exits with an error. The command does not simulate the run.
+
+- `--fights-dir <dir>`: Compare the linked fights with the files `<fight_id>.otfr` in
+  this folder. The fight after the run can also be in its subfolder `the_oak`. Prints
+  the number of links per [status](../internals/07_otrr.md#fights) and one line for every
+  link that does not match. Exits with an error if a fight is missing or mismatched,
+  but not if a link is unavailable, e.g. because the file is damaged.
+- `--report`: Print [how complete the recording is](../internals/07_otrr.md#completeness),
+  what was observed on each day, the gaps by reason, and changes that the recorded
+  actions do not explain. The report does not affect the exit code.
+
+```sh
+cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> --fights-dir <dir> --report
+# OK run.otrr (game_version=<version>, days=2, steps=25, fights=2, result=Abandoned)
+# REPORT complete=false cohort=standard gaps=1 transitions=0
+# ...
+# FIGHTS matched=2 missing=0 mismatched=0 unavailable=0
+```
 
 ## Write the catalog into one file
 

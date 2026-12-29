@@ -8,8 +8,9 @@ use crate::fight::FinalState;
 use crate::observed::Observed;
 use crate::provenance::validate_header;
 use crate::run::record::{
-    ChoiceValue, FightReference, FreezeTarget, ItemChange, ItemLocation, ProgressSnapshot,
-    RunAction, RunItem, RunItemKind, RunRecord, RunState, ShopOffer, ShopSnapshot, UseTarget,
+    ChoiceValue, DecisionTrace, FightReference, FreezeTarget, ItemChange, ItemLocation,
+    ProgressSnapshot, RunAction, RunItem, RunItemKind, RunObjective, RunRecord, RunState,
+    ShopOffer, ShopSnapshot, UseTarget,
 };
 
 /// Validates structural and domain invariants of a [`RunRecord`].
@@ -29,6 +30,11 @@ pub fn validate_run(record: &RunRecord) -> Result<(), Vec<Issue>> {
     }
     validate_prng("start.prng", &start.prng, &mut issues);
     validate_state("start.state", &start.state, &mut issues);
+    if let Observed::Observed(objectives) = &start.objectives {
+        for (idx, objective) in objectives.iter().enumerate() {
+            validate_objective(&format!("start.objectives[{idx}]"), objective, &mut issues);
+        }
+    }
 
     let mut fight_ids = HashSet::new();
     let mut prev_day = 0;
@@ -74,6 +80,9 @@ pub fn validate_run(record: &RunRecord) -> Result<(), Vec<Issue>> {
                 }
             }
             validate_progress(&format!("{step_prefix}.after"), &step.after, &mut issues);
+            if let Observed::Observed(decision) = &step.decision {
+                validate_decision(&format!("{step_prefix}.decision"), decision, &mut issues);
+            }
         }
     }
 
@@ -86,6 +95,15 @@ pub fn validate_run(record: &RunRecord) -> Result<(), Vec<Issue>> {
         ));
     }
     validate_state("outcome.state", &record.outcome.state, &mut issues);
+    if let Observed::Observed(fight) = &record.outcome.post_run_fight {
+        validate_fight_ref("outcome.post_run_fight", fight, &mut issues);
+        if fight_ids.contains(fight.fight_id.as_str()) {
+            issues.push(Issue::new(
+                "outcome.post_run_fight.fight_id",
+                format!("duplicate fight ID {:?}", fight.fight_id),
+            ));
+        }
+    }
 
     if issues.is_empty() {
         Ok(())
@@ -98,6 +116,8 @@ pub fn validate_run(record: &RunRecord) -> Result<(), Vec<Issue>> {
 #[derive(Default)]
 struct OpenShop<'a> {
     offers: HashMap<u16, &'a ShopOffer>,
+    /// Indices bought since the shop was shown, including offers that were not observed.
+    purchased: HashSet<u16>,
     /// Whether an index that is not in `offers` is known to be empty.
     complete: bool,
 }
@@ -110,6 +130,7 @@ impl<'a> OpenShop<'a> {
                 .iter()
                 .map(|offer| (offer.index, offer))
                 .collect(),
+            purchased: HashSet::new(),
             complete: shop.complete,
         }
     }
@@ -123,6 +144,8 @@ impl<'a> OpenShop<'a> {
                     Observed::Unavailable => Self::default(),
                 };
             }
+            // A reroll may have been missed.
+            RunAction::Gap { .. } => *self = Self::default(),
             RunAction::Freeze {
                 target: FreezeTarget::Offer { index },
                 ..
@@ -134,22 +157,36 @@ impl<'a> OpenShop<'a> {
             | RunAction::Choose {
                 target: Observed::Observed(UseTarget::Offer { index }),
                 ..
-            } if self.complete && !self.offers.contains_key(index) => {
-                issues.push(missing_offer(format!("{prefix}.target.index"), *index));
+            } => {
+                let field = format!("{prefix}.target.index");
+                if self.purchased.contains(index) {
+                    issues.push(purchased_offer(field, *index));
+                } else if self.complete && !self.offers.contains_key(index) {
+                    issues.push(missing_offer(field, *index));
+                }
             }
             RunAction::Buy {
                 offer: Observed::Observed(index),
                 item,
                 price,
                 ..
-            } => match self.offers.remove(index) {
-                Some(offer) => check_purchase(prefix, offer, item, *price, issues),
-                None if self.complete => {
-                    issues.push(missing_offer(format!("{prefix}.offer"), *index));
+            } => {
+                let field = format!("{prefix}.offer");
+                if self.purchased.contains(index) {
+                    issues.push(purchased_offer(field, *index));
+                    return;
                 }
-                // A second purchase of the same index is only noticed in a complete shop.
-                None => {}
-            },
+                match self.offers.remove(index) {
+                    Some(offer) => check_purchase(prefix, offer, item, *price, issues),
+                    None if self.complete => {
+                        issues.push(missing_offer(field, *index));
+                        return;
+                    }
+                    // The offer may have been missed.
+                    None => {}
+                }
+                self.purchased.insert(*index);
+            }
             _ => {}
         }
     }
@@ -192,6 +229,39 @@ fn check_purchase(
 
 fn missing_offer(field: String, index: u16) -> Issue {
     Issue::new(field, format!("the current shop has no offer {index}"))
+}
+
+fn purchased_offer(field: String, index: u16) -> Issue {
+    Issue::new(
+        field,
+        format!("offer {index} was already purchased in this shop"),
+    )
+}
+
+fn validate_objective(prefix: &str, objective: &RunObjective, issues: &mut Vec<Issue>) {
+    check_slug(format!("{prefix}.kind"), &objective.kind, issues);
+    check_slug(format!("{prefix}.slug"), &objective.slug, issues);
+    if let Observed::Observed(tier) = objective.target_tier {
+        check_item_tier(format!("{prefix}.target_tier"), tier, issues);
+    }
+}
+
+fn validate_decision(prefix: &str, decision: &DecisionTrace, issues: &mut Vec<Issue>) {
+    check_slug(format!("{prefix}.context"), &decision.context, issues);
+    check_not_negative(
+        format!("{prefix}.budget_gold"),
+        decision.budget_gold,
+        issues,
+    );
+    for (idx, candidate) in decision.candidates.iter().enumerate() {
+        let prefix = format!("{prefix}.candidates[{idx}]");
+        check_slug(format!("{prefix}.kind"), &candidate.kind, issues);
+        if let Observed::Observed(tier) = candidate.tier {
+            check_item_tier(format!("{prefix}.tier"), tier, issues);
+        }
+        check_not_negative(format!("{prefix}.price"), candidate.price, issues);
+        check_observed_finite(format!("{prefix}.score"), candidate.score, issues);
+    }
 }
 
 fn validate_action(prefix: &str, action: &RunAction, issues: &mut Vec<Issue>) {
@@ -241,8 +311,13 @@ fn validate_action(prefix: &str, action: &RunAction, issues: &mut Vec<Issue>) {
                     ));
                 }
                 let mut seen = HashSet::new();
-                for (idx, id) in sources.iter().enumerate() {
-                    if !seen.insert(id) {
+                for (idx, &id) in sources.iter().enumerate() {
+                    if id == 0 {
+                        issues.push(Issue::new(
+                            format!("{prefix}.sources[{idx}]"),
+                            "instance ID must not be 0",
+                        ));
+                    } else if !seen.insert(id) {
                         issues.push(Issue::new(
                             format!("{prefix}.sources[{idx}]"),
                             format!("duplicate instance ID {id}"),
@@ -251,6 +326,13 @@ fn validate_action(prefix: &str, action: &RunAction, issues: &mut Vec<Issue>) {
                 }
             }
             validate_item(&format!("{prefix}.result"), result, issues);
+            // The result may have a new instance ID, so it does not need to be one of the sources.
+            if result.instance_id == Observed::Observed(0) {
+                issues.push(Issue::new(
+                    format!("{prefix}.result.instance_id"),
+                    "instance ID must not be 0",
+                ));
+            }
             check_observed_location(&format!("{prefix}.to"), *to, issues);
         }
         RunAction::Use { item, target } => {
@@ -289,6 +371,7 @@ fn validate_action(prefix: &str, action: &RunAction, issues: &mut Vec<Issue>) {
             check_slug(format!("{prefix}.name"), name, issues);
             check_observed_finite(format!("{prefix}.value"), *value, issues);
         }
+        RunAction::Gap { reason, .. } => check_slug(format!("{prefix}.reason"), reason, issues),
     }
 }
 
@@ -410,7 +493,7 @@ fn validate_item(prefix: &str, item: &RunItem, issues: &mut Vec<Issue>) {
     if item.kind == RunItemKind::Item
         && let Observed::Observed(tier) = item.tier
     {
-        check_item_tier(prefix, tier, issues);
+        check_item_tier(format!("{prefix}.tier"), tier, issues);
     }
     if let Observed::Observed(stats) = &item.stats {
         check_tags(&format!("{prefix}.stats"), stats, issues);
@@ -418,10 +501,10 @@ fn validate_item(prefix: &str, item: &RunItem, issues: &mut Vec<Issue>) {
 }
 
 /// Items have at most 3 stars. The merge level of a chest has no such limit.
-fn check_item_tier(prefix: &str, tier: u8, issues: &mut Vec<Issue>) {
+fn check_item_tier(field: String, tier: u8, issues: &mut Vec<Issue>) {
     if !(1..=4).contains(&tier) {
         issues.push(Issue::new(
-            format!("{prefix}.tier"),
+            field,
             format!("tier must be 1 (no stars) to 4 (3 stars), found {tier}"),
         ));
     }

@@ -1,3 +1,5 @@
+use std::path::{Path, PathBuf};
+
 use oakentower_model::Rotation;
 
 use super::*;
@@ -74,6 +76,43 @@ fn progress(gold: f64, lives: u16, trophies: u16) -> ProgressSnapshot {
             key: "candy_level".to_owned(),
             value: 2.0,
         }]),
+    }
+}
+
+fn gap(reason: &str) -> RunAction {
+    RunAction::Gap {
+        reason: reason.to_owned(),
+        details: "no confirmation".to_owned(),
+    }
+}
+
+fn sample_decision() -> DecisionTrace {
+    DecisionTrace {
+        context: "shop".to_owned(),
+        chosen: "buy iron_sword".to_owned(),
+        reason: "objective".to_owned(),
+        budget_gold: seen(15.0),
+        constraints: vec!["objective_max_tier:iron_sword:3".to_owned()],
+        candidates: vec![
+            DecisionCandidate {
+                kind: "buy_offer".to_owned(),
+                slug: "iron_sword".to_owned(),
+                tier: seen(1),
+                offer_index: seen(0),
+                price: seen(5.0),
+                score: seen(-1.5),
+                owned_board_copies: seen(1),
+                owned_bench_copies: seen(0),
+                selected: true,
+                rejection_reason: Observed::Unavailable,
+            },
+            DecisionCandidate {
+                kind: "reroll".to_owned(),
+                rejection_reason: seen("lower_score".to_owned()),
+                ..DecisionCandidate::default()
+            },
+        ],
+        retries: seen(1),
     }
 }
 
@@ -247,6 +286,7 @@ fn sample_run() -> RunRecord {
                 ..FightReference::default()
             },
         },
+        gap("lost_input"),
     ];
 
     // Only the first step of a day is fully observed. That keeps the record small.
@@ -274,6 +314,8 @@ fn sample_run() -> RunRecord {
                 },
             ]),
             after: progress(10.0, 5, 1),
+            timestamp_ms: seen(1_760_000_001_000),
+            decision: seen(sample_decision()),
             ..steps[0].clone()
         };
         steps
@@ -298,6 +340,17 @@ fn sample_run() -> RunRecord {
                 progress: progress(15.0, 5, 0),
                 ..RunState::default()
             },
+            started_at_ms: seen(1_760_000_000_000),
+            custom_opponents: seen(true),
+            cohort: seen("objective_capture".to_owned()),
+            recorder_revision: seen("abc1234".to_owned()),
+            objectives: seen(vec![RunObjective {
+                kind: "item_tier".to_owned(),
+                slug: "iron_sword".to_owned(),
+                target_tier: seen(3),
+                exact_tier: seen(true),
+            }]),
+            attached_mid_run: seen(false),
         },
         days: vec![
             RunDay {
@@ -333,6 +386,13 @@ fn sample_run() -> RunRecord {
             result: seen(RunResult::Abandoned),
             final_day: seen(2),
             state: RunState::default(),
+            ended_at_ms: seen(1_760_000_900_000),
+            incomplete_reason: seen("abandoned_before_end".to_owned()),
+            post_run_fight: seen(FightReference {
+                fight_id: "oak-001".to_owned(),
+                otfr_crc32: seen(7),
+                ..FightReference::default()
+            }),
         },
     }
 }
@@ -376,7 +436,7 @@ fn round_trip_covers_every_action() {
         .collect();
     tags.sort_unstable();
     tags.dedup();
-    assert_eq!(tags, (0..=15).collect::<Vec<u8>>());
+    assert_eq!(tags, (0..=16).collect::<Vec<u8>>());
 
     let path = std::env::temp_dir().join(format!(
         "oakentower_records_test_{}.otrr",
@@ -421,15 +481,14 @@ fn rejects_other_formats_and_damaged_files() {
         Err(WireError::InvalidMagic { .. })
     ));
 
-    let mut newer = run.clone();
-    newer[4] = 2;
-    assert!(matches!(
-        decode::<RunRecord>(&newer),
-        Err(WireError::UnsupportedVersion {
-            found: 2,
-            supported: 1
-        })
-    ));
+    for version in [0, 2] {
+        let mut other = run.clone();
+        other[4] = version;
+        assert!(matches!(
+            decode::<RunRecord>(&other),
+            Err(WireError::UnsupportedVersion { found, supported: 1 }) if found == u16::from(version)
+        ));
+    }
 
     for len in 0..run.len() {
         assert!(decode::<RunRecord>(&run[..len]).is_err(), "length {len}");
@@ -504,12 +563,12 @@ fn rejects_unknown_tags_and_oversized_counts() {
     let action_tag = day_count + 4 + 2 + 19 + 1 + 4 + 3;
     assert_eq!(bytes[action_tag], 13);
     let mut unknown = bytes.clone();
-    unknown[action_tag] = 16;
+    unknown[action_tag] = 17;
     assert!(matches!(
         decode::<RunRecord>(&with_valid_checksum(unknown)),
         Err(WireError::InvalidEnumTag {
             kind: "RunAction",
-            tag: 16
+            tag: 17
         })
     ));
 
@@ -811,7 +870,7 @@ fn diff_reports_the_first_divergence_with_its_location() {
 
     actual.days[1].steps.pop();
     let div = diff_runs(&expected, &actual, 0.0).expect("missing step");
-    assert_eq!(div.location, RunLocation::Step { day: 2, step: 15 });
+    assert_eq!(div.location, RunLocation::Step { day: 2, step: 16 });
     assert_eq!(div.field, "days[1].steps.len");
 
     actual.days[1].start.progress.lives = seen(4);
@@ -845,4 +904,586 @@ fn diff_reports_the_first_divergence_with_its_location() {
     let div = diff_runs(&expected, &shorter, 0.0).expect("missing day");
     assert_eq!(div.location, RunLocation::Day { day: 2 });
     assert_eq!(div.field, "days.len");
+}
+
+#[test]
+fn validation_tracks_purchases_in_partly_observed_shops() {
+    let buy = |index| RunAction::Buy {
+        offer: seen(index),
+        item: RunItem::new(RunItemKind::Item, "iron_sword"),
+        price: Observed::Unavailable,
+        to: Observed::Unavailable,
+    };
+    let partial = || ShopSnapshot {
+        offers: vec![offer(0, RunItem::new(RunItemKind::Item, "iron_sword"), 5.0)],
+        ..ShopSnapshot::default()
+    };
+    let show = || RunAction::ShowShop {
+        source: Observed::Unavailable,
+        shop: partial(),
+    };
+    let reroll = |shop| RunAction::Reroll {
+        kind: Observed::Unavailable,
+        guaranteed_lucky: Observed::Unavailable,
+        cost: Observed::Unavailable,
+        shop,
+    };
+    let with_actions = |actions: Vec<RunAction>| {
+        let mut record = sample_run();
+        record.days[0].steps = actions.into_iter().map(RunStep::new).collect();
+        record
+    };
+
+    // Index 0 was observed, index 4 was not.
+    let record = with_actions(vec![show(), buy(0), buy(4)]);
+    assert_eq!(record.validate(), Ok(()));
+    let record = with_actions(vec![show(), buy(0), buy(4), buy(4), buy(0)]);
+    let issues = validate_run(&record).expect_err("bought twice");
+    let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
+    assert_eq!(
+        issues,
+        [
+            "days[0].steps[3].action.offer: offer 4 was already purchased in this shop",
+            "days[0].steps[4].action.offer: offer 0 was already purchased in this shop",
+        ]
+    );
+
+    // Also without any observed shop.
+    let record = with_actions(vec![buy(4), buy(4)]);
+    assert_eq!(issue_fields(&record), ["days[0].steps[1].action.offer"]);
+
+    for refresh in [
+        show(),
+        reroll(seen(partial())),
+        reroll(Observed::Unavailable),
+        gap("lost_observation"),
+    ] {
+        let record = with_actions(vec![show(), buy(0), buy(4), refresh, buy(0), buy(4)]);
+        assert_eq!(record.validate(), Ok(()));
+    }
+
+    let target = seen(UseTarget::Offer { index: 4 });
+    let record = with_actions(vec![
+        show(),
+        buy(4),
+        RunAction::Freeze {
+            target: FreezeTarget::Offer { index: 4 },
+            deep: false,
+            frozen: true,
+        },
+        RunAction::Use {
+            item: RunItem::new(RunItemKind::Potion, "royal_drops"),
+            target,
+        },
+        RunAction::Choose {
+            kind: ChoiceKind::Encounter,
+            source: Observed::Unavailable,
+            source_instance_id: Observed::Unavailable,
+            options: vec![],
+            complete: false,
+            cost: Observed::Unavailable,
+            target,
+        },
+        // Not known to be empty.
+        RunAction::Freeze {
+            target: FreezeTarget::Offer { index: 5 },
+            deep: false,
+            frozen: true,
+        },
+    ]);
+    assert_eq!(
+        issue_fields(&record),
+        [
+            "days[0].steps[2].action.target.index",
+            "days[0].steps[3].action.target.index",
+            "days[0].steps[4].action.target.index",
+        ]
+    );
+}
+
+#[test]
+fn validation_covers_merges_gaps_decisions_and_objectives() {
+    let mut record = sample_run();
+    if let RunAction::Merge { result, .. } = action(&mut record, 1, 2) {
+        // The game can give the result a new ID.
+        result.instance_id = seen(99);
+    }
+    assert_eq!(record.validate(), Ok(()));
+
+    if let RunAction::Merge {
+        sources, result, ..
+    } = action(&mut record, 1, 2)
+    {
+        *sources = seen(vec![11, 0]);
+        result.instance_id = seen(0);
+    }
+    *action(&mut record, 1, 16) = gap(" ");
+    if let Observed::Observed(objectives) = &mut record.start.objectives {
+        objectives[0].target_tier = seen(5);
+        objectives.push(RunObjective::default());
+    }
+    if let Observed::Observed(decision) = &mut record.days[0].steps[0].decision {
+        decision.context.clear();
+        decision.budget_gold = seen(-1.0);
+        decision.candidates[0].tier = seen(0);
+        decision.candidates[0].price = seen(f64::INFINITY);
+        decision.candidates[0].score = seen(f64::NAN);
+        decision.candidates[1].kind.clear();
+    }
+    if let Observed::Observed(fight) = &mut record.outcome.post_run_fight {
+        fight.fight_id = "match-001".to_owned();
+        fight.outcome.player_hp = seen(f64::NAN);
+    }
+    assert_eq!(
+        issue_fields(&record),
+        [
+            "start.objectives[0].target_tier",
+            "start.objectives[1].kind",
+            "start.objectives[1].slug",
+            "days[0].steps[0].decision.context",
+            "days[0].steps[0].decision.budget_gold",
+            "days[0].steps[0].decision.candidates[0].tier",
+            "days[0].steps[0].decision.candidates[0].price",
+            "days[0].steps[0].decision.candidates[0].score",
+            "days[0].steps[0].decision.candidates[1].kind",
+            "days[1].steps[2].action.sources[1]",
+            "days[1].steps[2].action.result.instance_id",
+            "days[1].steps[16].action.reason",
+            "outcome.post_run_fight.outcome.player_hp",
+            "outcome.post_run_fight.fight_id",
+        ]
+    );
+}
+
+#[test]
+fn diff_reports_recorded_stats_that_disappear() {
+    let with_poison = |poison| {
+        let mut record = sample_run();
+        if let Observed::Observed(board) = &mut record.days[1].start.board {
+            board.items[0].stats.poison = poison;
+        }
+        record
+    };
+    let recorded = with_poison(seen(3.0));
+    let missing = with_poison(Observed::Unavailable);
+
+    let div = diff_runs(&recorded, &missing, 0.0).expect("missing stat");
+    assert_eq!(div.location, RunLocation::Day { day: 2 });
+    assert_eq!(div.field, "days[1].start.board.items[0].stats.poison");
+    assert_eq!((&*div.expected, &*div.actual), ("3.0", "Unavailable"));
+    assert_eq!(diff_runs(&missing, &recorded, 0.0), None);
+}
+
+#[test]
+fn diff_covers_metadata_decisions_and_gaps() {
+    let expected = sample_run();
+    // Capture-session timestamps and recorder revision do not mask gameplay diffs.
+    let mut different_session = sample_run();
+    different_session.start.started_at_ms = seen(999);
+    different_session.start.recorder_revision = seen("other-rev".to_owned());
+    different_session.days[0].steps[0].timestamp_ms = seen(1);
+    different_session.outcome.ended_at_ms = seen(9_999);
+    assert_eq!(diff_runs(&expected, &different_session, 0.0), None);
+
+    let field_after = |change: fn(&mut RunRecord)| {
+        let mut actual = sample_run();
+        change(&mut actual);
+        diff_runs(&expected, &actual, 0.0).expect("change").field
+    };
+    assert_eq!(
+        field_after(|run| {
+            if let Observed::Observed(objectives) = &mut run.start.objectives {
+                objectives[0].exact_tier = seen(false);
+            }
+        }),
+        "start.objectives[0].exact_tier"
+    );
+    assert_eq!(
+        field_after(|run| {
+            if let Observed::Observed(decision) = &mut run.days[0].steps[0].decision {
+                decision.candidates[0].selected = false;
+            }
+        }),
+        "days[0].steps[0].decision.candidates[0].selected"
+    );
+    assert_eq!(
+        field_after(|run| run.days[1].steps[16].action = gap("other")),
+        "days[1].steps[16].action.reason"
+    );
+    assert_eq!(
+        field_after(|run| {
+            if let Observed::Observed(fight) = &mut run.outcome.post_run_fight {
+                fight.fight_id = "oak-002".to_owned();
+            }
+        }),
+        "outcome.post_run_fight.fight_id"
+    );
+}
+
+/// The sample run without its gap and with a regular end.
+fn complete_run() -> RunRecord {
+    let mut record = sample_run();
+    record.days[1].steps.pop();
+    record.outcome.result = seen(RunResult::Defeat);
+    record.outcome.incomplete_reason = Observed::Unavailable;
+    record
+}
+
+#[test]
+fn completeness_of_a_whole_run() {
+    let report = analyze_run_completeness(&complete_run());
+    assert!(report.is_complete);
+    assert!(report.has_outcome);
+    assert_eq!(report.total_days, 2);
+    assert_eq!(report.expected_final_day, Some(2));
+    assert_eq!(report.missing_days, Vec::<u16>::new());
+    assert_eq!(report.transitions, []);
+    assert_eq!(
+        report.coverage,
+        RunCoverage {
+            steps: 24,
+            steps_with_timestamp: 2,
+            steps_with_decision: 2,
+            steps_with_progress: 2,
+            complete_shops: 2,
+            unobserved_shops: 1,
+            // Two days, the start and the outcome.
+            states: 4,
+            states_with_board: 1,
+            states_with_inventory: 1,
+            states_with_progress: 2,
+            fights: 2,
+            ..RunCoverage::default()
+        }
+    );
+    assert_eq!(report.days[0].day, 1);
+    assert_eq!(report.days[0].coverage.steps, 8);
+    assert_eq!(report.days[0].coverage.states, 1);
+}
+
+#[test]
+fn completeness_needs_every_day_without_gaps() {
+    let mut record = complete_run();
+    record.days[0].steps.push(RunStep::new(gap("lost_input")));
+    record.days[1].steps.push(RunStep::new(gap("lost_input")));
+    record.days[1].steps.push(RunStep::new(gap("lost_fight")));
+    if let RunAction::ShowShop { shop, .. } = action(&mut record, 0, 1) {
+        shop.complete = false;
+    }
+    let report = analyze_run_completeness(&record);
+    assert!(!report.is_complete);
+    assert_eq!(report.coverage.gaps, 3);
+    assert_eq!(report.coverage.gap_reasons["lost_input"], 2);
+    assert_eq!(report.coverage.gap_reasons["lost_fight"], 1);
+    assert_eq!(report.days[1].coverage.gaps, 2);
+    assert_eq!(report.coverage.complete_shops, 1);
+    assert_eq!(report.coverage.partial_shops, 1);
+
+    let is_complete = |change: fn(&mut RunRecord)| {
+        let mut record = complete_run();
+        change(&mut record);
+        analyze_run_completeness(&record).is_complete
+    };
+    assert!(is_complete(|_| {}));
+    assert!(!is_complete(|run| run.start.attached_mid_run = seen(true)));
+    assert!(!is_complete(
+        |run| run.outcome.result = Observed::Unavailable
+    ));
+    assert!(!is_complete(
+        |run| run.outcome.final_day = Observed::Unavailable
+    ));
+    assert!(!is_complete(|run| {
+        run.outcome.incomplete_reason = seen("interrupted_recovered".to_owned());
+    }));
+
+    // Attached on day 2, with day 3 missing and the run ending on day 5.
+    let mut record = complete_run();
+    record.start.attached_mid_run = seen(true);
+    record.days.remove(0);
+    record.days.push(RunDay {
+        day: 4,
+        ..RunDay::default()
+    });
+    record.outcome.final_day = seen(5);
+    let report = analyze_run_completeness(&record);
+    assert!(report.attached_mid_run);
+    assert!(!report.is_complete);
+    assert_eq!(report.missing_days, [1, 3, 5]);
+    record.outcome.final_day = Observed::Unavailable;
+    let report = analyze_run_completeness(&record);
+    assert_eq!(report.expected_final_day, None);
+    assert_eq!(report.missing_days, [1, 3]);
+}
+
+/// Fields and steps of the notes for a day that starts with `start` and the given steps.
+fn transition_fields(start: &RunState, steps: Vec<RunStep>) -> Vec<(usize, String)> {
+    let mut record = complete_run();
+    record.days = vec![RunDay {
+        day: 1,
+        start: start.clone(),
+        teammate: Observed::Unavailable,
+        steps,
+    }];
+    let notes = analyze_run_completeness(&record).transitions;
+    notes.into_iter().map(|n| (n.step, n.field)).collect()
+}
+
+#[test]
+fn transitions_compare_counters_with_the_action() {
+    let start = RunState {
+        progress: progress(10.0, 5, 1),
+        ..RunState::default()
+    };
+    let step = |action, after| RunStep {
+        after,
+        ..RunStep::new(action)
+    };
+    let buy = || RunAction::Buy {
+        offer: Observed::Unavailable,
+        item: item("iron_sword", 11),
+        price: seen(4.0),
+        to: Observed::Unavailable,
+    };
+    let fight = || RunAction::Fight {
+        fight: FightReference::default(),
+    };
+    let fields = |steps| transition_fields(&start, steps);
+    let note = |step, field: &str| (step, field.to_owned());
+
+    let ok = vec![
+        step(buy(), progress(6.0, 5, 1)),
+        step(fight(), progress(11.0, 4, 1)),
+    ];
+    assert_eq!(fields(ok), []);
+    assert_eq!(
+        fields(vec![step(buy(), progress(7.0, 5, 1))]),
+        [note(0, "gold")]
+    );
+    assert_eq!(
+        fields(vec![step(fight(), progress(9.0, 5, 0))]),
+        [note(0, "gold"), note(0, "trophies")]
+    );
+    assert_eq!(
+        fields(vec![step(buy(), progress(6.0, 4, 1))]),
+        [note(0, "lives")]
+    );
+
+    // XP restarts with a new level.
+    let trained = |xp, level| {
+        let after = ProgressSnapshot {
+            xp: seen(xp),
+            level: seen(level),
+            ..progress(6.0, 5, 1)
+        };
+        let train = RunAction::Train {
+            cost: seen(4.0),
+            xp: seen(4.0),
+        };
+        vec![step(train, after)]
+    };
+    assert_eq!(fields(trained(8.0, 2)), []);
+    assert_eq!(fields(trained(0.0, 3)), []);
+    assert_eq!(fields(trained(3.0, 2)), [note(0, "xp")]);
+
+    // Neither a gap nor a missing value connects the counters around it.
+    let after_gap = vec![
+        step(gap("lost_input"), progress(50.0, 2, 0)),
+        step(buy(), progress(46.0, 2, 0)),
+    ];
+    assert_eq!(fields(after_gap), []);
+    let after_missing = vec![
+        RunStep::new(buy()),
+        step(buy(), progress(50.0, 5, 1)),
+        step(buy(), progress(50.0, 5, 1)),
+    ];
+    assert_eq!(fields(after_missing), [note(2, "gold")]);
+}
+
+#[test]
+fn transitions_track_owned_items() {
+    let start = RunState {
+        board: seen(sample_board(100.0, 11, "iron_sword")),
+        inventory: seen(vec![InventoryItem {
+            index: seen(0),
+            item: item("rusty_dagger", 13),
+        }]),
+        ..RunState::default()
+    };
+    let sell = |id| {
+        RunStep::new(RunAction::Sell {
+            item: item("iron_sword", id),
+            price: Observed::Unavailable,
+            from: Observed::Unavailable,
+        })
+    };
+    let merge = |sources, result| {
+        RunStep::new(RunAction::Merge {
+            sources: seen(sources),
+            result: item("iron_sword", result),
+            to: Observed::Unavailable,
+        })
+    };
+    let effect = |changes| RunStep {
+        changes,
+        ..RunStep::new(RunAction::Effect {
+            source: Observed::Unavailable,
+        })
+    };
+    let note = |step, field: &str| (step, field.to_owned());
+
+    let steps = vec![merge(vec![11, 13], 50), sell(50)];
+    assert_eq!(transition_fields(&start, steps), []);
+    let steps = vec![sell(11), sell(11), merge(vec![13, 70], 13)];
+    assert_eq!(
+        transition_fields(&start, steps),
+        [note(1, "item.instance_id"), note(2, "sources[1]")]
+    );
+    let added = seen(vec![ItemChange::Added {
+        item: item("bomb", 60),
+        to: Observed::Unavailable,
+    }]);
+    let steps = vec![effect(added), sell(60), sell(61)];
+    assert_eq!(
+        transition_fields(&start, steps),
+        [note(2, "item.instance_id")]
+    );
+
+    // Items can have been added unseen.
+    for unknown in [
+        effect(Observed::Unavailable),
+        RunStep::new(gap("lost_input")),
+    ] {
+        assert_eq!(transition_fields(&start, vec![unknown, sell(99)]), []);
+    }
+    let no_inventory = RunState {
+        inventory: Observed::Unavailable,
+        ..start
+    };
+    assert_eq!(transition_fields(&no_inventory, vec![sell(99)]), []);
+}
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(name: &str) -> Self {
+        let dir = format!("oakentower_records_{name}_{}", std::process::id());
+        let path = std::env::temp_dir().join(dir);
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(path.join("the_oak")).expect("create temp dir");
+        Self(path)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn fight_links_are_compared_with_their_files() {
+    let dir = TempDir::new("links");
+    let fight_on = |id: &str, day| {
+        let mut fight = sample_fight();
+        fight.header.match_id = id.to_owned();
+        fight.initial.day = seen(day);
+        fight
+    };
+    let save = |fight: &FightRecord, folder: &Path| {
+        let path = folder.join(format!("{}.otfr", fight.header.match_id));
+        write_to_path(fight, path).expect("write fight");
+    };
+    let link = |fight: &FightRecord| FightReference::from_fight(fight).expect("link fight");
+    // Links all fights on day 1.
+    let status_of = |fights: Vec<FightReference>, post_run: Observed<FightReference>| {
+        let mut record = complete_run();
+        record.days.truncate(1);
+        record.days[0].steps = fights
+            .into_iter()
+            .map(|fight| RunStep::new(RunAction::Fight { fight }))
+            .collect();
+        record.outcome.post_run_fight = post_run;
+        verify_fight_links(&record, &dir.0)
+    };
+    let status = |fight| {
+        status_of(vec![fight], Observed::Unavailable)
+            .links
+            .remove(0)
+            .status
+    };
+    let mismatched_fields = |fight| match status(fight) {
+        FightLinkStatus::Mismatched(issues) => {
+            issues.into_iter().map(|issue| issue.field).collect()
+        }
+        other => panic!("expected a mismatch, found {other:?}"),
+    };
+
+    let good = fight_on("good", 1);
+    save(&good, &dir.0);
+    let oak = fight_on("oak", 2);
+    save(&oak, &dir.0.join("the_oak"));
+    let absent = fight_on("absent", 1);
+    let report = status_of(vec![link(&good), link(&absent)], seen(link(&oak)));
+    let found: Vec<_> = report.links.iter().map(|l| (l.day, &l.status)).collect();
+    assert_eq!(
+        found,
+        [
+            (Some(1), &FightLinkStatus::Matched),
+            (Some(1), &FightLinkStatus::Missing),
+            (None, &FightLinkStatus::Matched),
+        ]
+    );
+    assert_eq!((report.matched(), report.missing()), (2, 1));
+    assert_eq!((report.mismatched(), report.unavailable()), (0, 0));
+    assert!(!report.is_ok());
+    // Only the post-run fight can be in the subfolder.
+    assert_eq!(status(link(&oak)), FightLinkStatus::Missing);
+
+    let other_checksum = FightReference {
+        otfr_crc32: seen(1),
+        ..link(&good)
+    };
+    let fields: Vec<String> = mismatched_fields(other_checksum);
+    assert_eq!(fields, ["otfr_crc32"]);
+
+    let mut other = fight_on("other", 3);
+    other.header.game_version = "v0.0.1".to_owned();
+    other.header.build_digest = [1; 32];
+    save(&other, &dir.0);
+    let fields: Vec<String> = mismatched_fields(link(&other));
+    assert_eq!(
+        fields,
+        ["header.game_version", "header.build_digest", "initial.day"]
+    );
+
+    // An unknown build or day is not compared.
+    let mut unknown = fight_on("unknown", 1);
+    unknown.header.build_digest = [0; 32];
+    unknown.initial.day = Observed::Unavailable;
+    save(&unknown, &dir.0);
+    assert_eq!(status(link(&unknown)), FightLinkStatus::Matched);
+
+    // The post-run fight cannot be earlier than the final day.
+    let early = fight_on("early", 1);
+    save(&early, &dir.0);
+    let report = status_of(vec![], seen(link(&early)));
+    assert_eq!(report.mismatched(), 1);
+
+    std::fs::write(dir.0.join("broken.otfr"), b"OTFR").expect("write broken file");
+    let no_checksum = |fight_id: &str| FightReference {
+        fight_id: fight_id.to_owned(),
+        ..FightReference::default()
+    };
+    for (reference, reason) in [
+        (link(&fight_on("broken", 1)), "decode failed"),
+        (no_checksum("good"), "no checksum"),
+        (no_checksum("absent"), "not recorded"),
+        (link(&fight_on("../good", 1)), "not a valid file name"),
+        (link(&fight_on("/good", 1)), "not a valid file name"),
+    ] {
+        match status(reference) {
+            FightLinkStatus::Unavailable(found) => assert!(found.contains(reason), "{found}"),
+            other => panic!("expected {reason:?}, found {other:?}"),
+        }
+    }
 }

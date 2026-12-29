@@ -8,17 +8,14 @@ It is implemented as `RunRecord` in the `run` module of the
 
 ## Status
 
-The format is defined and tested with synthetic runs only. Testing it further
-and implementing run capture or run replay are deferred until
-[OTFR](02_otfr.md) is confirmed and verified against real captures. A run links
-to its fights and shares its board snapshots with them, so problems in OTFR
-would affect every recorded run.
+The format stays at version 1 while in development. The tests in this
+repository still use synthetic runs, and no tool in it writes `.otrr` files or
+replays a run.
 
-Until then, no tool writes `.otrr` files. Check a file with the
-[CLI](../user/00_cli.md#check-a-run-record):
+Check a file with the [CLI](../user/00_cli.md#check-a-run-record):
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr>
+cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> --report
 ```
 
 ## Layout
@@ -31,18 +28,42 @@ these sections in order, each with a `u8` tag and a `u32` length:
 | Tag | Section | Content |
 | --- | --- | --- |
 | `0x01` | Header | `BuildHeader` with the game version, build digest and capture source. `match_id` is the ID of the run |
-| `0x02` | Start | `mode`, `teammate_run_id`, `packs`, `choices`, `prng` and the first `RunState` |
+| `0x02` | Start | `mode`, `teammate_run_id`, `packs`, `choices`, `prng`, the first `RunState` and the [metadata of the recording](#metadata) |
 | `0x03` | Days | One `RunDay` per recorded day |
-| `0x04` | Outcome | `result`, `final_day` and the last `RunState` |
+| `0x04` | Outcome | `result`, `final_day`, the last `RunState`, `ended_at_ms`, `incomplete_reason` and `post_run_fight` |
 | `0xFF` | End | Empty |
 
 The tags belong to OTRR. OTFR uses the same numbers for other sections.
 
-The format version stays 1 while the format is in development. A change can
-make older files unreadable, because fields are stored without names or lengths.
-Once recordings need to be kept, increase the version with every change to the
-fields. New enum variants go at the end and get a new tag. Older
-files then stay readable.
+The format version stays at 1 while the format is in development. Fields are
+stored without names or lengths, so changes during development update version 1
+in place instead of bumping to version 2. Once a stable release needs backward
+compatibility, increase the version with incompatible field changes; new enum
+variants go at the end and get a new tag.
+
+## Metadata
+
+The start section describes the recording:
+
+- `started_at_ms`: Unix time in milliseconds. Steps have a `timestamp_ms` and the
+  outcome an `ended_at_ms` in the same unit.
+- `cohort`: group for statistics: `standard`, `objective_capture`,
+  `custom_opponents` or `custom_objective`. Do not mix cohorts when computing win
+  rates.
+- `custom_opponents`: whether the opponents were picked by hand.
+- `objectives`: goals of the run. Each has a `kind` such as `item_tier`, a `slug`, a
+  1-based `target_tier`, and `exact_tier`, which tells whether the item must not go
+  beyond that tier.
+- `recorder_revision`: revision of the program that recorded the run.
+- `attached_mid_run`: whether the recording started after the run did.
+
+The outcome section describes how the recording ended:
+
+- `incomplete_reason`: why the recording is incomplete, e.g.
+  `interrupted_recovered` or `abandoned_before_end`. `Unavailable` when it ended
+  normally.
+- `post_run_fight`: link to a bonus fight after the run was decided, such as
+  the one against The Oak. It belongs to no day, and `RunRecord::fights` leaves it out.
 
 ## State
 
@@ -76,6 +97,8 @@ increase. Each step stores:
 - `changes`: items added, updated or removed and slots changed, unless already
   stated by the action
 - `after`: the counters after the action
+- `timestamp_ms`: when the step happened
+- `decision`: [why the action was chosen](#decisions)
 
 | Tag | Action | Meaning |
 | --- | --- | --- |
@@ -95,6 +118,7 @@ increase. Each step stores:
 | 13 | `Remove` | Deletes an item without selling it |
 | 14 | `Fight` | Links to a fight |
 | 15 | `Custom` | Anything without an action of its own |
+| 16 | `Gap` | Something was not recorded, with a `reason` and `details` |
 
 ### Recording rules
 
@@ -116,9 +140,27 @@ These rules make sure that two recordings of the same run are equal:
 - **Skipped choices:** No option is `picked`.
 - **Freezing:** `deep` marks the Deep Freeze ability of Lyra, which keeps single
   offers through rerolls.
+- **Gaps:** Record a `Gap` for a lost observation, an unconfirmed input, or a
+  missing or rejected fight. Use the same `reason` for the same kind of gap, because
+  the [report](#completeness) counts them by reason.
 - **Duos:** A record holds the run of one player. `teammate_run_id` links to the
   record of the other one, and `teammate` holds what was seen of their state. A
   received item is an `Effect` with the source `teammate`.
+
+### Decisions
+
+A `DecisionTrace` stores what a player or program considered before an action:
+
+- `context`, e.g. `shop`, `encounter`, `encounter_option`, `chest_reward` or `loadout`
+- `chosen` and `reason`: the chosen action and the tag of the main reason
+- `budget_gold`: gold that could be spent
+- `constraints`: rules that limited the decision, e.g. `objective_max_tier:iron_sword:2`
+- `candidates`: every action considered, with its `kind`, `slug`, `tier`,
+  `offer_index`, `price`, `score`, the copies owned on the tower and in the
+  inventory, whether it was `selected`, and otherwise the `rejection_reason`
+- `retries`: attempts before the action was confirmed, `0` when the first one worked
+
+A `score` is only comparable within one trace.
 
 ### Names
 
@@ -147,6 +189,19 @@ An `.otrr` file does not contain combat events. A `FightReference` links to the
 `FightReference::from_fight` creates the link, which requires a `match_id`, and
 `check_fight` verifies it. The CRC32 detects mix-ups and corruption, not tampering.
 
+`verify_fight_links` compares all links of a run, including `post_run_fight`, with
+the files `<fight_id>.otfr` in a folder. The file of the post-run fight can also be in
+the subfolder `the_oak`. In addition to `check_fight`, it compares the game version,
+the build digest and the day. All zeros count as an unknown digest. The post-run
+fight only must not be earlier than `final_day`. Each link gets one status:
+
+| Status | Meaning |
+| --- | --- |
+| `Matched` | The file is the linked fight |
+| `Missing` | The reference has a CRC32, but there is no file |
+| `Mismatched` | The file differs from the reference or the run |
+| `Unavailable` | The link cannot be verified: the file is damaged, the reference has no CRC32, or the fight ID is not a valid file name |
+
 ## Validation
 
 Decoding checks the envelope, lengths and tags. `validate_run` then reports
@@ -154,20 +209,55 @@ all contradictions it finds, among them:
 
 - days that do not strictly increase, or a `final_day` before the last recorded day
 - a purchase that differs from its offer in item, star level or price, or that
-  is missing from a complete shop. After an unobserved reroll or at the start of
-  a day, the shop counts as unknown until the next observed shop
-- a merge of fewer than two copies, or an item with more than 3 stars
+  is missing from a complete shop. After an unobserved reroll, after a `Gap` or at
+  the start of a day, the shop counts as unknown until the next observed shop
+- a second purchase of the same offer, or a `Freeze`, `Use` or `Choose` that targets
+  a purchased offer, even if the shop is unknown or not complete. A new shop,
+  a reroll or a `Gap` resets the purchases
+- a merge of fewer than two copies or with the instance ID 0, or an item with more
+  than 3 stars. The result of a merge can have a new instance ID
+- a `Gap` without `reason`, a decision without `context`, a candidate without `kind`,
+  or an objective without `kind` or `slug`
 - slot indices above 5, two items in one slot, or instance IDs that are 0 or used
   twice in one state
 - duplicate fight IDs, negative prices and numbers that are not finite
 
 It does not look up slugs, because the crate has no access to the catalog. It
-also does not recompute gold or XP from the steps, or track which items the
-player owns, because a recording can have gaps.
+also does not reject a run because its counters or owned items do not add up. The
+report below lists those cases as notes.
+
+## Completeness
+
+`analyze_run_completeness` reports how much of a run was recorded. `is_complete` is
+true only if:
+
+- `final_day` is known and every day from 1 to `final_day` was recorded
+- there is no `Gap`
+- the result was observed, without an `incomplete_reason`
+- the recording was not attached mid-run
+
+It does not require every shop, board or timestamp. The report counts those for each
+day and for the whole run, along with the gaps by reason.
+
+`transitions` lists changes that the recorded action does not explain. They are hints,
+not errors, because an item can have an effect that was recorded with another action:
+
+- gold, XP, trophies or lives that change differently than the action states, e.g. a
+  purchase for 4 gold after which 3 gold are gone. XP is only compared while the
+  level stays the same.
+- an action on an item that the player did not own. This needs a day that starts with
+  a known board and inventory.
+
+Both checks stay within one day. They skip values that were not observed and start
+over after a `Gap`. Ownership also becomes unknown after a step that can add items
+without stating its `changes`.
 
 ## Comparison
 
 `diff_runs` compares the start, every day and the outcome, and returns the first
 divergence with its day and 0-based step. Fields that are `Unavailable` in the
-expected run are skipped, including inside boards and offers. Lists are compared in
-order, the item totals of a fight by `instance_id`, and floats within a tolerance. The headers are not compared.
+expected run are skipped, including inside boards, item stats and offers. The other
+way round, a value that is only `Unavailable` in the actual run is a divergence, so
+swapping the two runs can change the result. Lists are compared in
+order, the item totals of a fight by `instance_id`, and floats within a tolerance. The headers and capture-session metadata (`started_at_ms`, `recorder_revision`,
+`timestamp_ms`, `ended_at_ms`) are not compared.

@@ -8,11 +8,14 @@ use oakentower_combat::{
     simulate_seeds, verify_otfr_file, verify_otfr_file_with_catalog,
 };
 use oakentower_records::{
-    FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator, RunRecord,
-    diff_outcome, read_from_path, validate_fight, validate_run,
+    FightLinkStatus, FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator,
+    RunCoverage, RunRecord, analyze_run_completeness, diff_outcome, read_from_path, validate_fight,
+    validate_run, verify_fight_links,
 };
 
 const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
+
+const CHECK_RUN_USAGE: &str = "oaken-rs check-run <run.otrr> [--fights-dir <dir>] [--report]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -28,7 +31,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("replay") => run_replay(&args[1..]),
-        Some("check-run") if args.len() == 2 => check_run(Path::new(&args[1])),
+        Some("check-run") => run_check_run(&args[1..]),
         Some("bundle") if args.len() == 2 => write_bundle(Path::new(&args[1])),
         Some("rules") if args.len() == 2 => write_rules(Path::new(&args[1])),
         Some("--list-quirks") => {
@@ -37,7 +40,7 @@ fn main() -> ExitCode {
         }
         _ => {
             eprintln!(
-                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  oaken-rs check-run <run.otrr>\n  oaken-rs bundle <out.json>\n  oaken-rs rules <out.json>\n  oaken-rs --list-quirks"
+                "Usage:\n  oaken-rs combat <seed>\n  oaken-rs shop <level>\n  {REPLAY_USAGE}\n  {CHECK_RUN_USAGE}\n  oaken-rs bundle <out.json>\n  oaken-rs rules <out.json>\n  oaken-rs --list-quirks"
             );
             ExitCode::from(2)
         }
@@ -277,8 +280,48 @@ fn write_json(path: &Path, text: impl FnOnce(&Catalog) -> Result<String, String>
     ExitCode::SUCCESS
 }
 
+fn run_check_run(args: &[String]) -> ExitCode {
+    let mut run_path: Option<&Path> = None;
+    let mut fights_dir: Option<&Path> = None;
+    let mut report = false;
+
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--fights-dir" => {
+                let Some(dir) = args.next() else {
+                    eprintln!("error: missing value for --fights-dir");
+                    return ExitCode::from(2);
+                };
+                fights_dir = Some(Path::new(dir));
+            }
+            "--report" => report = true,
+            flag if flag.starts_with('-') => {
+                eprintln!("error: unknown flag '{flag}'");
+                return ExitCode::from(2);
+            }
+            path if run_path.is_some() => {
+                eprintln!("error: unexpected extra argument '{path}'");
+                return ExitCode::from(2);
+            }
+            path => run_path = Some(Path::new(path)),
+        }
+    }
+    let Some(run_path) = run_path else {
+        eprintln!("Usage: {CHECK_RUN_USAGE}");
+        return ExitCode::from(2);
+    };
+    if let Some(dir) = fights_dir
+        && !dir.is_dir()
+    {
+        eprintln!("error: {}: not a directory", dir.display());
+        return ExitCode::FAILURE;
+    }
+    check_run(run_path, fights_dir, report)
+}
+
 /// Validates a run record and prints how much it covers.
-fn check_run(path: &Path) -> ExitCode {
+fn check_run(path: &Path, fights_dir: Option<&Path>, report: bool) -> ExitCode {
     let run: RunRecord = match read_from_path(path) {
         Ok(run) => run,
         Err(err) => {
@@ -304,7 +347,95 @@ fn check_run(path: &Path) -> ExitCode {
         run.days.iter().map(|day| day.steps.len()).sum::<usize>(),
         run.fights().count(),
     );
-    ExitCode::SUCCESS
+    if report {
+        print_run_report(&run);
+    }
+    match fights_dir {
+        Some(dir) if !check_fight_links(&run, dir) => ExitCode::FAILURE,
+        _ => ExitCode::SUCCESS,
+    }
+}
+
+/// Prints how complete a run is and which transitions look wrong.
+fn print_run_report(run: &RunRecord) {
+    let report = analyze_run_completeness(run);
+    let cohort = run.start.cohort.clone();
+    println!(
+        "REPORT complete={} cohort={} gaps={} transitions={}",
+        report.is_complete,
+        cohort.unwrap_or("Unavailable".to_owned()),
+        report.coverage.gaps,
+        report.transitions.len(),
+    );
+    println!(
+        "  days={} final_day={} missing_days={:?} attached_mid_run={} has_outcome={} incomplete_reason={}",
+        report.total_days,
+        report
+            .expected_final_day
+            .map_or_else(|| "Unavailable".to_owned(), |day| day.to_string()),
+        report.missing_days,
+        report.attached_mid_run,
+        report.has_outcome,
+        report.incomplete_reason.as_deref().unwrap_or("Unavailable"),
+    );
+    print_coverage("total", &report.coverage);
+    for day in &report.days {
+        print_coverage(&format!("day {}", day.day), &day.coverage);
+    }
+    for (reason, count) in &report.coverage.gap_reasons {
+        println!("  GAP {reason}: {count}");
+    }
+    for note in &report.transitions {
+        println!("  TRANSITION {note}");
+    }
+}
+
+fn print_coverage(name: &str, coverage: &RunCoverage) {
+    let RunCoverage {
+        steps,
+        steps_with_timestamp,
+        steps_with_decision,
+        steps_with_progress,
+        complete_shops,
+        partial_shops,
+        unobserved_shops,
+        states,
+        states_with_board,
+        states_with_inventory,
+        states_with_progress,
+        gaps,
+        gap_reasons: _,
+        fights,
+    } = coverage;
+    println!(
+        "  {name}: steps={steps} (timestamp={steps_with_timestamp}, decision={steps_with_decision}, progress={steps_with_progress}) shops(complete={complete_shops}, partial={partial_shops}, unobserved={unobserved_shops}) states={states} (board={states_with_board}, inventory={states_with_inventory}, progress={states_with_progress}) gaps={gaps} fights={fights}"
+    );
+}
+
+/// Compares the linked fights with their files. Returns whether none is missing or different.
+fn check_fight_links(run: &RunRecord, dir: &Path) -> bool {
+    let report = verify_fight_links(run, dir);
+    println!(
+        "FIGHTS matched={} missing={} mismatched={} unavailable={}",
+        report.matched(),
+        report.missing(),
+        report.mismatched(),
+        report.unavailable(),
+    );
+    for link in &report.links {
+        let id = &link.fight_id;
+        match &link.status {
+            FightLinkStatus::Matched => {}
+            FightLinkStatus::Missing => eprintln!("MISSING {id}"),
+            FightLinkStatus::Mismatched(issues) => {
+                for issue in issues {
+                    eprintln!("MISMATCH {id}: {issue}");
+                }
+            }
+            FightLinkStatus::Unavailable(reason) => eprintln!("UNAVAILABLE {id}: {reason}"),
+        }
+    }
+    report.is_ok()
 }
 
 /// Prints every game quirk the simulator reproduces.

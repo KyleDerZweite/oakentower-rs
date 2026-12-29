@@ -56,6 +56,12 @@ the index and keep temporary plans out of permanent docs.
 - Internal names of the game stay out of this repository. The only exception is
   names exactly as they appear inside build codes, and only for the mapping in
   `data/build-code-names/`.
+- **No internal format or schema version bumps yet:** Keep our own file
+  formats, record schemas, and internal contract versions at `1` and update
+  them in place instead of creating v2 or migration layers. This applies only
+  to our own schemas and formats, not to external dependency version bumps.
+  Remove this rule and start versioning once everything works end-to-end and
+  all flows run smoothly.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.
 
 ## Project directory
