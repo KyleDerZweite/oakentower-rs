@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 8,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 13.816666666666666,
+  "player": {
+    "start_hp": 7436.0,
+    "end_hp": 3019.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 6,
+    "perks": [
+      "perk7"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 104748,
+          "slug": "arcane_cleaver",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 1.0,
+            "burn": 4.0,
+            "poison": 2.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 103817,
+          "slug": "arcane_cleaver",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 1.0,
+            "burn": 4.0,
+            "poison": 2.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 103493,
+          "slug": "runic_shield",
+          "tier": 1,
+          "cooldown": 3.3,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 20.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 3.0,
+            "poison": 2.0,
+            "shock": 2.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 104755,
+          "slug": "flare",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 103814,
+          "slug": "voidspike",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 18.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "multicast",
+        "item": {
+          "instance_id": 104177,
+          "slug": "emerald_sword",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 8005.0,
+    "end_hp": -54.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 6,
+    "perks": [
+      "perk16"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 105326,
+          "slug": "fairytale",
+          "tier": 2,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 10.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 21.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 1.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 105335,
+          "slug": "butterflies",
+          "tier": 2,
+          "cooldown": 1.8,
+          "damage": 24.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 2.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 105327,
+          "slug": "frog_idol",
+          "tier": 1,
+          "cooldown": 10.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 2.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 1.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 105328,
+          "slug": "fairy_orb",
+          "tier": 1,
+          "cooldown": 11.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 3.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 105334,
+          "slug": "fairytale",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 14.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 105336,
+          "slug": "wasps",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 338.0,
+          "crit_percent": 20.0,
+          "buy_price": 55.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 2.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  }
+}

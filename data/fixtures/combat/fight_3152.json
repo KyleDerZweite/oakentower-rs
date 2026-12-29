@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 9,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 6.783333333333333,
+  "player": {
+    "start_hp": 8005.0,
+    "end_hp": 7287.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 6,
+    "perks": [
+      "perk5"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 1262802,
+          "slug": "refined_bow",
+          "tier": 1,
+          "cooldown": 3.0,
+          "damage": 30.0,
+          "crit_percent": 100.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 3.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 1263131,
+          "slug": "cobalt_spear",
+          "tier": 1,
+          "cooldown": 3.2,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 1265177,
+          "slug": "topaz_spear",
+          "tier": 1,
+          "cooldown": 4.6,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 8.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 1265256,
+          "slug": "winters_embrace",
+          "tier": 1,
+          "cooldown": 6.0,
+          "damage": 40.0,
+          "crit_percent": 20.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 2.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 1265251,
+          "slug": "lost_fragment",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 60.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 1266162,
+          "slug": "winters_embrace",
+          "tier": 1,
+          "cooldown": 6.0,
+          "damage": 40.0,
+          "crit_percent": 20.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 2.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 3992.0,
+    "end_hp": -100.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 3,
+    "perks": [
+      "perk10"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 1266204,
+          "slug": "draconic_spear",
+          "tier": 2,
+          "cooldown": 2.7,
+          "damage": 24.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 1266205,
+          "slug": "marrow",
+          "tier": 1,
+          "cooldown": 3.8,
+          "damage": 11.0,
+          "crit_percent": 183.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 1266206,
+          "slug": "brew_today",
+          "tier": 1,
+          "cooldown": 5.2,
+          "damage": 0.0,
+          "crit_percent": 40.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 3.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 1266207,
+          "slug": "talon",
+          "tier": 1,
+          "cooldown": 3.0,
+          "damage": 5.0,
+          "crit_percent": 40.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 1266214,
+          "slug": "nightbloom",
+          "tier": 2,
+          "cooldown": 3.1,
+          "damage": 0.0,
+          "crit_percent": 40.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 87.0,
+            "heal": 4.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 1266215,
+          "slug": "simple_curses",
+          "tier": 3,
+          "cooldown": 4.6,
+          "damage": 80.0,
+          "crit_percent": 40.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 1.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  }
+}

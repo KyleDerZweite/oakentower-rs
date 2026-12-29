@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 11,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "frosty",
+      "holy",
+      "moon",
+      "witch",
+      "goblin"
+    ],
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 9.266666666666667,
+  "player": {
+    "start_hp": 20181.0,
+    "end_hp": 13789.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 8,
+    "perks": [
+      "perk5"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 278966,
+          "slug": "crescentshot",
+          "tier": 2,
+          "cooldown": 3.4,
+          "damage": 31.0,
+          "crit_percent": 80.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 6.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 281919,
+          "slug": "winters_embrace",
+          "tier": 1,
+          "cooldown": 6.0,
+          "damage": 55.0,
+          "crit_percent": 20.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 2.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 283986,
+          "slug": "cursed_tiara",
+          "tier": 1,
+          "cooldown": 2.6,
+          "damage": 2.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 2.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 278992,
+          "slug": "cobalt_spear",
+          "tier": 1,
+          "cooldown": 3.2,
+          "damage": 55.0,
+          "crit_percent": 0.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 283768,
+          "slug": "frozen_orb",
+          "tier": 1,
+          "cooldown": 5.2,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 0.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 277836,
+          "slug": "simple_curses",
+          "tier": 1,
+          "cooldown": 5.0,
+          "damage": 35.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 16228.0,
+    "end_hp": -131.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 6,
+    "perks": [
+      "perk24"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 284008,
+          "slug": "silver_lance",
+          "tier": 3,
+          "cooldown": 2.7,
+          "damage": 55.0,
+          "crit_percent": 130.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 4.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 284019,
+          "slug": "rusty_cleaver",
+          "tier": 2,
+          "cooldown": 2.6,
+          "damage": 39.0,
+          "crit_percent": 95.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 284010,
+          "slug": "spyglass",
+          "tier": 2,
+          "cooldown": 7.0,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 284020,
+          "slug": "sanguine_blade",
+          "tier": 2,
+          "cooldown": 3.0,
+          "damage": 45.0,
+          "crit_percent": 130.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 1.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 284009,
+          "slug": "hook",
+          "tier": 2,
+          "cooldown": 2.9,
+          "damage": 45.0,
+          "crit_percent": 170.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 284018,
+          "slug": "red_rose",
+          "tier": 2,
+          "cooldown": 3.0,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

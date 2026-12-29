@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 12,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "opponent",
+  "duration_sec": 8.383333333333333,
+  "player": {
+    "start_hp": 22831.0,
+    "end_hp": -932.0,
+    "end_shield": 0.0,
+    "shock_damage": 46.0,
+    "level": 9,
+    "perks": [
+      "perk5"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 435738,
+          "slug": "tempest",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 25.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 3.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 419448,
+          "slug": "stormpike",
+          "tier": 1,
+          "cooldown": 3.8,
+          "damage": 30.0,
+          "crit_percent": 0.0,
+          "buy_price": 30.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 38.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 420270,
+          "slug": "tempest",
+          "tier": 1,
+          "cooldown": 2.9,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 3.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 419445,
+          "slug": "void_stinger",
+          "tier": 1,
+          "cooldown": 2.5,
+          "damage": 339.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 2.0,
+            "burn": 2.0,
+            "poison": 2.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 421213,
+          "slug": "staff_of_zeus",
+          "tier": 1,
+          "cooldown": 5.0,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 3.0,
+            "poison": 0.0,
+            "shock": 1.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 433182,
+          "slug": "skybolt",
+          "tier": 2,
+          "cooldown": 3.0,
+          "damage": 130.0,
+          "crit_percent": 0.0,
+          "buy_price": 80.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 25735.0,
+    "end_hp": 6495.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 10,
+    "perks": [
+      "perk2"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "burn",
+        "stat": 7.0,
+        "item": {
+          "instance_id": 435940,
+          "slug": "wand",
+          "tier": 1,
+          "cooldown": 3.4,
+          "damage": 50.0,
+          "crit_percent": 40.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 15.0,
+            "heal": 15.0,
+            "bleed": 0.0,
+            "burn": 1.0,
+            "poison": 1.0,
+            "shock": 1.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 60.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 435941,
+          "slug": "nightbloom",
+          "tier": 2,
+          "cooldown": 3.1,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 273.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 435942,
+          "slug": "simple_curses",
+          "tier": 3,
+          "cooldown": 3.8,
+          "damage": 126.0,
+          "crit_percent": 3.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 4.0,
+            "heal": 1.0,
+            "bleed": 0.0,
+            "burn": 1.0,
+            "poison": 1.0,
+            "shock": 1.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 435943,
+          "slug": "candle",
+          "tier": 1,
+          "cooldown": 3.1,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 1.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "stacks": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 435951,
+          "slug": "dream_catcher",
+          "tier": 1,
+          "cooldown": 5.4,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 4.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 435952,
+          "slug": "crook",
+          "tier": 3,
+          "cooldown": 3.6,
+          "damage": 63.0,
+          "crit_percent": 144.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1216,19 +1216,7 @@
     },
     "result": {
       "complete": true,
-      "notes": [
-        {
-          "coverage": "unconfirmed",
-          "part": {
-            "id": 1,
-            "item": "bone_club",
-            "slot": 0,
-            "star": 1,
-            "type": "item"
-          },
-          "side": "player"
-        }
-      ]
+      "notes": []
     }
   }
 ]

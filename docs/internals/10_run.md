@@ -100,7 +100,7 @@ shop changes no items.
 A fixed bonus depends only on the current day of the run, not on when or how
 often the player got the slot. A new slot starts at the value of the day, and all
 slots of a kind grow on the same days. This is verified for the version in
-[GAME_VERSION](../../GAME_VERSION).
+[GAME_VERSION](../../GAME_VERSION), with one exception below.
 
 | Slot | Bonus | Day 9 |
 | --- | --- | ---: |
@@ -109,6 +109,13 @@ slots of a kind grow on the same days. This is verified for the version in
 | Burn, Poison | `1 + 2 * floor(day / 4)` | 5 |
 | Bleed, Shock | 2 | 2 |
 | Crit | 25 | 25 |
+
+The Poison Slot that the Toxic perk gives on day 4 grows one day earlier. Recorded
+players with this perk have 5 Poison from day 7, 7 from day 11 and 9 from day 15.
+Their other slots, the Poison Slots of players with other perks and all recorded
+opponents follow the table. The simulator uses a recorded amount as it is, but its
+own calculation follows the table here too, so it is 2 Poison too low on days 7,
+11 and 15 for such a player.
 
 The Frog Slot and the Lifesteal Slot are unused artwork. They have no effect and
 no encounter, perk or reward gives them, so their records have

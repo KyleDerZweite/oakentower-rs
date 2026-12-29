@@ -76,11 +76,12 @@ impl RunDays {
 
     /// The most likely day, or `None` if the code lacks a value or fits no day.
     ///
-    /// This is the middle of the possible days, and the later one of two in the middle. The
+    /// This is the middle of the possible days, and the earlier one of two in the middle. The
     /// comparison with other choices is in `docs/internals/13_build_codes.md`.
     pub fn estimate(&self, build: &Build, warnings: &[Warning]) -> Option<u16> {
         let days = self.possible(build, warnings)?;
-        days.get(days.len() / 2).copied()
+        let last = days.len().checked_sub(1)?;
+        days.get(last / 2).copied()
     }
 
     /// Every day that fits the code, in order.
@@ -153,67 +154,96 @@ fn unknown_choices(warnings: &[Warning]) -> impl Iterator<Item = u16> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use base64::Engine;
+    use base64::engine::general_purpose::STANDARD_NO_PAD;
+    use miniz_oxide::inflate::decompress_to_vec_zlib;
     use oakentower_build::decode;
     use std::sync::LazyLock;
 
     static DAYS: LazyLock<RunDays> =
         LazyLock::new(|| RunDays::new(&Catalog::load_default().unwrap()).unwrap());
 
-    /// File and position of each code with its build and possible days.
-    fn codes() -> Vec<(u16, usize, Build, Vec<u16>)> {
+    struct Code {
+        day: u16,
+        position: usize,
+        /// Copied from the game, not generated. See the README next to the codes.
+        copied: bool,
+        build: Build,
+        days: Vec<u16>,
+    }
+
+    static CODES: LazyLock<Vec<Code>> = LazyLock::new(|| {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/build-codes");
         let read = |day: u16| {
             let text = std::fs::read_to_string(format!("{dir}/{day:02}.json")).unwrap();
             let codes: Vec<String> = serde_json::from_str(&text).unwrap();
             codes.into_iter().enumerate().map(move |(position, code)| {
                 let decoded = decode(&code).unwrap();
-                let days = DAYS.possible(&decoded.build, &decoded.warnings).unwrap();
-                (day, position, decoded.build, days)
+                let days = DAYS.possible(&decoded.build, &decoded.warnings);
+                Code {
+                    day,
+                    position,
+                    copied: !is_generated(&code),
+                    build: decoded.build,
+                    days: days.unwrap_or_default(),
+                }
             })
         };
-        (1..=16).flat_map(read).collect()
-    }
+        (1..=22).flat_map(read).collect()
+    });
 
-    /// The other codes were generated. See the README next to them.
-    fn is_copied(day: u16, position: usize) -> bool {
-        day >= 10 || position == 0
+    /// Reads the player fields, which `decode` drops.
+    fn is_generated(code: &str) -> bool {
+        let text: Vec<u8> = code.trim_start_matches('=').bytes().rev().collect();
+        let compressed = STANDARD_NO_PAD.decode(text).unwrap();
+        let raw = decompress_to_vec_zlib(&compressed).unwrap();
+        let mut values = serde_json::Deserializer::from_slice(&raw).into_iter();
+        let fields: serde_json::Value = values.next().unwrap().unwrap();
+        let stats = fields["stats"].as_str().unwrap();
+        let stats: serde_json::Value = serde_json::from_str(stats).unwrap();
+        let name = stats["name"].as_str().unwrap_or_default();
+        stats["rating"] == "0" && (name == "Build" || name.starts_with("opp-"))
     }
 
     fn copied(day: u16, position: usize) -> Build {
-        let mut codes = codes().into_iter();
-        let code = codes.find(|code| (code.0, code.1) == (day, position));
-        code.unwrap().2
+        let mut codes = CODES.iter();
+        let code = codes.find(|code| (code.day, code.position) == (day, position));
+        let code = code.unwrap();
+        assert!(code.copied);
+        code.build.clone()
     }
 
     /// Compares ways to choose among the possible days on the codes copied from the game.
+    ///
+    /// `estimate` takes the earlier middle day. It is exact most often, while the later one is
+    /// never more than one day off.
     #[test]
-    fn the_later_middle_day_is_the_best_choice_for_copied_codes() {
+    fn the_middle_days_are_the_closest_choices_for_copied_codes() {
         type Choice = fn(&[u16]) -> u16;
-        let choices: [(&str, Choice, [usize; 3]); 4] = [
-            ("first", |days| days[0], [10, 9, 9]),
-            ("last", |days| days[days.len() - 1], [13, 14, 1]),
-            (
-                "earlier middle",
-                |days| days[(days.len() - 1) / 2],
-                [14, 12, 2],
-            ),
-            ("later middle", |days| days[days.len() / 2], [21, 7, 0]),
+        let choices: [Choice; 4] = [
+            |days| days[0],
+            |days| days[days.len() - 1],
+            |days| days[(days.len() - 1) / 2],
+            |days| days[days.len() / 2],
         ];
-        let copied: Vec<_> = codes()
-            .into_iter()
-            .filter(|(day, position, ..)| is_copied(*day, *position))
-            .collect();
-        assert_eq!(copied.len(), 28);
-        for (name, choose, expected) in choices {
-            let mut off_by = [0; 3];
-            for (day, _, _, days) in &copied {
-                off_by[usize::from(choose(days).abs_diff(*day))] += 1;
-            }
-            assert_eq!(off_by, expected, "{name}");
-        }
-        let possible = copied.iter().filter(|(day, _, _, days)| days.contains(day));
-        assert_eq!(possible.count(), 25);
-        assert!(copied.iter().all(|(.., days)| days.len() <= 4));
+        let copied: Vec<_> = CODES.iter().filter(|code| code.copied).collect();
+        assert!(copied.len() >= 364, "{}", copied.len());
+        assert!(copied.iter().all(|code| (1..=4).contains(&code.days.len())));
+        // The others are equal to the code of the day before.
+        let impossible = copied.iter().filter(|code| !code.days.contains(&code.day));
+        assert!(impossible.count() * 100 <= copied.len());
+
+        // Exact estimates and the largest error of each choice.
+        let [first, last, earlier, later] = choices.map(|choose| {
+            let errors = copied
+                .iter()
+                .map(|code| choose(&code.days).abs_diff(code.day));
+            let exact = errors.clone().filter(|error| *error == 0).count();
+            (exact, errors.max().unwrap())
+        });
+        assert!(earlier.0 > first.0 && first.0 > later.0 && later.0 > last.0);
+        assert_eq!(later.1, 1);
+        assert!(first.1 > 1 && last.1 > 1 && earlier.1 > 1);
     }
 
     #[test]

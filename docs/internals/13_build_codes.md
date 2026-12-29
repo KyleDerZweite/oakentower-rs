@@ -55,8 +55,14 @@ fewer than 1,500 characters.
   [estimated day](#estimated-day).
   The day a slot was gained is [not needed](10_run.md#slot-bonuses).
 - **The age of items.** The oldest of several equal items can act first.
-  `to_board` numbers items by slot. One of twelve recorded fights ended
-  differently for this reason.
+  `to_board` numbers items by slot. For this reason, 10 of the 141 comparisons
+  [below](#how-well-this-is-confirmed) end differently.
+- **Exact cooldowns.** Codes have two decimals. The game can count with
+  2.8999999999999995 s where the code says 2.90, which can move an attack by a tick.
+  This changes the end of 5 comparisons.
+- **The early growth of the Poison Slot from Toxic.** It is
+  [one day ahead](10_run.md#slot-bonuses) for the player. `to_board` uses the
+  common value, which changes the end of 9 comparisons.
 - **Counters**, e.g. the stone-stacks of a Whetstone. `decode` warns.
 - **Midas' Goblet.** It has the name of the Goblet. It is recognized by the
   blessing among the choices. If the code only shows that the player took some
@@ -74,17 +80,17 @@ code. It goes through all possible wins and losses with the
 - **End of the run:** a code copied after the last fight belongs to the day of that
   fight.
 
-The estimate is the middle of these days, and the later one of two in the middle.
-Compared on the 28 codes copied from the game:
+The estimate is the middle of these days, and the earlier one of two in the middle.
+Compared on the 364 codes copied from the game:
 
 | Choice | Exact | 1 day off | 2 days off |
 | --- | ---: | ---: | ---: |
-| First day | 10 | 9 | 9 |
-| Last day | 13 | 14 | 1 |
-| Middle, earlier of two | 14 | 12 | 2 |
-| **Middle, later of two** | **21** | **7** | **0** |
+| First day | 190 | 143 | 31 |
+| Last day | 74 | 162 | 128 |
+| **Middle, earlier of two** | **251** | **111** | **2** |
+| Middle, later of two | 150 | 214 | 0 |
 
-At most 4 days fit each code. The real day is among them for 25 codes. The other 3
+At most 4 days fit each code. The real day is among them for 361 codes. The other 3
 are equal to the code of the day before, so no rule can get both right.
 
 The estimate is `null` if trophies, lives or the revival are missing, or if no day
@@ -123,18 +129,20 @@ list of the name table are carried over with a warning.
 
 ## How well this is confirmed
 
-143 of the 171 stored codes were generated from recorded boards by an earlier
-encoder. The game accepted them, but they do not show how the game
-writes codes. The following comes from the 28 codes copied from the game.
+4,013 of the 4,377 stored codes were generated from recorded boards. The game
+accepted 143 of them. The others are not confirmed. They do not show how the game
+writes codes. The following comes from the 364 codes copied from the game.
 
 Confirmed by copied codes and recorded fights:
 
-- Twelve [recorded fights](03_fixtures.md) have the tower of one of nine copied
-  codes. Slots, stars, stats, level, Shock damage and slot kinds are equal, and
-  the fight ends the same with the board from the code once the item age is
-  known.
+- 140 [recorded fights](03_fixtures.md), 119 of them different, have the tower of
+  one of 115 copied codes, in 141 combinations. Slots, stars, stats, level, Shock
+  damage and slot kinds are equal, and the fight ends the same with the board from the code once the item
+  age, the exact cooldowns and the slot bonuses are known.
 - Items in Poison, Multicast, Bleed and Shock slots have their plain catalog
-  stats. Items in Time slots have a lower cooldown than in the catalog.
+  stats. 16 of 17 items in Time slots have a lower cooldown than in the
+  catalog. The other one is unchanged, as for an item that was put there on the
+  same day.
 - `rotation` is 0 for items in their default direction.
 - Heavy Armor: one fight started with 2824 Shield at 28234 max HP.
 

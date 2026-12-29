@@ -89,7 +89,7 @@ fn fields(code: &str) -> Value {
 #[test]
 fn every_code_survives_a_round_trip() {
     let codes = codes();
-    assert!(codes.len() >= 171);
+    assert!(codes.len() >= 4377);
     for (label, code) in &codes {
         let Decoded { build, warnings } = decode(code).expect(label);
         let expected = warnings
@@ -114,7 +114,7 @@ fn text_without_stats(code: &str) -> String {
 /// The order of the fields is not needed to read a code, but it is the one of the game.
 #[test]
 fn export_writes_the_text_of_copied_codes() {
-    for (label, code) in codes().into_iter().filter(|(label, _)| is_copied(label)) {
+    for (label, code) in codes().into_iter().filter(|(_, code)| is_copied(code)) {
         let exported = encode(&build_of(&code), DATE).unwrap();
         let (before, after) = (text_without_stats(&code), text_without_stats(&exported));
         assert_eq!(before, after, "{label}");
@@ -122,8 +122,10 @@ fn export_writes_the_text_of_copied_codes() {
 }
 
 /// The other codes were generated. See the README next to them.
-fn is_copied(label: &str) -> bool {
-    label.as_bytes()[0] == b'1' || label.ends_with("[0]")
+fn is_copied(code: &str) -> bool {
+    let stats = &fields(code)["stats"];
+    let name = stats["name"].as_str().unwrap_or_default();
+    stats["rating"] != "0" || (name != "Build" && !name.starts_with("opp-"))
 }
 
 /// Everything but the profile and the date is written exactly as the game wrote it.
@@ -262,14 +264,37 @@ fn same_tower(recorded: &BoardSnapshot, board: &BoardSnapshot) -> bool {
         })
 }
 
+/// Fills in what a code does not contain but can decide a fight.
+fn complete(board: &mut BoardSnapshot, recorded: &BoardSnapshot) {
+    for item in &mut board.items {
+        let mut same = recorded.items.iter();
+        let same = same.find(|other| other.slot_index == item.slot_index);
+        let same = same.unwrap();
+        // The oldest of several equal items can act first.
+        item.instance_id = same.instance_id;
+        // Codes have two decimals. The game counts with 2.8999999999999995 instead of 2.9, which
+        // can be one tick less.
+        item.cooldown = same.cooldown;
+        item.base_cooldown = same.base_cooldown;
+    }
+    // The Poison Slot of the Toxic perk grows one day before the others.
+    for slot in &mut board.slots {
+        let mut same = recorded.slots.iter();
+        let same = same.find(|other| other.index == slot.index);
+        if let Some(same) = same.filter(|same| !same.stat.is_unavailable()) {
+            slot.stat = same.stat;
+        }
+    }
+}
+
 /// Recorded fights whose tower was also copied from the game as a code. The board from the code
-/// is the recorded one, and the fight ends the same.
+/// is the recorded one, and the fight ends the same once the values that codes lack are known.
 #[test]
 fn boards_from_copied_codes_match_recorded_fights() {
     let items = catalog();
     let fights = recorded_players();
     let mut matches = Vec::new();
-    for (label, code) in codes().into_iter().filter(|(label, _)| is_copied(label)) {
+    for (label, code) in codes().into_iter().filter(|(_, code)| is_copied(code)) {
         let build = build_of(&code);
         for (name, recorded) in &fights {
             let board = build.to_board(&items, recorded.day.unwrap_or(1), 1);
@@ -280,24 +305,16 @@ fn boards_from_copied_codes_match_recorded_fights() {
                 player: board,
                 ..recorded.clone()
             };
-            // Codes do not contain which copy of an item is the oldest, and that can matter.
-            for item in &mut from_code.player.items {
-                let mut same = recorded.player.items.iter();
-                let same = same
-                    .find(|other| other.slot_index == item.slot_index)
-                    .unwrap();
-                item.instance_id = same.instance_id;
-            }
+            complete(&mut from_code.player, &recorded.player);
             assert_eq!(
                 outcome(&from_code, &items),
                 outcome(recorded, &items),
-                "{name}"
+                "{label} {name}"
             );
             matches.push(format!("{label} {name}"));
         }
     }
-    println!("{matches:#?}");
-    assert!(matches.len() >= 8, "{matches:?}");
+    assert!(matches.len() >= 141, "{matches:?}");
 }
 
 fn outcome(fight: &InitialState, items: &TypedItemCatalog) -> (f64, f64) {
@@ -314,7 +331,8 @@ fn outcome(fight: &InitialState, items: &TypedItemCatalog) -> (f64, f64) {
 }
 
 /// Poison and Multicast slots add their bonus in the fight. The codes hold the plain stats, so
-/// it counts once. The reduction of a Time slot is already in the cooldown.
+/// it counts once. The reduction of a Time slot is already in the cooldown. It comes with the next
+/// day, so an item that was just put there still has the cooldown of the catalog.
 #[test]
 fn slot_bonuses_count_once() {
     let items = catalog();
@@ -330,8 +348,8 @@ fn slot_bonuses_count_once() {
         let engine = CombatEngine::from_initial(&fight, Some(&items), SimConfig::default());
         engine.unwrap().state.player
     };
-    let mut seen = 0;
-    for (label, code) in codes().into_iter().filter(|(label, _)| is_copied(label)) {
+    let (mut poison, mut reduced) = (0, 0);
+    for (label, code) in codes().into_iter().filter(|(_, code)| is_copied(code)) {
         let build = build_of(&code);
         for item in state(&label).items {
             let stats = &build.items[&item.slot_index].stats;
@@ -341,17 +359,18 @@ fn slot_bonuses_count_once() {
             match item.slot_kind {
                 SlotKind::Poison if item.base_poison == base.poison => {
                     assert_eq!(item.poison_bonus, 7.0);
-                    seen += 1;
+                    poison += 1;
                 }
                 SlotKind::Time => {
-                    assert!(item.base_cooldown < base.cooldown);
-                    seen += 1;
+                    assert!(item.base_cooldown <= base.cooldown, "{label}");
+                    reduced += usize::from(item.base_cooldown < base.cooldown);
                 }
                 _ => {}
             }
         }
     }
-    assert_eq!(seen, 7);
+    assert!(poison >= 88, "{poison}");
+    assert!(reduced >= 16, "{reduced}");
 }
 
 /// A code holds the stats after all earlier days. Starting a fight on a later day must not replay

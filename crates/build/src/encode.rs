@@ -57,13 +57,16 @@ const STATS_ORDER: [&str; 16] = [
 ];
 const CHOICES_ORDER: [&str; 7] = ["1", "3", "9", "11", "4", "6", "8"];
 const SLOTS_ORDER: [&str; 6] = ["slot4", "slot2", "slot6", "slot5", "slot1", "slot3"];
-const ITEM_ORDER: [&str; 18] = [
+// No copied code has more than five gained types. `encode` writes further ones at the end.
+const ITEM_ORDER: [&str; 22] = [
     "rotation",
     "shield",
     "bleed",
     "cooldown",
     "price",
     "heal",
+    "type3",
+    "type5",
     "type1",
     "triple",
     "damage",
@@ -71,11 +74,13 @@ const ITEM_ORDER: [&str; 18] = [
     "poison",
     "shock",
     "multicast",
+    "type2",
     "lifesteal",
     "item",
     "charges",
     "crit",
     "burn",
+    "type4",
 ];
 
 /// Writes `build` as a code with a neutral profile. Values that are `None` are left out.

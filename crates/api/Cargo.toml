@@ -19,3 +19,7 @@ oakentower-search.workspace = true
 oakentower-shop.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }

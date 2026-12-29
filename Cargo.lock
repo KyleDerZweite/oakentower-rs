@@ -159,6 +159,8 @@ dependencies = [
 name = "oakentower-api"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "miniz_oxide",
  "oakentower-build",
  "oakentower-catalog",
  "oakentower-combat",

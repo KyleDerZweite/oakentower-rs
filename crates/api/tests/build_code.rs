@@ -18,7 +18,7 @@ fn codes() -> Vec<String> {
     let read =
         |path| -> Vec<String> { serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap() };
     let codes: Vec<_> = files.into_iter().flat_map(read).collect();
-    assert!(codes.len() >= 171);
+    assert!(codes.len() >= 4377);
     codes
 }
 

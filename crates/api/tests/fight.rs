@@ -84,7 +84,8 @@ fn assert_same(name: &str, mut initial: InitialState, seed: u32) -> CombatResult
     // Through JSON, like a consumer.
     let request: FightRequest = typed(serde_json::to_value(&request).unwrap());
     let trace = FIGHT.run(&request).unwrap();
-    let engine = CombatEngine::from_initial(&initial, Some(&ITEMS), SimConfig::default()).unwrap();
+    // Both take the items Wild Magic can create from the packs of the fight.
+    let engine = CombatEngine::from_recorded(&initial, Some(&ITEMS), SimConfig::default()).unwrap();
     let (result, summary) = engine.run_with_summary();
 
     let end = &result.outcome;
@@ -122,7 +123,10 @@ fn assert_same(name: &str, mut initial: InitialState, seed: u32) -> CombatResult
         for item in &totals.items {
             let mut sources = summary.damage_by_source.iter();
             let source = sources.find(|s| s.instance_id == item.id).unwrap();
-            assert_eq!(source.slug, item.item, "{name}");
+            // The engine names the item that Wild Magic made of it, the API the one of the request.
+            let mut items = board.items.iter();
+            let placed = items.find(|placed| placed.instance_id == item.id).unwrap();
+            assert_eq!(placed.slug, item.item, "{name}");
             let damage = item.damage;
             let channels = [
                 damage.direct,
@@ -143,7 +147,10 @@ fn assert_same(name: &str, mut initial: InitialState, seed: u32) -> CombatResult
                 "{name}"
             );
             let mut gains = summary.permanent_gains.iter();
-            let gain = gains.find(|g| g.instance_id == item.id).unwrap().delta;
+            let gain = gains.find(|g| g.instance_id == item.id);
+            // Only an item that Wild Magic replaced has none.
+            assert!(gain.is_some() || source.slug != item.item, "{name}");
+            let gain = gain.map_or_else(Default::default, |gain| gain.delta);
             assert_eq!(item.gains.damage, gain.damage, "{name}");
             assert_eq!(item.gains.cooldown, gain.cooldown, "{name}");
         }
