@@ -1060,7 +1060,7 @@ fn a_snapshot_continues_like_the_original() {
 
 /// Max HP and level of recorded towers, with the choices that lead to exactly this value.
 ///
-/// Of 160 recorded towers, 127 fit some order of levels, Priest, Cleric, Bishop and Holy Water.
+/// `data/mechanics/max-hp.md` describes the rules and the recorded runs that confirm them.
 #[test]
 fn recorded_max_hp_follows_from_levels_and_choices() {
     #[derive(Clone, Copy)]

@@ -45,6 +45,18 @@ Keep task instructions in `docs/user/`, cross-component decisions in
 Update affected guidance with behavior changes. Link new guides from
 the index and keep temporary plans out of permanent docs.
 
+### Game knowledge and project knowledge
+
+- **Game knowledge** is what stays true without this repository: formulas, values,
+  timing and the evidence for them. It belongs in `data/`: in the record of the item,
+  encounter or potion, or in `data/mechanics/` if it belongs to none of them.
+- **Project knowledge** is how this repository works: crates, functions, formats,
+  tests and simulator assumptions. It belongs in `docs/`.
+- State each rule once. A guide in `docs/` links to the page in `data/mechanics/`
+  and adds only how the code implements it.
+- Some older guides, such as `docs/internals/10_run.md`, still contain game rules.
+  Move a rule to `data/mechanics/` when you change it.
+
 ## Catalog and data rules
 
 - Static game data lives directly in `data/` matching `GAME_VERSION`.

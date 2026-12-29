@@ -38,6 +38,7 @@ REQUIRED_DATA_DIRS = set(SUBDIR_COLLECTIONS) | {
     "schema",
 }
 ALLOWED_DATA_DIRS = REQUIRED_DATA_DIRS | {
+    "mechanics",
     "patch-notes",
     "ui",
 }
@@ -704,6 +705,7 @@ def main() -> int:
         + list((ROOT / ".github").glob("**/*.md"))
         + list((ROOT / ".agents").glob("**/*.md"))
         + list(DATA.glob("*/README.md"))
+        + list(DATA.glob("mechanics/*.md"))
     )
     for mf in sorted(set(md_files)):
         rel = mf.relative_to(ROOT)

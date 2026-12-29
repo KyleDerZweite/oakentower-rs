@@ -27,13 +27,10 @@ From recorded shops:
   lives below and Lifesurge gave 2 lives on day 8. That fits Miriel. The
   recordings do not show lives, results or choices themselves.
 
-From recorded fights:
+From recorded runs:
 
-- Max HP per level. 127 of 160 recorded towers have a max HP that follows
-  exactly from levels, Priest, Cleric, Bishop and Holy Water in some order. They
-  cover levels 1 to 14, values above 20000, the start with 400 max HP from
-  Gambit, and both options of Priest, Cleric and Bishop. The other towers may
-  have used potions or slots, which the recordings do not show.
+- Max HP. All 203 level-ups and 74 rewards in 23 runs match, see
+  [Max HP](../../data/mechanics/max-hp.md#evidence).
 
 **Everything else below is not yet confirmed by a recording.**
 
@@ -55,14 +52,9 @@ Potions, candy and slots cannot be sold.
 
 ### Max HP per level
 
-A new level adds `20 + hp * share * (20000 / (20000 + hp)) ^ falloff`, rounded.
-`share` goes from 0.2 at level 1 to 0.92 at level 8, and `falloff` from 4 to 2.3.
-Because the gain depends on the current max HP, the order of levels and rewards
-matters: Healing Touch at level 2 and then level 3 gives 1638, the other way
-round 1695.
-
-What a level adds past 20000 counts half. From 20000 on, a level adds at most
-2000, and 75 less for each further level, down to 1200. See `level_up_max_hp`.
+`level_up_max_hp` implements the [max HP rules](../../data/mechanics/max-hp.md).
+`RunState::levels_past_cap` counts the level-ups from 20000 max HP on, because
+each of them lowers the limit of the next one.
 
 ### Stars without a merge
 

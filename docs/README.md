@@ -24,6 +24,10 @@
 - [13 · Build codes](internals/13_build_codes.md)
 - [14 · JavaScript bindings](internals/14_wasm.md)
 
+## Game knowledge
+
+- [Mechanics](../data/mechanics/README.md)
+
 ## Development
 
 - [00 · Development checks](operations/00_development.md)
