@@ -1,15 +1,17 @@
 mod catalog;
 mod cmd_api;
 mod cmd_build_code;
+mod cmd_check_run;
+mod cmd_export;
 mod cmd_fight;
 mod cmd_optimize;
+mod cmd_replay;
 mod io;
-mod legacy;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::{CommandFactory, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 
 /// Simulator for the game OakenTower.
 #[derive(Debug, Parser)]
@@ -41,17 +43,30 @@ enum Command {
     /// Call any JSON endpoint of oakentower-api
     Api(cmd_api::ApiArgs),
     /// Run a ten-second synthetic fight
-    Combat(legacy::CombatArgs),
+    Combat(CombatArgs),
     /// Print the shop odds of a level
-    Shop(legacy::ShopArgs),
+    Shop(ShopArgs),
     /// Simulate a recorded fight and compare the results
-    Replay(legacy::ReplayArgs),
+    Replay(cmd_replay::ReplayArgs),
     /// Validate a recorded run
-    CheckRun(legacy::CheckRunArgs),
+    CheckRun(cmd_check_run::CheckRunArgs),
     /// Write the whole catalog as one JSON file
-    Bundle(legacy::BundleArgs),
+    Bundle(cmd_export::BundleArgs),
     /// Write the fixed numbers and rules as one JSON file
-    Rules(legacy::RulesArgs),
+    Rules(cmd_export::RulesArgs),
+}
+
+#[derive(Debug, Args)]
+struct CombatArgs {
+    /// Seed of the random numbers
+    seed: u64,
+}
+
+#[derive(Debug, Args)]
+struct ShopArgs {
+    /// Level of the player
+    #[arg(allow_hyphen_values = true)]
+    level: i32,
 }
 
 fn print_subcommand_help(path: &[&str]) {
@@ -67,10 +82,25 @@ fn print_subcommand_help(path: &[&str]) {
     println!();
 }
 
+/// A ten-second synthetic scenario for replay checks.
+fn benchmark(seed: u64) -> oakentower_combat::Report {
+    let attack = oakentower_combat::Attack {
+        damage: 10,
+        cooldown_ms: 500.try_into().unwrap(),
+        crit_percent: 25,
+    };
+    oakentower_combat::simulate(
+        attack,
+        10_000.try_into().unwrap(),
+        &mut oakentower_rng::Seeded(seed),
+    )
+    .unwrap()
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     if cli.list_quirks {
-        legacy::list_quirks();
+        cmd_replay::list_quirks();
         return ExitCode::SUCCESS;
     }
     let data_dir = cli.data_dir.as_deref();
@@ -87,15 +117,35 @@ fn main() -> ExitCode {
         Some(Command::Api(args)) => {
             cmd_api::run_api(args, data_dir, || print_subcommand_help(&["api"]))
         }
-        Some(Command::Combat(args)) => legacy::run_combat(args),
-        Some(Command::Shop(args)) => legacy::run_shop(args),
-        Some(Command::Replay(args)) => legacy::run_replay(args, data_dir),
-        Some(Command::CheckRun(args)) => legacy::run_check_run(args),
-        Some(Command::Bundle(args)) => legacy::run_bundle(args, data_dir),
-        Some(Command::Rules(args)) => legacy::run_rules(args, data_dir),
+        Some(Command::Combat(args)) => {
+            let r = benchmark(args.seed);
+            println!("hits={} damage={} dps={:.2}", r.hits, r.damage, r.dps);
+            ExitCode::SUCCESS
+        }
+        Some(Command::Shop(args)) => {
+            let [c, r, e, l] = oakentower_shop::shop_odds(args.level);
+            println!("common={c}% rare={r}% epic={e}% legendary={l}%");
+            ExitCode::SUCCESS
+        }
+        Some(Command::Replay(args)) => cmd_replay::run_replay(args, data_dir),
+        Some(Command::CheckRun(args)) => cmd_check_run::run_check_run(args),
+        Some(Command::Bundle(args)) => cmd_export::run_bundle(args, data_dir),
+        Some(Command::Rules(args)) => cmd_export::run_rules(args, data_dir),
         None => {
             eprintln!("error: missing command, see --help");
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeatable_benchmark() {
+        assert_eq!(benchmark(42), benchmark(42));
+        assert_eq!(benchmark(42).damage, 270);
+        assert_eq!(benchmark(0).damage, 250);
     }
 }
