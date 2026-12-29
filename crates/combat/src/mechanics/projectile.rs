@@ -7,6 +7,7 @@
 //! Motion depends only on `Clock` and `FrameTiming`, never on wall-clock time.
 //! `tick_scale` converts speeds given per 1/120 s to one tick.
 
+use crate::mechanics::flight::HitOutline;
 use crate::timeline::tick::Clock;
 pub use oakentower_model::{SpriteBBox, Team};
 use oakentower_rng::{Random, draws};
@@ -1170,6 +1171,14 @@ impl ActiveProjectile {
             clock,
             rng,
         )
+    }
+
+    /// Tests hits with `outline` instead of the calibrated distance.
+    pub fn set_outline(&mut self, outline: HitOutline) {
+        self.bbox = Some(outline.bbox);
+        self.scale_x = outline.scale;
+        self.scale_y = outline.scale;
+        self.hit_distance = self.kind.collision_radius();
     }
 
     /// Drifts for one tick at launch speed, without curving, accelerating or hitting.

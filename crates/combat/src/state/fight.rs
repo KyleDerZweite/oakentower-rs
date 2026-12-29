@@ -21,6 +21,8 @@ pub struct CombatState {
     /// Victory-check delay counter.
     pub result_check_delay: f64,
     pub in_combat: bool,
+    /// Copy of [`SimConfig::exact_visuals`](crate::SimConfig::exact_visuals) for the effects.
+    pub exact_visuals: bool,
     /// Post-combat freeze countdown armed when combat ends.
     pub freeze_combat_timer: Option<f64>,
     pub player: TowerCombatState,

@@ -11,11 +11,15 @@ mod transform;
 mod trigger;
 mod type_buffs;
 
+pub(crate) use gift::count_unique;
 pub use item::{
     TriggerOutcome, apply_cast_listeners, apply_on_crit_effect, apply_on_trigger_effect,
     shock_events_on_hit,
 };
 pub use modifier::{default_rotation, is_directional, known_pack, theme};
+pub(crate) use modifier::{
+    find_adjacent_items, find_facing_item, has_only_unique_types, is_bomb_item,
+};
 pub use reaction::{CombatSignal, ReactionOutcome, apply_reactions};
 pub use start_of_combat::{
     StartOfCombatOutcome, apply_start_of_combat_effect, dark_necklace_rounds,

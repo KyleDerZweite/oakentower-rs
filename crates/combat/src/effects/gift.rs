@@ -238,7 +238,7 @@ pub(super) fn has_gift(slug: &str, star: u8) -> bool {
 }
 
 /// Number of different friendly items accepted by `filter`. Copies count once.
-pub(super) fn count_unique(state: &CombatState, owner: Side, filter: Filter) -> usize {
+pub(crate) fn count_unique(state: &CombatState, owner: Side, filter: Filter) -> usize {
     let items = &state.tower(owner).items;
     let matches = |it: &CombatItem| it.active && filter(it);
     items

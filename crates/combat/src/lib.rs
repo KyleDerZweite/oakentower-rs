@@ -17,6 +17,7 @@ pub mod state;
 pub mod status;
 pub mod timeline;
 pub mod trace;
+pub mod visuals;
 
 pub use accounting::{
     CombatSummary, ItemTotals, PermanentGain, PermanentStats, SideSummary, SourceDamage,
@@ -31,6 +32,7 @@ pub use result::CombatResult;
 pub use seeds::{Estimate, SeedSummary, simulate_seeds};
 pub use setup::SetupError;
 pub use state::{CombatItem, CombatProjectile, CombatState, TowerCombatState};
+pub use visuals::particle_carry;
 
 use oakentower_rng::Random;
 use std::num::NonZeroU32;

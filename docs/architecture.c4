@@ -25,6 +25,7 @@ model {
       effects = library 'Effects' 'Triggers, reactions, modifiers, transformations and permanent gains'
       trace = library 'Event trace' 'Recorded events and tick samples'
       accounting = library 'Accounting' 'HP, winner, damage by source and gains'
+      visuals = library 'Visual draws' 'Random draws of numbers, texts, trails, impacts, flames and dust for strict replays'
       seeds = library 'Seed batches' 'Repeated fights with explicit random states'
       setup -> state
       state -> resolver
@@ -34,6 +35,7 @@ model {
       timeline -> mechanics 'Due actions'
       mechanics -> effects 'Triggers'
       effects -> state 'Mutations'
+      visuals -> resolver 'Draws per effect, strict replays only'
       resolver -> trace 'Events enabled'
       resolver -> accounting 'Final state'
     }
@@ -78,6 +80,7 @@ model {
     foundation.rng -> run.loop
     foundation.catalog -> run.shop
     foundation.records -> evidence.replay
+    combat.visuals -> evidence.replay 'Recorded or estimated particle carry'
     foundation.build -> ports.api
     foundation.catalog -> ports.cli 'Bundle'
     combat.accounting -> search.evaluate
@@ -100,6 +103,6 @@ views {
   view combatLoop of rs.combat { include * }
   view layoutSearch of rs { include rs.search.*, rs.combat.accounting, rs.ports.api }
   view runCycle of rs { include rs.run.*, rs.foundation.rng, rs.combat.accounting, rs.ports.api }
-  view replayChecks of rs { include rs.evidence.*, rs.foundation.records, rs.combat.accounting, rs.ports.cli }
+  view replayChecks of rs { include rs.evidence.*, rs.foundation.records, rs.combat.accounting, rs.combat.visuals, rs.ports.cli }
   view contracts of rs { include rs.foundation.*, rs.ports.* }
 }

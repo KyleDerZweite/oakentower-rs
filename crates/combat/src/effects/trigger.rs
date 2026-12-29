@@ -168,11 +168,20 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
     };
     let mut pool = eligible;
     let max_picks = picks.min(pool.len());
-    let mut chosen = Vec::with_capacity(max_picks);
-    for _ in 0..max_picks {
-        let pick = draws::int_up_to(state.rng.pick(pool.len()), (pool.len() - 1) as i64) as usize;
-        chosen.push(pool.swap_remove(pick));
-    }
+    let chosen = if state.exact_visuals {
+        // The game shuffles all Bows and takes the first ones.
+        draws::shuffle(state.rng.pick(pool.len()), &mut pool);
+        pool.truncate(max_picks);
+        pool
+    } else {
+        let mut chosen = Vec::with_capacity(max_picks);
+        for _ in 0..max_picks {
+            let pick =
+                draws::int_up_to(state.rng.pick(pool.len()), (pool.len() - 1) as i64) as usize;
+            chosen.push(pool.swap_remove(pick));
+        }
+        chosen
+    };
     for idx in chosen {
         let it = &mut state.tower_mut(owner).items[idx];
         if dmg_bonus > 0.0 {
@@ -703,19 +712,20 @@ pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize
 }
 
 /// Goobert and Diamond Axe check the casts of the item they face on their own turn.
-pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
+/// Returns `true` if a Diamond Axe gained debuffs.
+pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) -> bool {
     let watcher = &state.tower(owner).items[source_idx];
     let is_axe = watcher.slug == "diamond_axe";
     if !watcher.active || !(is_axe || watcher.slug == "goobert") {
-        return;
+        return false;
     }
     let (star, seen) = (watcher.tier, watcher.seen_casts);
     let Some(idx) = find_facing_item(state, owner, source_idx) else {
-        return;
+        return false;
     };
     let casts = state.tower(owner).items[idx].casts;
     if casts == seen {
-        return;
+        return false;
     }
     let quirks = state.clock.quirks;
     if is_axe {
@@ -734,7 +744,7 @@ pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize)
             ..lasting(star)
         };
         gain.give(axe);
-        return;
+        return gains > 0;
     }
     let reactions = if quirks.has(GameQuirk::GoobertBatchesTriggers) {
         1
@@ -746,6 +756,7 @@ pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize)
     goobert.base_shield += by_star(star, [0.0, 0.0, 0.0, 2.0]) * f64::from(reactions);
     let triggers = by_star(star, [1, 2, 3, 4]) * reactions;
     queue_item_trigger(state, owner, source_idx, triggers);
+    false
 }
 
 /// Arcane Orb gives the Arcane item it faces random debuffs.
