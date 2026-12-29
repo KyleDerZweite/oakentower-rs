@@ -1,8 +1,156 @@
 # Run the CLI
 
-Use stable Rust from the workspace root. The CLI binary is `oaken-rs`
-(`cargo run -p oakentower-cli --bin oaken-rs -- ...`). The `combat` and `shop`
-subcommands do not need a game installation.
+The CLI is one program, `oaken-rs`. It does not need a game installation.
+
+- **Release binary:** download the archive for Linux or Windows (x86_64) from the
+  [releases](https://github.com/KyleDerZweite/oakentower-rs/releases) and run `oaken-rs`.
+  The catalog is embedded, so it needs no other files.
+- **From source:** use stable Rust from the workspace root and replace `oaken-rs` in the
+  examples with `cargo run -p oakentower-cli --bin oaken-rs --`. Add `--release` after
+  `run` for `optimize` and many fights.
+
+`oaken-rs --help` lists all commands, and `oaken-rs <command> --help` the options of one.
+
+## Choose the catalog
+
+Commands that need game data use the first catalog in this order:
+
+1. `--data-dir <dir>`: a directory with `GAME_VERSION` and `data/`. Works with every command,
+   but `combat`, `shop` and `check-run` need no catalog and ignore it.
+2. The environment variable `OAKEN_DATA_DIR`, with the same contents.
+3. The repository checkout the binary was built from, then the current directory.
+4. The catalog embedded in the binary at build time.
+
+An invalid directory in the first two is an error. The CLI does not fall back to the next one.
+
+## Pass input and read output
+
+`optimize`, `build-code`, `fight` and `api` share these conventions:
+
+- `--json <data|file|->`: inline JSON, the path of a file, or `-` for stdin. Text that starts
+  with `{` or `[` is read as JSON, anything else as a path. `build-code decode` takes a code instead.
+- `--format <text|json>` (`-f`): output format, `text` by default. `api` always prints JSON
+  and does not have this option.
+- Results go to stdout. Errors, and warnings or notes that are not part of the result, go to stderr.
+- Only one input of a command can be `-`.
+- Exit code 0 means success. 1 is an error in the input or simulation, and 2 usually an error in
+  the arguments, such as an unknown option.
+
+Put build codes in quotes, because they can contain characters that the shell interprets.
+
+JSON uses the types of [`oakentower-api`](../internals/12_api.md), such as `Tower`,
+`DecodedTower`, `PlacementSetup` and `FightSetup`. The output of `build-code decode` is
+therefore valid input for other commands:
+
+```sh
+oaken-rs build-code decode '<build-code>' --format json | oaken-rs optimize --json -
+oaken-rs build-code decode '<build-code>' --format json | oaken-rs fight --json - --oak
+```
+
+## Find the best item order
+
+```sh
+oaken-rs optimize '<build-code>'
+oaken-rs optimize '<build-code>' --day 7 --rival '<rival-code>'
+oaken-rs optimize --json tower.json --oak --format json
+```
+
+Tries every order of the items on a tower and prints the current order, the best one and their
+scores. By default, the goal is damage to a target that never acts. See
+[Find the best placement](02_placement.md) for the goals and scores.
+
+- `[build-code]`: a build code, a file with a code or tower JSON, or `-` for stdin. Cannot be
+  combined with `--json`.
+- `--json <data|file|->`: a `PlacementSetup`, a `DecodedTower` or a `Tower`.
+- `--day <day>`: day of the run. Defaults to the day in the JSON, then the day estimated from
+  the build code, then 1.
+- `--rival <code|json|file|->`: find the order that wins most often against this tower.
+  Replaces the rival in the JSON.
+- `--oak`: find the most damage to the Oak, in the first 30 seconds and in total. Ignores a
+  rival in the JSON and cannot be combined with `--rival`.
+- `--packs <id,...>`: active packs, separated by commas. Replaces the packs in the JSON.
+- `--speed <1|2>`: speed setting of the game. Defaults to the speed in the JSON, then 1.
+
+With `--format json`, the result is `Placements`, or `OakPlacements` with `--oak`. Warnings
+about a build code are then on stderr. Without any input, the command prints its help.
+
+## Read and write build codes
+
+```sh
+oaken-rs build-code decode '<build-code>'
+oaken-rs build-code decode - --format json < code.txt > tower.json
+oaken-rs build-code encode --json tower.json --date 2026-07-09
+```
+
+`decode` shows the tower in a code that was copied from the game, the values of the run, an
+estimated day and warnings about anything missing or unclear. It takes the code itself or `-`
+for stdin, but not a file path. With `--format json`, it prints a `DecodedTower`.
+
+`encode` writes a tower as a build code:
+
+- `--json <data|file|->`: a `Tower`, a `DecodedTower` or an `EncodeRequest`. The `date` of the
+  request can be left out. Without `--json`, the command prints its help.
+- `--date <YYYY-MM-DD>`: date in the code. Defaults to the date in the JSON, then today in UTC.
+- `--format json`: print `{"code": "..."}` instead of only the code.
+
+Not every value of a tower fits in a code. See [Build codes](../internals/12_api.md#build-codes).
+
+## Simulate a fight
+
+```sh
+oaken-rs fight '<player-code>' '<opponent-code>' --day 7
+oaken-rs fight '<player-code>' --oak
+oaken-rs fight --json tower.json --opponent '<opponent-code>' --seeds 1000
+```
+
+Prints the winner, duration, remaining HP and Shield, and the damage of each item.
+
+- `[player] [opponent]`: each a build code, tower JSON, a file with either, or `-` for stdin.
+- `--json <data|file|->`: a `FightRequest`, a `FightSetup`, a `DecodedTower` or a `Tower`. The
+  last two only set the player, so add `--opponent` or `--oak` and leave out `[player]`.
+  A `PlacementSetup` also only sets the player: its day, packs, rival and speed are ignored.
+- `--opponent <code|json|file|->`: the opponent, instead of the second argument.
+- `--oak`: fight against the Oak. Cannot be combined with another opponent argument.
+- `--day <day>`: day of the run. Defaults to the day in the JSON, then the day estimated from
+  the player's build, then 1.
+- `--packs <id,...>`: active packs, separated by commas. Replaces the packs in the JSON.
+- `--speed <1|2>`: speed setting of the game. Defaults to the speed in the JSON, then 1.
+- `--seed <seed>`: seed of the random numbers. Defaults to the one in the JSON, then 0.
+- `--seeds <n>`: number of fights to simulate (default 1). With more than one, the command
+  prints win rates and averages. All fights use different random numbers derived from `--seed`.
+  If the JSON contains a fixed random state, `--seed` is required.
+- `--without-quirk <slug>`: simulate without one [game quirk](#game-quirks). Repeat the option
+  to turn off several. Quirks disabled in the JSON stay disabled.
+
+Builds and options on the command line replace those of a `FightRequest` or `FightSetup`.
+With `--format json`, the result is a `FightTrace` for one fight and a `FightTally` for several.
+Without a player or `--json`, the command prints its help.
+
+## Call the JSON API
+
+```sh
+oaken-rs api --list
+oaken-rs api fight.rules
+oaken-rs api build_code.decode --json '{"code": "<build-code>"}'
+oaken-rs api fight.run < request.json
+```
+
+Runs one endpoint of [`oakentower-api`](../internals/12_api.md), with the same names as in the
+[WASM package](../internals/14_wasm.md).
+
+- `<endpoint>`: name of the endpoint, such as `shop.start`. Without it, the command prints its help.
+- `--json <data|file|->`: the request. Defaults to stdin. `static_rules` and the endpoints that
+  end in `.rules` need no request and do not read stdin.
+- `--list`: print the names of all endpoints, one per line.
+
+On success, stdout has the result as one line of JSON and the exit code is 0. If the call fails,
+stdout stays empty, stderr has the error as JSON and the exit code is 1:
+
+```json
+{"code":"invalid_input","message":"unknown endpoint 'shop.nothing'"}
+```
+
+Mistakes in the command line itself, such as an unknown option, give plain text and exit code 2.
 
 ## Replay the benchmark
 
@@ -42,8 +190,8 @@ any differences. JSON fixtures contain no events or tick samples, so only their 
 is compared.
 
 - `--data-dir <dir>`: Path to a local catalog root (`GAME_VERSION` + `data/`)
-  for loading item metadata.
-- `--tol <f64>`: Floating-point comparison tolerance.
+  for loading item metadata. See [Choose the catalog](#choose-the-catalog).
+- `--tol <f64>`: Floating-point comparison tolerance (default 1e-6).
 - `--strict`: Also repeat the random draws of visual effects. Needs an `.otfr`
   record with a random state. See [Repeat the random draws](#repeat-the-random-draws).
 - `--outcome-only`: Compare only the final outcome instead of events and tick samples.

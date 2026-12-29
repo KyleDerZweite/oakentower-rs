@@ -9,6 +9,7 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
 oakentower-api = { path = "crates/api" }
 oakentower-build = { path = "crates/build" }
 oakentower-catalog = { path = "crates/catalog" }

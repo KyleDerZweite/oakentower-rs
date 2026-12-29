@@ -1,0 +1,93 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Check that the tag matches the workspace version
+        run: |
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $version (expected v$version)"
+            exit 1
+          fi
+  build:
+    needs: verify-tag
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            binary: oaken-rs
+            extension: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: oaken-rs.exe
+            extension: zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      BINARY: ${{ matrix.binary }}
+      PACKAGE: oaken-rs-${{ github.ref_name }}-${{ matrix.target }}
+      ARCHIVE: oaken-rs-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.extension }}
+    steps:
+      # Windows runners convert line endings by default, which would change the data files.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --release --locked -p oakentower-cli --bin oaken-rs --target "$TARGET"
+      - name: Smoke test without the repository
+        run: |
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cp "target/$TARGET/release/$BINARY" "$RUNNER_TEMP/smoke/"
+          # The binary contains the path of this checkout and would find its catalog there.
+          mv GAME_VERSION GAME_VERSION.hidden
+          trap 'mv "$GITHUB_WORKSPACE/GAME_VERSION.hidden" "$GITHUB_WORKSPACE/GAME_VERSION"' EXIT
+          cd "$RUNNER_TEMP/smoke"
+          "./$BINARY" --help
+          "./$BINARY" combat 42
+          "./$BINARY" api static_rules > /dev/null
+      - name: Package the binary and licenses
+        run: |
+          mkdir -p "dist/$PACKAGE"
+          cp "target/$TARGET/release/$BINARY" LICENSE "dist/$PACKAGE/"
+          cp data/LICENSE "dist/$PACKAGE/LICENSE-DATA"
+          cd dist
+          case "$ARCHIVE" in
+            *.zip) 7z a "$ARCHIVE" "$PACKAGE" ;;
+            *) tar -czf "$ARCHIVE" "$PACKAGE" ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.PACKAGE }}
+          path: dist/${{ env.ARCHIVE }}
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum oaken-rs-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes oaken-rs-* SHA256SUMS.txt
