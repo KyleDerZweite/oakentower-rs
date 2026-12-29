@@ -33,7 +33,7 @@ roll. The command does not select an item or apply lucky rerolls.
 ## Replay a fight record
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
+cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--strict] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
 ```
 
 Replays a binary [`.otfr` fight record](../internals/02_otfr.md) or a JSON
@@ -44,6 +44,8 @@ is compared.
 - `--data-dir <dir>`: Path to a local catalog root (`GAME_VERSION` + `data/`)
   for loading item metadata.
 - `--tol <f64>`: Floating-point comparison tolerance.
+- `--strict`: Also repeat the random draws of visual effects. Needs an `.otfr`
+  record with a random state. See [Repeat the random draws](#repeat-the-random-draws).
 - `--outcome-only`: Compare only the final outcome instead of events and tick samples.
 - `--seeds <n>`: Simulate the fight with `n` different seeds and print averages
   (default 1). See [Average over several seeds](#average-over-several-seeds).
@@ -54,6 +56,34 @@ is compared.
 
 Raw binary `.otfr` captures are used for internal validation and are not
 published in this repository.
+
+### Repeat the random draws
+
+Visual effects such as damage numbers, projectile trails and background dust
+use the same random numbers as the fight. Each one shifts the later Crits and
+random targets. A normal replay leaves most of them out, so it can only repeat
+a fight until chance matters. With `--strict`, the simulator draws them too, in
+the same order as the game:
+
+```sh
+cargo run --release -p oakentower-cli --bin oaken-rs -- replay <fight.otfr> --strict
+```
+
+- Projectiles are tested with their drawn outline instead of a fixed distance,
+  because a hit one tick early or late shifts every later random draw.
+- Dust depends on the real time of each frame. The replay needs `frame_times` and
+  [`particle_carry`](../internals/02_otfr.md). If the carry is missing, it is
+  estimated from the random states of the ticks, and a note says so.
+- `--strict` cannot be combined with more than one seed, `--start-seed` or a JSON fixture.
+- The replay is slower, because no tick can be skipped.
+
+Not every effect is covered. After the first missing or extra draw, the rest of
+the fight gets different random numbers, as in a normal replay. Known gaps are the Start of
+Combat effects of Rainbow Rod, Frog Idol and Cursed Garnet, the size of the pools
+Wild Magic draws from, potions, and some effects of individual items at higher stars.
+
+In Rust, set `SimConfig::exact_visuals`. It is off by default. Leave it off for
+simulations with other seeds, where the draws only cost time.
 
 ### Average over several seeds
 

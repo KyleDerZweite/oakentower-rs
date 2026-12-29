@@ -103,6 +103,7 @@ impl Fight {
             },
             player: tower(&self.player, self.levels[0]),
             opponent: tower(&self.opponent, self.levels[1]),
+            particle_carry: Observed::Unavailable,
         };
         let all = QuirkSet::default();
         let config = SimConfig {

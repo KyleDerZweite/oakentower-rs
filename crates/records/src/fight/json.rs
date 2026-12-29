@@ -358,6 +358,7 @@ impl FightObservation {
                 frame_times: Vec::new(),
                 player: player_board,
                 opponent: opponent_board,
+                particle_carry: Observed::Unavailable,
             },
             events: Observed::Unavailable,
             outcome: FinalState {

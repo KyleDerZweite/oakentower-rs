@@ -193,6 +193,7 @@ fn fight_initial(items: Vec<ItemSnapshot>) -> InitialState {
         },
         player: board(items),
         opponent: board(vec![]),
+        particle_carry: Observed::Unavailable,
     }
 }
 
@@ -1923,6 +1924,7 @@ fn a_board_with_another_slot_numbering_is_rejected() {
             prng: PrngSnapshot::default(),
             player: board(vec![item("dread", 5, 0, 1.0, &[])]),
             opponent: board(vec![item("dread", 1, 0, 1.0, &[])]),
+            particle_carry: Observed::Unavailable,
         };
         change(&mut initial);
         CombatEngine::from_initial(&initial, None, SimConfig::default()).map(|engine| {

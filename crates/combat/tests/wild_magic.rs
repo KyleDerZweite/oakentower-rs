@@ -90,6 +90,7 @@ impl Setup {
             },
             player: tower(self.items.clone()),
             opponent: tower(Vec::new()),
+            particle_carry: Observed::Unavailable,
         };
         let catalog = TypedItemCatalog::load_default().unwrap();
         let config = SimConfig {

@@ -128,6 +128,7 @@ fn synthetic_melee_combat_roundtrips_otfr_and_verifies_zero_divergence() {
             ],
             ..BoardSnapshot::default()
         },
+        particle_carry: Observed::Unavailable,
     };
 
     let config = SimConfig::default();
@@ -255,6 +256,7 @@ fn synthetic_ranged_projectile_flight_is_speedup_invariant_and_reorders_vs_dots(
             items: vec![],
             ..BoardSnapshot::default()
         },
+        particle_carry: Observed::Unavailable,
     };
 
     let config = SimConfig::default();
@@ -346,6 +348,7 @@ fn synthetic_sudden_death_timing_and_player_tie_breaker() {
             items: vec![],
             ..BoardSnapshot::default()
         },
+        particle_carry: Observed::Unavailable,
     };
 
     let config = SimConfig::default();
@@ -424,6 +427,7 @@ fn synthetic_first_divergence_pinpoints_exact_phase_tick_order_and_field() {
             items: vec![],
             ..BoardSnapshot::default()
         },
+        particle_carry: Observed::Unavailable,
     };
 
     let config = SimConfig::default();
@@ -508,6 +512,7 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
             items: vec![],
             ..BoardSnapshot::default()
         },
+        particle_carry: Observed::Unavailable,
     };
 
     let config = SimConfig::default();

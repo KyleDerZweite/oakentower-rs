@@ -40,6 +40,7 @@ fn coin_flip() -> InitialState {
         prng: PrngSnapshot::default(),
         player: tower(40.0, 2.0, 10.0, 50.0),
         opponent: tower(15.0, 3.0, 50.0, 0.0),
+        particle_carry: Observed::Unavailable,
     }
 }
 

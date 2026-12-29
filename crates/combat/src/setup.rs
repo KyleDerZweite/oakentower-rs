@@ -120,6 +120,7 @@ pub fn build_combat_state(
         order: 0,
         result_check_delay: opening_result_guard_frames(clock),
         in_combat: true,
+        exact_visuals: config.exact_visuals,
         freeze_combat_timer: None,
         player,
         opponent,

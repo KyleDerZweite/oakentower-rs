@@ -30,6 +30,15 @@ pub fn validate_fight(record: &FightRecord) -> Result<(), Vec<Issue>> {
         issues.push(Issue::new("initial.day", "the first day is 1"));
     }
 
+    if let Observed::Observed(carry) = record.initial.particle_carry
+        && !(0.0..1.0).contains(&carry)
+    {
+        issues.push(Issue::new(
+            "initial.particle_carry",
+            format!("must be from 0 to below 1, found {carry}"),
+        ));
+    }
+
     validate_frame_times(&record.initial.frame_times, &mut issues);
     validate_prng("initial.prng", &record.initial.prng, &mut issues);
     validate_board("initial.player", &record.initial.player, &mut issues);

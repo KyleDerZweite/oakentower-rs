@@ -303,5 +303,6 @@ fn initial_state(
             encounters: Observed::Observed(board.perks.iter().map(EncounterChoice::new).collect()),
         },
         opponent,
+        particle_carry: Observed::Unavailable,
     }
 }

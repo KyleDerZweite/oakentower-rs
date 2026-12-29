@@ -11,6 +11,10 @@ pub const DEFAULT_MAX_TICKS: u32 = 60 * 120;
 pub struct SimConfig {
     /// Hard safety ceiling on simulated frames before terminating as a draw/timeout.
     pub max_ticks: u32,
+    /// Consume the random draws of visual effects in the order of the game, for a replay from a
+    /// recorded random state. The other visual draws below are then ignored. Every tick draws, so
+    /// none is skipped and the fight runs much slower. Leave it off for any other seed.
+    pub exact_visuals: bool,
     /// Whether to consume critical and status visual-effect RNG draws.
     pub model_vfx_rng: bool,
     /// Consume extra per-activation RNG draws observed in replay alignment.
@@ -31,6 +35,7 @@ impl Default for SimConfig {
     fn default() -> Self {
         Self {
             max_ticks: DEFAULT_MAX_TICKS,
+            exact_visuals: false,
             model_vfx_rng: true,
             model_extra_activation_rng: false,
             frame_timing: FrameTiming {

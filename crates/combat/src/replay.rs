@@ -11,6 +11,7 @@ use oakentower_records::{
 use crate::config::SimConfig;
 use crate::resolver::CombatEngine;
 use crate::setup::SetupError;
+use crate::visuals::particle_carry;
 
 /// Adapter wrapping [`CombatEngine`] to implement [`oakentower_records::ReplaySimulator`].
 #[derive(Debug, Clone)]
@@ -76,7 +77,7 @@ fn verify_otfr_file_inner(
     config: SimConfig,
     float_tol: f64,
 ) -> Result<ReplaySummary, String> {
-    let record: FightRecord =
+    let mut record: FightRecord =
         read_from_path(path).map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
     validate_fight(&record).map_err(|issues| {
         let joined = issues
@@ -86,6 +87,9 @@ fn verify_otfr_file_inner(
             .join("; ");
         format!("{}: validation failed: {joined}", path.display())
     })?;
+    if config.exact_visuals {
+        record.initial.particle_carry = particle_carry(&record);
+    }
     let mut sim = CombatReplaySimulator { catalog, config };
     verify_replay(&record, &mut sim, float_tol).map_err(|err| format!("{}: {err}", path.display()))
 }

@@ -323,6 +323,7 @@ mod tests {
             prng: prng(7),
             player,
             opponent,
+            particle_carry: Observed::Unavailable,
         };
         CombatEngine::from_initial(&init, None, SimConfig::default())
             .expect("engine builds")
@@ -700,6 +701,7 @@ mod tests {
                 prng: prng(7),
                 player: p,
                 opponent: o,
+                particle_carry: Observed::Unavailable,
             },
             None,
             SimConfig::default(),
@@ -745,6 +747,7 @@ mod tests {
                 prng: prng(7),
                 player: p,
                 opponent: o,
+                particle_carry: Observed::Unavailable,
             },
             None,
             SimConfig::default(),

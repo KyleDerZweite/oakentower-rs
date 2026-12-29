@@ -8,12 +8,13 @@ use oakentower_records::{
     EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, TickSample,
     VitalSnapshot,
 };
-use oakentower_rng::draws;
+use oakentower_rng::{Random, draws};
 
 use crate::accounting::{CombatSummary, DamageChannel};
 use crate::config::SimConfig;
 use crate::effects::{
-    CombatSignal, TransformPools, TriggerOutcome, apply_reactions, shock_events_on_hit,
+    CombatSignal, TransformPools, TriggerOutcome, apply_reactions, find_facing_item,
+    shock_events_on_hit,
 };
 use crate::mechanics::activation::soc_execution_count;
 use crate::mechanics::cooldown::{
@@ -23,6 +24,7 @@ use crate::mechanics::critical::{
     crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
 };
 use crate::mechanics::damage::{apply_direct_damage, apply_poison_damage, melee_hit_damage};
+use crate::mechanics::flight::{HitOutline, drawn_outline};
 use crate::mechanics::healing::{apply_heal, clamp_hp_upper, lifesteal_amount};
 use crate::mechanics::projectile::{
     ActiveProjectile, FrameTiming, Point, ProjectileKind, SpriteBBox, StepResult, Team,
@@ -43,6 +45,12 @@ use crate::timeline::scheduler::{FrameDriver, run_frame};
 use crate::timeline::tick::Speed;
 use crate::timeline::turns::{Turn, TurnActor, build_turns};
 use crate::trace::EventRecorder;
+use crate::visuals::{
+    AMETHYST_BOW_DRAWS, AmbientParticles, DIAMOND_AXE_DRAWS, EffectDraws, Flames, NUMBER_WORDS,
+    PARTICLE_WORDS, SHOCK_FLASH_WORDS, TARGET_HEIGHT_WORDS, VITALITY_WORDS, cast_draws,
+    cast_sound_words, enemy_crit_words, impact_words, reaction_draws, start_of_combat_draws,
+    tower_piece_words, trail_phase, trail_words,
+};
 
 /// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
 struct CastPayload {
@@ -181,6 +189,11 @@ pub struct CombatEngine {
     /// HP of the player and the opponent when the result check ended the fight.
     final_hp: Option<[f64; 2]>,
     is_oak: bool,
+    /// Background dust, only with [`SimConfig::exact_visuals`].
+    ambient: Option<AmbientParticles>,
+    flames: Flames,
+    /// Draws of texts that settle on the next tick.
+    settling_words: u32,
 }
 
 impl CombatEngine {
@@ -208,6 +221,11 @@ impl CombatEngine {
             current_rank: None,
             final_hp: None,
             is_oak: initial.is_oak(),
+            ambient: config
+                .exact_visuals
+                .then(|| AmbientParticles::new(initial.particle_carry.unwrap_or(0.0))),
+            flames: Flames::default(),
+            settling_words: 0,
         })
     }
 
@@ -308,7 +326,8 @@ impl CombatEngine {
     /// the same state.
     pub fn step_to(&mut self, last: u32) -> bool {
         while self.state.tick < last {
-            if !self.config.record_events && self.state.tick >= SPEED_SWITCH_TICK {
+            let skips = !self.config.record_events && !self.config.exact_visuals;
+            if skips && self.state.tick >= SPEED_SWITCH_TICK {
                 self.skip_quiet_ticks(last);
                 if self.state.tick == last {
                     break;
@@ -403,8 +422,15 @@ impl CombatEngine {
             ScheduledStep::ProjectileLaunch => self.on_projectile_launch(),
             ScheduledStep::Cooldown => self.on_cooldown_countdown(),
             ScheduledStep::FreezeExpiry => self.on_freeze_expiry(),
-            ScheduledStep::BurnTick => self.on_burn_tick(),
-            ScheduledStep::PoisonTick => self.on_poison_tick(),
+            ScheduledStep::BurnTick => {
+                self.step_trails(1);
+                self.on_burn_tick();
+                self.step_flames();
+            }
+            ScheduledStep::PoisonTick => {
+                self.step_trails(2);
+                self.on_poison_tick();
+            }
             ScheduledStep::ResultFreeze => self.on_result_freeze(),
         }
     }
@@ -511,7 +537,19 @@ impl CombatEngine {
             self.repeat_start_of_combat(phase, owner, rounds, false);
             return;
         }
+        let effect = if self.config.exact_visuals {
+            start_of_combat_draws(self.state.tower(owner), index)
+        } else {
+            EffectDraws::default()
+        };
+        // The effect comes before the shuffles that pick the new item.
+        if self.state.tower(owner).items[index].slug == "wild_magic"
+            && find_facing_item(&self.state, owner, index).is_some()
+        {
+            self.draw_visual(2);
+        }
         let outcome = crate::effects::apply_start_of_combat_effect(&mut self.state, owner, index);
+        self.draw_effect(owner, effect);
         let target_side = CombatState::opposing_side(owner);
 
         if outcome.bleed > 0.0 {
@@ -681,6 +719,7 @@ impl CombatEngine {
         for side in [Side::Opponent, Side::Player] {
             let opposing = CombatState::opposing_side(side);
             let before = self.state.vital_snapshot();
+            let shield = self.state.tower(side).health.shield;
             let (tower, enemy) = self.state.tower_and_enemy(side);
             let tick_res = tower.status_timers.tick_burn(
                 &mut tower.statuses,
@@ -690,6 +729,7 @@ impl CombatEngine {
                 enemy.active_zeus_stars(),
             );
             if let Some(res) = tick_res {
+                self.draw_hit(side, res.damage.requested, shield);
                 self.credit_status(opposing, DamageChannel::Burn, res.damage.requested);
                 self.state
                     .tower_mut(side)
@@ -730,6 +770,8 @@ impl CombatEngine {
                 )
             };
             if let Some(res) = tick_res {
+                // Poison never breaks off pieces.
+                self.draw_visual(NUMBER_WORDS);
                 self.credit_status(
                     CombatState::opposing_side(side),
                     DamageChannel::Poison,
@@ -788,6 +830,9 @@ impl CombatEngine {
     ) {
         let owner = CombatState::opposing_side(side);
         let damage = event.trigger_damage_total + event.detonation_damage;
+        if self.config.exact_visuals {
+            self.draw_discharge(side, event, before);
+        }
         self.credit_status(owner, DamageChannel::Shock, damage);
         self.state
             .tower_mut(side)
@@ -834,6 +879,10 @@ impl CombatEngine {
                 continue;
             }
             self.current_rank = Some(turn.rank);
+            // The dust has its place right before the result check.
+            if turn.actor == TurnActor::ResultCheck {
+                self.step_ambient_particles();
+            }
             match turn.actor {
                 TurnActor::Item(item_ref) => {
                     self.step_item(item_ref);
@@ -851,6 +900,113 @@ impl CombatEngine {
             }
         }
         self.current_rank = None;
+    }
+
+    /// Whether to consume the approximate draws of Crits and debuffs.
+    fn draws_estimated_visuals(&self) -> bool {
+        self.config.model_vfx_rng && !self.config.exact_visuals
+    }
+
+    /// Consumes the draws of a visual effect if the replay needs them.
+    fn draw_visual(&mut self, words: u32) {
+        if self.config.exact_visuals {
+            for _ in 0..words {
+                self.state.rng.cosmetic().next_u32();
+            }
+        }
+    }
+
+    /// Consumes the draws of the effects of one hit on a tower that had `shield` before it.
+    fn draw_hit(&mut self, target_side: Side, damage: f64, shield: f64) {
+        if !self.config.exact_visuals {
+            return;
+        }
+        let tower = self.state.tower(target_side);
+        // The Oak loses no pieces.
+        let pieces = if self.is_oak && target_side == Side::Opponent {
+            0
+        } else {
+            tower_piece_words(damage, tower.max_hp, shield)
+        };
+        self.draw_visual(pieces + NUMBER_WORDS);
+    }
+
+    /// Consumes the draws of Shock damage on the tower of `side`.
+    fn draw_discharge(&mut self, side: Side, event: ShockTickResult, before: VitalSnapshot) {
+        let shield = match side {
+            Side::Player => before.player_shield,
+            _ => before.opponent_shield,
+        };
+        let mut shield = shield.unwrap_or(0.0);
+        let one = event.trigger_damage_total / f64::from(event.triggers_fired.max(1));
+        for _ in 0..event.triggers_fired {
+            self.draw_hit(side, one, shield);
+            self.draw_visual(SHOCK_FLASH_WORDS);
+            shield = (shield - one).max(0.0);
+        }
+        if event.detonation_damage > 0.0 {
+            self.draw_hit(side, event.detonation_damage, shield);
+        }
+    }
+
+    /// Consumes the draws of an item hit, which shows the Bleed damage with its own number.
+    fn draw_attack(&mut self, target_side: Side, damage: f64) {
+        let tower = self.state.tower(target_side);
+        let (bleeds, shield) = (tower.statuses.bleed > 0.0, tower.health.shield);
+        self.draw_hit(target_side, damage, shield);
+        self.draw_visual(u32::from(bleeds) * NUMBER_WORDS);
+    }
+
+    /// Consumes the draws with which the items of a tower answer a signal.
+    fn draw_reactions(&mut self, owner: Side, signal: CombatSignal) {
+        if self.config.exact_visuals {
+            let enemy = self.state.tower(CombatState::opposing_side(owner));
+            if matches!(signal, CombatSignal::Crit) {
+                self.draw_visual(enemy_crit_words(enemy));
+            }
+            self.draw_effect(owner, reaction_draws(self.state.tower(owner), signal));
+        }
+    }
+
+    /// Consumes the draws of an effect whose texts settle on the next tick.
+    fn draw_effect(&mut self, owner: Side, effect: EffectDraws) {
+        if self.config.exact_visuals {
+            self.draw_visual(effect.words());
+            self.settling_words += effect.settling_words(owner);
+        }
+    }
+
+    /// Consumes the draws of the projectile trails that belong to the `phase`-th kind of timer.
+    fn step_trails(&mut self, phase: u8) {
+        if !self.config.exact_visuals {
+            return;
+        }
+        let tick = self.state.tick;
+        let projectiles = self.state.projectiles.iter();
+        let trails = projectiles.filter(|proj| trail_phase(proj.active.kind) == phase);
+        let trails = trails.map(|proj| {
+            // One launched on its turn takes its first step on the next tick.
+            trail_words(proj.active.kind, tick.saturating_sub(proj.launch_tick))
+        });
+        let words = trails.sum();
+        self.draw_visual(words);
+    }
+
+    fn step_flames(&mut self) {
+        if self.config.exact_visuals {
+            let room_speed = self.state.clock.rate();
+            self.flames.advance(self.state.rng.cosmetic(), room_speed);
+            let settling = std::mem::take(&mut self.settling_words);
+            self.draw_visual(settling);
+        }
+    }
+
+    fn step_ambient_particles(&mut self) {
+        if let Some(ambient) = &mut self.ambient {
+            let timing = frame_timing(&self.frame_times, self.state.tick, self.config);
+            let particles = ambient.advance(timing.delta_time_us);
+            self.draw_visual(particles * PARTICLE_WORDS);
+        }
     }
 
     fn check_result(&mut self) {
@@ -898,12 +1054,18 @@ impl CombatEngine {
     fn step_sudden_death(&mut self) {
         let clock = self.state.clock;
         let before = self.state.vital_snapshot();
+        let counted_down = self.state.sudden_death.start;
         let sd_tick = self.state.sudden_death.step(
             clock,
             &mut self.state.opponent.health,
             &mut self.state.player.health,
         );
+        if self.config.exact_visuals && self.state.sudden_death.start && !counted_down {
+            self.flames.start(self.state.rng.cosmetic(), clock.rate());
+        }
         if let Some(tick) = sd_tick {
+            // Sudden Death never breaks off pieces.
+            self.draw_visual(2 * NUMBER_WORDS);
             self.state.sudden_death_tick_count =
                 self.state.sudden_death_tick_count.saturating_add(1);
             let tick_idx = self.state.sudden_death_tick_count;
@@ -951,7 +1113,10 @@ impl CombatEngine {
         if self.state.tower(item_ref.side).items[item_ref.index].acts_every_turn {
             self.step_executioner(item_ref);
             crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
-            crate::effects::watch_faced_item(&mut self.state, item_ref.side, item_ref.index);
+            let ItemRef { side, index, .. } = item_ref;
+            if crate::effects::watch_faced_item(&mut self.state, side, index) {
+                self.draw_effect(side, DIAMOND_AXE_DRAWS);
+            }
         }
         let (should_fire_now, multicast_event) = {
             let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
@@ -1086,9 +1251,13 @@ impl CombatEngine {
         let crit_mult = if payload.is_ranged {
             self.execute_ranged_cast(&mut payload, index)
         } else {
-            self.execute_melee_cast(&payload)
+            self.execute_melee_cast(&payload, index)
         };
 
+        if self.config.exact_visuals {
+            let effect = cast_draws(&self.state, side, index, crit_mult > 1.0);
+            self.draw_effect(side, effect);
+        }
         let before = self.state.vital_snapshot();
         let outcome =
             crate::effects::apply_on_trigger_effect(&mut self.state, side, index, crit_mult);
@@ -1138,6 +1307,9 @@ impl CombatEngine {
     fn apply_trigger_outcome(&mut self, payload: &CastPayload, outcome: TriggerOutcome) {
         let (owner, target_side) = (payload.owner, payload.target_side);
         if outcome.bleed > 0.0 {
+            if payload.slug == "amethyst_bow" {
+                self.draw_effect(owner, AMETHYST_BOW_DRAWS);
+            }
             self.apply_bleed(
                 EventPhase::Trigger,
                 owner,
@@ -1265,6 +1437,7 @@ impl CombatEngine {
         }
         apply_poison_damage(&mut tower.health, stacks);
         self.credit_status(owner, DamageChannel::Poison, stacks);
+        self.draw_visual(NUMBER_WORDS);
         let phase = EventPhase::Trigger;
         self.record_status_damage(phase, target_side, "poison", stacks, stacks, before);
         self.signal(phase, owner, CombatSignal::PoisonTriggered);
@@ -1298,6 +1471,10 @@ impl CombatEngine {
 
     /// Lets the items of `owner` respond to `signal` and applies their results.
     fn signal(&mut self, phase: EventPhase, owner: Side, signal: CombatSignal) {
+        // The game draws the answers to a cast after its Crit roll. See `draw_reactions`.
+        if !matches!(signal, CombatSignal::Triggered { .. }) {
+            self.draw_reactions(owner, signal);
+        }
         let before = self.state.vital_snapshot();
         let outcomes = apply_reactions(&mut self.state, owner, signal);
         self.record_vital_change(phase, owner, "reaction", before);
@@ -1345,6 +1522,12 @@ impl CombatEngine {
             &mut self.state.rng,
         );
         orb.hit_distance = ORB_HIT_DISTANCE;
+        if self.config.exact_visuals {
+            orb.set_outline(HitOutline {
+                scale: ORB_SCALE,
+                ..drawn_outline("", kind)
+            });
+        }
         self.launch_fixed_projectile(owner, source_instance_id, origin, orb, damage);
     }
 
@@ -1379,6 +1562,7 @@ impl CombatEngine {
             has_lifesteal: false,
             parent_pos: Some(origin),
             first_step,
+            launch_tick: self.state.tick,
         });
         let vitals = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -1430,6 +1614,11 @@ impl CombatEngine {
         damage: f64,
     ) {
         let before = self.state.vital_snapshot();
+        self.draw_hit(
+            target_side,
+            damage,
+            self.state.tower(target_side).health.shield,
+        );
         let dmg_res =
             apply_direct_damage(&mut self.state.tower_mut(target_side).health, damage, true);
         self.state.tower_mut(owner).total_damage_dealt += dmg_res.requested;
@@ -1482,6 +1671,8 @@ impl CombatEngine {
             return;
         }
         let before = self.state.vital_snapshot();
+        // An execution always breaks off the most pieces.
+        self.draw_hit(CombatState::opposing_side(owner), f64::INFINITY, 0.0);
         let target = self.state.tower_mut(CombatState::opposing_side(owner));
         let executed = std::mem::take(&mut target.health.hp);
         let it = &mut self.state.tower_mut(owner).items[item_ref.index];
@@ -1525,8 +1716,12 @@ impl CombatEngine {
         // Early target Y-coordinate draw during ranged item activation
         let _yy = draw_projectile_y_target(self.state.rng.cosmetic());
 
-        if self.config.model_extra_activation_rng {
+        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
             let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
+        }
+
+        if self.config.exact_visuals {
+            self.draw_visual(cast_sound_words(&payload.slug));
         }
 
         // Cast-time crit roll (projectile impact rolls its own independent crit)
@@ -1536,6 +1731,7 @@ impl CombatEngine {
             // The projectile already carries damage gained from this Crit.
             payload.damage = self.state.tower(payload.owner).items[index].effective_damage();
         }
+        self.draw_reactions(payload.owner, CombatSignal::Triggered { source_idx: index });
 
         let team = projectile_team(payload.owner);
         let target_y = draw_projectile_y_target(
@@ -1585,6 +1781,10 @@ impl CombatEngine {
         active.hit_distance = payload.projectile_hit_distance;
         active.half_size = payload.projectile_half_size;
         active.bbox = payload.projectile_bbox;
+        if self.config.exact_visuals {
+            let slug = &self.state.tower(payload.owner).items[index].slug;
+            active.set_outline(drawn_outline(slug, kind));
+        }
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
@@ -1608,6 +1808,7 @@ impl CombatEngine {
             has_lifesteal: payload.intrinsic_lifesteal || payload.lifesteal > 0.0,
             parent_pos: Some(payload.position),
             first_step,
+            launch_tick: self.state.tick,
         });
 
         let vitals = self.state.vital_snapshot();
@@ -1643,13 +1844,16 @@ impl CombatEngine {
         // Artillery slot spawns 2 bonus projectiles reusing `target_y`.
         if payload.slot_kind == SlotKind::Artillery {
             for _ in 0..2 {
-                let art_active = ActiveProjectile::spawn_artillery_slot(
+                let mut art_active = ActiveProjectile::spawn_artillery_slot(
                     team,
                     payload.position,
                     target,
                     clock,
                     &mut self.state.rng,
                 );
+                if self.config.exact_visuals {
+                    art_active.set_outline(drawn_outline("", art_active.kind));
+                }
                 self.launch_fixed_projectile(
                     payload.owner,
                     payload.instance_id,
@@ -1668,8 +1872,11 @@ impl CombatEngine {
     }
 
     /// Resolves the hit of one cast and returns its Crit multiplier.
-    fn execute_melee_cast(&mut self, payload: &CastPayload) -> f64 {
-        if self.config.model_extra_activation_rng {
+    fn execute_melee_cast(&mut self, payload: &CastPayload, index: usize) -> f64 {
+        if self.config.exact_visuals {
+            self.draw_visual(TARGET_HEIGHT_WORDS + cast_sound_words(&payload.slug));
+        }
+        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
             let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
         }
 
@@ -1677,8 +1884,9 @@ impl CombatEngine {
         if crit.is_crit {
             self.respond_to_crit(payload.owner, payload.instance_id);
         }
+        self.draw_reactions(payload.owner, CombatSignal::Triggered { source_idx: index });
         let mult = if crit.is_crit {
-            if self.config.model_vfx_rng {
+            if self.draws_estimated_visuals() {
                 let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
             let stars = self.state.tower(payload.owner).active_sapphire_stars();
@@ -1711,6 +1919,7 @@ impl CombatEngine {
 
         if total_damage > 0.0 {
             self.count_damage(owner, source, eff_damage);
+            self.draw_attack(payload.target_side, total_damage);
             let before = self.state.vital_snapshot();
             let dmg_res = apply_direct_damage(
                 &mut self.state.tower_mut(payload.target_side).health,
@@ -1775,6 +1984,7 @@ impl CombatEngine {
         apply_heal(&mut tower.health, ls);
         tower.max_hp += new_max_hp;
         self.count_heal(owner, source, ls);
+        self.draw_visual(NUMBER_WORDS);
         self.use_vitality_charge(owner, source, ls);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -1830,6 +2040,7 @@ impl CombatEngine {
                 ..
             } = result
             {
+                self.draw_visual(impact_words(proj.active.kind).0);
                 self.resolve_projectile_impact(&proj);
             }
         }
@@ -1879,7 +2090,7 @@ impl CombatEngine {
             proj.cast_is_crit
         };
         let mult = if is_crit {
-            if self.config.model_vfx_rng {
+            if self.draws_estimated_visuals() {
                 let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
             let stars = self.state.tower(proj.owner).active_sapphire_stars();
@@ -1909,6 +2120,7 @@ impl CombatEngine {
 
         let before = self.state.vital_snapshot();
         let dmg_res = if total_damage > 0.0 {
+            self.draw_attack(proj.target_side, total_damage);
             let res = apply_direct_damage(
                 &mut self.state.tower_mut(proj.target_side).health,
                 total_damage,
@@ -1966,6 +2178,7 @@ impl CombatEngine {
             };
             self.discharge_after_hit(proj.target_side, events);
         }
+        self.draw_visual(impact_words(proj.active.kind).1);
     }
 
     /// Gives Shield to the tower of `owner`.
@@ -1990,6 +2203,7 @@ impl CombatEngine {
         if let Some(it) = items.find(|it| it.instance_id == source && it.vitality_charges > 0) {
             it.vitality_charges -= 1;
             tower.max_hp += heal;
+            self.draw_visual(VITALITY_WORDS);
         }
     }
 
@@ -2001,6 +2215,7 @@ impl CombatEngine {
         let before = self.state.vital_snapshot();
         apply_heal(&mut self.state.tower_mut(owner).health, heal);
         self.count_heal(owner, source_instance_id, heal);
+        self.draw_visual(NUMBER_WORDS);
         self.use_vitality_charge(owner, source_instance_id, heal);
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
@@ -2074,7 +2289,7 @@ impl CombatEngine {
                 }
             }
         }
-        if self.config.model_vfx_rng {
+        if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();
@@ -2124,7 +2339,7 @@ impl CombatEngine {
                 .apply_poison(&mut target.statuses, poison, clock);
             target.status_sources.poison.add(source_instance_id, poison);
         }
-        if self.config.model_vfx_rng {
+        if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();
@@ -2168,7 +2383,7 @@ impl CombatEngine {
                 .apply_shock(&mut target.statuses, shock, clock);
             target.status_sources.shock.add(source_instance_id, shock);
         }
-        if self.config.model_vfx_rng {
+        if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
         let after = self.state.vital_snapshot();

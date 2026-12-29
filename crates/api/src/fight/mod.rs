@@ -444,6 +444,7 @@ impl Fight {
                 frame_times: Vec::new(),
                 player: self.board(&setup.player, FightSide::Player)?,
                 opponent,
+                particle_carry: Observed::Unavailable,
             },
             config: SimConfig {
                 record_events,

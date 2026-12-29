@@ -24,4 +24,6 @@ pub struct CombatProjectile {
     pub parent_pos: Option<Point>,
     /// First tick on which it moves normally. It only drifts before that.
     pub first_step: u32,
+    /// Tick of the launch.
+    pub launch_tick: u32,
 }

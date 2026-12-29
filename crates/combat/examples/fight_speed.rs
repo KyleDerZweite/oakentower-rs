@@ -98,6 +98,7 @@ fn main() {
             prng: PrngSnapshot::default(),
             player: tower(&catalog, 1, player),
             opponent: tower(&catalog, 11, opponent),
+            particle_carry: Observed::Unavailable,
         };
         let mut digest = Digest(DefaultHasher::new());
         for seed in 0..SEEDS {

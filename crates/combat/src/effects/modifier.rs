@@ -43,7 +43,7 @@ pub fn is_bomb_item(slug: &str) -> bool {
 /// Returns `true` if no two friendly items share a thematic Type.
 ///
 /// An item's class is not compared, so two Bows of different packs pass.
-pub(super) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
+pub(crate) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
     let mut seen: Vec<&str> = Vec::new();
     for theme in state
         .tower(owner)
@@ -91,7 +91,7 @@ pub fn slot_grid_pos(_side: Side, slot_index: u16) -> Option<(i32, i32)> {
 }
 
 /// Finds the active friendly item in the slot that `source_idx` faces.
-pub(super) fn find_facing_item(
+pub(crate) fn find_facing_item(
     state: &CombatState,
     owner: Side,
     source_idx: usize,
@@ -104,7 +104,7 @@ pub(super) fn find_facing_item(
         .position(|it| it.active && it.slot_index == target_slot)
 }
 
-pub(super) fn find_adjacent_items(
+pub(crate) fn find_adjacent_items(
     state: &CombatState,
     owner: Side,
     source_slot: u16,

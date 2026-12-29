@@ -171,3 +171,121 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         outline,
     })
 }
+
+/// Box around the drawn projectile, in unscaled pixels.
+const fn drawn_box(kind: ProjectileKind) -> SpriteBBox {
+    use ProjectileKind::*;
+    let (width, height, left, top, right, bottom, origin_x, origin_y) = match kind {
+        Arrow => (96, 96, 14, 38, 69, 54, 61, 46),
+        BatShot => (96, 96, 11, 11, 69, 80, 61, 46),
+        DragonShot => (96, 96, 0, 36, 70, 54, 61, 46),
+        ArcingArrow => (130, 50, 9, 8, 93, 19, 88, 24),
+        HeavyArrow => (64, 24, 20, 7, 61, 16, 56, 12),
+        StormShot => (96, 96, 0, 38, 69, 54, 61, 46),
+        ArsonBomb => (96, 96, 0, 0, 95, 95, 49, 49),
+        Artillery => (40, 30, 1, 2, 39, 23, 32, 15),
+        Banana => (96, 96, 0, 0, 95, 95, 48, 48),
+        BioBomb => (96, 96, 0, 0, 95, 95, 49, 52),
+        Bite => (64, 48, 14, 3, 46, 36, 33, 20),
+        HomingOrb => (48, 48, 3, 5, 44, 42, 24, 24),
+        Bomb => (96, 96, 0, 0, 95, 95, 49, 49),
+        SpinningBomb => (96, 96, 0, 0, 95, 95, 49, 49),
+        FlutteringShot => (67, 90, 40, 30, 51, 41, 47, 34),
+        Card => (96, 96, 0, 0, 95, 95, 48, 48),
+        Dagger => (42, 16, 2, 4, 40, 11, 27, 8),
+        ShadowOrb => (52, 34, 6, 13, 37, 22, 33, 18),
+        AcceleratingShot => (64, 48, 9, 7, 50, 33, 32, 24),
+        Hex => (48, 48, 3, 3, 44, 44, 24, 24),
+        HomeBrew => (96, 96, 0, 0, 95, 95, 48, 48),
+        Ice => (32, 32, 0, 9, 29, 19, 20, 15),
+        GlowingOrb => (52, 34, 30, 15, 35, 20, 33, 18),
+        FallingShot => (96, 64, 7, 0, 95, 63, 73, 32),
+        ThrownBottle => (96, 96, 0, 0, 95, 95, 48, 48),
+        Moon => (50, 50, 0, 0, 49, 49, 27, 25),
+        BurstOrb => (70, 21, 21, 6, 46, 15, 35, 10),
+        WaveOrb => (64, 64, 27, 24, 44, 42, 36, 33),
+        Rainbow => (64, 32, 0, 0, 63, 31, 55, 16),
+        Razorleaf => (40, 30, 1, 2, 39, 23, 32, 15),
+        FlippingShot => (96, 48, 60, 15, 86, 36, 79, 26),
+        Skybolt => (156, 68, 28, 25, 142, 40, 122, 32),
+        StraightSkybolt => (156, 68, 28, 25, 142, 40, 122, 32),
+        Snowflake => (32, 32, 2, 0, 27, 30, 16, 14),
+        Star => (32, 32, 0, 0, 31, 31, 16, 16),
+        Wasp => (64, 64, 32, 28, 49, 38, 54, 33),
+        WickedStaff => (40, 30, 1, 2, 39, 23, 32, 15),
+        Wind => (96, 48, 13, 1, 95, 46, 85, 20),
+    };
+    SpriteBBox {
+        width,
+        height,
+        left,
+        top,
+        right,
+        bottom,
+        origin_x,
+        origin_y,
+    }
+}
+
+/// Outline of the projectile of `slug` as the game draws it.
+///
+/// [`flight_profile`] measures most projectiles from their center, which can be one tick off.
+/// [`SimConfig::exact_visuals`](crate::SimConfig::exact_visuals) needs the exact tick and tests
+/// this outline against [`ProjectileKind::collision_radius`] instead.
+pub fn drawn_outline(slug: &str, kind: ProjectileKind) -> HitOutline {
+    let scale = match slug {
+        "ace_of_spades" | "jack_of_clubs" | "queen_of_hearts" | "six_of_clubs"
+        | "two_of_diamonds" => 0.75,
+        "amethyst_bow" | "bat_wing" | "butterflies" | "coldshot" | "crescentshot"
+        | "dragons_call" | "harp" | "kings_bow" | "marrow" | "molten_bow" | "refined_bow"
+        | "regular_bow" | "tempest" | "turnbound_ring" | "venomstrike" | "war_bow" => 1.2,
+        "doom_guide" => 1.3,
+        "moonveil" | "razorleaf" | "wand" => 1.5,
+        "home_brew" => 1.045,
+        "wasps" => 1.6,
+        "wicked_staff" => 1.7,
+        "air_blast" | "crimson_amulet" | "dread" | "frostbound" | "rainbow_rod" | "snowflakes"
+        | "tome_of_blades" | "winters_embrace" => 2.0,
+        "decay" | "mythic_rod" | "simple_curses" | "wild_magic" => 3.0,
+        _ => 1.0,
+    };
+    HitOutline {
+        bbox: drawn_box(kind),
+        scale,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mechanics::projectile::{Point, world_bounds};
+
+    #[test]
+    fn an_arrow_hits_with_its_tip() {
+        let HitOutline { bbox, scale } = drawn_outline("regular_bow", ProjectileKind::Arrow);
+        let target = Point {
+            x: 1005.0,
+            y: 300.0,
+        };
+        let hits = |x| {
+            let position = Point { x, y: 300.0 };
+            let radius = ProjectileKind::Arrow.collision_radius();
+            world_bounds(bbox, position, scale, scale, 0.0).intersects(target, radius)
+        };
+        // The tip is 9 px right of the center at scale 1.2.
+        assert!(hits(1005.0 - 30.0 - 1.2 * 9.0));
+        assert!(!hits(1005.0 - 30.0 - 1.2 * 9.0 - 0.01));
+    }
+
+    #[test]
+    fn outlines_match_those_already_in_use() {
+        for (slug, outline) in [
+            ("snowflakes", SNOWFLAKES_OUTLINE),
+            ("bio_bomb", BIO_BOMB_OUTLINE),
+            ("launcher", LAUNCHER_OUTLINE),
+        ] {
+            let kind = flight_profile(slug).unwrap().kind;
+            assert_eq!(drawn_outline(slug, kind), outline, "{slug}");
+        }
+    }
+}

@@ -72,6 +72,7 @@ fn fights(catalog: &TypedItemCatalog, speedup: u8, star: u8) -> Vec<InitialState
             },
             player: tower(catalog, 1, player, star),
             opponent: tower(catalog, 11, opponent, star),
+            particle_carry: Observed::Unavailable,
         })
         .collect()
 }

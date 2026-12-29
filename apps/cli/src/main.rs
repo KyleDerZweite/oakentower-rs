@@ -5,15 +5,15 @@ use oakentower_api::static_rules::static_rules;
 use oakentower_catalog::{Catalog, TypedItemCatalog, resolve_data_dir};
 use oakentower_combat::{
     CombatReplaySimulator, Estimate, GameQuirk, QuirkSet, SimConfig, observation_to_fight_record,
-    simulate_seeds, verify_otfr_file, verify_otfr_file_with_catalog,
+    particle_carry, simulate_seeds, verify_otfr_file, verify_otfr_file_with_catalog,
 };
 use oakentower_records::{
     FightLinkStatus, FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator,
-    RunCoverage, RunRecord, analyze_run_completeness, diff_outcome, read_from_path, validate_fight,
-    validate_run, verify_fight_links,
+    ReplaySummary, RunCoverage, RunRecord, analyze_run_completeness, diff_outcome, read_from_path,
+    validate_fight, validate_run, verify_fight_links, verify_replay,
 };
 
-const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
+const REPLAY_USAGE: &str = "oaken-rs replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--strict] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...";
 
 const CHECK_RUN_USAGE: &str = "oaken-rs check-run <run.otrr> [--fights-dir <dir>] [--report]";
 
@@ -52,6 +52,7 @@ fn run_replay(args: &[String]) -> ExitCode {
     let mut data_dir: Option<PathBuf> = None;
     let mut float_tol: f64 = 1e-6;
     let mut outcome_only = false;
+    let mut strict = false;
     let mut seeds: u32 = 1;
     let mut start_seed: Option<u32> = None;
     let mut quirks = QuirkSet::default();
@@ -97,6 +98,9 @@ fn run_replay(args: &[String]) -> ExitCode {
                 };
                 quirks = quirks.without(quirk);
             }
+            "--strict" => {
+                strict = true;
+            }
             "--outcome-only" => {
                 outcome_only = true;
             }
@@ -135,6 +139,14 @@ fn run_replay(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     };
 
+    let is_json = path.extension().is_some_and(|ext| ext == "json");
+    if strict && (is_json || seeds > 1 || start_seed.is_some()) {
+        eprintln!(
+            "error: --strict needs an .otfr record and cannot be combined with several seeds or --start-seed"
+        );
+        return ExitCode::from(2);
+    }
+
     let resolved_data_dir = match data_dir {
         Some(dir) => Some(dir),
         None => match resolve_data_dir() {
@@ -161,12 +173,12 @@ fn run_replay(args: &[String]) -> ExitCode {
 
     let config = SimConfig {
         quirks,
+        exact_visuals: strict,
         ..SimConfig::default()
     };
-    let is_json = path.extension().is_some_and(|ext| ext == "json");
     // JSON fixtures hold no events to compare.
-    if outcome_only || is_json || seeds > 1 || start_seed.is_some() {
-        let fixture = match load_fight(&path, is_json, catalog.as_ref()) {
+    if outcome_only || strict || is_json || seeds > 1 || start_seed.is_some() {
+        let mut fixture = match load_fight(&path, is_json, catalog.as_ref()) {
             Ok(fixture) => fixture,
             Err(err) => {
                 eprintln!("error: {}: {err}", path.display());
@@ -179,10 +191,19 @@ fn run_replay(args: &[String]) -> ExitCode {
                 .unwrap_or(0);
             return report_seeds(&fixture, catalog.as_ref(), config, start_seed, seeds);
         }
+        if strict && let Err(err) = prepare_strict(&mut fixture) {
+            eprintln!("error: {}: {err}", path.display());
+            return ExitCode::FAILURE;
+        }
         let mut sim = CombatReplaySimulator {
             catalog: catalog.as_ref(),
             config,
         };
+        if strict && !outcome_only {
+            let result = verify_replay(&fixture, &mut sim, float_tol);
+            let result = result.map_err(|err| format!("{}: {err}", path.display()));
+            return report_replay(&path, result);
+        }
         let output = match sim.simulate(&fixture.initial) {
             Ok(output) => output,
             Err(err) => {
@@ -229,7 +250,10 @@ fn run_replay(args: &[String]) -> ExitCode {
         Some(cat) => verify_otfr_file_with_catalog(&path, cat, config, float_tol),
         None => verify_otfr_file(&path, config, float_tol),
     };
+    report_replay(&path, result)
+}
 
+fn report_replay(path: &Path, result: Result<ReplaySummary, String>) -> ExitCode {
     match result {
         Ok(summary) => {
             println!(
@@ -470,6 +494,26 @@ fn load_fight(
         format!("validation failed: {}", issues.join("; "))
     })?;
     Ok(record)
+}
+
+/// Fills in a missing `particle_carry` and says so. Fails if `fight` has no random state to repeat.
+fn prepare_strict(fight: &mut FightRecord) -> Result<(), String> {
+    let prng = &fight.initial.prng;
+    if prng.words.is_unavailable() || prng.cursor.is_unavailable() {
+        return Err("--strict needs the recorded random state".to_owned());
+    }
+    if fight.initial.particle_carry.is_unavailable() {
+        fight.initial.particle_carry = particle_carry(fight);
+        if fight.initial.particle_carry.is_observed() {
+            eprintln!("note: particle_carry is not recorded and was estimated from the ticks");
+        } else {
+            eprintln!(
+                "note: particle_carry is not recorded and cannot be estimated, so the random draws \
+                 will differ"
+            );
+        }
+    }
+    Ok(())
 }
 
 /// Prints the average result over several seeds next to the recorded one.

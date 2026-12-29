@@ -336,3 +336,14 @@ fn check_run_reports_completeness_and_fight_links() {
     assert!(stderr.contains("not a directory"), "{stderr}");
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn strict_replay_needs_a_recorded_random_state() {
+    let fixture = TempFixture::new("strict", SEED_FIXTURE_JSON);
+    let output = Command::new(env!("CARGO_BIN_EXE_oaken-rs"))
+        .args(["replay", fixture.as_str(), "--strict"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--strict needs an .otfr record"));
+}
