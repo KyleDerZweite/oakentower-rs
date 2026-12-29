@@ -59,6 +59,9 @@ pub struct ObservationMeta {
     pub game_version: String,
     #[serde(default)]
     pub speedup: Option<u8>,
+    /// Game frame rate (ticks per second) during the fight. Defaults to 60.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fps: Option<u32>,
     #[serde(default)]
     pub day: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -345,7 +348,7 @@ impl FightObservation {
                 notes,
             },
             initial: InitialState {
-                room_speed: DEFAULT_ROOM_SPEED,
+                room_speed: self.meta.fps.unwrap_or(DEFAULT_ROOM_SPEED),
                 speedup: self.meta.speedup.unwrap_or(1),
                 day: Observed::from_option(self.meta.day),
                 encounter_kind: Observed::Observed(

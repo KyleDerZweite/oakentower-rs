@@ -32,6 +32,12 @@
           "enum": [1, 2, null],
           "default": 1
         },
+        "fps": {
+          "type": ["integer", "null"],
+          "description": "Game frame rate (ticks per second) during the fight.",
+          "minimum": 1,
+          "default": 60
+        },
         "day": {
           "type": ["integer", "null"],
           "minimum": 1

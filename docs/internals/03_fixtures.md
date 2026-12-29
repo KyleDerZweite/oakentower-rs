@@ -116,7 +116,7 @@ omitted or set to `null` (never guessed):
 
 | Area | Required | Optional (nice-to-have) |
 | --- | --- | --- |
-| Metadata | `schema_version` (`1`), `meta.game_version` (canonical `vX.Y.Z.W` or `vX.Y.Z` matching `GAME_VERSION`), `meta.source` (`"manual"` \| `"ocr"`) | `meta.encounter` (default `"pvp"`), `meta.speedup` (default `1`), `meta.day`, `meta.packs` (slugs of the item packs in the run, needed for Wild Magic), `meta.notes` |
+| Metadata | `schema_version` (`1`), `meta.game_version` (canonical `vX.Y.Z.W` or `vX.Y.Z` matching `GAME_VERSION`), `meta.source` (`"manual"` \| `"ocr"`) | `meta.encounter` (default `"pvp"`), `meta.speedup` (default `1`), `meta.fps` (default `60`), `meta.day`, `meta.packs` (slugs of the item packs in the run, needed for Wild Magic), `meta.notes` |
 | Top-level outcome | N/A | `winner` (`"player"` \| `"opponent"` \| `"draw"`), `duration_sec` |
 | Side (`player`, `opponent`) | `start_hp`, `end_hp`, `slots` | `start_shield`, `end_shield`, `perks`, `shock_damage` (total damage per Shock trigger), `level` |
 | Slot | `slot_index` (`0..=5`, 0-based) | `slot_kind`, `stat`, `item`, `stats` |
