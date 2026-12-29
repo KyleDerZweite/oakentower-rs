@@ -60,11 +60,11 @@ model {
     evidence = library 'Replay verification' {
       fixtures = library 'Observed fixtures' 'PvP and Oak observations'
       replay = library 'Replay and diff' 'Resolve missing catalog defaults and compare observed fields'
-      accuracy = library 'Accuracy calculation' 'Combat example with --totals, checked in CI against the committed result'
-      totals = library 'data/accuracy.json' 'Version, groups, match bands and weights'
+      accuracy = library 'Accuracy calculation' 'Combat example with --totals, run by hand after changes'
+      totals = library 'data/fixtures/accuracy.json' 'Version, groups, match bands and weights'
       fixtures -> replay
       fixtures -> accuracy
-      accuracy -> totals 'Regenerate and compare'
+      accuracy -> totals 'Rebuild and commit'
     }
     ports = library 'Public interfaces' {
       api = library 'api' 'JSON requests, saved states, batches and error codes'

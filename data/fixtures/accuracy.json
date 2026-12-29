@@ -2,20 +2,20 @@
   "combat": {
     "deterministic": {
       "at_least_fifty": 0,
-      "count": 56,
-      "exact": 56,
-      "points": 5600,
+      "count": 507,
+      "exact": 507,
+      "points": 50700,
       "under_fifty": 0,
       "under_five": 0,
       "wrong_winner": 0
     },
     "stochastic": {
-      "at_least_fifty": 0,
-      "count": 370,
-      "exact": 314,
-      "points": 35475,
-      "under_fifty": 5,
-      "under_five": 51,
+      "at_least_fifty": 2,
+      "count": 3128,
+      "exact": 2694,
+      "points": 301400,
+      "under_fifty": 18,
+      "under_five": 414,
       "wrong_winner": 0
     }
   },

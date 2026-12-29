@@ -41,7 +41,7 @@ ALLOWED_DATA_DIRS = REQUIRED_DATA_DIRS | {
     "patch-notes",
     "ui",
 }
-ALLOWED_DATA_FILES = {"LICENSE", "accuracy.json"}
+ALLOWED_DATA_FILES = {"LICENSE"}
 VERSION_RE = re.compile(r"\bv0\.\d+\.\d+(?:\.\d+)?\b")
 FIXTURE_VERSION_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
@@ -475,6 +475,25 @@ def check_build_codes(records: dict[str, dict]) -> list[str]:
     return errors
 
 
+def check_accuracy(path: Path, folders: list[str], game_version: str | None) -> list[str]:
+    """Catch totals that were not rebuilt after fixtures changed. Does not replay any fight."""
+    rel = path.relative_to(ROOT)
+    hint = "rebuild it as described in data/fixtures/README.md"
+    try:
+        totals = json.loads(path.read_text(encoding="utf-8"))
+        errors = []
+        if totals["game_version"] != game_version:
+            errors.append(f"{rel}: game_version does not match GAME_VERSION, {hint}")
+        for folder in folders:
+            counted = sum(totals[folder][group]["count"] for group in ("deterministic", "stochastic"))
+            recorded = len(list((path.parent / folder).glob("*.json")))
+            if counted != recorded:
+                errors.append(f"{rel}: counts {counted} {folder} fights, but there are {recorded}, {hint}")
+        return errors
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"{rel}: missing or invalid ({exc!r}), {hint}"]
+
+
 def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> list[str]:
     errors = []
     valid_slot_kinds = set(slots) | {"normal"}
@@ -503,7 +522,12 @@ def check_fixtures(items: dict, slots: dict, perks: dict, game_version: str) -> 
         if not (fixtures_dir / folder).is_dir():
             errors.append(f"missing required directory: data/fixtures/{folder}")
 
+    accuracy_file = fixtures_dir / "accuracy.json"
+    errors.extend(check_accuracy(accuracy_file, list(encounters), game_version))
+
     for jf in sorted(fixtures_dir.rglob("*.json")):
+        if jf == accuracy_file:
+            continue
         rel = jf.relative_to(ROOT)
         try:
             text = jf.read_text(encoding="utf-8")
