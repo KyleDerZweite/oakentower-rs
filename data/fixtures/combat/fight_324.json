@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 13,
+    "source": "manual"
+  },
+  "winner": "player",
+  "duration_sec": 11.7,
+  "player": {
+    "start_hp": 24257.0,
+    "end_hp": 18021.0,
+    "end_shield": 120.0,
+    "shock_damage": 20.0,
+    "level": 10,
+    "perks": [
+      "perk5"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 148387,
+          "slug": "emerald_sword",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 55.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 151744,
+          "slug": "amber",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 1.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 151798,
+          "slug": "lost_fragment",
+          "tier": 2,
+          "cooldown": 4.0,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 120.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 150936,
+          "slug": "emerald_sword",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 151771,
+          "slug": "runic_shield",
+          "tier": 2,
+          "cooldown": 3.3,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 90.0,
+          "debuffs": {
+            "shield": 40.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 6.0,
+            "poison": 4.0,
+            "shock": 4.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 2.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 151853,
+          "slug": "astral_hammer",
+          "tier": 1,
+          "cooldown": 3.5,
+          "damage": 35.0,
+          "crit_percent": 0.0,
+          "buy_price": 55.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 4.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 24257.0,
+    "end_hp": -533.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 10,
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 151896,
+          "slug": "fairy_orb",
+          "tier": 3,
+          "cooldown": 11.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 3.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 151894,
+          "slug": "fire_mace",
+          "tier": 3,
+          "cooldown": 2.5,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 32.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2
+      },
+      {
+        "slot_index": 3
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5
+      }
+    ]
+  }
+}

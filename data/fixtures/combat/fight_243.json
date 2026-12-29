@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 2,
+    "day": 14,
+    "source": "manual"
+  },
+  "winner": "opponent",
+  "duration_sec": 7.916666666666667,
+  "player": {
+    "start_hp": 38379.0,
+    "end_hp": -254.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 9,
+    "perks": [
+      "perk3"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 415691,
+          "slug": "natures_call",
+          "tier": 2,
+          "cooldown": 4.0,
+          "damage": 19.0,
+          "crit_percent": 0.0,
+          "buy_price": 110.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 1.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 413681,
+          "slug": "emerald_sword",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 40.0,
+          "crit_percent": 0.0,
+          "buy_price": 45.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 4.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 413652,
+          "slug": "emerald_sword",
+          "tier": 2,
+          "cooldown": 2.3,
+          "damage": 80.0,
+          "crit_percent": 0.0,
+          "buy_price": 90.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 8.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 413758,
+          "slug": "amber",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 1.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 410444,
+          "slug": "launcher",
+          "tier": 1,
+          "cooldown": 6.2,
+          "damage": 30.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "poison",
+        "stat": 7.0,
+        "item": {
+          "instance_id": 408806,
+          "slug": "venomstrike",
+          "tier": 1,
+          "cooldown": 3.8,
+          "damage": 25.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 4.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 3.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 40945.0,
+    "end_hp": 32667.0,
+    "end_shield": 105.0,
+    "shock_damage": 40.0,
+    "level": 10,
+    "perks": [
+      "perk26"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 415951,
+          "slug": "brew_today",
+          "tier": 3,
+          "cooldown": 5.2,
+          "damage": 15.0,
+          "crit_percent": 65.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 3.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 415962,
+          "slug": "nightbloom",
+          "tier": 3,
+          "cooldown": 3.1,
+          "damage": 15.0,
+          "crit_percent": 20.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 353.0,
+            "heal": 90.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 415953,
+          "slug": "simple_curses",
+          "tier": 2,
+          "cooldown": 5.0,
+          "damage": 59.0,
+          "crit_percent": 36.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 2.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 415963,
+          "slug": "wand",
+          "tier": 2,
+          "cooldown": 2.0,
+          "damage": 81.0,
+          "crit_percent": 144.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 35.0,
+            "heal": 23.0,
+            "bleed": 1.0,
+            "burn": 5.0,
+            "poison": 1.0,
+            "shock": 1.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 55.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 415952,
+          "slug": "crook",
+          "tier": 3,
+          "cooldown": 3.6,
+          "damage": 78.0,
+          "crit_percent": 175.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 415961,
+          "slug": "dream_catcher",
+          "tier": 1,
+          "cooldown": 5.2,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 4.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  }
+}
