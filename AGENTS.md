@@ -94,6 +94,5 @@ and roles of private repositories are cleared for this table only.
 ## Keep docs/architecture.c4 up to date
 
 When a change affects a crate boundary, public interface or data flow,
-update the [architecture model](docs/architecture.c4) in the same PR.
-Use the [c4 skill](.agents/skills/c4/SKILL.md) to check the affected
-views and validate the model.
+update the [architecture model](docs/architecture.c4) in the same PR and
+run `likec4 validate docs` from the repository root.
