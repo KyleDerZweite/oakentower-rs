@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 1,
+    "fps": 90,
+    "day": 9,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "opponent",
+  "duration_sec": 10.933333333333334,
+  "player": {
+    "start_hp": 10276.0,
+    "end_hp": -151.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 7,
+    "perks": [
+      "perk8"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "slot_kind": "damage",
+        "stat": 17.0,
+        "item": {
+          "instance_id": 576250,
+          "slug": "fire_mace",
+          "tier": 1,
+          "cooldown": 2.5,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 8.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "slot_kind": "magic",
+        "item": {
+          "instance_id": 575696,
+          "slug": "natures_call",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 2.0,
+          "crit_percent": 0.0,
+          "buy_price": 55.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 1.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "slot_kind": "midas",
+        "item": {
+          "instance_id": 575334,
+          "slug": "executioner",
+          "tier": 1,
+          "cooldown": 2.8,
+          "damage": 50.0,
+          "crit_percent": 40.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "slot_kind": "crit",
+        "stat": 25.0,
+        "item": {
+          "instance_id": 575329,
+          "slug": "fire_mace",
+          "tier": 1,
+          "cooldown": 2.5,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 8.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "slot_kind": "night",
+        "item": {
+          "instance_id": 577001,
+          "slug": "fire_orb",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 40.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 5.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "slot_kind": "poison",
+        "stat": 5.0,
+        "item": {
+          "instance_id": 574673,
+          "slug": "lost_fragment",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 60.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 11045.0,
+    "end_hp": 11045.0,
+    "end_shield": 5760.0,
+    "shock_damage": 20.0,
+    "level": 7,
+    "perks": [
+      "perk24"
+    ],
+    "slots": [
+      {
+        "slot_index": 0
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 577050,
+          "slug": "natures_call",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 2.0,
+          "crit_percent": 0.0,
+          "buy_price": 55.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 1.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 577042,
+          "slug": "nightbloom",
+          "tier": 3,
+          "cooldown": 3.1,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 1162.0,
+            "heal": 293.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 577043,
+          "slug": "simple_curses",
+          "tier": 3,
+          "cooldown": 2.8,
+          "damage": 90.0,
+          "crit_percent": 21.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 18.0,
+            "heal": 11.0,
+            "bleed": 3.0,
+            "burn": 2.0,
+            "poison": 3.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 4,
+        "item": {
+          "instance_id": 577052,
+          "slug": "wand",
+          "tier": 1,
+          "cooldown": 4.0,
+          "damage": 70.0,
+          "crit_percent": 117.0,
+          "buy_price": 50.0,
+          "debuffs": {
+            "shield": 47.0,
+            "heal": 46.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 182.0,
+            "lifesteal": 0.0,
+            "ranged": 1.0
+          }
+        }
+      },
+      {
+        "slot_index": 5,
+        "item": {
+          "instance_id": 577051,
+          "slug": "dream_catcher",
+          "tier": 1,
+          "cooldown": 5.4,
+          "damage": 0.0,
+          "crit_percent": 0.0,
+          "buy_price": 35.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "charges": 4.0,
+            "ranged": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

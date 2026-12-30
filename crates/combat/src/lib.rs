@@ -23,7 +23,7 @@ pub use accounting::{
     CombatSummary, ItemTotals, PermanentGain, PermanentStats, SideSummary, SourceDamage,
 };
 pub use accuracy::{Accuracy, HpAccuracy};
-pub use config::SimConfig;
+pub use config::{DEFAULT_MAX_TICKS, SimConfig};
 pub use fixture::{observation_to_fight_record, verify_observation, verify_observation_file};
 pub use quirks::{GameQuirk, QuirkInfo, QuirkSet};
 pub use replay::{CombatReplaySimulator, verify_otfr_file, verify_otfr_file_with_catalog};

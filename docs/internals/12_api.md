@@ -371,10 +371,10 @@ simulator reads.
 
 ## Fight
 
-The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `packs`, `duos`,
+The setup has the `day`, the `player`, the `opponent` and the options `speed` (1 or 2), `fps` (60, 90 or 120, default 60), `packs`, `duos`,
 `extra_copies` and `disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
 
-- **`run`** simulates one fight and returns the winner, `ticks` (60 per second), `vitals`, `events`, per
+- **`run`** simulates one fight and returns the winner, `ticks` (`fps` per second), `vitals`, `events`, per
   tower and item the damage and lasting gains, and the `random` state after the last tick for
   `settle_fight` of a [run](#run).
 - **`batch`** repeats it for a [block](#batches) of at most 10,000 fights.
@@ -423,14 +423,14 @@ assert_eq!(support["complete"], true);
   entries, nothing changed.
 - **Damage** counts before Shield and includes overkill. Sudden Death belongs to no item.
 - **The Oak** always loses. Its damage is the negative `hp` in a trace and `overkill` in a batch.
-- **Draw:** nobody won within 7,200 ticks, where the simulator stops.
+- **Draw:** nobody won within 120 seconds, where the simulator stops.
 - **Sums of a batch:** each value is rounded to 1/1024 before it is added, and cooldowns to about a
   millionth. This makes sums exact, so blocks give the same numbers in any order and size. That holds up to
   8 trillion per sum. `samples` holds the values of every fight without rounding.
 - **Wild Magic** picks its new items from the pools of the run. They follow from `packs`, `duos` and
   `extra_copies`, as in [Loot](#loot). Without `packs`, it does nothing. The result lists the new item under
   the `id` and name of the old one, without `gains`.
-- **Frame times** of a recorded fight are no input. The simulator uses a steady 60 FPS, so the flight of
+- **Frame times** of a recorded fight are no input. The simulator uses a steady `fps`, so the flight of
   spinning projectiles can differ from a record that has them.
 
 Each note of `support` names a `part` and its `coverage`:
@@ -489,7 +489,7 @@ assert_eq!(result["best"]["items"][0]["slot"], 1);
 
 - **`rival`** is a [tower](#tower) like `tower`. The score then has `win_rate` and `hp_lead` instead of
   `burst_dps`, `sustained_dps` and `carry_gain`.
-- **`speed`** is the speed setting of the game, 1 (default) or 2, as in a fight.
+- **`speed`** is the speed setting of the game, 1 (default) or 2, as in a fight. **`fps`** works the same way.
 - **`finish`** simulates up to 25 orders with 32 seeds each. For six items without a rival, that is more
   simulated time than all blocks together.
 - **`compare`** splits that work for a progress bar or a stop button. It takes the joined `candidates` and a
@@ -536,7 +536,7 @@ assert_eq!(result["best_opening"]["layout"], result["best_total"]["layout"]);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-- **`opening_damage`** is the HP the Oak lost up to and including tick 1,800 at 1x speed and tick 900 at 2x.
+- **`opening_damage`** is the HP the Oak lost up to and including tick 1,800 at 1x speed and tick 900 at 2x, at 60 FPS.
   **`total_damage`** is the HP it lost until the tower fell. Both are means and include Sudden Death. They are
   equal if the tower fell before that tick.
 - **Same fights as a batch:** the final pass uses samples 0 to 31 of seed 0. `total_damage` is the mean of

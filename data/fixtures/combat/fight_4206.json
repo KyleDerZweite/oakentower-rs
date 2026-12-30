@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "game_version": "v0.6.5.6",
+    "speedup": 1,
+    "fps": 90,
+    "day": 2,
+    "packs": [
+      "arcane",
+      "crystal",
+      "dark",
+      "elven",
+      "flame",
+      "frosty",
+      "moon",
+      "storm"
+    ],
+    "source": "manual"
+  },
+  "winner": "opponent",
+  "duration_sec": 22.9,
+  "player": {
+    "start_hp": 916.0,
+    "end_hp": -19.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 3,
+    "perks": [
+      "perk7"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 625379,
+          "slug": "silver_lance",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1
+      },
+      {
+        "slot_index": 2
+      },
+      {
+        "slot_index": 3
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5
+      }
+    ]
+  },
+  "opponent": {
+    "start_hp": 500.0,
+    "end_hp": 340.0,
+    "end_shield": 0.0,
+    "shock_damage": 20.0,
+    "level": 1,
+    "perks": [
+      "perk29"
+    ],
+    "slots": [
+      {
+        "slot_index": 0,
+        "item": {
+          "instance_id": 625839,
+          "slug": "silver_lance",
+          "tier": 1,
+          "cooldown": 2.7,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 20.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 1.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 1,
+        "item": {
+          "instance_id": 625841,
+          "slug": "trident",
+          "tier": 1,
+          "cooldown": 2.0,
+          "damage": 10.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 2,
+        "item": {
+          "instance_id": 625837,
+          "slug": "noble_spear",
+          "tier": 1,
+          "cooldown": 3.7,
+          "damage": 50.0,
+          "crit_percent": 0.0,
+          "buy_price": 25.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 3,
+        "item": {
+          "instance_id": 625838,
+          "slug": "refined_spear",
+          "tier": 1,
+          "cooldown": 2.3,
+          "damage": 15.0,
+          "crit_percent": 0.0,
+          "buy_price": 15.0,
+          "debuffs": {
+            "shield": 0.0,
+            "heal": 0.0,
+            "bleed": 0.0,
+            "burn": 0.0,
+            "poison": 0.0,
+            "shock": 0.0,
+            "haste": 0.0,
+            "slow": 0.0,
+            "multicast": 0.0,
+            "lifesteal": 0.0,
+            "ranged": 0.0
+          }
+        }
+      },
+      {
+        "slot_index": 4
+      },
+      {
+        "slot_index": 5
+      }
+    ]
+  }
+}

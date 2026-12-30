@@ -371,6 +371,7 @@ fn a_rival_is_fought_like_in_a_batch_of_seeds() {
         let config = SearchConfig {
             rival: Some(initial.opponent.clone()),
             speed: initial.speedup,
+            fps: initial.room_speed,
             seeds: 2,
             ..SearchConfig::default()
         };

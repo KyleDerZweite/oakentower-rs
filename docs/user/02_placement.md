@@ -32,7 +32,8 @@ strings with `TypedItemCatalog::from_records`.
 gained Types in `granted_types`. Its price, the stone-stacks of Whetstone and other values of a
 [fight record](../internals/02_otfr.md#starting-state) belong into `further_stats`. `Board::from_initial` takes all of this over from the start of a fight.
 
-`SearchConfig::speed` is the speed setting of the game, 1 (default) or 2.
+`SearchConfig::speed` is the speed setting of the game, 1 (default) or 2, and
+`SearchConfig::fps` the frame rate setting, 60 (default), 90 or 120.
 
 ## Score
 
@@ -68,6 +69,7 @@ let board = Board::from_initial(&initial, &catalog);
 let config = SearchConfig {
     rival: Some(initial.opponent.clone()),
     speed: initial.speedup,
+    fps: initial.room_speed,
     ..SearchConfig::default()
 };
 let report = optimize(&board, &catalog, &config)?;
@@ -94,7 +96,7 @@ for the order that takes the most HP from the Oak. One search answers two questi
 | `best_opening` | HP the Oak lost in the first 30 seconds of game time |
 | `best_total` | HP the Oak lost until your tower fell |
 
-- **30 seconds of game time** is 1,800 ticks at 1x speed. At 2x, it is 900 ticks, or 15 seconds on your
+- **30 seconds of game time** is 1,800 ticks at 60 FPS and 1x speed. At 2x, it is 900 ticks, or 15 seconds on your
   clock.
 - **Sudden Death counts** for both goals, so the values match a fight against the Oak. If your tower falls
   within the 30 seconds, both values are equal.

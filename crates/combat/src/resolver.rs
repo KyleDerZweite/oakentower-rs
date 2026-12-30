@@ -41,6 +41,7 @@ use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
 use crate::timeline::quiet::{skip_quiet_ticks, turn_cooldown};
 use crate::timeline::scheduler::{FrameDriver, run_frame};
+use crate::timeline::tick::Clock;
 
 use crate::timeline::tick::Speed;
 use crate::timeline::turns::{Turn, TurnActor, build_turns};
@@ -121,13 +122,15 @@ const fn kind_bit(kind: ProjectileKind) -> u64 {
     1 << kind as u32
 }
 
-/// Recorded frame timing of `tick`, or the configured one.
-fn frame_timing(times: &[FrameTime], tick: u32, config: SimConfig) -> FrameTiming {
+/// Recorded frame timing of `tick`, the configured one, or one frame of `clock`.
+fn frame_timing(times: &[FrameTime], tick: u32, config: SimConfig, clock: Clock) -> FrameTiming {
     match times.binary_search_by_key(&tick, |time| time.tick) {
         Ok(idx) => FrameTiming {
             delta_time_us: times[idx].delta_time_us,
         },
-        Err(_) => config.frame_timing,
+        Err(_) => config
+            .frame_timing
+            .unwrap_or_else(|| FrameTiming::from_clock(clock)),
     }
 }
 
@@ -345,7 +348,7 @@ impl CombatEngine {
         let (config, frame_times) = (self.config, &self.frame_times);
         skip_quiet_ticks(&mut self.state, last, single_step, |state| {
             state.rng.tick = state.tick;
-            let timing = frame_timing(frame_times, state.tick, config);
+            let timing = frame_timing(frame_times, state.tick, config, state.clock);
             let clock = state.clock;
             for proj in &mut state.projectiles {
                 let rng = &mut state.rng;
@@ -1011,7 +1014,12 @@ impl CombatEngine {
 
     fn step_ambient_particles(&mut self) {
         if let Some(ambient) = &mut self.ambient {
-            let timing = frame_timing(&self.frame_times, self.state.tick, self.config);
+            let timing = frame_timing(
+                &self.frame_times,
+                self.state.tick,
+                self.config,
+                self.state.clock,
+            );
             let particles = ambient.advance(timing.delta_time_us);
             self.draw_visual(particles * PARTICLE_WORDS);
         }
@@ -2014,7 +2022,12 @@ impl CombatEngine {
     /// Moves all projectiles of one kind and resolves their hits.
     fn step_projectiles(&mut self, kind: ProjectileKind) {
         let clock = self.state.clock;
-        let timing = frame_timing(&self.frame_times, self.state.tick, self.config);
+        let timing = frame_timing(
+            &self.frame_times,
+            self.state.tick,
+            self.config,
+            self.state.clock,
+        );
         let steps = self.projectile_steps();
         let mut index = 0;
         // Projectiles launched by the hits go to the end of the list and wait for the next tick.

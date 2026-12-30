@@ -40,6 +40,8 @@ pub struct SearchConfig {
     pub rival: Option<BoardSnapshot>,
     /// Speed setting of the game, 1 or 2. It changes results, because timers count whole frames.
     pub speed: u8,
+    /// Frame rate setting of the game.
+    pub fps: u32,
 }
 
 impl Default for SearchConfig {
@@ -53,6 +55,7 @@ impl Default for SearchConfig {
             rotation_perks: Vec::new(),
             rival: None,
             speed: 1,
+            fps: 60,
         }
     }
 }
@@ -85,6 +88,9 @@ impl SearchConfig {
         }
         if !(1..=2).contains(&self.speed) {
             return Err(SearchError::InvalidConfig("speed"));
+        }
+        if !matches!(self.fps, 60 | 90 | 120) {
+            return Err(SearchError::InvalidConfig("fps"));
         }
         Ok(())
     }

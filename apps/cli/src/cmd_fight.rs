@@ -16,8 +16,6 @@ use serde_json::Value;
 use crate::catalog;
 use crate::io::{self, OutputFormat};
 
-const TICKS_PER_SECOND: f64 = 60.0;
-
 #[derive(Debug, Args)]
 pub struct FightArgs {
     /// Build of the player: a build code, tower JSON, a file or - for stdin
@@ -44,6 +42,9 @@ pub struct FightArgs {
     /// Speed setting of the game, 1 or 2. If left out, the speed of the JSON or 1
     #[arg(long)]
     pub speed: Option<u8>,
+    /// Frame rate setting of the game, 60, 90 or 120. If left out, the one of the JSON or 60
+    #[arg(long)]
+    pub fps: Option<u32>,
     /// Seed of the random numbers. If left out, the one of the JSON or 0
     #[arg(long)]
     pub seed: Option<u32>,
@@ -246,6 +247,7 @@ fn build_setup(
                 player,
                 opponent,
                 speed: 1,
+                fps: 60,
                 packs: Vec::new(),
                 duos: false,
                 extra_copies: Vec::new(),
@@ -259,6 +261,9 @@ fn build_setup(
     }
     if let Some(speed) = args.speed {
         setup.speed = speed;
+    }
+    if let Some(fps) = args.fps {
+        setup.fps = fps;
     }
     if !args.packs.is_empty() {
         setup.packs.clone_from(&args.packs);
@@ -407,7 +412,7 @@ fn print_trace(setup: &FightSetup, trace: &FightTrace) {
     println!("day: {}", setup.day);
     println!(
         "duration: {:.2} s ({} ticks)",
-        f64::from(trace.ticks) / TICKS_PER_SECOND,
+        f64::from(trace.ticks) / f64::from(setup.fps),
         trace.ticks
     );
     let (player, opponent) = (&trace.player, &trace.opponent);
@@ -438,7 +443,7 @@ fn print_tally(setup: &FightSetup, tally: &FightTally) {
     let ticks = tally.ticks as f64 / fights;
     println!(
         "mean duration: {:.2} s ({ticks:.1} ticks)",
-        ticks / TICKS_PER_SECOND
+        ticks / f64::from(setup.fps)
     );
     let means =
         |side: &SideTally| [side.hp_left, side.shield, side.totals.damage].map(|sum| sum / fights);

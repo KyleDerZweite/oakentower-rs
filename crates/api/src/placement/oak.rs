@@ -17,8 +17,8 @@ use std::cmp::Ordering;
 const FINALISTS: usize = 24;
 /// Fights per finalist, samples 0 to 31 of seed 0.
 const FINAL_FIGHTS: u32 = 32;
-/// 30 seconds of game time at 1x speed. At 2x, they pass in half of the ticks.
-const OPENING_TICKS: u32 = 1_800;
+/// Game time of the opening at 1x speed. At 2x, it passes in half of the ticks.
+const OPENING_SECONDS: u32 = 30;
 
 /// Fights the Oak with a part of all layouts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -49,8 +49,8 @@ pub struct OakScoredBlock {
 pub struct OakScore {
     /// Number of the layout. The current one is 0.
     pub layout: u32,
-    /// In the first 30 seconds of game time: up to and including tick 1800 at 1x speed and 900 at
-    /// 2x. The same as `total_damage` if the tower fell before.
+    /// In the first 30 seconds of game time: at 60 FPS up to and including tick 1800 at 1x speed
+    /// and 900 at 2x. The same as `total_damage` if the tower fell before.
     pub opening_damage: f64,
     /// Until the tower fell.
     pub total_damage: f64,
@@ -109,7 +109,7 @@ pub struct OakPlacement {
     /// As in [`OakScore`], from the samples 0 to 31 of seed 0 of a fight batch.
     pub opening_damage: f64,
     pub total_damage: f64,
-    /// Fights that reached the limit of 7200 ticks. Their damage is cut off there.
+    /// Fights that reached the limit of 120 seconds. Their damage is cut off there.
     pub unfinished: u32,
 }
 
@@ -204,7 +204,7 @@ impl OakSearch<'_> {
         // Nothing else in the prepared fight depends on the order of the items.
         self.prepared.initial.player = fight.board(&tower, FightSide::Player)?;
 
-        let cutoff = OPENING_TICKS / u32::from(self.setup.speed);
+        let cutoff = OPENING_SECONDS * self.setup.fps / u32::from(self.setup.speed);
         let (mut opening, mut total, mut unfinished) = (0.0, 0.0, 0);
         for index in 0..fights {
             let engine = fight.engine(&mut self.prepared, &sample_stream(0, index))?;

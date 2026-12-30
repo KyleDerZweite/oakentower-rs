@@ -13,6 +13,10 @@ pub const INITIAL_DAMAGE: f64 = 2.0;
 /// Initial tick countdown in frames.
 pub const INITIAL_TIMER_FRAMES: f64 = 60.0;
 
+/// Tolerance of the game's number comparisons. A bar this close to empty counts as empty: at
+/// 90 FPS and 1x, 1110 steps of a third leave a `f64` remainder above zero.
+const COMPARE_EPSILON: f64 = 1e-5;
+
 /// Damage delivered on a single Sudden Death tick.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SuddenDeathTick {
@@ -119,15 +123,15 @@ impl SuddenDeathState {
         }
 
         // Phase 2: bar shrink
-        if self.start && self.countdown_remaining > 0.0 {
+        if self.start && self.countdown_remaining > COMPARE_EPSILON {
             self.countdown_remaining -= self.countdown_rate * clock.tick_scale();
-            if self.countdown_remaining > 0.0 {
+            if self.countdown_remaining > COMPARE_EPSILON {
                 return None;
             }
         }
 
         // Phase 3: damage ticks
-        if self.countdown_remaining <= 0.0 {
+        if self.countdown_remaining <= COMPARE_EPSILON {
             if self.timer > 0.0 {
                 self.timer -= 1.0;
                 return None;
@@ -176,6 +180,21 @@ mod tests {
             speed,
             quirks: QuirkSet::default(),
         }
+    }
+
+    #[test]
+    fn bar_empties_after_1110_steps_at_90_fps() {
+        let clock = Clock {
+            room_speed: NonZeroU32::new(90).unwrap(),
+            ..clock(Speed::Normal)
+        };
+        let mut sudden_death = SuddenDeathState::started(clock);
+        let mut health = [1000.0, 1000.0].map(|hp| Health { hp, shield: 0.0 });
+        let [enemy, player] = &mut health;
+        let first = (1..).find(|_| sudden_death.step(clock, enemy, player).is_some());
+        // The delay ends on frame 1349, where the bar takes its first of 1110 steps. It is empty
+        // on frame 2458, where the timer takes its first of 60.
+        assert_eq!(first, Some(2518));
     }
 
     #[test]

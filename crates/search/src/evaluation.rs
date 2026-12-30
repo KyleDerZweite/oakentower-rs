@@ -1,7 +1,9 @@
 //! Scores one layout against a passive target or a rival.
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::{CombatEngine, CombatSummary, PermanentGain, SimConfig, simulate_seeds};
+use oakentower_combat::{
+    CombatEngine, CombatSummary, DEFAULT_MAX_TICKS, PermanentGain, SimConfig, simulate_seeds,
+};
 use oakentower_model::{ItemStats, SLOT_COUNT};
 use oakentower_records::{
     BoardSnapshot, EncounterChoice, InitialState, ItemSnapshot, Observed, PrngSnapshot,
@@ -11,8 +13,6 @@ use oakentower_records::{
 use crate::build::{Board, PlacedItem, SearchError};
 use crate::candidate::Layout;
 use crate::optimizer::SearchConfig;
-
-const TICKS_PER_SECOND: u32 = 60;
 
 /// Length of the opening window in seconds.
 pub(crate) const BURST_SECONDS: u32 = 10;
@@ -174,9 +174,10 @@ fn simulate(
     seconds: u32,
     seed: u32,
 ) -> Result<Fight, SearchError> {
-    let ticks_per_second = TICKS_PER_SECOND / u32::from(config.speed);
+    let ticks_per_second = config.fps / u32::from(config.speed);
     let initial = initial_state(board, layout, stats, config, seed);
     let sim_config = SimConfig {
+        max_ticks: DEFAULT_MAX_TICKS / 60 * config.fps,
         record_events: false,
         ..SimConfig::default()
     };
@@ -280,7 +281,7 @@ fn initial_state(
         })
         .collect();
     InitialState {
-        room_speed: TICKS_PER_SECOND,
+        room_speed: config.fps,
         speedup: config.speed,
         day: Observed::Observed(board.day),
         encounter_kind: Observed::Unavailable,

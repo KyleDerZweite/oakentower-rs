@@ -44,6 +44,9 @@ pub struct OptimizeArgs {
     /// Speed setting of the game, 1 or 2
     #[arg(long)]
     pub speed: Option<u8>,
+    /// Frame rate setting of the game, 60, 90 or 120
+    #[arg(long)]
+    pub fps: Option<u32>,
     /// Output format
     #[arg(short = 'f', long, value_enum, default_value_t = OutputFormat::Text)]
     pub format: OutputFormat,
@@ -66,6 +69,7 @@ struct Input {
     packs: Vec<String>,
     rival: Option<Tower>,
     speed: Option<u8>,
+    fps: Option<u32>,
 }
 
 impl Input {
@@ -76,6 +80,7 @@ impl Input {
             packs: Vec::new(),
             rival: None,
             speed: None,
+            fps: None,
         }
     }
 }
@@ -177,6 +182,7 @@ fn read_setup(
         },
         rival,
         speed: args.speed.or(input.speed).unwrap_or(1),
+        fps: args.fps.or(input.fps).unwrap_or(60),
     };
     Ok((setup, warnings))
 }
@@ -190,7 +196,10 @@ fn parse_input(text: &str) -> Result<Input, String> {
         return Ok(Input::new(tower, None));
     }
     // An incomplete setup must not pass as a decoded tower, which would drop its other fields.
-    if ["day", "packs", "rival", "speed"].into_iter().any(has) {
+    if ["day", "packs", "rival", "speed", "fps"]
+        .into_iter()
+        .any(has)
+    {
         let setup: PlacementSetup = serde_json::from_value(value)
             .map_err(|err| format!("invalid placement setup JSON: {err}"))?;
         return Ok(Input {
@@ -199,6 +208,7 @@ fn parse_input(text: &str) -> Result<Input, String> {
             packs: setup.packs,
             rival: setup.rival,
             speed: Some(setup.speed),
+            fps: Some(setup.fps),
         });
     }
     let decoded: DecodedInput = serde_json::from_value(value)
@@ -242,6 +252,7 @@ fn search_oak(placer: &Placer, setup: &PlacementSetup) -> Result<OakPlacements, 
         player: setup.tower.clone(),
         opponent: Opponent::Oak {},
         speed: setup.speed,
+        fps: setup.fps,
         packs: setup.packs.clone(),
         duos: false,
         extra_copies: Vec::new(),

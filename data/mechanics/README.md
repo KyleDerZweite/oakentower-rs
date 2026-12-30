@@ -6,3 +6,4 @@ which recordings confirm it. How the simulator implements a rule belongs in
 [docs/internals](../../docs/README.md#internals).
 
 - [Max HP](max-hp.md)
+- [Number comparisons](number-comparisons.md)

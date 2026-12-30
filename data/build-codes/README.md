@@ -9,10 +9,10 @@ copied too. Later entries mix codes copied at the end of a run with generated
 codes, and `18.json` to `22.json` hold only generated codes. A code copied from
 the game carries the player's name.
 
-364 codes were copied from the game. The first codes of days 5 and 6, 7 and 8,
-and 9 and 10 are equal, so 361 of them differ.
+420 codes were copied from the game. The first codes of days 5 and 6, 7 and 8,
+and 9 and 10 are equal, so 417 of them differ.
 
-The other 4,013 were generated from the opponents of recorded fights. They have a
+The other 4,648 were generated from the opponents of recorded fights. They have a
 rating of 0 and are named `Build` or have a name that starts with `opp-`. Their
 `rank`, `luck`, `towerskin`, `title`, `trophies`, `lives`, `miriel`, `avatar` and
 `rating` are placeholders, `encounters` holds at most the perk, and Types that an

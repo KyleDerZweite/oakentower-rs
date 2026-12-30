@@ -17,15 +17,16 @@ use crate::{ApiError, ErrorCode, RandomInput, RandomState, Request, Tower};
 use oakentower_catalog::{Catalog, RunPools, TypedProductCatalog, TypedShopPools};
 use oakentower_combat::effects::TransformPools;
 use oakentower_combat::{
-    CombatEngine, CombatResult, CombatSummary, GameQuirk, PermanentStats, QuirkSet, SideSummary,
-    SimConfig,
+    CombatEngine, CombatResult, CombatSummary, DEFAULT_MAX_TICKS, GameQuirk, PermanentStats,
+    QuirkSet, SideSummary, SimConfig,
 };
 use oakentower_records::{BoardSnapshot, InitialState, Observed, OutcomeWinner, PrngSnapshot};
 use oakentower_rng::Well512;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-const TICKS_PER_SECOND: u32 = 60;
+/// Frame rate settings of the game.
+const FRAME_RATES: [u32; 3] = [60, 90, 120];
 
 /// Recorded fights and open points: `docs/internals/03_fixtures.md` and the issue tracker.
 /// Unintended behavior has its own list, `GameQuirk`.
@@ -53,6 +54,9 @@ pub struct FightSetup {
     /// Speed setting of the game, 1 or 2. It changes results, because timers count whole frames.
     #[serde(default = "normal_speed")]
     pub speed: u8,
+    /// Frame rate setting of the game: 60, 90 or 120. It changes results for the same reason.
+    #[serde(default = "normal_fps")]
+    pub fps: u32,
     /// Slugs of the active packs. Only Wild Magic and items that give random Types read them.
     #[serde(default)]
     pub packs: Vec<String>,
@@ -69,6 +73,20 @@ pub struct FightSetup {
 
 pub(crate) const fn normal_speed() -> u8 {
     1
+}
+
+pub(crate) const fn normal_fps() -> u32 {
+    60
+}
+
+pub(crate) fn check_fps(fps: u32) -> Result<(), ApiError> {
+    if FRAME_RATES.contains(&fps) {
+        return Ok(());
+    }
+    Err(ApiError::new(
+        ErrorCode::OutOfRange,
+        format!("fps must be 60, 90 or 120, got {fps}"),
+    ))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -112,7 +130,7 @@ pub enum FightSide {
 pub enum Winner {
     Player,
     Opponent,
-    /// Nobody won within 7200 ticks. The simulator stops there.
+    /// Nobody won within 120 seconds. The simulator stops there.
     Draw,
 }
 
@@ -122,7 +140,7 @@ pub struct FightTrace {
     pub winner: Winner,
     /// Both towers fell at once, which counts as a win for the player.
     pub tie_breaker: bool,
-    /// Length of the fight. A second on screen has 60 ticks at both speeds.
+    /// Length of the fight. A second on screen has `fps` ticks at both speeds.
     pub ticks: u32,
     pub player: SideResult,
     pub opponent: SideResult,
@@ -378,6 +396,7 @@ impl Fight {
     fn check(&self, setup: &FightSetup) -> Result<QuirkSet, ApiError> {
         check_day(setup.day)?;
         in_range("speed", setup.speed, 1, 2)?;
+        check_fps(setup.fps)?;
         self.towers.check("player", &setup.player)?;
         if let Some(tower) = setup.opponent.tower() {
             self.towers.check("opponent", tower)?;
@@ -435,7 +454,7 @@ impl Fight {
         Ok(Prepared {
             transform_pools: self.transform_pools(setup)?,
             initial: InitialState {
-                room_speed: TICKS_PER_SECOND,
+                room_speed: setup.fps,
                 speedup: setup.speed,
                 day: Observed::Observed(setup.day),
                 encounter_kind: Observed::Observed(kind.to_owned()),
@@ -447,6 +466,7 @@ impl Fight {
                 particle_carry: Observed::Unavailable,
             },
             config: SimConfig {
+                max_ticks: DEFAULT_MAX_TICKS / normal_fps() * setup.fps,
                 record_events,
                 quirks,
                 ..SimConfig::default()

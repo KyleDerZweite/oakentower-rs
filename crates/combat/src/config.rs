@@ -3,7 +3,7 @@
 use crate::mechanics::projectile::FrameTiming;
 use crate::quirks::QuirkSet;
 
-/// Default maximum combat ticks (`60 FPS * 120 seconds`).
+/// Default maximum combat ticks: 120 seconds at 60 FPS, 80 seconds at 90 FPS.
 pub const DEFAULT_MAX_TICKS: u32 = 60 * 120;
 
 /// Configuration controlling combat simulation execution.
@@ -19,8 +19,9 @@ pub struct SimConfig {
     pub model_vfx_rng: bool,
     /// Consume extra per-activation RNG draws observed in replay alignment.
     pub model_extra_activation_rng: bool,
-    /// Frame timing for projectile motion on ticks without a recorded one.
-    pub frame_timing: FrameTiming,
+    /// Frame timing on ticks without a recorded one. `None` takes one frame of the fight's
+    /// `room_speed`.
+    pub frame_timing: Option<FrameTiming>,
     /// When `true`, missing PRNG state or unknown catalog slugs fail setup instead of falling back.
     pub strict_unavailable: bool,
     /// When `true`, emits `EventPhase::ProjectileStep` `Custom` events every frame a projectile flies.
@@ -38,9 +39,7 @@ impl Default for SimConfig {
             exact_visuals: false,
             model_vfx_rng: true,
             model_extra_activation_rng: false,
-            frame_timing: FrameTiming {
-                delta_time_us: 1_000_000.0 / 60.0,
-            },
+            frame_timing: None,
             strict_unavailable: false,
             emit_projectile_steps: false,
             record_events: true,

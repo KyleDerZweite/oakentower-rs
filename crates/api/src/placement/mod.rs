@@ -10,7 +10,8 @@ pub use oak::{
 
 use crate::error::in_range;
 use crate::fight::{
-    Fight, FightSide, Known, SupportNote, instance_id, item_id, normal_speed, notes,
+    Fight, FightSide, Known, SupportNote, check_fps, instance_id, item_id, normal_fps,
+    normal_speed, notes,
 };
 use crate::rules::{RuleInfo, assumed};
 use crate::tower::{check_day, check_packs};
@@ -49,6 +50,9 @@ pub struct PlacementSetup {
     /// Speed setting of the game, 1 or 2, as in a fight.
     #[serde(default = "normal_speed")]
     pub speed: u8,
+    /// Frame rate setting of the game, as in a fight.
+    #[serde(default = "normal_fps")]
+    pub fps: u32,
 }
 
 /// Scores a part of all layouts.
@@ -305,6 +309,7 @@ impl Placer {
     ) -> Result<T, ApiError> {
         check_day(setup.day)?;
         in_range("speed", setup.speed, 1, 2)?;
+        check_fps(setup.fps)?;
         self.fight.towers.check("tower", &setup.tower)?;
         if let Some(rival) = &setup.rival {
             self.fight.towers.check("rival", rival)?;
@@ -321,6 +326,7 @@ impl Placer {
                 .options_with(&setup.tower, RunRule::TurnItems),
             rival: rival.transpose()?,
             speed: setup.speed,
+            fps: setup.fps,
             ..SearchConfig::default()
         };
         let board = self.board(setup.day, &setup.tower, &setup.packs)?;

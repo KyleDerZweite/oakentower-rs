@@ -68,6 +68,7 @@ fn setup(initial: &InitialState) -> FightSetup {
             }
         },
         speed: initial.speedup,
+        fps: initial.room_speed,
         packs: initial.packs.clone().unwrap_or(Vec::new()),
         duos: false,
         extra_copies: Vec::new(),
@@ -574,4 +575,19 @@ fn recorded_board_parts(path: &Path) -> (BTreeSet<(String, u8)>, BTreeSet<String
         }
     }
     parts
+}
+
+#[test]
+fn frame_rate_sets_the_ticks_of_a_second() {
+    let tower = json!({"max_hp": 100, "slots": []});
+    let request = |fps: u32| -> FightRequest {
+        typed(json!({
+            "setup": {"day": 1, "player": tower, "opponent": {"type": "oak"}, "fps": fps},
+            "random": {"from": "seed", "seed": 0},
+        }))
+    };
+    let seconds = |fps| f64::from(FIGHT.run(&request(fps)).unwrap().ticks) / f64::from(fps);
+    assert!((seconds(60) - seconds(90)).abs() < 1.0);
+    let error = FIGHT.run(&request(75)).unwrap_err();
+    assert_eq!(error.code, oakentower_api::ErrorCode::OutOfRange);
 }

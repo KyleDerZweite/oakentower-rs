@@ -70,6 +70,7 @@ scores. By default, the goal is damage to a target that never acts. See
   rival in the JSON and cannot be combined with `--rival`.
 - `--packs <id,...>`: active packs, separated by commas. Replaces the packs in the JSON.
 - `--speed <1|2>`: speed setting of the game. Defaults to the speed in the JSON, then 1.
+- `--fps <60|90|120>`: frame rate setting of the game. Defaults to the one in the JSON, then 60.
 
 With `--format json`, the result is `Placements`, or `OakPlacements` with `--oak`. Warnings
 about a build code are then on stderr. Without any input, the command prints its help.
@@ -115,6 +116,7 @@ Prints the winner, duration, remaining HP and Shield, and the damage of each ite
   the player's build, then 1.
 - `--packs <id,...>`: active packs, separated by commas. Replaces the packs in the JSON.
 - `--speed <1|2>`: speed setting of the game. Defaults to the speed in the JSON, then 1.
+- `--fps <60|90|120>`: frame rate setting of the game. Defaults to the one in the JSON, then 60.
 - `--seed <seed>`: seed of the random numbers. Defaults to the one in the JSON, then 0.
 - `--seeds <n>`: number of fights to simulate (default 1). With more than one, the command
   prints win rates and averages. All fights use different random numbers derived from `--seed`.
