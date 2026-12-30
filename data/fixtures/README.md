@@ -24,8 +24,19 @@ OAKEN_DATA_DIR="$PWD" cargo run --locked --release -p oakentower-combat --exampl
 git diff data/fixtures/accuracy.json
 ```
 
-It uses every available core and needs about 35 minutes of CPU time for 3,654 fights,
-so about four minutes on ten cores.
+It uses every available core and needs about 40 minutes of CPU time for 4,341 fights,
+so about five minutes on ten cores.
+
+For faster repeat runs when only fixtures change, pass an optional local cache file:
+
+```sh
+OAKEN_DATA_DIR="$PWD" cargo run --locked --release -p oakentower-combat --example accuracy -- --totals --cache target/accuracy-cache.json > accuracy.new.json && mv accuracy.new.json data/fixtures/accuracy.json
+```
+
+The cache stores a fingerprint of the compiled `accuracy` binary and all files under
+`data/` (excluding `data/fixtures/`), plus per-fixture hashes and outcome buckets. Any
+simulator or catalog change automatically invalidates the cache and triggers a full run;
+unchanged fixtures are reused.
 
 Rebuild the file after a change to fixtures, combat rules or catalog data and commit it with
 that change. [How the score works](../../docs/internals/03_fixtures.md#accuracy-across-recordings)

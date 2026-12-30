@@ -7,3 +7,4 @@ which recordings confirm it. How the simulator implements a rule belongs in
 
 - [Max HP](max-hp.md)
 - [Number comparisons](number-comparisons.md)
+- [Ranked rating](ranked-rating.md)
