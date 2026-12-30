@@ -278,13 +278,23 @@ fn build_tower(
         let slot_stat = slots
             .find(|slot| slot.index == item.slot_index)
             .and_then(|slot| slot.stat.into_option());
+        let is_poison_slot = tower
+            .slots
+            .iter()
+            .any(|s| s.index == item.slot_index && s.kind == SlotKind::Poison);
+        let toxic_player = side == Side::Player && board.has_encounter("perk3");
+        let slot_day = if is_poison_slot && toxic_player && day >= 7 {
+            day.saturating_add(1)
+        } else {
+            day
+        };
         let combat_item = build_item(
             side,
             team,
             item,
             slot_stat,
             &tower.slots,
-            day,
+            slot_day,
             clock,
             def,
             order,

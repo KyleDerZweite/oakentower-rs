@@ -572,7 +572,15 @@ impl CombatEngine {
         with_nightquill: bool,
     ) {
         for _ in 0..rounds {
-            for index in 0..self.state.tower(owner).items.len() {
+            let mut order: Vec<usize> = (0..self.state.tower(owner).items.len()).collect();
+            order.sort_by(|&a, &b| {
+                let items = &self.state.tower(owner).items;
+                items[b]
+                    .instance_id
+                    .cmp(&items[a].instance_id)
+                    .then_with(|| b.cmp(&a))
+            });
+            for index in order {
                 let it = &self.state.tower(owner).items[index];
                 if it.slug == "nightquill" && !with_nightquill {
                     continue;
