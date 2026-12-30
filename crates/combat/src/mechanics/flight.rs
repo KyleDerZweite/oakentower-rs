@@ -241,7 +241,7 @@ pub fn drawn_outline(slug: &str, kind: ProjectileKind) -> HitOutline {
         | "regular_bow" | "tempest" | "turnbound_ring" | "venomstrike" | "war_bow" => 1.2,
         "doom_guide" => 1.3,
         "moonveil" | "razorleaf" | "wand" => 1.5,
-        "home_brew" => 1.045,
+        "home_brew" => 1.0,
         "wasps" => 1.6,
         "wicked_staff" => 1.7,
         "air_blast" | "crimson_amulet" | "dread" | "frostbound" | "rainbow_rod" | "snowflakes"
@@ -283,6 +283,7 @@ mod tests {
             ("snowflakes", SNOWFLAKES_OUTLINE),
             ("bio_bomb", BIO_BOMB_OUTLINE),
             ("launcher", LAUNCHER_OUTLINE),
+            ("home_brew", HOME_BREW_OUTLINE),
         ] {
             let kind = flight_profile(slug).unwrap().kind;
             assert_eq!(drawn_outline(slug, kind), outline, "{slug}");
