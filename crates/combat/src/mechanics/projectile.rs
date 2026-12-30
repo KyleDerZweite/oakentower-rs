@@ -683,6 +683,25 @@ impl ProjectileKind {
         }
     }
 
+    /// Hit distance of a kind that is tested with its drawn outline.
+    pub const fn outline_radius(self) -> f64 {
+        match self {
+            // The calibrated distance of `Artillery` already includes its outline.
+            Self::Artillery => 30.0,
+            _ => self.collision_radius(),
+        }
+    }
+
+    /// Launch speed and scale of the kinds that do not take them from their item.
+    pub fn fixed_launch(self, clock: Clock) -> Option<(f64, f64)> {
+        match self {
+            // The launch speed grows with the square of the tick scale.
+            Self::Razorleaf => Some((0.015 * clock.tick_scale(), 1.5)),
+            Self::ThrownBottle => Some((0.012, 1.0)),
+            _ => None,
+        }
+    }
+
     pub const fn slug(self) -> &'static str {
         match self {
             Self::ArcingArrow => "arcing_arrow",
@@ -880,20 +899,61 @@ impl ActiveProjectile {
         kind: ProjectileKind,
         team: Team,
         origin: Point,
-        mut target: Point,
+        target: Point,
         base_speed: f64,
         scale: f64,
         clock: Clock,
         rng: &mut impl Random,
     ) -> Self {
+        Self::spawn_then_aim(
+            kind,
+            team,
+            origin,
+            |_| target,
+            base_speed,
+            scale,
+            clock,
+            rng,
+        )
+    }
+
+    /// Like [`Self::spawn`], for a target that is drawn from `rng`. The projectile makes its own
+    /// random picks first, then `aim` runs, as in the game.
+    #[allow(clippy::too_many_arguments)]
+    pub fn spawn_then_aim<R: Random>(
+        kind: ProjectileKind,
+        team: Team,
+        origin: Point,
+        aim: impl FnOnce(&mut R) -> Point,
+        base_speed: f64,
+        scale: f64,
+        clock: Clock,
+        rng: &mut R,
+    ) -> Self {
         let s = clock.tick_scale();
         let scaled_speed = base_speed * s;
+
+        let curve_draws = kind.curve_kind().map(|ckind| {
+            let strength = Curve::draw_strength(rng);
+            (strength, Curve::draw_dir(ckind, rng))
+        });
+        let tint_hsv = (kind == ProjectileKind::WaveOrb).then(|| {
+            let h = draws::int_up_to(rng, 255);
+            let sat = draws::int_range(rng, 100, 150);
+            let val = draws::int_range(rng, 235, 255);
+            (h, sat, val)
+        });
+        let card_variant = if kind == ProjectileKind::Card {
+            draws::choose_index(rng, 5)
+        } else {
+            None
+        };
+        let mut target = aim(rng);
 
         match kind.family() {
             ProjectileFamily::Curve => {
                 let ckind = kind.curve_kind().expect("curve family has CurveKind");
-                let strength = Curve::draw_strength(rng);
-                let bend = Curve::draw_dir(ckind, rng);
+                let (strength, bend) = curve_draws.expect("curve family has draws");
                 if ckind.retargets_on_launch() {
                     target.x = curve_target_x(team);
                 }
@@ -942,14 +1002,6 @@ impl ActiveProjectile {
                 }
             }
             ProjectileFamily::Wave => {
-                let tint_hsv = if kind == ProjectileKind::WaveOrb {
-                    let h = draws::int_up_to(rng, 255);
-                    let sat = draws::int_range(rng, 100, 150);
-                    let val = draws::int_range(rng, 235, 255);
-                    Some((h, sat, val))
-                } else {
-                    None
-                };
                 let (amplitude, frequency) = match kind {
                     ProjectileKind::WaveOrb => (30.0, 0.07),
                     ProjectileKind::Wasp => (10.0, 0.25),
@@ -1040,11 +1092,6 @@ impl ActiveProjectile {
                 }
             }
             ProjectileFamily::DragAccel => {
-                let card_variant = if kind == ProjectileKind::Card {
-                    draws::choose_index(rng, 5)
-                } else {
-                    None
-                };
                 let drag_accel = match kind {
                     ProjectileKind::Banana => DragAccelMotion {
                         limit_speed: 5.0,
@@ -1112,7 +1159,7 @@ impl ActiveProjectile {
         }
     }
 
-    /// Launches a `Razorleaf`. Its launch speed grows with the square of the tick scale.
+    /// Launches a `Razorleaf`, see [`ProjectileKind::fixed_launch`].
     pub fn spawn_razorleaf(
         team: Team,
         origin: Point,
@@ -1120,17 +1167,9 @@ impl ActiveProjectile {
         clock: Clock,
         rng: &mut impl Random,
     ) -> Self {
-        let caller_speed = 0.015 * clock.tick_scale();
-        Self::spawn(
-            ProjectileKind::Razorleaf,
-            team,
-            origin,
-            target,
-            caller_speed,
-            1.5,
-            clock,
-            rng,
-        )
+        let kind = ProjectileKind::Razorleaf;
+        let (speed, scale) = kind.fixed_launch(clock).expect("fixed launch");
+        Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
     }
 
     /// Launches a `ThrownBottle`, which is faster on its first tick.
@@ -1141,16 +1180,9 @@ impl ActiveProjectile {
         clock: Clock,
         rng: &mut impl Random,
     ) -> Self {
-        Self::spawn(
-            ProjectileKind::ThrownBottle,
-            team,
-            origin,
-            target,
-            0.012,
-            1.0,
-            clock,
-            rng,
-        )
+        let kind = ProjectileKind::ThrownBottle;
+        let (speed, scale) = kind.fixed_launch(clock).expect("fixed launch");
+        Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
     }
 
     /// Launches the bonus projectile of an Artillery Slot, which is faster on its first tick.
@@ -1178,7 +1210,7 @@ impl ActiveProjectile {
         self.bbox = Some(outline.bbox);
         self.scale_x = outline.scale;
         self.scale_y = outline.scale;
-        self.hit_distance = self.kind.collision_radius();
+        self.hit_distance = self.kind.outline_radius();
     }
 
     /// Drifts for one tick at launch speed, without curving, accelerating or hitting.

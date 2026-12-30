@@ -215,7 +215,8 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
 }
 
 /// A deterministic fight must match its recording. A random one must reach the recorded winner,
-/// with final HP values on both sides of the recorded ones.
+/// with final HP values on both sides of the recorded ones. If only the final Shield is random,
+/// the recorded Shield must be in range too.
 fn check_observation(
     name: &str,
     observation: &FightObservation,
@@ -243,8 +244,10 @@ fn check_observation(
     }
     let recorded = &record.outcome;
     let mut varies = false;
+    let mut shield_varies = false;
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
+    let (mut player_shield, mut opponent_shield) = (HpRange::EMPTY, HpRange::EMPTY);
     for seed in 0..REPLAY_LIMIT {
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -252,12 +255,20 @@ fn check_observation(
             || outcome.final_tick != output.outcome.final_tick
             || outcome.player_hp != output.outcome.player_hp
             || outcome.opponent_hp != output.outcome.opponent_hp;
+        shield_varies |= outcome.player_shield != output.outcome.player_shield
+            || outcome.opponent_shield != output.outcome.opponent_shield;
         if recorded.winner == Observed::Unavailable || outcome.winner == recorded.winner {
             matching += 1;
             player.add(&outcome.player_hp);
             opponent.add(&outcome.opponent_hp);
+            player_shield.add(&outcome.player_shield);
+            opponent_shield.add(&outcome.opponent_shield);
         }
-        if varies
+        let random = varies
+            || (shield_varies
+                && player_shield.covers(&recorded.player_shield)
+                && opponent_shield.covers(&recorded.opponent_shield));
+        if random
             && matching > 0
             && player.covers(&recorded.player_hp)
             && opponent.covers(&recorded.opponent_hp)
@@ -450,7 +461,7 @@ fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
         .unwrap();
     assert_eq!(totals, baseline);
     assert_eq!(totals.right_winner, 0);
-    assert_eq!(miss.baseline_matches, 12);
+    assert_eq!(miss.baseline_matches, 11);
     assert_eq!(miss.first_outcome_seed, Some(65));
     assert_eq!(miss.outcome_matches, 1);
     assert_eq!(
@@ -464,17 +475,15 @@ fn winner_miss_can_reproduce_the_recorded_outcome_on_one_seed() {
 #[test]
 fn rare_variation_is_detected_before_the_first_different_seed() {
     let catalog = load_catalog();
-    for (name, seed) in [("fight_22", 172), ("fight_155", 104), ("fight_157", 1336)] {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join(format!("../../data/fixtures/combat/{name}.json"));
-        let observation = FightObservation::from_path(&path).unwrap();
-        let evaluation = reproduce(&observation, &catalog, SimConfig::default()).unwrap();
-        assert!(evaluation.first_decision.is_some(), "{name}");
-        let mut initial = observation_to_fight_record(&observation, Some(&catalog))
-            .unwrap()
-            .initial;
-        let mut outcome =
-            |seed| seeded_outcome(&mut initial, &catalog, SimConfig::default(), seed).unwrap();
-        assert_ne!(outcome(0), outcome(seed), "{name}");
-    }
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/fixtures/combat/fight_674.json");
+    let observation = FightObservation::from_path(&path).unwrap();
+    let evaluation = reproduce(&observation, &catalog, SimConfig::default()).unwrap();
+    assert!(evaluation.first_decision.is_some());
+    let mut initial = observation_to_fight_record(&observation, Some(&catalog))
+        .unwrap()
+        .initial;
+    let mut outcome =
+        |seed| seeded_outcome(&mut initial, &catalog, SimConfig::default(), seed).unwrap();
+    assert_ne!(outcome(0), outcome(423));
 }

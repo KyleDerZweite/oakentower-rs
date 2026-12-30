@@ -660,6 +660,28 @@ fn diamond_axe_skips_triggers() {
 }
 
 #[test]
+fn diamond_axe_checks_the_faced_item_after_its_own_cast() {
+    let axe = item(("diamond_axe", 0, 0, 5.0), &[("damage", 1.0)]);
+    let club = item(("bone_club", 2, 0, 0.0), &[]);
+    let quirk = GameQuirk::DiamondAxeSkipsTriggers;
+    let mut engine = Fight::new(vec![axe, club], 1).engine(quirk, true);
+    for item in &mut engine.state.player.items {
+        if item.slug == "bone_club" {
+            item.casts = 7;
+        } else {
+            item.cooldown_timer = Some(0.0);
+        }
+    }
+    engine.step_tick(1);
+    engine.step_tick(2);
+    let axe = at(&engine, Side::Player, 0);
+    assert_eq!(axe.casts, 1);
+    assert_eq!(axe.effective_bleed(), 2.0);
+    // The cast on the same turn did not have the Bleed yet.
+    assert_eq!(engine.state.opponent.statuses.bleed, 0.0);
+}
+
+#[test]
 fn marrow_star_2_gives_3() {
     // 100% Crit are two steps.
     for (on, casts) in [(true, 6), (false, 4)] {
