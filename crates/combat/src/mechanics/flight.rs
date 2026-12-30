@@ -1,9 +1,9 @@
 //! Projectile kind, launch speed and hit distance of each ranged item.
 
 use crate::mechanics::projectile::{ProjectileKind, SpriteBBox};
-use crate::quirks::{GameQuirk, QuirkSet};
 
-/// Rotated sprite outline used for hit checks when [`GameQuirk::SpinChangesHitDistance`] is on.
+/// Rotated sprite outline used for hit checks when
+/// [`GameQuirk::SpinChangesHitDistance`](crate::GameQuirk::SpinChangesHitDistance) is on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HitOutline {
     pub bbox: SpriteBBox,
@@ -16,13 +16,13 @@ pub struct FlightProfile {
     pub kind: ProjectileKind,
     /// Launch speed. Curved kinds count progress along the curve, all others pixels per 1/120 s.
     pub speed: f64,
-    /// Distance in pixels from the center of the projectile to its target at which it hits.
+    /// Distance in pixels from the center of the projectile to its target at which it hits. Only
+    /// used without [`GameQuirk::SpinChangesHitDistance`](crate::GameQuirk::SpinChangesHitDistance),
+    /// otherwise [`drawn_outline`] decides.
     pub hit_distance: f64,
     /// Half the side of a square that spins in flight, in pixels. It hits when its outline comes
     /// within `hit_distance`. 0 for projectiles measured from their center.
     pub half_size: f64,
-    /// Rotated sprite box and scale used instead of `hit_distance` when the spin quirk is on.
-    pub outline: Option<HitOutline>,
 }
 
 impl FlightProfile {
@@ -33,75 +33,9 @@ impl FlightProfile {
             speed: kind.default_speed(),
             hit_distance: kind.collision_radius(),
             half_size: 0.0,
-            outline: None,
-        }
-    }
-
-    /// Active rotated outline under `quirks`, if this profile has one.
-    pub const fn active_outline(&self, quirks: QuirkSet) -> Option<HitOutline> {
-        if quirks.has(GameQuirk::SpinChangesHitDistance) {
-            self.outline
-        } else {
-            None
         }
     }
 }
-
-const SNOWFLAKES_OUTLINE: HitOutline = HitOutline {
-    bbox: SpriteBBox {
-        width: 32,
-        height: 32,
-        left: 2,
-        top: 0,
-        right: 27,
-        bottom: 30,
-        origin_x: 16,
-        origin_y: 14,
-    },
-    scale: 2.0,
-};
-
-const BIO_BOMB_OUTLINE: HitOutline = HitOutline {
-    bbox: SpriteBBox {
-        width: 96,
-        height: 96,
-        left: 0,
-        top: 0,
-        right: 95,
-        bottom: 95,
-        origin_x: 49,
-        origin_y: 52,
-    },
-    scale: 1.0,
-};
-
-const LAUNCHER_OUTLINE: HitOutline = HitOutline {
-    bbox: SpriteBBox {
-        width: 130,
-        height: 50,
-        left: 9,
-        top: 8,
-        right: 93,
-        bottom: 19,
-        origin_x: 88,
-        origin_y: 24,
-    },
-    scale: 1.0,
-};
-
-const HOME_BREW_OUTLINE: HitOutline = HitOutline {
-    bbox: SpriteBBox {
-        width: 96,
-        height: 96,
-        left: 0,
-        top: 0,
-        right: 95,
-        bottom: 95,
-        origin_x: 48,
-        origin_y: 48,
-    },
-    scale: 1.0,
-};
 
 /// Flight of the ranged items, calibrated with flight times measured in recorded fights.
 ///
@@ -156,19 +90,11 @@ pub fn flight_profile(slug: &str) -> Option<FlightProfile> {
         "moonveil" => 39.0,
         _ => 0.0,
     };
-    let outline = match slug {
-        "snowflakes" => Some(SNOWFLAKES_OUTLINE),
-        "bio_bomb" => Some(BIO_BOMB_OUTLINE),
-        "launcher" => Some(LAUNCHER_OUTLINE),
-        "home_brew" => Some(HOME_BREW_OUTLINE),
-        _ => None,
-    };
     Some(FlightProfile {
         kind,
         speed,
         hit_distance,
         half_size,
-        outline,
     })
 }
 
@@ -184,7 +110,7 @@ const fn drawn_box(kind: ProjectileKind) -> SpriteBBox {
         StormShot => (96, 96, 0, 38, 69, 54, 61, 46),
         ArsonBomb => (96, 96, 0, 0, 95, 95, 49, 49),
         Artillery => (40, 30, 1, 2, 39, 23, 32, 15),
-        Banana => (96, 96, 0, 0, 95, 95, 48, 48),
+        Banana => (16, 16, 0, 0, 15, 15, 8, 8),
         BioBomb => (96, 96, 0, 0, 95, 95, 49, 52),
         Bite => (64, 48, 14, 3, 46, 36, 33, 20),
         HomingOrb => (48, 48, 3, 5, 44, 42, 24, 24),
@@ -229,9 +155,8 @@ const fn drawn_box(kind: ProjectileKind) -> SpriteBBox {
 
 /// Outline of the projectile of `slug` as the game draws it.
 ///
-/// [`flight_profile`] measures most projectiles from their center, which can be one tick off.
-/// [`SimConfig::exact_visuals`](crate::SimConfig::exact_visuals) needs the exact tick and tests
-/// this outline against [`ProjectileKind::collision_radius`] instead.
+/// The game tests this outline, so the hit tick depends on the rotation. A hit one tick early or
+/// late would shift every later random draw.
 pub fn drawn_outline(slug: &str, kind: ProjectileKind) -> HitOutline {
     let scale = match slug {
         "ace_of_spades" | "jack_of_clubs" | "queen_of_hearts" | "six_of_clubs"
@@ -275,18 +200,5 @@ mod tests {
         // The tip is 9 px right of the center at scale 1.2.
         assert!(hits(1005.0 - 30.0 - 1.2 * 9.0));
         assert!(!hits(1005.0 - 30.0 - 1.2 * 9.0 - 0.01));
-    }
-
-    #[test]
-    fn outlines_match_those_already_in_use() {
-        for (slug, outline) in [
-            ("snowflakes", SNOWFLAKES_OUTLINE),
-            ("bio_bomb", BIO_BOMB_OUTLINE),
-            ("launcher", LAUNCHER_OUTLINE),
-            ("home_brew", HOME_BREW_OUTLINE),
-        ] {
-            let kind = flight_profile(slug).unwrap().kind;
-            assert_eq!(drawn_outline(slug, kind), outline, "{slug}");
-        }
     }
 }

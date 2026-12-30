@@ -1,6 +1,10 @@
 use oakentower_combat::{
     GameQuirk, QuirkSet,
-    mechanics::{damage::*, flight::flight_profile, projectile::*},
+    mechanics::{
+        damage::*,
+        flight::{drawn_outline, flight_profile},
+        projectile::*,
+    },
     status,
     timeline::tick::{Clock, Speed},
 };
@@ -867,11 +871,8 @@ fn flight_ticks_for_slots(slug: &str, team: Team, slots: &[u16], quirks: QuirkSe
                 &mut rng,
             );
             shot.hit_distance = profile.hit_distance;
-            if let Some(outline) = profile.active_outline(clk.quirks) {
-                shot.scale_x = outline.scale;
-                shot.scale_y = outline.scale;
-                shot.hit_distance = profile.kind.collision_radius();
-                shot.bbox = Some(outline.bbox);
+            if clk.quirks.has(GameQuirk::SpinChangesHitDistance) {
+                shot.set_outline(drawn_outline(slug, profile.kind));
             }
             // The projectile only drifts on the tick of its cast.
             shot.drift();
@@ -963,11 +964,61 @@ fn curved_flight_times_are_within_one_tick_of_recorded_hits() {
 }
 
 #[test]
-fn a_regular_bow_hits_48_px_before_its_target() {
+fn a_regular_bow_hits_48_px_before_its_target_without_the_outline() {
     // 840 px at 44 px per tick: 18 moves leave exactly 48 px, and the hit is checked before
     // the next move. Only the target at the height of the slot is that close.
-    let ticks = flight_ticks("regular_bow", Team::Player, [2, 2, 2]);
+    let quirks = QuirkSet::default().without(GameQuirk::SpinChangesHitDistance);
+    let ticks = flight_ticks_for_slots("regular_bow", Team::Player, &[2], quirks);
     assert_eq!(ticks[0], 18);
+    // The arrow tip with its radius reaches only 40.8 px.
+    assert_eq!(flight_ticks("regular_bow", Team::Player, [2, 2, 2])[0], 19);
+}
+
+#[test]
+fn an_artillery_bolt_with_its_outline_uses_the_plain_radius() {
+    let clk = clock(60, Speed::Double);
+    let origin = Point { x: 300.0, y: 400.0 };
+    let mut rng = Well512::seeded(1);
+    let mut bolt =
+        ActiveProjectile::spawn_artillery_slot(Team::Player, origin, origin, clk, &mut rng);
+    assert_eq!(bolt.hit_distance, 43.0);
+    bolt.set_outline(drawn_outline("", ProjectileKind::Artillery));
+    assert_eq!(bolt.hit_distance, 30.0);
+}
+
+#[test]
+fn a_projectile_makes_its_random_picks_before_it_is_aimed() {
+    let clk = clock(60, Speed::Double);
+    let origin = Point { x: 300.0, y: 400.0 };
+    // Strength and bend of a curve, tint of a wave orb, face of a card.
+    for (kind, picks) in [
+        (ProjectileKind::Artillery, true),
+        (ProjectileKind::ArcingArrow, true),
+        (ProjectileKind::WaveOrb, true),
+        (ProjectileKind::Card, true),
+        (ProjectileKind::Arrow, false),
+    ] {
+        let mut rng = CountingRng::new(Well512::seeded(2));
+        let mut before_aim = 0;
+        ActiveProjectile::spawn_then_aim(
+            kind,
+            Team::Player,
+            origin,
+            |rng: &mut CountingRng<Well512>| {
+                before_aim = rng.calls;
+                origin
+            },
+            0.015,
+            1.0,
+            clk,
+            &mut rng,
+        );
+        assert!(
+            (before_aim > 0) == picks && before_aim == rng.calls,
+            "{kind:?}: {before_aim} of {} words",
+            rng.calls
+        );
+    }
 }
 
 #[test]
@@ -1027,6 +1078,6 @@ fn rotated_outlines_of_launcher_and_home_brew_change_the_hit_tick() {
             "{slug} {slot}"
         );
     }
-    let radius = |slug| flight_profile(slug).unwrap().kind.collision_radius();
+    let radius = |slug| flight_profile(slug).unwrap().kind.outline_radius();
     assert_eq!((radius("launcher"), radius("home_brew")), (30.0, 10.0));
 }

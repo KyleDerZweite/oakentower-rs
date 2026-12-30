@@ -237,7 +237,7 @@ game_quirks! {
     }
     SpinChangesHitDistance {
         slug: "spin_changes_hit_distance",
-        current: "Snowflakes, Bio Bomb, Launcher and Home-Brew hit when the box around their rotated sprite touches the target, so a hit can land a frame earlier or later depending on their rotation.",
+        current: "Ranged projectiles hit when the box around their rotated sprite touches the target, so a hit can land a frame earlier or later depending on their rotation.",
         intended: "They hit at a fixed distance from their center.",
         confirmed_in: "0.6.5.6",
     }

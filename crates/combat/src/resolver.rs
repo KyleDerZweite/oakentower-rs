@@ -1123,17 +1123,34 @@ impl CombatEngine {
         }
     }
 
-    /// Casts an item whose cooldown has run out.
+    /// Runs the turn of an item: its cast and the abilities that act on every turn.
     fn step_item(&mut self, item_ref: ItemRef) {
-        let clock = self.state.clock;
-        if self.state.tower(item_ref.side).items[item_ref.index].acts_every_turn {
-            self.step_executioner(item_ref);
-            crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
-            let ItemRef { side, index, .. } = item_ref;
-            if crate::effects::watch_faced_item(&mut self.state, side, index) {
-                self.draw_effect(side, DIAMOND_AXE_DRAWS);
-            }
+        let item = &self.state.tower(item_ref.side).items[item_ref.index];
+        let acts = item.acts_every_turn;
+        // Diamond Axe checks the item it faces after its own cast, all others before.
+        let acts_after_cast = acts && item.slug == "diamond_axe";
+        if acts && !acts_after_cast {
+            self.step_every_turn(item_ref);
         }
+        self.step_cooldown(item_ref);
+        if acts_after_cast {
+            self.step_every_turn(item_ref);
+        }
+    }
+
+    /// Runs the ability of an item that [acts on every turn](crate::effects::acts_every_turn).
+    fn step_every_turn(&mut self, item_ref: ItemRef) {
+        self.step_executioner(item_ref);
+        crate::effects::refill_faced_item(&mut self.state, item_ref.side, item_ref.index);
+        let ItemRef { side, index, .. } = item_ref;
+        if crate::effects::watch_faced_item(&mut self.state, side, index) {
+            self.draw_effect(side, DIAMOND_AXE_DRAWS);
+        }
+    }
+
+    /// Casts an item whose cooldown has run out.
+    fn step_cooldown(&mut self, item_ref: ItemRef) {
+        let clock = self.state.clock;
         let (should_fire_now, multicast_event) = {
             let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
             if !item.active {
@@ -1538,7 +1555,12 @@ impl CombatEngine {
             &mut self.state.rng,
         );
         orb.hit_distance = ORB_HIT_DISTANCE;
-        if self.config.exact_visuals {
+        if self
+            .state
+            .clock
+            .quirks
+            .has(GameQuirk::SpinChangesHitDistance)
+        {
             orb.set_outline(HitOutline {
                 scale: ORB_SCALE,
                 ..drawn_outline("", kind)
@@ -1750,57 +1772,42 @@ impl CombatEngine {
         self.draw_reactions(payload.owner, CombatSignal::Triggered { source_idx: index });
 
         let team = projectile_team(payload.owner);
-        let target_y = draw_projectile_y_target(
-            self.state
-                .rng
-                .decision(crate::state::random::Cause::Projectile),
-        ) as f64;
         let item = &mut self.state.tower_mut(payload.owner).items[index];
         let shots_before = f64::from(item.shots_since_turn);
         item.shots_since_turn += 1;
-        let mut target = Point {
-            x: linear_target_x(team),
-            y: target_y,
-        };
+        let mut target_x = linear_target_x(team);
         if clock.quirks.has(GameQuirk::SecondShotAimsFurther) {
-            target.x += shots_before * extra_shot_offset(team);
+            target_x += shots_before * extra_shot_offset(team);
         }
         let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
+        let (speed, scale) = kind
+            .fixed_launch(clock)
+            .unwrap_or((payload.projectile_base_speed, payload.projectile_scale));
 
-        let mut active = match kind {
-            ProjectileKind::ThrownBottle => ActiveProjectile::spawn_thrown_bottle(
-                team,
-                payload.position,
-                target,
-                clock,
-                &mut self.state.rng,
-            ),
-            ProjectileKind::Razorleaf => ActiveProjectile::spawn_razorleaf(
-                team,
-                payload.position,
-                target,
-                clock,
-                &mut self.state.rng,
-            ),
-            _ => ActiveProjectile::spawn(
-                kind,
-                team,
-                payload.position,
-                target,
-                payload.projectile_base_speed,
-                payload.projectile_scale,
-                clock,
-                &mut self.state.rng,
-            ),
+        // The projectile is created before its target height is drawn.
+        let mut active = ActiveProjectile::spawn_then_aim(
+            kind,
+            team,
+            payload.position,
+            |rng| Point {
+                x: target_x,
+                y: draw_projectile_y_target(rng) as f64,
+            },
+            speed,
+            scale,
+            clock,
+            self.state
+                .rng
+                .decision(crate::state::random::Cause::Projectile),
+        );
+        let target = Point {
+            x: target_x,
+            y: active.target.y,
         };
 
         active.hit_distance = payload.projectile_hit_distance;
         active.half_size = payload.projectile_half_size;
         active.bbox = payload.projectile_bbox;
-        if self.config.exact_visuals {
-            let slug = &self.state.tower(payload.owner).items[index].slug;
-            active.set_outline(drawn_outline(slug, kind));
-        }
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
@@ -1867,7 +1874,7 @@ impl CombatEngine {
                     clock,
                     &mut self.state.rng,
                 );
-                if self.config.exact_visuals {
+                if clock.quirks.has(GameQuirk::SpinChangesHitDistance) {
                     art_active.set_outline(drawn_outline("", art_active.kind));
                 }
                 self.launch_fixed_projectile(

@@ -549,9 +549,9 @@ fn synthetic_unavailable_fields_are_skipped_without_false_divergence() {
 /// A record that only holds tower states and frame times, as from a recorder without events.
 #[test]
 fn recorded_frame_times_and_ticks_replay_without_events() {
-    let mut card = ItemSnapshot {
+    let mut bow = ItemSnapshot {
         instance_id: 1,
-        slug: "ace_of_spades".to_owned(),
+        slug: "regular_bow".to_owned(),
         tier: 1,
         cooldown: 1.0,
         base_cooldown: 1.0,
@@ -559,7 +559,7 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
         ..ItemSnapshot::default()
     }
     .with_stats([("ranged", 1.0), ("poison", 3.0)]);
-    card.slot_index = 0;
+    bow.slot_index = 0;
     let tower = |items| BoardSnapshot {
         hp: 100.0,
         max_hp: 100.0,
@@ -570,7 +570,7 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
         room_speed: 60,
         speedup: 1,
         prng: prng_from_seed(5),
-        player: tower(vec![card]),
+        player: tower(vec![bow]),
         opponent: tower(vec![]),
         ..InitialState::default()
     };
@@ -592,7 +592,7 @@ fn recorded_frame_times_and_ticks_replay_without_events() {
         })
         .collect();
     let mut slow = build_synthetic_fixture("slow", initial, config);
-    // The measured frame rate does not change how projectiles fly.
+    // The measured frame rate only changes the spin, which an arrow does not have.
     assert_eq!(first_impact(&slow), first_impact(&steady));
 
     slow.events = Observed::Unavailable;

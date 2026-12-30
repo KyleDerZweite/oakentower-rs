@@ -20,11 +20,12 @@ use crate::mechanics::activation::{
     SlotBuffKind, opening_result_guard_frames, setup_item_for_combat,
 };
 use crate::mechanics::cooldown::FreezeState;
-use crate::mechanics::flight::{FlightProfile, flight_profile};
+use crate::mechanics::flight::{FlightProfile, drawn_outline, flight_profile};
 use crate::mechanics::multicast::CastQueue;
 use crate::mechanics::overtime::SuddenDeathState;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
+use crate::quirks::GameQuirk;
 use crate::state::{CombatItem, CombatState, TowerCombatState};
 use crate::status::BASE_SHOCK_DAMAGE;
 use crate::timeline::ordering::sort_tower_items;
@@ -413,9 +414,10 @@ pub(crate) fn build_item(
             .unwrap_or(DEFAULT_RANGED_SCALE);
         projectile_hit_distance = profile.hit_distance;
         projectile_half_size = profile.half_size;
-        if let Some(outline) = profile.active_outline(clock.quirks) {
+        if clock.quirks.has(GameQuirk::SpinChangesHitDistance) {
+            let outline = drawn_outline(&snap.slug, kind);
             projectile_scale = outline.scale;
-            projectile_hit_distance = kind.collision_radius();
+            projectile_hit_distance = kind.outline_radius();
             projectile_bbox = Some(outline.bbox);
         }
     }

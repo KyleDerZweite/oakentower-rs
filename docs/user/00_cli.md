@@ -219,8 +219,6 @@ the same order as the game:
 cargo run --release -p oakentower-cli --bin oaken-rs -- replay <fight.otfr> --strict
 ```
 
-- Projectiles are tested with their drawn outline instead of a fixed distance,
-  because a hit one tick early or late shifts every later random draw.
 - Dust depends on the real time of each frame. The replay needs `frame_times` and
   [`particle_carry`](../internals/02_otfr.md). If the carry is missing, it is
   estimated from the random states of the ticks, and a note says so.
