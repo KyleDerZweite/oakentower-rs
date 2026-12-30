@@ -217,7 +217,14 @@ fn load_fight(
         fight.outcome.final_tick = Observed::from_option(final_tick);
         fight
     } else {
-        read_from_path(path).map_err(|err| format!("decode failed: {err}"))?
+        read_from_path(path).map_err(|err| {
+            let mut message = format!("decode failed: {err}");
+            if let Some(hint) = err.recovery_hint() {
+                message.push_str(". hint: ");
+                message.push_str(hint);
+            }
+            message
+        })?
     };
     validate_fight(&record).map_err(|issues| {
         let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();

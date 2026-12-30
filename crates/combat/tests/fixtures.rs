@@ -197,8 +197,29 @@ impl HpRange {
     }
 }
 
-/// Checks the recorded fight in `path` and describes the mismatch, if any.
-fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str) -> Option<String> {
+/// Gate result for one fixture.
+struct FixtureOutcome {
+    /// Set when the fixture must fail the test.
+    failure: Option<String>,
+    /// Set when a marked known difference still differs, for the CI summary.
+    known_difference: Option<String>,
+}
+
+impl FixtureOutcome {
+    fn failure(message: String) -> Self {
+        Self {
+            failure: Some(message),
+            known_difference: None,
+        }
+    }
+}
+
+/// Checks the recorded fight in `path`, honoring its `known_difference` marker.
+///
+/// An unmarked fixture must reproduce. A marked fixture is allowed to differ, but
+/// must still differ: if the simulator starts reproducing it, the marker is stale
+/// and the fixture has to be reclassified.
+fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str) -> FixtureOutcome {
     let name = path
         .file_name()
         .and_then(|s| s.to_str())
@@ -206,12 +227,33 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
     let parsed = FightObservation::from_path(path)
         .unwrap_or_else(|e| panic!("{name}: failed to parse FightObservation: {e}"));
     if !parsed.matches_game_version(current_version) {
-        return Some(format!(
+        return FixtureOutcome::failure(format!(
             "  {name}: meta.game_version {:?} does not match GAME_VERSION {:?} (remove or re-record outdated fixtures for the new patch)",
             parsed.meta.game_version, current_version
         ));
     }
-    check_observation(name, &parsed, catalog)
+    let mismatch = check_observation(name, &parsed, catalog);
+    match (parsed.known_difference, mismatch) {
+        (None, None) => FixtureOutcome {
+            failure: None,
+            known_difference: None,
+        },
+        (None, Some(message)) => FixtureOutcome::failure(message),
+        (Some(marker), Some(_)) => {
+            let issue = marker
+                .issue
+                .map(|number| format!(" (issue #{number})"))
+                .unwrap_or_default();
+            FixtureOutcome {
+                failure: None,
+                known_difference: Some(format!("  {name}: {}{issue}", marker.reason)),
+            }
+        }
+        (Some(marker), None) => FixtureOutcome::failure(format!(
+            "  {name}: known_difference marker is stale, the fixture now reproduces; remove the marker ({})",
+            marker.reason
+        )),
+    }
 }
 
 /// A deterministic fight must match its recording. A random one must reach the recorded winner,
@@ -340,6 +382,7 @@ fn public_fixtures_match_recorded_outcomes() {
     // Recorded fights are independent, so every core takes the next unchecked one.
     let next = AtomicUsize::new(0);
     let workers = thread::available_parallelism().map_or(1, |n| n.get());
+    let known_log = std::sync::Mutex::new(Vec::<String>::new());
     let mut failures: Vec<(usize, String)> = thread::scope(|scope| {
         let handles: Vec<_> = (0..workers)
             .map(|_| {
@@ -350,8 +393,12 @@ fn public_fixtures_match_recorded_outcomes() {
                         let Some(path) = paths.get(index) else {
                             return failures;
                         };
-                        if let Some(failure) = check_fixture(path, &catalog, current_version) {
+                        let outcome = check_fixture(path, &catalog, current_version);
+                        if let Some(failure) = outcome.failure {
                             failures.push((index, failure));
+                        }
+                        if let Some(known) = outcome.known_difference {
+                            known_log.lock().expect("known log lock").push(known);
                         }
                     }
                 })
@@ -364,6 +411,16 @@ fn public_fixtures_match_recorded_outcomes() {
     });
     failures.sort();
     let failures: Vec<String> = failures.into_iter().map(|(_, failure)| failure).collect();
+
+    let mut known_differences = known_log.into_inner().expect("known log lock");
+    known_differences.sort();
+    if !known_differences.is_empty() {
+        eprintln!(
+            "{} fixture(s) carry known_difference markers and still differ:\n{}",
+            known_differences.len(),
+            known_differences.join("\n")
+        );
+    }
 
     if !failures.is_empty() {
         panic!(

@@ -421,7 +421,10 @@ fn round_trip_covers_every_action() {
 
     let bytes = encode(&record).expect("encode run");
     assert_eq!(&bytes[..4], b"OTRR");
-    assert_eq!(bytes[4..6], [1, 0]);
+    // Envelope header: major.minor.patch = 0.2.0 as little-endian u16.
+    assert_eq!(bytes[4..6], [0, 0]);
+    assert_eq!(bytes[6..8], [2, 0]);
+    assert_eq!(bytes[8..10], [0, 0]);
     assert_eq!(decode::<RunRecord>(&bytes).expect("decode run"), record);
 
     let mut tags: Vec<u8> = record
@@ -481,14 +484,35 @@ fn rejects_other_formats_and_damaged_files() {
         Err(WireError::InvalidMagic { .. })
     ));
 
-    for version in [0, 2] {
-        let mut other = run.clone();
-        other[4] = version;
-        assert!(matches!(
-            decode::<RunRecord>(&other),
-            Err(WireError::UnsupportedVersion { found, supported: 1 }) if found == u16::from(version)
-        ));
-    }
+    // Structured major.minor.patch version gates.
+    let mut newer_major = run.clone();
+    newer_major[4..6].copy_from_slice(&99u16.to_le_bytes());
+    assert!(matches!(
+        decode::<RunRecord>(&newer_major),
+        Err(WireError::UnsupportedVersion { .. })
+    ));
+
+    let mut newer_minor = run.clone();
+    newer_minor[6..8].copy_from_slice(&99u16.to_le_bytes());
+    assert!(matches!(
+        decode::<RunRecord>(&newer_minor),
+        Err(WireError::UnsupportedVersion { .. })
+    ));
+
+    let mut newer_patch = run.clone();
+    newer_patch[8..10].copy_from_slice(&99u16.to_le_bytes());
+    assert!(matches!(
+        decode::<RunRecord>(&newer_patch),
+        Err(WireError::UnsupportedVersion { .. })
+    ));
+
+    // The pre-release single-u16 header is reported as legacy, not semver mismatch.
+    let mut legacy = run.clone();
+    legacy[4..6].copy_from_slice(&1u16.to_le_bytes());
+    assert!(matches!(
+        decode::<RunRecord>(&legacy),
+        Err(WireError::LegacyEnvelopeVersion { version: 1 })
+    ));
 
     for len in 0..run.len() {
         assert!(decode::<RunRecord>(&run[..len]).is_err(), "length {len}");
@@ -531,10 +555,11 @@ fn rejects_unknown_tags_and_oversized_counts() {
     })];
     let bytes = encode(&record).expect("encode run");
 
-    // The step holds an unavailable random state (3 bytes) followed by the action tag.
+    // Envelope header is 16 bytes. The Header section tag is at 16 and its u32 length
+    // at 17..21. Skip Header and Start to reach the Days section tag.
     let days_section = {
-        let header_len = u32::from_le_bytes(bytes[13..17].try_into().unwrap()) as usize;
-        let start = 17 + header_len;
+        let header_len = u32::from_le_bytes(bytes[17..21].try_into().unwrap()) as usize;
+        let start = 21 + header_len;
         let start_len = u32::from_le_bytes(bytes[start + 1..start + 5].try_into().unwrap());
         start + 5 + start_len as usize
     };

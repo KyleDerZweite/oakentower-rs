@@ -27,7 +27,12 @@ published in this repository. For public regression tests, see
 | Ticks | State of both towers, their items and the random generator at the end of each observed tick |
 
 In the header, a `build_digest` of zeros, a `captured_at_unix_ms` of 0 and an
-empty `match_id` mean unknown. `notes` is free text for people. No tool reads it.
+empty `match_id` mean unknown. `notes` is opaque free-form metadata. No tool in
+this repository parses, compares or validates it. A recorder may store its own
+`key=value` pairs there for its tooling, but those keys are not a stable
+cross-implementation contract and must not carry data needed to replay or
+validate a record. Promote such data to dedicated fields when other tools need
+it.
 
 ## Starting state
 
@@ -194,6 +199,10 @@ The header is not compared. Replay a file with the catalog of its
 
 ## Versioning
 
-The format version is 1 and covers the game version in
-[`GAME_VERSION`](../../GAME_VERSION). Files written before the version 1 layout
-was completed cannot be read. Record those fights again.
+The envelope format version is semantic `major.minor.patch`, currently `0.2.0`,
+and uses the same envelope as [OTRR](07_otrr.md#layout). Patch bumps are
+compatible additions, minor bumps are breaking changes while the format is
+pre-1.0. The format covers the game version in
+[`GAME_VERSION`](../../GAME_VERSION). Files with the legacy single-`u16` header
+(version `1`) or from before the current layout was completed cannot be read.
+Record those fights again.

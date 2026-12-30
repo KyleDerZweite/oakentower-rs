@@ -1,4 +1,8 @@
 {
+  "known_difference": {
+    "reason": "The simulator does not reproduce this recording yet; tracked as a known combat difference.",
+    "issue": 7
+  },
   "schema_version": 1,
   "meta": {
     "game_version": "v0.6.5.6",

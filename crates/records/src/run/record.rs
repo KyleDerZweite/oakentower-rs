@@ -12,13 +12,15 @@ use crate::provenance::BuildHeader;
 use crate::run::codec::{record_enum, record_struct, record_struct_wire};
 use crate::run::diff::diff_struct;
 use crate::run::validate::validate_run;
-use crate::wire::{CHECKSUM_LEN, Record, SectionReader, SectionWriter, WireError, encode};
+use crate::wire::{
+    CHECKSUM_LEN, FormatVersion, Record, SectionReader, SectionWriter, WireError, encode,
+};
 
 /// Four-byte file magic identifying an OakenTower Run Record (`.otrr`).
 pub const OTRR_MAGIC: [u8; 4] = *b"OTRR";
 
-/// Current binary `.otrr` format version.
-pub const OTRR_FORMAT_VERSION: u16 = 1;
+/// Current binary `.otrr` format version (major.minor.patch).
+pub const OTRR_FORMAT_VERSION: FormatVersion = FormatVersion::new(0, 2, 0);
 
 /// Section tags inside an `.otrr` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -324,7 +326,8 @@ record_struct!(DecisionTrace {
 /// State in which the recording starts.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunStart {
-    /// Game mode, e.g. `solo` or `duos`.
+    /// Game mode tag, e.g. `casual`, `ranked`, `endless`, `custom` or `duos`.
+    /// The vocabulary is open and unknown recorder tags are preserved.
     pub mode: Observed<String>,
     /// `match_id` of the run record of the teammate in Duos.
     pub teammate_run_id: Observed<String>,
@@ -338,8 +341,9 @@ pub struct RunStart {
     pub started_at_ms: Observed<u64>,
     /// Whether the opponents were picked by hand instead of by the game.
     pub custom_opponents: Observed<bool>,
-    /// Group for statistics: `standard`, `objective_capture`, `custom_opponents` or
-    /// `custom_objective`.
+    /// Group for statistics. The documented tags are `standard`,
+    /// `objective_capture`, `custom_opponents` and `custom_objective`, but the
+    /// vocabulary is open and unknown recorder tags are preserved.
     pub cohort: Observed<String>,
     /// Revision of the program that recorded the run.
     pub recorder_revision: Observed<String>,
@@ -908,7 +912,7 @@ impl RunRecord {
 
 impl Record for RunRecord {
     const MAGIC: [u8; 4] = OTRR_MAGIC;
-    const VERSION: u16 = OTRR_FORMAT_VERSION;
+    const FORMAT_VERSION: FormatVersion = OTRR_FORMAT_VERSION;
 
     fn write_sections(&self, writer: &mut SectionWriter) -> Result<(), WireError> {
         writer.write_encoded(RunSection::Header.to_u8(), &self.header)?;

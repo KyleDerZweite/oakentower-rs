@@ -77,8 +77,14 @@ fn verify_otfr_file_inner(
     config: SimConfig,
     float_tol: f64,
 ) -> Result<ReplaySummary, String> {
-    let mut record: FightRecord =
-        read_from_path(path).map_err(|e| format!("{}: decode failed: {e}", path.display()))?;
+    let mut record: FightRecord = read_from_path(path).map_err(|e| {
+        let mut message = format!("{}: decode failed: {e}", path.display());
+        if let Some(hint) = e.recovery_hint() {
+            message.push_str(". hint: ");
+            message.push_str(hint);
+        }
+        message
+    })?;
     validate_fight(&record).map_err(|issues| {
         let joined = issues
             .iter()

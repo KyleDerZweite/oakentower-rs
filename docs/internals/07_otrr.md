@@ -8,9 +8,10 @@ It is implemented as `RunRecord` in the `run` module of the
 
 ## Status
 
-The format stays at version 1 while in development. The tests in this
+The format is pre-1.0 and carries a semantic `major.minor.patch` version in its
+envelope, currently `0.2.0` (see [Layout](#layout)). The tests in this
 repository still use synthetic runs, and no tool in it writes `.otrr` files or
-replays a run.
+replays a whole run.
 
 Check a file with the [CLI](../user/00_cli.md#check-a-run-record):
 
@@ -21,9 +22,10 @@ cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> --report
 ## Layout
 
 All numbers are little-endian. A file consists of the magic `OTRR`, the format
-version (`u16`, currently 1), flags (`u16`, always 0), the payload length
-(`u32`), the payload, and a CRC32 of everything before it. The payload holds
-these sections in order, each with a `u8` tag and a `u32` length:
+version as three `u16` components `major.minor.patch` (currently `0.2.0`),
+flags (`u16`, always 0), the payload length (`u32`), the payload, and a CRC32 of
+everything before it. The envelope header is 16 bytes. The payload holds these
+sections in order, each with a `u8` tag and a `u32` length:
 
 | Tag | Section | Content |
 | --- | --- | --- |
@@ -35,11 +37,12 @@ these sections in order, each with a `u8` tag and a `u32` length:
 
 The tags belong to OTRR. OTFR uses the same numbers for other sections.
 
-The format version stays at 1 while the format is in development. Fields are
-stored without names or lengths, so changes during development update version 1
-in place instead of bumping to version 2. Once a stable release needs backward
-compatibility, increase the version with incompatible field changes; new enum
-variants go at the end and get a new tag.
+The format carries a semantic `major.minor.patch` version in the envelope. While
+pre-1.0, patch bumps are compatible additions and minor bumps are breaking
+changes. Fields are stored without names or lengths, so an incompatible field
+change, reordering or header change bumps the minor version. New enum variants go
+at the end and get a new tag. The legacy header with one `u16` version (`1`)
+cannot be decoded by current builds; record those files again.
 
 ## Metadata
 
@@ -47,9 +50,12 @@ The start section describes the recording:
 
 - `started_at_ms`: Unix time in milliseconds. Steps have a `timestamp_ms` and the
   outcome an `ended_at_ms` in the same unit.
-- `cohort`: group for statistics: `standard`, `objective_capture`,
-  `custom_opponents` or `custom_objective`. Do not mix cohorts when computing win
-  rates.
+- `cohort`: group for statistics. The tags defined here are `standard`,
+  `objective_capture`, `custom_opponents` and `custom_objective`. The field is an
+  open string, so recorders may add cohort tags of their own and tools must
+  preserve and skip unknown tags rather than reject them. Map equivalent tags to
+  one canonical cohort before aggregating, and do not mix cohorts when computing
+  win rates.
 - `custom_opponents`: whether the opponents were picked by hand.
 - `objectives`: goals of the run. Each has a `kind` such as `item_tier`, a `slug`, a
   1-based `target_tier`, and `exact_tier`, which tells whether the item must not go
