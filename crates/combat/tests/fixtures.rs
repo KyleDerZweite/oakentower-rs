@@ -215,7 +215,8 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
 }
 
 /// A deterministic fight must match its recording. A random one must reach the recorded winner,
-/// with final HP values on both sides of the recorded ones.
+/// with final HP values on both sides of the recorded ones. If only the final Shield is random,
+/// the recorded Shield must be in range too.
 fn check_observation(
     name: &str,
     observation: &FightObservation,
@@ -243,8 +244,10 @@ fn check_observation(
     }
     let recorded = &record.outcome;
     let mut varies = false;
+    let mut shield_varies = false;
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
+    let (mut player_shield, mut opponent_shield) = (HpRange::EMPTY, HpRange::EMPTY);
     for seed in 0..REPLAY_LIMIT {
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -252,12 +255,20 @@ fn check_observation(
             || outcome.final_tick != output.outcome.final_tick
             || outcome.player_hp != output.outcome.player_hp
             || outcome.opponent_hp != output.outcome.opponent_hp;
+        shield_varies |= outcome.player_shield != output.outcome.player_shield
+            || outcome.opponent_shield != output.outcome.opponent_shield;
         if recorded.winner == Observed::Unavailable || outcome.winner == recorded.winner {
             matching += 1;
             player.add(&outcome.player_hp);
             opponent.add(&outcome.opponent_hp);
+            player_shield.add(&outcome.player_shield);
+            opponent_shield.add(&outcome.opponent_shield);
         }
-        if varies
+        let random = varies
+            || (shield_varies
+                && player_shield.covers(&recorded.player_shield)
+                && opponent_shield.covers(&recorded.opponent_shield));
+        if random
             && matching > 0
             && player.covers(&recorded.player_hp)
             && opponent.covers(&recorded.opponent_hp)
