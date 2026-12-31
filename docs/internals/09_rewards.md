@@ -87,6 +87,10 @@ never merge.
 - **Types:** the result has the granted types of all copies.
 - **Rotation:** the kept copy decides. If it has its default direction, the first turned copy does.
 - **Slot:** the result stands on the tower if any copy did.
+- **Identity:** the merged item keeps the ID of the anchor copy. For a purchase, reward or potion
+  the anchor is the copy just gained, so the newest copy's ID survives. The other copies and their
+  IDs are removed, and a chain keeps the same survivor. The reward chest is a product with its own
+  ID from the shared `next_id` counter.
 
 The reward chest is Rare up to level 2, Epic at levels 3 and 4, and Legendary from level 5. It lands
 at a random spot, which costs two words. A merge can complete another one. Only the first merge of

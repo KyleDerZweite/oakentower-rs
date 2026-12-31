@@ -260,7 +260,8 @@ pub struct RunState {
     pub products: Vec<OwnedProduct>,
     /// What the caller has to resolve before the player can leave the shop.
     pub pending: Vec<Pending>,
-    /// ID of the next item or product.
+    /// ID of the next item or product. Items and products share this counter,
+    /// and an action that fails before commit does not advance it.
     pub next_id: u64,
 }
 
@@ -319,7 +320,12 @@ impl RunState {
         Ok(state)
     }
 
-    /// Carries out one action. After an error, neither the state nor `rng` has changed.
+    /// Carries out one action as one transaction.
+    ///
+    /// The state and `rng` are cloned up front, and the clones are committed
+    /// only when the whole action succeeds. After an error, neither the state
+    /// (including `next_id` and `pending`) nor `rng` has changed, even when the
+    /// failure happens after a draw or an allocation.
     pub fn apply(
         &mut self,
         action: Action,

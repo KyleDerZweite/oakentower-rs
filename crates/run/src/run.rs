@@ -110,7 +110,12 @@ impl Run {
         })
     }
 
-    /// Carries out one action. After an error, neither the run nor `rng` has changed.
+    /// Carries out one action.
+    ///
+    /// After an error, neither the run nor `rng` has changed. The state actions
+    /// are transactions themselves, and the run stages shop creation, rerolls
+    /// and settlement on clones before it commits the run-only fields. Offer
+    /// removal happens only after the purchase or take succeeds.
     pub fn apply(
         &mut self,
         action: &RunAction,

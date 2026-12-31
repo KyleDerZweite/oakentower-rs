@@ -25,10 +25,16 @@ while !matches!(run.state.phase, Phase::Over(_)) {
 ```
 
 - `Run` is plain data. `Run::state` is the `RunState`, `Run::shop` the open shop.
-- `Run::apply` carries out one `RunAction`. After an error, neither the run nor
-  the random stream has changed.
+- `Run::apply` carries out one `RunAction`. After an error, neither the run
+  (state, open and potion shop, frozen offers, type reads, Hoard flag) nor the
+  random stream has changed. Shop creation, rerolls and fight settlement stage
+  their work on clones and commit once. Purchases and potion takes commit the
+  state first and remove the offer only after it succeeds. The transaction and
+  item-ID rules are in [Atomic actions and item IDs](10_run.md#atomic-actions-and-item-ids),
+  with `crates/run/tests/atomic.rs` as the regression test.
 - `Run::legal_actions` lists every action that changes something. It leaves out
-  turning items without a direction. `Run::is_legal` checks a single action.
+  turning items without a direction. `Run::is_legal` checks a single action by
+  applying it to a trial clone.
 - Shops, rewards and fights draw from the same stream. The same seed and actions
   give the same run. To save a run in memory, clone it together with the stream. The
   [API](12_api.md#run) saves both as JSON and loads them again.
