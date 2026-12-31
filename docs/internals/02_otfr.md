@@ -205,4 +205,4 @@ compatible additions, minor bumps are breaking changes while the format is
 pre-1.0. The format covers the game version in
 [`GAME_VERSION`](../../GAME_VERSION). Files with the legacy single-`u16` header
 (version `1`) or from before the current layout was completed cannot be read.
-Record those fights again.
+Revision `5ef2175` is the last one that reads the legacy header.

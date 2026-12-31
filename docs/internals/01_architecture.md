@@ -58,9 +58,11 @@ crates under `crates/`.
   encounter and build code modules, a run on top of `oakentower-run`, saved states, exact
   chances, batches and all static rules.
 - [`oakentower-wasm`](../../crates/wasm): [JavaScript bindings](14_wasm.md) of the API
-  for `wasm32-unknown-unknown`. Has no logic of its own.
-- [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary calling the crates
-  directly for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
+  for `wasm32-unknown-unknown`, and of the record decoders and validators in
+  `oakentower-records`. Has no logic of its own.
+- [`oakentower-cli`](../../apps/cli): The `oaken-rs` binary. It calls the API for
+  `oaken-rs optimize`, `oaken-rs build-code`, `oaken-rs fight` and
+  `oaken-rs api <endpoint>`, and the crates for `oaken-rs combat <seed>`, `oaken-rs shop <level>`,
   `oaken-rs replay <fight.otfr|fight.json>`,
   `oaken-rs check-run <run.otrr> [--fights-dir <dir>] [--report]`, `oaken-rs bundle <out.json>`,
   `oaken-rs rules <out.json>`, and `oaken-rs --list-quirks`.

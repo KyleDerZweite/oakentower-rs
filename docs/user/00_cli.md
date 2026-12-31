@@ -2,9 +2,9 @@
 
 The CLI is one program, `oaken-rs`. It does not need a game installation.
 
-- **Release binary:** download the archive for Linux or Windows (x86_64) from the
-  [releases](https://github.com/KyleDerZweite/oakentower-rs/releases) and run `oaken-rs`.
-  The catalog is embedded, so it needs no other files.
+- **Release binary:** if the [releases](https://github.com/KyleDerZweite/oakentower-rs/releases)
+  page has an archive for Linux or Windows (x86_64), download it and run `oaken-rs`. The
+  catalog is embedded, so it needs no other files. Otherwise, build from source.
 - **From source:** use stable Rust from the workspace root and replace `oaken-rs` in the
   examples with `cargo run -p oakentower-cli --bin oaken-rs --`. Add `--release` after
   `run` for `optimize` and many fights.
@@ -286,7 +286,7 @@ per problem and exits with an error. The command does not simulate the run.
   this folder. The fight after the run can also be in its subfolder `the_oak`. Prints
   the number of links per [status](../internals/07_otrr.md#fights) and one line for every
   link that does not match. Exits with an error if a fight is missing or mismatched,
-  but not if a link is unavailable, e.g. because the file is damaged.
+  but not if a link is unavailable, e.g. because the file is damaged or has the legacy header.
 - `--report`: Print [how complete the recording is](../internals/07_otrr.md#completeness),
   what was observed on each day, the gaps by reason, and changes that the recorded
   actions do not explain. The report does not affect the exit code.

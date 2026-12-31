@@ -42,7 +42,7 @@ pre-1.0, patch bumps are compatible additions and minor bumps are breaking
 changes. Fields are stored without names or lengths, so an incompatible field
 change, reordering or header change bumps the minor version. New enum variants go
 at the end and get a new tag. The legacy header with one `u16` version (`1`)
-cannot be decoded by current builds; record those files again.
+cannot be decoded by current builds. Revision `5ef2175` is the last one that reads it.
 
 ## Metadata
 
@@ -197,6 +197,9 @@ An `.otrr` file does not contain combat events. A `FightReference` links to the
 
 `FightReference::from_fight` creates the link, which requires a `match_id`, and
 `check_fight` verifies it. The CRC32 detects mix-ups and corruption, not tampering.
+`check_fight` encodes the fight again to get the checksum, so it reports a mismatch if the
+file had another envelope version. See the
+[known limits](15_consumer_audit.md#fight-links-and-the-legacy-header).
 
 `verify_fight_links` compares all links of a run, including `post_run_fight`, with
 the files `<fight_id>.otfr` in a folder. The file of the post-run fight can also be in
@@ -209,7 +212,7 @@ fight only must not be earlier than `final_day`. Each link gets one status:
 | `Matched` | The file is the linked fight |
 | `Missing` | The reference has a CRC32, but there is no file |
 | `Mismatched` | The file differs from the reference or the run |
-| `Unavailable` | The link cannot be verified: the file is damaged, the reference has no CRC32, or the fight ID is not a valid file name |
+| `Unavailable` | The link cannot be verified: the file is damaged or has the legacy header, the reference has no CRC32, or the fight ID is not a valid file name |
 
 ## Validation
 

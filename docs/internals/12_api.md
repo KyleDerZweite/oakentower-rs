@@ -71,6 +71,8 @@ unchanged to go on. A state read from JSON goes on exactly like one that was nev
 | `random` | 16 WELL512 `words` and a `cursor` from 0 to 15 |
 | `state` | The state of the module |
 
+The `state` of [`progression`](#progression) is plain input without this header. Store the game version with it.
+
 A wrong header gives `wrong_module`, `unsupported_schema` or `unsupported_game_version`. The header is
 checked first, so an old state never fails with a confusing field error.
 

@@ -1,7 +1,8 @@
 # JavaScript bindings
 
-[`oakentower-wasm`](../../crates/wasm) makes the [API](12_api.md) callable from JavaScript. It only passes
-JSON text on. All requests, results and errors are those of the API.
+[`oakentower-wasm`](../../crates/wasm) makes the [API](12_api.md) callable from JavaScript. For the API, it only
+passes JSON text on, so requests, results and errors are the same. It also reads
+[fight](02_otfr.md) and [run records](07_otrr.md).
 
 ## Build
 
@@ -35,9 +36,14 @@ const { tower, estimated_day, warnings } = JSON.parse(simulator.call("build_code
 | `simulator.call(entry, request)` | Runs an entry point, named `module.function` like in the [API](12_api.md), for example `shop.start` or `health.table` |
 | `simulator.staticRules()` | The [static rules](12_api.md#static-rules) with the rules of every module |
 | `gameVersion()` | Version the bundle must have |
+| `decodeOtrr(bytes)`, `decodeOtfr(bytes)` | A run or fight record as JSON. Values that were not observed are `null` |
+| `validateOtrr(bytes)`, `validateOtfr(bytes)` | `{"valid", "issues"}` as JSON. Each issue has a `field` and a `message` |
 
-- **Errors** are thrown as a string, not as an `Error`. It is the JSON of an API error with `code` and
-  `message`. An unknown entry point gives `invalid_input`.
+- **Errors** are thrown as a string, not as an `Error`. For `Simulator`, it is the JSON of an API error with
+  `code` and `message`. An unknown entry point gives `invalid_input`.
+- **Record errors** are plain text, not JSON. All four functions throw if the file cannot be decoded, for
+  example because of the [legacy header](07_otrr.md#layout).
+- **Rules of a module**, such as `shop.rules`, are not entries of `call`. `staticRules()` has them in `modules`.
 - **Blocking:** a call runs until it is done. Use a worker and small [blocks](12_api.md#batches) for
   searches and batches. Every worker needs its own `Simulator`.
 - **Saved states** are plain JSON and can move between workers.
