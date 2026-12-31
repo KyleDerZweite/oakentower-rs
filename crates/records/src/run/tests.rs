@@ -1396,6 +1396,12 @@ fn acquisition_xp_checks_the_item_and_immediate_merge() {
         fields("moon_knife", Observed::Unavailable, 17.0, true),
         note
     );
+    assert_eq!(fields("moon_knife", Observed::Unavailable, 16.0, false), []);
+    assert_eq!(
+        fields("moon_knife", Observed::Unavailable, 17.0, false),
+        note
+    );
+    assert_eq!(fields("moon_knife", seen(4), 16.0, false), note);
     assert_eq!(fields("moon_knife", seen(1), 23.0, false), note);
     assert_eq!(fields("iron_sword", seen(1), 16.0, false), note);
 }
@@ -1426,7 +1432,7 @@ fn daily_income_can_settle_with_an_automatic_merge() {
         }];
         analyze_run_completeness(&record).transitions.len()
     };
-    for gain in [8.0, 12.0] {
+    for gain in [0.0, 8.0, 12.0] {
         assert_eq!(notes(2, 15.0, gain, Observed::Unavailable), 0);
     }
     assert_eq!(notes(1, 15.0, 8.0, Observed::Unavailable), 1);

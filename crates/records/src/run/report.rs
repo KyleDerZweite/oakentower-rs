@@ -268,7 +268,7 @@ fn check_transitions(day: &RunDay, notes: &mut Vec<TransitionNote>) {
 enum Expected {
     Exactly(f64),
     AtLeast(f64),
-    Either(f64, f64),
+    OneOf(&'static [f64]),
     Anything,
 }
 
@@ -360,8 +360,9 @@ fn acquisition_xp(item: &RunItem, next: Option<&RunStep>) -> Expected {
         Some(1) => Expected::Exactly(16.0),
         Some(2) => Expected::Exactly(24.0),
         Some(3) => Expected::Exactly(32.0),
-        // An unknown tier cannot explain a decrease.
-        _ => Expected::AtLeast(0.0),
+        // A three-star copy grants a level instead of a fixed XP bonus.
+        Some(4) => Expected::Exactly(0.0),
+        _ => Expected::OneOf(&[0.0, 16.0, 24.0, 32.0]),
     }
 }
 
@@ -401,7 +402,7 @@ fn check_counters(
         }
         RunAction::Merge { .. } if opening_payout(day, index, step) => {
             // Daily XP plus the previous fight's loss or win bonus.
-            Expected::Either(8.0, 12.0)
+            Expected::OneOf(&[0.0, 8.0, 12.0])
         }
         _ => expected.xp,
     };
@@ -429,11 +430,12 @@ fn check_counters(
             Expected::Exactly(amount) if !floats_match(amount, change, COUNTER_TOL) => {
                 format!("a change of {amount}")
             }
-            Expected::Either(a, b)
-                if !floats_match(a, change, COUNTER_TOL)
-                    && !floats_match(b, change, COUNTER_TOL) =>
+            Expected::OneOf(amounts)
+                if !amounts
+                    .iter()
+                    .any(|&v| floats_match(v, change, COUNTER_TOL)) =>
             {
-                format!("a change of {a} or {b}")
+                format!("one of the changes {amounts:?}")
             }
             Expected::AtLeast(amount) if change < amount - COUNTER_TOL => {
                 format!("a change of at least {amount}")
