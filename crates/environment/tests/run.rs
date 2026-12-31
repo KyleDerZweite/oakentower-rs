@@ -755,6 +755,14 @@ fn every_potion_and_candy_has_an_effect() {
 }
 
 #[test]
+fn lesser_potions_match_the_shop_pool_in_draw_order() {
+    let ids = potions::PotionPool::Lesser.potions(&[]);
+    assert_eq!(&ids[5..7], ["lesser_heal_potion", "lesser_health_potion"]);
+    let products: Vec<_> = ids.into_iter().map(ProductRef::potion).collect();
+    assert_eq!(products, rules().shop_pools.lesser_potions);
+}
+
+#[test]
 fn potion_pools_only_hold_known_potions() {
     let rules = rules();
     let packs: Vec<String> = ["dark", "neutral", "witch"].map(ToOwned::to_owned).into();
