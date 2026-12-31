@@ -97,6 +97,15 @@ without a simulation.
 
 A fight without a winner within the tick limit is an error, not a loss.
 
+`FightEnd` classifies the end for a caller that runs the combat engine itself:
+`FightEnd::classify(completed, engine.state.winner)` returns `Won`, `Lost` or `Unfinished`, and
+`FightEnd::of_result(&simulate_fight(...))` maps `FightError::NoWinner` to `Unfinished`. An
+`Unfinished` fight and the entries of `FightReport::unsupported` are never a loss. The rounded reward
+totals use `oakentower_environment::economy::FightRewards`, the same helper `Run::settle` calls. The
+economy-only day, level, XP, HP, gold and training calculations are listed in
+[Reusable economy calculations](10_run.md#reusable-economy-calculations) and exposed as the
+[`progression` API](12_api.md#progression).
+
 ## What recordings confirm
 
 A [test](../../crates/run/tests/recorded.rs) replays 49 days of 6 recorded runs

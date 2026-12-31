@@ -15,5 +15,5 @@ mod legal;
 mod run;
 
 pub use error::{FightError, StepError};
-pub use fight::{FightReport, FightResult, Unsupported};
+pub use fight::{FightEnd, FightReport, FightResult, Unsupported};
 pub use run::{GameRules, Run, RunAction};

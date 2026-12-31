@@ -31,6 +31,7 @@ pub mod placement;
 pub mod player;
 mod pools;
 mod product;
+pub mod progression;
 mod random;
 mod request;
 mod rules;

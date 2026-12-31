@@ -348,6 +348,43 @@ fn api_calls_endpoints() {
 }
 
 #[test]
+fn api_runs_progression_calculations() {
+    let started = parse(&run(&["api", "progression.start", "--json", "{}"]));
+    assert_eq!(started["state"]["gold"], 55);
+    assert_eq!(started["state"]["max_hp"], 500);
+
+    let request = r#"{
+        "state": {"day": 1, "level": 1, "xp": 0, "gold": 55, "income": 45, "max_hp": 500},
+        "action": {"type": "next_day", "won": true}
+    }"#;
+    let morning = parse(&run(&["api", "progression.apply", "--json", request]));
+    assert_eq!(morning["state"]["day"], 2);
+    assert_eq!(morning["state"]["gold"], 100);
+    assert_eq!(morning["state"]["xp"], 12);
+    assert_eq!(morning["report"]["type"], "next_day");
+
+    let buy = r#"{
+        "state": {"day": 2, "level": 1, "xp": 12, "gold": 100, "income": 45, "max_hp": 500},
+        "action": {"type": "buy_level"}
+    }"#;
+    let leveled = parse(&run(&["api", "progression.apply", "--json", buy]));
+    assert_eq!(leveled["state"]["level"], 2);
+    assert_eq!(leveled["state"]["gold"], 60);
+    assert_eq!(leveled["state"]["max_hp"], 658);
+    assert_eq!(leveled["report"]["gold_spent"], 40);
+
+    // An unaffordable purchase is an API error on stderr, not a loss or a panic.
+    let poor = r#"{
+        "state": {"day": 2, "level": 1, "xp": 12, "gold": 2, "income": 45, "max_hp": 500},
+        "action": {"type": "buy_xp"}
+    }"#;
+    let output = output(&["api", "progression.apply", "--json", poor]);
+    assert_eq!(output.status.code(), Some(1));
+    let error = parse(&String::from_utf8(output.stderr).unwrap());
+    assert_eq!(error["code"], "not_enough_gold");
+}
+
+#[test]
 fn api_reports_errors_as_json_on_stderr() {
     for args in [
         &["api", "unknown.endpoint"][..],

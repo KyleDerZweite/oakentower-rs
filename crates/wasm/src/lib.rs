@@ -11,7 +11,7 @@ use oakentower_api::placement::Placer;
 use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::static_rules::static_rules;
-use oakentower_api::{ApiError, Catalog, ErrorCode, call, health};
+use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// All modules of the API with their catalog.
@@ -50,6 +50,8 @@ impl Simulator {
             "loot.chances" => call(request, |r| self.loot.chances(r)),
             "loot.batch" => call(request, |r| self.loot.batch(r)),
             "health.table" => call(request, health::table),
+            "progression.start" => call(request, progression::start),
+            "progression.apply" => call(request, progression::apply),
             "encounters.options" => call(request, |r| self.encounters.options(r)),
             "encounters.draw" => call(request, |r| self.encounters.draw(r)),
             "encounters.choose" => call(request, |r| self.encounters.choose(r)),

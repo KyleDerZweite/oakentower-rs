@@ -90,6 +90,87 @@ pub fn sell_value(price: f64) -> i64 {
     (price / 2.0).ceil() as i64
 }
 
+/// The two ways a shop sells XP.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Training {
+    /// One pack of [`XP_PACK`] XP for [`XP_PACK`] gold.
+    XpPack,
+    /// The XP missing for the next level, rounded up to whole packs.
+    Level,
+}
+
+impl Training {
+    /// Gold this purchase costs. One gold buys one XP.
+    pub fn cost(self, level: u16, xp: i64) -> i64 {
+        match self {
+            Self::XpPack => XP_PACK,
+            Self::Level => level_price(level, xp),
+        }
+    }
+}
+
+/// Why training was not bought.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotEnoughGold;
+
+/// Pays for training and returns the XP it grants. The gold cost equals the XP
+/// gained. `gold` is unchanged when it cannot pay, so a rejected purchase is
+/// atomic. A zero cost always succeeds, as in a run.
+pub fn purchase_training(
+    gold: &mut i64,
+    level: u16,
+    xp: i64,
+    training: Training,
+) -> Result<i64, NotEnoughGold> {
+    let cost = training.cost(level, xp);
+    if cost > 0 && cost > *gold {
+        return Err(NotEnoughGold);
+    }
+    *gold -= cost;
+    Ok(cost)
+}
+
+/// Consumes one reached level: subtracts the XP threshold, raises the level and
+/// adds the income of the new level. Returns the new level, or `None` when the XP
+/// is still below the threshold. Recompute max HP with [`level_up_max_hp`] for the
+/// returned level.
+pub fn level_up_once(level: &mut u16, xp: &mut i64, income: &mut i64) -> Option<u16> {
+    if *xp < xp_for_next_level(*level) {
+        return None;
+    }
+    *xp -= xp_for_next_level(*level);
+    *level += 1;
+    *income += INCOME_PER_LEVEL;
+    Some(*level)
+}
+
+/// Whole-number economy rewards of a finished fight, after the rounding the run
+/// applies when it settles the fight.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct FightRewards {
+    pub max_hp: i64,
+    pub shock_damage: i64,
+    pub gold: i64,
+}
+
+impl FightRewards {
+    /// Rounds the fractional totals of a combat summary the way settlement does.
+    pub fn round(max_hp_gain: f64, shock_damage_gain: f64, gold_gain: f64) -> Self {
+        Self {
+            max_hp: max_hp_gain.round() as i64,
+            shock_damage: shock_damage_gain.round() as i64,
+            gold: gold_gain.round() as i64,
+        }
+    }
+
+    /// Adds the rewards to the run totals.
+    pub fn apply(self, max_hp: &mut i64, shock_damage: &mut i64, gold: &mut i64) {
+        *max_hp += self.max_hp;
+        *shock_damage += self.shock_damage;
+        *gold += self.gold;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,5 +249,58 @@ mod tests {
         assert_eq!(sell_value(25.0), 13);
         assert_eq!(sell_value(20.0), 10);
         assert_eq!(sell_value(0.0), 0);
+    }
+
+    #[test]
+    fn training_costs_are_the_pack_and_the_missing_level() {
+        assert_eq!(Training::XpPack.cost(1, 0), XP_PACK);
+        assert_eq!(Training::Level.cost(1, 0), 52);
+        assert_eq!(Training::Level.cost(1, 49), 4);
+        assert_eq!(Training::Level.cost(1, 52), 0);
+    }
+
+    #[test]
+    fn training_payment_is_atomic() {
+        let mut gold = 3;
+        let err = purchase_training(&mut gold, 1, 0, Training::XpPack).unwrap_err();
+        assert_eq!(err, NotEnoughGold);
+        assert_eq!(gold, 3, "a rejected purchase keeps gold");
+
+        let mut gold = 55;
+        let xp = purchase_training(&mut gold, 1, 0, Training::Level).unwrap();
+        assert_eq!((gold, xp), (3, 52));
+
+        // A zero cost succeeds even with no gold.
+        let mut gold = 0;
+        assert_eq!(
+            purchase_training(&mut gold, 1, 52, Training::Level).unwrap(),
+            0
+        );
+        assert_eq!(gold, 0);
+    }
+
+    #[test]
+    fn one_level_consumes_the_threshold_and_raises_income() {
+        let (mut level, mut xp, mut income) = (1, 52, 45);
+        let reached = level_up_once(&mut level, &mut xp, &mut income);
+        assert_eq!(reached, Some(2));
+        assert_eq!((level, xp, income), (2, 0, 50));
+        assert_eq!(level_up_once(&mut level, &mut xp, &mut income), None);
+    }
+
+    #[test]
+    fn fight_rewards_round_and_add() {
+        let rewards = FightRewards::round(30.4, 5.6, 6.5);
+        assert_eq!(
+            rewards,
+            FightRewards {
+                max_hp: 30,
+                shock_damage: 6,
+                gold: 7
+            }
+        );
+        let (mut hp, mut shock, mut gold) = (500, 0, 55);
+        rewards.apply(&mut hp, &mut shock, &mut gold);
+        assert_eq!((hp, shock, gold), (530, 6, 62));
     }
 }
