@@ -137,6 +137,9 @@ These rules make sure that two recordings of the same run are equal:
   `slug`. Encounter upgrades are a `Choose` with the item as `target`.
 - **Rewards:** Opening a chest is a `Use`, followed by a `Choose` with the
   `source_instance_id` of the chest. The picked reward is an `Added` change.
+- **Fountain:** Record the offered Holy Water as a picked `Discover` reward
+  from `fountain`. Record the granted potion in `Added` with its inventory ID.
+  A later `Use` references the inventory ID.
 - **Slots:** Placing a slot is a `Use` with the board slot as `target`. The
   result is a `Slot` change.
 - **Shops:** An offer keeps its `index` when other offers are bought. Record
@@ -250,7 +253,11 @@ not errors, because an item can have an effect that was recorded with another ac
 
 - gold, XP, trophies or lives that change differently than the action states, e.g. a
   purchase for 4 gold after which 3 gold are gone. XP is only compared while the
-  level stays the same.
+  level stays the same. A Moon Knife purchase can grant 16, 24 or 32 XP.
+  If a merge hides the purchased copy, the report checks the next automatic
+  merge of the same item when both steps show the same level and XP.
+  On later days, the first automatic merge can include the daily payout.
+  The report accepts 8 or 12 XP when the gold gain matches the recorded income.
 - an action on an item that the player did not own. This needs a day that starts with
   a known board and inventory.
 

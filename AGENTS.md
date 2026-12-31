@@ -75,9 +75,9 @@ the index and keep temporary plans out of permanent docs.
   optional, appended data and never reorder, remove or retype existing fields. A
   minor bump marks a breaking change. The envelope header stores the three
   version components as little-endian `u16`; the legacy header with one `u16`
-  version (`1`) is not decoded by current builds. Current workspace and envelope
-  versions are `0.2.0`. Bump the envelope constants only for format changes and
-  the workspace version for every release; for this release they move together.
+  version (`1`) is not decoded by current builds. The workspace version is `0.2.1`.
+  Both envelopes remain at `0.2.0`. Bump the envelope constants only for format changes and
+  the workspace version for every release.
   Tag the release commit `v<version>`; the release workflow checks the tag
   against `Cargo.toml`. External dependency bumps follow their own semver.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.

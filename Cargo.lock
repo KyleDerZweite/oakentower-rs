@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-api"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64",
  "miniz_oxide",
@@ -178,7 +178,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-build"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64",
  "miniz_oxide",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-catalog"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-model",
  "serde",
@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "oakentower-api",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-combat"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
@@ -227,7 +227,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-environment"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
@@ -237,11 +237,11 @@ dependencies = [
 
 [[package]]
 name = "oakentower-model"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "oakentower-records"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-model",
  "serde",
@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-rewards"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
@@ -259,11 +259,11 @@ dependencies = [
 
 [[package]]
 name = "oakentower-rng"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "oakentower-run"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-combat",
@@ -277,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-search"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-combat",
@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-shop"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-catalog",
  "oakentower-model",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "oakentower-wasm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "oakentower-api",
  "oakentower-catalog",
