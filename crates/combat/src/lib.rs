@@ -20,7 +20,8 @@ pub mod trace;
 pub mod visuals;
 
 pub use accounting::{
-    CombatSummary, ItemTotals, PermanentGain, PermanentStats, SideSummary, SourceDamage,
+    CombatSummary, FightReward, ItemTotals, PermanentGain, PermanentStats, PotionRewardPool,
+    SideSummary, SourceDamage,
 };
 pub use accuracy::{Accuracy, HpAccuracy};
 pub use config::{DEFAULT_MAX_TICKS, SimConfig};

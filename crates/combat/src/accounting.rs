@@ -225,6 +225,23 @@ impl PermanentGain {
     }
 }
 
+/// Potion pool that a fight reward draws from after combat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PotionRewardPool {
+    Lesser,
+    Vial,
+    Regular,
+    /// Unrestricted random potion selection, including essences and Crownforge Brew.
+    Any,
+}
+
+/// A reward that an item earned during combat and delivers afterwards.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FightReward {
+    /// Draw `count` random potions from `pool`.
+    Potion { pool: PotionRewardPool, count: u32 },
+}
+
 /// Damage and permanent gains of one side.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SideSummary {
@@ -236,6 +253,8 @@ pub struct SideSummary {
     pub max_hp_gain: f64,
     /// Gold the items earned.
     pub gold_gain: f64,
+    /// Potions and items earned during the fight, in the order they were queued.
+    pub rewards: Vec<FightReward>,
 }
 
 impl SideSummary {
@@ -271,6 +290,7 @@ impl CombatSummary {
                 shock_damage_gain: tower.shock_damage_gain,
                 max_hp_gain: tower.max_hp - tower.starting_max_hp,
                 gold_gain: tower.gold_gain,
+                rewards: tower.rewards.clone(),
             }
         };
         Self {

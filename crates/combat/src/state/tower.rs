@@ -1,6 +1,6 @@
 //! Per-tower combat state.
 
-use crate::accounting::{DamageLedger, ItemTotals, StatusSources};
+use crate::accounting::{DamageLedger, FightReward, ItemTotals, StatusSources};
 use crate::mechanics::damage::Health;
 use crate::state::item::CombatItem;
 use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
@@ -34,6 +34,8 @@ pub struct TowerCombatState {
     pub shock_damage_gain: f64,
     /// Gold this tower's items earned in the fight.
     pub gold_gain: f64,
+    /// Potions and items queued during the fight for delivery afterwards.
+    pub rewards: Vec<FightReward>,
     /// Damage dealt by this tower's items.
     pub damage_ledger: DamageLedger,
     /// Items that applied the debuffs on this tower.
@@ -60,6 +62,7 @@ impl TowerCombatState {
             starting_max_hp: max_hp,
             shock_damage_gain: 0.0,
             gold_gain: 0.0,
+            rewards: Vec::new(),
             damage_ledger: DamageLedger::default(),
             status_sources: StatusSources::default(),
         }

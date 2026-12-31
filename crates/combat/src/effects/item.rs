@@ -57,10 +57,87 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
     };
     match slug.as_str() {
         "hook" => trigger::trigger_hook_crit(state, owner, tier),
+        "crook" => queue_crook_rewards(state, owner, tier),
         "sharpsteel" => trigger::trigger_sharpsteel_crit(state, owner, idx, tier),
         "draconic_spear" => trigger::trigger_draconic_spear_crit(state, owner, idx, tier),
         _ => {}
     }
+}
+
+fn queue_potion_reward(
+    state: &mut CombatState,
+    owner: Side,
+    pool: crate::accounting::PotionRewardPool,
+    count: u32,
+) {
+    if count > 0 {
+        state
+            .tower_mut(owner)
+            .rewards
+            .push(crate::accounting::FightReward::Potion { pool, count });
+    }
+}
+
+fn queue_crook_rewards(state: &mut CombatState, owner: Side, tier: u8) {
+    use crate::accounting::PotionRewardPool;
+    match tier {
+        0 => queue_potion_reward(state, owner, PotionRewardPool::Lesser, 1),
+        1 => queue_potion_reward(state, owner, PotionRewardPool::Lesser, 2),
+        2 => {
+            queue_potion_reward(state, owner, PotionRewardPool::Lesser, 2);
+            queue_potion_reward(state, owner, PotionRewardPool::Vial, 1);
+        }
+        _ => queue_potion_reward(state, owner, PotionRewardPool::Any, 2),
+    }
+}
+
+fn queue_simple_curses_rewards(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
+    use crate::accounting::PotionRewardPool;
+    let item = &state.tower(owner).items[source_idx];
+    let types = [
+        item.effective_poison() > 0.0,
+        item.effective_burn() > 0.0,
+        item.effective_bleed() > 0.0,
+        item.effective_shock() > 0.0,
+    ]
+    .into_iter()
+    .filter(|present| *present)
+    .count() as u32;
+    if types == 0 {
+        return;
+    }
+    match tier {
+        0 => queue_potion_reward(state, owner, PotionRewardPool::Lesser, types),
+        1 => queue_potion_reward(state, owner, PotionRewardPool::Lesser, types * 2),
+        2 => {
+            queue_potion_reward(state, owner, PotionRewardPool::Vial, types);
+            queue_potion_reward(state, owner, PotionRewardPool::Lesser, types * 2);
+        }
+        _ => queue_potion_reward(state, owner, PotionRewardPool::Any, types),
+    }
+}
+
+fn queue_brew_today_rewards(state: &mut CombatState, owner: Side, tier: u8) {
+    use crate::accounting::PotionRewardPool;
+    match tier {
+        0 => queue_potion_reward(state, owner, PotionRewardPool::Vial, 1),
+        1 => queue_potion_reward(state, owner, PotionRewardPool::Vial, 2),
+        2 => queue_potion_reward(state, owner, PotionRewardPool::Regular, 2),
+        _ => queue_potion_reward(state, owner, PotionRewardPool::Any, 4),
+    }
+}
+
+fn queue_cauldron_rewards(state: &mut CombatState, owner: Side, tier: u8) {
+    if tier < 3 {
+        return;
+    }
+    let witches = state
+        .tower(owner)
+        .items
+        .iter()
+        .filter(|it| it.active && it.in_pack("Witch"))
+        .count() as u32;
+    queue_potion_reward(state, owner, crate::accounting::PotionRewardPool::Any, witches);
 }
 
 /// Runs the payout of friendly Midas Diaries when a Dagger is cast, before its hit.
@@ -106,6 +183,9 @@ pub fn apply_on_trigger_effect(
     let damage = |state: &CombatState| state.tower(owner).items[source_idx].effective_damage();
     match slug.as_str() {
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
+        "brew_today" => queue_brew_today_rewards(state, owner, tier),
+        "cauldron" => queue_cauldron_rewards(state, owner, tier),
+        "simple_curses" => queue_simple_curses_rewards(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
         "bomb_wagon" => trigger::trigger_bomb_wagon(state, owner, tier),
         "multitool" => trigger::trigger_multitool(state, owner, tier),
