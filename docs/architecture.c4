@@ -69,7 +69,7 @@ model {
     ports = library 'Public interfaces' {
       api = library 'api' 'JSON requests, saved states, batches and error codes'
       rules = library 'Static rules' 'Support, quirks, odds and slot values'
-      wasm = library 'wasm' 'Simulator.call dispatch and bundle initialization'
+      wasm = library 'wasm' 'Simulator.call dispatch, bundle initialization, record decode and validation'
       cli = library 'apps/cli' 'Combat, replay, run checks, placement search, build codes, shop, bundle, rules and JSON API commands'
       api -> wasm
       api -> cli 'Placement, fight, build codes and JSON dispatch'
@@ -81,6 +81,8 @@ model {
     foundation.rng -> run.loop
     foundation.catalog -> run.shop
     foundation.records -> evidence.replay
+    foundation.records -> ports.cli 'Run checks'
+    foundation.records -> ports.wasm 'Record decode and validation'
     combat.visuals -> evidence.replay 'Recorded or estimated particle carry'
     foundation.build -> ports.api
     foundation.catalog -> ports.cli 'Catalog and bundle'
