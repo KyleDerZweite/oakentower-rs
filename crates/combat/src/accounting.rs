@@ -253,6 +253,17 @@ pub enum FightReward {
     RandomItem { pool: ItemRewardPool, count: u32 },
 }
 
+/// Replacement created by Wild Magic during combat.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemTransform {
+    /// Instance ID of the item slot that was transformed.
+    pub instance_id: u64,
+    /// Slug of the replacement item at the end of the fight.
+    pub slug: String,
+    /// Star level (`0..=3`) of the replacement item.
+    pub star: u8,
+}
+
 /// Damage and permanent gains of one side.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SideSummary {
@@ -266,6 +277,8 @@ pub struct SideSummary {
     pub gold_gain: f64,
     /// Potions and items earned during the fight, in the order they were queued.
     pub rewards: Vec<FightReward>,
+    /// Items that Wild Magic replaced during the fight, with their final slug and star.
+    pub transforms: Vec<ItemTransform>,
 }
 
 impl SideSummary {
@@ -302,6 +315,16 @@ impl CombatSummary {
                 max_hp_gain: tower.max_hp - tower.starting_max_hp,
                 gold_gain: tower.gold_gain,
                 rewards: tower.rewards.clone(),
+                transforms: tower
+                    .items
+                    .iter()
+                    .filter(|item| item.created_tick.is_some())
+                    .map(|item| ItemTransform {
+                        instance_id: item.instance_id,
+                        slug: item.slug.clone(),
+                        star: item.tier,
+                    })
+                    .collect(),
             }
         };
         Self {

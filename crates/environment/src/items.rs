@@ -149,6 +149,25 @@ impl RunState {
         Ok(id)
     }
 
+    /// Puts a new item with plain stats into the inventory and merges matching copies.
+    pub fn receive_item(
+        &mut self,
+        slug: &str,
+        star: u8,
+        rules: &Rules,
+        rng: &mut impl Random,
+    ) -> Result<u64, RunError> {
+        let mut ctx = Context {
+            state: self,
+            rules,
+            rng,
+            merge_chests: true,
+        };
+        let id = ctx.state.add_item(slug, star, rules)?;
+        ctx.merge(id)?;
+        Ok(id)
+    }
+
     pub(crate) fn owned(&self, id: u64) -> Result<&OwnedItem, RunError> {
         self.item(id).ok_or(RunError::UnknownItem(id))
     }

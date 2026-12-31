@@ -294,3 +294,25 @@ fn hook_star_three_queues_two_goblets_on_crit() {
     );
     assert_eq!(eng.summary().player.gold_gain, 0.0);
 }
+
+#[test]
+fn wild_magic_reports_replacement_in_transforms() {
+    use oakentower_catalog::{Catalog, RunPools, TypedShopPools};
+    use oakentower_combat::effects::TransformPools;
+    use std::sync::Arc;
+
+    let mut magic = item(1, "wild_magic", 0, 2, &[]);
+    magic.rotation = Observed::Observed(Rotation::Right);
+    let target = item(2, "bone_club", 1, 0, &[("cooldown", 99.0)]);
+    let full = Catalog::load_default().unwrap();
+    let shop = TypedShopPools::from_catalog(&full).unwrap();
+    let run_pools = RunPools::new(&shop, &[] as &[&str], false).unwrap();
+    let pools = TransformPools::new(&run_pools, &catalog()).unwrap();
+    let mut eng = engine(vec![magic, target]).with_transform_pools(Arc::new(pools));
+    eng.step_to(10);
+    let summary = eng.summary().player;
+    assert_eq!(summary.transforms.len(), 1);
+    assert_eq!(summary.transforms[0].instance_id, 2);
+    assert_eq!(summary.transforms[0].star, 2);
+    assert!(summary.permanent_gains.iter().all(|g| g.instance_id != 2));
+}

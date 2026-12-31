@@ -137,7 +137,12 @@ fn queue_cauldron_rewards(state: &mut CombatState, owner: Side, tier: u8) {
         .iter()
         .filter(|it| it.active && it.in_pack("Witch"))
         .count() as u32;
-    queue_potion_reward(state, owner, crate::accounting::PotionRewardPool::Any, witches);
+    queue_potion_reward(
+        state,
+        owner,
+        crate::accounting::PotionRewardPool::Any,
+        witches,
+    );
 }
 
 fn queue_item_reward(state: &mut CombatState, owner: Side, slug: &str, count: u32) {
