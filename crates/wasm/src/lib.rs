@@ -111,6 +111,55 @@ pub fn game_version() -> String {
     oakentower_api::game_version().to_owned()
 }
 
+/// Decode a binary `.otrr` run record into its JSON representation.
+#[wasm_bindgen(js_name = decodeOtrr)]
+pub fn decode_otrr(bytes: &[u8]) -> Result<String, String> {
+    use oakentower_records::{RunRecord, decode};
+    let record: RunRecord = decode(bytes).map_err(record_error)?;
+    serde_json::to_string(&record).map_err(|err| err.to_string())
+}
+
+/// Decode a binary `.otfr` fight record into its JSON representation.
+#[wasm_bindgen(js_name = decodeOtfr)]
+pub fn decode_otfr(bytes: &[u8]) -> Result<String, String> {
+    use oakentower_records::{FightRecord, decode};
+    let record: FightRecord = decode(bytes).map_err(record_error)?;
+    serde_json::to_string(&record).map_err(|err| err.to_string())
+}
+
+/// Decode and validate an `.otrr` run record, returning `{ valid, issues }`.
+#[wasm_bindgen(js_name = validateOtrr)]
+pub fn validate_otrr(bytes: &[u8]) -> Result<String, String> {
+    use oakentower_records::{RunRecord, decode, validate_run};
+    let record: RunRecord = decode(bytes).map_err(record_error)?;
+    let issues = validate_run(&record).err().unwrap_or_default();
+    validation_json(issues)
+}
+
+/// Decode and validate an `.otfr` fight record, returning `{ valid, issues }`.
+#[wasm_bindgen(js_name = validateOtfr)]
+pub fn validate_otfr(bytes: &[u8]) -> Result<String, String> {
+    use oakentower_records::{FightRecord, decode, validate_fight};
+    let record: FightRecord = decode(bytes).map_err(record_error)?;
+    let issues = validate_fight(&record).err().unwrap_or_default();
+    validation_json(issues)
+}
+
+fn validation_json(issues: Vec<oakentower_records::Issue>) -> Result<String, String> {
+    serde_json::to_string(&serde_json::json!({
+        "valid": issues.is_empty(),
+        "issues": issues,
+    }))
+    .map_err(|err| err.to_string())
+}
+
+fn record_error(err: oakentower_records::WireError) -> String {
+    match err.recovery_hint() {
+        Some(hint) => format!("{err}\nhint: {hint}"),
+        None => err.to_string(),
+    }
+}
+
 fn to_json(value: &impl serde::Serialize) -> String {
     serde_json::to_string(value).expect("results have text keys and are valid JSON")
 }

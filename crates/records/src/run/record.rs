@@ -1,5 +1,6 @@
 //! OakenTower Run Record (`.otrr`) data types and binary section layout.
 
+use serde::Serialize;
 use std::fmt;
 
 use oakentower_model::{ProductKind, Rotation};
@@ -23,7 +24,7 @@ pub const OTRR_MAGIC: [u8; 4] = *b"OTRR";
 pub const OTRR_FORMAT_VERSION: FormatVersion = FormatVersion::new(0, 2, 0);
 
 /// Section tags inside an `.otrr` payload.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum RunSection {
     Header = 0x01,
@@ -55,7 +56,7 @@ impl fmt::Display for RunSection {
 }
 
 /// Economy and progression counters at one moment of the run.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct ProgressSnapshot {
     pub gold: Observed<f64>,
     /// Gold gained each day.
@@ -103,7 +104,7 @@ record_struct!(ProgressSnapshot {
 });
 
 /// Catalog collection that the slug of a [`RunItem`] belongs to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize)]
 pub enum RunItemKind {
     #[default]
     Item,
@@ -139,7 +140,7 @@ impl From<ProductKind> for RunItemKind {
 /// Anything a player can be offered, own or use outside of a fight.
 ///
 /// Items on the tower are stored as [`ItemSnapshot`](crate::ItemSnapshot) in a [`BoardSnapshot`].
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunItem {
     pub kind: RunItemKind,
     pub slug: String,
@@ -177,7 +178,7 @@ record_struct!(RunItem {
 });
 
 /// Place of an owned item.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum ItemLocation {
     /// Slot of the player's tower, 0 (top left) to 5 (bottom right).
     Board {
@@ -194,7 +195,7 @@ record_enum!(ItemLocation {
 });
 
 /// Owned item that is not on the tower.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct InventoryItem {
     pub index: Observed<u16>,
     pub item: RunItem,
@@ -203,7 +204,7 @@ pub struct InventoryItem {
 record_struct!(InventoryItem { index, item });
 
 /// Lasting or pending effect that is not tied to a board slot.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunEffect {
     /// Slug of what caused the effect, e.g. `elder2`.
     pub source: String,
@@ -222,7 +223,7 @@ record_struct!(RunEffect {
 });
 
 /// Everything the player has at one moment of the run.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunState {
     pub progress: ProgressSnapshot,
     pub board: Observed<BoardSnapshot>,
@@ -239,7 +240,7 @@ record_struct!(RunState {
 });
 
 /// Goal that the run was played for, e.g. to own an item at a certain star level.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunObjective {
     /// E.g. `item_tier`, `opponent_board` or `custom`.
     pub kind: String,
@@ -259,7 +260,7 @@ record_struct!(RunObjective {
 });
 
 /// Action that was considered for a [`DecisionTrace`].
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct DecisionCandidate {
     /// E.g. `buy_offer`, `train`, `reroll`, `freeze`, `sell`, `merge`, `encounter`,
     /// `encounter_option`, `reward` or `leave_shop`.
@@ -296,7 +297,7 @@ record_struct!(DecisionCandidate {
 });
 
 /// Why an action was chosen over its alternatives.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct DecisionTrace {
     /// E.g. `shop`, `encounter`, `encounter_option`, `chest_reward` or `loadout`.
     pub context: String,
@@ -324,7 +325,7 @@ record_struct!(DecisionTrace {
 });
 
 /// State in which the recording starts.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunStart {
     /// Game mode tag, e.g. `casual`, `ranked`, `endless`, `custom` or `duos`.
     /// The vocabulary is open and unknown recorder tags are preserved.
@@ -382,7 +383,7 @@ diff_struct!(RunStart {
 });
 
 /// Single offer of a shop.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct ShopOffer {
     /// Position in the shop. It stays the same when other offers are bought.
     pub index: u16,
@@ -406,7 +407,7 @@ record_struct!(ShopOffer {
 });
 
 /// Offers of one shop. Empty positions are left out.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct ShopSnapshot {
     /// Whether the shop came from a lucky reroll.
     pub lucky: Observed<bool>,
@@ -425,7 +426,7 @@ record_struct!(ShopSnapshot {
 });
 
 /// How a reroll or pass was paid.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum CostKind {
     Normal,
     Cheap,
@@ -439,7 +440,7 @@ record_enum!(CostKind {
 });
 
 /// What a [`RunAction::Freeze`] applies to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum FreezeTarget {
     Shop,
     Offer { index: u16 },
@@ -451,7 +452,7 @@ record_enum!(FreezeTarget {
 });
 
 /// What a [`RunAction::Use`] or [`RunAction::Choose`] applies to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum UseTarget {
     /// The effect has no target, e.g. more gold.
     Player,
@@ -476,7 +477,7 @@ record_enum!(UseTarget {
 });
 
 /// Kind of a [`RunAction::Choose`] decision.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum ChoiceKind {
     Pack,
     Perk,
@@ -494,7 +495,7 @@ record_enum!(ChoiceKind {
 });
 
 /// What an option of a [`RunAction::Choose`] stands for.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum ChoiceValue {
     /// Slug of a pack, perk or encounter option.
     Named {
@@ -511,7 +512,7 @@ record_enum!(ChoiceValue {
 });
 
 /// Single option of a [`RunAction::Choose`].
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ChoiceOption {
     pub value: ChoiceValue,
     pub picked: Observed<bool>,
@@ -520,7 +521,7 @@ pub struct ChoiceOption {
 record_struct!(ChoiceOption { value, picked });
 
 /// Change to the items or slots of the player during a step.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum ItemChange {
     Added {
         item: RunItem,
@@ -549,7 +550,7 @@ record_enum!(ItemChange {
 /// Link to a fight of the run together with its result.
 ///
 /// The event stream stays in the `.otfr` file of the fight.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct FightReference {
     /// `match_id` in the header of the `.otfr` file. Unique within the run.
     pub fight_id: String,
@@ -631,7 +632,7 @@ fn otfr_crc32(fight: &FightRecord) -> Result<u32, WireError> {
 }
 
 /// Single decision or event of a run.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum RunAction {
     /// The player sees a shop without a reroll, e.g. at the start of a day.
     ///
@@ -773,7 +774,7 @@ record_enum!(RunAction {
 });
 
 /// One [`RunAction`] with the state around it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RunStep {
     /// Random state before the action.
     pub prng: PrngSnapshot,
@@ -820,7 +821,7 @@ diff_struct!(RunStep {
 });
 
 /// All recorded steps of one day in the order they happened.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunDay {
     /// 1-based day of the run.
     pub day: u16,
@@ -839,7 +840,7 @@ record_struct!(RunDay {
 });
 
 /// How a run ended.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 pub enum RunResult {
     Victory,
     Defeat,
@@ -854,7 +855,7 @@ record_enum!(RunResult {
 });
 
 /// End of the run. All fields are unavailable when the recording stopped earlier.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct RunOutcome {
     pub result: Observed<RunResult>,
     pub final_day: Observed<u16>,
@@ -887,7 +888,7 @@ diff_struct!(RunOutcome {
 });
 
 /// Complete `.otrr` run record document.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RunRecord {
     pub header: BuildHeader,
     pub start: RunStart,

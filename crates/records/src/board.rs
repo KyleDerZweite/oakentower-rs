@@ -1,3 +1,4 @@
+use serde::Serialize;
 use std::collections::HashSet;
 
 use oakentower_model::Rotation;
@@ -24,7 +25,7 @@ impl BinaryDecode for Rotation {
 }
 
 /// Captured WELL512 PRNG state.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
 pub struct PrngSnapshot {
     pub words: Observed<[u32; 16]>,
     pub cursor: Observed<u8>,
@@ -51,7 +52,7 @@ impl BinaryDecode for PrngSnapshot {
 }
 
 /// Snapshot of a single board slot.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct SlotSnapshot {
     pub index: u16,
     /// Catalog slug of the slot bonus, `normal` for a slot without one.
@@ -83,7 +84,7 @@ impl BinaryDecode for SlotSnapshot {
 }
 
 /// Key/value numeric metadata tag attached to an item snapshot.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct NumericTag {
     pub key: String,
     pub value: f64,
@@ -112,7 +113,7 @@ macro_rules! recorded_stats {
         ///
         /// The simulator takes a stat that was not observed from the catalog. An observed `0`
         /// stays `0`.
-        #[derive(Debug, Clone, Copy, PartialEq, Default)]
+        #[derive(Debug, Clone, Copy, PartialEq, Default, Serialize)]
         pub struct RecordedStats {
             $($(#[$doc])* pub $field: Observed<f64>,)+
         }
@@ -179,7 +180,7 @@ recorded_stats! {
 }
 
 /// Snapshot of an equipped item instance.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct ItemSnapshot {
     pub instance_id: u64,
     pub slug: String,
@@ -273,7 +274,7 @@ impl BinaryDecode for ItemSnapshot {
 }
 
 /// Encounter option chosen during the run, e.g. the perk `perk4`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
 pub struct EncounterChoice {
     /// Day of the choice.
     pub day: Observed<u16>,
@@ -308,7 +309,7 @@ impl BinaryDecode for EncounterChoice {
 }
 
 /// Snapshot of one side's board and vitals.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct BoardSnapshot {
     pub hp: f64,
     pub max_hp: f64,

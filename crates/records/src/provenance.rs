@@ -1,10 +1,11 @@
+use serde::Serialize;
 use std::fmt;
 
 use crate::check::Issue;
 use crate::wire::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, WireError};
 
 /// How a record was produced.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum CaptureSource {
     Recorded = 0,
@@ -56,7 +57,7 @@ impl BinaryDecode for CaptureSource {
 /// Provenance and build metadata shared across binary record formats.
 ///
 /// The wire format version lives exclusively in the binary envelope header.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct BuildHeader {
     pub game_version: String,
     /// 32-byte build fingerprint / digest.
