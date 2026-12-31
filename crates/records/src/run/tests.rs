@@ -1432,13 +1432,38 @@ fn daily_income_can_settle_with_an_automatic_merge() {
         }];
         analyze_run_completeness(&record).transitions.len()
     };
-    for gain in [0.0, 8.0, 12.0] {
+    for gain in [0.0, 8.0, 12.0, 24.0, 28.0] {
         assert_eq!(notes(2, 15.0, gain, Observed::Unavailable), 0);
     }
     assert_eq!(notes(1, 15.0, 8.0, Observed::Unavailable), 1);
     assert_eq!(notes(2, 14.0, 8.0, Observed::Unavailable), 1);
     assert_eq!(notes(2, 15.0, 9.0, Observed::Unavailable), 1);
     assert_eq!(notes(2, 15.0, 8.0, seen(sample_decision())), 1);
+}
+
+#[test]
+fn a_recorded_day_start_explains_only_the_daily_payout() {
+    let fields = |source: Observed<String>, gold, gain| {
+        let start = RunState {
+            progress: progress(10.0, 5, 1),
+            ..RunState::default()
+        };
+        let step = RunStep {
+            after: ProgressSnapshot {
+                xp: seen(4.0 + gain),
+                ..progress(gold, 5, 1)
+            },
+            ..RunStep::new(RunAction::Effect { source })
+        };
+        transition_fields(&start, vec![step])
+    };
+    let day_start = || seen("day_start".to_owned());
+    for gain in [8.0, 12.0, 24.0, 28.0] {
+        assert_eq!(fields(day_start(), 15.0, gain), []);
+    }
+    assert_eq!(fields(day_start(), 15.0, 9.0), [(0, "xp".to_owned())]);
+    assert_eq!(fields(day_start(), 14.0, 8.0), [(0, "gold".to_owned())]);
+    assert_eq!(fields(Observed::Unavailable, 14.0, 9.0), []);
 }
 
 #[test]
