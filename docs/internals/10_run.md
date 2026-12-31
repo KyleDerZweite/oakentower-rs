@@ -9,6 +9,42 @@ An action that is not allowed returns a `RunError` and changes neither the
 state nor the random stream. A clone of the state and of the random stream
 continues exactly like the original.
 
+## Atomic actions and item IDs
+
+One player action is one transaction. `RunState::apply` clones the state and the
+random stream before it checks the phase, and every later step works on those
+clones. The clones are copied back only after the whole action succeeds.
+`RunState::buy` and `RunState::take_offer` use the same staging through
+`in_shop`, and encounter options validate costs and targets with
+`Context::check` before any effect runs.
+
+After an error the caller sees exactly the state and stream from before the
+action: gold, `pending`, `next_id`, every item and product ID, and the random
+position are unchanged. Draws, allocated IDs and removed products inside the
+failed attempt are discarded with its clones, so the next action continues from
+the same state. The failure-injection tests in
+[`crates/environment/tests/atomic.rs`](../../crates/environment/tests/atomic.rs)
+cover a draw that fails in a transformation, allocations and merges before a
+late new-day failure, a chest that fails after its product was removed, and a
+wheel price increase before an unaffordable spin.
+
+Items and products share one `next_id` counter. IDs are never reused.
+
+| Mechanic | ID result |
+| --- | --- |
+| Merge | The anchor copy keeps its ID. For a purchase, reward or potion the anchor is the copy just gained, so the result keeps the newest copy's ID. Consumed copies and their IDs disappear. A chained merge keeps the same survivor through every star. |
+| In-place upgrade (`add_star`, Starlight Potion, wishes, paid upgrades) | The item keeps its ID. |
+| Transformation (Morph Potion, Wild Slot) | The old ID is retired and the replacement gets the old `next_id`; `next_id` then advances by one. Star and slot stay. |
+| Merge chest or other product | Takes the next shared ID, so a merge can advance `next_id` while the item count falls. |
+
+`Run` in [`oakentower-run`](11_run_loop.md) adds the open shop, potion shop,
+frozen offers, type reads and Hoard flag. Its `apply` stages shop creation,
+rerolls and fight settlement on local clones and commits the run fields together
+with the state. Purchases commit the state first and remove the shop offer only
+afterwards. The same all-or-nothing guarantee therefore covers the whole run,
+including the run-only fields. See
+[`crates/run/tests/atomic.rs`](../../crates/run/tests/atomic.rs).
+
 ## What recordings confirm
 
 The recordings are from the version in [GAME_VERSION](../../GAME_VERSION). Tests

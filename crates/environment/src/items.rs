@@ -25,7 +25,9 @@ const THEMES: [&str; 14] = [
 /// An item the player owns.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OwnedItem {
-    /// Unique in the run. A merged item keeps the ID of the copy that was gained last.
+    /// Unique in the run. A merge keeps the anchor copy's ID, which is the copy
+    /// just gained for a purchase, reward or potion. An in-place star upgrade
+    /// keeps this ID. A transformation retires it and gives the item a fresh ID.
     pub id: u64,
     /// Star level, stats without the bonus of the slot, price, Types and place.
     pub state: ItemState,
@@ -247,7 +249,7 @@ impl<R: Random> Context<'_, R> {
         Ok(())
     }
 
-    /// Raises an item by one star.
+    /// Raises an item by one star without changing its ID.
     pub(crate) fn add_star(&mut self, id: u64) -> Result<(), RunError> {
         let slug = self.state.owned(id)?.state.slug.clone();
         let def = self
@@ -325,6 +327,10 @@ impl<R: Random> Context<'_, R> {
     }
 
     /// Turns an item into a plain one of another kind that keeps its star level and place.
+    ///
+    /// The old ID is retired. The replacement takes the current `next_id`, which
+    /// is then advanced, so the old-to-new link is `old_id -> next_id_before`.
+    /// The item keeps its vector position and slot, which also locates the new ID.
     ///
     /// The price is that of the rarity, not that of the new item.
     pub(crate) fn transform(&mut self, id: u64, rarity: usize) -> Result<(), RunError> {

@@ -5,6 +5,13 @@
 //! state nor the random stream. A clone of the state continues exactly like the original if it
 //! gets a clone of the random stream.
 //!
+//! Each action is one transaction. `apply`, [`RunState::buy`] and [`RunState::take_offer`] stage
+//! all work on a clone of the state and of the stream and commit only on success, so a failure
+//! after a draw, an ID allocation or a mutation leaves `next_id`, [`RunState::pending`], every
+//! item and product ID and the stream unchanged. Items and products share one `next_id` counter:
+//! a merge keeps the anchor copy's ID, an in-place upgrade keeps the item's ID, and a
+//! transformation allocates a new ID and retires the old one.
+//!
 //! What needs a choice or the shop ends up in [`RunState::pending`] and has to be resolved before
 //! the player can leave the shop.
 //!
