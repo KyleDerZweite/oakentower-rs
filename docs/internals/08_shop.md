@@ -224,7 +224,8 @@ Lucky Rerolls. Some use inferred owned items, marked as such.
 - Pools with Arcane, Dark, Dragon, Elven, Flame, Goblin, Holy, Moon and Vampire.
 - Two extra words per item in a new session, also for a day start with frozen offers.
 - Frozen offers return in reverse order.
-- A reroll costs 3 gold.
+- A reroll costs 3 gold. In a separate set of recordings, seven runs included Discount License
+  on day 6. All seven shops opened at 2 gold that day. All 138 rerolls with the license cost 2 gold.
 
 **Confirmed by a static check, but not seen in a recording:**
 
@@ -236,8 +237,7 @@ Lucky Rerolls. Some use inferred owned items, marked as such.
   `roll17`, `roll23` and `roll25`.
 - The potion shop, the copies of `roll26` and the effect of a bought potion on frozen offers.
 - The packs Crystal, Frosty, Witch, Storm and Fairy, and Duos.
-- Free and half-price rerolls, the Discount License and the price increase. No recorded day has 15
-  rerolls. Some recorded rerolls cost 2 gold, but the recording does not name the contract.
+- Free and half-price rerolls and the price increase. No recorded day has 15 rerolls.
 - Eight offers, Mass Production, Flash Sale, Salesman, Deep Freeze and encounters that change offers.
 - That items with stars count three times and that extra copies join the end of a pool.
 - The order of the essences in `roll16`.

@@ -91,7 +91,7 @@ pub struct Modifiers {
     pub flash_sale: bool,
     /// Salesman contract: every offer is on sale with a chance of 1 in 4.
     pub salesman: bool,
-    /// Discount License contract: rerolls cost 1 gold less, from the next day on.
+    /// Discount License contract: rerolls cost 1 gold less immediately.
     pub cheaper_rerolls: bool,
     /// Deep Freeze encounter: rerolls keep frozen offers.
     pub deep_freeze: bool,
