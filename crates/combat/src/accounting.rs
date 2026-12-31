@@ -235,11 +235,22 @@ pub enum PotionRewardPool {
     Any,
 }
 
+/// Random item pool that a fight reward draws from after combat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ItemRewardPool {
+    /// One of the five Forge Blades: Astralis, A Thousand Cuts, Black Rose, Molten Core, Harbinger.
+    ForgeBlade,
+}
+
 /// A reward that an item earned during combat and delivers afterwards.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FightReward {
     /// Draw `count` random potions from `pool`.
     Potion { pool: PotionRewardPool, count: u32 },
+    /// Gain `count` plain (0-star) copies of the item with slug `slug`.
+    Item { slug: String, count: u32 },
+    /// Draw `count` random items from `pool`.
+    RandomItem { pool: ItemRewardPool, count: u32 },
 }
 
 /// Damage and permanent gains of one side.

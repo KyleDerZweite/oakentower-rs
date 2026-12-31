@@ -140,6 +140,56 @@ fn queue_cauldron_rewards(state: &mut CombatState, owner: Side, tier: u8) {
     queue_potion_reward(state, owner, crate::accounting::PotionRewardPool::Any, witches);
 }
 
+fn queue_item_reward(state: &mut CombatState, owner: Side, slug: &str, count: u32) {
+    if count > 0 {
+        state
+            .tower_mut(owner)
+            .rewards
+            .push(crate::accounting::FightReward::Item {
+                slug: slug.to_owned(),
+                count,
+            });
+    }
+}
+
+fn queue_conjure_spear_rewards(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
+    let Some(target_idx) = super::modifier::find_facing_item(state, owner, source_idx) else {
+        return;
+    };
+    let target = &state.tower(owner).items[target_idx];
+    if !target.has_tag("Spear") {
+        return;
+    }
+    let slug = target.slug.clone();
+    queue_item_reward(state, owner, &slug, by_star(tier, [1, 2, 3, 6]));
+}
+
+fn queue_mimic_rod_rewards(state: &mut CombatState, owner: Side, source_idx: usize, tier: u8) {
+    let Some(target_idx) = super::modifier::find_facing_item(state, owner, source_idx) else {
+        return;
+    };
+    let slug = state.tower(owner).items[target_idx].slug.clone();
+    queue_item_reward(state, owner, &slug, by_star(tier, [1, 2, 3, 4]));
+}
+
+fn queue_anvil_rewards(state: &mut CombatState, owner: Side, tier: u8) {
+    if tier < 3 {
+        return;
+    }
+    state
+        .tower_mut(owner)
+        .rewards
+        .push(crate::accounting::FightReward::RandomItem {
+            pool: crate::accounting::ItemRewardPool::ForgeBlade,
+            count: 1,
+        });
+}
+
+fn queue_coffin_rewards(state: &mut CombatState, owner: Side, tier: u8) {
+    // The 3-star text says 4 Dreads, but the game queues 6.
+    queue_item_reward(state, owner, "dread", by_star(tier, [1, 2, 3, 6]));
+}
+
 /// Runs the payout of friendly Midas Diaries when a Dagger is cast, before its hit.
 pub fn apply_cast_listeners(state: &mut CombatState, owner: Side, source_idx: usize) {
     let source = &state.tower(owner).items[source_idx];
@@ -182,9 +232,13 @@ pub fn apply_on_trigger_effect(
     let quirks = state.clock.quirks;
     let damage = |state: &CombatState| state.tower(owner).items[source_idx].effective_damage();
     match slug.as_str() {
+        "anvil" => queue_anvil_rewards(state, owner, tier),
         "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
         "brew_today" => queue_brew_today_rewards(state, owner, tier),
         "cauldron" => queue_cauldron_rewards(state, owner, tier),
+        "coffin" => queue_coffin_rewards(state, owner, tier),
+        "conjure_spear" => queue_conjure_spear_rewards(state, owner, source_idx, tier),
+        "mimic_rod" => queue_mimic_rod_rewards(state, owner, source_idx, tier),
         "simple_curses" => queue_simple_curses_rewards(state, owner, source_idx, tier),
         "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
         "bomb_wagon" => trigger::trigger_bomb_wagon(state, owner, tier),

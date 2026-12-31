@@ -38,7 +38,16 @@ pub(super) fn trigger_hook_crit(state: &mut CombatState, owner: Side, tier: u8) 
         0 => 2.0,
         1 => 4.0,
         2 => 6.0,
-        _ => 0.0,
+        _ => {
+            state
+                .tower_mut(owner)
+                .rewards
+                .push(crate::accounting::FightReward::Item {
+                    slug: "goblet".to_owned(),
+                    count: 2,
+                });
+            0.0
+        }
     };
     grant_combat_gold(state, owner, payout);
 }

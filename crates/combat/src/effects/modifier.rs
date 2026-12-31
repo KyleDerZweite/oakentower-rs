@@ -63,8 +63,8 @@ pub(crate) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
 /// Direction an item faces unless it was rotated.
 pub fn default_rotation(slug: &str) -> Rotation {
     match slug {
-        "arcane_orb" | "diamond_axe" | "mace_study" | "natures_call" | "sword_techniques"
-        | "time_pendant" => Rotation::Down,
+        "arcane_orb" | "conjure_spear" | "diamond_axe" | "mace_study" | "natures_call"
+        | "sword_techniques" | "time_pendant" => Rotation::Down,
         "amber" | "goobert" | "holy_sigil" | "modern_archery" => Rotation::Left,
         "draconic_spear" | "fire_orb" | "how_to_grow" | "recharge_rod" | "the_pyramid"
         | "wild_magic" | "wrench" => Rotation::Right,
@@ -75,10 +75,10 @@ pub fn default_rotation(slug: &str) -> Rotation {
 /// Returns `true` when the simulated ability of `slug` targets the slot it faces.
 pub fn is_directional(slug: &str, star: u8) -> bool {
     match slug {
-        "amber" | "arcane_orb" | "diamond_axe" | "draconic_spear" | "dream_catcher"
-        | "elvish_orb" | "fairy_orb" | "fire_orb" | "goobert" | "holy_sigil" | "lily_pad_charm"
-        | "lost_fragment" | "natures_call" | "recharge_rod" | "the_pyramid" | "time_pendant"
-        | "wild_magic" | "wrench" => true,
+        "amber" | "arcane_orb" | "conjure_spear" | "diamond_axe" | "draconic_spear"
+        | "dream_catcher" | "elvish_orb" | "fairy_orb" | "fire_orb" | "goobert" | "holy_sigil"
+        | "lily_pad_charm" | "lost_fragment" | "mimic_rod" | "natures_call" | "recharge_rod"
+        | "the_pyramid" | "time_pendant" | "wild_magic" | "wrench" => true,
         "how_to_grow" | "mace_study" | "sword_techniques" => star < 3,
         "modern_archery" => star < 2,
         _ => false,

@@ -1,5 +1,5 @@
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_combat::{CombatEngine, FightReward, PotionRewardPool, SimConfig};
+use oakentower_combat::{CombatEngine, FightReward, ItemRewardPool, PotionRewardPool, SimConfig};
 use oakentower_model::Rotation;
 use oakentower_records::{
     BoardSnapshot, InitialState, ItemSnapshot, Observed, PrngSnapshot, SlotSnapshot,
@@ -189,4 +189,108 @@ fn cauldron_star_three_counts_active_witch_items() {
     let mut eng = engine(vec![item(1, "cauldron", 0, 2, &[])]);
     eng.step_to(130);
     assert!(eng.summary().player.rewards.is_empty());
+}
+
+#[test]
+fn conjure_spear_copies_faced_spear_by_star() {
+    for (star, count) in [(0, 1), (1, 2), (2, 3), (3, 6)] {
+        let mut conjure = item(
+            1,
+            "conjure_spear",
+            0,
+            star,
+            &[("charges", 1.0), ("max_charges", 1.0)],
+        );
+        conjure.rotation = Observed::Observed(Rotation::Down);
+        let spear = item(2, "cobalt_spear", 2, 2, &[("cooldown", 99.0)]);
+        let mut eng = engine(vec![conjure, spear]);
+        eng.step_to(130);
+        assert_eq!(
+            eng.summary().player.rewards,
+            vec![FightReward::Item {
+                slug: "cobalt_spear".to_owned(),
+                count,
+            }],
+            "conjure_spear star {star}"
+        );
+    }
+
+    let mut conjure = item(
+        1,
+        "conjure_spear",
+        0,
+        1,
+        &[("charges", 1.0), ("max_charges", 1.0)],
+    );
+    conjure.rotation = Observed::Observed(Rotation::Down);
+    let non_spear = item(2, "anvil", 2, 0, &[("cooldown", 99.0)]);
+    let mut eng = engine(vec![conjure, non_spear]);
+    eng.step_to(130);
+    assert!(eng.summary().player.rewards.is_empty());
+}
+
+#[test]
+fn mimic_rod_copies_faced_item_by_star() {
+    for (star, count) in [(0, 1), (1, 2), (2, 3), (3, 4)] {
+        let mut rod = item(1, "mimic_rod", 2, star, &[]);
+        rod.rotation = Observed::Observed(Rotation::Up);
+        let target = item(2, "anvil", 0, 1, &[("cooldown", 99.0)]);
+        let mut eng = engine(vec![rod, target]);
+        eng.step_to(130);
+        assert_eq!(
+            eng.summary().player.rewards,
+            vec![FightReward::Item {
+                slug: "anvil".to_owned(),
+                count,
+            }],
+            "mimic_rod star {star}"
+        );
+    }
+}
+
+#[test]
+fn anvil_star_three_queues_forge_blade() {
+    let mut eng = engine(vec![item(1, "anvil", 0, 3, &[])]);
+    eng.step_to(130);
+    assert_eq!(
+        eng.summary().player.rewards,
+        vec![FightReward::RandomItem {
+            pool: ItemRewardPool::ForgeBlade,
+            count: 1,
+        }]
+    );
+
+    let mut eng = engine(vec![item(1, "anvil", 0, 2, &[])]);
+    eng.step_to(130);
+    assert!(eng.summary().player.rewards.is_empty());
+}
+
+#[test]
+fn coffin_queues_dreads_by_star_including_six_at_three_stars() {
+    for (star, count) in [(0, 1), (1, 2), (2, 3), (3, 6)] {
+        let mut eng = engine(vec![item(1, "coffin", 0, star, &[])]);
+        eng.step_to(130);
+        assert_eq!(
+            eng.summary().player.rewards,
+            vec![FightReward::Item {
+                slug: "dread".to_owned(),
+                count,
+            }],
+            "coffin star {star}"
+        );
+    }
+}
+
+#[test]
+fn hook_star_three_queues_two_goblets_on_crit() {
+    let mut eng = engine(vec![item(1, "hook", 0, 3, &[("crit", 100.0)])]);
+    eng.step_to(130);
+    assert_eq!(
+        eng.summary().player.rewards,
+        vec![FightReward::Item {
+            slug: "goblet".to_owned(),
+            count: 2,
+        }]
+    );
+    assert_eq!(eng.summary().player.gold_gain, 0.0);
 }
