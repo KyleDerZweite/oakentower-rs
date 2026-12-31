@@ -293,7 +293,7 @@ impl ShopStock {
     }
 }
 
-pub(crate) fn check_frozen(
+pub(super) fn check_frozen(
     frozen: &[Product],
     products: &TypedProductCatalog,
 ) -> Result<(), ApiError> {
@@ -302,10 +302,7 @@ pub(crate) fn check_frozen(
     frozen.try_for_each(|product| known(product, products).map(drop))
 }
 
-pub(crate) fn check_offers(
-    offers: &[Offer],
-    products: &TypedProductCatalog,
-) -> Result<(), ApiError> {
+fn check_offers(offers: &[Offer], products: &TypedProductCatalog) -> Result<(), ApiError> {
     let mut places = BTreeSet::new();
     for offer in offers {
         in_range("index", offer.index, 0, MAX_OFFERS - 1)?;
@@ -323,7 +320,7 @@ pub(crate) fn check_offers(
     Ok(())
 }
 
-pub(crate) fn check_known_items(
+fn check_known_items(
     items: Option<&BTreeSet<String>>,
     products: &TypedProductCatalog,
 ) -> Result<(), ApiError> {

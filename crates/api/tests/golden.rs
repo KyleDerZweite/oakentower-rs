@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{BUILD_CODE, ENCOUNTERS, FIGHT, LOOT, PLACER, RUN, SHOP, run, version};
+use common::{BUILD_CODE, ENCOUNTERS, FIGHT, LOOT, PLACER, SHOP, run, version};
 use oakentower_api::{health, progression};
 use serde_json::{Value, json};
 use std::path::Path;
@@ -193,28 +193,6 @@ fn fight() {
             {"entry": "run", "request": trace, "result": trace_result},
             {"entry": "batch", "request": batch, "result": tally},
             {"entry": "support", "request": support, "result": support_result},
-        ]),
-    );
-}
-
-#[test]
-fn whole_run() {
-    let start = json!({
-        "packs": ["dark", "moon"], "perk": "perk1", "random": {"from": "seed", "seed": 7},
-    });
-    let started = run(&start, |r| RUN.start(r)).unwrap();
-    let open = json!({"saved": started["saved"], "action": {"type": "open_shop"}});
-    let opened = run(&open, |r| RUN.apply(r)).unwrap();
-    let legal = json!({"saved": opened["saved"]});
-    let actions = run(&legal, |r| RUN.legal_actions(r)).unwrap();
-    let shop = run(&legal, |r| RUN.to_shop(r)).unwrap();
-    check(
-        "run",
-        &json!([
-            {"entry": "start", "request": start, "result": started},
-            {"entry": "apply", "request": open, "result": opened},
-            {"entry": "legal_actions", "request": legal, "result": actions},
-            {"entry": "to_shop", "request": legal, "result": shop},
         ]),
     );
 }

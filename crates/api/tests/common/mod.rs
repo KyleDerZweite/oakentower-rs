@@ -6,7 +6,6 @@ use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
 use oakentower_api::placement::Placer;
-use oakentower_api::run::Run;
 use oakentower_api::shop::{Shop, ShopStep};
 use oakentower_api::{ApiError, Catalog, ErrorCode, Request, call, game_version};
 use serde::Serialize;
@@ -24,7 +23,6 @@ pub static PLACER: LazyLock<Placer> = LazyLock::new(|| Placer::new(&CATALOG).exp
 
 pub static BUILD_CODE: LazyLock<BuildCode> =
     LazyLock::new(|| BuildCode::new(&CATALOG).expect("build code"));
-pub static RUN: LazyLock<Run> = LazyLock::new(|| Run::new(&CATALOG).expect("run"));
 pub static ENCOUNTERS: LazyLock<Encounters> =
     LazyLock::new(|| Encounters::new(&CATALOG).expect("encounters"));
 

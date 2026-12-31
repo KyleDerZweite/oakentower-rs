@@ -145,7 +145,7 @@ pub struct Changes {
     /// IDs of items that merged into another one.
     pub items_lost: Vec<u64>,
     pub products_gained: Vec<PlayerProduct>,
-    /// New entries of `pending`. The caller resolves them, or [`run`](crate::run) does.
+    /// New entries of `pending`. The caller resolves them.
     pub pending: Vec<Pending>,
 }
 

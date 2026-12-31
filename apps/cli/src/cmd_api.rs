@@ -9,7 +9,6 @@ use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
 use oakentower_api::placement::Placer;
-use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::static_rules::static_rules;
 use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
@@ -40,14 +39,6 @@ const ENDPOINTS: &[&str] = &[
     "encounters.choose",
     "encounters.choose_blessing",
     "encounters.rules",
-    "run.start",
-    "run.legal_actions",
-    "run.apply",
-    "run.tower",
-    "run.to_shop",
-    "run.from_shop",
-    "run.return_shop",
-    "run.rules",
     "fight.run",
     "fight.batch",
     "fight.support",
@@ -147,14 +138,6 @@ fn dispatch(endpoint: &str, request: &str, data_dir: Option<&Path>) -> Result<St
             call(request, |r| load(dir, Encounters::new)?.choose_blessing(r))
         }
         "encounters.rules" => Ok(to_json(&Encounters::rules())),
-        "run.start" => call(request, |r| load(dir, Run::new)?.start(r)),
-        "run.legal_actions" => call(request, |r| load(dir, Run::new)?.legal_actions(r)),
-        "run.apply" => call(request, |r| load(dir, Run::new)?.apply(r)),
-        "run.tower" => call(request, |r| load(dir, Run::new)?.tower(r)),
-        "run.to_shop" => call(request, |r| load(dir, Run::new)?.to_shop(r)),
-        "run.from_shop" => call(request, |r| load(dir, Run::new)?.from_shop(r)),
-        "run.return_shop" => call(request, |r| load(dir, Run::new)?.return_shop(r)),
-        "run.rules" => Ok(to_json(&Run::rules())),
         "fight.run" => call(request, |r| load(dir, Fight::new)?.run(r)),
         "fight.batch" => call(request, |r| load(dir, Fight::new)?.batch(r)),
         "fight.support" => call(request, |r| load(dir, Fight::new)?.support(r)),

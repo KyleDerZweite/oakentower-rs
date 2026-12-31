@@ -169,7 +169,6 @@ dependencies = [
  "oakentower-records",
  "oakentower-rewards",
  "oakentower-rng",
- "oakentower-run",
  "oakentower-search",
  "oakentower-shop",
  "serde",
@@ -263,20 +262,6 @@ dependencies = [
 [[package]]
 name = "oakentower-rng"
 version = "0.2.1"
-
-[[package]]
-name = "oakentower-run"
-version = "0.2.1"
-dependencies = [
- "oakentower-catalog",
- "oakentower-combat",
- "oakentower-environment",
- "oakentower-model",
- "oakentower-records",
- "oakentower-rng",
- "oakentower-shop",
- "serde_json",
-]
 
 [[package]]
 name = "oakentower-search"

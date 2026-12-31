@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{ENCOUNTERS, RUN, run, tolerance};
+use common::{ENCOUNTERS, run, tolerance};
 use oakentower_api::ErrorCode::{self, *};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -165,34 +165,6 @@ fn drawn_encounters_match_their_chance() {
             (share - 0.25).abs() < tolerance(0.25, samples),
             "{id}: {share}"
         );
-    }
-}
-
-#[test]
-fn a_run_gives_the_same_result() {
-    let start = json!({"packs": ["dark"], "random": {"from": "seed", "seed": 3}});
-    let mut saved = run(&start, |r| RUN.start(r)).unwrap()["saved"].clone();
-    saved["state"]["player"]["day"] = json!(6);
-    for (encounter, option) in [
-        ("elder", 1),
-        ("sage", 1),
-        ("chronomancer", 0),
-        ("enchanter", 0),
-    ] {
-        saved["state"]["phase"] = json!({"type": "encounter", "offered": ["priest", encounter]});
-        let action = json!({"type": "choose_option", "encounter": 1, "option": option});
-        let step = json!({"saved": saved, "action": action});
-        let step = run(&step, |r| RUN.apply(r)).unwrap()["saved"].clone();
-        let mut random = saved["random"].clone();
-        random["from"] = json!("state");
-        let request = json!({
-            "player": saved["state"]["player"], "encounter": encounter, "option": option,
-            "random": random,
-        });
-        let alone = run(&request, |r| ENCOUNTERS.choose(r)).unwrap();
-        assert_eq!(alone["player"], step["state"]["player"]);
-        assert_eq!(alone["random"], step["random"]);
-        saved = step;
     }
 }
 

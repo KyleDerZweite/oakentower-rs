@@ -8,7 +8,6 @@ use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
 use oakentower_api::placement::Placer;
-use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::static_rules::static_rules;
 use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
@@ -21,7 +20,6 @@ pub struct Simulator {
     shop: Shop,
     loot: Loot,
     encounters: Encounters,
-    run: Run,
     fight: Fight,
     placement: Placer,
     build_code: BuildCode,
@@ -56,13 +54,6 @@ impl Simulator {
             "encounters.draw" => call(request, |r| self.encounters.draw(r)),
             "encounters.choose" => call(request, |r| self.encounters.choose(r)),
             "encounters.choose_blessing" => call(request, |r| self.encounters.choose_blessing(r)),
-            "run.start" => call(request, |r| self.run.start(r)),
-            "run.legal_actions" => call(request, |r| self.run.legal_actions(r)),
-            "run.apply" => call(request, |r| self.run.apply(r)),
-            "run.tower" => call(request, |r| self.run.tower(r)),
-            "run.to_shop" => call(request, |r| self.run.to_shop(r)),
-            "run.from_shop" => call(request, |r| self.run.from_shop(r)),
-            "run.return_shop" => call(request, |r| self.run.return_shop(r)),
             "fight.run" => call(request, |r| self.fight.run(r)),
             "fight.batch" => call(request, |r| self.fight.batch(r)),
             "fight.support" => call(request, |r| self.fight.support(r)),
@@ -98,7 +89,6 @@ impl Simulator {
             shop: Shop::new(&catalog)?,
             loot: Loot::new(&catalog)?,
             encounters: Encounters::new(&catalog)?,
-            run: Run::new(&catalog)?,
             fight: Fight::new(&catalog)?,
             placement: Placer::new(&catalog)?,
             build_code: BuildCode::new(&catalog)?,

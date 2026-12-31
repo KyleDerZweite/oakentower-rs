@@ -79,23 +79,6 @@ impl From<&OwnedItem> for PlayerItem {
 }
 
 impl PlayerItem {
-    /// An unchanged item in the inventory.
-    pub(crate) fn plain(id: u64, item: &str) -> Self {
-        Self {
-            id,
-            item: item.to_owned(),
-            star: 0,
-            stats: None,
-            stacks: 0.0,
-            progress: 0.0,
-            types: Vec::new(),
-            quarter_turns: 0,
-            slot: None,
-            locked: false,
-            wished: false,
-        }
-    }
-
     pub(super) fn restore(&self, rules: &Rules) -> Result<OwnedItem, ApiError> {
         in_range("star", self.star, 0, 3)?;
         in_range("quarter_turns", self.quarter_turns, 0, 3)?;
