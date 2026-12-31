@@ -1532,6 +1532,22 @@ fn the_fruit_game_pays_for_what_the_player_hits() {
 }
 
 #[test]
+fn a_bomb_cannot_spend_gold_from_a_later_fruit() {
+    use oakentower_environment::FruitHit::{Bomb, Lemon, Lime};
+
+    let mut game = Game::new(None);
+    let blade = game.add("novice_blade", 0);
+    for (hits, expected) in [([Bomb, Lemon, Lime], 5), ([Lemon, Bomb, Lime], 2)] {
+        game.choose("katya", 1, Some(blade)).unwrap();
+        game.state.gold = 2;
+        let action = game.state.fruit_game_action(&hits).unwrap();
+        game.act(action).unwrap();
+        assert_eq!(game.state.gold, expected);
+        assert!(game.state.pending.is_empty());
+    }
+}
+
+#[test]
 fn each_spin_of_the_wheel_costs_more() {
     let mut game = Game::new(None);
     game.refuse(Action::LeaveWheel, RunError::NoSuchOption);

@@ -7,7 +7,7 @@ use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::{Random, draws};
 
 use crate::effects::{Context, Pending};
-use crate::state::RunError;
+use crate::state::{Action, RunError, RunState};
 
 const LEMON_GOLD: i64 = 1;
 const LIME_GOLD: i64 = 2;
@@ -15,6 +15,49 @@ const BOMB_COST: i64 = 3;
 
 const FIRST_SPIN: i64 = 8;
 const NEXT_SPIN: i64 = 3;
+
+/// A single hit in Katya's fruit game, including hits after the last throw.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FruitHit {
+    Lemon,
+    Lime,
+    Bomb,
+}
+
+impl RunState {
+    /// Builds the action for the current balance, counting only bombs paid for at impact.
+    /// Apply it before changing the balance. Returns an error if a count exceeds
+    /// the range of [`Action::FinishFruitGame`].
+    pub fn fruit_game_action(
+        &self,
+        hits: &[FruitHit],
+    ) -> Result<Action, std::num::TryFromIntError> {
+        let mut gold = self.gold;
+        let (mut lemons, mut limes, mut bombs) = (0usize, 0usize, 0usize);
+        for hit in hits {
+            match hit {
+                FruitHit::Lemon => {
+                    lemons += 1;
+                    gold += LEMON_GOLD;
+                }
+                FruitHit::Lime => {
+                    limes += 1;
+                    gold += LIME_GOLD;
+                }
+                FruitHit::Bomb if gold >= BOMB_COST => {
+                    bombs += 1;
+                    gold -= BOMB_COST;
+                }
+                FruitHit::Bomb => {}
+            }
+        }
+        Ok(Action::FinishFruitGame {
+            lemons: lemons.try_into()?,
+            limes: limes.try_into()?,
+            bombs: bombs.try_into()?,
+        })
+    }
+}
 
 /// A prize of the wheel. The chance of each one is not known.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
