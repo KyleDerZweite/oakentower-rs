@@ -174,7 +174,6 @@ pub(crate) fn notes(
             slot,
         };
         let def = towers.items.get(id);
-        let has_ability = def.is_some_and(|def| def.abilities[usize::from(star)].is_some());
         let needed = needed_input(id, star);
         if let Some(needed) = needed {
             let given = match needed {
@@ -187,9 +186,9 @@ pub(crate) fn notes(
             } else if !given {
                 push(&part, Coverage::MissingInput, Some(needed), None);
             }
-        } else if has_ability {
-            match ability_support(id, star, |_| true) {
-                AbilitySupport::Modelled => {}
+        } else if let Some(def) = def {
+            match ability_support(def, star, |_| true) {
+                AbilitySupport::NoAbility | AbilitySupport::Modelled => {}
                 AbilitySupport::OutOfCombat => push(&part, Coverage::OutOfCombat, None, None),
                 AbilitySupport::Unmodelled => push(&part, Coverage::Unsupported, None, None),
             }
@@ -215,7 +214,7 @@ pub(crate) fn notes(
             AbilitySupport::Modelled if recorded.slot(&content.kind) == 0 || detail.is_some() => {
                 push(&part, Coverage::Unconfirmed, None, detail);
             }
-            AbilitySupport::Modelled => {}
+            AbilitySupport::NoAbility | AbilitySupport::Modelled => {}
         }
     }
     if tower.start_shield == 0.0 {

@@ -29,7 +29,7 @@ fn the_numbers_are_those_of_the_simulators() {
     let poison = find(&rules["slots"], "poison");
     assert_eq!(poison["values"][1], json!({"from_day": 4, "value": 3.0}));
     assert_eq!(find(&rules["slots"], "night")["values"], json!([]));
-    assert_eq!(find(&rules["slots"], "frog")["support"], "unsupported");
+    assert_eq!(find(&rules["slots"], "frog")["support"], "no_ability");
 
     let goblet = &find(&rules["items"], "midas_goblet")["stars"][0];
     assert_eq!(

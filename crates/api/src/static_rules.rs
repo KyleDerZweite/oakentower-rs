@@ -111,6 +111,7 @@ pub enum Support {
 impl From<AbilitySupport> for Support {
     fn from(support: AbilitySupport) -> Self {
         match support {
+            AbilitySupport::NoAbility => Self::NoAbility,
             AbilitySupport::Modelled => Self::Simulated,
             AbilitySupport::OutOfCombat => Self::OutOfCombat,
             AbilitySupport::Unmodelled => Self::Unsupported,
@@ -167,9 +168,8 @@ pub fn static_rules(catalog: &Catalog) -> Result<StaticRules, ApiError> {
             .iter()
             .map(|(id, def)| ItemRules {
                 id: id.to_owned(),
-                stars: (0..)
-                    .zip(&def.abilities)
-                    .map(|(star, ability)| star_rules(id, star, ability.is_some(), &recorded))
+                stars: (0..=3)
+                    .map(|star| star_rules(def, star, &recorded))
                     .collect(),
             })
             .collect(),
@@ -225,15 +225,10 @@ fn slot_values(value: impl Fn(u16) -> Option<f64>) -> Vec<SlotValue> {
     values
 }
 
-fn star_rules(id: &str, star: u8, has_ability: bool, recorded: &Recorded) -> StarRules {
+fn star_rules(def: &oakentower_model::ItemDef, star: u8, recorded: &Recorded) -> StarRules {
+    let id = def.id.as_str();
     let needs = needed_input(id, star);
-    let support = if !has_ability {
-        Support::NoAbility
-    } else if needs.is_some() {
-        Support::Simulated
-    } else {
-        ability_support(id, star, |_| true).into()
-    };
+    let support = ability_support(def, star, |_| true).into();
     StarRules {
         star,
         support,

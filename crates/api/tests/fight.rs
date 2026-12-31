@@ -476,7 +476,6 @@ fn support_names_gaps_and_open_points() {
     assert_eq!(first["complete"], false);
     for (name, coverage) in [
         ("wild_magic", "missing_input"),
-        ("frog", "unsupported"),
         ("midas_goblet", "missing_input"),
         ("blacksmith1", "missing_input"),
         ("piggy_bank", "out_of_combat"),
@@ -484,6 +483,7 @@ fn support_names_gaps_and_open_points() {
     ] {
         assert!(find(&first, "player", name, coverage).is_some(), "{name}");
     }
+    assert!(find(&first, "player", "frog", "unsupported").is_none());
     let detail = find(&first, "player", "rainbow_rod", "unconfirmed").unwrap();
     assert!(detail["detail"].is_string());
     let magic = find(&first, "player", "wild_magic", "missing_input").unwrap();

@@ -1,6 +1,6 @@
 //! Which item abilities and slot effects the simulator covers.
 
-use oakentower_model::SlotKind;
+use oakentower_model::{ItemDef, SlotKind};
 
 use super::cleanse::has_cleanse;
 use super::gift::has_gift;
@@ -11,6 +11,8 @@ use super::start_of_combat::has_start_of_combat_effect;
 /// How the simulator treats an item's ability at one star level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AbilitySupport {
+    /// No ability at this star, or a slot that cannot be obtained.
+    NoAbility,
     /// The combat effect is simulated.
     Modelled,
     /// The ability only pays off outside the fight, e.g. gold, potions or new items.
@@ -40,17 +42,25 @@ pub fn needed_input(slug: &str, star: u8) -> Option<NeededInput> {
     }
 }
 
-/// Reports whether the ability of `slug` at star level `star` (`0..=3`) is simulated.
+/// Reports whether the ability of `item` at star level `star` (`0..=3`) is simulated.
 ///
 /// `known` tells whether the fight has the value that the ability [needs](needed_input). An
 /// ability without it counts as not simulated.
 ///
 /// Items without an ability text at that star level need no support entry.
 pub fn ability_support(
-    slug: &str,
+    item: &ItemDef,
     star: u8,
     known: impl Fn(NeededInput) -> bool,
 ) -> AbilitySupport {
+    if item
+        .abilities
+        .get(usize::from(star))
+        .is_some_and(Option::is_none)
+    {
+        return AbilitySupport::NoAbility;
+    }
+    let slug = item.id.as_str();
     if is_out_of_combat(slug, star) {
         AbilitySupport::OutOfCombat
     } else if needed_input(slug, star).is_some_and(|input| !known(input)) {
@@ -71,7 +81,8 @@ pub fn ability_support(
 /// Reports whether the effect of `kind` is simulated.
 pub fn slot_support(kind: &SlotKind) -> AbilitySupport {
     match kind {
-        SlotKind::Frog | SlotKind::Lifesteal | SlotKind::Unknown(_) => AbilitySupport::Unmodelled,
+        SlotKind::Frog | SlotKind::Lifesteal => AbilitySupport::NoAbility,
+        SlotKind::Unknown(_) => AbilitySupport::Unmodelled,
         SlotKind::Hex | SlotKind::Midas | SlotKind::Pandora | SlotKind::Time | SlotKind::Wild => {
             AbilitySupport::OutOfCombat
         }
