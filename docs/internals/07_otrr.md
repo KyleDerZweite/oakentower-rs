@@ -198,8 +198,9 @@ An `.otrr` file does not contain combat events. A `FightReference` links to the
 `FightReference::from_fight` creates the link, which requires a `match_id`, and
 `check_fight` verifies it. The CRC32 detects mix-ups and corruption, not tampering.
 `check_fight` encodes the fight again to get the checksum, so it reports a mismatch if the
-file had another envelope version. See the
-[known limits](15_consumer_audit.md#fight-links-and-the-legacy-header).
+file had another envelope version, even if the content is equal. For such a file, compare
+its last four bytes with `otfr_crc32`
+([#105](https://github.com/KyleDerZweite/oakentower-rs/issues/105)).
 
 `verify_fight_links` compares all links of a run, including `post_run_fight`, with
 the files `<fight_id>.otfr` in a folder. The file of the post-run fight can also be in
