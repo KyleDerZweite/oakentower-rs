@@ -32,6 +32,24 @@ The limit is high on purpose. Any change to the order of random draws gives each
 seed a different result, and a rare result can then need hundreds of seeds. If a
 fixture fails, look for a wrong rule instead of raising the limit.
 
+## Known differences
+
+A recording the simulator does not reproduce yet can stay in the set with a
+top-level `known_difference` object:
+
+```json
+"known_difference": {
+  "reason": "The recorded final HP is outside the simulated range.",
+  "issue": 7
+}
+```
+
+`reason` is required and `issue` is an optional public issue number. The fixture
+gate then expects the mismatch: a marked fixture that still differs passes, and a
+marked fixture that now reproduces fails with a stale-marker message so the marker
+gets removed. Unmarked fixtures must reproduce. Marked fixtures still take part in
+the [accuracy totals](#accuracy-across-recordings).
+
 ## Accuracy across recordings
 
 The simulator tries seeds 0 through 9,999 until one reproduces the recording.

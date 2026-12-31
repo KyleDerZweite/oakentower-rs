@@ -171,6 +171,21 @@ pub struct ObservedSide {
     pub slots: Vec<ObservedSlot>,
 }
 
+/// Marks a fixture that the simulator is known not to reproduce yet.
+///
+/// A marked fixture is allowed to differ in the fixture gate, but the gate still
+/// requires the difference to exist. Once the simulator reproduces the fight, the
+/// marker becomes stale and the fixture must be reclassified.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KnownDifference {
+    /// Short explanation of the remaining difference.
+    pub reason: String,
+    /// Public issue tracking the gap, for example `7`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub issue: Option<u64>,
+}
+
 /// Top-level fight observation JSON record.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -183,6 +198,9 @@ pub struct FightObservation {
     pub duration_sec: Option<f64>,
     pub player: ObservedSide,
     pub opponent: ObservedSide,
+    /// Present when this recording is a tracked, still-unresolved difference.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub known_difference: Option<KnownDifference>,
 }
 
 /// Fallback item stats supplied by an external resolver (such as a catalog) when
@@ -277,6 +295,14 @@ impl FightObservation {
             && duration < 0.0
         {
             return Err("duration_sec must be non-negative".to_owned());
+        }
+        if let Some(known) = &self.known_difference {
+            if known.reason.trim().is_empty() {
+                return Err("known_difference.reason must not be empty".to_owned());
+            }
+            if known.issue == Some(0) {
+                return Err("known_difference.issue must be at least 1".to_owned());
+            }
         }
         let oak = match self.meta.encounter.as_deref() {
             None | Some("pvp") => false,

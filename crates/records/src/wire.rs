@@ -13,11 +13,55 @@ use std::string::FromUtf8Error;
 
 use crate::check::Issue;
 
-/// Fixed byte length of the envelope header: magic (4) + version (2) + flags (2) + payload_len (4).
-pub const ENVELOPE_HEADER_LEN: usize = 12;
+/// Fixed byte length of the envelope header:
+/// magic (4) + major/minor/patch (2 each) + flags (2) + payload_len (4).
+pub const ENVELOPE_HEADER_LEN: usize = 16;
 
 /// Fixed byte length of the trailing CRC32 checksum.
 pub const CHECKSUM_LEN: usize = 4;
+
+/// The single-u16 envelope version used before structured `major.minor.patch` versions.
+/// Every pre-release file carries the value `1`.
+pub const LEGACY_ENVELOPE_VERSION: u16 = 1;
+
+/// Semantic version of the binary record layout carried in the envelope header.
+///
+/// While pre-1.0, compatible additions stay on one minor version and breaking
+/// changes bump the minor component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FormatVersion {
+    pub major: u16,
+    pub minor: u16,
+    pub patch: u16,
+}
+
+impl FormatVersion {
+    /// Creates a version from its three components.
+    pub const fn new(major: u16, minor: u16, patch: u16) -> Self {
+        Self {
+            major,
+            minor,
+            patch,
+        }
+    }
+
+    /// Whether a reader of `supported` can decode a file of this version.
+    ///
+    /// The pre-1.0 policy requires the same major and minor. A file with a newer
+    /// patch than the reader is rejected; older patches are readable because
+    /// patch changes are append-only.
+    pub fn is_readable_by(&self, supported: FormatVersion) -> bool {
+        self.major == supported.major
+            && self.minor == supported.minor
+            && self.patch <= supported.patch
+    }
+}
+
+impl fmt::Display for FormatVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
 
 /// Maximum byte length allowed for a single UTF-8 string in a binary record.
 pub const MAX_STRING_LEN: usize = 1024 * 1024;
@@ -40,8 +84,12 @@ pub enum WireError {
         found: [u8; 4],
     },
     UnsupportedVersion {
-        found: u16,
-        supported: u16,
+        found: FormatVersion,
+        supported: FormatVersion,
+    },
+    /// The file uses the pre-release header with one monotonic u16 version (always 1).
+    LegacyEnvelopeVersion {
+        version: u16,
     },
     UnsupportedFlags(u16),
     UnexpectedEof {
@@ -91,6 +139,10 @@ impl fmt::Display for WireError {
                     "unsupported format version {found} (supported: {supported})"
                 )
             }
+            Self::LegacyEnvelopeVersion { version } => write!(
+                f,
+                "legacy envelope version {version}: this build writes structured major.minor.patch versions and cannot decode the old single-u16 header"
+            ),
             Self::UnsupportedFlags(flags) => {
                 write!(f, "unsupported envelope flags: 0x{flags:04x}")
             }
@@ -146,6 +198,35 @@ impl Error for WireError {
         match self {
             Self::Io(err) => Some(err),
             Self::InvalidUtf8(err) => Some(err),
+            _ => None,
+        }
+    }
+}
+
+impl WireError {
+    /// Short user-facing advice for recovering from this error, when the likely cause is
+    /// version skew between recorder and reader or a damaged file. Returns `None` for
+    /// ordinary errors that need no extra hint.
+    pub fn recovery_hint(&self) -> Option<&'static str> {
+        match self {
+            Self::UnsupportedVersion { .. } | Self::UnsupportedFlags(_) => Some(
+                "This build and the recorder use different format versions. Update oaken-rs and the recorder to matching releases.",
+            ),
+            Self::InvalidSectionTag(_)
+            | Self::UnexpectedSection { .. }
+            | Self::SectionLengthMismatch { .. }
+            | Self::UnexpectedEof { .. }
+            | Self::TrailingBytes { .. }
+            | Self::InvalidEnumTag { .. }
+            | Self::LegacyEnvelopeVersion { .. } => Some(
+                "The record layout does not match this build. Use a matching oaken-rs and recorder release, or record the file again with the current format.",
+            ),
+            Self::ChecksumMismatch { .. } => Some(
+                "The checksum does not match, so the file is truncated or corrupted. Re-copy it without text conversion or record it again.",
+            ),
+            Self::InvalidMagic { .. } => Some(
+                "The file is not an OTFR or OTRR record, or it was passed to the wrong command.",
+            ),
             _ => None,
         }
     }
@@ -521,8 +602,8 @@ pub trait Record: Sized {
     /// Four-byte magic identifying this record format (for example `*b"OTFR"`).
     const MAGIC: [u8; 4];
 
-    /// Current supported wire format version.
-    const VERSION: u16;
+    /// Current supported wire format version (major.minor.patch).
+    const FORMAT_VERSION: FormatVersion;
 
     /// Writes all format-specific sections (excluding the trailing `EOF_SECTION_TAG`).
     fn write_sections(&self, writer: &mut SectionWriter) -> Result<(), WireError>;
@@ -544,8 +625,11 @@ pub fn encode<R: Record>(record: &R) -> Result<Vec<u8>, WireError> {
 
     let mut out =
         BinaryWriter::with_capacity(ENVELOPE_HEADER_LEN + payload_bytes.len() + CHECKSUM_LEN);
+    let version = R::FORMAT_VERSION;
     out.write_bytes(&R::MAGIC);
-    out.write_u16(R::VERSION);
+    out.write_u16(version.major);
+    out.write_u16(version.minor);
+    out.write_u16(version.patch);
     out.write_u16(0); // reserved flags
     out.write_u32(payload_len);
     out.write_bytes(&payload_bytes);
@@ -574,11 +658,18 @@ pub fn decode<R: Record>(bytes: &[u8]) -> Result<R, WireError> {
         });
     }
 
-    let version = envelope.read_u16()?;
-    if version != R::VERSION {
+    let major = envelope.read_u16()?;
+    // The pre-release envelope stored one monotonic u16, always 1, where the new
+    // header stores major.minor.patch. Only a pre-1.0 reader treats a first word of 1
+    // as that legacy header: a structured 1.x file uses the same word as its major.
+    if R::FORMAT_VERSION.major == 0 && major == LEGACY_ENVELOPE_VERSION {
+        return Err(WireError::LegacyEnvelopeVersion { version: major });
+    }
+    let version = FormatVersion::new(major, envelope.read_u16()?, envelope.read_u16()?);
+    if !version.is_readable_by(R::FORMAT_VERSION) {
         return Err(WireError::UnsupportedVersion {
             found: version,
-            supported: R::VERSION,
+            supported: R::FORMAT_VERSION,
         });
     }
 
@@ -768,5 +859,22 @@ impl<T: BinaryEncode> BinaryEncode for Vec<T> {
 impl<T: BinaryDecode> BinaryDecode for Vec<T> {
     fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         reader.read_vec()
+    }
+}
+
+#[cfg(test)]
+mod format_version_tests {
+    use super::FormatVersion;
+
+    #[test]
+    fn reader_accepts_same_minor_and_no_newer_patch() {
+        let reader = FormatVersion::new(0, 2, 1);
+        // An older or equal patch on the same minor line is readable.
+        assert!(FormatVersion::new(0, 2, 0).is_readable_by(reader));
+        assert!(FormatVersion::new(0, 2, 1).is_readable_by(reader));
+        // A newer patch is not, and neither is another minor or major line.
+        assert!(!FormatVersion::new(0, 2, 2).is_readable_by(reader));
+        assert!(!FormatVersion::new(0, 3, 0).is_readable_by(reader));
+        assert!(!FormatVersion::new(1, 2, 0).is_readable_by(reader));
     }
 }

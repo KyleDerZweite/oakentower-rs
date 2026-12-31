@@ -73,6 +73,9 @@
     },
     "opponent": {
       "$ref": "#/$defs/side"
+    },
+    "known_difference": {
+      "$ref": "#/$defs/known_difference"
     }
   },
   "if": {
@@ -243,6 +246,22 @@
         "total_heal": {
           "type": ["number", "null"],
           "minimum": 0
+        }
+      }
+    },
+    "known_difference": {
+      "type": "object",
+      "description": "Marks a fixture the simulator is known not to reproduce yet. The fixture gate still requires the mismatch to exist; remove the marker once the fight reproduces.",
+      "required": ["reason"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issue": {
+          "type": ["integer", "null"],
+          "minimum": 1
         }
       }
     }

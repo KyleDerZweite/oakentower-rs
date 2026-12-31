@@ -38,6 +38,9 @@ fn check_run(path: &Path, fights_dir: Option<&Path>, report: bool) -> ExitCode {
         Ok(run) => run,
         Err(err) => {
             eprintln!("error: {}: decode failed: {err}", path.display());
+            if let Some(hint) = err.recovery_hint() {
+                eprintln!("hint: {hint}");
+            }
             return ExitCode::FAILURE;
         }
     };

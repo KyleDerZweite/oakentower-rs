@@ -9,15 +9,15 @@ use crate::fight::validate::validate_fight;
 use crate::observed::Observed;
 use crate::provenance::BuildHeader;
 use crate::wire::{
-    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, Record, SectionReader, SectionWriter,
-    WireError,
+    BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, FormatVersion, Record, SectionReader,
+    SectionWriter, WireError,
 };
 
 /// Four-byte file magic identifying an Oaken Tower Fight Record (`.otfr`).
 pub const OTFR_MAGIC: [u8; 4] = *b"OTFR";
 
-/// Current binary `.otfr` format version.
-pub const OTFR_FORMAT_VERSION: u16 = 1;
+/// Current binary `.otfr` format version (major.minor.patch).
+pub const OTFR_FORMAT_VERSION: FormatVersion = FormatVersion::new(0, 2, 0);
 
 /// Section tags inside an `.otfr` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -814,7 +814,7 @@ impl FightRecord {
 
 impl Record for FightRecord {
     const MAGIC: [u8; 4] = OTFR_MAGIC;
-    const VERSION: u16 = OTFR_FORMAT_VERSION;
+    const FORMAT_VERSION: FormatVersion = OTFR_FORMAT_VERSION;
 
     fn write_sections(&self, writer: &mut SectionWriter) -> Result<(), WireError> {
         writer.write_encoded(FightSection::Header.to_u8(), &self.header)?;

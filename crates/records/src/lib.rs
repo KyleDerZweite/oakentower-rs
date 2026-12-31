@@ -20,7 +20,7 @@ pub use check::{Divergence, Issue};
 pub use fight::{
     CombatEvent, EventKind, EventPhase, FightDivergence, FightLocation, FightObservation,
     FightRecord, FightSection, FinalState, FrameTime, InitialState, ItemResult, ItemSample,
-    OBSERVATION_SCHEMA_VERSION, OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta,
+    KnownDifference, OBSERVATION_SCHEMA_VERSION, OTFR_FORMAT_VERSION, OTFR_MAGIC, ObservationMeta,
     ObservationSource, ObservationWinner, ObservedItem, ObservedItemStats, ObservedSide,
     ObservedSlot, OutcomeWinner, ReplayError, ReplayOutput, ReplaySimulator, ReplaySummary,
     ResolvedItemDefaults, Side, TickSample, TowerSample, VitalSnapshot, diff_events, diff_fights,
@@ -39,9 +39,9 @@ pub use run::{
 };
 pub use wire::{
     BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, CHECKSUM_LEN, ENVELOPE_HEADER_LEN,
-    EOF_SECTION_TAG, MAX_COLLECTION_LEN, MAX_SECTION_LEN, MAX_STRING_LEN, Record, SectionReader,
-    SectionWriter, WireError, crc32, decode, encode, read_from, read_from_path, write_to,
-    write_to_path,
+    EOF_SECTION_TAG, FormatVersion, LEGACY_ENVELOPE_VERSION, MAX_COLLECTION_LEN, MAX_SECTION_LEN,
+    MAX_STRING_LEN, Record, SectionReader, SectionWriter, WireError, crc32, decode, encode,
+    read_from, read_from_path, write_to, write_to_path,
 };
 
 #[cfg(test)]
@@ -459,7 +459,15 @@ pub(crate) mod tests {
         assert_eq!(&encoded[..4], &OTFR_MAGIC);
         assert_eq!(
             u16::from_le_bytes([encoded[4], encoded[5]]),
-            OTFR_FORMAT_VERSION
+            OTFR_FORMAT_VERSION.major
+        );
+        assert_eq!(
+            u16::from_le_bytes([encoded[6], encoded[7]]),
+            OTFR_FORMAT_VERSION.minor
+        );
+        assert_eq!(
+            u16::from_le_bytes([encoded[8], encoded[9]]),
+            OTFR_FORMAT_VERSION.patch
         );
 
         let decoded: FightRecord = decode(&encoded).expect("decode fight record");
@@ -549,20 +557,17 @@ pub(crate) mod tests {
             Err(WireError::InvalidMagic { .. })
         ));
 
-        // Unsupported version
+        // Unsupported major version.
         let mut bad_version = encoded.clone();
         bad_version[4..6].copy_from_slice(&99u16.to_le_bytes());
         assert!(matches!(
             decode::<FightRecord>(&bad_version),
-            Err(WireError::UnsupportedVersion {
-                found: 99,
-                supported: OTFR_FORMAT_VERSION
-            })
+            Err(WireError::UnsupportedVersion { found, .. }) if found.major == 99
         ));
 
-        // Unsupported flags
+        // Unsupported flags. The flags u16 starts after magic and three version u16s.
         let mut bad_flags = encoded.clone();
-        bad_flags[6..8].copy_from_slice(&1u16.to_le_bytes());
+        bad_flags[10..12].copy_from_slice(&1u16.to_le_bytes());
         assert!(matches!(
             decode::<FightRecord>(&bad_flags),
             Err(WireError::UnsupportedFlags(1))

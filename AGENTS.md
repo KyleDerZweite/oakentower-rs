@@ -68,12 +68,18 @@ the index and keep temporary plans out of permanent docs.
 - Internal names of the game stay out of this repository. The only exception is
   names exactly as they appear inside build codes, and only for the mapping in
   `data/build-code-names/`.
-- **No internal format or schema version bumps yet:** Keep our own file
-  formats, record schemas, and internal contract versions at `1` and update
-  them in place instead of creating v2 or migration layers. This applies only
-  to our own schemas and formats, not to external dependency version bumps.
-  Remove this rule and start versioning once everything works end-to-end and
-  all flows run smoothly.
+- **Versioning and format evolution:** Crate and release versions share the
+  workspace version. The OTFR/OTRR envelope has its own semantic
+  `major.minor.patch` `FormatVersion` constants, and the fixture JSON has
+  `schema_version`. While pre-1.0, a patch bump stays compatible: add only
+  optional, appended data and never reorder, remove or retype existing fields. A
+  minor bump marks a breaking change. The envelope header stores the three
+  version components as little-endian `u16`; the legacy header with one `u16`
+  version (`1`) is not decoded by current builds. Current workspace and envelope
+  versions are `0.2.0`. Bump the envelope constants only for format changes and
+  the workspace version for every release; for this release they move together.
+  Tag the release commit `v<version>`; the release workflow checks the tag
+  against `Cargo.toml`. External dependency bumps follow their own semver.
 - Do not use em-dashes (`—`). Use periods, commas, or colons instead.
 
 ## Project directory
