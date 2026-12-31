@@ -147,7 +147,7 @@ pub struct FightTrace {
     /// State before the first tick (0) and after every tick that changed it.
     pub vitals: Vec<Vitals>,
     pub events: Vec<FightEvent>,
-    /// Random state after the fight. A run settles the fight with it.
+    /// Random state after the fight.
     pub random: RandomState,
 }
 

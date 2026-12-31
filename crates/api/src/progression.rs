@@ -3,8 +3,7 @@
 //! This is the JSON form of [`oakentower_environment::progression::Progress`]. A
 //! program that owns its own multi-day loop keeps the `state` of every response and
 //! sends it back with the next `action`. The module is pure: it needs no catalog,
-//! draws no random numbers and schedules no shop, encounter or fight. The full run
-//! stays in [`crate::run`].
+//! draws no random numbers and schedules no shop, encounter or fight.
 //!
 //! The rules are those of `docs/internals/10_run.md`. The per-level HP table is
 //! [`crate::health`]; this module applies the same formulas to a moving state.

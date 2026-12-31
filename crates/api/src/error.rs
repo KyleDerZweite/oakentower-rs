@@ -2,7 +2,6 @@ use oakentower_build::{DecodeError, ExportError};
 use oakentower_catalog::CatalogError;
 use oakentower_environment::RunError;
 use oakentower_rewards::OpenError;
-use oakentower_run::StepError;
 use oakentower_shop::ShopError;
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -61,12 +60,6 @@ pub enum ErrorCode {
     Locked,
     /// Something else waits for the player first.
     PendingEffects,
-    /// Nothing waits that this action resolves.
-    NothingPending,
-    ShopClosed,
-    ShopOpen,
-    /// The shop state does not continue the shop of this run.
-    ShopMismatch,
     /// No slot has this kind.
     UnknownSlot,
     /// No item has this Type.
@@ -167,20 +160,6 @@ impl From<RunError> for ApiError {
             RunError::Locked => ErrorCode::Locked,
             RunError::PendingEffects => ErrorCode::PendingEffects,
             RunError::Merge(_) => ErrorCode::InvalidState,
-        };
-        Self::new(code, err.to_string())
-    }
-}
-
-impl From<StepError> for ApiError {
-    fn from(err: StepError) -> Self {
-        let code = match err {
-            StepError::Run(err) => return err.into(),
-            StepError::Shop(err) => return err.into(),
-            StepError::ShopClosed => ErrorCode::ShopClosed,
-            StepError::ShopOpen => ErrorCode::ShopOpen,
-            StepError::NoSuchOffer => ErrorCode::NoSuchOffer,
-            StepError::NothingPending => ErrorCode::NothingPending,
         };
         Self::new(code, err.to_string())
     }

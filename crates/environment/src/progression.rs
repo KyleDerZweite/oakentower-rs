@@ -6,9 +6,9 @@
 //! the same [`economy`] functions as a full [`RunState`](crate::RunState),
 //! so a custom loop and the run cannot drift apart on these rules.
 //!
-//! The type covers only the fixed economy. The full run additionally schedules
+//! The type covers only the fixed economy. A caller with a whole run also schedules
 //! encounters, perks, items, slots and the shop, and splits the new-day XP around
-//! them. That ordering stays in `oakentower-run`.
+//! them.
 
 use crate::economy::{self, FightRewards, NotEnoughGold, Training};
 

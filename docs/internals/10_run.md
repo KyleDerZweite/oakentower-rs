@@ -37,14 +37,6 @@ Items and products share one `next_id` counter. IDs are never reused.
 | Transformation (Morph Potion, Wild Slot) | The old ID is retired and the replacement gets the old `next_id`; `next_id` then advances by one. Star and slot stay. |
 | Merge chest or other product | Takes the next shared ID, so a merge can advance `next_id` while the item count falls. |
 
-`Run` in [`oakentower-run`](11_run_loop.md) adds the open shop, potion shop,
-frozen offers, type reads and Hoard flag. Its `apply` stages shop creation,
-rerolls and fight settlement on local clones and commits the run fields together
-with the state. Purchases commit the state first and remove the shop offer only
-afterwards. The same all-or-nothing guarantee therefore covers the whole run,
-including the run-only fields. See
-[`crates/run/tests/atomic.rs`](../../crates/run/tests/atomic.rs).
-
 ## What recordings confirm
 
 The recordings are from the version in [GAME_VERSION](../../GAME_VERSION). Tests
@@ -128,10 +120,10 @@ multi-day loop:
 - `apply_fight_rewards(FightRewards)` adds the rounded gold, max HP and Shock damage of a finished
   fight. It changes no win, loss, life, trophy or day.
 
-The XP action, the two training actions and `Run::settle` call these same `economy` functions, so the run
-and a custom loop share one copy of each rule. The full new-day order (encounters, perks, items, slots
-and the encounter XP) and the shop, potion shop, frozen offers, rereads and Hoard flag stay in
-[`oakentower-run`](11_run_loop.md). The JSON form is the
+The XP action and the two training actions call these same `economy` functions, so `RunState` and a
+custom loop share one copy of each rule. The full new-day order (encounters, perks, items, slots
+and the encounter XP) is in `RunState`. The shop, potion shop, frozen offers and Hoard flag belong to the
+caller. The JSON form is the
 [`progression` endpoint](12_api.md#progression) of the API.
 
 ### Stars without a merge
@@ -260,7 +252,7 @@ Chests, presents and discoveries put their offers into `RunState::pending`. The
 player takes one of them. Rare Find, Foreshadowing and Refreshments offer three
 entries of a pool, which takes 16 words per entry. Effects that need the shop
 wait there too, and the player cannot leave the shop before they are resolved.
-[`oakentower-run`](11_run_loop.md) resolves them together with the shop.
+The caller resolves them together with the shop.
 
 The Holy Water of the fountain cannot be refused. The shop opens only after the
 player took it.

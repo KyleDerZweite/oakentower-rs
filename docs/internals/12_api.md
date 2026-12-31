@@ -4,8 +4,8 @@
 access and no system randomness, and it builds for `wasm32-unknown-unknown`. The JavaScript bindings are
 in a crate of their own, [`oakentower-wasm`](14_wasm.md).
 
-Every module stands alone. It takes all it needs as input and returns a result. None of them needs a
-run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
+Every module stands alone. It takes all it needs as input and returns a result. None of them plays
+a whole run.
 
 | Module | Entry points |
 | --- | --- |
@@ -14,7 +14,6 @@ run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 | [`health`](#health) | `health::table`, `health::rules` |
 | [`progression`](#progression) | `progression::start`, `progression::apply` |
 | [`encounters`](#encounters) | `Encounters::options`, `Encounters::draw`, `Encounters::choose`, `Encounters::choose_blessing`, `Encounters::rules` |
-| [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
 | [`placement`](#placement) | `Placer::score`, `Placer::compare`, `Placer::finish`, `Placer::oak_score`, `Placer::oak_compare`, `Placer::oak_finish`, `Placer::rules` |
 | [`build_code`](#build-codes) | `BuildCode::decode`, `BuildCode::encode`, `BuildCode::rules` |
@@ -236,8 +235,7 @@ A flat reward is `{"type": "add", "level": 5, "amount": 2500}`. The rules are in
 `progression` is the economy of a run without the run loop: day, level, XP, max HP, gold, income,
 training spend and the totals a finished fight grants. A program that owns its own multi-day loop keeps
 the `state` of each response and sends it back with the next action. It needs no catalog and no
-randomness, and it schedules no shop, encounter, perk or item effect. The full run stays in
-[`run`](#run).
+randomness, and it schedules no shop, encounter, perk or item effect.
 
 - `start` returns the day 1 state: level 1, 0 XP, 55 gold, 45 income and 500 max HP.
 - `apply` takes that `state` and one `action`:
@@ -332,75 +330,6 @@ An item in `player.items` needs an `id` and `item`. Without `stats`, it has the 
 
 The rules are in [Run state and rules](10_run.md#encounters).
 
-## Run
-
-`start` begins a run, `legal_actions` lists what the player can do, and `apply` carries out one action.
-The saved state is complete. A run that is written to a file and loaded again goes on exactly like one
-that was never stored, with the same offers, draws and fractions.
-
-```rust
-use oakentower_api::{Catalog, call, run::Run, shop::Shop};
-use serde_json::{Value, json};
-
-let catalog = Catalog::load_default()?;
-let (run, shop) = (Run::new(&catalog)?, Shop::new(&catalog)?);
-let start = json!({"packs": ["dark", "moon"], "random": {"from": "seed", "seed": 7}});
-let step: Value = serde_json::from_str(&call(&start.to_string(), |r| run.start(r))?)?;
-
-let open = json!({"saved": step["saved"], "action": {"type": "open_shop"}});
-let step: Value = serde_json::from_str(&call(&open.to_string(), |r| run.apply(r))?)?;
-let legal = json!({"saved": step["saved"]}).to_string();
-let actions: Value = serde_json::from_str(&call(&legal, |r| run.legal_actions(r))?)?;
-assert!(actions["actions"].as_array().unwrap().contains(&json!({"type": "reroll"})));
-
-// The same shop in the shop module, and back.
-let open_shop: Value = serde_json::from_str(&call(&legal, |r| run.to_shop(r))?)?;
-let reroll = json!({"saved": open_shop["saved"], "action": {"type": "reroll"}});
-let rerolled: Value = serde_json::from_str(&call(&reroll.to_string(), |r| shop.apply(r))?)?;
-let back = json!({"saved": step["saved"], "shop": rerolled["saved"]});
-let back: Value = serde_json::from_str(&call(&back.to_string(), |r| run.return_shop(r))?)?;
-assert_eq!(back["saved"]["state"]["shop"], rerolled["saved"]["state"]["shop"]);
-assert_eq!(back["saved"]["random"], rerolled["saved"]["random"]);
-
-let leave = json!({"saved": back["saved"], "action": {"type": "leave_shop"}});
-let step: Value = serde_json::from_str(&call(&leave.to_string(), |r| run.apply(r))?)?;
-let settle = json!({
-    "saved": step["saved"],
-    "action": {"type": "settle_fight", "result": {"won": true, "gains": {"max_hp": 10}}},
-});
-let step: Value = serde_json::from_str(&call(&settle.to_string(), |r| run.apply(r))?)?;
-assert_eq!(step["saved"]["state"]["player"]["day"], 2);
-# Ok::<(), Box<dyn std::error::Error>>(())
-```
-
-- **State:** `phase`, `player` with the same fields as for [encounters](#encounters), `shop`,
-  `potion_shop`, `frozen` and a few flags. `player` can be changed between two actions.
-- **Fight:** `legal_actions` is empty during a fight. `settle_fight` takes `won`, the lasting `gains` of
-  the player's items by their ID, and the `random` state after the fight. Pass on `random` of the fight
-  result. Without it, for example for a made-up result, the run goes on with the state from before the
-  fight and draws the same words again.
-- **Tower:** `tower` returns `day`, `packs`, `random` and the player's [tower](#tower) as a
-  [fight](#fight) takes them. The items keep their IDs, so `gains` of a fight result name the same items. To
-  start the fight with `random`, add `"from": "state"`.
-- **Side events:** the list has every prize of the wheel and a fruit game with nothing hit. Put in the real
-  outcome.
-
-### Shop of a run
-
-`state.shop` of a run and `state.shop` of the shop module are the same type.
-
-| Entry point | Use |
-| --- | --- |
-| `to_shop` | The open shop of a run as a saved state of the shop module, with the same offers, prices and random words |
-| `from_shop` | A new run at a saved shop. `xp`, `income`, `max_hp`, `lives` and `trophies` come from the request, because a shop does not know them. The setup needs `gold` |
-| `return_shop` | The run goes on after rerolls and freezing in the shop module |
-
-Buy in the run, not in the shop module. Only the run knows merges, potions and what an item cost, so
-`return_shop` answers a shop with purchases or changed values with `shop_mismatch`. One case is not found:
-a potion that was free and taken before another reroll.
-
-The rules are in [Playing a whole run](11_run_loop.md).
-
 ## Tower
 
 `fight` and `placement` take the same tower. Only `max_hp` is required.
@@ -436,8 +365,7 @@ The setup has the `day`, the `player`, the `opponent` and the options `speed` (1
 `extra_copies` and `disabled_quirks`. The opponent is `{"type": "tower", "tower": {...}}` or `{"type": "oak"}`.
 
 - **`run`** simulates one fight and returns the winner, `ticks` (`fps` per second), `vitals`, `events`, per
-  tower and item the damage and lasting gains, and the `random` state after the last tick for
-  `settle_fight` of a [run](#run).
+  tower and item the damage and lasting gains, and the `random` state after the last tick.
 - **`batch`** repeats it for a [block](#batches) of at most 10,000 fights.
 - **`support`** simulates nothing. It lists what the result leaves out.
 

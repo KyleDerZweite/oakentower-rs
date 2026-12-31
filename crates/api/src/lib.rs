@@ -12,8 +12,7 @@
 //! - [`build_code`]: the tower in a code that players copy from the game, and the way back.
 //! - [`static_rules`]: all fixed numbers and the rules of every module in one value.
 //!
-//! [`run`] is the only module that plays a whole run. It uses the same [`player`] values as
-//! encounters and the same shop state as [`shop`].
+//! No module plays a whole run. A caller that needs one joins the modules in its own loop.
 //!
 //! Each entry point takes one request and returns one result. [`call`] runs it on JSON text.
 //! The types here are separate from those of the simulator crates, so changes inside a simulator
@@ -35,7 +34,6 @@ pub mod progression;
 mod random;
 mod request;
 mod rules;
-pub mod run;
 mod run_day;
 mod saved;
 pub mod shop;

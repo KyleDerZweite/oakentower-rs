@@ -8,7 +8,7 @@ pub use chances::{LuckyChance, OfferChance, RarityChance, ShopChances, ShopChanc
 pub use search::{PlanRequest, SearchRequest, SearchResult, ShopPlan};
 pub use state::{Bonus, Credits, Modifiers, Offer, OwnedItem, ShopSetup, ShopState, ShopStock};
 
-pub(crate) use state::{check_frozen, check_known_items, check_offers};
+use state::check_frozen;
 
 use crate::pools::run_pools;
 use crate::rules::{RuleInfo, assumed, confirmed};

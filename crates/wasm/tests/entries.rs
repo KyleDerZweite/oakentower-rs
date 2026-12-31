@@ -55,13 +55,6 @@ fn every_entry_point_is_known() {
         "encounters.draw",
         "encounters.choose",
         "encounters.choose_blessing",
-        "run.start",
-        "run.legal_actions",
-        "run.apply",
-        "run.tower",
-        "run.to_shop",
-        "run.from_shop",
-        "run.return_shop",
         "fight.run",
         "fight.batch",
         "fight.support",
@@ -100,5 +93,5 @@ fn errors_are_json() {
 fn static_rules_have_every_module() {
     let rules: Value = serde_json::from_str(&SIMULATOR.static_rules().unwrap()).unwrap();
     assert_eq!(rules["game_version"], game_version());
-    assert_eq!(rules["modules"].as_array().unwrap().len(), 8);
+    assert_eq!(rules["modules"].as_array().unwrap().len(), 7);
 }

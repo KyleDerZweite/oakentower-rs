@@ -14,9 +14,11 @@ A crate may depend on the layers above it, never on one below.
    a shop and an opened chest or present.
 4. `oakentower-environment`, `oakentower-search` and `oakentower-build`: the state of a
    run, the placement optimizer and the build codes.
-5. `oakentower-run`: steps a whole run through the crates above.
-6. `oakentower-api`: the stable [JSON contract](12_api.md) for websites and bots.
-7. `oakentower-wasm` and the [`oaken-rs` CLI](../../apps/cli): bindings and commands.
+5. `oakentower-api`: the stable [JSON contract](12_api.md) for websites and bots.
+6. `oakentower-wasm` and the [`oaken-rs` CLI](../../apps/cli): bindings and commands.
+
+No crate plays a whole run. The shop, fight, rewards and run state are separate, and a
+caller joins them.
 
 Library crates take the catalog as an argument. Only `oakentower-catalog` loads it from
 `GAME_VERSION` and `data/`. `oakentower-search` uses neither files nor threads, so it
