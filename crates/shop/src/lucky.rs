@@ -264,6 +264,7 @@ pub(crate) fn random_potion(
         50..80 => &pools.regular_potions,
         80..95 => match draws::single_word_below(rng, 2) {
             0 => &pools.lesser_potions,
+            _ if ctx.pools.essences.is_empty() => return Ok(ProductRef::potion("gold_vial")),
             _ => &ctx.pools.essences,
         },
         _ => &pools.major_potions,
