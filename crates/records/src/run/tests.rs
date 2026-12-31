@@ -506,12 +506,39 @@ fn rejects_other_formats_and_damaged_files() {
         Err(WireError::UnsupportedVersion { .. })
     ));
 
-    // The pre-release single-u16 header is reported as legacy, not semver mismatch.
-    let mut legacy = run.clone();
-    legacy[4..6].copy_from_slice(&1u16.to_le_bytes());
+    // A real pre-0.2 envelope uses the 12-byte header, flags zero and a length that
+    // matches the whole file. It is reported as legacy.
+    let legacy_payload = [0xFF, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00];
+    let mut legacy = Vec::new();
+    legacy.extend_from_slice(b"OTRR");
+    legacy.extend_from_slice(&1u16.to_le_bytes()); // old monotonic version
+    legacy.extend_from_slice(&0u16.to_le_bytes()); // flags
+    legacy.extend_from_slice(&(legacy_payload.len() as u32).to_le_bytes());
+    legacy.extend_from_slice(&legacy_payload);
+    legacy.extend_from_slice(&[0u8; 4]); // CRC placeholder, checked after the legacy gate
+    assert_eq!(legacy.len(), 12 + legacy_payload.len() + 4);
     assert!(matches!(
         decode::<RunRecord>(&legacy),
         Err(WireError::LegacyEnvelopeVersion { version: 1 })
+    ));
+
+    // A structured 1.0.0 file also starts with major 1, but uses the 16-byte header.
+    // It must be an unsupported newer format, not the legacy-layout error.
+    let mut future_v1 = Vec::new();
+    future_v1.extend_from_slice(b"OTRR");
+    future_v1.extend_from_slice(&1u16.to_le_bytes()); // major
+    future_v1.extend_from_slice(&0u16.to_le_bytes()); // minor
+    future_v1.extend_from_slice(&0u16.to_le_bytes()); // patch
+    future_v1.extend_from_slice(&0u16.to_le_bytes()); // flags
+    future_v1.extend_from_slice(&0u32.to_le_bytes()); // payload length
+    future_v1.extend_from_slice(&[0u8; 4]); // CRC placeholder
+    assert!(matches!(
+        decode::<RunRecord>(&future_v1),
+        Err(WireError::UnsupportedVersion { .. })
+    ));
+    assert!(!matches!(
+        decode::<RunRecord>(&future_v1),
+        Err(WireError::LegacyEnvelopeVersion { .. })
     ));
 
     for len in 0..run.len() {

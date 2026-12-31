@@ -212,13 +212,15 @@ impl WireError {
             Self::UnsupportedVersion { .. } | Self::UnsupportedFlags(_) => Some(
                 "This build and the recorder use different format versions. Update oaken-rs and the recorder to matching releases.",
             ),
+            Self::LegacyEnvelopeVersion { .. } => Some(
+                "This is the pre-0.2 single-u16 (version 1) envelope. Read it with an older oaken-rs build, or re-record it with the current format.",
+            ),
             Self::InvalidSectionTag(_)
             | Self::UnexpectedSection { .. }
             | Self::SectionLengthMismatch { .. }
             | Self::UnexpectedEof { .. }
             | Self::TrailingBytes { .. }
-            | Self::InvalidEnumTag { .. }
-            | Self::LegacyEnvelopeVersion { .. } => Some(
+            | Self::InvalidEnumTag { .. } => Some(
                 "The record layout does not match this build. Use a matching oaken-rs and recorder release, or record the file again with the current format.",
             ),
             Self::ChecksumMismatch { .. } => Some(
@@ -639,6 +641,28 @@ pub fn encode<R: Record>(record: &R) -> Result<Vec<u8>, WireError> {
     Ok(out.into_inner())
 }
 
+/// Whether `bytes` use the pre-0.2 12-byte envelope header.
+///
+/// That header is magic (4), version `u16` (=1), flags `u16` (=0), payload length
+/// `u32`, then payload and a trailing CRC32. The exact length relationship separates
+/// it from a structured `1.0.0` header, whose first version word is also `1` but whose
+/// payload length lives four bytes later.
+fn is_legacy_envelope(bytes: &[u8]) -> bool {
+    const LEGACY_HEADER_LEN: usize = 12;
+    if bytes.len() < LEGACY_HEADER_LEN + CHECKSUM_LEN {
+        return false;
+    }
+    // Legacy flags at offset 6 are always zero.
+    if u16::from_le_bytes([bytes[6], bytes[7]]) != 0 {
+        return false;
+    }
+    let payload_len = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
+    LEGACY_HEADER_LEN
+        .checked_add(payload_len)
+        .and_then(|total| total.checked_add(CHECKSUM_LEN))
+        .is_some_and(|total| total == bytes.len())
+}
+
 /// Decodes and verifies a binary envelope into a [`Record`].
 pub fn decode<R: Record>(bytes: &[u8]) -> Result<R, WireError> {
     let min_len = ENVELOPE_HEADER_LEN + CHECKSUM_LEN;
@@ -660,9 +684,11 @@ pub fn decode<R: Record>(bytes: &[u8]) -> Result<R, WireError> {
 
     let major = envelope.read_u16()?;
     // The pre-release envelope stored one monotonic u16, always 1, where the new
-    // header stores major.minor.patch. Only a pre-1.0 reader treats a first word of 1
-    // as that legacy header: a structured 1.x file uses the same word as its major.
-    if R::FORMAT_VERSION.major == 0 && major == LEGACY_ENVELOPE_VERSION {
+    // header stores major.minor.patch. A structured 1.x file also starts with 1 as its
+    // major, so the legacy layout is confirmed by its header length relationship, not
+    // by the version word alone.
+    if R::FORMAT_VERSION.major == 0 && major == LEGACY_ENVELOPE_VERSION && is_legacy_envelope(bytes)
+    {
         return Err(WireError::LegacyEnvelopeVersion { version: major });
     }
     let version = FormatVersion::new(major, envelope.read_u16()?, envelope.read_u16()?);

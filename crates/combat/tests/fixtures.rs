@@ -238,21 +238,63 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
             failure: None,
             known_difference: None,
         },
-        (None, Some(message)) => FixtureOutcome::failure(message),
-        (Some(marker), Some(_)) => {
+        (None, Some(mismatch)) => FixtureOutcome::failure(mismatch.message),
+        (Some(marker), Some(mismatch)) => {
+            // A marker covers known stat/HP/tick drift, not a wrong winner. A swapped
+            // or un-reproduced winner means the recording or simulation is broken in a
+            // way the marker must not hide, so fail loudly with the real divergence.
+            if !mismatch.winner_reproduced {
+                return FixtureOutcome::failure(format!(
+                    "  {name}: recorded winner is not reproduced by the simulator; a wrong winner is not covered by the known_difference marker.\n{}",
+                    mismatch.message
+                ));
+            }
             let issue = marker
                 .issue
                 .map(|number| format!(" (issue #{number})"))
                 .unwrap_or_default();
             FixtureOutcome {
                 failure: None,
-                known_difference: Some(format!("  {name}: {}{issue}", marker.reason)),
+                // Keep the actual divergence next to the marker reason so a marked
+                // fight that drifts further stays visible in the test output.
+                known_difference: Some(format!(
+                    "  {name}: {}{issue}\n{}",
+                    marker.reason,
+                    mismatch.message.trim_end()
+                )),
             }
         }
         (Some(marker), None) => FixtureOutcome::failure(format!(
             "  {name}: known_difference marker is stale, the fixture now reproduces; remove the marker ({})",
             marker.reason
         )),
+    }
+}
+
+/// A mismatch between a recording and the simulator, plus whether the winner agrees.
+struct ObservationMismatch {
+    /// Human-readable divergence. Also printed for fixtures carrying a marker.
+    message: String,
+    /// False when the recorded winner is not reproduced. A wrong winner is a hard
+    /// failure even for fixtures carrying a `known_difference` marker.
+    winner_reproduced: bool,
+}
+
+impl ObservationMismatch {
+    fn new(message: String, winner_reproduced: bool) -> Self {
+        Self {
+            message,
+            winner_reproduced,
+        }
+    }
+}
+
+/// Whether the recorded winner agrees with a simulated winner. A missing recorded
+/// winner imposes no constraint.
+fn winner_matches(recorded: Observed<OutcomeWinner>, actual: Observed<OutcomeWinner>) -> bool {
+    match recorded {
+        Observed::Unavailable => true,
+        Observed::Observed(wanted) => actual == Observed::Observed(wanted),
     }
 }
 
@@ -263,7 +305,7 @@ fn check_observation(
     name: &str,
     observation: &FightObservation,
     catalog: &TypedItemCatalog,
-) -> Option<String> {
+) -> Option<ObservationMismatch> {
     let mut record = observation_to_fight_record(observation, Some(catalog))
         .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
     if let Some(duration) = observation.duration_sec {
@@ -282,7 +324,10 @@ fn check_observation(
     let div = diff_outcome(&record.outcome, &output.outcome, 1e-6)?;
 
     if output.first_decision.is_none() {
-        return Some(format!("  {name}: {div}"));
+        return Some(ObservationMismatch::new(
+            format!("  {name}: {div}"),
+            winner_matches(record.outcome.winner, output.outcome.winner),
+        ));
     }
     let recorded = &record.outcome;
     let mut varies = false;
@@ -320,22 +365,31 @@ fn check_observation(
     }
 
     if !varies {
-        return Some(format!("  {name}: {div}"));
-    }
-    if matching == 0 {
-        return Some(format!(
-            "  {name}: recorded winner {:?} never seen in {REPLAY_LIMIT} seeds",
-            recorded.winner
+        return Some(ObservationMismatch::new(
+            format!("  {name}: {div}"),
+            winner_matches(record.outcome.winner, output.outcome.winner),
         ));
     }
-    Some(format!(
-        "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {REPLAY_LIMIT} seeds",
-        recorded.player_hp,
-        recorded.opponent_hp,
-        player.min,
-        player.max,
-        opponent.min,
-        opponent.max,
+    if matching == 0 {
+        return Some(ObservationMismatch::new(
+            format!(
+                "  {name}: recorded winner {:?} never seen in {REPLAY_LIMIT} seeds",
+                recorded.winner
+            ),
+            false,
+        ));
+    }
+    Some(ObservationMismatch::new(
+        format!(
+            "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {REPLAY_LIMIT} seeds",
+            recorded.player_hp,
+            recorded.opponent_hp,
+            player.min,
+            player.max,
+            opponent.min,
+            opponent.max,
+        ),
+        true,
     ))
 }
 
@@ -349,7 +403,7 @@ fn fixture_check_rejects_unreachable_results() {
         fight.opponent.end_hp = end_hp;
         let item = fight.player.slots[0].item.as_mut().unwrap();
         item.crit_percent = Some(crit_percent);
-        check_observation("fight", &fight, &catalog)
+        check_observation("fight", &fight, &catalog).map(|mismatch| mismatch.message)
     };
     let player = ObservationWinner::Player;
 
