@@ -16,6 +16,10 @@ use oakentower_records::{
 };
 use serde_json::json;
 
+/// Seeds for a fight with a `known_difference` marker. It never reproduces, so it would always use
+/// up [`REPLAY_LIMIT`]. The accuracy totals still try every seed.
+const KNOWN_DIFFERENCE_LIMIT: u32 = 500;
+
 const CURRENT_GAME_VERSION: &str = include_str!("../../../GAME_VERSION");
 
 fn current_game_version() -> &'static str {
@@ -232,7 +236,11 @@ fn check_fixture(path: &Path, catalog: &TypedItemCatalog, current_version: &str)
             parsed.meta.game_version, current_version
         ));
     }
-    let mismatch = check_observation(name, &parsed, catalog);
+    let limit = match parsed.known_difference {
+        Some(_) => KNOWN_DIFFERENCE_LIMIT,
+        None => REPLAY_LIMIT,
+    };
+    let mismatch = check_observation(name, &parsed, catalog, limit);
     match (parsed.known_difference, mismatch) {
         (None, None) => FixtureOutcome {
             failure: None,
@@ -305,6 +313,7 @@ fn check_observation(
     name: &str,
     observation: &FightObservation,
     catalog: &TypedItemCatalog,
+    limit: u32,
 ) -> Option<ObservationMismatch> {
     let mut record = observation_to_fight_record(observation, Some(catalog))
         .unwrap_or_else(|e| panic!("{name}: failed to convert/validate FightRecord: {e}"));
@@ -335,7 +344,7 @@ fn check_observation(
     let mut matching = 0;
     let (mut player, mut opponent) = (HpRange::EMPTY, HpRange::EMPTY);
     let (mut player_shield, mut opponent_shield) = (HpRange::EMPTY, HpRange::EMPTY);
-    for seed in 0..REPLAY_LIMIT {
+    for seed in 0..limit {
         let outcome = seeded_outcome(&mut record.initial, catalog, sim_config, seed)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         varies |= outcome.winner != output.outcome.winner
@@ -373,7 +382,7 @@ fn check_observation(
     if matching == 0 {
         return Some(ObservationMismatch::new(
             format!(
-                "  {name}: recorded winner {:?} never seen in {REPLAY_LIMIT} seeds",
+                "  {name}: recorded winner {:?} never seen in {limit} seeds",
                 recorded.winner
             ),
             false,
@@ -381,7 +390,7 @@ fn check_observation(
     }
     Some(ObservationMismatch::new(
         format!(
-            "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {REPLAY_LIMIT} seeds",
+            "  {name}: recorded HP ({:?}, {:?}) outside the simulated range ([{}..={}], [{}..={}]) of {matching} matching winners in {limit} seeds",
             recorded.player_hp,
             recorded.opponent_hp,
             player.min,
@@ -403,7 +412,7 @@ fn fixture_check_rejects_unreachable_results() {
         fight.opponent.end_hp = end_hp;
         let item = fight.player.slots[0].item.as_mut().unwrap();
         item.crit_percent = Some(crit_percent);
-        check_observation("fight", &fight, &catalog).map(|mismatch| mismatch.message)
+        check_observation("fight", &fight, &catalog, REPLAY_LIMIT).map(|mismatch| mismatch.message)
     };
     let player = ObservationWinner::Player;
 
@@ -431,7 +440,8 @@ fn public_fixtures_match_recorded_outcomes() {
         .map(|e| e.expect("fixture entry").path())
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
         .collect();
-    paths.sort();
+    // High numbers first: one of them takes 15 s, and no core should wait for it at the end.
+    paths.sort_by(|a, b| b.cmp(a));
 
     // Recorded fights are independent, so every core takes the next unchecked one.
     let next = AtomicUsize::new(0);

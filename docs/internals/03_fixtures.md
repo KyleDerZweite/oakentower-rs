@@ -13,6 +13,8 @@ Formal JSON Schema: [`data/schema/fixture.schema.json`](../../data/schema/fixtur
 
 PvP fixtures live in [`data/fixtures/combat/`](../../data/fixtures/combat/).
 Oak fixtures live in [`data/fixtures/oak/`](../../data/fixtures/oak/).
+The PvP directory holds a part of the recorded fights. The
+[fixture README](../../data/fixtures/README.md#coverage-set) lists the rules.
 Both sets are pinned to [`GAME_VERSION`](../../GAME_VERSION) alongside the rest of the game
 data snapshot. [`scripts/validate.py`](../../scripts/validate.py) and
 [`crates/combat/tests/fixtures.rs`](../../crates/combat/tests/fixtures.rs)
@@ -47,7 +49,8 @@ top-level `known_difference` object:
 `reason` is required and `issue` is an optional public issue number. The fixture
 gate then expects the mismatch: a marked fixture that still differs passes, and a
 marked fixture that now reproduces fails with a stale-marker message so the marker
-gets removed. Unmarked fixtures must reproduce. Marked fixtures still take part in
+gets removed. The test tries only 500 seeds for a marked fixture. The accuracy totals try
+all 10,000 and also show a match that comes later. Unmarked fixtures must reproduce. Marked fixtures still take part in
 the [accuracy totals](#accuracy-across-recordings).
 
 ## Accuracy across recordings
@@ -110,9 +113,10 @@ Consumers can read the file from the same commit they use for the simulator and 
 Rebuild it after changing fixtures, combat rules or catalog data. The
 [fixture README](../../data/fixtures/README.md#accuracy-totals) has the command.
 
-CI does not replay the fights again, because this takes over half an hour of CPU time.
+CI does not rebuild these totals, because replaying every fight with the seed search is a
+long CPU run.
 [`scripts/validate.py`](../../scripts/validate.py) only checks that the file has the current
-game version and counts every fixture. It cannot tell whether a simulator change made the
+game version and counts at least as many fights as there are fixtures. It cannot tell whether a simulator change made the
 totals outdated.
 
 A decrease in accuracy alone is no reason to reject a change. These counts describe

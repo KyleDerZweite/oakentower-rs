@@ -24,6 +24,8 @@ from binary `.otfr` captures or JSON fixtures using the `oaken-rs` CLI.
 Public PvP and Oak fixtures live under [`data/fixtures/`](data/fixtures/) with their
 JSON Schema at [`data/schema/fixture.schema.json`](data/schema/fixture.schema.json),
 verified by [`crates/combat/tests/fixtures.rs`](crates/combat/tests/fixtures.rs).
+The [fixture README](data/fixtures/README.md#coverage-set) describes which recorded
+fights are included.
 Raw binary `.otfr` captures are used for internal validation and are not
 published in this repository.
 
