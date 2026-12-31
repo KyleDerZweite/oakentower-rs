@@ -11,9 +11,9 @@ continues exactly like the original.
 
 ## Atomic actions and item IDs
 
-One player action is one transaction. `RunState::apply` clones the state and the
-random stream before it checks the phase, and every later step works on those
-clones. The clones are copied back only after the whole action succeeds.
+One player action is one transaction. `RunState::apply` first makes every check that
+needs no change. It then clones the state and the random stream, and every later step
+works on those clones. The clones are copied back only after the whole action succeeds.
 `RunState::buy` and `RunState::take_offer` use the same staging through
 `in_shop`, and encounter options validate costs and targets with
 `Context::check` before any effect runs.

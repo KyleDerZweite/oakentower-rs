@@ -277,7 +277,7 @@ pub fn effect_of(product: &ProductRef, candies: u32) -> Option<Use> {
 }
 
 /// Items that a potion does nothing for until they have this many stars.
-fn needs_stars(potion: &str, slug: &str) -> u8 {
+pub(crate) fn needs_stars(potion: &str, slug: &str) -> u8 {
     match (potion, slug) {
         ("blood_flask", "shardfang") | ("shock_vial" | "shock_potion", "skybolt") => 2,
         ("phantom_brew", "elvish_orb") => 3,
@@ -288,25 +288,15 @@ fn needs_stars(potion: &str, slug: &str) -> u8 {
 impl<R: Random> Context<'_, R> {
     /// Uses up a potion or candy.
     pub fn use_product(&mut self, id: u64, target: Target) -> Result<(), RunError> {
-        let owned = self.state.products.iter().position(|owned| owned.id == id);
-        let index = owned.ok_or(RunError::UnknownItem(id))?;
-        let product = self.state.products[index].product.clone();
-        let effect = effect_of(&product, self.state.candies_used).ok_or(RunError::NotUsable)?;
-
+        let (index, effect) = self.state.usable(id, target)?;
         let item = match target {
             Target::Item(item) => Some(item),
             Target::None | Target::Slot(_) => None,
         };
-        if let Some(item) = item {
-            let item = self.state.owned(item)?;
-            if item.state.star < needs_stars(&product.id, &item.state.slug) {
-                return Err(RunError::InvalidTarget);
-            }
-        }
         self.apply_use(&effect, item, target)?;
 
-        self.state.products.remove(index);
-        if product.kind == ProductKind::Candy {
+        let used = self.state.products.remove(index);
+        if used.product.kind == ProductKind::Candy {
             self.state.candies_used += 1;
         }
         self.after_use(item)
@@ -337,7 +327,8 @@ impl<R: Random> Context<'_, R> {
             }
             Use::Ink => {
                 if let Target::Slot(slot) = target {
-                    return self.clear_slot(slot);
+                    self.clear_slot(slot);
+                    return Ok(());
                 }
             }
             _ => {}
@@ -346,24 +337,11 @@ impl<R: Random> Context<'_, R> {
         let id = item.ok_or(RunError::TargetNeeded)?;
         let owned = self.state.owned_mut(id)?;
         match effect {
-            Use::Item(stats) => {
-                if stats.charges > 0.0 && owned.state.stats.charges.is_none() {
-                    return Err(RunError::InvalidTarget);
-                }
-                items::change(owned, stats);
-            }
-            Use::Faster(seconds) => {
-                if owned.state.stats.cooldown <= 1.0 {
-                    return Err(RunError::InvalidTarget);
-                }
-                owned.state.stats.cooldown -= seconds;
-            }
+            Use::Item(stats) => items::change(owned, stats),
+            Use::Faster(seconds) => owned.state.stats.cooldown -= seconds,
             // An Essence is used up even if it adds nothing.
             Use::AddType(name) => owned.add_type(name, items::ESSENCE_TYPE_LIMIT, self.rules),
-            Use::Star(star) => {
-                if owned.state.star != *star {
-                    return Err(RunError::InvalidTarget);
-                }
+            Use::Star(_) => {
                 // A merge that follows gives no chest.
                 let chests = std::mem::replace(&mut self.merge_chests, false);
                 self.add_star(id)?;
@@ -397,15 +375,9 @@ impl<R: Random> Context<'_, R> {
     }
 
     /// Removes the bonus of an empty slot. The slot is the next one to get a new bonus.
-    fn clear_slot(&mut self, slot: u8) -> Result<(), RunError> {
-        let index = usize::from(slot);
-        let kind = self.state.slots.get(index).ok_or(RunError::NoSuchSlot)?;
-        if *kind == SlotKind::Normal || self.state.on_slot(index).is_some() {
-            return Err(RunError::InvalidTarget);
-        }
+    fn clear_slot(&mut self, slot: u8) {
         self.state.set_slot(slot, SlotKind::Normal);
         self.state.free_slots.push(slot);
-        Ok(())
     }
 
     /// Lets the owned items react to a used potion or candy.

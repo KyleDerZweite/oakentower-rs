@@ -252,7 +252,7 @@ impl Player {
             candies_used: self.candies_used,
             packs: self.packs.clone(),
             duos: self.duos,
-            pools,
+            pools: pools.into(),
             perk: self.perk.clone(),
             endless: self.endless,
             shady_dealer: self.shady_dealer,

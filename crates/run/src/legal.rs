@@ -3,7 +3,6 @@
 use oakentower_combat::effects::is_directional;
 use oakentower_environment::{Action, Pending, Phase, Target, WheelPrize, potions};
 use oakentower_model::{ProductKind, SLOT_COUNT};
-use oakentower_rng::Well512;
 
 use crate::run::{GameRules, Run, RunAction};
 
@@ -16,12 +15,7 @@ impl Run {
         let RunAction::Player(action) = action else {
             return true;
         };
-        // A trial on a copy. Which actions are possible never depends on the random stream.
-        let mut stream = Well512::seeded(0);
-        let mut trial = self.state.clone();
-        trial
-            .apply(*action, &rules.environment, &mut stream)
-            .is_ok()
+        self.state.allows(*action, &rules.environment)
     }
 
     /// All legal actions that change something.

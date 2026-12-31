@@ -71,9 +71,8 @@ impl<R: Random> Context<'_, R> {
         limes: u16,
         bombs: u16,
     ) -> Result<(), RunError> {
-        let pending = &mut self.state.pending;
-        let index = pending.iter().position(|p| *p == Pending::FruitGame);
-        pending.remove(index.ok_or(RunError::NoSuchOption)?);
+        let index = self.state.fruit_game()?;
+        self.state.pending.remove(index);
         self.state.gold += i64::from(lemons) * LEMON_GOLD + i64::from(limes) * LIME_GOLD;
         let affordable = self.state.gold.max(0) / BOMB_COST;
         self.state.gold -= i64::from(bombs).min(affordable) * BOMB_COST;
@@ -129,11 +128,8 @@ impl<R: Random> Context<'_, R> {
     }
 
     pub fn leave_wheel(&mut self) -> Result<(), RunError> {
-        let pending = &mut self.state.pending;
-        let index = pending
-            .iter()
-            .position(|p| matches!(p, Pending::PrizeWheel { .. }));
-        pending.remove(index.ok_or(RunError::NoSuchOption)?);
+        let index = self.state.wheel()?;
+        self.state.pending.remove(index);
         Ok(())
     }
 }

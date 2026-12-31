@@ -11,10 +11,10 @@ use oakentower_rng::{Random, draws::shuffle};
 use crate::effects::{Context, Pending};
 use crate::items::OwnedItem;
 use crate::side_events::WheelPrize;
-use crate::{Rules, economy};
+use crate::{Rules, Shared, economy};
 
 /// Slots on a tower.
-const SLOTS: usize = oakentower_model::SLOT_COUNT as usize;
+pub(crate) const SLOTS: usize = oakentower_model::SLOT_COUNT as usize;
 
 /// Everything that is decided before a run starts.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -240,8 +240,9 @@ pub struct RunState {
 
     pub packs: Vec<String>,
     pub duos: bool,
-    /// Items that shops, chests and random draws can give.
-    pub pools: RunPools,
+    /// Items that shops, chests and random draws can give. They hold far more data than the rest of
+    /// the state and hardly ever change.
+    pub pools: Shared<RunPools>,
     pub perk: Option<String>,
     pub endless: bool,
     pub shady_dealer: bool,
@@ -296,7 +297,7 @@ impl RunState {
             candies_used: 0,
             packs: setup.packs,
             duos: setup.duos,
-            pools,
+            pools: pools.into(),
             perk: setup.perk,
             endless: setup.endless,
             shady_dealer: setup.shady_dealer,
@@ -322,8 +323,8 @@ impl RunState {
 
     /// Carries out one action as one transaction.
     ///
-    /// The state and `rng` are cloned up front, and the clones are committed
-    /// only when the whole action succeeds. After an error, neither the state
+    /// After the checks that need no change, the state and `rng` are cloned, and the
+    /// clones are committed only when the whole action succeeds. After an error, neither the state
     /// (including `next_id` and `pending`) nor `rng` has changed, even when the
     /// failure happens after a draw or an allocation.
     pub fn apply(
@@ -332,9 +333,9 @@ impl RunState {
         rules: &Rules,
         rng: &mut (impl Random + Clone),
     ) -> Result<(), RunError> {
+        self.check(action, rules)?;
         let mut next = self.clone();
         let mut stream = rng.clone();
-        next.check_phase(&action)?;
         match action {
             Action::SellProduct { product } => next.sell_product(product, rules)?,
             Action::Place { item, slot } => next.place(item, slot)?,
@@ -342,20 +343,8 @@ impl RunState {
             Action::Turn {
                 item,
                 quarter_turns,
-            } => {
-                let turns = next.has_rule(RunRule::TurnItems);
-                let item = next.owned_mut(item)?;
-                if !turns {
-                    return Err(RunError::Locked);
-                }
-                item.state.quarter_turns = quarter_turns % 4;
-            }
-            Action::LeaveShop => {
-                if !next.pending.is_empty() {
-                    return Err(RunError::PendingEffects);
-                }
-                next.phase = Phase::Fight;
-            }
+            } => next.owned_mut(item)?.state.quarter_turns = quarter_turns % 4,
+            Action::LeaveShop => next.phase = Phase::Fight,
             Action::BuyXp
             | Action::BuyLevel
             | Action::Use { .. }
@@ -382,7 +371,7 @@ impl RunState {
         Ok(())
     }
 
-    fn check_phase(&self, action: &Action) -> Result<(), RunError> {
+    pub(crate) fn check_phase(&self, action: &Action) -> Result<(), RunError> {
         let allowed = match action {
             Action::BuyXp | Action::BuyLevel | Action::LeaveShop => self.phase == Phase::Shop,
             Action::ChooseOption { .. } => matches!(self.phase, Phase::Encounter { .. }),
@@ -408,28 +397,15 @@ impl RunState {
     }
 
     fn sell_product(&mut self, id: u64, rules: &Rules) -> Result<(), RunError> {
-        let product = self.take_product(id).map_err(|err| match err {
-            RunError::NotUsable => RunError::NotSellable,
-            err => err,
-        })?;
-        let price = match product.kind {
-            ProductKind::Chest => rules.chests.get(&product.id).and_then(|c| c.sell_price),
-            _ => rules.presents.get(&product.id).map(|p| p.sell_price),
-        };
-        self.gold += price.ok_or(RunError::NotSellable)? as i64;
+        let (index, price) = self.product_sale(id, rules)?;
+        self.products.remove(index);
+        self.gold += price;
         Ok(())
     }
 
     fn place(&mut self, id: u64, slot: u8) -> Result<(), RunError> {
         let slot = usize::from(slot);
-        if slot >= SLOTS {
-            return Err(RunError::NoSuchSlot);
-        }
-        let item = self.owned(id)?;
-        if item.locked {
-            return Err(RunError::Locked);
-        }
-        let from = item.state.slot;
+        let from = self.owned(id)?.state.slot;
         if let Some(old) = self.on_slot_mut(slot) {
             old.state.slot = from;
         }
@@ -439,8 +415,7 @@ impl RunState {
 
     /// Takes a chest or present away.
     pub(crate) fn take_product(&mut self, id: u64) -> Result<ProductRef, RunError> {
-        let index = self.products.iter().position(|owned| owned.id == id);
-        let index = index.ok_or(RunError::UnknownItem(id))?;
+        let index = self.product_index(id)?;
         match self.products[index].product.kind {
             ProductKind::Chest | ProductKind::Present => Ok(self.products.remove(index).product),
             _ => Err(RunError::NotUsable),
