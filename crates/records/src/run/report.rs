@@ -13,7 +13,7 @@ use crate::fight::FightRecord;
 use crate::observed::Observed;
 use crate::run::record::{
     FightReference, InventoryItem, ItemChange, ProgressSnapshot, RunAction, RunDay, RunItem,
-    RunRecord, RunState, RunStep, ShopSnapshot,
+    RunItemKind, RunRecord, RunState, RunStep, ShopSnapshot,
 };
 use crate::wire::read_from_path;
 
@@ -256,7 +256,7 @@ fn check_transitions(day: &RunDay, notes: &mut Vec<TransitionNote>) {
         if matches!(step.action, RunAction::Gap { .. }) {
             owned = OwnedItems(None);
         } else {
-            check_counters(before, step, &mut note);
+            check_counters(day, step_idx, before, &mut note);
             owned.apply(step, &mut note);
         }
         before = &step.after;
@@ -268,6 +268,7 @@ fn check_transitions(day: &RunDay, notes: &mut Vec<TransitionNote>) {
 enum Expected {
     Exactly(f64),
     AtLeast(f64),
+    OneOf(&'static [f64]),
     Anything,
 }
 
@@ -339,14 +340,71 @@ fn expected_changes(action: &RunAction) -> ExpectedChanges {
     }
 }
 
-fn check_counters(before: &ProgressSnapshot, step: &RunStep, note: &mut impl FnMut(&str, String)) {
+// An immediate merge can hide the acquired copy. The next step then gives the
+// tier that triggered the acquisition bonus, with the same settled counters.
+fn acquisition_xp(item: &RunItem, next: Option<&RunStep>) -> Expected {
+    if item.kind != RunItemKind::Item || item.slug != "moon_knife" {
+        return Expected::Exactly(0.0);
+    }
+    let tier = item.tier.into_option().or_else(|| {
+        let next = next?;
+        let RunAction::Merge { result, .. } = &next.action else {
+            return None;
+        };
+        if result.kind != item.kind || result.slug != item.slug || next.decision.is_observed() {
+            return None;
+        }
+        result.tier.into_option()
+    });
+    match tier {
+        Some(1) => Expected::Exactly(16.0),
+        Some(2) => Expected::Exactly(24.0),
+        Some(3) => Expected::Exactly(32.0),
+        // A three-star copy grants a level instead of a fixed XP bonus.
+        Some(4) => Expected::Exactly(0.0),
+        _ => Expected::OneOf(&[0.0, 16.0, 24.0, 32.0]),
+    }
+}
+
+// Older recordings can put the first automatic merge and the daily payout
+// in the same step. Only recognize the payout when the income matches.
+fn opening_payout(day: &RunDay, index: usize, step: &RunStep) -> bool {
+    if day.day <= 1 || index != 0 || step.decision.is_observed() {
+        return false;
+    }
+    let start = &day.start.progress;
+    let (Observed::Observed(gold), Observed::Observed(income), Observed::Observed(after)) =
+        (start.gold, start.income, step.after.gold)
+    else {
+        return false;
+    };
+    income > 0.0 && floats_match(after - gold, income, COUNTER_TOL)
+}
+
+fn check_counters(
+    day: &RunDay,
+    index: usize,
+    before: &ProgressSnapshot,
+    note: &mut impl FnMut(&str, String),
+) {
+    let step = &day.steps[index];
     let after = &step.after;
     let expected = expected_changes(&step.action);
     let same_level = before.level.is_observed() && before.level == after.level;
-    let xp = if same_level {
-        expected.xp
-    } else {
-        Expected::Anything
+    let xp = match &step.action {
+        _ if !same_level => Expected::Anything,
+        RunAction::Buy { item, .. } => {
+            let next = day
+                .steps
+                .get(index + 1)
+                .filter(|next| next.after.xp == after.xp && next.after.level == after.level);
+            acquisition_xp(item, next)
+        }
+        RunAction::Merge { .. } if opening_payout(day, index, step) => {
+            // Daily XP plus the previous fight's loss or win bonus.
+            Expected::OneOf(&[0.0, 8.0, 12.0])
+        }
+        _ => expected.xp,
     };
     for (field, before, after, expected) in [
         ("gold", before.gold, after.gold, expected.gold),
@@ -371,6 +429,13 @@ fn check_counters(before: &ProgressSnapshot, step: &RunStep, note: &mut impl FnM
         let wanted = match expected {
             Expected::Exactly(amount) if !floats_match(amount, change, COUNTER_TOL) => {
                 format!("a change of {amount}")
+            }
+            Expected::OneOf(amounts)
+                if !amounts
+                    .iter()
+                    .any(|&v| floats_match(v, change, COUNTER_TOL)) =>
+            {
+                format!("one of the changes {amounts:?}")
             }
             Expected::AtLeast(amount) if change < amount - COUNTER_TOL => {
                 format!("a change of at least {amount}")

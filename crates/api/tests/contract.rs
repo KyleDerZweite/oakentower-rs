@@ -109,17 +109,27 @@ fn action_errors_have_stable_codes() {
     for (action, code) in cases {
         assert_eq!(apply(saved, action.clone()), Err(code), "{action}");
     }
+}
 
-    // The owned items shop needs an owned item.
+#[test]
+fn lucky_rerolls_without_owned_items_still_fill_the_shop() {
+    let step = start(&shop_request()).unwrap();
     let mut lucky = step["saved"].clone();
     lucky["state"]["setup"]["gold"] = Value::Null;
     lucky["state"]["setup"]["credits"]["lucky"] = json!(1);
-    let failed = (0..500).any(|seed| {
+    let reached = (0..500).any(|seed| {
         let mut saved = lucky.clone();
         saved["random"]["words"][0] = json!(seed);
-        apply(&saved, json!({"type": "reroll"})) == Err(EmptyPool)
+        let next = apply(&saved, json!({"type": "reroll"})).unwrap();
+        if next["event"]["lucky_shop"]["id"] != "roll2" {
+            return false;
+        }
+        let state = &next["saved"]["state"];
+        assert_eq!(state["shop"]["offers"].as_array().unwrap().len(), 7);
+        assert_eq!(state["setup"]["credits"]["lucky"], 0);
+        true
     });
-    assert!(failed);
+    assert!(reached);
 }
 
 #[test]

@@ -1352,6 +1352,96 @@ fn transitions_compare_counters_with_the_action() {
 }
 
 #[test]
+fn acquisition_xp_checks_the_item_and_immediate_merge() {
+    let start = RunState {
+        progress: progress(40.0, 5, 1),
+        ..RunState::default()
+    };
+    let fields = |slug, tier, gain, merge| {
+        let after = ProgressSnapshot {
+            xp: seen(4.0 + gain),
+            ..progress(10.0, 5, 1)
+        };
+        let mut bought = item(slug, 1);
+        bought.tier = tier;
+        let mut steps = vec![RunStep {
+            after: after.clone(),
+            ..RunStep::new(RunAction::Buy {
+                item: bought,
+                price: seen(30.0),
+                offer: Observed::Unavailable,
+                to: Observed::Unavailable,
+            })
+        }];
+        if merge {
+            let mut result = item("moon_knife", 2);
+            result.tier = seen(2);
+            steps.push(RunStep {
+                after,
+                ..RunStep::new(RunAction::Merge {
+                    sources: Observed::Unavailable,
+                    result,
+                    to: Observed::Unavailable,
+                })
+            });
+        }
+        transition_fields(&start, steps)
+    };
+    for (tier, gain) in [(1, 16.0), (2, 24.0), (3, 32.0)] {
+        assert_eq!(fields("moon_knife", seen(tier), gain, false), []);
+    }
+    assert_eq!(fields("moon_knife", Observed::Unavailable, 24.0, true), []);
+    let note = [(0, "xp".to_owned())];
+    assert_eq!(
+        fields("moon_knife", Observed::Unavailable, 17.0, true),
+        note
+    );
+    assert_eq!(fields("moon_knife", Observed::Unavailable, 16.0, false), []);
+    assert_eq!(
+        fields("moon_knife", Observed::Unavailable, 17.0, false),
+        note
+    );
+    assert_eq!(fields("moon_knife", seen(4), 16.0, false), note);
+    assert_eq!(fields("moon_knife", seen(1), 23.0, false), note);
+    assert_eq!(fields("iron_sword", seen(1), 16.0, false), note);
+}
+
+#[test]
+fn daily_income_can_settle_with_an_automatic_merge() {
+    let notes = |day, gold, gain, decision| {
+        let mut record = complete_run();
+        record.days = vec![RunDay {
+            day,
+            start: RunState {
+                progress: progress(10.0, 5, 1),
+                ..RunState::default()
+            },
+            steps: vec![RunStep {
+                after: ProgressSnapshot {
+                    xp: seen(4.0 + gain),
+                    ..progress(gold, 5, 1)
+                },
+                decision,
+                ..RunStep::new(RunAction::Merge {
+                    sources: Observed::Unavailable,
+                    result: item("iron_sword", 4),
+                    to: Observed::Unavailable,
+                })
+            }],
+            ..RunDay::default()
+        }];
+        analyze_run_completeness(&record).transitions.len()
+    };
+    for gain in [0.0, 8.0, 12.0] {
+        assert_eq!(notes(2, 15.0, gain, Observed::Unavailable), 0);
+    }
+    assert_eq!(notes(1, 15.0, 8.0, Observed::Unavailable), 1);
+    assert_eq!(notes(2, 14.0, 8.0, Observed::Unavailable), 1);
+    assert_eq!(notes(2, 15.0, 9.0, Observed::Unavailable), 1);
+    assert_eq!(notes(2, 15.0, 8.0, seen(sample_decision())), 1);
+}
+
+#[test]
 fn transitions_track_owned_items() {
     let start = RunState {
         board: seen(sample_board(100.0, 11, "iron_sword")),

@@ -5,6 +5,7 @@ describes the game for the version in [GAME_VERSION](../../GAME_VERSION) and say
 which recordings confirm it. How the simulator implements a rule belongs in
 [docs/internals](../../docs/README.md#internals).
 
+- [Lucky Shop with no owned items](lucky-shop.md)
 - [Max HP](max-hp.md)
 - [Number comparisons](number-comparisons.md)
 - [Ranked rating](ranked-rating.md)
