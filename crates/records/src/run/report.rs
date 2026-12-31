@@ -381,6 +381,15 @@ fn opening_payout(day: &RunDay, index: usize, step: &RunStep) -> bool {
     income > 0.0 && floats_match(after - gold, income, COUNTER_TOL)
 }
 
+/// XP of a new day: 8 after a loss, 12 after a win, and 16 more with the daily XP
+/// of an encounter.
+const DAILY_XP: [f64; 4] = [8.0, 12.0, 24.0, 28.0];
+
+/// Whether the recorder marked this step as the payout of a new day.
+fn is_day_start(action: &RunAction) -> bool {
+    matches!(action, RunAction::Effect { source: Observed::Observed(source) } if source == "day_start")
+}
+
 fn check_counters(
     day: &RunDay,
     index: usize,
@@ -401,13 +410,19 @@ fn check_counters(
             acquisition_xp(item, next)
         }
         RunAction::Merge { .. } if opening_payout(day, index, step) => {
-            // Daily XP plus the previous fight's loss or win bonus.
-            Expected::OneOf(&[0.0, 8.0, 12.0])
+            // The XP can also settle in another step.
+            Expected::OneOf(&[0.0, 8.0, 12.0, 24.0, 28.0])
         }
+        action if is_day_start(action) => Expected::OneOf(&DAILY_XP),
         _ => expected.xp,
     };
+    let gold = if is_day_start(&step.action) {
+        Expected::amount(day.start.progress.income, 1.0)
+    } else {
+        expected.gold
+    };
     for (field, before, after, expected) in [
-        ("gold", before.gold, after.gold, expected.gold),
+        ("gold", before.gold, after.gold, gold),
         ("xp", before.xp, after.xp, xp),
         (
             "trophies",
@@ -435,7 +450,8 @@ fn check_counters(
                     .iter()
                     .any(|&v| floats_match(v, change, COUNTER_TOL)) =>
             {
-                format!("one of the changes {amounts:?}")
+                let amounts: Vec<String> = amounts.iter().map(f64::to_string).collect();
+                format!("a change of one of {}", amounts.join(", "))
             }
             Expected::AtLeast(amount) if change < amount - COUNTER_TOL => {
                 format!("a change of at least {amount}")

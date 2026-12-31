@@ -254,10 +254,13 @@ not errors, because an item can have an effect that was recorded with another ac
 - gold, XP, trophies or lives that change differently than the action states, e.g. a
   purchase for 4 gold after which 3 gold are gone. XP is only compared while the
   level stays the same. A Moon Knife purchase can grant 16, 24 or 32 XP.
+  If its star level is unknown, 0 XP is accepted too.
   If a merge hides the purchased copy, the report checks the next automatic
   merge of the same item when both steps show the same level and XP.
   On later days, the first automatic merge can include the daily payout.
-  The report accepts 8 or 12 XP when the gold gain matches the recorded income.
+  A new day grants 8 XP after a loss or 12 after a win, and 16 more with the daily
+  XP of an encounter. A `day_start` effect must match one of these amounts and the
+  recorded income. A merge that hides the payout can also show no XP gain.
 - an action on an item that the player did not own. This needs a day that starts with
   a known board and inventory.
 
