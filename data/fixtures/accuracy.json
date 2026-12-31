@@ -3,19 +3,19 @@
     "deterministic": {
       "at_least_fifty": 0,
       "count": 612,
-      "exact": 611,
-      "points": 61175,
+      "exact": 612,
+      "points": 61200,
       "under_fifty": 0,
-      "under_five": 1,
+      "under_five": 0,
       "wrong_winner": 0
     },
     "stochastic": {
-      "at_least_fifty": 25,
+      "at_least_fifty": 15,
       "count": 3882,
-      "exact": 3316,
-      "points": 371550,
-      "under_fifty": 50,
-      "under_five": 491,
+      "exact": 3404,
+      "points": 374725,
+      "under_fifty": 31,
+      "under_five": 432,
       "wrong_winner": 0
     }
   },
@@ -35,10 +35,10 @@
     "stochastic": {
       "at_least_fifty": 0,
       "count": 16,
-      "exact": 14,
-      "points": 1550,
+      "exact": 13,
+      "points": 1525,
       "under_fifty": 0,
-      "under_five": 2,
+      "under_five": 3,
       "wrong_winner": 0
     }
   },

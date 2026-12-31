@@ -135,8 +135,8 @@ writes codes. The following comes from the 364 codes copied from the game.
 
 Confirmed by copied codes and recorded fights:
 
-- 140 [recorded fights](03_fixtures.md), 119 of them different, have the tower of
-  one of 115 copied codes, in 141 combinations. Slots, stars, stats, level, Shock
+- 178 [recorded fights](03_fixtures.md) (163 PvP and 15 Oak) have the tower of
+  one of 151 copied codes, in 179 code/fight combinations. Slots, stars, stats, level, Shock
   damage and slot kinds are equal, and the fight ends the same with the board from the code once the item
   age, the exact cooldowns and the slot bonuses are known.
 - Items in Poison, Multicast, Bleed and Shock slots have their plain catalog

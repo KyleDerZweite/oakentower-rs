@@ -20,35 +20,46 @@ fn catalog() -> TypedItemCatalog {
     TypedItemCatalog::load_default().expect("items")
 }
 
-/// Every code of the repository with its file and position.
+/// Every code of the repository with its file and position, parsed once per test binary.
+fn all_codes() -> &'static [(String, String)] {
+    static CODES: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    CODES.get_or_init(|| {
+        let dir = resolve_data_dir()
+            .unwrap()
+            .unwrap()
+            .join("data/build-codes");
+        let mut files: Vec<_> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|end| end == "json"))
+            .collect();
+        files.sort();
+        let mut codes = Vec::new();
+        for file in files {
+            let list: Vec<String> =
+                serde_json::from_slice(&std::fs::read(&file).unwrap()).expect("list of codes");
+            let day = file.file_stem().unwrap().to_string_lossy().into_owned();
+            codes.extend(
+                (0..)
+                    .zip(list)
+                    .map(|(i, code)| (format!("{day}[{i}]"), code)),
+            );
+        }
+        codes
+    })
+}
+
+/// Owned copy for tests that iterate the list. The parsed cache is shared.
 fn codes() -> Vec<(String, String)> {
-    let dir = resolve_data_dir()
-        .unwrap()
-        .unwrap()
-        .join("data/build-codes");
-    let mut files: Vec<_> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| path.extension().is_some_and(|end| end == "json"))
-        .collect();
-    files.sort();
-    let mut codes = Vec::new();
-    for file in files {
-        let list: Vec<String> =
-            serde_json::from_slice(&std::fs::read(&file).unwrap()).expect("list of codes");
-        let day = file.file_stem().unwrap().to_string_lossy().into_owned();
-        codes.extend(
-            (0..)
-                .zip(list)
-                .map(|(i, code)| (format!("{day}[{i}]"), code)),
-        );
-    }
-    codes
+    all_codes().to_vec()
 }
 
 fn code(label: &str) -> String {
-    let mut codes = codes().into_iter();
-    codes.find(|(name, _)| name == label).expect(label).1
+    all_codes()
+        .iter()
+        .find(|(name, _)| name == label)
+        .map(|(_, code)| code.clone())
+        .expect(label)
 }
 
 fn build(label: &str) -> Build {
@@ -216,21 +227,24 @@ fn slots_stars_and_choices_use_the_numbers_of_the_simulator() {
     );
 }
 
-fn recorded_players() -> Vec<(String, InitialState)> {
-    let items = catalog();
-    let dir = resolve_data_dir().unwrap().unwrap().join("data/fixtures");
-    let mut fights = Vec::new();
-    for group in ["combat", "oak"] {
-        for entry in std::fs::read_dir(dir.join(group)).unwrap() {
-            let path = entry.unwrap().path();
-            let observation = FightObservation::from_path(&path).unwrap();
-            let record = observation_to_fight_record(&observation, Some(&items)).unwrap();
-            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-            fights.push((name, record.initial));
+fn recorded_players() -> &'static [(String, InitialState)] {
+    static FIGHTS: std::sync::OnceLock<Vec<(String, InitialState)>> = std::sync::OnceLock::new();
+    FIGHTS.get_or_init(|| {
+        let items = catalog();
+        let dir = resolve_data_dir().unwrap().unwrap().join("data/fixtures");
+        let mut fights = Vec::new();
+        for group in ["combat", "oak"] {
+            for entry in std::fs::read_dir(dir.join(group)).unwrap() {
+                let path = entry.unwrap().path();
+                let observation = FightObservation::from_path(&path).unwrap();
+                let record = observation_to_fight_record(&observation, Some(&items)).unwrap();
+                let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+                fights.push((name, record.initial));
+            }
         }
-    }
-    fights.sort_by(|a, b| a.0.cmp(&b.0));
-    fights
+        fights.sort_by(|a, b| a.0.cmp(&b.0));
+        fights
+    })
 }
 
 /// Whether both boards describe the same tower. Values that were not recorded do not count.
@@ -239,8 +253,6 @@ fn same_tower(recorded: &BoardSnapshot, board: &BoardSnapshot) -> bool {
         recorded.is_unavailable() || recorded == value
     }
     let close = |a: f64, b: f64| (a - b).abs() < 1e-6;
-    let mut items = recorded.items.clone();
-    items.sort_by_key(|item| item.slot_index);
     recorded.hp == board.hp
         && recorded.shield == board.shield
         && agrees(&recorded.level, &board.level)
@@ -249,8 +261,16 @@ fn same_tower(recorded: &BoardSnapshot, board: &BoardSnapshot) -> bool {
             let other = &board.slots[usize::from(slot.index)];
             agrees(&slot.slot_kind, &other.slot_kind)
         })
-        && items.len() == board.items.len()
-        && items.iter().zip(&board.items).all(|(a, b)| {
+        && recorded.items.len() == board.items.len()
+        // Match by slot index instead of cloning and sorting both lists on every pair.
+        && board.items.iter().all(|b| {
+            let Some(a) = recorded
+                .items
+                .iter()
+                .find(|a| a.slot_index == b.slot_index)
+            else {
+                return false;
+            };
             (&a.slug, a.slot_index, a.tier) == (&b.slug, b.slot_index, b.tier)
                 && close(a.cooldown, b.cooldown)
                 && close(a.damage, b.damage)
@@ -293,25 +313,39 @@ fn complete(board: &mut BoardSnapshot, recorded: &BoardSnapshot) {
 fn boards_from_copied_codes_match_recorded_fights() {
     let items = catalog();
     let fights = recorded_players();
+
+    // `Build::to_board` only depends on the recorded day. Group the fights by day so
+    // each copied code builds one board per day instead of one board per fight.
+    let mut by_day = std::collections::BTreeMap::new();
+    for (index, (_, recorded)) in fights.iter().enumerate() {
+        by_day
+            .entry(recorded.day.unwrap_or(1))
+            .or_insert_with(Vec::new)
+            .push(index);
+    }
+
     let mut matches = Vec::new();
     for (label, code) in codes().into_iter().filter(|(_, code)| is_copied(code)) {
         let build = build_of(&code);
-        for (name, recorded) in &fights {
-            let board = build.to_board(&items, recorded.day.unwrap_or(1), 1);
-            if !same_tower(&recorded.player, &board) {
-                continue;
+        for (day, indices) in &by_day {
+            let board = build.to_board(&items, *day, 1);
+            for &index in indices {
+                let (name, recorded) = &fights[index];
+                if !same_tower(&recorded.player, &board) {
+                    continue;
+                }
+                let mut from_code = InitialState {
+                    player: board.clone(),
+                    ..recorded.clone()
+                };
+                complete(&mut from_code.player, &recorded.player);
+                assert_eq!(
+                    outcome(&from_code, &items),
+                    outcome(recorded, &items),
+                    "{label} {name}"
+                );
+                matches.push(format!("{label} {name}"));
             }
-            let mut from_code = InitialState {
-                player: board,
-                ..recorded.clone()
-            };
-            complete(&mut from_code.player, &recorded.player);
-            assert_eq!(
-                outcome(&from_code, &items),
-                outcome(recorded, &items),
-                "{label} {name}"
-            );
-            matches.push(format!("{label} {name}"));
         }
     }
     assert!(matches.len() >= 141, "{matches:?}");
@@ -336,13 +370,15 @@ fn outcome(fight: &InitialState, items: &TypedItemCatalog) -> (f64, f64) {
 #[test]
 fn slot_bonuses_count_once() {
     let items = catalog();
-    let state = |label: &str| {
+    // The opponent is the same for every copied code, so build it once.
+    let opponent = build("10[2]").to_board(&items, 12, 7);
+    let player_state = |player: BoardSnapshot| {
         let fight = InitialState {
             room_speed: 60,
             speedup: 1,
             day: Observed::Observed(12),
-            player: build(label).to_board(&items, 12, 1),
-            opponent: build("10[2]").to_board(&items, 12, 7),
+            player,
+            opponent: opponent.clone(),
             ..InitialState::default()
         };
         let engine = CombatEngine::from_initial(&fight, Some(&items), SimConfig::default());
@@ -351,7 +387,7 @@ fn slot_bonuses_count_once() {
     let (mut poison, mut reduced) = (0, 0);
     for (label, code) in codes().into_iter().filter(|(_, code)| is_copied(code)) {
         let build = build_of(&code);
-        for item in state(&label).items {
+        for item in player_state(build.to_board(&items, 12, 1)).items {
             let stats = &build.items[&item.slot_index].stats;
             assert_eq!(Some(item.base_cooldown), stats.cooldown);
             assert_eq!(Some(item.base_poison), stats.poison);

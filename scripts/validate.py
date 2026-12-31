@@ -488,8 +488,9 @@ def check_accuracy(path: Path, folders: list[str], game_version: str | None) -> 
         for folder in folders:
             counted = sum(totals[folder][group]["count"] for group in ("deterministic", "stochastic"))
             recorded = len(list((path.parent / folder).glob("*.json")))
-            if counted != recorded:
-                errors.append(f"{rel}: counts {counted} {folder} fights, but there are {recorded}, {hint}")
+            # The totals cover the full set of recordings, the directory can hold a part of it.
+            if counted < recorded:
+                errors.append(f"{rel}: counts only {counted} of {recorded} {folder} fights, {hint}")
         return errors
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [f"{rel}: missing or invalid ({exc!r}), {hint}"]
