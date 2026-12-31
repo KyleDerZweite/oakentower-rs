@@ -290,8 +290,9 @@ not choices of the player.
 | Fruit game of Katya | 10 seconds. A lemon gives 1 gold, a lime 2. A bomb takes 3 gold, or nothing if the player has less. The chosen weapon stays | `FinishFruitGame` |
 | Prize wheel of Nicholas | The first spin costs 8 gold, each further one 3 more. The player can leave at any time | `SpinWheel`, `LeaveWheel` |
 
-A quarter of what flies in the fruit game are bombs. `FinishFruitGame` pays the
-fruit before the bombs, which only matters if the gold runs out during the game.
+Use `RunState::fruit_game_action` with hits in order and apply the result at the same
+balance. It excludes bombs the player could not pay for at impact. Constructing
+`FinishFruitGame` directly from totals pays all fruit first.
 
 `WheelPrize` lists the prizes. The avatar is only for the profile. Once the
 profile has it, 3 multicast for a random owned item take its place, which takes 2

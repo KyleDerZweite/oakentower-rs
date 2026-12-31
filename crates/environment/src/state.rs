@@ -126,7 +126,8 @@ pub enum Action {
     ChooseBlessing {
         choice: usize,
     },
-    /// Ends the fruit game with everything the player hit.
+    /// Ends the fruit game with totals, paying fruit first. For ordered hits, use
+    /// [`RunState::fruit_game_action`] to exclude bombs that were free at impact.
     FinishFruitGame {
         lemons: u16,
         limes: u16,
