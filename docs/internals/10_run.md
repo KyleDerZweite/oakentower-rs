@@ -57,6 +57,9 @@ From recorded shops:
 
 From recorded runs:
 
+- Bishop appeared on day 11 after Miriel on day 10. Two runs with Miriel on
+  day 13 reached the fountain on day 14.
+
 - Max HP. All 203 level-ups and 74 rewards in 23 runs match, see
   [Max HP](../../data/mechanics/max-hp.md#evidence).
 
@@ -216,10 +219,9 @@ Each encounter has a `schedule` and two `options` in
 A drawn day mixes its list, which takes 16 words per encounter, and takes from
 the end. The Gathering perk takes a third one from the same draw.
 
-An encounter appears once per run, except after a revival. When the lives run
-out for the first time, Miriel appears instead and gives 2
-lives. The encounters of the day follow. From then on the schedule runs one
-day late, so the encounters of the same day can come twice in a row.
+`RunState::revived` tracks whether the player already used Miriel. After the
+player chooses a revival, `offer_encounters` uses the current day. Later calls
+use the same schedule as a run without a revival.
 
 Mr. Spook and Nicholas have effects but are never drawn (`schedule` is null).
 

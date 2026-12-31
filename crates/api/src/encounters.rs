@@ -19,7 +19,7 @@ const RULES: &[RuleInfo] = &[
     assumed("every encounter of a drawn day is equally likely"),
     assumed("order of the random draws"),
     assumed("all other effects of options and blessings"),
-    assumed("after a revival the schedule runs one day late"),
+    confirmed("Bishop and the fountain keep their dates after a revival"),
 ];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
