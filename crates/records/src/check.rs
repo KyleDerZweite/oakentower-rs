@@ -1,5 +1,6 @@
 //! Shared validation issues, numeric checks, and generic divergence reporting.
 
+use serde::Serialize;
 use std::fmt;
 
 use oakentower_model::SLOT_COUNT;
@@ -7,7 +8,7 @@ use oakentower_model::SLOT_COUNT;
 use crate::observed::Observed;
 
 /// Structural or semantic validation issue found in a record.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Issue {
     pub field: String,
     pub message: String,
@@ -30,7 +31,7 @@ impl fmt::Display for Issue {
 
 /// First divergence detected between an expected recording and an actual run,
 /// parameterized by the format's location type `L`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Divergence<L> {
     pub location: L,
     pub field: String,

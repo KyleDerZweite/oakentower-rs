@@ -1654,3 +1654,10 @@ fn fight_links_are_compared_with_their_files() {
         }
     }
 }
+
+#[test]
+fn run_record_serializes_to_json() {
+    let json = serde_json::to_string(&sample_run()).expect("run record serializes");
+    assert!(json.contains("\"days\""));
+    assert!(json.contains("\"steps\""));
+}

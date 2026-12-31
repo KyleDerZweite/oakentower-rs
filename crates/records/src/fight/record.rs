@@ -1,5 +1,6 @@
 //! Oaken Tower Fight Record (`.otfr`) data types and binary section layout.
 
+use serde::Serialize;
 use std::fmt;
 
 use crate::board::{BoardSnapshot, PrngSnapshot};
@@ -20,7 +21,7 @@ pub const OTFR_MAGIC: [u8; 4] = *b"OTFR";
 pub const OTFR_FORMAT_VERSION: FormatVersion = FormatVersion::new(0, 2, 0);
 
 /// Section tags inside an `.otfr` payload.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum FightSection {
     Header = 0x01,
@@ -60,7 +61,7 @@ impl fmt::Display for FightSection {
 }
 
 /// Combatant or environmental side associated with an event.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum Side {
     Player = 0,
@@ -113,7 +114,7 @@ impl BinaryDecode for Side {
 }
 
 /// Phase within the combat tick lifecycle where an event occurred.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum EventPhase {
     StartOfCombat = 0,
@@ -184,7 +185,7 @@ impl BinaryDecode for EventPhase {
 }
 
 /// Every input of a replay simulator: the starting state and the frame times of the fight.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct InitialState {
     pub room_speed: u32,
     pub speedup: u8,
@@ -249,7 +250,7 @@ impl BinaryDecode for InitialState {
 }
 
 /// Observed HP and shield vitals for both combatants before or after an event.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize)]
 pub struct VitalSnapshot {
     pub player_hp: Observed<f64>,
     pub player_shield: Observed<f64>,
@@ -279,7 +280,7 @@ impl BinaryDecode for VitalSnapshot {
 }
 
 /// Typed combat event payload.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum EventKind {
     Trigger {
         source_instance_id: Observed<u64>,
@@ -619,7 +620,7 @@ impl BinaryDecode for EventKind {
 }
 
 /// Single ordered recorded combat event.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct CombatEvent {
     pub tick: u32,
     pub order: u32,
@@ -661,7 +662,7 @@ impl BinaryDecode for CombatEvent {
 }
 
 /// Winner of an observed combat encounter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[repr(u8)]
 pub enum OutcomeWinner {
     Player = 0,
@@ -711,7 +712,7 @@ impl BinaryDecode for OutcomeWinner {
 }
 
 /// Totals the game shows for one item after the fight.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct ItemResult {
     pub side: Side,
     /// [`crate::ItemSnapshot::instance_id`] of the item in the starting state.
@@ -747,7 +748,7 @@ impl BinaryDecode for ItemResult {
 }
 
 /// Recorded final combat outcome.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct FinalState {
     pub winner: Observed<OutcomeWinner>,
     /// Tick on which the result check ended the fight.
@@ -791,7 +792,7 @@ impl BinaryDecode for FinalState {
 }
 
 /// Complete `.otfr` fight record document.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FightRecord {
     pub header: BuildHeader,
     pub initial: InitialState,

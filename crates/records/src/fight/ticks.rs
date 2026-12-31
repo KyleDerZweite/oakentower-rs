@@ -1,5 +1,6 @@
 //! Per-tick data of a fight: frame times as simulator input and tower states as observations.
 
+use serde::Serialize;
 use std::collections::HashSet;
 
 use crate::check::{Issue, check_finite, check_observed_finite};
@@ -10,7 +11,7 @@ use crate::wire::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, WireEr
 ///
 /// The flight of some projectiles depends on it, so equal boards and random states can still
 /// produce different impact ticks.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct FrameTime {
     /// Combat tick, starting at 1.
     pub tick: u32,
@@ -40,7 +41,7 @@ impl BinaryDecode for FrameTime {
 }
 
 /// Vitals and debuff stacks of one tower at the end of a tick.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize)]
 pub struct TowerSample {
     pub hp: Observed<f64>,
     pub max_hp: Observed<f64>,
@@ -90,7 +91,7 @@ impl BinaryDecode for TowerSample {
 }
 
 /// State of one item at the end of a tick.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize)]
 pub struct ItemSample {
     /// [`crate::ItemSnapshot::instance_id`] of the item in the starting state.
     pub instance_id: u64,
@@ -139,7 +140,7 @@ impl BinaryDecode for ItemSample {
 }
 
 /// State of the fight at the end of one tick.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct TickSample {
     /// Combat tick. `0` is the state before the first tick.
     pub tick: u32,

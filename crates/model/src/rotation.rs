@@ -5,7 +5,7 @@ use std::fmt;
 /// Facing is absolute: `Down` always targets the slot below, no matter which way the item
 /// faces by default. Turning a Time Pendant (default `Down`) to `Right` makes it target the
 /// item to its right.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize)]
 #[repr(u8)]
 pub enum Rotation {
     Up = 0,

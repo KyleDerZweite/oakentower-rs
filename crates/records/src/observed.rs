@@ -1,3 +1,5 @@
+use serde::Serialize;
+
 use crate::wire::{BinaryDecode, BinaryEncode, BinaryReader, BinaryWriter, WireError};
 
 /// Explicit representation of a capture field that may or may not have been observed.
@@ -9,6 +11,19 @@ pub enum Observed<T> {
     Observed(T),
     #[default]
     Unavailable,
+}
+
+/// Missing observations serialize as JSON `null`; observed values serialize directly.
+impl<T: Serialize> Serialize for Observed<T> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        match self {
+            Observed::Unavailable => serializer.serialize_none(),
+            Observed::Observed(value) => value.serialize(serializer),
+        }
+    }
 }
 
 impl<T> Observed<T> {

@@ -451,6 +451,21 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn records_serialize_to_json_with_null_for_missing() {
+        let fight = sample_fight();
+        let value = serde_json::to_value(&fight).expect("fight record serializes");
+        assert!(value.is_object());
+        assert_eq!(
+            serde_json::to_value(Observed::<u32>::Unavailable).unwrap(),
+            serde_json::Value::Null
+        );
+        assert_eq!(
+            serde_json::to_value(Observed::<u32>::Observed(7)).unwrap(),
+            serde_json::json!(7)
+        );
+    }
+
+    #[test]
     fn binary_round_trip_buffer_stream_and_file() {
         let record = sample_fight();
         assert_eq!(record.validate(), Ok(()));
