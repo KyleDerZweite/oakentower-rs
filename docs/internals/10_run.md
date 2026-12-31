@@ -92,6 +92,48 @@ Potions, candy and slots cannot be sold.
 `RunState::levels_past_cap` counts the level-ups from 20000 max HP on, because
 each of them lowers the limit of the next one.
 
+### Reusable economy calculations
+
+The fixed economy is callable without a `Run`. The free functions in
+[`economy.rs`](../../crates/environment/src/economy.rs) take only their arguments:
+
+| Calculation | Entry point |
+| --- | --- |
+| XP needed for the next level | `economy::xp_for_next_level(level)` |
+| Gold to buy the missing XP | `economy::level_price(level, xp)` |
+| One level transition (threshold, XP, level, income) | `economy::level_up_once(&mut level, &mut xp, &mut income)` |
+| Max HP after a level-up | `economy::level_up_max_hp(max_hp, level, levels_past_cap)` |
+| Max HP after a percent change | `economy::change_max_hp_by_percent(max_hp, percent)` |
+| Sell value of an item | `economy::sell_value(price)` |
+| Lives lost on a fight day | `economy::lives_lost(day)` |
+| Luck scheduled on a day | `economy::scheduled_luck_gain(day, luck)` |
+| Cost of XP training | `economy::Training::cost(level, xp)` |
+| Atomic training payment | `economy::purchase_training(&mut gold, level, xp, training)` |
+| Rounded fight reward totals | `economy::FightRewards::round(hp, shock, gold)` and `apply(...)` |
+
+The fixed numbers are public constants in the same module: `START_GOLD`, `START_INCOME`,
+`INCOME_PER_LEVEL`, `START_MAX_HP`, `START_LIVES`, `MAX_LIVES`, `MAX_LUCK`, `DAILY_XP`, `LOSS_XP`,
+`WIN_XP`, `XP_PACK`, `WIN_TROPHIES` and `ENDLESS_LAST_DAY`.
+
+[`Progress`](../../crates/environment/src/progression.rs) bundles the moving fields (`day`, `level`,
+`xp`, `gold`, `income`, `max_hp`, `levels_past_cap`, `shock_damage`) for a program that owns its own
+multi-day loop:
+
+- `Progress::new` starts at day 1, level 1, 0 XP, 55 gold, 45 income and 500 max HP.
+- `gain_xp(amount)` runs every reached level with the same transition as `RunState`.
+- `buy_training(Training::XpPack | Training::Level)` pays and grants the XP atomically. A rejected
+  purchase leaves gold and XP unchanged.
+- `next_day(won)` advances the day, pays the current income and grants the daily 4 XP plus 8 for a win
+  or 4 for a loss. This is the economy-only subset of the new-day order below.
+- `apply_fight_rewards(FightRewards)` adds the rounded gold, max HP and Shock damage of a finished
+  fight. It changes no win, loss, life, trophy or day.
+
+The XP action, the two training actions and `Run::settle` call these same `economy` functions, so the run
+and a custom loop share one copy of each rule. The full new-day order (encounters, perks, items, slots
+and the encounter XP) and the shop, potion shop, frozen offers, rereads and Hoard flag stay in
+[`oakentower-run`](11_run_loop.md). The JSON form is the
+[`progression` endpoint](12_api.md#progression) of the API.
+
 ### Stars without a merge
 
 Starlight Potion, Crownforge Brew, the upgrades of Enchanter and Master Alderos,

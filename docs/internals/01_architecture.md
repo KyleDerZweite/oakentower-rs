@@ -40,8 +40,9 @@ crates under `crates/`.
   prices and freezing.
 - [`oakentower-environment`](../../crates/environment): State and
   [rules of a run](10_run.md) outside of shop offers, reward rolls and fights:
-  economy, day order, encounters, perks, potions and slots. Takes the catalog
-  as an argument and has no filesystem access.
+  economy, day order, encounters, perks, potions and slots. Also exposes the
+  standalone `Progress` economy calculator and the `economy` formulas for a loop
+  that does not use `Run`. Takes the catalog as an argument and has no filesystem access.
 - [`oakentower-rewards`](../../crates/rewards): Openings of
   [presents and chests](09_rewards.md) and item merges outside of fights. Takes
   the run's shop pools as an input.
@@ -53,7 +54,7 @@ crates under `crates/`.
   them to the board of a fight. Has no filesystem access and drops the player's
   profile.
 - [`oakentower-api`](../../crates/api): Stable [JSON contract](12_api.md) for
-  websites and bots with standalone shop, loot, health, fight, placement,
+  websites and bots with standalone shop, loot, health, progression, fight, placement,
   encounter and build code modules, a run on top of `oakentower-run`, saved states, exact
   chances, batches and all static rules.
 - [`oakentower-wasm`](../../crates/wasm): [JavaScript bindings](14_wasm.md) of the API

@@ -12,7 +12,7 @@ use oakentower_api::placement::Placer;
 use oakentower_api::run::Run;
 use oakentower_api::shop::Shop;
 use oakentower_api::static_rules::static_rules;
-use oakentower_api::{ApiError, Catalog, ErrorCode, call, health};
+use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
 use serde::Serialize;
 
 use crate::{catalog, io};
@@ -33,6 +33,8 @@ const ENDPOINTS: &[&str] = &[
     "loot.rules",
     "health.table",
     "health.rules",
+    "progression.start",
+    "progression.apply",
     "encounters.options",
     "encounters.draw",
     "encounters.choose",
@@ -136,6 +138,8 @@ fn dispatch(endpoint: &str, request: &str, data_dir: Option<&Path>) -> Result<St
         "loot.rules" => Ok(to_json(&Loot::rules())),
         "health.table" => call(request, health::table),
         "health.rules" => Ok(to_json(&health::rules())),
+        "progression.start" => call(request, progression::start),
+        "progression.apply" => call(request, progression::apply),
         "encounters.options" => call(request, |r| load(dir, Encounters::new)?.options(r)),
         "encounters.draw" => call(request, |r| load(dir, Encounters::new)?.draw(r)),
         "encounters.choose" => call(request, |r| load(dir, Encounters::new)?.choose(r)),

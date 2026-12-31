@@ -1,0 +1,133 @@
+[
+  {
+    "entry": "start",
+    "request": {},
+    "result": {
+      "state": {
+        "day": 1,
+        "gold": 55,
+        "income": 45,
+        "level": 1,
+        "levels_past_cap": 0,
+        "max_hp": 500,
+        "shock_damage": 0,
+        "xp": 0
+      }
+    }
+  },
+  {
+    "entry": "apply",
+    "request": {
+      "action": {
+        "type": "next_day",
+        "won": true
+      },
+      "state": {
+        "day": 1,
+        "gold": 55,
+        "income": 45,
+        "level": 1,
+        "levels_past_cap": 0,
+        "max_hp": 500,
+        "shock_damage": 0,
+        "xp": 0
+      }
+    },
+    "result": {
+      "report": {
+        "day": 2,
+        "income_paid": 45,
+        "levels": [],
+        "type": "next_day",
+        "xp_gained": 12
+      },
+      "state": {
+        "day": 2,
+        "gold": 100,
+        "income": 45,
+        "level": 1,
+        "levels_past_cap": 0,
+        "max_hp": 500,
+        "shock_damage": 0,
+        "xp": 12
+      }
+    }
+  },
+  {
+    "entry": "apply",
+    "request": {
+      "action": {
+        "type": "buy_level"
+      },
+      "state": {
+        "day": 2,
+        "gold": 100,
+        "income": 45,
+        "level": 1,
+        "levels_past_cap": 0,
+        "max_hp": 500,
+        "shock_damage": 0,
+        "xp": 12
+      }
+    },
+    "result": {
+      "report": {
+        "gold_spent": 40,
+        "levels": [
+          2
+        ],
+        "type": "buy_level",
+        "xp_gained": 40
+      },
+      "state": {
+        "day": 2,
+        "gold": 60,
+        "income": 50,
+        "level": 2,
+        "levels_past_cap": 0,
+        "max_hp": 658,
+        "shock_damage": 0,
+        "xp": 0
+      }
+    }
+  },
+  {
+    "entry": "apply",
+    "request": {
+      "action": {
+        "gold": 6.5,
+        "max_hp": 30.4,
+        "shock_damage": 5.6,
+        "type": "fight_rewards"
+      },
+      "state": {
+        "day": 2,
+        "gold": 60,
+        "income": 50,
+        "level": 2,
+        "levels_past_cap": 0,
+        "max_hp": 658,
+        "shock_damage": 0,
+        "xp": 0
+      }
+    },
+    "result": {
+      "report": {
+        "gold": 7,
+        "max_hp": 30,
+        "shock_damage": 6,
+        "type": "fight_rewards"
+      },
+      "state": {
+        "day": 2,
+        "gold": 67,
+        "income": 50,
+        "level": 2,
+        "levels_past_cap": 0,
+        "max_hp": 688,
+        "shock_damage": 6,
+        "xp": 0
+      }
+    }
+  }
+]

@@ -49,6 +49,8 @@ fn every_entry_point_is_known() {
         "loot.chances",
         "loot.batch",
         "health.table",
+        "progression.start",
+        "progression.apply",
         "encounters.options",
         "encounters.draw",
         "encounters.choose",

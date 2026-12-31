@@ -12,6 +12,7 @@ run. Only `run` plays one, on top of [`oakentower-run`](11_run_loop.md).
 | [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::search`, `Shop::plan`, `Shop::rules` |
 | [`loot`](#loot) | `Loot::open`, `Loot::open_next`, `Loot::chances`, `Loot::batch`, `Loot::rules` |
 | [`health`](#health) | `health::table`, `health::rules` |
+| [`progression`](#progression) | `progression::start`, `progression::apply` |
 | [`encounters`](#encounters) | `Encounters::options`, `Encounters::draw`, `Encounters::choose`, `Encounters::choose_blessing`, `Encounters::rules` |
 | [`run`](#run) | `Run::start`, `Run::legal_actions`, `Run::apply`, `Run::tower`, `Run::to_shop`, `Run::from_shop`, `Run::return_shop`, `Run::rules` |
 | [`fight`](#fight) | `Fight::run`, `Fight::batch`, `Fight::support`, `Fight::rules` |
@@ -227,6 +228,67 @@ assert_eq!(table["levels"][2]["max_hp"], 1638);
 
 A flat reward is `{"type": "add", "level": 5, "amount": 2500}`. The rules are in
 [Run state and rules](10_run.md#max-hp-per-level).
+
+## Progression
+
+`progression` is the economy of a run without the run loop: day, level, XP, max HP, gold, income,
+training spend and the totals a finished fight grants. A program that owns its own multi-day loop keeps
+the `state` of each response and sends it back with the next action. It needs no catalog and no
+randomness, and it schedules no shop, encounter, perk or item effect. The full run stays in
+[`run`](#run).
+
+- `start` returns the day 1 state: level 1, 0 XP, 55 gold, 45 income and 500 max HP.
+- `apply` takes that `state` and one `action`:
+  - `{"type": "gain_xp", "amount": 12}` adds XP and runs every level it reaches.
+  - `{"type": "buy_xp"}` buys one pack of 4 XP for 4 gold.
+  - `{"type": "buy_level"}` buys the XP missing for the next level, rounded to packs of 4.
+  - `{"type": "next_day", "won": true}` advances the day, pays the current income and adds the daily
+    4 XP plus 8 for a win or 4 for a loss.
+  - `{"type": "fight_rewards", "max_hp": 30.4, "shock_damage": 5.6, "gold": 6.5}` adds the rounded
+    totals of a **finished** fight.
+
+The response has the new `state` and a `report` with the gold spent, XP gained, levels reached or the
+rounded rewards. An unaffordable purchase is `not_enough_gold` and changes nothing.
+
+```rust
+use oakentower_api::{call, progression};
+use serde_json::{Value, json};
+
+let start: Value = serde_json::from_str(&call("{}", progression::start)?)?;
+assert_eq!(start["state"]["gold"], 55);
+
+let morning = json!({
+    "state": start["state"],
+    "action": {"type": "next_day", "won": true},
+});
+let morning: Value =
+    serde_json::from_str(&call(&morning.to_string(), progression::apply)?)?;
+assert_eq!(morning["state"]["day"], 2);
+assert_eq!(morning["state"]["xp"], 12);
+assert_eq!(morning["state"]["gold"], 100);
+
+let buy = json!({"state": morning["state"], "action": {"type": "buy_level"}});
+let leveled: Value = serde_json::from_str(&call(&buy.to_string(), progression::apply)?)?;
+assert_eq!(leveled["state"]["level"], 2);
+assert_eq!(leveled["state"]["max_hp"], 658);
+assert_eq!(leveled["report"]["gold_spent"], 40);
+
+let rewards = json!({
+    "state": leveled["state"],
+    "action": {"type": "fight_rewards", "max_hp": 10.0, "shock_damage": 0.0, "gold": 3.0},
+});
+let settled: Value =
+    serde_json::from_str(&call(&rewards.to_string(), progression::apply)?)?;
+assert_eq!(settled["state"]["gold"], 63);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The same stateful calculator is [`Progress`](../../crates/environment/src/progression.rs) in
+`oakentower-environment`; its formulas are the `economy` functions documented in
+[Run state and rules](10_run.md#reusable-economy-calculations). Fight rewards only apply to a fight that
+finished with a winner. The run crate classifies the end as `FightEnd::Won`, `FightEnd::Lost` or
+`FightEnd::Unfinished`, and keeps unsupported effects in `FightReport::unsupported`; an unfinished fight
+or an unsupported effect is never a loss.
 
 ## Encounters
 

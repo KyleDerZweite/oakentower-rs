@@ -78,6 +78,67 @@ pub struct FightReport {
     pub unsupported: Vec<Unsupported>,
 }
 
+/// How a fight ended, as far as rewards and a run settlement are concerned.
+///
+/// An [`Unsupported`] effect is not an outcome: on a finished fight it is listed in
+/// [`FightReport::unsupported`] next to the win or loss. An [`Unfinished`](Self::Unfinished)
+/// fight reached the tick limit without a winner and is never a loss. Only
+/// [`Lost`](Self::Lost) is a finished fight the player lost.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FightEnd {
+    /// A finished fight the player won.
+    Won,
+    /// A finished fight the player lost.
+    Lost,
+    /// No winner within the tick limit, or a draw with no surviving winner.
+    /// Settle neither rewards nor a win/loss for it.
+    Unfinished,
+}
+
+impl FightEnd {
+    /// Classifies the winner state of a combat engine after it ran up to its limit.
+    ///
+    /// `completed` is the return value of [`CombatEngine::step_to`]: `true` when the
+    /// engine reached an end before the limit, `false` when the limit stopped it.
+    pub fn classify(completed: bool, winner: Option<OutcomeWinner>) -> Self {
+        if !completed {
+            return Self::Unfinished;
+        }
+        match winner {
+            Some(OutcomeWinner::Player) => Self::Won,
+            Some(OutcomeWinner::Opponent) => Self::Lost,
+            Some(OutcomeWinner::Draw) | None => Self::Unfinished,
+        }
+    }
+
+    /// Classifies the output of [`Run::simulate_fight`].
+    ///
+    /// A phase or setup error is returned unchanged because it is a call or setup
+    /// problem, not a fight result. [`FightError::NoWinner`] becomes
+    /// [`Unfinished`](Self::Unfinished) instead of a loss.
+    pub fn of_result(result: &Result<FightReport, FightError>) -> Result<Self, FightError> {
+        match result {
+            Ok(report) => Ok(if report.result.won {
+                Self::Won
+            } else {
+                Self::Lost
+            }),
+            Err(FightError::NoWinner) => Ok(Self::Unfinished),
+            Err(err) => Err(err.clone()),
+        }
+    }
+
+    /// A finished player win.
+    pub fn is_win(self) -> bool {
+        matches!(self, Self::Won)
+    }
+
+    /// A finished player loss. An unfinished fight returns `false`.
+    pub fn is_loss(self) -> bool {
+        matches!(self, Self::Lost)
+    }
+}
+
 impl Run {
     /// The player's tower at the start of a fight.
     pub fn board(&self) -> BoardSnapshot {
@@ -162,13 +223,11 @@ impl Run {
             let pools = TransformPools::new(&self.state.pools, items)?;
             engine = engine.with_transform_pools(Arc::new(pools));
         }
-        if !engine.step_to(config.max_ticks) {
-            return Err(FightError::NoWinner);
-        }
-        let won = match engine.state.winner {
-            Some(OutcomeWinner::Player) => true,
-            Some(OutcomeWinner::Opponent) => false,
-            Some(OutcomeWinner::Draw) | None => return Err(FightError::NoWinner),
+        let completed = engine.step_to(config.max_ticks);
+        let won = match FightEnd::classify(completed, engine.state.winner) {
+            FightEnd::Won => true,
+            FightEnd::Lost => false,
+            FightEnd::Unfinished => return Err(FightError::NoWinner),
         };
         let mut unsupported = unsupported_parts(Side::Player, &engine.state.player);
         unsupported.extend(unsupported_parts(Side::Opponent, &engine.state.opponent));
@@ -273,5 +332,75 @@ fn rewards_casts(slug: &str, star: u8) -> bool {
         "hook" => star >= 3,
         "brass_knife" | "midas_diary" => star >= 2,
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn report(won: bool, unsupported: Vec<Unsupported>) -> FightReport {
+        FightReport {
+            result: FightResult::without_gains(won),
+            outcome: FinalState::default(),
+            unsupported,
+        }
+    }
+
+    #[test]
+    fn a_finished_fight_is_won_or_lost_and_a_timeout_is_unfinished() {
+        assert_eq!(
+            FightEnd::classify(true, Some(OutcomeWinner::Player)),
+            FightEnd::Won
+        );
+        assert_eq!(
+            FightEnd::classify(true, Some(OutcomeWinner::Opponent)),
+            FightEnd::Lost
+        );
+        // The tick limit stops the fight before any winner is read.
+        assert_eq!(FightEnd::classify(false, None), FightEnd::Unfinished);
+        assert_eq!(
+            FightEnd::classify(false, Some(OutcomeWinner::Player)),
+            FightEnd::Unfinished
+        );
+        // A draw or a missing winner is not a player loss.
+        assert_eq!(
+            FightEnd::classify(true, Some(OutcomeWinner::Draw)),
+            FightEnd::Unfinished
+        );
+        assert_eq!(FightEnd::classify(true, None), FightEnd::Unfinished);
+
+        assert!(FightEnd::Lost.is_loss());
+        assert!(!FightEnd::Won.is_loss());
+        assert!(!FightEnd::Unfinished.is_loss());
+    }
+
+    #[test]
+    fn unsupported_effects_do_not_change_the_outcome() {
+        let unsupported = vec![Unsupported::Slot {
+            side: Side::Player,
+            slot: 1,
+            kind: SlotKind::Frog,
+        }];
+        let lost = report(false, unsupported.clone());
+        let won = report(true, unsupported);
+        assert_eq!(
+            FightEnd::of_result(&Ok(lost)),
+            Ok(FightEnd::Lost),
+            "an unsupported effect never turns a loss into something else"
+        );
+        assert_eq!(FightEnd::of_result(&Ok(won)), Ok(FightEnd::Won));
+    }
+
+    #[test]
+    fn a_missing_winner_is_unfinished_but_other_errors_stay_errors() {
+        assert_eq!(
+            FightEnd::of_result(&Err(FightError::NoWinner)),
+            Ok(FightEnd::Unfinished)
+        );
+        assert_eq!(
+            FightEnd::of_result(&Err(FightError::WrongPhase)),
+            Err(FightError::WrongPhase)
+        );
     }
 }

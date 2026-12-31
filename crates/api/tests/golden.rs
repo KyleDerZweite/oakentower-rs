@@ -5,7 +5,7 @@
 mod common;
 
 use common::{BUILD_CODE, ENCOUNTERS, FIGHT, LOOT, PLACER, RUN, SHOP, run, version};
-use oakentower_api::health;
+use oakentower_api::{health, progression};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -91,6 +91,52 @@ fn health() {
     check(
         "health",
         &json!([{"entry": "table", "request": table, "result": result}]),
+    );
+}
+
+#[test]
+fn progression() {
+    let start = json!({});
+    let start_result = run(&start, progression::start).unwrap();
+
+    let morning = json!({
+        "state": {
+            "day": 1, "level": 1, "xp": 0, "gold": 55, "income": 45,
+            "max_hp": 500, "levels_past_cap": 0, "shock_damage": 0,
+        },
+        "action": {"type": "next_day", "won": true},
+    });
+    let morning_result = run(&morning, progression::apply).unwrap();
+
+    let buy_level = json!({
+        "state": {
+            "day": 2, "level": 1, "xp": 12, "gold": 100, "income": 45,
+            "max_hp": 500, "levels_past_cap": 0, "shock_damage": 0,
+        },
+        "action": {"type": "buy_level"},
+    });
+    let buy_result = run(&buy_level, progression::apply).unwrap();
+
+    let rewards = json!({
+        "state": {
+            "day": 2, "level": 2, "xp": 0, "gold": 60, "income": 50,
+            "max_hp": 658, "levels_past_cap": 0, "shock_damage": 0,
+        },
+        "action": {
+            "type": "fight_rewards",
+            "max_hp": 30.4, "shock_damage": 5.6, "gold": 6.5,
+        },
+    });
+    let rewards_result = run(&rewards, progression::apply).unwrap();
+
+    check(
+        "progression",
+        &json!([
+            {"entry": "start", "request": start, "result": start_result},
+            {"entry": "apply", "request": morning, "result": morning_result},
+            {"entry": "apply", "request": buy_level, "result": buy_result},
+            {"entry": "apply", "request": rewards, "result": rewards_result},
+        ]),
     );
 }
 

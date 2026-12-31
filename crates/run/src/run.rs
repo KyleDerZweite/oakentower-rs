@@ -3,7 +3,7 @@
 use oakentower_catalog::lucky_shops::LuckyBonus;
 use oakentower_catalog::{Catalog, CatalogError, RunRule, StatChange};
 use oakentower_environment::{
-    Action, Pending, Phase, Purchase, Rules, RunError, RunSetup, RunState, potions,
+    Action, Pending, Phase, Purchase, Rules, RunError, RunSetup, RunState, economy, potions,
 };
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::Random;
@@ -431,9 +431,8 @@ impl Run {
             let item = item.ok_or(RunError::UnknownItem(gain.instance_id))?;
             gain.apply(&mut item.state.stats);
         }
-        next.max_hp += gains.max_hp_gain.round() as i64;
-        next.shock_damage += gains.shock_damage_gain.round() as i64;
-        next.gold += gains.gold_gain.round() as i64;
+        economy::FightRewards::round(gains.max_hp_gain, gains.shock_damage_gain, gains.gold_gain)
+            .apply(&mut next.max_hp, &mut next.shock_damage, &mut next.gold);
         next.apply(
             Action::FinishFight { won: result.won },
             &rules.environment,

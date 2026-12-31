@@ -236,10 +236,11 @@ impl<R: Random> Context<'_, R> {
     /// Adds XP and goes through every level it reaches.
     pub fn gain_xp(&mut self, amount: i64) -> Result<(), RunError> {
         self.state.xp += amount;
-        while self.state.xp >= economy::xp_for_next_level(self.state.level) {
-            self.state.xp -= economy::xp_for_next_level(self.state.level);
-            self.state.level += 1;
-            self.state.income += economy::INCOME_PER_LEVEL;
+        while let Some(level) = economy::level_up_once(
+            &mut self.state.level,
+            &mut self.state.xp,
+            &mut self.state.income,
+        ) {
             for item in &mut self.state.items {
                 let item = &mut item.state;
                 if item.slug == "lunar_codex" {
@@ -249,11 +250,8 @@ impl<R: Random> Context<'_, R> {
                     }
                 }
             }
-            (self.state.max_hp, self.state.levels_past_cap) = economy::level_up_max_hp(
-                self.state.max_hp,
-                self.state.level,
-                self.state.levels_past_cap,
-            );
+            (self.state.max_hp, self.state.levels_past_cap) =
+                economy::level_up_max_hp(self.state.max_hp, level, self.state.levels_past_cap);
             self.perk_level()?;
         }
         Ok(())

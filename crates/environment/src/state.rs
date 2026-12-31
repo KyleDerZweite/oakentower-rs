@@ -452,13 +452,26 @@ impl<R: Random> Context<'_, R> {
     fn act(&mut self, action: Action) -> Result<(), RunError> {
         match action {
             Action::BuyXp => {
-                self.state.pay(economy::XP_PACK)?;
-                self.gain_xp(economy::XP_PACK)
+                let (level, xp) = (self.state.level, self.state.xp);
+                let gained = economy::purchase_training(
+                    &mut self.state.gold,
+                    level,
+                    xp,
+                    economy::Training::XpPack,
+                )
+                .map_err(|_| RunError::NotEnoughGold)?;
+                self.gain_xp(gained)
             }
             Action::BuyLevel => {
-                let price = economy::level_price(self.state.level, self.state.xp);
-                self.state.pay(price)?;
-                self.gain_xp(price)
+                let (level, xp) = (self.state.level, self.state.xp);
+                let gained = economy::purchase_training(
+                    &mut self.state.gold,
+                    level,
+                    xp,
+                    economy::Training::Level,
+                )
+                .map_err(|_| RunError::NotEnoughGold)?;
+                self.gain_xp(gained)
             }
             Action::SellItem { item } => self.sell_item(item),
             Action::Open { product } => self.open(product),
