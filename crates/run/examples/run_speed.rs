@@ -68,7 +68,10 @@ fn opponents(items: &TypedItemCatalog) -> Vec<Vec<BoardSnapshot>> {
     let mut paths: Vec<_> = fs::read_dir(root.join("data/fixtures/combat"))
         .expect("fixtures")
         .map(|entry| entry.expect("entry").path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "json"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "json")
+        })
         .collect();
     paths.sort();
     let mut days = vec![Vec::new(); 16];

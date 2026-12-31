@@ -31,6 +31,7 @@ pub mod progression;
 mod purchase;
 mod rules;
 pub mod shards;
+mod shared;
 mod side_events;
 mod state;
 
@@ -41,5 +42,6 @@ pub use perks::draw_perk;
 pub use progression::{DayReport, LevelUp, Progress, TrainingReceipt};
 pub use purchase::Purchase;
 pub use rules::Rules;
+pub use shared::Shared;
 pub use side_events::WheelPrize;
 pub use state::{Action, OwnedProduct, Phase, RunError, RunOutcome, RunSetup, RunState, Target};

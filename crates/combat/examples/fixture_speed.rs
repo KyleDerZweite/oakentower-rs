@@ -21,11 +21,7 @@ const REPEAT_MILLIS: u128 = 250;
 const BATCH_SEEDS: u32 = 1000;
 
 /// Short, typical and long fights.
-const FIGHTS: [(&str, [&str; 3]); 3] = [
-    ("light", LIGHT),
-    ("typical", TYPICAL),
-    ("heavy", HEAVY),
-];
+const FIGHTS: [(&str, [&str; 3]); 3] = [("light", LIGHT), ("typical", TYPICAL), ("heavy", HEAVY)];
 const LIGHT: [&str; 3] = ["fight_1125", "fight_1193", "fight_401"];
 const TYPICAL: [&str; 3] = ["fight_361", "fight_3962", "fight_4097"];
 const HEAVY: [&str; 3] = ["fight_5309", "fight_4278", "fight_2585"];
@@ -59,7 +55,10 @@ fn fixtures(catalog: &TypedItemCatalog) -> Vec<Fixture> {
         .into_iter()
         .flat_map(|group| fs::read_dir(root.join("data/fixtures").join(group)).expect("fixtures"))
         .map(|entry| entry.expect("entry").path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "json"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "json")
+        })
         .collect();
     paths.sort();
     let load = |path: &std::path::PathBuf| {

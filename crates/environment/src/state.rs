@@ -11,7 +11,7 @@ use oakentower_rng::{Random, draws::shuffle};
 use crate::effects::{Context, Pending};
 use crate::items::OwnedItem;
 use crate::side_events::WheelPrize;
-use crate::{Rules, economy};
+use crate::{Rules, Shared, economy};
 
 /// Slots on a tower.
 const SLOTS: usize = oakentower_model::SLOT_COUNT as usize;
@@ -240,8 +240,9 @@ pub struct RunState {
 
     pub packs: Vec<String>,
     pub duos: bool,
-    /// Items that shops, chests and random draws can give.
-    pub pools: RunPools,
+    /// Items that shops, chests and random draws can give. They hold far more data than the rest of
+    /// the state and hardly ever change.
+    pub pools: Shared<RunPools>,
     pub perk: Option<String>,
     pub endless: bool,
     pub shady_dealer: bool,
@@ -296,7 +297,7 @@ impl RunState {
             candies_used: 0,
             packs: setup.packs,
             duos: setup.duos,
-            pools,
+            pools: pools.into(),
             perk: setup.perk,
             endless: setup.endless,
             shady_dealer: setup.shady_dealer,

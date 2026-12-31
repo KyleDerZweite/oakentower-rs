@@ -66,7 +66,7 @@ impl Game {
         let rules = rules();
         let mut rng = rng(5);
         let mut state = RunState::new(setup(perk), &rules, &mut rng).expect("start");
-        state.pools = pools();
+        state.pools = pools().into();
         Self { rules, rng, state }
     }
 
