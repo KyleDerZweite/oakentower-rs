@@ -24,6 +24,7 @@ pub mod economy;
 mod effects;
 mod encounters;
 mod items;
+mod legal;
 mod one_trick;
 mod perks;
 pub mod potions;
