@@ -296,10 +296,13 @@ impl FightObservation {
         {
             return Err("duration_sec must be non-negative".to_owned());
         }
-        if let Some(known) = &self.known_difference
-            && known.reason.trim().is_empty()
-        {
-            return Err("known_difference.reason must not be empty".to_owned());
+        if let Some(known) = &self.known_difference {
+            if known.reason.trim().is_empty() {
+                return Err("known_difference.reason must not be empty".to_owned());
+            }
+            if known.issue == Some(0) {
+                return Err("known_difference.issue must be at least 1".to_owned());
+            }
         }
         let oak = match self.meta.encounter.as_deref() {
             None | Some("pvp") => false,

@@ -660,8 +660,9 @@ pub fn decode<R: Record>(bytes: &[u8]) -> Result<R, WireError> {
 
     let major = envelope.read_u16()?;
     // The pre-release envelope stored one monotonic u16, always 1, where the new
-    // header stores major.minor.patch. A first word of 1 therefore means a legacy file.
-    if major == LEGACY_ENVELOPE_VERSION {
+    // header stores major.minor.patch. Only a pre-1.0 reader treats a first word of 1
+    // as that legacy header: a structured 1.x file uses the same word as its major.
+    if R::FORMAT_VERSION.major == 0 && major == LEGACY_ENVELOPE_VERSION {
         return Err(WireError::LegacyEnvelopeVersion { version: major });
     }
     let version = FormatVersion::new(major, envelope.read_u16()?, envelope.read_u16()?);
@@ -858,5 +859,22 @@ impl<T: BinaryEncode> BinaryEncode for Vec<T> {
 impl<T: BinaryDecode> BinaryDecode for Vec<T> {
     fn decode(reader: &mut BinaryReader<'_>) -> Result<Self, WireError> {
         reader.read_vec()
+    }
+}
+
+#[cfg(test)]
+mod format_version_tests {
+    use super::FormatVersion;
+
+    #[test]
+    fn reader_accepts_same_minor_and_no_newer_patch() {
+        let reader = FormatVersion::new(0, 2, 1);
+        // An older or equal patch on the same minor line is readable.
+        assert!(FormatVersion::new(0, 2, 0).is_readable_by(reader));
+        assert!(FormatVersion::new(0, 2, 1).is_readable_by(reader));
+        // A newer patch is not, and neither is another minor or major line.
+        assert!(!FormatVersion::new(0, 2, 2).is_readable_by(reader));
+        assert!(!FormatVersion::new(0, 3, 0).is_readable_by(reader));
+        assert!(!FormatVersion::new(1, 2, 0).is_readable_by(reader));
     }
 }
