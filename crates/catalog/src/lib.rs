@@ -1,3 +1,7 @@
+//! Loads the static game data of `GAME_VERSION` from `data/` and gives typed views of it.
+//!
+//! [`Catalog::load`] reads a given directory and [`Catalog::load_default`] finds it.
+
 pub mod chests;
 pub mod effects;
 pub mod encounters;
