@@ -188,7 +188,7 @@ impl Curve {
 
     /// Creates a curve that bends upward (`bend = -1.0`).
     /// `ThrownBottle` and `Razorleaf` launch at a different speed. Set it with
-    /// [`Curve::set_speed`] or [`ActiveProjectile::spawn`].
+    /// [`Curve::set_speed`] or [`ActiveProjectile::spawn`](super::ActiveProjectile::spawn).
     pub fn new(
         kind: CurveKind,
         start: Point,
