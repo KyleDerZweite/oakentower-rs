@@ -91,14 +91,22 @@ the index and keep temporary plans out of permanent docs.
 | `oakhall` | Web application | Wiki, simulator UI, statistics, static site build |
 | `oakentower-cloud` | Private operations | Hosting and deployment |
 
-Use this directory to identify the owner of a change. If a local architecture
-MCP is available, use it to trace consumers and verify the result against
-the relevant checkout. Work from the local contracts when it is unavailable.
+Use this directory to identify the owner of a change. Trace consumers in the
+relevant checkout.
 Keep private findings, paths and diagrams out of shared changes. The names
 and roles of private repositories are cleared for this table only.
 
-## Keep docs/architecture.c4 up to date
+## Code structure
 
-When a change affects a crate boundary, public interface or data flow,
-update the [architecture model](docs/architecture.c4) in the same PR and
-run `likec4 validate docs` from the repository root.
+The code and its crate docs explain the structure. There is no separate
+architecture model.
+
+- `crates/` holds libraries. `apps/` parses arguments, connects libraries and
+  prints results. Logic that a second caller needs moves into a library.
+- Dependencies point one way. A library never depends on an app, and a data or
+  format crate never depends on code that produces or consumes the data.
+- State each rule once. Callers share a function instead of a copy.
+- Split a file when it has several reasons to change, along those reasons.
+  Create a crate only for a real boundary with a caller.
+- A test pins behavior that a caller relies on. Remove tests that repeat
+  another test or only pin the implementation.

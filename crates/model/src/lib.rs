@@ -1,3 +1,5 @@
+//! Shared domain types without dependencies: board slots, items, stats, status effects and teams.
+
 pub mod board;
 pub mod identifiers;
 pub mod item;
