@@ -2,9 +2,9 @@
 
 use super::{Credits, Shop, ShopSetup};
 use crate::error::in_range;
-use crate::{ApiError, BatchBlock, ErrorCode, Product, Request};
+use crate::{ApiError, BatchBlock, Product, Request};
 use oakentower_model::ProductRef;
-use oakentower_shop::{RerollCredits, SearchGoal, ShopModifiers, ShopPlan as Plan, ShopSearch};
+use oakentower_shop::{SearchGoal, ShopModifiers, ShopPlan as Plan, ShopSearch};
 use serde::{Deserialize, Serialize};
 
 /// Most shops one sample or plan can have.
@@ -62,9 +62,6 @@ pub struct ShopPlan {
 
 impl Shop {
     /// Preparing the search takes some milliseconds, so prefer blocks of many samples.
-    ///
-    /// With Luck, `owned` needs an item, because one Lucky Shop sells owned items. Without any, the
-    /// search answers `empty_pool` before the first sample, whatever the seed and block are.
     pub fn search(&self, request: &SearchRequest) -> Result<SearchResult, ApiError> {
         let setup = &request.setup;
         self.check_setup(setup)?;
@@ -72,14 +69,6 @@ impl Shop {
         in_range("rerolls_per_day", request.rerolls_per_day, 0, MAX_SHOPS)?;
         in_range("limit", request.limit, 1, MAX_SHOPS)?;
         let streams = request.block.streams()?;
-        let rerolls = request.rerolls_per_day > 0 && request.limit > 1;
-        if rerolls && self.needs_owned_item(setup, &RerollCredits::default()) {
-            return Err(ApiError::new(
-                ErrorCode::EmptyPool,
-                "with Luck, a reroll can open the Lucky Shop that sells owned items: \
-                 add an item to setup.owned, or set setup.luck to 0",
-            ));
-        }
         let product = ProductRef::from(&request.product);
         self.with_context(setup, |ctx| {
             let goal = SearchGoal {

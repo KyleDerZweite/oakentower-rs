@@ -130,8 +130,8 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
 - **`buy`** adds an item to `owned` without merging copies. Change `owned` after a merge or a sale.
 - **`next_day`** raises the day and opens its shop with the frozen offers. It adds no gold, XP or Luck.
 - **`flash_sale`** makes the first shop of a day cheaper until a reroll. Turn it on for days 3, 8 and 11.
-- **`empty_pool`**: one Lucky Shop sells owned items. Without any, the reroll that opens it fails, and the
-  same state fails again. What the game does then is not known. Add an owned item to go on.
+- With no owned items, the Lucky Shop that sells owned items draws ordinary offers.
+  It keeps its Lucky Shop ID and uses the same credits as any other Lucky Shop.
 
 `chances` returns, without a draw:
 
@@ -139,7 +139,7 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
   not included.
 - `repeated_item`: the item of Mass Production on day 3.
 - `lucky_shops`: each Lucky Shop the next reroll can open. Their products are not part of `offers`.
-- `needs_owned_item`: `true` if the next reroll can fail with `empty_pool`. Ask for an owned item then.
+- `needs_owned_item`: always `false`. This field remains available for older clients.
 
 `search` counts the shops until enough copies of a product were offered, once per sample. `null` means
 that the limit came first. `plan` tells what a number of shops costs.
@@ -171,10 +171,7 @@ assert_eq!(plan, json!({"days": 2, "rerolls": 34, "gold": 114.0}));
 
 - The setup stays the same for the whole search. The day does not advance, found copies do not count as
   owned, and `gold` and `credits` do not matter.
-- With Luck, a reroll can open the shop that sells owned items. A search with Luck, rerolls and an empty
-  `owned` therefore always answers `empty_pool` before the first sample, whatever the seed and block are.
-  Add an item to `owned`, or set `luck` to 0 to search ordinary shops only. An owned item also raises the
-  chance of its pack, so use one the player really has.
+- Searches accept an empty `owned` list at any Luck. An owned item raises the chance of its pack.
 - `plan` counts only rerolls, with `credits` and `cheaper_rerolls` if given, and no purchases.
 
 The rules are in [Shops and rerolls](08_shop.md). The potion shop is not part of this module.

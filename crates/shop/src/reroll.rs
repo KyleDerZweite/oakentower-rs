@@ -268,6 +268,39 @@ mod tests {
     }
 
     #[test]
+    fn without_owned_items_the_free_slots_use_ordinary_draws() {
+        let mut setup = Setup::new();
+        setup.owned.clear();
+        let ctx = setup.ctx(
+            1,
+            3,
+            ShopModifiers {
+                deep_freeze: true,
+                ..ShopModifiers::default()
+            },
+        );
+        let mut shop = open(&mut counting(1), &ctx);
+        assert!(shop.set_frozen(0, true));
+        let frozen = shop.offers()[0].clone();
+        shop.clear_for_reroll(true);
+        let mut ordinary = shop.clone();
+        let mut actual = counting(7);
+        let mut reference = counting(7);
+        let mut reads = TypeReads::complete();
+        let mut expected = reads.clone();
+        shop.restock(&mut actual, &ctx, &mut reads, Some(2), None)
+            .unwrap();
+        ordinary
+            .restock(&mut reference, &ctx, &mut expected, None, None)
+            .unwrap();
+        assert_eq!(shop.offers().len(), ctx.shop_size());
+        assert_eq!(shop.offers()[0], frozen);
+        assert_eq!(shop, ordinary);
+        assert_eq!(reads, expected);
+        assert_eq!(actual.words, reference.words);
+    }
+
+    #[test]
     fn draw_counts_of_ordinary_shops() {
         let setup = Setup::new();
         let mut rng = counting(1);

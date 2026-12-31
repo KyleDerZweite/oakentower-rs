@@ -153,6 +153,9 @@ impl<'a> Stock<'a> {
         }
         let stock = match &shop.source {
             LuckySource::Regular => Self::regular(),
+            // No owned copies to sample. Fill the free slots normally without
+            // drawing another variant or shuffling an empty list.
+            LuckySource::OwnedItems if ctx.owned.is_empty() => Self::regular(),
             LuckySource::OneItem => Self::Same(roll_one_item(rng, ctx, false)?),
             LuckySource::Builds(builds) => {
                 Self::Build(resolve_build(rng, builds, ctx.modifiers.eight_offers)?)

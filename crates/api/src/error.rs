@@ -37,7 +37,7 @@ pub enum ErrorCode {
     NotOpenable,
     /// The setup leaves fewer rewards than the container offers.
     PoolTooSmall,
-    /// A Lucky Shop has nothing to offer. The one that sells owned items needs an item in `owned`.
+    /// A product pool has no entries.
     EmptyPool,
     NoSuchOffer,
     NotEnoughGold,
