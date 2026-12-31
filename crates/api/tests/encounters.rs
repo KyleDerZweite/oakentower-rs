@@ -58,8 +58,9 @@ fn a_day_lists_what_it_can_offer() {
         ids(&options(json!({"day": 9, "lives": 0})).unwrap()),
         ["miriel"]
     );
-    let late = options(json!({"day": 9, "lives": 1, "revived": true})).unwrap();
-    assert_eq!(ids(&late), ["cleric"]);
+    let normal = options(json!({"day": 9, "lives": 1})).unwrap();
+    let revived = options(json!({"day": 9, "lives": 1, "revived": true})).unwrap();
+    assert_eq!(ids(&revived), ids(&normal));
 }
 
 #[test]

@@ -357,7 +357,7 @@ fn a_perk_offers_a_third_encounter_from_the_same_draw() {
 }
 
 #[test]
-fn a_revival_moves_later_encounters_back_by_a_day() {
+fn a_revival_keeps_the_encounter_of_the_day_without_repeating_it() {
     let mut game = Game::new(None);
     (game.state.day, game.state.lives) = (7, 1);
     game.next_day(false);
@@ -367,17 +367,40 @@ fn a_revival_moves_later_encounters_back_by_a_day() {
         target: None,
     })
     .unwrap();
-    // The encounter of day 8 still follows, and comes again a day later.
     assert_eq!(game.offered(), ["cleric"]);
     let chest = ProductRef::new(ProductKind::Chest, "epic");
     assert_eq!(game.state.products[0].product, chest);
     game.next_day(true);
-    assert_eq!(
-        (game.state.day, game.offered()),
-        (9, &["cleric".to_owned()][..])
-    );
-    game.next_day(true);
-    assert_eq!((game.state.day, game.offered().len()), (10, 2));
+    assert_eq!((game.state.day, game.offered().len()), (9, 2));
+    assert!(!game.offered().iter().any(|id| id == "cleric"));
+}
+
+#[test]
+fn recorded_revivals_keep_bishop_and_fountain_on_schedule() {
+    for day in [10, 13] {
+        let mut game = Game::new(None);
+        (game.state.day, game.state.lives) = (day - 1, 1);
+        game.next_day(false);
+        assert_eq!(game.offered(), ["miriel"]);
+        game.act(Action::ChooseOption {
+            encounter: 0,
+            option: 0,
+            target: None,
+        })
+        .unwrap();
+        assert_eq!(game.state.lives, 2);
+        game.next_day(true);
+        if day == 10 {
+            assert_eq!(game.offered(), ["bishop"]);
+        } else {
+            assert_eq!(
+                game.state.pending,
+                [Pending::Fountain(ProductRef::potion("holy_water"))]
+            );
+        }
+        game.next_day(true);
+        assert!(game.offered().is_empty() && game.state.pending.is_empty());
+    }
 }
 
 #[test]

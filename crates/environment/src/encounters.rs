@@ -51,7 +51,7 @@ impl EncounterDay {
 
 impl RunState {
     /// What the current day offers at its start: the revival if no lives are left, otherwise the
-    /// encounters of the schedule. After a revival the whole schedule comes one day later.
+    /// encounters scheduled for this day.
     pub fn encounter_day(&self, rules: &Rules) -> EncounterDay {
         if self.lives == 0 && !self.revived {
             return EncounterDay {
@@ -60,10 +60,11 @@ impl RunState {
                 fountain: None,
             };
         }
-        self.scheduled(self.day.saturating_sub(self.revived.into()), rules)
+        self.scheduled(rules)
     }
 
-    fn scheduled(&self, day: u16, rules: &Rules) -> EncounterDay {
+    fn scheduled(&self, rules: &Rules) -> EncounterDay {
+        let day = self.day;
         let mut pool = rules.encounters.on_day(day);
         if day == SHADY_DEALER_DAY && !self.shady_dealer {
             pool.clear();
@@ -82,11 +83,8 @@ impl RunState {
 
 impl<R: Random> Context<'_, R> {
     /// Offers the encounters of the day, if it has any.
-    ///
-    /// After a revival the whole schedule comes one day later, so `day` is one less than the
-    /// current day.
-    pub fn offer_encounters(&mut self, day: u16) {
-        let today = self.state.scheduled(day, self.rules);
+    pub fn offer_encounters(&mut self) {
+        let today = self.state.scheduled(self.rules);
         let fountain = today.fountain.clone();
         self.state.pending.extend(fountain.map(Pending::Fountain));
         if !today.pool.is_empty() {
@@ -127,7 +125,7 @@ impl<R: Random> Context<'_, R> {
         if id == REVIVER {
             self.state.revived = true;
             // The encounters of the day still follow.
-            self.offer_encounters(self.state.day);
+            self.offer_encounters();
         }
         Ok(())
     }

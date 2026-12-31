@@ -53,7 +53,7 @@ impl<R: Random> Context<'_, R> {
         if self.state.lives == 0 {
             self.offer_revival();
         } else {
-            self.offer_encounters(day - u16::from(self.state.revived));
+            self.offer_encounters();
         }
 
         if day == TWO_STAR_MERGE_DAY && self.state.has_rule(RunRule::MergeTwoStarsOnce) {
