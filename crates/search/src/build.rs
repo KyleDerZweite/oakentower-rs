@@ -449,15 +449,14 @@ fn item_warning(
     let Some(def) = catalog.get(slug) else {
         return Some(Warning::UnknownItem { slug: name });
     };
-    def.abilities[usize::from(star)].as_ref()?;
     let known = |input| match input {
         NeededInput::Price => has_price,
         NeededInput::Level => level_known,
         // The search has no input for them.
         NeededInput::Pools => false,
     };
-    match ability_support(slug, star, known) {
-        AbilitySupport::Modelled => None,
+    match ability_support(def, star, known) {
+        AbilitySupport::NoAbility | AbilitySupport::Modelled => None,
         AbilitySupport::OutOfCombat => Some(Warning::OutOfCombatItem { slug: name, star }),
         AbilitySupport::Unmodelled => Some(Warning::UnmodelledItem { slug: name, star }),
     }
@@ -466,7 +465,7 @@ fn item_warning(
 fn slot_warning(slot: u8, kind: &SlotKind) -> Option<Warning> {
     let name = kind.as_slug().to_owned();
     match slot_support(kind) {
-        AbilitySupport::Modelled => None,
+        AbilitySupport::NoAbility | AbilitySupport::Modelled => None,
         AbilitySupport::Unmodelled => Some(Warning::UnmodelledSlot { slot, kind: name }),
         AbilitySupport::OutOfCombat => Some(Warning::OutOfCombatSlot { slot, kind: name }),
     }

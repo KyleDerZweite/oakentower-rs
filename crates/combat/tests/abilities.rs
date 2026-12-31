@@ -889,23 +889,24 @@ fn mug_of_bock_poisons_its_own_tower() {
 
 #[test]
 fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    for (_, def) in catalog.iter() {
+        for star in 0..=3 {
+            assert_eq!(
+                ability_support(def, star, |_| true) == AbilitySupport::NoAbility,
+                def.abilities[star as usize].is_none(),
+                "{} star {star}",
+                def.id
+            );
+        }
+    }
     for star in 0..4 {
         for (slug, ..) in ITEMS {
-            // Without an ability text at that star level there is nothing to simulate.
-            let silent = matches!(
-                (*slug, star),
-                (
-                    "bone_club" | "arcane_cleaver" | "arcane_mace" | "lightblade",
-                    0 | 1
-                ) | (
-                    "silver_lance" | "snowflakes" | "stake" | "novice_blade",
-                    0 | 1
-                ) | ("log", 0..=2)
-            );
+            let silent = catalog.get(slug).unwrap().abilities[star as usize].is_none();
             let outside = matches!((*slug, star), ("whetstone" | "kings_blade", _))
                 || matches!((*slug, star), ("glass_knife", 0..=2));
             if !silent && !outside {
-                let support = ability_support(slug, star, |_| false);
+                let support = ability_support(catalog.get(slug).unwrap(), star, |_| false);
                 assert_eq!(support, AbilitySupport::Modelled, "{slug} star {star}");
             }
         }
@@ -914,6 +915,7 @@ fn support_reports_only_abilities_with_missing_rules_as_unmodelled() {
 
 #[test]
 fn support_depends_on_the_input_an_ability_needs() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
     for (slug, star, needed) in [
         ("midas_goblet", 0, NeededInput::Price),
         ("midas_goblet", 3, NeededInput::Price),
@@ -921,12 +923,12 @@ fn support_depends_on_the_input_an_ability_needs() {
         ("wild_magic", 0, NeededInput::Pools),
         ("wild_magic", 3, NeededInput::Pools),
     ] {
-        let with = ability_support(slug, star, |input| input == needed);
+        let with = ability_support(catalog.get(slug).unwrap(), star, |input| input == needed);
         assert_eq!(with, AbilitySupport::Modelled, "{slug} star {star}");
-        let without = ability_support(slug, star, |input| input != needed);
+        let without = ability_support(catalog.get(slug).unwrap(), star, |input| input != needed);
         assert_eq!(without, AbilitySupport::Unmodelled, "{slug} star {star}");
     }
-    let knife = ability_support("moon_knife", 2, |_| false);
+    let knife = ability_support(catalog.get("moon_knife").unwrap(), 2, |_| false);
     assert_eq!(knife, AbilitySupport::OutOfCombat);
 }
 

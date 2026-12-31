@@ -239,7 +239,6 @@ fn warnings_list_everything_the_score_leaves_out() {
             "wild_magic (star 0): ability is not simulated",
             "piggy_bank (star 0): ability works outside combat and is not scored",
             "mystery: not in the catalog, only its stats are simulated",
-            "slot 1 (frog): effect is not simulated",
             "slot 2 (time): works between fights and is not scored",
             "perk99: unknown perk, ignored",
         ]

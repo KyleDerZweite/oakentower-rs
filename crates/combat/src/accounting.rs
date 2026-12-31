@@ -225,6 +225,45 @@ impl PermanentGain {
     }
 }
 
+/// Potion pool that a fight reward draws from after combat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PotionRewardPool {
+    Lesser,
+    Vial,
+    Regular,
+    /// Unrestricted random potion selection, including essences and Crownforge Brew.
+    Any,
+}
+
+/// Random item pool that a fight reward draws from after combat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ItemRewardPool {
+    /// One of the five Forge Blades: Astralis, A Thousand Cuts, Black Rose, Molten Core, Harbinger.
+    ForgeBlade,
+}
+
+/// A reward that an item earned during combat and delivers afterwards.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FightReward {
+    /// Draw `count` random potions from `pool`.
+    Potion { pool: PotionRewardPool, count: u32 },
+    /// Gain `count` plain (0-star) copies of the item with slug `slug`.
+    Item { slug: String, count: u32 },
+    /// Draw `count` random items from `pool`.
+    RandomItem { pool: ItemRewardPool, count: u32 },
+}
+
+/// Replacement created by Wild Magic during combat.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemTransform {
+    /// Instance ID of the item slot that was transformed.
+    pub instance_id: u64,
+    /// Slug of the replacement item at the end of the fight.
+    pub slug: String,
+    /// Star level (`0..=3`) of the replacement item.
+    pub star: u8,
+}
+
 /// Damage and permanent gains of one side.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SideSummary {
@@ -236,6 +275,10 @@ pub struct SideSummary {
     pub max_hp_gain: f64,
     /// Gold the items earned.
     pub gold_gain: f64,
+    /// Potions and items earned during the fight, in the order they were queued.
+    pub rewards: Vec<FightReward>,
+    /// Items that Wild Magic replaced during the fight, with their final slug and star.
+    pub transforms: Vec<ItemTransform>,
 }
 
 impl SideSummary {
@@ -271,6 +314,17 @@ impl CombatSummary {
                 shock_damage_gain: tower.shock_damage_gain,
                 max_hp_gain: tower.max_hp - tower.starting_max_hp,
                 gold_gain: tower.gold_gain,
+                rewards: tower.rewards.clone(),
+                transforms: tower
+                    .items
+                    .iter()
+                    .filter(|item| item.created_tick.is_some())
+                    .map(|item| ItemTransform {
+                        instance_id: item.instance_id,
+                        slug: item.slug.clone(),
+                        star: item.tier,
+                    })
+                    .collect(),
             }
         };
         Self {
