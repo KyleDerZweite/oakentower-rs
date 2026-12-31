@@ -1,7 +1,8 @@
 //! Measures whole runs on one core: `cargo run --release -p oakentower-run --example run_speed`.
 //!
 //! A fixed policy picks from [`Run::legal_actions`] on every step and fights against recorded
-//! towers of the same day. `run_speed <runs>` sets the number of runs. The digest covers the run,
+//! towers of the same day. `run_speed <runs>` sets the number of runs. `run_speed <runs> won` wins
+//! every fight without a simulation, which gives longer runs with more items. The digest covers the run,
 //! the random stream, the legal actions and the fight reports after every step. It stays the same
 //! as long as a change only makes runs faster.
 
@@ -117,6 +118,7 @@ fn play(
     seed: u32,
     rules: &GameRules,
     opponents: &[Vec<BoardSnapshot>],
+    simulate: bool,
     split: &mut Split,
     mut digest: Option<&mut Digest>,
 ) {
@@ -131,7 +133,9 @@ fn play(
             break;
         }
         split.steps += 1;
-        let action = if run.state.phase == Phase::Fight {
+        let action = if run.state.phase == Phase::Fight && !simulate {
+            RunAction::SettleFight(FightResult::without_gains(true))
+        } else if run.state.phase == Phase::Fight {
             let day = usize::from(run.state.day).min(opponents.len() - 1);
             let towers = &opponents[day];
             let opponent = &towers[seed as usize % towers.len()];
@@ -175,11 +179,12 @@ fn main() {
     let opponents = opponents(&rules.environment.items);
     let runs = std::env::args().nth(1).and_then(|text| text.parse().ok());
     let runs: u32 = runs.unwrap_or(50);
+    let simulate = std::env::args().nth(2).is_none_or(|text| text != "won");
 
     let mut digest = Digest(0xcbf2_9ce4_8422_2325);
     for seed in 0..runs {
         let split = &mut Split::default();
-        play(seed, &rules, &opponents, split, Some(&mut digest));
+        play(seed, &rules, &opponents, simulate, split, Some(&mut digest));
     }
 
     let mut repeats = Vec::new();
@@ -187,7 +192,7 @@ fn main() {
         let mut split = Split::default();
         let start = Instant::now();
         for seed in 0..runs {
-            play(seed, &rules, &opponents, &mut split, None);
+            play(seed, &rules, &opponents, simulate, &mut split, None);
         }
         repeats.push((start.elapsed(), split));
     }

@@ -41,7 +41,13 @@ After a change to `oakentower-combat` that should only affect speed, compare thi
 cargo run --release -p oakentower-combat --example fight_speed
 ```
 
-It prints fights per second on one core and a digest of all events, tick samples and
+Three more examples measure recorded fights
+([`fixture_speed`](../../crates/combat/examples/fixture_speed.rs)), the placement search
+([`search_speed`](../../crates/search/examples/search_speed.rs)) and whole runs
+([`run_speed`](../../crates/run/examples/run_speed.rs)). `fixture_speed digest 5` prints a digest of
+every fixture with five seeds.
+
+`fight_speed` prints fights per second on one core and a digest of all events, tick samples and
 totals. The digest must not change. The benchmarked fights record no events and skip
 ticks on which nothing happens.
 [`quiet_ticks.rs`](../../crates/combat/tests/quiet_ticks.rs) compares their state with
