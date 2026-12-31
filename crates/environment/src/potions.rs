@@ -20,7 +20,6 @@ pub enum PotionPool {
     Major,
 }
 
-/// Lesser potions. The Lesser Heal Potion is in there twice and the Lesser Health Potion is not.
 const LESSER: [&str; 8] = [
     "lesser_cloud_potion",
     "lesser_crit_potion",
@@ -28,7 +27,7 @@ const LESSER: [&str; 8] = [
     "lesser_xp_potion",
     "lesser_gold_potion",
     "lesser_heal_potion",
-    "lesser_heal_potion",
+    "lesser_health_potion",
     "lesser_shield_potion",
 ];
 const VIALS: [&str; 12] = [

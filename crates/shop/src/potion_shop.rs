@@ -127,6 +127,29 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_essence_pool_gives_a_gold_vial_without_another_draw() {
+        struct Words(std::array::IntoIter<u32, 5>);
+        impl Random for Words {
+            fn next_u32(&mut self) -> u32 {
+                self.0.next().expect("unexpected draw")
+            }
+        }
+
+        with_context(ShopModifiers::default(), |ctx| {
+            let pools = RunPools::default();
+            let ctx = ShopContext {
+                pools: &pools,
+                ..*ctx
+            };
+            // Miss Crownforge, roll 80, then choose Essences.
+            let mut rng = Words([0, 0, 80, 0, 1].into_iter());
+            let potion = random_potion(&mut rng, &ctx).unwrap();
+            assert_eq!(potion, oakentower_model::ProductRef::potion("gold_vial"));
+            assert_eq!(rng.0.len(), 0);
+        });
+    }
+
+    #[test]
     fn draw_counts() {
         for salesman in [false, true] {
             let modifiers = ShopModifiers {

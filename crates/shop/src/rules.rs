@@ -40,7 +40,7 @@ pub const RULES: &[Rule] = &[
     assumed("Lucky Shops before day 8"),
     assumed("price increase from the 15th paid reroll on"),
     assumed("free and half-price rerolls"),
-    assumed("Discount License lowers the reroll price by 1 gold"),
+    confirmed("Discount License lowers the reroll price by 1 gold"),
     assumed("Stock, Mass Production, Flash Sale and Salesman"),
     assumed("Trick or Treat and present offers"),
     assumed("Deep Freeze and extra copies in a pool"),

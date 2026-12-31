@@ -333,6 +333,16 @@ fn encounters_follow_the_schedule() {
 }
 
 #[test]
+fn discount_license_applies_before_the_day_six_shop() {
+    let mut game = Game::new(None);
+    game.state.day = 6;
+    game.state.gold = 71;
+    game.choose("salesman", 1, None).unwrap();
+    assert_eq!(game.state.phase, Phase::Shop);
+    assert_eq!((game.state.gold, game.state.reroll_discount), (86, 1));
+}
+
+#[test]
 fn a_perk_offers_a_third_encounter_from_the_same_draw() {
     let mut two = Game::new(None);
     let mut three = Game::new(Some("perk14"));
@@ -752,6 +762,14 @@ fn every_potion_and_candy_has_an_effect() {
         let effect = potions::effect_of(&def.product, 0);
         assert_eq!(effect.is_some(), usable, "{}", def.product);
     }
+}
+
+#[test]
+fn lesser_potions_match_the_shop_pool_in_draw_order() {
+    let ids = potions::PotionPool::Lesser.potions(&[]);
+    assert_eq!(&ids[5..7], ["lesser_heal_potion", "lesser_health_potion"]);
+    let products: Vec<_> = ids.into_iter().map(ProductRef::potion).collect();
+    assert_eq!(products, rules().shop_pools.lesser_potions);
 }
 
 #[test]
