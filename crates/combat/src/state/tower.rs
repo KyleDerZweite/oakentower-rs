@@ -1,6 +1,9 @@
 //! Per-tower combat state.
 
+use std::fmt;
+
 use crate::accounting::{DamageLedger, FightReward, ItemTotals, StatusSources};
+use crate::mechanics::critical::sapphire_crit_multiplier;
 use crate::mechanics::damage::Health;
 use crate::state::item::CombatItem;
 use crate::status::{BASE_SHOCK_DAMAGE, StatusPools, StatusTimers};
@@ -8,7 +11,7 @@ use oakentower_model::BoardSlot;
 use oakentower_records::Side;
 
 /// Runtime combat state for one tower (`Player` or `Opponent`).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct TowerCombatState {
     pub side: Side,
     pub health: Health,
@@ -40,6 +43,77 @@ pub struct TowerCombatState {
     pub damage_ledger: DamageLedger,
     /// Items that applied the debuffs on this tower.
     pub status_sources: StatusSources,
+    /// Bitmask of [`crate::effects::CombatSignal`] variants that any item on this tower reacts to.
+    pub(crate) reaction_mask: u8,
+    pub(crate) has_sapphire: bool,
+    pub(crate) has_zeus: bool,
+    pub(crate) has_blazing_bull: bool,
+    pub(crate) has_red_rose: bool,
+    pub(crate) has_midas_diary: bool,
+    pub(crate) has_cutlass: bool,
+    pub(crate) has_tempest: bool,
+    /// True while at least one item on this tower may have an active Freeze timer.
+    pub(crate) has_frozen: bool,
+}
+
+impl fmt::Debug for TowerCombatState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Exhaustive destructuring ensures any new field must be listed here.
+        let Self {
+            side,
+            health,
+            max_hp,
+            statuses,
+            status_timers,
+            shock_damage,
+            level,
+            heal_can_crit,
+            shield_can_crit,
+            frozen,
+            slots,
+            items,
+            total_damage_dealt,
+            total_defense,
+            starting_max_hp,
+            shock_damage_gain,
+            gold_gain,
+            rewards,
+            damage_ledger,
+            status_sources,
+            // Derived caches omitted so Debug reflects pure simulation state.
+            reaction_mask: _,
+            has_sapphire: _,
+            has_zeus: _,
+            has_blazing_bull: _,
+            has_red_rose: _,
+            has_midas_diary: _,
+            has_cutlass: _,
+            has_tempest: _,
+            has_frozen: _,
+        } = self;
+        f.debug_struct("TowerCombatState")
+            .field("side", side)
+            .field("health", health)
+            .field("max_hp", max_hp)
+            .field("statuses", statuses)
+            .field("status_timers", status_timers)
+            .field("shock_damage", shock_damage)
+            .field("level", level)
+            .field("heal_can_crit", heal_can_crit)
+            .field("shield_can_crit", shield_can_crit)
+            .field("frozen", frozen)
+            .field("slots", slots)
+            .field("items", items)
+            .field("total_damage_dealt", total_damage_dealt)
+            .field("total_defense", total_defense)
+            .field("starting_max_hp", starting_max_hp)
+            .field("shock_damage_gain", shock_damage_gain)
+            .field("gold_gain", gold_gain)
+            .field("rewards", rewards)
+            .field("damage_ledger", damage_ledger)
+            .field("status_sources", status_sources)
+            .finish()
+    }
 }
 
 impl TowerCombatState {
@@ -65,6 +139,50 @@ impl TowerCombatState {
             rewards: Vec::new(),
             damage_ledger: DamageLedger::default(),
             status_sources: StatusSources::default(),
+            reaction_mask: 0,
+            has_sapphire: false,
+            has_zeus: false,
+            has_blazing_bull: false,
+            has_red_rose: false,
+            has_midas_diary: false,
+            has_cutlass: false,
+            has_tempest: false,
+            has_frozen: false,
+        }
+    }
+
+    /// Recomputes slug-only tower caches after setup or a Wild Magic replacement.
+    pub(crate) fn refresh_item_caches(&mut self) {
+        self.reaction_mask = 0;
+        self.has_sapphire = false;
+        self.has_zeus = false;
+        self.has_blazing_bull = false;
+        self.has_red_rose = false;
+        self.has_midas_diary = false;
+        self.has_cutlass = false;
+        self.has_tempest = false;
+        for it in &self.items {
+            self.reaction_mask |= it.reaction_mask;
+            match it.slug.as_str() {
+                "frozen_jaw" | "sapphire" => self.has_sapphire = true,
+                "staff_of_zeus" => self.has_zeus = true,
+                "blazing_bull" => self.has_blazing_bull = true,
+                "red_rose" => self.has_red_rose = true,
+                "midas_diary" => self.has_midas_diary = true,
+                "cutlass" => self.has_cutlass = true,
+                "tempest" => self.has_tempest = true,
+                _ => {}
+            }
+        }
+    }
+
+    /// Current Crit multiplier of this tower, skipping the item scan when no Sapphire is equipped.
+    #[inline]
+    pub(crate) fn crit_multiplier(&self) -> f64 {
+        if !self.has_sapphire {
+            2.0
+        } else {
+            sapphire_crit_multiplier(self.active_sapphire_stars())
         }
     }
 

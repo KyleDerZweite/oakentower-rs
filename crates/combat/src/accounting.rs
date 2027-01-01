@@ -179,7 +179,7 @@ impl PermanentStats {
         }
     }
 
-    fn minus(self, start: Self) -> Self {
+    pub fn minus(self, start: Self) -> Self {
         Self {
             cooldown: self.cooldown - start.cooldown,
             damage: self.damage - start.damage,
@@ -192,6 +192,24 @@ impl PermanentStats {
             shock: self.shock - start.shock,
             multicast: self.multicast - start.multicast,
         }
+    }
+
+    pub fn is_zero(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Applies this permanent stat delta to `stats` in place.
+    pub fn apply(&self, stats: &mut ItemStats) {
+        stats.cooldown = (stats.cooldown + self.cooldown).max(0.0);
+        stats.damage += self.damage;
+        stats.crit += self.crit;
+        stats.shield += self.shield;
+        stats.heal += self.heal;
+        stats.bleed += self.bleed;
+        stats.burn += self.burn;
+        stats.poison += self.poison;
+        stats.shock += self.shock;
+        stats.multicast = (stats.multicast + self.multicast).max(0.0);
     }
 }
 
@@ -206,22 +224,12 @@ pub struct PermanentGain {
 
 impl PermanentGain {
     pub fn is_zero(&self) -> bool {
-        self.delta == PermanentStats::default()
+        self.delta.is_zero()
     }
 
     /// Applies this permanent stat delta to `stats` in place.
     pub fn apply(&self, stats: &mut ItemStats) {
-        let d = &self.delta;
-        stats.cooldown = (stats.cooldown + d.cooldown).max(0.0);
-        stats.damage += d.damage;
-        stats.crit += d.crit;
-        stats.shield += d.shield;
-        stats.heal += d.heal;
-        stats.bleed += d.bleed;
-        stats.burn += d.burn;
-        stats.poison += d.poison;
-        stats.shock += d.shock;
-        stats.multicast = (stats.multicast + d.multicast).max(0.0);
+        self.delta.apply(stats);
     }
 }
 

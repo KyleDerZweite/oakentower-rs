@@ -261,8 +261,9 @@ pub struct QuirkSet(u64);
 impl QuirkSet {
     pub const NONE: Self = Self(0);
 
-    pub fn all() -> Self {
-        Self(GameQuirk::ALL.iter().fold(0, |bits, q| bits | q.bit()))
+    pub const fn all() -> Self {
+        const { assert!(GameQuirk::ALL.len() < 64) };
+        Self((1u64 << GameQuirk::ALL.len()) - 1)
     }
 
     pub const fn has(self, quirk: GameQuirk) -> bool {

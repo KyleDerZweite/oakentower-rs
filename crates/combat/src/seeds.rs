@@ -2,6 +2,7 @@
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_records::{InitialState, Observed, OutcomeWinner, PrngSnapshot};
+use oakentower_rng::Well512;
 
 use crate::config::SimConfig;
 use crate::resolver::CombatEngine;
@@ -67,39 +68,53 @@ pub fn simulate_seeds(
         record_events: false,
         ..config
     };
-    let mut initial = initial.clone();
-    // One list of samples per value, in the order of the fields above.
-    let mut samples: [Vec<f64>; 7] = Default::default();
-    for offset in 0..fights {
-        initial.prng = PrngSnapshot {
-            saved_seed: Observed::Observed(start_seed.wrapping_add(offset)),
+    let mut samples: [Vec<f64>; 7] = std::array::from_fn(|_| Vec::with_capacity(fights as usize));
+    if fights > 0 {
+        let mut seeded = initial.clone();
+        seeded.prng = PrngSnapshot {
+            saved_seed: Observed::Observed(start_seed),
             ..PrngSnapshot::default()
         };
-        let engine = CombatEngine::from_initial(&initial, catalog, config)?;
-        let (result, summary) = engine.run_with_summary();
-        let outcome = result.outcome;
-        let won = |side| f64::from(u8::from(outcome.winner == Observed::Observed(side)));
-        let ticks = outcome.final_tick.unwrap_or(0);
-        let seconds = f64::from(ticks) / f64::from(initial.room_speed);
-        let dps = |damage: f64| if seconds > 0.0 { damage / seconds } else { 0.0 };
-        let values = [
-            won(OutcomeWinner::Player),
-            won(OutcomeWinner::Opponent),
-            outcome.player_hp.unwrap_or(0.0).max(0.0),
-            outcome.opponent_hp.unwrap_or(0.0).max(0.0),
-            dps(summary.player.total_damage()),
-            dps(summary.opponent.total_damage()),
-            seconds,
-        ];
-        for (list, value) in samples.iter_mut().zip(values) {
-            list.push(value);
-        }
-        if offset == 0 && result.first_decision.is_none() {
-            // Preserve the original summation order and sample count.
-            for list in &mut samples {
-                list.resize(fights as usize, list[0]);
+        let template = CombatEngine::from_initial(&seeded, catalog, config)?;
+        let room_speed = f64::from(initial.room_speed);
+        for offset in 0..fights {
+            let mut engine = if offset + 1 == fights {
+                let mut e = template.clone();
+                if offset > 0 {
+                    e.state.rng = Well512::seeded(start_seed.wrapping_add(offset)).into();
+                }
+                e
+            } else if offset == 0 {
+                template.clone()
+            } else {
+                template.clone_with_rng(Well512::seeded(start_seed.wrapping_add(offset)))
+            };
+            engine.state.tick = 0;
+            engine.step_to(engine.config.max_ticks);
+            let winner = engine.state.winner.unwrap_or(OutcomeWinner::Draw);
+            let won = |side| f64::from(u8::from(winner == side));
+            let ticks = engine.state.tick;
+            let seconds = f64::from(ticks) / room_speed;
+            let dps = |damage: f64| if seconds > 0.0 { damage / seconds } else { 0.0 };
+            let values = [
+                won(OutcomeWinner::Player),
+                won(OutcomeWinner::Opponent),
+                engine.state.player.health.hp.max(0.0),
+                engine.state.opponent.health.hp.max(0.0),
+                dps(engine.state.player.damage_ledger.total()),
+                dps(engine.state.opponent.damage_ledger.total()),
+                seconds,
+            ];
+            for (list, value) in samples.iter_mut().zip(values) {
+                list.push(value);
             }
-            break;
+            if offset == 0 && engine.first_decision().is_none() {
+                // Preserve the original summation order and sample count.
+                for list in &mut samples {
+                    list.resize(fights as usize, list[0]);
+                }
+                break;
+            }
         }
     }
     let [

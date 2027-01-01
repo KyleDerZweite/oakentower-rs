@@ -544,6 +544,38 @@ impl ActiveProjectile {
         }
     }
 
+    /// Fast conservative rejection before computing rotated sprite bounds.
+    #[inline]
+    fn hits_target(&self) -> bool {
+        let dx = (self.target.x - self.position.x).abs();
+        let dy = (self.target.y - self.position.y).abs();
+        match self.bbox {
+            Some(bbox) => {
+                let max_x = (f64::from(bbox.left - bbox.origin_x) * self.scale_x)
+                    .abs()
+                    .max((f64::from(bbox.right + 1 - bbox.origin_x) * self.scale_x).abs());
+                let max_y = (f64::from(bbox.top - bbox.origin_y) * self.scale_y)
+                    .abs()
+                    .max((f64::from(bbox.bottom + 1 - bbox.origin_y) * self.scale_y).abs());
+                let limit = max_x + max_y + self.hit_distance.abs() + 1.0;
+                if dx > limit || dy > limit {
+                    return false;
+                }
+            }
+            None if self.half_size == 0.0 => {
+                return dx * dx + dy * dy <= self.hit_distance * self.hit_distance;
+            }
+            None => {
+                // `|sin| + |cos| <= sqrt(2) < 1.5`.
+                let limit = self.half_size.abs() * 1.5 + self.hit_distance.abs() + 1.0;
+                if dx > limit || dy > limit {
+                    return false;
+                }
+            }
+        }
+        self.bounds().intersects(self.target, self.hit_distance)
+    }
+
     /// Whether the next [`Self::step`] could end in anything but [`StepResult::Flying`].
     pub fn may_hit_next(&self) -> bool {
         // The target of a homing orb changes with every step.
@@ -555,7 +587,7 @@ impl ActiveProjectile {
         {
             return true;
         }
-        self.bounds().intersects(self.target, self.hit_distance)
+        self.hits_target()
     }
 
     /// Advances one tick: checks for a hit, then moves.
@@ -579,7 +611,7 @@ impl ActiveProjectile {
         }
 
         // A projectile hits when its outline touches the circle around the target.
-        if self.bounds().intersects(self.target, self.hit_distance) {
+        if self.hits_target() {
             let (impact_variant, impact_effect_x) = self.run_collision_impact_rng(rng);
             return StepResult::Impact {
                 impact_position: self.position,
@@ -590,14 +622,20 @@ impl ActiveProjectile {
             };
         }
 
+        self.advance_motion(clock, timing)
+    }
+
+    /// Moves a projectile after the caller has already verified it does not hit on this tick.
+    pub(crate) fn advance_motion(&mut self, clock: Clock, timing: FrameTiming) -> StepResult {
         let s = clock.tick_scale();
         match &mut self.motion {
             ProjectileMotion::Curve(curve) => {
                 let prev_pos = self.position;
-                let step = curve.step();
+                let spins = curve.kind.spins_in_flight();
+                let step = curve.step_inner(!spins);
                 self.speed = curve.speed();
                 self.position = step.position;
-                if curve.kind.spins_in_flight() {
+                if spins {
                     self.draw_angle += 4.0 * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 } else {
                     self.draw_angle = step.draw_angle;

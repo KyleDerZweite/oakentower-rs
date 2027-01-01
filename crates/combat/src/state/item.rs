@@ -1,6 +1,9 @@
 //! Per-item combat runtime state.
 
+use std::fmt;
+
 use crate::accounting::{ItemTotals, PermanentStats};
+use crate::effects::{EFFECT_ELVISH_ORB, EFFECT_SHARDFANG, EFFECT_SKYBOLT, TriggerEffect};
 use crate::mechanics::activation::check_charge_gate;
 use crate::mechanics::cooldown::{FreezeState, restart_cooldown_timer};
 use crate::mechanics::multicast::CastQueue;
@@ -10,8 +13,126 @@ use crate::timeline::tick::Clock;
 use oakentower_model::{Rotation, SlotKind};
 use oakentower_records::Side;
 
+const PACK_CUSTOM_BIT: u16 = 1 << 15;
+const TAG_CUSTOM_BIT: u16 = 1 << 15;
+
+#[inline]
+pub(crate) fn pack_bit(pack: &str) -> Option<u16> {
+    let shift = match pack.as_bytes() {
+        b"Arcane" | b"arcane" => 0,
+        b"Crystal" | b"crystal" => 1,
+        b"Dark" | b"dark" => 2,
+        b"Elven" | b"elven" => 3,
+        b"Flame" | b"flame" => 4,
+        b"Frosty" | b"frosty" => 5,
+        b"Holy" | b"holy" => 6,
+        b"Moon" | b"moon" => 7,
+        b"Witch" | b"witch" => 8,
+        b"Storm" | b"storm" => 9,
+        b"Dragon" | b"dragon" => 10,
+        b"Goblin" | b"goblin" => 11,
+        b"Fairy" | b"fairy" => 12,
+        b"Vampire" | b"vampire" => 13,
+        b"Neutral" | b"neutral" => 14,
+        _ => {
+            if pack.eq_ignore_ascii_case("Arcane") {
+                0
+            } else if pack.eq_ignore_ascii_case("Crystal") {
+                1
+            } else if pack.eq_ignore_ascii_case("Dark") {
+                2
+            } else if pack.eq_ignore_ascii_case("Elven") {
+                3
+            } else if pack.eq_ignore_ascii_case("Flame") {
+                4
+            } else if pack.eq_ignore_ascii_case("Frosty") {
+                5
+            } else if pack.eq_ignore_ascii_case("Holy") {
+                6
+            } else if pack.eq_ignore_ascii_case("Moon") {
+                7
+            } else if pack.eq_ignore_ascii_case("Witch") {
+                8
+            } else if pack.eq_ignore_ascii_case("Storm") {
+                9
+            } else if pack.eq_ignore_ascii_case("Dragon") {
+                10
+            } else if pack.eq_ignore_ascii_case("Goblin") {
+                11
+            } else if pack.eq_ignore_ascii_case("Fairy") {
+                12
+            } else if pack.eq_ignore_ascii_case("Vampire") {
+                13
+            } else if pack.eq_ignore_ascii_case("Neutral") {
+                14
+            } else {
+                return None;
+            }
+        }
+    };
+    Some(1u16 << shift)
+}
+
+#[inline]
+fn tag_bit(tag: &str) -> Option<u16> {
+    let shift = match tag.as_bytes() {
+        b"Sword" | b"sword" => 0,
+        b"Card" | b"card" => 1,
+        b"Spell" | b"spell" => 2,
+        b"Shield" | b"shield" => 3,
+        b"Mace" | b"mace" => 4,
+        b"Axe" | b"axe" => 5,
+        b"Spear" | b"spear" => 6,
+        b"Bow" | b"bow" => 7,
+        b"Dagger" | b"dagger" => 8,
+        b"Magic" | b"magic" => 9,
+        _ => {
+            if tag.eq_ignore_ascii_case("Sword") {
+                0
+            } else if tag.eq_ignore_ascii_case("Card") {
+                1
+            } else if tag.eq_ignore_ascii_case("Spell") {
+                2
+            } else if tag.eq_ignore_ascii_case("Shield") {
+                3
+            } else if tag.eq_ignore_ascii_case("Mace") {
+                4
+            } else if tag.eq_ignore_ascii_case("Axe") {
+                5
+            } else if tag.eq_ignore_ascii_case("Spear") {
+                6
+            } else if tag.eq_ignore_ascii_case("Bow") {
+                7
+            } else if tag.eq_ignore_ascii_case("Dagger") {
+                8
+            } else if tag.eq_ignore_ascii_case("Magic") {
+                9
+            } else {
+                return None;
+            }
+        }
+    };
+    Some(1u16 << shift)
+}
+
+pub(crate) fn compute_pack_mask(packs: &[String]) -> u16 {
+    let mut mask = 0u16;
+    for pack in packs {
+        mask |= pack_bit(pack).unwrap_or(PACK_CUSTOM_BIT);
+    }
+    mask
+}
+
+pub(crate) fn compute_tag_mask(tags: &[String]) -> u16 {
+    let mut mask = 0u16;
+    for tag in tags {
+        mask |= tag_bit(tag).unwrap_or(TAG_CUSTOM_BIT);
+    }
+    mask
+}
+
 /// Runtime state of a single equipped item during combat.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct CombatItem {
     pub instance_id: u64,
     pub slug: String,
@@ -40,6 +161,16 @@ pub struct CombatItem {
     pub has_start_of_combat: bool,
     /// Whether the ability also acts on turns without a cast.
     pub acts_every_turn: bool,
+    /// Pre-resolved custom trigger dispatch tag (derived strictly from `slug`).
+    pub(crate) trigger_effect: TriggerEffect,
+    /// Pre-resolved slug-only effect flags.
+    pub(crate) effect_flags: u16,
+    /// Pre-resolved signal mask of reactions this slug can respond to.
+    pub(crate) reaction_mask: u8,
+    /// Precomputed bitmask of known `packs` (with `PACK_CUSTOM_BIT` for unknown names).
+    pub(crate) pack_mask: u16,
+    /// Precomputed bitmask of known `tags` (with `TAG_CUSTOM_BIT` for unknown names).
+    pub(crate) tag_mask: u16,
     /// Astral Hammer keeps a cooldown of 0.5 s for the rest of the fight.
     pub keeps_short_cooldown: bool,
     pub projectile_kind: Option<ProjectileKind>,
@@ -108,12 +239,168 @@ pub struct CombatItem {
     pub totals: ItemTotals,
 }
 
+impl fmt::Debug for CombatItem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Exhaustive destructuring ensures any new field must be listed here.
+        let Self {
+            instance_id,
+            slug,
+            order_key,
+            side,
+            slot_index,
+            slot_kind,
+            slot_stat,
+            tier,
+            position,
+            rotation,
+            tags,
+            packs,
+            rarity,
+            active,
+            is_ranged,
+            has_magic_tag,
+            has_bow_tag,
+            has_dagger_tag,
+            intrinsic_lifesteal,
+            has_start_of_combat,
+            acts_every_turn,
+            keeps_short_cooldown,
+            projectile_kind,
+            projectile_base_speed,
+            projectile_scale,
+            projectile_hit_distance,
+            projectile_half_size,
+            projectile_bbox,
+            base_cooldown,
+            active_cooldown,
+            base_damage,
+            damage_bonus,
+            base_crit,
+            crit_bonus,
+            base_shield,
+            shield_bonus,
+            base_heal,
+            heal_bonus,
+            base_bleed,
+            bleed_bonus,
+            base_burn,
+            burn_bonus,
+            base_poison,
+            poison_bonus,
+            base_shock,
+            shock_bonus,
+            base_multicast,
+            multicast_bonus,
+            charges_left,
+            max_charges,
+            lifesteal,
+            cooldown_timer,
+            soc_timer,
+            cast_queue,
+            freeze,
+            multicast_cast_index,
+            brass_knife_gold,
+            trigger_count,
+            casts,
+            shots_since_turn,
+            seen_casts,
+            created_tick,
+            buy_price,
+            vitality_charges,
+            starting_stats,
+            totals,
+            // Derived caches omitted so Debug reflects pure simulation state.
+            trigger_effect: _,
+            effect_flags: _,
+            reaction_mask: _,
+            pack_mask: _,
+            tag_mask: _,
+        } = self;
+        f.debug_struct("CombatItem")
+            .field("instance_id", instance_id)
+            .field("slug", slug)
+            .field("order_key", order_key)
+            .field("side", side)
+            .field("slot_index", slot_index)
+            .field("slot_kind", slot_kind)
+            .field("slot_stat", slot_stat)
+            .field("tier", tier)
+            .field("position", position)
+            .field("rotation", rotation)
+            .field("tags", tags)
+            .field("packs", packs)
+            .field("rarity", rarity)
+            .field("active", active)
+            .field("is_ranged", is_ranged)
+            .field("has_magic_tag", has_magic_tag)
+            .field("has_bow_tag", has_bow_tag)
+            .field("has_dagger_tag", has_dagger_tag)
+            .field("intrinsic_lifesteal", intrinsic_lifesteal)
+            .field("has_start_of_combat", has_start_of_combat)
+            .field("acts_every_turn", acts_every_turn)
+            .field("keeps_short_cooldown", keeps_short_cooldown)
+            .field("projectile_kind", projectile_kind)
+            .field("projectile_base_speed", projectile_base_speed)
+            .field("projectile_scale", projectile_scale)
+            .field("projectile_hit_distance", projectile_hit_distance)
+            .field("projectile_half_size", projectile_half_size)
+            .field("projectile_bbox", projectile_bbox)
+            .field("base_cooldown", base_cooldown)
+            .field("active_cooldown", active_cooldown)
+            .field("base_damage", base_damage)
+            .field("damage_bonus", damage_bonus)
+            .field("base_crit", base_crit)
+            .field("crit_bonus", crit_bonus)
+            .field("base_shield", base_shield)
+            .field("shield_bonus", shield_bonus)
+            .field("base_heal", base_heal)
+            .field("heal_bonus", heal_bonus)
+            .field("base_bleed", base_bleed)
+            .field("bleed_bonus", bleed_bonus)
+            .field("base_burn", base_burn)
+            .field("burn_bonus", burn_bonus)
+            .field("base_poison", base_poison)
+            .field("poison_bonus", poison_bonus)
+            .field("base_shock", base_shock)
+            .field("shock_bonus", shock_bonus)
+            .field("base_multicast", base_multicast)
+            .field("multicast_bonus", multicast_bonus)
+            .field("charges_left", charges_left)
+            .field("max_charges", max_charges)
+            .field("lifesteal", lifesteal)
+            .field("cooldown_timer", cooldown_timer)
+            .field("soc_timer", soc_timer)
+            .field("cast_queue", cast_queue)
+            .field("freeze", freeze)
+            .field("multicast_cast_index", multicast_cast_index)
+            .field("brass_knife_gold", brass_knife_gold)
+            .field("trigger_count", trigger_count)
+            .field("casts", casts)
+            .field("shots_since_turn", shots_since_turn)
+            .field("seen_casts", seen_casts)
+            .field("created_tick", created_tick)
+            .field("buy_price", buy_price)
+            .field("vitality_charges", vitality_charges)
+            .field("starting_stats", starting_stats)
+            .field("totals", totals)
+            .finish()
+    }
+}
+
 impl CombatItem {
+    #[inline]
     pub fn has_tag(&self, tag: &str) -> bool {
+        if let Some(bit) = tag_bit(tag) {
+            return self.tag_mask & bit != 0;
+        }
         self.tags.iter().any(|t| t.eq_ignore_ascii_case(tag))
     }
 
+    #[inline]
     pub fn in_pack(&self, pack: &str) -> bool {
+        if let Some(bit) = pack_bit(pack) {
+            return self.pack_mask & bit != 0;
+        }
         self.packs.iter().any(|p| p.eq_ignore_ascii_case(pack))
     }
 
@@ -128,8 +415,13 @@ impl CombatItem {
     /// Adds a thematic Type unless the item already has it.
     pub fn add_theme(&mut self, theme: &str) {
         if !self.in_pack(theme) {
+            self.pack_mask |= pack_bit(theme).unwrap_or(PACK_CUSTOM_BIT);
             self.packs.push(theme.to_owned());
         }
+    }
+
+    pub(crate) fn refresh_pack_mask(&mut self) {
+        self.pack_mask = compute_pack_mask(&self.packs);
     }
 
     /// Number of Types: the item's own class, such as `Bow`, and its thematic Types.
@@ -175,7 +467,7 @@ impl CombatItem {
 
     /// Shardfang cannot get Bleed below star 2.
     pub fn effective_bleed(&self) -> f64 {
-        if self.tier < 2 && self.slug == "shardfang" {
+        if self.effect_flags & EFFECT_SHARDFANG != 0 && self.tier < 2 {
             return 0.0;
         }
         self.base_bleed + self.bleed_bonus
@@ -191,7 +483,7 @@ impl CombatItem {
 
     /// Skybolt cannot gain Shock below star 2.
     pub fn effective_shock(&self) -> f64 {
-        if self.tier < 2 && self.slug == "skybolt" {
+        if self.effect_flags & EFFECT_SKYBOLT != 0 && self.tier < 2 {
             return 0.0;
         }
         self.base_shock + self.shock_bonus
@@ -199,7 +491,7 @@ impl CombatItem {
 
     /// Extra casts per activation. Elvish Orb cannot get any below star 3.
     pub fn bonus_multicast(&self) -> u32 {
-        if self.tier < 3 && self.slug == "elvish_orb" {
+        if self.effect_flags & EFFECT_ELVISH_ORB != 0 && self.tier < 3 {
             return 0;
         }
         self.base_multicast.saturating_add(self.multicast_bonus)

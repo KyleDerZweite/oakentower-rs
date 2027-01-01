@@ -63,6 +63,9 @@ impl CombatEngine {
         source: &str,
         before: VitalSnapshot,
     ) {
+        if !self.recorder.is_enabled() {
+            return;
+        }
         let after = self.state.vital_snapshot();
         if before == after {
             return;
@@ -91,6 +94,9 @@ impl CombatEngine {
         amount: f64,
         before: VitalSnapshot,
     ) {
+        if !self.recorder.is_enabled() {
+            return;
+        }
         let after = self.state.vital_snapshot();
         let cursor = self.prng_cursor();
         self.recorder.push(

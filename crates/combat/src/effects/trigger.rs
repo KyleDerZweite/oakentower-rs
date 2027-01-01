@@ -21,6 +21,9 @@ pub(super) fn grant_combat_gold(state: &mut CombatState, owner: Side, amount: f6
     }
     let tower = state.tower_mut(owner);
     tower.gold_gain += amount;
+    if !tower.has_cutlass {
+        return;
+    }
     for it in &mut tower.items {
         if it.active && it.slug == "cutlass" {
             let mult = match it.tier {
@@ -202,25 +205,28 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
 }
 
 pub(super) fn trigger_warhorn(state: &mut CombatState, owner: Side, tier: u8, slot_index: u16) {
-    let (mult, targets) = if tier >= 3 {
-        let all: Vec<usize> = state
-            .tower(owner)
-            .items
-            .iter()
-            .enumerate()
-            .filter(|(_, it)| it.active)
-            .map(|(i, _)| i)
-            .collect();
-        (6.0, all)
+    let mut targets = [0usize; 6];
+    let mut len = 0usize;
+    let mult = if tier >= 3 {
+        for (i, it) in state.tower(owner).items.iter().enumerate() {
+            if it.active {
+                targets[len] = i;
+                len += 1;
+            }
+        }
+        6.0
     } else {
         let m = match tier {
             0 => 1.0,
             1 => 2.0,
             _ => 4.0,
         };
-        (m, find_adjacent_items(state, owner, slot_index))
+        let adj = find_adjacent_items(state, owner, slot_index);
+        len = adj.len();
+        targets[..len].copy_from_slice(adj.as_slice());
+        m
     };
-    for idx in targets {
+    for &idx in &targets[..len] {
         let it = &mut state.tower_mut(owner).items[idx];
         let bonus = it.effective_crit() * mult;
         if bonus > 0.0 {
@@ -620,6 +626,9 @@ pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize
 /// It replaces the Types it had, including ones another item gave it directly.
 pub fn share_types_with_turnbound_rings(items: &mut [CombatItem]) {
     let is_ring = |it: &CombatItem| it.slug == "turnbound_ring";
+    if !items.iter().any(is_ring) {
+        return;
+    }
     let mut themes: Vec<String> = Vec::new();
     for it in items.iter().filter(|it| it.active && !is_ring(it)) {
         for theme in it.themes() {
@@ -630,6 +639,7 @@ pub fn share_types_with_turnbound_rings(items: &mut [CombatItem]) {
     }
     for ring in items.iter_mut().filter(|it| is_ring(it)) {
         ring.packs.clone_from(&themes);
+        ring.refresh_pack_mask();
     }
 }
 
@@ -807,24 +817,37 @@ pub(super) fn trigger_icicle(state: &mut CombatState, owner: Side, star: u8) {
     let clock = state.clock;
     let enemy = CombatState::opposing_side(owner);
     for _ in 0..icicle_target_count(star) {
-        let items = &state.tower(enemy).items;
-        let with_state = |frozen: bool| -> Vec<usize> {
-            (0..items.len())
-                .filter(|&i| items[i].active && items[i].freeze.is_frozen() == frozen)
-                .collect()
-        };
-        let (unfrozen, frozen) = (with_state(false), with_state(true));
-        let choices = if unfrozen.is_empty() {
-            frozen.len()
+        let mut unfrozen = [0usize; 6];
+        let mut unfrozen_len = 0usize;
+        let mut frozen = [0usize; 6];
+        let mut frozen_len = 0usize;
+        for (i, it) in state.tower(enemy).items.iter().enumerate() {
+            if !it.active {
+                continue;
+            }
+            if it.freeze.is_frozen() {
+                frozen[frozen_len] = i;
+                frozen_len += 1;
+            } else {
+                unfrozen[unfrozen_len] = i;
+                unfrozen_len += 1;
+            }
+        }
+        let choices = if unfrozen_len == 0 {
+            frozen_len
         } else {
-            unfrozen.len()
+            unfrozen_len
         };
-        let Some((idx, _)) = pick_icicle_target(state.rng.pick(choices), &unfrozen, &frozen) else {
+        let Some((idx, _)) = pick_icicle_target(
+            state.rng.pick(choices),
+            &unfrozen[..unfrozen_len],
+            &frozen[..frozen_len],
+        ) else {
             return;
         };
-        state.tower_mut(enemy).items[idx]
-            .freeze
-            .apply_or_refresh(clock);
+        let tower = state.tower_mut(enemy);
+        tower.items[idx].freeze.apply_or_refresh(clock);
+        tower.has_frozen = true;
     }
 }
 

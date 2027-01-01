@@ -6,18 +6,34 @@ use oakentower_model::{
     SpriteBBox,
 };
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 /// Typed catalog of items parsed from `data/items/*/data.json`,
 /// with optional metadata overlay.
 #[derive(Debug, Clone, Default)]
 pub struct TypedItemCatalog {
-    items: BTreeMap<String, ItemDef>,
+    items: Vec<(String, ItemDef)>,
+    index: HashMap<String, usize>,
     shop_pools: Option<TypedShopPools>,
 }
 
 impl TypedItemCatalog {
+    fn from_map(map: BTreeMap<String, ItemDef>, shop_pools: Option<TypedShopPools>) -> Self {
+        let mut items = Vec::with_capacity(map.len());
+        let mut index = HashMap::with_capacity(map.len());
+        for (slug, def) in map {
+            let pos = items.len();
+            index.insert(slug.clone(), pos);
+            items.push((slug, def));
+        }
+        Self {
+            items,
+            index,
+            shop_pools,
+        }
+    }
+
     /// Parse all item definitions from an untyped [`Catalog`].
     pub fn from_catalog(catalog: &Catalog) -> Result<Self, CatalogError> {
         let raw_items = catalog
@@ -33,7 +49,7 @@ impl TypedItemCatalog {
             .collection("shop-pools")
             .map(|_| TypedShopPools::from_catalog(catalog))
             .transpose()?;
-        Ok(Self { items, shop_pools })
+        Ok(Self::from_map(items, shop_pools))
     }
 
     /// Parse item records held in memory, for hosts without file access such as WASM.
@@ -49,10 +65,7 @@ impl TypedItemCatalog {
                 .map_err(|msg| CatalogError::invalid_record(format!("item '{slug}'"), msg))?;
             items.insert(slug, def);
         }
-        Ok(Self {
-            items,
-            shop_pools: None,
-        })
+        Ok(Self::from_map(items, None))
     }
 
     /// Load `Catalog` from the default data directory and build a [`TypedItemCatalog`].
@@ -84,9 +97,10 @@ impl TypedItemCatalog {
         let entries = obj.get("items").and_then(Value::as_object).unwrap_or(obj);
 
         for (slug, meta) in entries {
-            let Some(def) = self.items.get_mut(slug) else {
+            let Some(&idx) = self.index.get(slug) else {
                 continue;
             };
+            let def = &mut self.items[idx].1;
             let meta_obj = meta.as_object().ok_or_else(|| {
                 CatalogError::invalid_record(
                     format!("metadata for '{slug}'"),
@@ -130,12 +144,12 @@ impl TypedItemCatalog {
     }
 
     pub fn get(&self, id: &str) -> Option<&ItemDef> {
-        self.items.get(id)
+        self.index.get(id).map(|&idx| &self.items[idx].1)
     }
 
     /// Return the activation priority for `id` (from metadata overlay).
     pub fn activation_priority(&self, id: &str) -> Option<ActivationPriority> {
-        self.items.get(id).and_then(|def| def.activation_priority)
+        self.get(id).and_then(|def| def.activation_priority)
     }
 
     pub fn len(&self) -> usize {

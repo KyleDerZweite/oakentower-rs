@@ -144,27 +144,27 @@ pub fn build_combat_state(
         events: Vec::new(),
     };
 
-    let mut recorder = if config.record_events {
-        EventRecorder::new()
+    let recorder = if config.record_events {
+        let mut recorder = EventRecorder::new();
+        recorder.set_tick(0);
+        let (words, cursor) = state.rng.snapshot();
+        let vitals = state.vital_snapshot();
+        recorder.push(
+            EventPhase::StartOfCombat,
+            Side::Both,
+            || EventKind::PrngCheckpoint {
+                words: Observed::Observed(words),
+                cursor: Observed::Observed(cursor as u8),
+            },
+            vitals,
+            vitals,
+            cursor as u8,
+        );
+        state.order = recorder.next_order();
+        recorder
     } else {
         EventRecorder::disabled()
     };
-    recorder.set_tick(0);
-
-    let (words, cursor) = state.rng.snapshot();
-    let vitals = state.vital_snapshot();
-    recorder.push(
-        EventPhase::StartOfCombat,
-        Side::Both,
-        || EventKind::PrngCheckpoint {
-            words: Observed::Observed(words),
-            cursor: Observed::Observed(cursor as u8),
-        },
-        vitals,
-        vitals,
-        cursor as u8,
-    );
-    state.order = recorder.next_order();
 
     Ok((state, recorder))
 }
@@ -211,22 +211,49 @@ fn check_slots(board: &BoardSnapshot) -> Result<(), SetupError> {
 /// It follows the lists, but copies of an item swap places so that the lowest instance ID, which
 /// is the oldest copy, comes first. Copies with a missing (0) or shared ID keep their places.
 fn creation_orders(player: &BoardSnapshot, opponent: &BoardSnapshot) -> (Vec<u64>, Vec<u64>) {
-    let items: Vec<&ItemSnapshot> = player.items.iter().chain(&opponent.items).collect();
-    let mut order: Vec<u64> = (0..items.len() as u64).collect();
-    for (first, item) in items.iter().enumerate() {
-        let places: Vec<usize> = (0..items.len())
-            .filter(|&i| items[i].slug == item.slug)
-            .collect();
-        if places[0] != first || places.iter().any(|&i| items[i].instance_id == 0) {
+    let p_len = player.items.len();
+    let total = p_len + opponent.items.len();
+    let mut order: Vec<u64> = (0..total as u64).collect();
+    let item_at = |i: usize| -> &ItemSnapshot {
+        if i < p_len {
+            &player.items[i]
+        } else {
+            &opponent.items[i - p_len]
+        }
+    };
+    let mut places = Vec::new();
+    let mut by_age = Vec::new();
+    for first in 0..total {
+        let first_item = item_at(first);
+        // Skip if we already handled this slug, or if no later item shares it.
+        if (0..first).any(|i| item_at(i).slug == first_item.slug)
+            || !((first + 1)..total).any(|i| item_at(i).slug == first_item.slug)
+        {
             continue;
         }
-        let mut by_age = places.clone();
-        by_age.sort_by_key(|&i| items[i].instance_id);
+        places.clear();
+        let mut has_zero = false;
+        for i in first..total {
+            let candidate = item_at(i);
+            if candidate.slug == first_item.slug {
+                if candidate.instance_id == 0 {
+                    has_zero = true;
+                    break;
+                }
+                places.push(i);
+            }
+        }
+        if has_zero {
+            continue;
+        }
+        by_age.clear();
+        by_age.extend_from_slice(&places);
+        by_age.sort_by_key(|&i| item_at(i).instance_id);
         for (&copy, &place) in by_age.iter().zip(&places) {
             order[copy] = place as u64;
         }
     }
-    let opponent_order = order.split_off(player.items.len());
+    let opponent_order = order.split_off(p_len);
     (order, opponent_order)
 }
 
@@ -269,21 +296,20 @@ fn build_tower(
     tower.level = board.level.map(f64::from).into_option();
     tower.heal_can_crit = board.has_encounter("perk4");
     tower.shield_can_crit = board.has_encounter("perk6");
+    let toxic_player = side == Side::Player && board.has_encounter("perk3");
 
     for (item, &order) in board.items.iter().zip(creation_order) {
         let def = catalog.and_then(|c| c.get(&item.slug));
         if catalog.is_some() && def.is_none() && strict_unavailable {
             return Err(SetupError::UnknownItem(item.slug.clone()));
         }
-        let mut slots = board.slots.iter();
-        let slot_stat = slots
-            .find(|slot| slot.index == item.slot_index)
-            .and_then(|slot| slot.stat.into_option());
-        let is_poison_slot = tower
+        let slot_stat = board
             .slots
             .iter()
-            .any(|s| s.index == item.slot_index && s.kind == SlotKind::Poison);
-        let toxic_player = side == Side::Player && board.has_encounter("perk3");
+            .find(|slot| slot.index == item.slot_index)
+            .and_then(|slot| slot.stat.into_option());
+        let slot_entry = tower.slots.iter().find(|s| s.index == item.slot_index);
+        let is_poison_slot = slot_entry.is_some_and(|s| s.kind == SlotKind::Poison);
         let slot_day = if is_poison_slot && toxic_player && day >= 7 {
             day.saturating_add(1)
         } else {
@@ -308,6 +334,7 @@ fn build_tower(
 
     sort_tower_items(&mut tower.items);
     crate::effects::share_types_with_turnbound_rings(&mut tower.items);
+    tower.refresh_item_caches();
     Ok(tower)
 }
 
@@ -339,18 +366,29 @@ pub(crate) fn build_item(
         }
     };
 
-    let stat = |key: &str| snap.stat(key).into_option();
+    let extra = |key: &str| -> Option<f64> {
+        if snap.extra_tags.is_empty() {
+            return None;
+        }
+        snap.extra_tags
+            .iter()
+            .find(|t| t.key == key)
+            .map(|t| t.value)
+    };
+    let stats = &snap.stats;
 
     // ItemSnapshot::tier is 1-based (1..=4 => stars 0..=3); clamp 0 safely to 0.
     let tier = snap.tier.saturating_sub(1).min(3);
     let star_stats = def.map(|d| &d.star_stats[usize::from(tier)]);
 
-    let activation_priority = stat("activation_priority")
+    let activation_priority = extra("activation_priority")
         .map(|v| v.max(0.0) as u32)
         .or_else(|| def.and_then(|d| d.activation_priority.map(|idx| idx.get())))
         .unwrap_or(u32::MAX);
 
-    let is_ranged = stat("ranged")
+    let is_ranged = stats
+        .ranged
+        .into_option()
         .map(|v| v > 0.0)
         .or_else(|| def.map(|d| d.is_ranged()))
         .unwrap_or(false);
@@ -379,14 +417,14 @@ pub(crate) fn build_item(
     let has_dagger_tag = has_type("Dagger");
 
     // An observed value wins, because an item can have lost the Lifesteal of its catalog entry.
-    let intrinsic_lifesteal = match stat("lifesteal") {
+    let intrinsic_lifesteal = match stats.lifesteal.into_option() {
         Some(observed) => observed >= 1.0,
         None => def.is_some_and(|d| d.intrinsic_lifesteal),
     };
 
     let has_start_of_combat = crate::effects::has_start_of_combat_effect(&snap.slug, tier)
         || def.is_some_and(|d| d.has_start_of_combat)
-        || stat("has_start_of_combat").is_some_and(|v| v > 0.0);
+        || extra("has_start_of_combat").is_some_and(|v| v > 0.0);
 
     let mut projectile_kind = None;
     let mut projectile_base_speed = 0.0;
@@ -406,10 +444,10 @@ pub(crate) fn build_item(
             .filter(|p| p.kind == kind)
             .unwrap_or_else(|| FlightProfile::of_kind(kind));
         projectile_kind = Some(kind);
-        projectile_base_speed = stat("projectile_speed")
+        projectile_base_speed = extra("projectile_speed")
             .or_else(|| metadata.map(|p| p.base_speed))
             .unwrap_or(profile.speed);
-        projectile_scale = stat("projectile_scale")
+        projectile_scale = extra("projectile_scale")
             .or_else(|| metadata.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
         projectile_hit_distance = profile.hit_distance;
@@ -437,22 +475,49 @@ pub(crate) fn build_item(
 
     let base_damage = snap.damage;
     let base_crit = snap.crit_percent;
-    let base_shield = stat("shield").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shield));
-    let base_heal = stat("heal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.heal));
-    let base_bleed = stat("bleed").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.bleed));
-    let base_burn = stat("burn").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.burn));
-    let base_poison = stat("poison").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.poison));
-    let base_shock = stat("shock").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shock));
-    let base_multicast = stat("multicast")
+    let base_shield = stats
+        .shield
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shield));
+    let base_heal = stats
+        .heal
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.heal));
+    let base_bleed = stats
+        .bleed
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.bleed));
+    let base_burn = stats
+        .burn
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.burn));
+    let base_poison = stats
+        .poison
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.poison));
+    let base_shock = stats
+        .shock
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.shock));
+    let base_multicast = stats
+        .multicast
+        .into_option()
         .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.multicast))
         .max(0.0) as u32;
-    let max_charges = stat("max_charges");
+    let max_charges = stats.max_charges.into_option();
     let catalog_charges = star_stats.and_then(|s| s.charges);
-    let charges_left = stat("charges").or(max_charges).or(catalog_charges);
+    let charges_left = stats
+        .charges
+        .into_option()
+        .or(max_charges)
+        .or(catalog_charges);
     // A used item can start below its capacity, one with gained capacity above the catalog.
     let max_charges =
         max_charges.or_else(|| charges_left.map(|left| left.max(catalog_charges.unwrap_or(left))));
-    let lifesteal = stat("lifesteal").unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
+    let lifesteal = stats
+        .lifesteal
+        .into_option()
+        .unwrap_or_else(|| star_stats.map_or(0.0, |s| s.lifesteal));
 
     let slot_buff = slot_kind_to_buff(&slot_kind, day, slot_stat);
     let setup = setup_item_for_combat(
@@ -475,13 +540,18 @@ pub(crate) fn build_item(
         Observed::Unavailable => crate::effects::default_rotation(&snap.slug),
     };
 
-    let stone_stacks = stat("stacks").filter(|_| snap.slug == "whetstone");
+    let stone_stacks = stats
+        .stacks
+        .into_option()
+        .filter(|_| snap.slug == "whetstone");
     let vitality_charges = if slot_kind == SlotKind::Vitality {
         4
     } else {
         0
     };
 
+    let pack_mask = crate::state::item::compute_pack_mask(&packs);
+    let tag_mask = crate::state::item::compute_tag_mask(&tags);
     let mut item = CombatItem {
         instance_id: snap.instance_id,
         slug: snap.slug.clone(),
@@ -508,6 +578,11 @@ pub(crate) fn build_item(
         intrinsic_lifesteal,
         has_start_of_combat,
         acts_every_turn: crate::effects::acts_every_turn(&snap.slug),
+        trigger_effect: crate::effects::TriggerEffect::from_slug(&snap.slug),
+        effect_flags: crate::effects::item_effect_flags(&snap.slug),
+        reaction_mask: crate::effects::item_reaction_mask(&snap.slug),
+        pack_mask,
+        tag_mask,
         keeps_short_cooldown: false,
         projectile_kind,
         projectile_base_speed,
@@ -549,7 +624,7 @@ pub(crate) fn build_item(
         shots_since_turn: 0,
         seen_casts: 0,
         created_tick: None,
-        buy_price: stat("price"),
+        buy_price: stats.price.into_option(),
         vitality_charges,
         starting_stats: PermanentStats::default(),
         totals: ItemTotals::default(),

@@ -13,10 +13,11 @@ mod triggers;
 use std::sync::Arc;
 
 use oakentower_catalog::TypedItemCatalog;
-use oakentower_model::SlotKind;
 use oakentower_records::{
     EventKind, EventPhase, FrameTime, InitialState, Observed, OutcomeWinner, Side, TickSample,
+    VitalSnapshot,
 };
+use oakentower_rng::Well512;
 
 use crate::accounting::CombatSummary;
 use crate::config::SimConfig;
@@ -34,18 +35,17 @@ use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
 use crate::timeline::quiet::skip_quiet_ticks;
 use crate::timeline::scheduler::{FrameDriver, run_frame};
-use crate::timeline::tick::{Clock, Speed};
-use crate::timeline::turns::{Turn, TurnActor, build_turns};
+use crate::timeline::tick::Speed;
+use crate::timeline::turns::{Turn, TurnActor, build_turns_from_order};
 use crate::trace::EventRecorder;
 use crate::visuals::{AmbientParticles, Flames, NUMBER_WORDS};
 
 /// Snapshot of an item's stats needed to execute an item activation without holding borrows on `state`.
 struct CastPayload {
     instance_id: u64,
-    slug: String,
     owner: Side,
     target_side: Side,
-    slot_kind: SlotKind,
+    is_artillery_slot: bool,
     tier: u8,
     position: Point,
     is_ranged: bool,
@@ -91,15 +91,17 @@ const fn kind_bit(kind: ProjectileKind) -> u64 {
     1 << kind as u32
 }
 
-/// Recorded frame timing of `tick`, the configured one, or one frame of `clock`.
-fn frame_timing(times: &[FrameTime], tick: u32, config: SimConfig, clock: Clock) -> FrameTiming {
+/// Recorded frame timing of `tick`, or `default_timing` if none was recorded.
+#[inline]
+fn frame_timing(times: &[FrameTime], tick: u32, default_timing: FrameTiming) -> FrameTiming {
+    if times.is_empty() {
+        return default_timing;
+    }
     match times.binary_search_by_key(&tick, |time| time.tick) {
         Ok(idx) => FrameTiming {
             delta_time_us: times[idx].delta_time_us,
         },
-        Err(_) => config
-            .frame_timing
-            .unwrap_or_else(|| FrameTiming::from_clock(clock)),
+        Err(_) => default_timing,
     }
 }
 
@@ -139,21 +141,23 @@ fn beat_turns(turns: &[Turn]) -> Vec<Turn> {
 const SELF_INFLICTED: u64 = u64::MAX;
 
 /// Deterministic combat simulation engine.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct CombatEngine {
     pub state: CombatState,
     pub config: SimConfig,
     recorder: EventRecorder,
     /// Recorded frame times, sorted by tick.
-    frame_times: Vec<FrameTime>,
+    frame_times: Arc<[FrameTime]>,
+    /// Precomputed timing used when `frame_times` has no entry for a tick.
+    default_timing: FrameTiming,
     /// Activation order. It only changes when Wild Magic replaces an item.
-    item_order: Vec<ItemRef>,
+    item_order: Arc<[ItemRef]>,
     /// Turns of a tick after the timers.
-    turns: Vec<Turn>,
+    turns: Arc<[Turn]>,
     /// For every turn, the projectile kinds from it up to the next turn of another actor.
-    kinds_ahead: Vec<KindsAhead>,
+    kinds_ahead: Arc<[KindsAhead]>,
     /// The turns with a Multicast beat or a Shock timer: items and towers.
-    beat_turns: Vec<Turn>,
+    beat_turns: Arc<[Turn]>,
     /// Bit set of the projectile kinds that may be in the air.
     flying_kinds: u64,
     /// Rank of the running turn. `None` while timers run.
@@ -161,6 +165,8 @@ pub struct CombatEngine {
     /// HP of the player and the opponent when the result check ended the fight.
     final_hp: Option<[f64; 2]>,
     is_oak: bool,
+    /// False once every item's `soc_timer` has fired (reset when Wild Magic creates an item).
+    has_pending_soc: bool,
     /// Background dust, only with [`SimConfig::exact_visuals`].
     ambient: Option<AmbientParticles>,
     flames: Flames,
@@ -177,28 +183,53 @@ impl CombatEngine {
     ) -> Result<Self, SetupError> {
         let (state, recorder) = build_combat_state(initial, catalog, &config)?;
         let item_order = global_item_order(&state);
-        let turns = build_turns(&state);
+        let turns = build_turns_from_order(&item_order);
+        let beat_turns = beat_turns(&turns);
+        let kinds_ahead = kinds_ahead(&turns);
         let mut frame_times = initial.frame_times.clone();
         frame_times.sort_by_key(|time| time.tick);
+        let default_timing = config
+            .frame_timing
+            .unwrap_or_else(|| FrameTiming::from_clock(state.clock));
+        let has_pending_soc = !item_order.is_empty();
         Ok(Self {
             state,
             config,
             recorder,
-            frame_times,
-            item_order,
-            beat_turns: beat_turns(&turns),
-            kinds_ahead: kinds_ahead(&turns),
-            turns,
+            frame_times: frame_times.into(),
+            default_timing,
+            item_order: item_order.into(),
+            beat_turns: beat_turns.into(),
+            kinds_ahead: kinds_ahead.into(),
+            turns: turns.into(),
             flying_kinds: 0,
             current_rank: None,
             final_hp: None,
             is_oak: initial.is_oak(),
+            has_pending_soc,
             ambient: config
                 .exact_visuals
                 .then(|| AmbientParticles::new(initial.particle_carry.unwrap_or(0.0))),
             flames: Flames::default(),
             settling_words: 0,
         })
+    }
+
+    /// Clones this engine with a fresh random stream, for unrecorded multi-seed batches.
+    pub fn clone_with_rng(&self, rng: Well512) -> Self {
+        let mut engine = self.clone();
+        engine.state.rng = rng.into();
+        engine
+    }
+
+    /// Clones this engine with a fresh random stream seeded from `seed`.
+    pub fn clone_with_seed(&self, seed: u32) -> Self {
+        self.clone_with_rng(Well512::seeded(seed))
+    }
+
+    /// First random draw that could affect combat, or `None` if the fight was deterministic so far.
+    pub fn first_decision(&self) -> Option<crate::state::random::Decision> {
+        self.state.rng.first
     }
 
     /// Gives Wild Magic the items it can create. Without them, it does nothing.
@@ -235,8 +266,21 @@ impl CombatEngine {
     }
 
     /// Runs the frame loop from tick `1` until combat ends or `config.max_ticks` is reached.
-    pub fn run(self) -> CombatResult {
-        self.run_with_summary().0
+    pub fn run(mut self) -> CombatResult {
+        if self.config.record_events {
+            let mut ticks = vec![self.state.tick_sample()];
+            for tick in 1..=self.config.max_ticks {
+                let ended = self.step_tick(tick);
+                ticks.push(self.state.tick_sample());
+                if ended {
+                    break;
+                }
+            }
+            return self.finish_result(ticks);
+        }
+        self.state.tick = 0;
+        self.step_to(self.config.max_ticks);
+        self.finish_result(Vec::new())
     }
 
     /// Like [`Self::run`], and also returns per-source damage and permanent gains.
@@ -272,18 +316,22 @@ impl CombatEngine {
         self.finish(ticks)
     }
 
-    fn finish(mut self, ticks: Vec<TickSample>) -> (CombatResult, CombatSummary) {
+    fn finish(self, ticks: Vec<TickSample>) -> (CombatResult, CombatSummary) {
         let summary = self.summary();
+        let result = self.finish_result(ticks);
+        (result, summary)
+    }
+
+    fn finish_result(mut self, ticks: Vec<TickSample>) -> CombatResult {
         self.state.events = self.recorder.into_events();
         let outcome = CombatResult::final_state_from(&self.state);
-        let result = CombatResult {
+        CombatResult {
             events: self.state.events,
             ticks,
             outcome,
             first_decision: self.state.rng.first,
             random: self.state.rng.into_stream(),
-        };
-        (result, summary)
+        }
     }
 
     /// Per-source damage and permanent gains so far.
@@ -314,14 +362,13 @@ impl CombatEngine {
 
     fn skip_quiet_ticks(&mut self, last: u32) {
         let single_step = self.projectile_steps() == 1;
-        let (config, frame_times) = (self.config, &self.frame_times);
+        let (default_timing, frame_times) = (self.default_timing, &self.frame_times);
         skip_quiet_ticks(&mut self.state, last, single_step, |state| {
             state.rng.tick = state.tick;
-            let timing = frame_timing(frame_times, state.tick, config, state.clock);
+            let timing = frame_timing(frame_times, state.tick, default_timing);
             let clock = state.clock;
             for proj in &mut state.projectiles {
-                let rng = &mut state.rng;
-                let result = proj.active.step(clock, timing, proj.parent_pos, rng);
+                let result = proj.active.advance_motion(clock, timing);
                 debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
             }
         });
@@ -344,16 +391,30 @@ impl CombatEngine {
     pub fn step_tick(&mut self, tick: u32) -> bool {
         self.state.tick = tick;
         self.state.rng.tick = tick;
-        self.recorder.set_tick(tick);
-        self.state.order = self.recorder.next_order();
+        if self.recorder.is_enabled() {
+            self.recorder.set_tick(tick);
+            self.state.order = self.recorder.next_order();
+        }
         self.sort_new_items();
         if tick == SPEED_SWITCH_TICK {
             self.halve_early_status_timers();
         }
 
         let ended = run_frame(self);
-        self.state.order = self.recorder.next_order();
+        if self.recorder.is_enabled() {
+            self.state.order = self.recorder.next_order();
+        }
         ended
+    }
+
+    /// Captures tower vitals only when events are being recorded.
+    #[inline]
+    pub(super) fn snapshot_vitals(&self) -> VitalSnapshot {
+        if self.recorder.is_enabled() {
+            self.state.vital_snapshot()
+        } else {
+            VitalSnapshot::default()
+        }
     }
 
     /// The game switches to 2x shortly after the start and halves all running status timers, even
@@ -377,10 +438,15 @@ impl CombatEngine {
         }
         sort_tower_items(&mut self.state.player.items);
         sort_tower_items(&mut self.state.opponent.items);
-        self.item_order = global_item_order(&self.state);
-        self.turns = build_turns(&self.state);
-        self.beat_turns = beat_turns(&self.turns);
-        self.kinds_ahead = kinds_ahead(&self.turns);
+        let item_order = global_item_order(&self.state);
+        let turns = build_turns_from_order(&item_order);
+        let beat_turns = beat_turns(&turns);
+        let kinds_ahead = kinds_ahead(&turns);
+        self.item_order = item_order.into();
+        self.turns = turns.into();
+        self.beat_turns = beat_turns.into();
+        self.kinds_ahead = kinds_ahead.into();
+        self.has_pending_soc = true;
     }
 
     fn prng_cursor(&self) -> u8 {
@@ -497,8 +563,11 @@ impl CombatEngine {
 
     /// Adds back the frame a frozen item lost to the countdown.
     fn pause_frozen_items(&mut self) {
-        for side in [Side::Player, Side::Opponent] {
-            for item in &mut self.state.tower_mut(side).items {
+        for tower in [&mut self.state.player, &mut self.state.opponent] {
+            if !tower.has_frozen {
+                continue;
+            }
+            for item in &mut tower.items {
                 if item.freeze.is_frozen() {
                     item.cooldown_timer = freeze_pause_cooldown(item.cooldown_timer);
                 }
@@ -508,7 +577,7 @@ impl CombatEngine {
 
     fn step_sudden_death(&mut self) {
         let clock = self.state.clock;
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         let counted_down = self.state.sudden_death.start;
         let sd_tick = self.state.sudden_death.step(
             clock,
@@ -523,42 +592,44 @@ impl CombatEngine {
             self.draw_visual(2 * NUMBER_WORDS);
             self.state.sudden_death_tick_count =
                 self.state.sudden_death_tick_count.saturating_add(1);
-            let tick_idx = self.state.sudden_death_tick_count;
-            let after_both = self.state.vital_snapshot();
-            let mid = oakentower_records::VitalSnapshot {
-                player_hp: before.player_hp,
-                player_shield: before.player_shield,
-                opponent_hp: after_both.opponent_hp,
-                opponent_shield: after_both.opponent_shield,
-            };
-            let cursor = self.prng_cursor();
+            if self.recorder.is_enabled() {
+                let tick_idx = self.state.sudden_death_tick_count;
+                let after_both = self.state.vital_snapshot();
+                let mid = oakentower_records::VitalSnapshot {
+                    player_hp: before.player_hp,
+                    player_shield: before.player_shield,
+                    opponent_hp: after_both.opponent_hp,
+                    opponent_shield: after_both.opponent_shield,
+                };
+                let cursor = self.prng_cursor();
 
-            // Enemy hit first
-            self.recorder.push(
-                EventPhase::SuddenDeath,
-                Side::Environment,
-                || EventKind::SuddenDeathTick {
-                    target_side: Side::Opponent,
-                    damage: Observed::Observed(tick.damage),
-                    tick_index: Observed::Observed(tick_idx),
-                },
-                before,
-                mid,
-                cursor,
-            );
-            // Player hit second
-            self.recorder.push(
-                EventPhase::SuddenDeath,
-                Side::Environment,
-                || EventKind::SuddenDeathTick {
-                    target_side: Side::Player,
-                    damage: Observed::Observed(tick.damage),
-                    tick_index: Observed::Observed(tick_idx),
-                },
-                mid,
-                after_both,
-                cursor,
-            );
+                // Enemy hit first
+                self.recorder.push(
+                    EventPhase::SuddenDeath,
+                    Side::Environment,
+                    || EventKind::SuddenDeathTick {
+                        target_side: Side::Opponent,
+                        damage: Observed::Observed(tick.damage),
+                        tick_index: Observed::Observed(tick_idx),
+                    },
+                    before,
+                    mid,
+                    cursor,
+                );
+                // Player hit second
+                self.recorder.push(
+                    EventPhase::SuddenDeath,
+                    Side::Environment,
+                    || EventKind::SuddenDeathTick {
+                        target_side: Side::Player,
+                        damage: Observed::Observed(tick.damage),
+                        tick_index: Observed::Observed(tick_idx),
+                    },
+                    mid,
+                    after_both,
+                    cursor,
+                );
+            }
         }
     }
 
@@ -598,18 +669,20 @@ impl CombatEngine {
             OutcomeWinner::Opponent => Side::Player,
             OutcomeWinner::Draw => Side::Both,
         };
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            EventPhase::CombatEnd,
-            defeated_side,
-            || EventKind::Death {
-                target_side: defeated_side,
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let vitals = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::CombatEnd,
+                defeated_side,
+                || EventKind::Death {
+                    target_side: defeated_side,
+                },
+                vitals,
+                vitals,
+                cursor,
+            );
+        }
         true
     }
 }

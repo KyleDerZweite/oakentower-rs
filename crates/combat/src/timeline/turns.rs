@@ -117,13 +117,35 @@ fn shared_turns() -> &'static [Turn] {
 
 /// Builds the turns of every tick. The order only changes when an item is replaced.
 pub fn build_turns(state: &CombatState) -> Vec<Turn> {
-    let items = global_item_order(state).into_iter().map(|item| Turn {
-        rank: item.key.turn_rank,
-        actor: TurnActor::Item(item),
-    });
-    let mut turns: Vec<Turn> = items.chain(shared_turns().iter().copied()).collect();
-    // Stable, so items keep their creation order.
-    turns.sort_by_key(|turn| turn.rank);
+    build_turns_from_order(&global_item_order(state))
+}
+
+/// Merges a pre-sorted `item_order` with [`shared_turns`] in linear time.
+pub(crate) fn build_turns_from_order(item_order: &[ItemRef]) -> Vec<Turn> {
+    let shared = shared_turns();
+    let mut turns = Vec::with_capacity(item_order.len() + shared.len());
+    let (mut i, mut j) = (0, 0);
+    while i < item_order.len() && j < shared.len() {
+        let item = item_order[i];
+        // Items come before shared turns of equal rank, preserving `items.chain(shared)` order.
+        if item.key.turn_rank <= shared[j].rank {
+            turns.push(Turn {
+                rank: item.key.turn_rank,
+                actor: TurnActor::Item(item),
+            });
+            i += 1;
+        } else {
+            turns.push(shared[j]);
+            j += 1;
+        }
+    }
+    for &item in &item_order[i..] {
+        turns.push(Turn {
+            rank: item.key.turn_rank,
+            actor: TurnActor::Item(item),
+        });
+    }
+    turns.extend_from_slice(&shared[j..]);
     turns
 }
 

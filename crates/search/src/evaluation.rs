@@ -2,7 +2,7 @@
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::{
-    CombatEngine, CombatSummary, DEFAULT_MAX_TICKS, PermanentGain, SimConfig, simulate_seeds,
+    CombatEngine, DEFAULT_MAX_TICKS, PermanentStats, SimConfig, simulate_seeds,
 };
 use oakentower_model::{ItemStats, SLOT_COUNT};
 use oakentower_records::{
@@ -49,13 +49,54 @@ pub struct RivalScore {
     pub hp_lead: f64,
 }
 
+/// Permanent gains collected from one passive-target fight without cloning slugs or summaries.
+struct PermanentGains {
+    items: [(u64, PermanentStats); SLOT_COUNT as usize],
+    len: usize,
+    shock_damage_gain: f64,
+    has_any: bool,
+}
+
+impl PermanentGains {
+    fn from_engine(engine: &CombatEngine) -> Self {
+        let tower = &engine.state.player;
+        let mut items = [(0u64, PermanentStats::default()); SLOT_COUNT as usize];
+        let mut len = 0usize;
+        let mut has_any = tower.shock_damage_gain != 0.0;
+        for item in &tower.items {
+            if item.created_tick.is_none() {
+                let delta = PermanentStats::of(item).minus(item.starting_stats);
+                if !delta.is_zero() {
+                    has_any = true;
+                }
+                items[len] = (item.instance_id, delta);
+                len += 1;
+            }
+        }
+        Self {
+            items,
+            len,
+            shock_damage_gain: tower.shock_damage_gain,
+            has_any,
+        }
+    }
+
+    fn delta_for(&self, id: u64) -> Option<&PermanentStats> {
+        self.items[..self.len]
+            .iter()
+            .find(|(item_id, _)| *item_id == id)
+            .map(|(_, delta)| delta)
+    }
+}
+
 /// Result of one simulated fight.
 struct Fight {
     /// Damage during the opening window.
     burst: f64,
     /// Damage over the whole fight.
     total: f64,
-    summary: CombatSummary,
+    deterministic: bool,
+    gains: Option<PermanentGains>,
 }
 
 /// Scores `layout` with the seeds `0..seeds`. Fights against a rival run to their end, others for
@@ -73,16 +114,84 @@ pub(crate) fn score(
         let initial = initial_state(board, layout, &stats, config, 0);
         return score_against(rival, &initial, catalog, seeds);
     }
+    let collect_gains = config.carry_weight != 0.0;
+    let template = prepare_engine(board, layout, &stats, 0.0, catalog, config, 0)?;
     let (mut burst, mut sustained, mut carry) = (0.0, 0.0, 0.0);
+    let mut cached_fight: Option<Fight> = None;
+    let mut cached_carry_template: Option<CombatEngine> = None;
+
     for seed in 0..seeds {
-        let fight = simulate(board, layout, &stats, 0.0, catalog, config, seconds, seed)?;
-        burst += fight.burst / f64::from(BURST_SECONDS);
-        sustained += (fight.total - fight.burst) / f64::from(seconds - BURST_SECONDS);
-        if config.carry_weight != 0.0 {
-            carry += carry_gain(
-                board, layout, &stats, &fight, catalog, config, seconds, seed,
-            )?;
+        let fight = if let Some(first) = &cached_fight {
+            first
+        } else {
+            let engine = if seed == 0 {
+                template.clone()
+            } else {
+                template.clone_with_seed(seed)
+            };
+            let run = run_passive(engine, config, seconds, collect_gains);
+            if seed == 0 && run.deterministic {
+                cached_fight.insert(run)
+            } else {
+                let burst_sample = run.burst / f64::from(BURST_SECONDS);
+                let sustained_sample = (run.total - run.burst) / f64::from(seconds - BURST_SECONDS);
+                burst += burst_sample;
+                sustained += sustained_sample;
+                if collect_gains {
+                    let (gain, _) = carry_gain(
+                        board, layout, &stats, &run, None, catalog, config, seconds, seed,
+                    )?;
+                    carry += gain;
+                }
+                continue;
+            }
+        };
+
+        let burst_sample = fight.burst / f64::from(BURST_SECONDS);
+        let sustained_sample = (fight.total - fight.burst) / f64::from(seconds - BURST_SECONDS);
+        if !collect_gains || fight.gains.as_ref().is_none_or(|g| !g.has_any) {
+            // Preserve the exact summation order and sample count.
+            for _ in seed..seeds {
+                burst += burst_sample;
+                sustained += sustained_sample;
+            }
+            break;
         }
+        if cached_carry_template.is_none() {
+            let gains = fight.gains.as_ref().expect("collected gains");
+            let carried = apply_gains(board, &stats, gains);
+            cached_carry_template = Some(prepare_engine(
+                board,
+                layout,
+                &carried,
+                gains.shock_damage_gain,
+                catalog,
+                config,
+                0,
+            )?);
+        }
+        let (carry_sample, carry_det) = carry_gain(
+            board,
+            layout,
+            &stats,
+            fight,
+            cached_carry_template.as_ref(),
+            catalog,
+            config,
+            seconds,
+            seed,
+        )?;
+        if seed == 0 && carry_det {
+            for _ in 0..seeds {
+                burst += burst_sample;
+                sustained += sustained_sample;
+                carry += carry_sample;
+            }
+            break;
+        }
+        burst += burst_sample;
+        sustained += sustained_sample;
+        carry += carry_sample;
     }
     let mean = |sum: f64| sum / f64::from(seeds);
     let (burst_dps, sustained_dps, carry_gain) = (mean(burst), mean(sustained), mean(carry));
@@ -117,64 +226,73 @@ fn score_against(
     })
 }
 
-/// Repeats the fight with the permanent gains it produced and returns the DPS difference.
+fn apply_gains(board: &Board, stats: &[ItemStats], gains: &PermanentGains) -> Vec<ItemStats> {
+    board
+        .items
+        .iter()
+        .zip(stats)
+        .map(|(item, stats)| {
+            let mut next = *stats;
+            if let Some(delta) = gains.delta_for(item.id) {
+                delta.apply(&mut next);
+            }
+            next
+        })
+        .collect()
+}
+
+/// Repeats the fight with the permanent gains it produced and returns the DPS difference and
+/// whether the repeated fight was deterministic.
 #[allow(clippy::too_many_arguments)]
 fn carry_gain(
     board: &Board,
     layout: &Layout,
     stats: &[ItemStats],
     fight: &Fight,
+    template: Option<&CombatEngine>,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
     seconds: u32,
     seed: u32,
-) -> Result<f64, SearchError> {
-    let side = &fight.summary.player;
-    if side.permanent_gains.iter().all(PermanentGain::is_zero) && side.shock_damage_gain == 0.0 {
-        return Ok(0.0);
+) -> Result<(f64, bool), SearchError> {
+    let Some(gains) = &fight.gains else {
+        return Ok((0.0, true));
+    };
+    if !gains.has_any {
+        return Ok((0.0, true));
     }
-    let carried: Vec<ItemStats> = board
-        .items
-        .iter()
-        .zip(stats)
-        .map(|(item, stats)| {
-            let mut next = *stats;
-            if let Some(gain) = side
-                .permanent_gains
-                .iter()
-                .find(|gain| gain.instance_id == item.id)
-            {
-                gain.apply(&mut next);
-            }
-            next
-        })
-        .collect();
-    let next = simulate(
-        board,
-        layout,
-        &carried,
-        side.shock_damage_gain,
-        catalog,
-        config,
-        seconds,
-        seed,
-    )?;
-    Ok((next.total - fight.total) / f64::from(seconds))
+    let engine = match template {
+        Some(template) if seed == 0 => template.clone(),
+        Some(template) => template.clone_with_seed(seed),
+        None => {
+            let carried = apply_gains(board, stats, gains);
+            prepare_engine(
+                board,
+                layout,
+                &carried,
+                gains.shock_damage_gain,
+                catalog,
+                config,
+                seed,
+            )?
+        }
+    };
+    let next = run_passive(engine, config, seconds, false);
+    Ok((
+        (next.total - fight.total) / f64::from(seconds),
+        next.deterministic,
+    ))
 }
 
-/// `seconds` are those at 1x speed. At 2x speed, the same fight takes half of the ticks.
-#[allow(clippy::too_many_arguments)]
-fn simulate(
+fn prepare_engine(
     board: &Board,
     layout: &Layout,
     stats: &[ItemStats],
     shock_damage_gain: f64,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
-    seconds: u32,
     seed: u32,
-) -> Result<Fight, SearchError> {
-    let ticks_per_second = config.fps / u32::from(config.speed);
+) -> Result<CombatEngine, SearchError> {
     let initial = initial_state(board, layout, stats, config, seed);
     let sim_config = SimConfig {
         max_ticks: DEFAULT_MAX_TICKS / 60 * config.fps,
@@ -184,7 +302,17 @@ fn simulate(
     let mut engine = CombatEngine::from_initial(&initial, Some(catalog), sim_config)
         .map_err(|e| SearchError::Simulation(e.to_string()))?;
     engine.state.opponent.shock_damage += shock_damage_gain;
+    Ok(engine)
+}
 
+/// `seconds` are those at 1x speed. At 2x speed, the same fight takes half of the ticks.
+fn run_passive(
+    mut engine: CombatEngine,
+    config: &SearchConfig,
+    seconds: u32,
+    collect_gains: bool,
+) -> Fight {
+    let ticks_per_second = config.fps / u32::from(config.speed);
     let mut burst = 0.0;
     for (last, is_burst) in [(BURST_SECONDS, true), (seconds, false)] {
         let last = last * ticks_per_second;
@@ -196,11 +324,12 @@ fn simulate(
             burst = engine.state.player.damage_ledger.total();
         }
     }
-    Ok(Fight {
+    Fight {
         burst,
         total: engine.state.player.damage_ledger.total(),
-        summary: engine.summary(),
-    })
+        deterministic: engine.first_decision().is_none(),
+        gains: collect_gains.then(|| PermanentGains::from_engine(&engine)),
+    }
 }
 
 fn further_stats(item: &PlacedItem) -> impl Iterator<Item = (&str, f64)> {

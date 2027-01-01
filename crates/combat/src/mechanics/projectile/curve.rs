@@ -276,6 +276,10 @@ impl Curve {
     /// Advances `t` by one step and evaluates the quadratic Bezier curve.
     /// Check for a hit before calling this.
     pub fn step(&mut self) -> CurveStep {
+        self.step_inner(true)
+    }
+
+    pub(crate) fn step_inner(&mut self, compute_angle: bool) -> CurveStep {
         if let Some(final_speed) = self.final_speed
             && self.increment > final_speed
         {
@@ -297,9 +301,13 @@ impl Curve {
         let cy = (self.start.y + self.target.y) * 0.5 + 100.0 * self.strength * self.bend;
         let x = u * u * self.start.x + 2.0 * u * t * cx + t * t * self.target.x;
         let y = u * u * self.start.y + 2.0 * u * t * cy + t * t * self.target.y;
-        let dx = 2.0 * u * (cx - self.start.x) + 2.0 * t * (self.target.x - cx);
-        let dy = 2.0 * u * (cy - self.start.y) + 2.0 * t * (self.target.y - cy);
-        let draw_angle = direction_degrees_f32(0.0, 0.0, dx, dy);
+        let draw_angle = if compute_angle {
+            let dx = 2.0 * u * (cx - self.start.x) + 2.0 * t * (self.target.x - cx);
+            let dy = 2.0 * u * (cy - self.start.y) + 2.0 * t * (self.target.y - cy);
+            direction_degrees_f32(0.0, 0.0, dx, dy)
+        } else {
+            0.0
+        };
         CurveStep {
             position: Point { x, y },
             draw_angle,

@@ -247,7 +247,47 @@ impl ProjectileKind {
     }
 
     pub fn from_slug(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|kind| kind.slug() == name)
+        Some(match name {
+            "arcing_arrow" => Self::ArcingArrow,
+            "skybolt" => Self::Skybolt,
+            "artillery" => Self::Artillery,
+            "razorleaf" => Self::Razorleaf,
+            "wicked_staff" => Self::WickedStaff,
+            "bomb" => Self::Bomb,
+            "arson_bomb" => Self::ArsonBomb,
+            "bio_bomb" => Self::BioBomb,
+            "home_brew" => Self::HomeBrew,
+            "thrown_bottle" => Self::ThrownBottle,
+            "arrow" => Self::Arrow,
+            "bat_shot" => Self::BatShot,
+            "dragon_shot" => Self::DragonShot,
+            "heavy_arrow" => Self::HeavyArrow,
+            "storm_shot" => Self::StormShot,
+            "dagger" => Self::Dagger,
+            "shadow_orb" => Self::ShadowOrb,
+            "ice" => Self::Ice,
+            "glowing_orb" => Self::GlowingOrb,
+            "falling_shot" => Self::FallingShot,
+            "burst_orb" => Self::BurstOrb,
+            "rainbow" => Self::Rainbow,
+            "straight_skybolt" => Self::StraightSkybolt,
+            "spinning_bomb" => Self::SpinningBomb,
+            "wave_orb" => Self::WaveOrb,
+            "wasp" => Self::Wasp,
+            "bite" => Self::Bite,
+            "homing_orb" => Self::HomingOrb,
+            "fluttering_shot" => Self::FlutteringShot,
+            "flipping_shot" => Self::FlippingShot,
+            "wind" => Self::Wind,
+            "banana" => Self::Banana,
+            "card" => Self::Card,
+            "hex" => Self::Hex,
+            "moon" => Self::Moon,
+            "snowflake" => Self::Snowflake,
+            "star" => Self::Star,
+            "accelerating_shot" => Self::AcceleratingShot,
+            _ => return None,
+        })
     }
 
     /// True if collision impact selects a random hit effect variant.

@@ -44,7 +44,8 @@ pub fn is_bomb_item(slug: &str) -> bool {
 ///
 /// An item's class is not compared, so two Bows of different packs pass.
 pub(crate) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
-    let mut seen: Vec<&str> = Vec::new();
+    let mut seen_known = 0u16;
+    let mut seen_other: Vec<&str> = Vec::new();
     for theme in state
         .tower(owner)
         .items
@@ -52,10 +53,18 @@ pub(crate) fn has_only_unique_types(state: &CombatState, owner: Side) -> bool {
         .filter(|it| it.active)
         .flat_map(CombatItem::themes)
     {
-        if seen.contains(&theme) {
-            return false;
+        if let Some(pos) = THEMES.iter().position(|t| t.eq_ignore_ascii_case(theme)) {
+            let bit = 1u16 << pos;
+            if seen_known & bit != 0 {
+                return false;
+            }
+            seen_known |= bit;
+        } else {
+            if seen_other.contains(&theme) {
+                return false;
+            }
+            seen_other.push(theme);
         }
-        seen.push(theme);
     }
     true
 }
@@ -104,29 +113,54 @@ pub(crate) fn find_facing_item(
         .position(|it| it.active && it.slot_index == target_slot)
 }
 
+/// Stack-allocated list of up to 3 orthogonal neighbors on the 3x2 tower grid.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct AdjacentItems {
+    items: [usize; 3],
+    len: usize,
+}
+
+impl AdjacentItems {
+    #[inline]
+    pub(crate) fn len(&self) -> usize {
+        self.len
+    }
+
+    #[inline]
+    pub(crate) fn as_slice(&self) -> &[usize] {
+        &self.items[..self.len]
+    }
+}
+
+impl IntoIterator for AdjacentItems {
+    type Item = usize;
+    type IntoIter = std::iter::Take<std::array::IntoIter<usize, 3>>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.items.into_iter().take(self.len)
+    }
+}
+
 pub(crate) fn find_adjacent_items(
     state: &CombatState,
     owner: Side,
     source_slot: u16,
-) -> Vec<usize> {
+) -> AdjacentItems {
+    let mut out = AdjacentItems::default();
     let Some((r, c)) = slot_grid_pos(owner, source_slot) else {
-        return Vec::new();
+        return out;
     };
-    state
-        .tower(owner)
-        .items
-        .iter()
-        .enumerate()
-        .filter(|(_, it)| {
-            if !it.active {
-                return false;
-            }
-            if let Some((ir, ic)) = slot_grid_pos(owner, it.slot_index) {
-                (ir - r).abs() + (ic - c).abs() == 1
-            } else {
-                false
-            }
-        })
-        .map(|(i, _)| i)
-        .collect()
+    for (i, it) in state.tower(owner).items.iter().enumerate() {
+        if !it.active {
+            continue;
+        }
+        if let Some((ir, ic)) = slot_grid_pos(owner, it.slot_index)
+            && (ir - r).abs() + (ic - c).abs() == 1
+        {
+            debug_assert!(out.len < out.items.len());
+            out.items[out.len] = i;
+            out.len += 1;
+        }
+    }
+    out
 }

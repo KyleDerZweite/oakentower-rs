@@ -42,11 +42,20 @@ impl SlotKind {
     /// Parse a canonical catalog slot slug (case-insensitive).
     pub fn parse(raw: &str) -> Self {
         let trimmed = raw.trim();
-        let lower = trimmed.to_ascii_lowercase();
+        let bytes = trimmed.as_bytes();
+        // The longest known slot name with a prefix or suffix is 14 ASCII bytes.
+        if bytes.len() > 24 || !bytes.is_ascii() {
+            return Self::Unknown(trimmed.to_owned());
+        }
+        let mut buf = [0u8; 24];
+        for (dst, &src) in buf.iter_mut().zip(bytes) {
+            *dst = src.to_ascii_lowercase();
+        }
+        let lower = std::str::from_utf8(&buf[..bytes.len()]).expect("ASCII is valid UTF-8");
         let key = lower
             .strip_prefix("slot_")
             .or_else(|| lower.strip_suffix("_slot"))
-            .unwrap_or(&lower);
+            .unwrap_or(lower);
 
         match key {
             "" | "normal" | "none" | "plain" | "default" => Self::Normal,

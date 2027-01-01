@@ -20,24 +20,31 @@ pub(crate) fn skip_quiet_ticks(
     mut move_projectiles: impl FnMut(&mut CombatState),
 ) {
     let limit = quiet_ticks(state).min(last.saturating_sub(state.tick));
-    let mut count = 0;
-    while count < limit
-        && state.sudden_death.waits()
-        && !state.projectiles.iter().any(|proj| {
-            !single_step
-                || proj.first_step > state.tick + 1
-                || proj.active.launch_timer.is_some()
-                || proj.active.may_hit_next()
-        })
-    {
-        state.tick += 1;
-        count += 1;
-        let clock = state.clock;
-        let (enemy, player) = (&mut state.opponent.health, &mut state.player.health);
-        let hit = state.sudden_death.step(clock, enemy, player);
-        debug_assert!(hit.is_none(), "Sudden Death hit on a quiet tick");
-        move_projectiles(state);
-    }
+    let count = if state.projectiles.is_empty() {
+        let skipped = state.sudden_death.skip_waiting(state.clock, limit);
+        state.tick += skipped;
+        skipped
+    } else {
+        let mut count = 0;
+        while count < limit
+            && state.sudden_death.waits()
+            && !state.projectiles.iter().any(|proj| {
+                !single_step
+                    || proj.first_step > state.tick + 1
+                    || proj.active.launch_timer.is_some()
+                    || proj.active.may_hit_next()
+            })
+        {
+            state.tick += 1;
+            count += 1;
+            let clock = state.clock;
+            let (enemy, player) = (&mut state.opponent.health, &mut state.player.health);
+            let hit = state.sudden_death.step(clock, enemy, player);
+            debug_assert!(hit.is_none(), "Sudden Death hit on a quiet tick");
+            move_projectiles(state);
+        }
+        count
+    };
     if count == 0 {
         return;
     }
@@ -65,7 +72,7 @@ fn quiet_ticks(state: &CombatState) -> u32 {
         || state.winner.is_some()
         || state.freeze_combat_timer.is_some()
         || state.order_changed
-        || !is_whole(state.result_check_delay)
+        || !is_half_whole(state.result_check_delay)
     {
         return 0;
     }
@@ -102,8 +109,11 @@ fn quiet_tower_ticks(tower: &TowerCombatState) -> u32 {
 }
 
 fn quiet_item_ticks(item: &CombatItem) -> u32 {
-    if !item.active || item.soc_timer.is_some() {
+    if item.soc_timer.is_some() {
         return 0;
+    }
+    if !item.active {
+        return ticks_before_end(item.freeze.remaining_frames);
     }
     let mut quiet = ticks_before_end(item.cast_queue.multicast_timer)
         .min(ticks_before_end(item.freeze.remaining_frames));
@@ -124,14 +134,16 @@ fn quiet_item_ticks(item: &CombatItem) -> u32 {
 /// Applies `ticks` quiet turns to an item.
 fn pass_ticks(item: &mut CombatItem, ticks: f64, clock: Clock) {
     item.shots_since_turn = 0;
-    count_down(&mut item.cast_queue.multicast_timer, ticks);
-    if item.cooldown_timer.is_some() {
-        item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
-        item.active_cooldown = turn_cooldown(item, clock);
-        if !item.has_charge() {
-            item.hold_cooldown(clock);
-        } else if !item.freeze.is_frozen() {
-            count_down(&mut item.cooldown_timer, ticks);
+    if item.active {
+        count_down(&mut item.cast_queue.multicast_timer, ticks);
+        if item.cooldown_timer.is_some() {
+            item.base_cooldown = clamp_base_cooldown(item.base_cooldown);
+            item.active_cooldown = turn_cooldown(item, clock);
+            if !item.has_charge() {
+                item.hold_cooldown(clock);
+            } else if !item.freeze.is_frozen() {
+                count_down(&mut item.cooldown_timer, ticks);
+            }
         }
     }
     count_down(&mut item.freeze.remaining_frames, ticks);
@@ -149,6 +161,12 @@ pub(crate) fn turn_cooldown(item: &CombatItem, clock: Clock) -> f64 {
 /// Whether subtracting ticks one by one or all at once gives the same number.
 fn is_whole(timer: f64) -> bool {
     timer.abs() < 1e9 && timer.trunc() == timer
+}
+
+/// Exact integer or half-integer (such as `7.5` frames at 2x speed), where bulk subtraction is exact.
+fn is_half_whole(timer: f64) -> bool {
+    let doubled = timer * 2.0;
+    timer.abs() < 1e9 && doubled.trunc() == doubled
 }
 
 /// Full ticks for which `timer` only counts down.

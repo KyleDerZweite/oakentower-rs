@@ -67,6 +67,9 @@ impl CombatEngine {
 
     /// Consumes the draws of an item hit, which shows the Bleed damage with its own number.
     pub(super) fn draw_attack(&mut self, target_side: Side, damage: f64) {
+        if !self.config.exact_visuals {
+            return;
+        }
         let tower = self.state.tower(target_side);
         let (bleeds, shield) = (tower.statuses.bleed > 0.0, tower.health.shield);
         self.draw_hit(target_side, damage, shield);
@@ -119,12 +122,7 @@ impl CombatEngine {
 
     pub(super) fn step_ambient_particles(&mut self) {
         if let Some(ambient) = &mut self.ambient {
-            let timing = frame_timing(
-                &self.frame_times,
-                self.state.tick,
-                self.config,
-                self.state.clock,
-            );
+            let timing = frame_timing(&self.frame_times, self.state.tick, self.default_timing);
             let particles = ambient.advance(timing.delta_time_us);
             self.draw_visual(particles * PARTICLE_WORDS);
         }
