@@ -5,6 +5,7 @@
 //! - [`shop`]: open, reroll, buy, freeze and go to the next day, with prices and chances.
 //! - [`loot`]: open chests and presents, once or many times, with the chance of every reward.
 //! - [`health`]: XP, income and max HP per level.
+//! - [`progression`]: multi-day economy and fight-reward progression state.
 //! - [`encounters`]: what a day offers and what an option changes.
 //! - [`fight`]: fights between two towers or against the Oak, once or many times.
 //! - [`placement`]: the order of the items on a tower that deals the most damage, to a target or the

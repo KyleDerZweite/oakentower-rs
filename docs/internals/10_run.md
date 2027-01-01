@@ -89,7 +89,7 @@ each of them lowers the limit of the next one.
 
 ### Reusable economy calculations
 
-The fixed economy is callable without a `Run`. The free functions in
+The fixed economy is callable without a `RunState`. The free functions in
 [`economy.rs`](../../crates/environment/src/economy.rs) take only their arguments:
 
 | Calculation | Entry point |
@@ -178,9 +178,9 @@ slots of a kind grow on the same days. This is verified for the version in
 The Poison Slot that the Toxic perk gives on day 4 grows one day earlier. Recorded
 players with this perk have 5 Poison from day 7, 7 from day 11 and 9 from day 15.
 Their other slots, the Poison Slots of players with other perks and all recorded
-opponents follow the table. The simulator uses a recorded amount as it is, but its
-own calculation follows the table here too, so it is 2 Poison too low on days 7,
-11 and 15 for such a player.
+opponents follow the table. The simulator uses a recorded amount as it is, and
+when the amount is omitted it applies this earlier growth for a player with Toxic
+from day 7 onward.
 
 The Frog Slot and the Lifesteal Slot are unused artwork. They have no effect and
 no encounter, perk or reward gives them, so their records have
@@ -284,8 +284,7 @@ empty place stays in the draw and gives a run without a perk.
 ## Side events
 
 The outcome of two events depends on the player, so the caller passes it in.
-`Run::legal_actions` lists the possible prizes and an empty fruit game. These are
-not choices of the player.
+`RunState::allows` checks whether a given `FinishFruitGame`, `SpinWheel` or `LeaveWheel` action is legal.
 
 | Event | Rule | Actions |
 | --- | --- | --- |

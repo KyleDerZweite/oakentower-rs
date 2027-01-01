@@ -64,7 +64,7 @@ unchanged to go on. A state read from JSON goes on exactly like one that was nev
 
 | Field | Content |
 | --- | --- |
-| `module` | `shop`, `loot` or `run` |
+| `module` | `shop` or `loot` |
 | `schema` | Layout of `state`, counted per module |
 | `game_version` | Version the state belongs to |
 | `random` | 16 WELL512 `words` and a `cursor` from 0 to 15 |
@@ -286,9 +286,7 @@ assert_eq!(settled["state"]["gold"], 63);
 The same stateful calculator is [`Progress`](../../crates/environment/src/progression.rs) in
 `oakentower-environment`; its formulas are the `economy` functions documented in
 [Run state and rules](10_run.md#reusable-economy-calculations). Fight rewards only apply to a fight that
-finished with a winner. The run crate classifies the end as `FightEnd::Won`, `FightEnd::Lost` or
-`FightEnd::Unfinished`, and keeps unsupported effects in `FightReport::unsupported`; an unfinished fight
-or an unsupported effect is never a loss.
+finished with a winner.
 
 ## Encounters
 
@@ -352,8 +350,9 @@ The rules are in [Run state and rules](10_run.md#encounters).
   cooldowns, where it counts as left out.
 - **Item `id`** only has to be unique within one tower. Copies of an item act from the lowest ID to the
   highest, also across both towers. For equal IDs, the player acts first.
-- **`start_shield`** and max HP are never derived from `perks` or `encounters`. Of the perks, only Chosen,
-  Turtle and Electric act in the fight itself.
+- **`start_shield`** and max HP are never derived from `perks` or `encounters`. Of the perks, only Toxic
+  (earlier Poison Slot growth for the player from day 7 onward), Chosen, Turtle and Electric act in the
+  fight itself.
 - **`day`** is a field of the fight, because neither a tower nor a [build code](#build-codes) contains it.
 
 In Rust, `Tower::from_board` reads a tower from the board of a fight record. It keeps everything the

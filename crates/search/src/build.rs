@@ -147,8 +147,8 @@ pub struct Board {
 impl Board {
     /// Takes over the player's tower from the start of a fight, the input of
     /// [`simulate_seeds`](oakentower_combat::simulate_seeds). For the same fights, set
-    /// [`SearchConfig::rival`] to `initial.opponent` and [`SearchConfig::speed`] to
-    /// `initial.speedup`.
+    /// [`SearchConfig::rival`] to `initial.opponent`, [`SearchConfig::speed`] to
+    /// `initial.speedup` and [`SearchConfig::fps`] to `initial.room_speed`.
     pub fn from_initial(initial: &InitialState, catalog: &TypedItemCatalog) -> Self {
         let tower = &initial.player;
         let items = tower.items.iter();
@@ -209,7 +209,8 @@ pub enum SearchError {
     InvalidBoard(&'static str),
     /// What is wrong with the rival's tower.
     InvalidRival(String),
-    /// A config weight is not finite, `finalists` or `seeds` is zero, or `speed` is not 1 or 2.
+    /// A config weight is not finite, `finalists` or `seeds` is zero, `speed` is not 1 or 2, or
+    /// `fps` is not 60, 90 or 120.
     InvalidConfig(&'static str),
     /// The board has fewer layouts.
     UnknownLayout(usize),
@@ -452,7 +453,7 @@ fn item_warning(
     let known = |input| match input {
         NeededInput::Price => has_price,
         NeededInput::Level => level_known,
-        // The search has no input for them.
+        // The search API takes only `TypedItemCatalog`, not shop pools for Wild Magic.
         NeededInput::Pools => false,
     };
     match ability_support(def, star, known) {
