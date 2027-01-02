@@ -94,8 +94,9 @@ opens through its encounter, on the next reroll that is not lucky.
   `roll10` picks one of twelve builds first. The `eighth_entry` needs the Stock perk.
 - `random_potions`: 1 in 500 for a Crownforge Brew, else 50 percent a vial, 30 a regular potion,
   15 a lesser potion or an essence of an active pack, and 5 a major potion. An empty essence pool gives a Gold Vial.
-- `owned_items`: `Stock::prepare` uses [ordinary draws for an empty inventory](../../data/mechanics/lucky-shop.md)
-  without shuffling an empty list or drawing another variant.
+- `owned_items`: `Stock::prepare` returns `Stock::Empty` for an
+  [empty inventory](../../data/mechanics/lucky-shop.md), so `create_offers` leaves free slots empty
+  without drawing offers or changing the variant.
 - `one_item`: one item with equal chances for all four rarities, repeated in every offer.
 
 If `offers` is `first`, only the first offer is special and the others are ordinary.

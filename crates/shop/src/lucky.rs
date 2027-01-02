@@ -138,6 +138,7 @@ pub(crate) enum Stock<'a> {
     Same(ProductRef),
     Lucky(&'a LuckyShopDef),
     Build(Vec<ProductRef>),
+    Empty,
 }
 
 impl<'a> Stock<'a> {
@@ -163,9 +164,9 @@ impl<'a> Stock<'a> {
         }
         let stock = match &shop.source {
             LuckySource::Regular => Self::regular(),
-            // No owned copies to sample. Fill the free slots normally without
-            // drawing another variant or shuffling an empty list.
-            LuckySource::OwnedItems if ctx.owned.is_empty() => Self::regular(),
+            // No owned copies to sample. Leave free slots empty without
+            // drawing ordinary offers, picking another variant or shuffling an empty list.
+            LuckySource::OwnedItems if ctx.owned.is_empty() => Self::Empty,
             LuckySource::OneItem => Self::Same(roll_one_item(rng, ctx, false)?),
             LuckySource::Builds(builds) => {
                 Self::Build(resolve_build(rng, builds, ctx.modifiers.eight_offers)?)
@@ -178,24 +179,28 @@ impl<'a> Stock<'a> {
         })
     }
 
-    /// Product of the next offer.
-    pub(crate) fn next_product(
+    /// Product of the next offer, or `None` when this shop leaves free slots empty.
+    fn next_product(
         &mut self,
         rng: &mut impl Random,
         ctx: &ShopContext,
         reads: &mut TypeReads,
-    ) -> Result<ProductRef, ShopError> {
+    ) -> Result<Option<ProductRef>, ShopError> {
         match self {
-            Self::Regular(rolls) => rolls.roll_product(rng, ctx, reads),
-            Self::Same(product) => Ok(product.clone()),
-            Self::Build(entries) => entries.pop().ok_or(ShopError::EmptyPool("the build")),
+            Self::Regular(rolls) => rolls.roll_product(rng, ctx, reads).map(Some),
+            Self::Same(product) => Ok(Some(product.clone())),
+            Self::Build(entries) => entries
+                .pop()
+                .map(Some)
+                .ok_or(ShopError::EmptyPool("the build")),
             Self::Lucky(shop) => {
                 let product = lucky_product(rng, ctx, shop)?;
                 if shop.first_offer_only {
                     *self = Self::regular();
                 }
-                Ok(product)
+                Ok(Some(product))
             }
+            Self::Empty => Ok(None),
         }
     }
 }
@@ -295,7 +300,9 @@ pub(crate) fn create_offers(
     out: &mut Vec<Offer>,
 ) -> Result<(), ShopError> {
     for index in free {
-        let product = stock.next_product(rng, ctx, reads)?;
+        let Some(product) = stock.next_product(rng, ctx, reads)? else {
+            break;
+        };
         let offer = create_offer(rng, ctx, index, product, flash_sale)?;
         out.push(offer);
     }
