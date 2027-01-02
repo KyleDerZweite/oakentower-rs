@@ -5,18 +5,18 @@
 
 use crate::effects::waits_for_change;
 use crate::mechanics::cooldown::{SHORT_COOLDOWN, clamp_active_cooldown, clamp_base_cooldown};
-use crate::state::{CombatItem, CombatState, TowerCombatState};
+use crate::state::{CombatItem, CombatProjectile, CombatState, TowerCombatState};
 use crate::timeline::tick::Clock;
 use oakentower_records::Side;
 
 /// Moves `state` past the quiet ticks after `state.tick`, but not past the tick `last`.
 ///
-/// `move_projectiles` moves all projectiles by one step. If they take more than one per tick,
-/// `single_step` must be `false`, and no tick with a projectile is skipped.
+/// `projectile_blocks_quiet` reports whether a projectile can act on the next tick.
+/// `move_projectiles` advances all projectiles for the current tick.
 pub(crate) fn skip_quiet_ticks(
     state: &mut CombatState,
     last: u32,
-    single_step: bool,
+    mut projectile_blocks_quiet: impl FnMut(&CombatProjectile, u32) -> bool,
     mut move_projectiles: impl FnMut(&mut CombatState),
 ) {
     let limit = quiet_ticks(state).min(last.saturating_sub(state.tick));
@@ -26,16 +26,16 @@ pub(crate) fn skip_quiet_ticks(
         skipped
     } else {
         let mut count = 0;
-        while count < limit
-            && state.sudden_death.waits()
-            && !state.projectiles.iter().any(|proj| {
-                !single_step
-                    || proj.first_step > state.tick + 1
-                    || proj.active.launch_timer.is_some()
-                    || proj.active.may_hit_next()
-            })
-        {
-            state.tick += 1;
+        while count < limit && state.sudden_death.waits() {
+            let next_tick = state.tick + 1;
+            if state
+                .projectiles
+                .iter()
+                .any(|proj| projectile_blocks_quiet(proj, next_tick))
+            {
+                break;
+            }
+            state.tick = next_tick;
             count += 1;
             let clock = state.clock;
             let (enemy, player) = (&mut state.opponent.health, &mut state.player.health);

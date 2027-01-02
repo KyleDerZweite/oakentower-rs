@@ -528,6 +528,25 @@ impl ActiveProjectile {
         }
     }
 
+    /// Conservative axis-aligned reach used for fast rejection in hit checks.
+    #[inline]
+    fn coarse_hit_limit(&self) -> f64 {
+        match self.bbox {
+            Some(bbox) => {
+                let max_x = (f64::from(bbox.left - bbox.origin_x) * self.scale_x)
+                    .abs()
+                    .max((f64::from(bbox.right + 1 - bbox.origin_x) * self.scale_x).abs());
+                let max_y = (f64::from(bbox.top - bbox.origin_y) * self.scale_y)
+                    .abs()
+                    .max((f64::from(bbox.bottom + 1 - bbox.origin_y) * self.scale_y).abs());
+                max_x + max_y + self.hit_distance.abs() + 1.0
+            }
+            None if self.half_size == 0.0 => self.hit_distance.abs() + 1.0,
+            // `|sin| + |cos| <= sqrt(2) < 1.5`.
+            None => self.half_size.abs() * 1.5 + self.hit_distance.abs() + 1.0,
+        }
+    }
+
     /// Fast conservative rejection before computing rotated sprite bounds.
     #[inline]
     fn hits_target(&self) -> bool {
@@ -561,6 +580,7 @@ impl ActiveProjectile {
     }
 
     /// Whether the next [`Self::step`] could end in anything but [`StepResult::Flying`].
+    #[inline]
     pub fn may_hit_next(&self) -> bool {
         // The target of a homing orb changes with every step.
         if self.kind == ProjectileKind::HomingOrb {
@@ -572,6 +592,56 @@ impl ActiveProjectile {
             return true;
         }
         self.hits_target()
+    }
+
+    /// Whether the next `steps` calls to [`Self::step`] could end in anything but [`StepResult::Flying`].
+    #[inline]
+    pub(crate) fn may_hit_within(&self, steps: u32, clock: Clock, timing: FrameTiming) -> bool {
+        if steps <= 1 {
+            return self.may_hit_next();
+        }
+        self.may_hit_multi_step(steps, clock, timing)
+    }
+
+    #[inline(never)]
+    fn may_hit_multi_step(&self, steps: u32, clock: Clock, timing: FrameTiming) -> bool {
+        if self.may_hit_next() {
+            return true;
+        }
+        if steps == 2 {
+            let max_step = match &self.motion {
+                ProjectileMotion::Linear { .. } | ProjectileMotion::Wave(_) => {
+                    Some(self.speed.abs())
+                }
+                ProjectileMotion::Lerp(lerp_m) => Some(
+                    self.speed
+                        .abs()
+                        .max(lerp_m.target_speed.abs())
+                        .max(WING_BEAT_SPEED),
+                ),
+                ProjectileMotion::DragAccel(da) => Some(
+                    self.speed.abs().max(da.limit_speed.abs())
+                        * (1.0 + 0.02 * clock.tick_scale().abs()).max(1.0),
+                ),
+                ProjectileMotion::Curve(_) => None,
+            };
+            if let Some(max_step) = max_step {
+                let bound = self.coarse_hit_limit() + max_step;
+                if (self.position.x - self.target.x).abs() > bound
+                    || (self.position.y - self.target.y).abs() > bound
+                {
+                    return false;
+                }
+            }
+        }
+        let mut preview = self.clone();
+        for _ in 1..steps {
+            if preview.advance_motion(clock, timing) != StepResult::Flying || preview.may_hit_next()
+            {
+                return true;
+            }
+        }
+        false
     }
 
     /// Advances one tick: checks for a hit, then moves.

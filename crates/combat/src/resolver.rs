@@ -364,17 +364,52 @@ impl CombatEngine {
     }
 
     fn skip_quiet_ticks(&mut self, last: u32) {
-        let single_step = self.projectile_steps() == 1;
+        let steps = self.projectile_steps();
+        let clock = self.state.clock;
         let (default_timing, frame_times) = (self.default_timing, &self.frame_times);
-        skip_quiet_ticks(&mut self.state, last, single_step, |state| {
-            state.rng.tick = state.tick;
-            let timing = frame_timing(frame_times, state.tick, default_timing);
-            let clock = state.clock;
-            for proj in &mut state.projectiles {
-                let result = proj.active.advance_motion(clock, timing);
-                debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
-            }
-        });
+        if steps == 1 {
+            skip_quiet_ticks(
+                &mut self.state,
+                last,
+                |proj, next_tick| {
+                    proj.first_step > next_tick
+                        || proj.active.launch_timer.is_some()
+                        || proj.active.may_hit_next()
+                },
+                |state| {
+                    state.rng.tick = state.tick;
+                    let timing = frame_timing(frame_times, state.tick, default_timing);
+                    for proj in &mut state.projectiles {
+                        let result = proj.active.advance_motion(clock, timing);
+                        debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
+                    }
+                },
+            );
+        } else {
+            skip_quiet_ticks(
+                &mut self.state,
+                last,
+                |proj, next_tick| {
+                    proj.first_step > next_tick
+                        || proj.active.launch_timer.is_some()
+                        || proj.active.may_hit_within(
+                            steps,
+                            clock,
+                            frame_timing(frame_times, next_tick, default_timing),
+                        )
+                },
+                |state| {
+                    state.rng.tick = state.tick;
+                    let timing = frame_timing(frame_times, state.tick, default_timing);
+                    for proj in &mut state.projectiles {
+                        for _ in 0..steps {
+                            let result = proj.active.advance_motion(clock, timing);
+                            debug_assert_eq!(result, StepResult::Flying, "hit on a quiet tick");
+                        }
+                    }
+                },
+            );
+        }
         self.state.rng.tick = self.state.tick;
     }
 
@@ -493,8 +528,16 @@ impl CombatEngine {
 
     /// Gives every item, projectile and step of the fight its turn.
     fn run_main_step(&mut self) {
-        let projectiles = self.state.projectiles.iter();
-        self.flying_kinds = projectiles.fold(0, |kinds, proj| kinds | kind_bit(proj.active.kind));
+        if self.state.projectiles.is_empty() {
+            self.flying_kinds = 0;
+            self.pending_launch_timers = 0;
+        } else {
+            self.flying_kinds = self
+                .state
+                .projectiles
+                .iter()
+                .fold(0, |kinds, proj| kinds | kind_bit(proj.active.kind));
+        }
         let mut next = 0;
         while next < self.turns.len() {
             // Most kinds are not in the air on most ticks.
