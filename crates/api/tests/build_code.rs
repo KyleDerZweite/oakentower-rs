@@ -120,3 +120,112 @@ fn errors_have_stable_codes() {
     let request = json!({"tower": {"max_hp": 5}, "date": {"year": 2026, "month": 13, "day": 1}});
     assert_eq!(run(&request, |r| BUILD_CODE.encode(r)), Err(OutOfRange));
 }
+
+#[test]
+fn high_max_hp_build_codes_round_trip_and_respect_safe_integer_limit() {
+    const REPORTED_MAX_HP: f64 = 1_000_000_000_001_240.0;
+    const MAX_SAFE_HP: f64 = 9_007_199_254_740_991.0;
+    const OVER_LIMIT_HP: f64 = 9_007_199_254_740_992.0;
+
+    for (max_hp, heavy_armor, expected_shield) in [
+        (REPORTED_MAX_HP, false, 0.0),
+        (REPORTED_MAX_HP, true, (REPORTED_MAX_HP / 10.0).ceil()),
+        (MAX_SAFE_HP, false, 0.0),
+        (MAX_SAFE_HP, true, (MAX_SAFE_HP / 10.0).ceil()),
+    ] {
+        let encounters = if heavy_armor {
+            json!([{"id": "blacksmith1", "day": 6}])
+        } else {
+            json!([])
+        };
+        let tower = json!({
+            "max_hp": max_hp,
+            "encounters": encounters,
+            "slots": [
+                {"item": {"id": 1, "item": "dusk_shield", "star": 3}},
+                {"item": {"id": 2, "item": "executioner", "star": 3}},
+            ],
+        });
+        let encoded = encode(&tower, &json!({})).unwrap();
+        let decoded = decode(encoded["code"].as_str().unwrap());
+        assert_eq!(decoded["tower"]["max_hp"].as_f64(), Some(max_hp));
+        assert_eq!(decoded["tower"]["hp"].as_f64(), Some(max_hp));
+        assert_eq!(
+            decoded["tower"]["start_shield"].as_f64(),
+            Some(expected_shield)
+        );
+
+        let setup = json!({
+            "day": 9,
+            "speed": 2,
+            "player": decoded["tower"],
+            "opponent": {"type": "tower", "tower": {"max_hp": max_hp}},
+        });
+        let trace = run(
+            &json!({"setup": setup, "random": {"from": "seed", "seed": 7}}),
+            |r| FIGHT.run(r),
+        )
+        .unwrap();
+        assert_eq!(trace["winner"], "player");
+        assert!(trace["ticks"].as_u64().unwrap() < 7_200);
+        assert!(trace["player"]["hp"].as_f64().unwrap().is_finite());
+        assert!(trace["player"]["shield"].as_f64().unwrap().is_finite());
+        assert!(trace["opponent"]["hp"].as_f64().unwrap().is_finite());
+
+        let batch = run(
+            &json!({"setup": setup, "block": {"seed": 7, "offset": 0, "count": 4}}),
+            |r| FIGHT.batch(r),
+        )
+        .unwrap();
+        assert_eq!(batch["fights"], 4);
+        assert_eq!(batch["wins"], 4);
+        assert!(batch["player"]["hp_left"].as_f64().unwrap().is_finite());
+    }
+
+    // At 1x speed, the 120-second tick limit stops Sudden Death below ~1e15, ending in a draw
+    // with finite remaining HP.
+    let draw_setup = json!({
+        "day": 9,
+        "speed": 1,
+        "player": {"max_hp": REPORTED_MAX_HP},
+        "opponent": {"type": "tower", "tower": {"max_hp": REPORTED_MAX_HP}},
+    });
+    let draw_trace = run(
+        &json!({"setup": draw_setup, "random": {"from": "seed", "seed": 7}}),
+        |r| FIGHT.run(r),
+    )
+    .unwrap();
+    assert_eq!(draw_trace["winner"], "draw");
+    assert_eq!(draw_trace["ticks"], 7_200);
+    assert!(draw_trace["player"]["hp"].as_f64().unwrap().is_finite());
+
+    assert_eq!(
+        encode(&json!({"max_hp": OVER_LIMIT_HP}), &json!({})),
+        Err(OutOfRange)
+    );
+
+    // A build code with max_hp above Number.MAX_SAFE_INTEGER decodes in oakentower-build
+    // but must be rejected by API tower validation.
+    let over_limit_build = oakentower_build::Build {
+        max_hp: OVER_LIMIT_HP,
+        level: None,
+        shock_damage: None,
+        run: oakentower_build::RunStats::default(),
+        items: Default::default(),
+        slots: Default::default(),
+        choices: Default::default(),
+    };
+    let over_limit_code = oakentower_build::encode(
+        &over_limit_build,
+        oakentower_build::CodeDate {
+            year: 2026,
+            month: 12,
+            day: 27,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        run(&json!({"code": over_limit_code}), |r| BUILD_CODE.decode(r)),
+        Err(OutOfRange)
+    );
+}
