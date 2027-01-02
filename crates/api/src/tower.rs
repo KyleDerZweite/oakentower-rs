@@ -14,10 +14,15 @@ use oakentower_records::{
 };
 use serde::{Deserialize, Serialize};
 
-/// Upper limit for HP and stats. Far above any game.
-pub(crate) const MAX_AMOUNT: f64 = 1e9;
+/// Upper limit for item stats, slot bonuses and shock damage. Far above any game.
+const MAX_AMOUNT: f64 = 1e9;
+/// Largest integer that is exact in `f64` and JavaScript (`Number.MAX_SAFE_INTEGER`).
+const MAX_SAFE_INTEGER: u64 = (1 << 53) - 1;
+/// Upper limit for tower `max_hp`, `hp` and `start_shield`. Covers the game's `1e15` player
+/// cap plus unguarded level-up overshoot while staying exact in `f64` and JavaScript.
+pub(crate) const MAX_HP: f64 = MAX_SAFE_INTEGER as f64;
 /// Largest ID that is exact in JavaScript.
-const MAX_ID: u64 = (1 << 53) - 1;
+const MAX_ID: u64 = MAX_SAFE_INTEGER;
 const MAX_LEVEL: u16 = 200;
 const MAX_DAY: u16 = 1000;
 
@@ -352,11 +357,16 @@ impl TowerCatalog {
     pub fn check(&self, name: &str, tower: &Tower) -> Result<(), ApiError> {
         let amount =
             |field: &str, value: f64| in_range(&format!("{name}.{field}"), value, 0.0, MAX_AMOUNT);
-        in_range(&format!("{name}.max_hp"), tower.max_hp, 1.0, MAX_AMOUNT)?;
+        in_range(&format!("{name}.max_hp"), tower.max_hp, 1.0, MAX_HP)?;
         if let Some(hp) = tower.hp {
-            in_range(&format!("{name}.hp"), hp, 1.0, MAX_AMOUNT)?;
+            in_range(&format!("{name}.hp"), hp, 1.0, MAX_HP)?;
         }
-        amount("start_shield", tower.start_shield)?;
+        in_range(
+            &format!("{name}.start_shield"),
+            tower.start_shield,
+            0.0,
+            MAX_HP,
+        )?;
         amount("shock_damage", tower.shock_damage.unwrap_or(0.0))?;
         if let Some(level) = tower.level {
             in_range(&format!("{name}.level"), level, 1, MAX_LEVEL)?;
@@ -512,4 +522,93 @@ pub(crate) fn check_packs(known: &[String], packs: &[String]) -> Result<(), ApiE
 
 pub(crate) fn unknown(code: ErrorCode, what: &str, id: &str) -> ApiError {
     ApiError::new(code, format!("unknown {what} '{id}'"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::LazyLock;
+
+    static CATALOG: LazyLock<TowerCatalog> = LazyLock::new(|| {
+        let catalog = Catalog::load_default().expect("load catalog");
+        TowerCatalog::new(&catalog).expect("tower catalog")
+    });
+
+    fn tower_with(max_hp: f64, hp: Option<f64>, start_shield: f64) -> Tower {
+        Tower {
+            max_hp,
+            hp,
+            start_shield,
+            ..Tower::default()
+        }
+    }
+
+    #[test]
+    fn max_hp_hp_and_start_shield_accept_values_up_to_max_safe_integer() {
+        assert_eq!(MAX_HP, 9_007_199_254_740_991.0);
+
+        for (max_hp, hp, start_shield) in [
+            (1.0, Some(1.0), 0.0),
+            (1_000_000_000_001_240.0, None, 0.0),
+            (
+                1_000_000_000_001_240.0,
+                Some(1_000_000_000_001_240.0),
+                100_000_000_000_124.0,
+            ),
+            (MAX_HP, Some(MAX_HP), MAX_HP),
+        ] {
+            let tower = tower_with(max_hp, hp, start_shield);
+            assert!(
+                CATALOG.check("tower", &tower).is_ok(),
+                "expected valid tower for ({max_hp}, {hp:?}, {start_shield})"
+            );
+        }
+    }
+
+    #[test]
+    fn max_hp_hp_and_start_shield_reject_out_of_range_and_non_finite_values() {
+        let above_limit = MAX_HP + 1.0;
+        assert_eq!(above_limit, 9_007_199_254_740_992.0);
+
+        for bad in [
+            0.0,
+            -1.0,
+            0.5,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            above_limit,
+        ] {
+            let err = CATALOG
+                .check("tower", &tower_with(bad, None, 0.0))
+                .unwrap_err();
+            assert_eq!(err.code, ErrorCode::OutOfRange, "max_hp={bad}");
+
+            let err = CATALOG
+                .check("tower", &tower_with(500.0, Some(bad), 0.0))
+                .unwrap_err();
+            assert_eq!(err.code, ErrorCode::OutOfRange, "hp={bad}");
+        }
+
+        for bad_shield in [
+            -1.0,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            above_limit,
+        ] {
+            let err = CATALOG
+                .check("tower", &tower_with(500.0, None, bad_shield))
+                .unwrap_err();
+            assert_eq!(err.code, ErrorCode::OutOfRange, "start_shield={bad_shield}");
+        }
+
+        // Other tower stats keep the 1e9 upper limit.
+        let mut high_shock = tower_with(500.0, None, 0.0);
+        high_shock.shock_damage = Some(MAX_AMOUNT + 1.0);
+        assert_eq!(
+            CATALOG.check("tower", &high_shock).unwrap_err().code,
+            ErrorCode::OutOfRange
+        );
+    }
 }

@@ -355,6 +355,12 @@ The rules are in [Run state and rules](10_run.md#encounters).
 - **`start_shield`** and max HP are never derived from `perks` or `encounters`. Of the perks, only Toxic
   (earlier Poison Slot growth for the player from day 7 onward), Chosen, Turtle and Electric act in the
   fight itself.
+- **HP and Shield limits:** `max_hp` and `hp` must be finite numbers from `1` to `9_007_199_254_740_991`
+  (`2^53 - 1`, JavaScript `Number.MAX_SAFE_INTEGER`), and `start_shield` from `0` to the same upper bound.
+  At 1x speed, the 120-second tick limit stops Sudden Death around `2.1e14` total damage, so very high-HP
+  towers can end in a draw; at 2x speed, Sudden Death finishes any tower up to this limit. In
+  `Fight::batch`, exact block-independent sums only hold up to 8 trillion per sum, while `samples` keeps
+  each fight's unrounded values.
 - **`day`** is a field of the fight, because neither a tower nor a [build code](#build-codes) contains it.
 
 In Rust, `Tower::from_board` reads a tower from the board of a fight record. It keeps everything the

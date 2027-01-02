@@ -266,6 +266,21 @@ fn fight_input_errors_have_stable_codes() {
             InvalidInput,
         ),
         ("/setup/opponent/tower/max_hp", json!(0), OutOfRange),
+        (
+            "/setup/opponent/tower/max_hp",
+            json!(9_007_199_254_740_992u64),
+            OutOfRange,
+        ),
+        (
+            "/setup/player/hp",
+            json!(9_007_199_254_740_992u64),
+            OutOfRange,
+        ),
+        (
+            "/setup/player/start_shield",
+            json!(9_007_199_254_740_992u64),
+            OutOfRange,
+        ),
         ("/setup/player/perks", json!(["perk99"]), UnknownPerk),
         (
             "/setup/player/encounters/0/id",
