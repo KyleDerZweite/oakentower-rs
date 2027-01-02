@@ -10,7 +10,7 @@ pub use state::{Bonus, Credits, Modifiers, Offer, OwnedItem, ShopSetup, ShopStat
 
 use state::check_frozen;
 
-use crate::pools::run_pools;
+use crate::pools::{check_packs, run_pools};
 use crate::rules::{RuleInfo, assumed, confirmed};
 use crate::{ApiError, ErrorCode, Product, RandomInput, Request, Saved};
 use oakentower_catalog::{Catalog, LuckyShopDef, RunPools};
@@ -19,6 +19,29 @@ use oakentower_rng::Well512;
 use oakentower_shop::{Shop as Simulator, ShopCatalog, ShopContext, ShopModifiers, TypeReads};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+/// Fills a pack selection up to [`oakentower_catalog::MIN_RUN_PACKS`] (8) with random packs.
+///
+/// Mirrors the in-game fallback when a player picks fewer than eight packs or none at all.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FillPacksRequest {
+    /// Slugs of the chosen packs. Empty or fewer than 8 draws random packs up to 8.
+    #[serde(default)]
+    pub packs: Vec<String>,
+    pub random: RandomInput,
+}
+
+impl Request for FillPacksRequest {}
+
+/// Result of [`Shop::fill_packs`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FilledPacks {
+    /// Chosen packs followed by any randomly added packs.
+    pub packs: Vec<String>,
+    /// Packs drawn to reach the minimum of 8. Empty if at least 8 packs were already chosen.
+    pub added: Vec<String>,
+}
 
 /// Opens the first shop of a day.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -165,6 +188,19 @@ impl Shop {
                 false => assumed(rule.name),
             })
             .collect()
+    }
+
+    /// Fills a pack selection with distinct random packs up to the in-game minimum of eight.
+    ///
+    /// Pass the resulting `packs` to [`Shop::start`], [`Shop::chances`], [`Shop::search`],
+    /// or [`crate::loot::Loot`] requests.
+    pub fn fill_packs(&self, request: &FillPacksRequest) -> Result<FilledPacks, ApiError> {
+        let mut random = request.random.stream()?;
+        check_packs(&self.catalog.pools, &request.packs)?;
+        let packs = oakentower_shop::fill_packs(&self.catalog.pools, &request.packs, &mut random)
+            .map_err(|err| ApiError::new(ErrorCode::UnknownPack, err.to_string()))?;
+        let added = packs[request.packs.len()..].to_vec();
+        Ok(FilledPacks { packs, added })
     }
 
     pub fn start(&self, request: &StartRequest) -> Result<ShopStep, ApiError> {

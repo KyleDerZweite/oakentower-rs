@@ -47,4 +47,5 @@ pub const RULES: &[Rule] = &[
     assumed("the potion shop of Granny"),
     assumed("the 1-Star shop gives three copies for one price"),
     assumed("buying a potion returns all offers if one is frozen"),
+    assumed("draw order when filling fewer than eight packs up to eight"),
 ];

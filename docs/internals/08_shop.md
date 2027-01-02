@@ -7,8 +7,10 @@ lists which of them are confirmed. [Evidence](#evidence) explains how.
 ## Usage
 
 `ShopCatalog::from_catalog` reads the catalog once. `RunPools::new` builds the item pools from the
-active packs. A `ShopContext` holds level, day, owned items and `ShopModifiers` for perks, contracts
-and encounters. The caller keeps the random stream, a `TypeReads` and the `RerollCredits`.
+active packs, and `fill_packs` fills an empty or partial pack selection with random packs up to
+`MIN_RUN_PACKS` (8), matching [pack selection](../../data/mechanics/packs.md). A `ShopContext` holds
+level, day, owned items and `ShopModifiers` for perks, contracts and encounters. The caller keeps
+the random stream, a `TypeReads` and the `RerollCredits`.
 
 - `Shop::open_day` creates the free shop at the start of a day.
 - `Shop::reroll_price` and `Shop::reroll` price and replace the offers.
@@ -242,6 +244,7 @@ Lucky Rerolls. Some use inferred owned items, marked as such.
 - Eight offers, Mass Production, Flash Sale, Salesman, Deep Freeze and encounters that change offers.
 - That items with stars count three times and that extra copies join the end of a pool.
 - The order of the essences in `roll16`.
+- The RNG draw order used to fill fewer than eight chosen packs up to eight (`fill_packs`).
 
 A recording with the pouch, stars, Luck, perks, contracts and reroll counters next to the random state
 would settle most of this. For the potion shop, one recording of its seven offers with the random state

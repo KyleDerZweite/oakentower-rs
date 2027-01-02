@@ -20,12 +20,12 @@ mod type_reads;
 
 pub use error::ShopError;
 pub use lucky::{LuckyShopChance, lucky_shop_chances};
-pub use oakentower_catalog::RunPools;
+pub use oakentower_catalog::{MIN_RUN_PACKS, RunPools};
 pub use offer::{
     Offer, OwnedItem, PRESENT_ONE_IN, PRESENTS, ShopContext, ShopModifiers, TREAT, TREAT_ONE_IN,
 };
 pub use plan::ShopPlan;
-pub use pools::ShopCatalog;
+pub use pools::{ShopCatalog, fill_packs};
 pub use potion_shop::PotionShop;
 pub use reroll::{RerollCredits, RerollResult};
 pub use rules::{RULES, Rule};

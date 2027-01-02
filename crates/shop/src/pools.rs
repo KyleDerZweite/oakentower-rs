@@ -1,10 +1,52 @@
 use crate::ShopError;
 use crate::lucky::GROUPS;
 use oakentower_catalog::{
-    Catalog, CatalogError, ProductDef, TypedLuckyShops, TypedProductCatalog, TypedShopPools,
+    Catalog, CatalogError, MIN_RUN_PACKS, ProductDef, TypedLuckyShops, TypedProductCatalog,
+    TypedShopPools, UnknownPack,
 };
 use oakentower_model::{ProductKind, ProductRef};
+use oakentower_rng::{Random, draws};
 use std::collections::HashMap;
+
+/// Fills `chosen` with distinct random packs from `pools` up to [`MIN_RUN_PACKS`] (8).
+///
+/// If `chosen` is empty, draws 8 random packs. Duplicate slugs in `chosen` are kept once
+/// before counting toward the minimum. If `chosen` already contains at least
+/// [`MIN_RUN_PACKS`] distinct packs, no random draws are made and those packs are returned
+/// in order.
+///
+/// Remaining packs are shuffled with [`draws::shuffle`] and appended from the end of the
+/// shuffled list. The exact in-game draw order for filling missing packs at run start is
+/// not yet confirmed by a recording.
+pub fn fill_packs(
+    pools: &TypedShopPools,
+    chosen: &[impl AsRef<str>],
+    rng: &mut impl Random,
+) -> Result<Vec<String>, UnknownPack> {
+    let mut result = Vec::with_capacity(chosen.len().max(MIN_RUN_PACKS));
+    for pack in chosen {
+        let slug = pack.as_ref();
+        if pools.packs.iter().all(|known| known.pack != slug) {
+            return Err(UnknownPack(slug.to_owned()));
+        }
+        if !result.iter().any(|existing| existing == slug) {
+            result.push(slug.to_owned());
+        }
+    }
+    let target = MIN_RUN_PACKS.min(pools.packs.len());
+    if result.len() < target {
+        let mut remaining: Vec<&str> = pools
+            .packs
+            .iter()
+            .map(|pack| pack.pack.as_str())
+            .filter(|slug| !result.iter().any(|existing| existing == slug))
+            .collect();
+        draws::shuffle(rng, &mut remaining);
+        let needed = target - result.len();
+        result.extend(remaining.into_iter().rev().take(needed).map(str::to_owned));
+    }
+    Ok(result)
+}
 
 /// Catalog views the shop needs.
 #[derive(Debug, Clone)]
@@ -109,5 +151,87 @@ impl ShopCatalog {
             .get(item_id)
             .map(Vec::as_slice)
             .ok_or_else(|| ShopError::UnknownProduct(ProductRef::item(item_id)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oakentower_catalog::RunPools;
+    use oakentower_rng::Seeded;
+    use std::collections::BTreeSet;
+
+    struct Counting {
+        inner: Seeded,
+        words: usize,
+    }
+
+    impl Random for Counting {
+        fn next_u32(&mut self) -> u32 {
+            self.words += 1;
+            self.inner.next_u32()
+        }
+    }
+
+    fn shop_pools() -> TypedShopPools {
+        let raw = Catalog::load_default().expect("load catalog");
+        TypedShopPools::from_catalog(&raw).expect("shop pools")
+    }
+
+    #[test]
+    fn fill_packs_fills_empty_and_partial_lists_to_eight() {
+        let pools = shop_pools();
+        let empty: [&str; 0] = [];
+        let drawn = fill_packs(&pools, &empty, &mut Seeded(7)).expect("fill empty");
+        assert_eq!(drawn.len(), MIN_RUN_PACKS);
+        assert_eq!(drawn.iter().collect::<BTreeSet<_>>().len(), MIN_RUN_PACKS);
+        assert_eq!(
+            drawn,
+            fill_packs(&pools, &empty, &mut Seeded(7)).expect("deterministic")
+        );
+        let run_pools = RunPools::new(&pools, &drawn, false).expect("valid packs");
+        assert_eq!(run_pools.essences.len(), MIN_RUN_PACKS);
+
+        let partial = fill_packs(&pools, &["moon", "dark"], &mut Seeded(7)).expect("fill partial");
+        assert_eq!(partial.len(), MIN_RUN_PACKS);
+        assert_eq!(&partial[..2], ["moon", "dark"]);
+        assert_eq!(partial.iter().collect::<BTreeSet<_>>().len(), MIN_RUN_PACKS);
+
+        let deduped = fill_packs(&pools, &["dark", "dark"], &mut Seeded(7)).expect("dedup");
+        assert_eq!(deduped.len(), MIN_RUN_PACKS);
+        assert_eq!(deduped[0], "dark");
+        assert_eq!(deduped.iter().collect::<BTreeSet<_>>().len(), MIN_RUN_PACKS);
+    }
+
+    #[test]
+    fn fill_packs_keeps_eight_or_more_without_drawing_and_rejects_unknown() {
+        let pools = shop_pools();
+        let eight: Vec<&str> = pools
+            .packs
+            .iter()
+            .take(MIN_RUN_PACKS)
+            .map(|p| p.pack.as_str())
+            .collect();
+        let mut rng = Counting {
+            inner: Seeded(1),
+            words: 0,
+        };
+        let kept = fill_packs(&pools, &eight, &mut rng).expect("keep eight");
+        assert_eq!(kept, eight);
+        assert_eq!(rng.words, 0);
+
+        let ten: Vec<&str> = pools
+            .packs
+            .iter()
+            .take(10)
+            .map(|p| p.pack.as_str())
+            .collect();
+        let kept = fill_packs(&pools, &ten, &mut rng).expect("keep ten");
+        assert_eq!(kept, ten);
+        assert_eq!(rng.words, 0);
+
+        let err = fill_packs(&pools, &["dark", "fish"], &mut rng).unwrap_err();
+        assert_eq!(err, UnknownPack("fish".to_owned()));
+        assert_eq!(rng.words, 0);
     }
 }

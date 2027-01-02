@@ -2,7 +2,7 @@
 
 use super::Shop;
 use crate::error::{MAX_AMOUNT, in_range};
-use crate::pools::{known, unknown_product};
+use crate::pools::{check_packs, known, unknown_product};
 use crate::{ApiError, ErrorCode, ItemCopies, ModuleState, Product};
 use oakentower_catalog::{ProductDef, TypedProductCatalog, lucky_shops::LuckyBonus};
 use oakentower_model::ProductRef;
@@ -18,7 +18,11 @@ const MAX_OFFERS: u8 = 8;
 pub struct ShopSetup {
     pub level: u16,
     pub day: u16,
-    /// Slugs of the active packs. Their order does not matter.
+    /// Slugs of the active packs. Must contain at least one pack; their order does not matter.
+    ///
+    /// In the game, selecting fewer than eight packs (or none) fills up to eight random packs.
+    /// Passing 1 to 7 packs simulates a hypothetical pool rather than a real run; call
+    /// [`Shop::fill_packs`] first to match the in-game 8-pack minimum.
     pub packs: Vec<String>,
     #[serde(default)]
     pub duos: bool,
@@ -260,6 +264,13 @@ impl Shop {
         in_range("level", setup.level, 1, 1000)?;
         in_range("day", setup.day, 1, 1000)?;
         in_range("luck", setup.luck, 0, 100)?;
+        check_packs(&self.catalog.pools, &setup.packs)?;
+        in_range(
+            "number of packs",
+            setup.packs.len(),
+            1,
+            self.catalog.pools.packs.len(),
+        )?;
         let credits = &setup.credits;
         for count in [credits.free, credits.half_price, credits.lucky] {
             in_range("number of reroll credits", count, 0, MAX_AMOUNT)?;
