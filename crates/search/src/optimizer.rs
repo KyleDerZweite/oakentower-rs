@@ -6,8 +6,14 @@ use oakentower_records::BoardSnapshot;
 
 use crate::build::{Board, SearchError, Warning, validate, validate_rival, warnings};
 use crate::candidate::{Layout, layouts};
-use crate::evaluation::{Score, score, score_rival_until};
+use crate::evaluation::{
+    CRN_MIN_SEEDS, Score, score, score_passive_racing, score_passive_recorded, score_rival_until,
+};
 
+/// Minimum layout count to trigger 3-stage successive halving on noisy boards.
+const HALVING_MIN_LAYOUTS: usize = 256;
+/// Seconds simulated per layout in the quick first pass of successive halving.
+const HALVING_SECONDS: u32 = 15;
 /// Seconds simulated per layout in the first pass.
 const SCREENING_SECONDS: u32 = 20;
 /// Seconds simulated per finalist.
@@ -155,6 +161,32 @@ pub fn optimize(
     config: &SearchConfig,
 ) -> Result<Report, SearchError> {
     let search = Search::new(board, catalog, config)?;
+    if search.layouts() > HALVING_MIN_LAYOUTS && search.screening_seeds > 1 {
+        let mut stage1 = (0..search.layouts())
+            .map(|layout| {
+                let score = search.screen_quick(layout)?;
+                Ok(Candidate { layout, score })
+            })
+            .collect::<Result<Vec<_>, SearchError>>()?;
+        stage1.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.layout.cmp(&b.layout)));
+        let mid_cut = config
+            .finalists
+            .saturating_mul(4)
+            .max(96)
+            .min(search.layouts());
+        stage1.truncate(mid_cut);
+        let stage2 = stage1
+            .into_iter()
+            .map(|candidate| {
+                let score = search.screen(candidate.layout)?;
+                Ok(Candidate {
+                    layout: candidate.layout,
+                    score,
+                })
+            })
+            .collect::<Result<Vec<_>, SearchError>>()?;
+        return search.finish(&stage2);
+    }
     let screened = (0..search.layouts())
         .map(|layout| {
             let score = search.screen(layout)?;
@@ -295,14 +327,28 @@ impl<'a> Search<'a> {
         Ok(score.total)
     }
 
+    /// Scores a layout with a quick 1-seed simulation for successive halving.
+    fn screen_quick(&self, layout: usize) -> Result<f64, SearchError> {
+        let layout = self.layouts.get(layout)?;
+        let score = score(
+            self.board,
+            layout,
+            self.catalog,
+            self.config,
+            HALVING_SECONDS,
+            1,
+        )?;
+        Ok(score.total)
+    }
+
     /// Simulates the best candidates and the current layout in full. Only the best
     /// [`SearchConfig::finalists`] matter, and their order does not.
     ///
     /// This is [`Self::finalists`], [`Self::evaluate`] and [`Self::report`] in one piece.
     pub fn finish(&self, screened: &[Candidate]) -> Result<Report, SearchError> {
-        let current = self.evaluate(0)?;
         let finalists = self.finalists(screened);
         if self.config.rival.is_some() {
+            let current = self.evaluate(0)?;
             let mut best = current.clone();
             let mut best_wins = best.score.rival.map_or(0, |r| {
                 (r.win_rate * f64::from(self.config.seeds)).round() as u32
@@ -333,6 +379,47 @@ impl<'a> Search<'a> {
                 warnings: warnings(self.board, self.catalog, self.config),
             });
         }
+        if self.config.seeds >= CRN_MIN_SEEDS {
+            let layout_0 = self.layouts.get(0)?;
+            let (current_score, mut best_per_seed) = score_passive_recorded(
+                self.board,
+                layout_0,
+                self.catalog,
+                self.config,
+                FINAL_SECONDS,
+                self.config.seeds,
+            )?;
+            let current = Evaluation {
+                items: placements(self.board, layout_0),
+                score: current_score,
+            };
+            let mut best = current.clone();
+            for layout in finalists {
+                let layout_spec = self.layouts.get(layout)?;
+                if let Some((score, per_seed)) = score_passive_racing(
+                    self.board,
+                    layout_spec,
+                    self.catalog,
+                    self.config,
+                    FINAL_SECONDS,
+                    self.config.seeds,
+                    &best_per_seed,
+                )? && score.total > best.score.total
+                {
+                    best = Evaluation {
+                        items: placements(self.board, layout_spec),
+                        score,
+                    };
+                    best_per_seed = per_seed;
+                }
+            }
+            return Ok(Report {
+                current,
+                best,
+                warnings: warnings(self.board, self.catalog, self.config),
+            });
+        }
+        let current = self.evaluate(0)?;
         let others = finalists.into_iter().map(|layout| self.evaluate(layout));
         Ok(self.report(current, others.collect::<Result<Vec<_>, _>>()?))
     }

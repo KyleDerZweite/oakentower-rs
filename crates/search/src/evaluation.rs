@@ -17,6 +17,17 @@ use crate::optimizer::SearchConfig;
 /// Length of the opening window in seconds.
 pub(crate) const BURST_SECONDS: u32 = 10;
 
+/// Minimum seed count before passive CRN racing activates.
+pub(crate) const CRN_MIN_SEEDS: u32 = 16;
+/// Minimum paired seeds evaluated before passive racing can stop early.
+const CRN_WARMUP_SEEDS: u32 = 8;
+/// Minimum seeds that must remain for an early stop to be worthwhile.
+const CRN_MIN_REMAINING: u32 = 4;
+/// Upper confidence bound multiplier on paired seed differences.
+const CRN_Z_THRESHOLD: f64 = 4.5;
+/// Seeds required before stopping when paired differences have near-zero variance.
+const CRN_ZERO_VAR_WARMUP: u32 = 16;
+
 /// High enough that neither tower dies during a simulation.
 const TARGET_HP: f64 = 1e12;
 const TOWER_HP: f64 = 1e9;
@@ -114,11 +125,86 @@ pub(crate) fn score(
         let initial = initial_state(board, layout, &stats, config, 0);
         return score_against(rival, &initial, catalog, seeds);
     }
+    let (score, _) = score_passive_impl(
+        board, layout, &stats, catalog, config, seconds, seeds, false, None,
+    )?
+    .expect("unbounded passive scoring always completes");
+    Ok(score)
+}
+
+/// Scores `layout` against a passive target over `0..seeds` and records each seed's weighted
+/// total for paired CRN racing.
+pub(crate) fn score_passive_recorded(
+    board: &Board,
+    layout: &Layout,
+    catalog: &TypedItemCatalog,
+    config: &SearchConfig,
+    seconds: u32,
+    seeds: u32,
+) -> Result<(Score, Vec<f64>), SearchError> {
+    let stats: Vec<ItemStats> = board.items.iter().map(|i| i.stats).collect();
+    Ok(score_passive_impl(
+        board, layout, &stats, catalog, config, seconds, seeds, true, None,
+    )?
+    .expect("recorded passive scoring always completes"))
+}
+
+/// Scores `layout` against a passive target using paired CRN racing against `best_per_seed`.
+/// Returns `None` when stopped early as statistically worse than the incumbent.
+pub(crate) fn score_passive_racing(
+    board: &Board,
+    layout: &Layout,
+    catalog: &TypedItemCatalog,
+    config: &SearchConfig,
+    seconds: u32,
+    seeds: u32,
+    best_per_seed: &[f64],
+) -> Result<Option<(Score, Vec<f64>)>, SearchError> {
+    let stats: Vec<ItemStats> = board.items.iter().map(|i| i.stats).collect();
+    score_passive_impl(
+        board,
+        layout,
+        &stats,
+        catalog,
+        config,
+        seconds,
+        seeds,
+        true,
+        Some(best_per_seed),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn score_passive_impl(
+    board: &Board,
+    layout: &Layout,
+    stats: &[ItemStats],
+    catalog: &TypedItemCatalog,
+    config: &SearchConfig,
+    seconds: u32,
+    seeds: u32,
+    record_per_seed: bool,
+    best_per_seed: Option<&[f64]>,
+) -> Result<Option<(Score, Vec<f64>)>, SearchError> {
     let collect_gains = config.carry_weight != 0.0;
-    let template = prepare_engine(board, layout, &stats, 0.0, catalog, config, 0)?;
+    let template = prepare_engine(board, layout, stats, 0.0, catalog, config, 0)?;
     let (mut burst, mut sustained, mut carry) = (0.0, 0.0, 0.0);
     let mut cached_fight: Option<Fight> = None;
     let mut cached_carry_template: Option<CombatEngine> = None;
+    let mut per_seed = if record_per_seed {
+        Vec::with_capacity(seeds as usize)
+    } else {
+        Vec::new()
+    };
+    let mut n = 0u32;
+    let mut diff_mean = 0.0;
+    let mut diff_m2 = 0.0;
+
+    let seed_total = |burst_sample: f64, sustained_sample: f64, carry_sample: f64| {
+        config.burst_weight * burst_sample
+            + config.sustained_weight * sustained_sample
+            + config.carry_weight * carry_sample
+    };
 
     for seed in 0..seeds {
         let fight = if let Some(first) = &cached_fight {
@@ -137,11 +223,29 @@ pub(crate) fn score(
                 let sustained_sample = (run.total - run.burst) / f64::from(seconds - BURST_SECONDS);
                 burst += burst_sample;
                 sustained += sustained_sample;
-                if collect_gains {
+                let carry_sample = if collect_gains {
                     let (gain, _) = carry_gain(
-                        board, layout, &stats, &run, None, catalog, config, seconds, seed,
+                        board, layout, stats, &run, None, catalog, config, seconds, seed,
                     )?;
                     carry += gain;
+                    gain
+                } else {
+                    0.0
+                };
+                let cand_total = seed_total(burst_sample, sustained_sample, carry_sample);
+                if record_per_seed {
+                    per_seed.push(cand_total);
+                }
+                if let Some(best) = best_per_seed
+                    && should_stop_racing(
+                        cand_total - best[seed as usize],
+                        seeds,
+                        &mut n,
+                        &mut diff_mean,
+                        &mut diff_m2,
+                    )
+                {
+                    return Ok(None);
                 }
                 continue;
             }
@@ -150,16 +254,20 @@ pub(crate) fn score(
         let burst_sample = fight.burst / f64::from(BURST_SECONDS);
         let sustained_sample = (fight.total - fight.burst) / f64::from(seconds - BURST_SECONDS);
         if !collect_gains || fight.gains.as_ref().is_none_or(|g| !g.has_any) {
+            let cand_total = seed_total(burst_sample, sustained_sample, 0.0);
             // Preserve the exact summation order and sample count.
             for _ in seed..seeds {
                 burst += burst_sample;
                 sustained += sustained_sample;
+                if record_per_seed {
+                    per_seed.push(cand_total);
+                }
             }
             break;
         }
         if cached_carry_template.is_none() {
             let gains = fight.gains.as_ref().expect("collected gains");
-            let carried = apply_gains(board, &stats, gains);
+            let carried = apply_gains(board, stats, gains);
             cached_carry_template = Some(prepare_engine(
                 board,
                 layout,
@@ -173,7 +281,7 @@ pub(crate) fn score(
         let (carry_sample, carry_det) = carry_gain(
             board,
             layout,
-            &stats,
+            stats,
             fight,
             cached_carry_template.as_ref(),
             catalog,
@@ -181,21 +289,39 @@ pub(crate) fn score(
             seconds,
             seed,
         )?;
+        let cand_total = seed_total(burst_sample, sustained_sample, carry_sample);
         if seed == 0 && carry_det {
             for _ in 0..seeds {
                 burst += burst_sample;
                 sustained += sustained_sample;
                 carry += carry_sample;
+                if record_per_seed {
+                    per_seed.push(cand_total);
+                }
             }
             break;
         }
         burst += burst_sample;
         sustained += sustained_sample;
         carry += carry_sample;
+        if record_per_seed {
+            per_seed.push(cand_total);
+        }
+        if let Some(best) = best_per_seed
+            && should_stop_racing(
+                cand_total - best[seed as usize],
+                seeds,
+                &mut n,
+                &mut diff_mean,
+                &mut diff_m2,
+            )
+        {
+            return Ok(None);
+        }
     }
     let mean = |sum: f64| sum / f64::from(seeds);
     let (burst_dps, sustained_dps, carry_gain) = (mean(burst), mean(sustained), mean(carry));
-    Ok(Score {
+    let score = Score {
         total: config.burst_weight * burst_dps
             + config.sustained_weight * sustained_dps
             + config.carry_weight * carry_gain,
@@ -203,7 +329,22 @@ pub(crate) fn score(
         sustained_dps,
         carry_gain,
         rival: None,
-    })
+    };
+    Ok(Some((score, per_seed)))
+}
+
+fn should_stop_racing(diff: f64, seeds: u32, n: &mut u32, mean: &mut f64, m2: &mut f64) -> bool {
+    *n += 1;
+    let delta = diff - *mean;
+    *mean += delta / f64::from(*n);
+    let delta2 = diff - *mean;
+    *m2 += delta * delta2;
+    if *n >= CRN_WARMUP_SEEDS && seeds - *n >= CRN_MIN_REMAINING && *mean < 0.0 {
+        let sd = (*m2 / f64::from(*n - 1)).sqrt();
+        return (sd > 1e-12 && *mean + CRN_Z_THRESHOLD * (sd / f64::from(*n).sqrt()) < 0.0)
+            || (sd <= 1e-12 && *n >= CRN_ZERO_VAR_WARMUP);
+    }
+    false
 }
 
 fn score_against(

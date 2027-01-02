@@ -485,6 +485,85 @@ fn rival_early_stopping_matches_full_evaluation() {
 }
 
 #[test]
+fn passive_crn_racing_matches_full_evaluation() {
+    let mut club = item(1, "bone_club", 0, 3.0, 80.0);
+    club.stats.crit = 35.0;
+    let mut tome = item(2, "hunters_tome", 1, 4.0, 15.0);
+    tome.stats.crit = 25.0;
+    let mut board = board(vec![club, tome, item(3, "time_pendant", 4, 2.0, 0.0)]);
+    board.slots[2] = SlotKind::Multicast;
+    board.slots[5] = SlotKind::Crit;
+    let catalog = catalog();
+    let config = SearchConfig {
+        seeds: 32,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    let raced_report = search.finish(&screened).unwrap();
+    assert_eq!(raced_report.best, full_report.best);
+    assert_eq!(raced_report, full_report);
+}
+
+#[test]
+fn successive_halving_on_large_noisy_board_finds_optimal_layout() {
+    let mut strong = item(1, "bone_club", 0, 3.0, 120.0);
+    strong.stats.crit = 35.0;
+    let mut medium = item(2, "bone_club", 1, 3.0, 30.0);
+    medium.stats.crit = 25.0;
+    let mut board = board(vec![
+        strong,
+        medium,
+        item(3, "bone_club", 2, 3.0, 5.0),
+        item(4, "time_pendant", 3, 2.0, 0.0),
+        item(5, "twilights_edge", 4, 3.0, 10.0),
+        item(6, "hunters_tome", 5, 4.0, 10.0),
+    ]);
+    board.slots = [
+        SlotKind::Damage,
+        SlotKind::Crit,
+        SlotKind::Multicast,
+        SlotKind::Shock,
+        SlotKind::Poison,
+        SlotKind::Night,
+    ];
+    let catalog = catalog();
+    let config = SearchConfig {
+        finalists: 8,
+        seeds: 16,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    assert!(search.layouts() > 256);
+
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+    // The strongest club belongs in the Multicast slot with Time Pendant directly above it.
+    assert_eq!(report.best.items[0].slot, 2);
+    assert_eq!(report.best.items[3].slot, 0);
+
+    // Full evaluation of the returned best layout matches its reported score exactly.
+    let mut best_board = board.clone();
+    for (placed, best_pos) in best_board.items.iter_mut().zip(&report.best.items) {
+        placed.slot = best_pos.slot;
+        placed.rotation = best_pos.rotation;
+    }
+    let verified = evaluate(&best_board, &catalog, &config).unwrap();
+    assert_eq!(verified.score, report.best.score);
+}
+
+#[test]
 fn a_rival_needs_a_complete_and_valid_input() {
     let mut board = board(vec![item(1, "bone_club", 0, 3.0, 5.0)]);
     let check = |board: &Board, rival| evaluate(board, &catalog(), &against(rival)).unwrap_err();
