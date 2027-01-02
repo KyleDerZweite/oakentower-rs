@@ -96,7 +96,8 @@ fill all 512 bits from `seed` and `index` instead. A `seed` here is not a seed o
 
 A batch runs samples `offset` to `offset + count - 1` of a `seed`. One block has at most 1,000,000.
 
-- Every sample has its own stream. Blocks can run in any order, in any size and on any number of workers.
+- Every sample has its own stream. Blocks can run in any order, in any size and on any number of workers
+  running the same simulator build (do not mix blocks from different builds within one batch).
 - A result only holds counts and sums, never averages. Add the numbers of all blocks, then divide once. A
   shop search returns one value per sample instead. Put the lists of the blocks one after the other.
 - There are no callbacks. For progress or a stop button, use small blocks.
