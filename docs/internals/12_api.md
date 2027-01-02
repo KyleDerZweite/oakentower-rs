@@ -441,7 +441,8 @@ HP lead breaks ties. The scores are explained in
 [Find the best placement](../user/02_placement.md#score).
 
 1. Call `score` with blocks of layouts until they cover `layouts`. Blocks can run in any order and on any
-   number of workers.
+   number of workers running the same build (layout numbers are version-specific and must not be mixed across
+   upgrades within one search).
 2. Join the `candidates` of all blocks and pass them to `finish`. After a stop, pass those you have.
 
 ```rust

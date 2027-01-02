@@ -1,4 +1,4 @@
-//! Two-stage exhaustive placement search.
+//! Exhaustive placement search with screening and final evaluation passes.
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{Rotation, SlotKind};
@@ -48,6 +48,12 @@ pub struct SearchConfig {
     pub speed: u8,
     /// Frame rate setting of the game.
     pub fps: u32,
+    /// Allows statistical Common Random Numbers (CRN) early stopping in [`Search::finish`] for
+    /// passive targets with at least 16 seeds.
+    ///
+    /// Off by default so [`Search::finish`] stays exact and matches calling [`Search::evaluate`]
+    /// on every finalist followed by [`Search::report`].
+    pub approximate_finish: bool,
 }
 
 impl Default for SearchConfig {
@@ -62,6 +68,7 @@ impl Default for SearchConfig {
             rival: None,
             speed: 1,
             fps: 60,
+            approximate_finish: false,
         }
     }
 }
@@ -152,16 +159,21 @@ pub fn evaluate(
 
 /// Finds the layout with the highest score.
 ///
-/// Every distinct layout is screened for 20 seconds. The best `finalists` and the current
-/// layout are then simulated for 30 seconds with `seeds` shared seeds. Fights against a rival run
-/// to their end in both passes.
+/// Every distinct layout is screened for 20 seconds (large crit-heavy passive boards with more
+/// than 256 layouts first run a quick 1-seed, 15-second pass to narrow down to the top
+/// `max(4 * finalists, 96)` layouts). The best `finalists` and the current layout are then
+/// simulated for 30 seconds with `seeds` shared seeds. Fights against a rival run to their end in
+/// both passes.
 pub fn optimize(
     board: &Board,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
 ) -> Result<Report, SearchError> {
     let search = Search::new(board, catalog, config)?;
-    if search.layouts() > HALVING_MIN_LAYOUTS && search.screening_seeds > 1 {
+    if config.rival.is_none()
+        && search.layouts() > HALVING_MIN_LAYOUTS
+        && search.screening_seeds > 1
+    {
         let mut stage1 = (0..search.layouts())
             .map(|layout| {
                 let score = search.screen_quick(layout)?;
@@ -405,7 +417,7 @@ impl<'a> Search<'a> {
                 warnings: warnings(self.board, self.catalog, self.config),
             });
         }
-        if self.config.seeds >= CRN_MIN_SEEDS {
+        if self.config.approximate_finish && self.config.seeds >= CRN_MIN_SEEDS {
             let layout_0 = self.layouts.get(0)?;
             let (current_score, mut best_per_seed) = score_passive_recorded(
                 self.board,

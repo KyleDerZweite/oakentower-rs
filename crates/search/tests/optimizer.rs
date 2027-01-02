@@ -496,6 +496,7 @@ fn passive_crn_racing_matches_full_evaluation() {
     let catalog = catalog();
     let config = SearchConfig {
         seeds: 32,
+        approximate_finish: true,
         ..SearchConfig::default()
     };
     let search = Search::new(&board, &catalog, &config).unwrap();
@@ -514,6 +515,39 @@ fn passive_crn_racing_matches_full_evaluation() {
     let raced_report = search.finish(&screened).unwrap();
     assert_eq!(raced_report.best, full_report.best);
     assert_eq!(raced_report, full_report);
+}
+
+#[test]
+fn default_finish_matches_full_evaluation_on_rare_crit_counterexample() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut club = item(1, "bone_club", 0, 18.0, 25.0);
+    club.stats.crit = 1.0;
+    let mut board = board(vec![club]);
+    board.slots[0] = SlotKind::Damage;
+    board.slot_stats[0] = Some(1.0);
+    board.slots[1] = SlotKind::Crit;
+    board.slot_stats[1] = Some(8.0);
+    let config = SearchConfig {
+        seeds: 32,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    let finish_report = search.finish(&screened).unwrap();
+    assert_eq!(finish_report, full_report);
+    assert_eq!(finish_report.best.items[0].slot, 1);
+    assert!(finish_report.best.score.total > finish_report.current.score.total);
 }
 
 #[test]

@@ -341,8 +341,9 @@ fn should_stop_racing(diff: f64, seeds: u32, n: &mut u32, mean: &mut f64, m2: &m
     *m2 += delta * delta2;
     if *n >= CRN_WARMUP_SEEDS && seeds - *n >= CRN_MIN_REMAINING && *mean < 0.0 {
         let sd = (*m2 / f64::from(*n - 1)).sqrt();
-        return (sd > 1e-12 && *mean + CRN_Z_THRESHOLD * (sd / f64::from(*n).sqrt()) < 0.0)
-            || (sd <= 1e-12 && *n >= CRN_ZERO_VAR_WARMUP);
+        let eps = 1e-9 * mean.abs().max(1.0);
+        return (sd > eps && *mean + CRN_Z_THRESHOLD * (sd / f64::from(*n).sqrt()) < 0.0)
+            || (sd <= eps && *n >= CRN_ZERO_VAR_WARMUP);
     }
     false
 }
