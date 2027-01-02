@@ -27,7 +27,9 @@ use crate::mechanics::overtime::SuddenDeathState;
 use crate::mechanics::projectile::{Point, ProjectileKind};
 use crate::mechanics::targeting::ItemOrderKey;
 use crate::quirks::GameQuirk;
-use crate::state::{CombatItem, CombatState, TowerCombatState};
+use crate::state::{
+    CombatItem, CombatItemProfile, CombatState, ProjectileProfile, TowerCombatState,
+};
 use crate::status::BASE_SHOCK_DAMAGE;
 use crate::timeline::ordering::sort_tower_items;
 use crate::timeline::tick::{Clock, Speed};
@@ -436,13 +438,7 @@ pub(crate) fn build_item(
         || def.is_some_and(|d| d.has_start_of_combat)
         || extra("has_start_of_combat").is_some_and(|v| v > 0.0);
 
-    let mut projectile_kind = None;
-    let mut projectile_base_speed = 0.0;
-    let mut projectile_scale = DEFAULT_RANGED_SCALE;
-    let mut projectile_hit_distance = 0.0;
-    let mut projectile_half_size = 0.0;
-    let mut projectile_bbox = None;
-    if is_ranged {
+    let projectile = if is_ranged {
         let metadata = def.and_then(|d| d.projectile.as_ref());
         let calibrated = flight_profile(&snap.slug);
         let kind = metadata
@@ -453,22 +449,32 @@ pub(crate) fn build_item(
         let profile = calibrated
             .filter(|p| p.kind == kind)
             .unwrap_or_else(|| FlightProfile::of_kind(kind));
-        projectile_kind = Some(kind);
-        projectile_base_speed = extra("projectile_speed")
+        let base_speed = extra("projectile_speed")
             .or_else(|| metadata.map(|p| p.base_speed))
             .unwrap_or(profile.speed);
-        projectile_scale = extra("projectile_scale")
+        let mut scale = extra("projectile_scale")
             .or_else(|| metadata.map(|p| p.scale))
             .unwrap_or(DEFAULT_RANGED_SCALE);
-        projectile_hit_distance = profile.hit_distance;
-        projectile_half_size = profile.half_size;
+        let mut hit_distance = profile.hit_distance;
+        let half_size = profile.half_size;
+        let mut bbox = None;
         if clock.quirks.has(GameQuirk::SpinChangesHitDistance) {
             let outline = drawn_outline(&snap.slug, kind);
-            projectile_scale = outline.scale;
-            projectile_hit_distance = kind.outline_radius();
-            projectile_bbox = Some(outline.bbox);
+            scale = outline.scale;
+            hit_distance = kind.outline_radius();
+            bbox = Some(outline.bbox);
         }
-    }
+        Some(ProjectileProfile {
+            kind,
+            base_speed,
+            scale,
+            hit_distance,
+            half_size,
+            bbox,
+        })
+    } else {
+        None
+    };
 
     let base_cooldown = if snap.base_cooldown > 0.0 {
         snap.base_cooldown
@@ -562,6 +568,15 @@ pub(crate) fn build_item(
 
     let pack_mask = crate::state::item::compute_pack_mask(&packs);
     let tag_mask = crate::state::item::compute_tag_mask(&tags);
+    let profile = Arc::new(CombatItemProfile {
+        slot_stat,
+        tags,
+        rarity: def.map(|d| d.rarity.clone()).unwrap_or_default(),
+        projectile,
+        created_tick: None,
+        buy_price: stats.price.into_option(),
+        starting_stats: PermanentStats::default(),
+    });
     let mut item = CombatItem {
         instance_id: snap.instance_id,
         slug: Arc::from(snap.slug.as_str()),
@@ -573,13 +588,11 @@ pub(crate) fn build_item(
         side,
         slot_index: snap.slot_index,
         slot_kind,
-        slot_stat,
         tier,
         position,
         rotation,
-        tags: Arc::new(tags),
         packs: Arc::new(packs),
-        rarity: Arc::from(def.map(|d| d.rarity.as_str()).unwrap_or("")),
+        profile,
         active: true,
         is_ranged,
         has_magic_tag,
@@ -594,12 +607,6 @@ pub(crate) fn build_item(
         pack_mask,
         tag_mask,
         keeps_short_cooldown: false,
-        projectile_kind,
-        projectile_base_speed,
-        projectile_scale,
-        projectile_hit_distance,
-        projectile_half_size,
-        projectile_bbox,
         base_cooldown,
         active_cooldown: setup.active_cooldown,
         base_damage,
@@ -633,13 +640,10 @@ pub(crate) fn build_item(
         casts: 0,
         shots_since_turn: 0,
         seen_casts: 0,
-        created_tick: None,
-        buy_price: stats.price.into_option(),
         vitality_charges,
-        starting_stats: PermanentStats::default(),
         totals: ItemTotals::default(),
     };
-    item.starting_stats = PermanentStats::of(&item);
+    Arc::make_mut(&mut item.profile).starting_stats = PermanentStats::of(&item);
     item
 }
 

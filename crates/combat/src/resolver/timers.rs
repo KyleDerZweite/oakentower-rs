@@ -67,7 +67,7 @@ impl CombatEngine {
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 // An item created in this pass starts its own timer on the next tick.
-                if item.created_tick == Some(tick) {
+                if item.profile.created_tick == Some(tick) {
                     if item.soc_timer.is_some() {
                         any_remaining = true;
                     }

@@ -239,7 +239,7 @@ pub(super) fn apply_self_gain(
         "jack_of_clubs" => adjacent(&|it| &*it.slug == "queen_of_hearts").min(1.0),
         "kingslayer" => count(&|it| it.in_pack("Dragon")) * crit_mult,
         "mythic_rod" if star < 3 => f64::from(u8::from(has_only_unique_types(state, owner))),
-        "pan" => adjacent(&|it| &*it.rarity == "Common"),
+        "pan" => adjacent(&|it| it.profile.rarity == "Common"),
         "queen_of_hearts" => adjacent(&|it| &*it.slug == "jack_of_clubs").min(1.0),
         "two_of_diamonds" => count_unique(state, owner, |it| it.has_tag("Card")) as f64,
         "venom_ring" if star < 2 => count(&|it| it.effective_poison() > 0.0),

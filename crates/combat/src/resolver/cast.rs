@@ -153,12 +153,7 @@ impl CombatEngine {
                     position: item.position,
                     is_ranged: item.is_ranged,
                     intrinsic_lifesteal: item.intrinsic_lifesteal,
-                    projectile_kind: item.projectile_kind,
-                    projectile_base_speed: item.projectile_base_speed,
-                    projectile_scale: item.projectile_scale,
-                    projectile_hit_distance: item.projectile_hit_distance,
-                    projectile_half_size: item.projectile_half_size,
-                    projectile_bbox: item.projectile_bbox,
+                    projectile: item.profile.projectile,
                     damage: item.effective_damage(),
                     crit: item.effective_crit(),
                     shield: item.effective_shield(),
@@ -245,10 +240,19 @@ impl CombatEngine {
         if clock.quirks.has(GameQuirk::SecondShotAimsFurther) {
             target_x += shots_before * extra_shot_offset(team);
         }
-        let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
-        let (speed, scale) = kind
-            .fixed_launch(clock)
-            .unwrap_or((payload.projectile_base_speed, payload.projectile_scale));
+        let (kind, base_speed, base_scale, hit_distance, half_size, bbox) = match payload.projectile
+        {
+            Some(p) => (
+                p.kind,
+                p.base_speed,
+                p.scale,
+                p.hit_distance,
+                p.half_size,
+                p.bbox,
+            ),
+            None => (ProjectileKind::Arrow, 0.0, 0.0, 0.0, 0.0, None),
+        };
+        let (speed, scale) = kind.fixed_launch(clock).unwrap_or((base_speed, base_scale));
 
         // The projectile is created before its target height is drawn.
         let mut active = ActiveProjectile::spawn_then_aim(
@@ -271,9 +275,9 @@ impl CombatEngine {
             y: active.target.y,
         };
 
-        active.hit_distance = payload.projectile_hit_distance;
-        active.half_size = payload.projectile_half_size;
-        active.bbox = payload.projectile_bbox;
+        active.hit_distance = hit_distance;
+        active.half_size = half_size;
+        active.bbox = bbox;
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;

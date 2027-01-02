@@ -24,13 +24,11 @@ use crate::config::SimConfig;
 use crate::effects::TransformPools;
 use crate::mechanics::cooldown::freeze_pause_cooldown;
 use crate::mechanics::healing::clamp_hp_upper;
-use crate::mechanics::projectile::{
-    FrameTiming, Point, ProjectileKind, SpriteBBox, StepResult, Team,
-};
+use crate::mechanics::projectile::{FrameTiming, Point, ProjectileKind, StepResult, Team};
 use crate::quirks::GameQuirk;
 use crate::result::CombatResult;
 use crate::setup::{SetupError, build_combat_state};
-use crate::state::CombatState;
+use crate::state::{CombatState, ProjectileProfile};
 use crate::timeline::event::ScheduledStep;
 use crate::timeline::ordering::{ItemRef, global_item_order, sort_tower_items};
 use crate::timeline::quiet::skip_quiet_ticks;
@@ -50,12 +48,7 @@ struct CastPayload {
     position: Point,
     is_ranged: bool,
     intrinsic_lifesteal: bool,
-    projectile_kind: Option<ProjectileKind>,
-    projectile_base_speed: f64,
-    projectile_scale: f64,
-    projectile_hit_distance: f64,
-    projectile_half_size: f64,
-    projectile_bbox: Option<SpriteBBox>,
+    projectile: Option<ProjectileProfile>,
     damage: f64,
     crit: f64,
     shield: f64,

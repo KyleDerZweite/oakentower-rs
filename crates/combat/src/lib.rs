@@ -31,5 +31,8 @@ pub use resolver::CombatEngine;
 pub use result::CombatResult;
 pub use seeds::{Estimate, SeedSummary, simulate_seeds};
 pub use setup::SetupError;
-pub use state::{CombatItem, CombatProjectile, CombatState, TowerCombatState};
+pub use state::{
+    CombatItem, CombatItemProfile, CombatProjectile, CombatState, ProjectileProfile,
+    TowerCombatState,
+};
 pub use visuals::particle_carry;

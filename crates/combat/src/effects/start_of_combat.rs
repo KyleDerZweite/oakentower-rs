@@ -359,7 +359,10 @@ pub fn apply_start_of_combat_effect(
         "midas_goblet" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             // Nothing without a known price.
-            it.base_damage += it.buy_price.map_or(0.0, |price| (price / 2.0).ceil());
+            it.base_damage += it
+                .profile
+                .buy_price
+                .map_or(0.0, |price| (price / 2.0).ceil());
         }
         "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
         "molten_core" => {

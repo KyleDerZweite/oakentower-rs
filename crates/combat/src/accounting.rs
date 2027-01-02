@@ -328,11 +328,11 @@ impl CombatSummary {
                 permanent_gains: tower
                     .items
                     .iter()
-                    .filter(|item| item.created_tick.is_none())
+                    .filter(|item| item.profile.created_tick.is_none())
                     .map(|item| PermanentGain {
                         instance_id: item.instance_id,
                         slug: item.slug.to_string(),
-                        delta: PermanentStats::of(item).minus(item.starting_stats),
+                        delta: PermanentStats::of(item).minus(item.profile.starting_stats),
                     })
                     .collect(),
                 shock_damage_gain: tower.shock_damage_gain,
@@ -342,7 +342,7 @@ impl CombatSummary {
                 transforms: tower
                     .items
                     .iter()
-                    .filter(|item| item.created_tick.is_some())
+                    .filter(|item| item.profile.created_tick.is_some())
                     .map(|item| ItemTransform {
                         instance_id: item.instance_id,
                         slug: item.slug.to_string(),

@@ -121,9 +121,9 @@ impl SideTally {
             if let Some(item) = tower
                 .items
                 .iter()
-                .find(|it| it.created_tick.is_none() && it.instance_id == id)
+                .find(|it| it.profile.created_tick.is_none() && it.instance_id == id)
             {
-                let delta = PermanentStats::of(item).minus(item.starting_stats);
+                let delta = PermanentStats::of(item).minus(item.profile.starting_stats);
                 sum.gains.add_delta(&delta, count);
             }
         }

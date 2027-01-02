@@ -64,8 +64,8 @@ impl PermanentGains {
         let mut len = 0usize;
         let mut has_any = tower.shock_damage_gain != 0.0;
         for item in &tower.items {
-            if item.created_tick.is_none() {
-                let delta = PermanentStats::of(item).minus(item.starting_stats);
+            if item.profile.created_tick.is_none() {
+                let delta = PermanentStats::of(item).minus(item.profile.starting_stats);
                 if !delta.is_zero() {
                     has_any = true;
                 }

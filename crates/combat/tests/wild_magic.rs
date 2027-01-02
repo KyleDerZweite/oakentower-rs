@@ -143,7 +143,7 @@ fn the_new_item_has_base_stats_times_the_star_factor() {
         let item = at(&engine, 1);
         assert_eq!((&*item.slug, item.tier), ("goblet", star));
         assert_eq!(item.base_damage, base.damage * factor);
-        assert_eq!(item.buy_price, Some(base.cost * factor));
+        assert_eq!(item.profile.buy_price, Some(base.cost * factor));
         assert_eq!(item.base_cooldown, base.cooldown);
         assert_eq!(item.rotation, Rotation::Up);
         // The cooldowns of this tick have already counted down.
@@ -191,7 +191,8 @@ fn the_new_item_gets_the_bonus_of_its_slot() {
     // An observed bonus stays with the slot.
     let mut engine = setup.engine();
     let mut items = engine.state.player.items.iter_mut();
-    items.find(|item| item.slot_index == 1).unwrap().slot_stat = Some(42.0);
+    Arc::make_mut(&mut items.find(|item| item.slot_index == 1).unwrap().profile).slot_stat =
+        Some(42.0);
     engine.step_tick(1);
     assert_eq!(at(&engine, 1).poison_bonus, 42.0);
 }

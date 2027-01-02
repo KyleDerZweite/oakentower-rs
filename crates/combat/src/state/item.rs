@@ -132,6 +132,36 @@ pub(crate) fn compute_tag_mask(tags: &[String]) -> u16 {
     mask
 }
 
+/// Cold projectile descriptor shared across seeds for ranged items.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProjectileProfile {
+    pub kind: ProjectileKind,
+    pub base_speed: f64,
+    pub scale: f64,
+    pub hit_distance: f64,
+    pub half_size: f64,
+    pub bbox: Option<SpriteBBox>,
+}
+
+/// Cold read-only item metadata initialized once at setup and shared across cloned seeds.
+#[derive(Debug, Clone)]
+pub struct CombatItemProfile {
+    /// Observed bonus of the slot. `None` for the usual one of the day.
+    pub slot_stat: Option<f64>,
+    /// Catalog type tags, e.g. `Sword`. Empty without a catalog.
+    pub tags: Vec<String>,
+    /// Catalog rarity, e.g. `Common`. Empty without a catalog.
+    pub rarity: String,
+    /// Projectile launch and hitbox parameters for ranged items.
+    pub projectile: Option<ProjectileProfile>,
+    /// Tick on which Wild Magic created the item. `None` for items from the start of the fight.
+    pub created_tick: Option<u32>,
+    /// Price the item is bought for. `None` if unknown.
+    pub buy_price: Option<f64>,
+    /// Permanent stats at the start of combat.
+    pub starting_stats: PermanentStats,
+}
+
 /// Runtime state of a single equipped item during combat.
 #[derive(Clone)]
 pub struct CombatItem {
@@ -141,18 +171,14 @@ pub struct CombatItem {
     pub side: Side,
     pub slot_index: u16,
     pub slot_kind: SlotKind,
-    /// Observed bonus of the slot. `None` for the usual one of the day.
-    pub slot_stat: Option<f64>,
     pub tier: u8,
     pub position: Point,
     /// Direction the item faces. Directional abilities target the slot it points at.
     pub rotation: Rotation,
-    /// Catalog type tags, e.g. `Sword`. Empty without a catalog.
-    pub tags: Arc<Vec<String>>,
     /// Catalog packs, e.g. `Dark`. Empty without a catalog.
     pub packs: Arc<Vec<String>>,
-    /// Catalog rarity, e.g. `Common`. Empty without a catalog.
-    pub rarity: Arc<str>,
+    /// Cold read-only setup metadata shared across cloned seeds.
+    pub profile: Arc<CombatItemProfile>,
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
@@ -174,12 +200,6 @@ pub struct CombatItem {
     pub(crate) tag_mask: u16,
     /// Astral Hammer keeps a cooldown of 0.5 s for the rest of the fight.
     pub keeps_short_cooldown: bool,
-    pub projectile_kind: Option<ProjectileKind>,
-    pub projectile_base_speed: f64,
-    pub projectile_scale: f64,
-    pub projectile_hit_distance: f64,
-    pub projectile_half_size: f64,
-    pub projectile_bbox: Option<SpriteBBox>,
 
     // Base + per-combat temp stats
     pub base_cooldown: f64,
@@ -228,14 +248,8 @@ pub struct CombatItem {
     pub shots_since_turn: u32,
     /// Casts of the faced item that Goobert already reacted to.
     pub seen_casts: u32,
-    /// Tick on which Wild Magic created the item. `None` for items from the start of the fight.
-    pub created_tick: Option<u32>,
-    /// Price the item is bought for. `None` if unknown.
-    pub buy_price: Option<f64>,
     /// Heals of this item that still raise max HP. Only a Vitality Slot gives any.
     pub vitality_charges: u32,
-    /// Permanent stats at the start of combat.
-    pub starting_stats: PermanentStats,
     /// Totals for the result screen.
     pub totals: ItemTotals,
 }
@@ -250,13 +264,11 @@ impl fmt::Debug for CombatItem {
             side,
             slot_index,
             slot_kind,
-            slot_stat,
             tier,
             position,
             rotation,
-            tags,
             packs,
-            rarity,
+            profile,
             active,
             is_ranged,
             has_magic_tag,
@@ -266,12 +278,6 @@ impl fmt::Debug for CombatItem {
             has_start_of_combat,
             acts_every_turn,
             keeps_short_cooldown,
-            projectile_kind,
-            projectile_base_speed,
-            projectile_scale,
-            projectile_hit_distance,
-            projectile_half_size,
-            projectile_bbox,
             base_cooldown,
             active_cooldown,
             base_damage,
@@ -305,10 +311,7 @@ impl fmt::Debug for CombatItem {
             casts,
             shots_since_turn,
             seen_casts,
-            created_tick,
-            buy_price,
             vitality_charges,
-            starting_stats,
             totals,
             // Derived caches omitted so Debug reflects pure simulation state.
             trigger_effect: _,
@@ -324,13 +327,11 @@ impl fmt::Debug for CombatItem {
             .field("side", side)
             .field("slot_index", slot_index)
             .field("slot_kind", slot_kind)
-            .field("slot_stat", slot_stat)
             .field("tier", tier)
             .field("position", position)
             .field("rotation", rotation)
-            .field("tags", tags)
             .field("packs", packs)
-            .field("rarity", rarity)
+            .field("profile", profile)
             .field("active", active)
             .field("is_ranged", is_ranged)
             .field("has_magic_tag", has_magic_tag)
@@ -340,12 +341,6 @@ impl fmt::Debug for CombatItem {
             .field("has_start_of_combat", has_start_of_combat)
             .field("acts_every_turn", acts_every_turn)
             .field("keeps_short_cooldown", keeps_short_cooldown)
-            .field("projectile_kind", projectile_kind)
-            .field("projectile_base_speed", projectile_base_speed)
-            .field("projectile_scale", projectile_scale)
-            .field("projectile_hit_distance", projectile_hit_distance)
-            .field("projectile_half_size", projectile_half_size)
-            .field("projectile_bbox", projectile_bbox)
             .field("base_cooldown", base_cooldown)
             .field("active_cooldown", active_cooldown)
             .field("base_damage", base_damage)
@@ -379,10 +374,7 @@ impl fmt::Debug for CombatItem {
             .field("casts", casts)
             .field("shots_since_turn", shots_since_turn)
             .field("seen_casts", seen_casts)
-            .field("created_tick", created_tick)
-            .field("buy_price", buy_price)
             .field("vitality_charges", vitality_charges)
-            .field("starting_stats", starting_stats)
             .field("totals", totals)
             .finish()
     }
@@ -394,7 +386,10 @@ impl CombatItem {
         if let Some(bit) = tag_bit(tag) {
             return self.tag_mask & bit != 0;
         }
-        self.tags.iter().any(|t| t.eq_ignore_ascii_case(tag))
+        self.profile
+            .tags
+            .iter()
+            .any(|t| t.eq_ignore_ascii_case(tag))
     }
 
     #[inline]
@@ -427,7 +422,12 @@ impl CombatItem {
 
     /// Number of Types: the item's own class, such as `Bow`, and its thematic Types.
     pub fn type_count(&self) -> usize {
-        let classes = self.tags.iter().filter(|tag| !self.in_pack(tag)).count();
+        let classes = self
+            .profile
+            .tags
+            .iter()
+            .filter(|tag| !self.in_pack(tag))
+            .count();
         classes + self.themes().count()
     }
 
@@ -496,5 +496,19 @@ impl CombatItem {
             return 0;
         }
         self.base_multicast.saturating_add(self.multicast_bonus)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CombatItem;
+
+    #[test]
+    fn combat_item_size_stays_compact() {
+        let size = std::mem::size_of::<CombatItem>();
+        assert!(
+            size <= 480,
+            "CombatItem grew beyond 480 bytes: {size} bytes"
+        );
     }
 }

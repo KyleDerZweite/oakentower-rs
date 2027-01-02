@@ -7,6 +7,6 @@ pub mod random;
 pub mod tower;
 
 pub use fight::CombatState;
-pub use item::CombatItem;
+pub use item::{CombatItem, CombatItemProfile, ProjectileProfile};
 pub use projectile::CombatProjectile;
 pub use tower::TowerCombatState;
