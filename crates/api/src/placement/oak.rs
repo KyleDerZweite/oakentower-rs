@@ -358,7 +358,12 @@ impl Placer {
         run(&mut OakSearch {
             placer: self,
             setup,
-            layouts: Layouts::new(&board, &turns)?,
+            layouts: Layouts::with_wild_magic(
+                &board,
+                &self.fight.towers.items,
+                &turns,
+                !setup.packs.is_empty(),
+            )?,
             prepared,
         })
     }

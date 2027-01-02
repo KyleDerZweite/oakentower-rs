@@ -466,7 +466,7 @@ while offset < layouts {
     layouts = block["layouts"].as_u64().unwrap();
     offset += 4;
 }
-assert_eq!(layouts, 6);
+assert_eq!(layouts, 2);
 
 let request = json!({"setup": setup, "candidates": candidates});
 let result: Value = serde_json::from_str(&call(&request.to_string(), |r| placer.finish(r))?)?;

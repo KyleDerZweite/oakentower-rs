@@ -124,6 +124,8 @@ the catalog turns items. Packing Lesson, an option of Backpack Girl, does. Add i
 ## Warnings
 
 Read `report.warnings` before you trust a result. It names every item, slot
-and perk whose effect is missing from the score. A few item abilities are still
-missing, such as Wild Magic. Midas' Goblet needs a `price`, and Moon Knife
-with 3 stars needs a level. Warnings about the rival start with `rival:`.
+and perk whose effect is missing from the score. Wild Magic is modelled in
+combat and in Oak search when packs are provided, but the standalone placement
+search has no shop pools for it and warns when it is present. Midas' Goblet
+needs a `price`, and Moon Knife with 3 stars needs a level. Warnings about the
+rival start with `rival:`.

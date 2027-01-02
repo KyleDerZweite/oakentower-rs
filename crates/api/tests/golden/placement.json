@@ -33,18 +33,10 @@
         {
           "layout": 0,
           "score": 7.5
-        },
-        {
-          "layout": 2,
-          "score": 7.5
-        },
-        {
-          "layout": 3,
-          "score": 7.5
         }
       ],
-      "layouts": 6,
-      "scored": 4
+      "layouts": 2,
+      "scored": 2
     }
   },
   {
@@ -57,14 +49,6 @@
         },
         {
           "layout": 0,
-          "score": 7.5
-        },
-        {
-          "layout": 2,
-          "score": 7.5
-        },
-        {
-          "layout": 3,
           "score": 7.5
         }
       ],
@@ -135,14 +119,6 @@
         {
           "layout": 0,
           "score": 7.5
-        },
-        {
-          "layout": 2,
-          "score": 7.5
-        },
-        {
-          "layout": 3,
-          "score": 7.5
         }
       ],
       "setup": {
@@ -180,13 +156,9 @@
         {
           "layout": 1,
           "score": 1.0006450688073394
-        },
-        {
-          "layout": 2,
-          "score": 1.00017289629439
         }
       ],
-      "finalists": 3
+      "finalists": 1
     }
   },
   {
@@ -199,14 +171,6 @@
         },
         {
           "layout": 0,
-          "score": 7.5
-        },
-        {
-          "layout": 2,
-          "score": 7.5
-        },
-        {
-          "layout": 3,
           "score": 7.5
         }
       ],
@@ -312,20 +276,10 @@
           "layout": 0,
           "opening_damage": 229.0,
           "total_damage": 516.0
-        },
-        {
-          "layout": 2,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
-        },
-        {
-          "layout": 3,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
         }
       ],
-      "layouts": 6,
-      "scored": 4
+      "layouts": 2,
+      "scored": 2
     }
   },
   {
@@ -343,16 +297,6 @@
         },
         {
           "layout": 0,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
-        },
-        {
-          "layout": 2,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
-        },
-        {
-          "layout": 3,
           "opening_damage": 229.0,
           "total_damage": 516.0
         }
@@ -385,14 +329,9 @@
           "layout": 1,
           "opening_damage": 328.0,
           "total_damage": 648.0
-        },
-        {
-          "layout": 2,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
         }
       ],
-      "finalists": 3
+      "finalists": 1
     }
   },
   {
@@ -406,16 +345,6 @@
         },
         {
           "layout": 0,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
-        },
-        {
-          "layout": 2,
-          "opening_damage": 229.0,
-          "total_damage": 516.0
-        },
-        {
-          "layout": 3,
           "opening_damage": 229.0,
           "total_damage": 516.0
         }

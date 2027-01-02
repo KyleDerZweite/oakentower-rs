@@ -114,8 +114,8 @@ fn layouts_can_be_screened_in_any_order() {
     board.slots[2] = SlotKind::Night;
     let (catalog, config) = (catalog(), quick());
     let search = Search::new(&board, &catalog, &config).unwrap();
-    assert_eq!(search.layouts(), 120);
-    let mut screened: Vec<_> = (0..120)
+    assert_eq!(search.layouts(), 26);
+    let mut screened: Vec<_> = (0..26)
         .rev()
         .map(|layout| Candidate {
             layout,
@@ -128,8 +128,8 @@ fn layouts_can_be_screened_in_any_order() {
     // Repeated candidates do not push others out.
     screened.extend(screened.clone());
     assert_eq!(search.finish(&screened).unwrap(), report);
-    let missing = SearchError::UnknownLayout(120);
-    assert_eq!(search.screen(120), Err(missing));
+    let missing = SearchError::UnknownLayout(26);
+    assert_eq!(search.screen(26), Err(missing));
 }
 
 #[test]
@@ -446,6 +446,42 @@ fn the_final_pass_can_be_split_and_stopped() {
         let missing = SearchError::UnknownLayout(search.layouts());
         assert_eq!(search.evaluate(search.layouts()), Err(missing));
     }
+}
+
+#[test]
+fn rival_early_stopping_matches_full_evaluation() {
+    let mut attacker = item(1, "bone_club", 0, 3.0, 20.0);
+    attacker.stats.crit = 40.0;
+    let mut defender = item(2, "bone_club", 1, 3.0, 0.0);
+    defender.stats.shield = 30.0;
+    let mut board = board(vec![
+        attacker,
+        defender,
+        item(3, "time_pendant", 4, 2.5, 0.0),
+    ]);
+    board.slots[3] = SlotKind::Multicast;
+    board.max_hp = Some(220.0);
+    let catalog = catalog();
+    let config = SearchConfig {
+        rival: Some(rival(240.0, 2.5, 45.0)),
+        seeds: 16,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    assert_eq!(search.finish(&screened).unwrap(), full_report);
+    assert_eq!(optimize(&board, &catalog, &config).unwrap(), full_report);
 }
 
 #[test]

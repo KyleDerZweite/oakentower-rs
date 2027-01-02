@@ -6,8 +6,8 @@ use oakentower_combat::{
 };
 use oakentower_model::{ItemStats, SLOT_COUNT};
 use oakentower_records::{
-    BoardSnapshot, EncounterChoice, InitialState, ItemSnapshot, Observed, PrngSnapshot,
-    RecordedStats, SlotSnapshot,
+    BoardSnapshot, EncounterChoice, InitialState, ItemSnapshot, Observed, OutcomeWinner,
+    PrngSnapshot, RecordedStats, SlotSnapshot,
 };
 
 use crate::build::{Board, PlacedItem, SearchError};
@@ -224,6 +224,70 @@ fn score_against(
         rival: Some(RivalScore { win_rate, hp_lead }),
         ..Score::default()
     })
+}
+
+/// Scores `layout` against the configured rival, stopping early as soon as it can no longer tie
+/// `min_wins_to_tie` wins. Returns `None` when stopped early.
+pub(crate) fn score_rival_until(
+    board: &Board,
+    layout: &Layout,
+    catalog: &TypedItemCatalog,
+    config: &SearchConfig,
+    seeds: u32,
+    min_wins_to_tie: u32,
+) -> Result<Option<Score>, SearchError> {
+    let rival = config.rival.as_ref().expect("rival configured");
+    let stats: Vec<ItemStats> = board.items.iter().map(|i| i.stats).collect();
+    let initial = initial_state(board, layout, &stats, config, 0);
+    let sim_config = SimConfig {
+        record_events: false,
+        ..SimConfig::default()
+    };
+    let template = CombatEngine::from_initial(&initial, Some(catalog), sim_config)
+        .map_err(|e| SearchError::Simulation(e.to_string()))?;
+    let mut wins = 0u32;
+    let mut player_hp_sum = 0.0;
+    let mut opponent_hp_sum = 0.0;
+    for offset in 0..seeds {
+        let mut engine = if offset == 0 {
+            template.clone()
+        } else {
+            template.clone_with_seed(offset)
+        };
+        engine.state.tick = 0;
+        engine.step_to(engine.config.max_ticks);
+        let winner = engine.state.winner.unwrap_or(OutcomeWinner::Draw);
+        let won = u32::from(winner == OutcomeWinner::Player);
+        let player_hp = engine.state.player.health.hp.max(0.0);
+        let opponent_hp = engine.state.opponent.health.hp.max(0.0);
+        if offset == 0 && engine.first_decision().is_none() {
+            wins = won * seeds;
+            if wins < min_wins_to_tie {
+                return Ok(None);
+            }
+            for _ in 0..seeds {
+                player_hp_sum += player_hp;
+                opponent_hp_sum += opponent_hp;
+            }
+            break;
+        }
+        wins += won;
+        player_hp_sum += player_hp;
+        opponent_hp_sum += opponent_hp;
+        let remaining = seeds - (offset + 1);
+        if wins + remaining < min_wins_to_tie {
+            return Ok(None);
+        }
+    }
+    let count = f64::from(seeds);
+    let win_rate = f64::from(wins) / count;
+    let hp_lead = player_hp_sum / count - opponent_hp_sum / count;
+    let share = hp_lead / (initial.player.max_hp + rival.max_hp + hp_lead.abs());
+    Ok(Some(Score {
+        total: win_rate + share / (4.0 * count),
+        rival: Some(RivalScore { win_rate, hp_lead }),
+        ..Score::default()
+    }))
 }
 
 fn apply_gains(board: &Board, stats: &[ItemStats], gains: &PermanentGains) -> Vec<ItemStats> {

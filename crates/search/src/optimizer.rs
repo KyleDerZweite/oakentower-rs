@@ -6,7 +6,7 @@ use oakentower_records::BoardSnapshot;
 
 use crate::build::{Board, SearchError, Warning, validate, validate_rival, warnings};
 use crate::candidate::{Layout, layouts};
-use crate::evaluation::{Score, score};
+use crate::evaluation::{Score, score, score_rival_until};
 
 /// Seconds simulated per layout in the first pass.
 const SCREENING_SECONDS: u32 = 20;
@@ -185,12 +185,26 @@ pub struct Layouts<'a> {
 impl<'a> Layouts<'a> {
     /// Items turn only if the board has one of the `rotation_perks`, as in
     /// [`SearchConfig::rotation_perks`].
-    pub fn new(board: &'a Board, rotation_perks: &[String]) -> Result<Self, SearchError> {
+    pub fn new(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+    ) -> Result<Self, SearchError> {
+        Self::with_wild_magic(board, catalog, rotation_perks, false)
+    }
+
+    /// Like [`Self::new`], keeping Wild Magic directional when transform pools are active.
+    pub fn with_wild_magic(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+        wild_magic_active: bool,
+    ) -> Result<Self, SearchError> {
         validate(board)?;
         let can_rotate = board.perks.iter().any(|p| is_listed(rotation_perks, p));
         Ok(Self {
             board,
-            list: layouts(board, can_rotate),
+            list: layouts(board, catalog, can_rotate, wild_magic_active),
         })
     }
 
@@ -246,7 +260,7 @@ impl<'a> Search<'a> {
         config: &'a SearchConfig,
     ) -> Result<Self, SearchError> {
         check(board, config)?;
-        let layouts = Layouts::new(board, &config.rotation_perks)?;
+        let layouts = Layouts::new(board, catalog, &config.rotation_perks)?;
         Ok(Self {
             board,
             catalog,
@@ -287,8 +301,39 @@ impl<'a> Search<'a> {
     /// This is [`Self::finalists`], [`Self::evaluate`] and [`Self::report`] in one piece.
     pub fn finish(&self, screened: &[Candidate]) -> Result<Report, SearchError> {
         let current = self.evaluate(0)?;
-        let finalists = self.finalists(screened).into_iter();
-        let others = finalists.map(|layout| self.evaluate(layout));
+        let finalists = self.finalists(screened);
+        if self.config.rival.is_some() {
+            let mut best = current.clone();
+            let mut best_wins = best.score.rival.map_or(0, |r| {
+                (r.win_rate * f64::from(self.config.seeds)).round() as u32
+            });
+            for layout in finalists {
+                let layout_spec = self.layouts.get(layout)?;
+                if let Some(score) = score_rival_until(
+                    self.board,
+                    layout_spec,
+                    self.catalog,
+                    self.config,
+                    self.config.seeds,
+                    best_wins,
+                )? && score.total > best.score.total
+                {
+                    best_wins = score.rival.map_or(0, |r| {
+                        (r.win_rate * f64::from(self.config.seeds)).round() as u32
+                    });
+                    best = Evaluation {
+                        items: placements(self.board, layout_spec),
+                        score,
+                    };
+                }
+            }
+            return Ok(Report {
+                current,
+                best,
+                warnings: warnings(self.board, self.catalog, self.config),
+            });
+        }
+        let others = finalists.into_iter().map(|layout| self.evaluate(layout));
         Ok(self.report(current, others.collect::<Result<Vec<_>, _>>()?))
     }
 
