@@ -1,6 +1,7 @@
 //! Per-item combat runtime state.
 
 use std::fmt;
+use std::sync::Arc;
 
 use crate::accounting::{ItemTotals, PermanentStats};
 use crate::effects::{EFFECT_ELVISH_ORB, EFFECT_SHARDFANG, EFFECT_SKYBOLT, TriggerEffect};
@@ -135,7 +136,7 @@ pub(crate) fn compute_tag_mask(tags: &[String]) -> u16 {
 #[derive(Clone)]
 pub struct CombatItem {
     pub instance_id: u64,
-    pub slug: String,
+    pub slug: Arc<str>,
     pub order_key: ItemOrderKey,
     pub side: Side,
     pub slot_index: u16,
@@ -147,11 +148,11 @@ pub struct CombatItem {
     /// Direction the item faces. Directional abilities target the slot it points at.
     pub rotation: Rotation,
     /// Catalog type tags, e.g. `Sword`. Empty without a catalog.
-    pub tags: Vec<String>,
+    pub tags: Arc<Vec<String>>,
     /// Catalog packs, e.g. `Dark`. Empty without a catalog.
-    pub packs: Vec<String>,
+    pub packs: Arc<Vec<String>>,
     /// Catalog rarity, e.g. `Common`. Empty without a catalog.
-    pub rarity: String,
+    pub rarity: Arc<str>,
     pub active: bool,
     pub is_ranged: bool,
     pub has_magic_tag: bool,
@@ -416,7 +417,7 @@ impl CombatItem {
     pub fn add_theme(&mut self, theme: &str) {
         if !self.in_pack(theme) {
             self.pack_mask |= pack_bit(theme).unwrap_or(PACK_CUSTOM_BIT);
-            self.packs.push(theme.to_owned());
+            Arc::make_mut(&mut self.packs).push(theme.to_owned());
         }
     }
 

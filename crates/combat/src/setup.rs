@@ -4,6 +4,7 @@
 
 use std::fmt;
 use std::num::NonZeroU32;
+use std::sync::Arc;
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{
@@ -46,6 +47,8 @@ pub enum SetupError {
     UnknownItem(String),
     /// Slots count from 0 (top left) to 5 (bottom right) on each side.
     InvalidSlot(u16),
+    /// Each tower has at most 6 item slots.
+    TooManyItems(usize),
     UnknownPack(String),
 }
 
@@ -60,6 +63,9 @@ impl fmt::Display for SetupError {
             }
             Self::UnknownItem(slug) => write!(f, "unknown item slug '{slug}' in catalog"),
             Self::InvalidSlot(v) => write!(f, "invalid slot index: {v} (expected 0 to 5)"),
+            Self::TooManyItems(n) => {
+                write!(f, "too many items on one tower: {n} (expected at most 6)")
+            }
             Self::UnknownPack(pack) => write!(f, "unknown pack '{pack}'"),
         }
     }
@@ -130,7 +136,8 @@ pub fn build_combat_state(
             .as_ref()
             .into_option()
             .cloned()
-            .unwrap_or_default(),
+            .unwrap_or_default()
+            .into(),
         transform_pools: None,
         day,
         next_creation_order: (initial.player.items.len() + initial.opponent.items.len()) as u64,
@@ -196,8 +203,11 @@ fn restore_prng(prng: &PrngSnapshot, strict_unavailable: bool) -> Result<Well512
     }
 }
 
-/// Rejects slot indices outside of `0..=5`.
+/// Rejects boards with more than 6 items or slot indices outside of `0..=5`.
 fn check_slots(board: &BoardSnapshot) -> Result<(), SetupError> {
+    if board.items.len() > usize::from(SLOT_COUNT) {
+        return Err(SetupError::TooManyItems(board.items.len()));
+    }
     let items = board.items.iter().map(|item| item.slot_index);
     let mut indices = items.chain(board.slots.iter().map(|slot| slot.index));
     match indices.find(|&index| index >= SLOT_COUNT) {
@@ -328,7 +338,7 @@ fn build_tower(
         );
         tower
             .damage_ledger
-            .register(combat_item.instance_id, &combat_item.slug);
+            .register(combat_item.instance_id, Arc::clone(&combat_item.slug));
         tower.items.push(combat_item);
     }
 
@@ -554,7 +564,7 @@ pub(crate) fn build_item(
     let tag_mask = crate::state::item::compute_tag_mask(&tags);
     let mut item = CombatItem {
         instance_id: snap.instance_id,
-        slug: snap.slug.clone(),
+        slug: Arc::from(snap.slug.as_str()),
         order_key: ItemOrderKey {
             turn_rank: item_rank(&snap.slug),
             activation_priority,
@@ -567,9 +577,9 @@ pub(crate) fn build_item(
         tier,
         position,
         rotation,
-        tags,
-        packs,
-        rarity: def.map(|d| d.rarity.clone()).unwrap_or_default(),
+        tags: Arc::new(tags),
+        packs: Arc::new(packs),
+        rarity: Arc::from(def.map(|d| d.rarity.as_str()).unwrap_or("")),
         active: true,
         is_ranged,
         has_magic_tag,

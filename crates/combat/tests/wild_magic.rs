@@ -141,7 +141,7 @@ fn the_new_item_has_base_stats_times_the_star_factor() {
     for (star, factor) in [(0, 1.0), (1, 2.0), (2, 4.0), (3, 8.0)] {
         let engine = Setup::new(star, "goblet").after(1);
         let item = at(&engine, 1);
-        assert_eq!((item.slug.as_str(), item.tier), ("goblet", star));
+        assert_eq!((&*item.slug, item.tier), ("goblet", star));
         assert_eq!(item.base_damage, base.damage * factor);
         assert_eq!(item.buy_price, Some(base.cost * factor));
         assert_eq!(item.base_cooldown, base.cooldown);
@@ -155,10 +155,10 @@ fn the_new_item_has_base_stats_times_the_star_factor() {
 fn colored_shards_become_goblets() {
     for shard in ["blue", "dark", "green", "orange", "purple"] {
         let shard: &'static str = format!("{shard}_shard").leak();
-        assert_eq!(at(&Setup::new(0, shard).after(1), 1).slug, "goblet");
+        assert_eq!(&*at(&Setup::new(0, shard).after(1), 1).slug, "goblet");
     }
     let engine = Setup::new(0, "prismatic_shard").after(1);
-    assert_eq!(at(&engine, 1).slug, "prismatic_shard");
+    assert_eq!(&*at(&engine, 1).slug, "prismatic_shard");
 }
 
 #[test]
@@ -168,14 +168,14 @@ fn only_the_faced_item_changes_and_each_target_gets_its_own_roll() {
     setup.items.push(target(3));
     let before = setup.engine().state.next_creation_order;
     let engine = setup.after(1);
-    let slugs = [0, 1, 2, 3].map(|slot| at(&engine, slot).slug.clone());
+    let slugs = [0, 1, 2, 3].map(|slot| at(&engine, slot).slug.to_string());
     assert_eq!(slugs, ["wild_magic", "goblet", "bone_club", "bone_club"]);
     assert_eq!(engine.state.next_creation_order, before + 1);
 
     setup.items.push(wild_magic(4, 0));
     setup.items.push(target(5));
     let engine = setup.after(1);
-    assert_eq!(at(&engine, 5).slug, "goblet");
+    assert_eq!(&*at(&engine, 5).slug, "goblet");
     assert_eq!(engine.state.next_creation_order, before + 4);
 }
 
@@ -250,7 +250,7 @@ fn the_new_item_takes_its_own_place_in_the_turn_order() {
         .map(|it| it.order_key)
         .collect();
     assert!(keys.is_sorted());
-    assert_eq!(engine.state.player.items.last().unwrap().slug, "wrench");
+    assert_eq!(&*engine.state.player.items.last().unwrap().slug, "wrench");
 }
 
 #[test]
@@ -258,7 +258,7 @@ fn damage_keeps_the_instance_id_and_gains_leave_the_new_item_out() {
     let summary = Setup::new(3, "twilights_edge").after(600).summary().player;
     let mut sources = summary.damage_by_source.iter();
     let source = sources.find(|source| source.instance_id == 2).unwrap();
-    assert_eq!(source.slug, "twilights_edge");
+    assert_eq!(&*source.slug, "twilights_edge");
     assert!(source.direct > 0.0);
     let gains: Vec<_> = summary
         .permanent_gains
@@ -273,14 +273,14 @@ fn nothing_changes_without_pools_or_a_target() {
     let mut setup = Setup::new(0, "goblet");
     setup.result = None;
     let engine = setup.after(1);
-    assert_eq!(at(&engine, 1).slug, "bone_club");
+    assert_eq!(&*at(&engine, 1).slug, "bone_club");
     let random = engine.state.rng.snapshot();
     assert_eq!(random, setup.engine().state.rng.snapshot());
 
     let mut alone = Setup::new(0, "goblet");
     alone.items = vec![wild_magic(1, 0), target(0)];
     let engine = alone.after(1);
-    assert_eq!(at(&engine, 0).slug, "bone_club");
+    assert_eq!(&*at(&engine, 0).slug, "bone_club");
     assert_eq!(engine.state.rng.snapshot(), random);
 }
 
@@ -309,7 +309,7 @@ fn recorded_packs_let_a_replay_transform_the_faced_item() {
         let mut engine = CombatEngine::from_recorded(&initial, Some(&catalog), config).unwrap();
         let has_pools = engine.state.transform_pools.is_some();
         engine.step_tick(1);
-        (has_pools, at(&engine, 1).slug.clone())
+        (has_pools, at(&engine, 1).slug.to_string())
     };
     let (has_pools, new) = slug(serde_json::json!(["dark", "moon"]));
     assert!(has_pools);

@@ -87,6 +87,9 @@ impl CombatEngine {
         self.state.next_projectile_id = id.saturating_add(1);
         let target_side = CombatState::opposing_side(owner);
         self.flying_kinds |= kind_bit(active.kind);
+        if active.launch_timer.is_some() {
+            self.pending_launch_timers += 1;
+        }
         self.state.projectiles.push(CombatProjectile {
             id,
             source_instance_id,
@@ -128,15 +131,24 @@ impl CombatEngine {
 
     /// Moves all projectiles of one kind and resolves their hits.
     pub(super) fn step_projectiles(&mut self, kind: ProjectileKind) {
+        if self.flying_kinds & kind_bit(kind) == 0 {
+            return;
+        }
         let clock = self.state.clock;
         let timing = frame_timing(&self.frame_times, self.state.tick, self.default_timing);
         let steps = self.projectile_steps();
         let mut index = 0;
+        let mut still_flying_of_kind = false;
         // Projectiles launched by the hits go to the end of the list and wait for the next tick.
         let mut end = self.state.projectiles.len();
         while index < end {
             let proj = &mut self.state.projectiles[index];
-            if proj.active.kind != kind || proj.first_step > self.state.tick {
+            if proj.active.kind != kind {
+                index += 1;
+                continue;
+            }
+            if proj.first_step > self.state.tick {
+                still_flying_of_kind = true;
                 index += 1;
                 continue;
             }
@@ -150,13 +162,14 @@ impl CombatEngine {
                 }
             }
             if result == StepResult::Flying {
-                if self.config.emit_projectile_steps {
-                    self.record_projectile_step(index);
-                }
+                still_flying_of_kind = true;
                 index += 1;
                 continue;
             }
             let proj = self.state.projectiles.remove(index);
+            if proj.active.launch_timer.is_some() {
+                self.pending_launch_timers = self.pending_launch_timers.saturating_sub(1);
+            }
             end -= 1;
             if let StepResult::Impact {
                 deals_impact_damage: true,
@@ -167,24 +180,13 @@ impl CombatEngine {
                 self.resolve_projectile_impact(&proj);
             }
         }
-    }
-
-    fn record_projectile_step(&mut self, index: usize) {
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        let proj = &self.state.projectiles[index];
-        self.recorder.push(
-            EventPhase::ProjectileStep,
-            proj.owner,
-            || EventKind::Custom {
-                name: "projectile_step".to_owned(),
-                value: Observed::Observed(proj.active.position.x),
-                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
+        if !still_flying_of_kind
+            && !self.state.projectiles[end..]
+                .iter()
+                .any(|p| p.active.kind == kind)
+        {
+            self.flying_kinds &= !kind_bit(kind);
+        }
     }
 
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
@@ -248,7 +250,6 @@ impl CombatEngine {
                 total_damage,
                 true,
             );
-            self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
             self.credit_hit(
                 proj.owner,
                 proj.source_instance_id,

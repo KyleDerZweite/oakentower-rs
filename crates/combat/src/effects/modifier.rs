@@ -113,10 +113,10 @@ pub(crate) fn find_facing_item(
         .position(|it| it.active && it.slot_index == target_slot)
 }
 
-/// Stack-allocated list of up to 3 orthogonal neighbors on the 3x2 tower grid.
+/// Stack-allocated list of orthogonal neighbors on the 3x2 tower grid (at most 6 items).
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct AdjacentItems {
-    items: [usize; 3],
+    items: [usize; 6],
     len: usize,
 }
 
@@ -134,7 +134,7 @@ impl AdjacentItems {
 
 impl IntoIterator for AdjacentItems {
     type Item = usize;
-    type IntoIter = std::iter::Take<std::array::IntoIter<usize, 3>>;
+    type IntoIter = std::iter::Take<std::array::IntoIter<usize, 6>>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.items.into_iter().take(self.len)
@@ -156,8 +156,8 @@ pub(crate) fn find_adjacent_items(
         }
         if let Some((ir, ic)) = slot_grid_pos(owner, it.slot_index)
             && (ir - r).abs() + (ic - c).abs() == 1
+            && out.len < out.items.len()
         {
-            debug_assert!(out.len < out.items.len());
             out.items[out.len] = i;
             out.len += 1;
         }

@@ -1,5 +1,7 @@
 //! On-trigger item ability implementations.
 
+use std::sync::Arc;
+
 use oakentower_records::Side;
 use oakentower_rng::draws;
 
@@ -25,7 +27,7 @@ pub(super) fn grant_combat_gold(state: &mut CombatState, owner: Side, amount: f6
         return;
     }
     for it in &mut tower.items {
-        if it.active && it.slug == "cutlass" {
+        if it.active && &*it.slug == "cutlass" {
             let mult = match it.tier {
                 0 => 2.0,
                 1 | 2 => 4.0,
@@ -127,7 +129,7 @@ pub(super) fn trigger_multitool(state: &mut CombatState, owner: Side, tier: u8) 
         .items
         .iter()
         .enumerate()
-        .filter(|(_, it)| it.active && it.in_pack("Goblin") && it.slug != "multitool")
+        .filter(|(_, it)| it.active && it.in_pack("Goblin") && &*it.slug != "multitool")
         .map(|(i, _)| i)
         .collect();
     if tier >= 3 {
@@ -160,7 +162,7 @@ pub(super) fn trigger_launcher(state: &mut CombatState, owner: Side, tier: u8) {
         .items
         .iter()
         .enumerate()
-        .filter(|(_, it)| it.active && it.has_bow_tag && it.slug != "launcher")
+        .filter(|(_, it)| it.active && it.has_bow_tag && &*it.slug != "launcher")
         .map(|(i, _)| i)
         .collect();
     if eligible.is_empty() {
@@ -209,7 +211,7 @@ pub(super) fn trigger_warhorn(state: &mut CombatState, owner: Side, tier: u8, sl
     let mut len = 0usize;
     let mult = if tier >= 3 {
         for (i, it) in state.tower(owner).items.iter().enumerate() {
-            if it.active {
+            if it.active && len < targets.len() {
                 targets[len] = i;
                 len += 1;
             }
@@ -387,7 +389,7 @@ pub(super) fn trigger_fire_orb(state: &mut CombatState, owner: Side, source_idx:
                 _ => 4.0,
             };
             target.base_burn += burn_add;
-            if tier == 2 && target.slug != "fire_orb" {
+            if tier == 2 && &*target.slug != "fire_orb" {
                 let bonus_mc = target.bonus_multicast();
                 target
                     .cast_queue
@@ -465,7 +467,7 @@ pub(super) fn trigger_elvish_orb(
     if let Some(target_idx) = find_facing_item(state, owner, source_idx) {
         let target = &mut state.tower_mut(owner).items[target_idx];
         if target.in_pack("Elven") {
-            if target.slug != "elvish_orb" || target.tier >= 3 {
+            if &*target.slug != "elvish_orb" || target.tier >= 3 {
                 let mc = match tier {
                     0 => 1,
                     1 => 2,
@@ -514,7 +516,7 @@ pub(super) fn trigger_dread(state: &mut CombatState, owner: Side, source_idx: us
         return;
     }
     for it in &mut state.tower_mut(owner).items {
-        if it.active && it.slug == "dread" {
+        if it.active && &*it.slug == "dread" {
             it.base_damage += 2.0;
         }
     }
@@ -625,7 +627,7 @@ pub(super) fn give_random_types(state: &mut CombatState, owner: Side, idx: usize
 ///
 /// It replaces the Types it had, including ones another item gave it directly.
 pub fn share_types_with_turnbound_rings(items: &mut [CombatItem]) {
-    let is_ring = |it: &CombatItem| it.slug == "turnbound_ring";
+    let is_ring = |it: &CombatItem| &*it.slug == "turnbound_ring";
     if !items.iter().any(is_ring) {
         return;
     }
@@ -637,8 +639,9 @@ pub fn share_types_with_turnbound_rings(items: &mut [CombatItem]) {
             }
         }
     }
+    let shared = Arc::new(themes);
     for ring in items.iter_mut().filter(|it| is_ring(it)) {
-        ring.packs.clone_from(&themes);
+        ring.packs = Arc::clone(&shared);
         ring.refresh_pack_mask();
     }
 }
@@ -694,7 +697,7 @@ pub(crate) fn acts_every_turn(slug: &str) -> bool {
 /// Whether the enemy's HP is low enough for the Executioner at `source_idx` to kill it now.
 pub(crate) fn can_execute(state: &CombatState, owner: Side, source_idx: usize) -> bool {
     let it = &state.tower(owner).items[source_idx];
-    if !it.active || it.slug != "executioner" || it.trigger_count > 0 {
+    if !it.active || &*it.slug != "executioner" || it.trigger_count > 0 {
         return false;
     }
     let share = by_star(it.tier, [0.15, 0.20, 0.25, 0.40]);
@@ -708,7 +711,7 @@ pub(crate) fn waits_for_change(state: &CombatState, owner: Side, source_idx: usi
     let it = &state.tower(owner).items[source_idx];
     let faced =
         || find_facing_item(state, owner, source_idx).map(|idx| &state.tower(owner).items[idx]);
-    match it.slug.as_str() {
+    match &*it.slug {
         "recharge_rod" => {
             it.tier < 3 || faced().is_none_or(|item| item.charges_left == item.max_charges)
         }
@@ -721,7 +724,7 @@ pub(crate) fn waits_for_change(state: &CombatState, owner: Side, source_idx: usi
 /// Recharge Rod star 3 sets the item it faces to its full Charges on every tick.
 pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) {
     let rod = &state.tower(owner).items[source_idx];
-    if !rod.active || rod.slug != "recharge_rod" || rod.tier < 3 {
+    if !rod.active || &*rod.slug != "recharge_rod" || rod.tier < 3 {
         return;
     }
     if let Some(idx) = find_facing_item(state, owner, source_idx) {
@@ -734,8 +737,8 @@ pub fn refill_faced_item(state: &mut CombatState, owner: Side, source_idx: usize
 /// Returns `true` if a Diamond Axe gained debuffs.
 pub fn watch_faced_item(state: &mut CombatState, owner: Side, source_idx: usize) -> bool {
     let watcher = &state.tower(owner).items[source_idx];
-    let is_axe = watcher.slug == "diamond_axe";
-    if !watcher.active || !(is_axe || watcher.slug == "goobert") {
+    let is_axe = &*watcher.slug == "diamond_axe";
+    if !watcher.active || !(is_axe || &*watcher.slug == "goobert") {
         return false;
     }
     let (star, seen) = (watcher.tier, watcher.seen_casts);
@@ -826,9 +829,11 @@ pub(super) fn trigger_icicle(state: &mut CombatState, owner: Side, star: u8) {
                 continue;
             }
             if it.freeze.is_frozen() {
-                frozen[frozen_len] = i;
-                frozen_len += 1;
-            } else {
+                if frozen_len < frozen.len() {
+                    frozen[frozen_len] = i;
+                    frozen_len += 1;
+                }
+            } else if unfrozen_len < unfrozen.len() {
                 unfrozen[unfrozen_len] = i;
                 unfrozen_len += 1;
             }
@@ -883,7 +888,7 @@ pub(super) fn trigger_pass_effects(state: &mut CombatState, owner: Side) {
             continue;
         }
         let star = it.tier;
-        match it.slug.as_str() {
+        match &*it.slug {
             "kings_blade" if star >= 3 => {
                 it.base_damage += (it.effective_crit() / 2.0).round_ties_even();
             }
@@ -958,7 +963,7 @@ pub(super) fn trigger_draconic_spear_crit(
     star: u8,
 ) {
     let Some(target_idx) = find_facing_item(state, owner, source_idx)
-        .filter(|&idx| state.tower(owner).items[idx].slug != "draconic_spear")
+        .filter(|&idx| &*state.tower(owner).items[idx].slug != "draconic_spear")
     else {
         return;
     };

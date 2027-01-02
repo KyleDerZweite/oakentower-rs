@@ -17,15 +17,11 @@ pub struct SimConfig {
     pub exact_visuals: bool,
     /// Whether to consume critical and status visual-effect RNG draws.
     pub model_vfx_rng: bool,
-    /// Consume extra per-activation RNG draws observed in replay alignment.
-    pub model_extra_activation_rng: bool,
     /// Frame timing on ticks without a recorded one. `None` takes one frame of the fight's
     /// `room_speed`.
     pub frame_timing: Option<FrameTiming>,
     /// When `true`, missing PRNG state or unknown catalog slugs fail setup instead of falling back.
     pub strict_unavailable: bool,
-    /// When `true`, emits `EventPhase::ProjectileStep` `Custom` events every frame a projectile flies.
-    pub emit_projectile_steps: bool,
     /// When `false`, no events or tick samples are recorded. Outcomes and damage totals are unaffected.
     pub record_events: bool,
     /// Unintended game behavior to reproduce. Read once when the fight is set up.
@@ -38,10 +34,8 @@ impl Default for SimConfig {
             max_ticks: DEFAULT_MAX_TICKS,
             exact_visuals: false,
             model_vfx_rng: true,
-            model_extra_activation_rng: false,
             frame_timing: None,
             strict_unavailable: false,
-            emit_projectile_steps: false,
             record_events: true,
             quirks: QuirkSet::default(),
         }

@@ -232,7 +232,7 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
             if it.effect_flags & EFFECT_ON_CRIT == 0 {
                 return None;
             }
-            let kind = match it.slug.as_str() {
+            let kind = match &*it.slug {
                 "hook" => OnCritKind::Hook,
                 "crook" => OnCritKind::Crook,
                 "sharpsteel" => OnCritKind::Sharpsteel,
@@ -396,7 +396,7 @@ pub fn apply_cast_listeners(state: &mut CombatState, owner: Side, source_idx: us
     let mut diary_tiers = [0u8; 6];
     let mut count = 0usize;
     for it in &tower.items {
-        if it.active && it.slug == "midas_diary" {
+        if it.active && &*it.slug == "midas_diary" && count < diary_tiers.len() {
             diary_tiers[count] = it.tier;
             count += 1;
         }
@@ -751,20 +751,20 @@ mod tests {
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "bomb_wagon")
+            .position(|i| &*i.slug == "bomb_wagon")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "heavy_bomb")
+            .find(|i| &*i.slug == "heavy_bomb")
             .unwrap();
         let cannon = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "cannon")
+            .find(|i| &*i.slug == "cannon")
             .unwrap();
         assert_eq!(bomb.charges_left, Some(2.0));
         assert_eq!(cannon.charges_left, Some(0.0));
@@ -776,7 +776,7 @@ mod tests {
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "heavy_bomb")
+            .find(|i| &*i.slug == "heavy_bomb")
             .unwrap();
         assert_eq!(bomb.charges_left, Some(5.0));
         assert!(bomb.cast_queue.is_armed());
@@ -804,13 +804,13 @@ mod tests {
                 .player
                 .items
                 .iter()
-                .position(|it| it.slug == "launcher");
+                .position(|it| &*it.slug == "launcher");
             apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap(), 1.0);
             let hit: Vec<_> = (state.player.items.iter())
                 .filter(|it| it.cast_queue.is_armed())
                 .collect();
             assert_eq!(hit.len(), count, "tier {tier}");
-            assert!(hit.iter().all(|it| it.slug != "launcher"));
+            assert!(hit.iter().all(|it| &*it.slug != "launcher"));
             assert!(hit.iter().all(|it| it.base_damage == 5.0 + gain));
         }
     }
@@ -836,7 +836,7 @@ mod tests {
         );
         let mut state = make_state(p, board(1000.0, &[], vec![]));
         for it in &mut state.player.items {
-            if it.slug == "molten_bow" || it.slug == "launcher" {
+            if &*it.slug == "molten_bow" || &*it.slug == "launcher" {
                 it.has_bow_tag = true;
             }
         }
@@ -844,20 +844,20 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "launcher")
+            .position(|i| &*i.slug == "launcher")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, launcher_idx, 1.0);
         let bow = state
             .player
             .items
             .iter()
-            .find(|i| i.slug == "molten_bow")
+            .find(|i| &*i.slug == "molten_bow")
             .unwrap();
         let launcher = state
             .player
             .items
             .iter()
-            .find(|i| i.slug == "launcher")
+            .find(|i| &*i.slug == "launcher")
             .unwrap();
         assert!(bow.cast_queue.is_armed());
         assert_eq!(bow.cast_queue.queued_casts, 2);
@@ -879,7 +879,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "warhorn")
+            .position(|i| &*i.slug == "warhorn")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
         apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
@@ -887,7 +887,7 @@ mod tests {
             .player
             .items
             .iter()
-            .find(|i| i.slug == "regular_bow")
+            .find(|i| &*i.slug == "regular_bow")
             .unwrap();
         assert_eq!(bow.damage_bonus, 320.0);
     }
@@ -907,7 +907,7 @@ mod tests {
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "staff_of_zeus")
+            .find(|i| &*i.slug == "staff_of_zeus")
             .unwrap()
             .cooldown_timer
             .unwrap();
@@ -915,14 +915,14 @@ mod tests {
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "time_pendant")
+            .position(|i| &*i.slug == "time_pendant")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx, 1.0);
         let staff_after = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "staff_of_zeus")
+            .find(|i| &*i.slug == "staff_of_zeus")
             .unwrap()
             .cooldown_timer
             .unwrap();
@@ -944,14 +944,14 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "staff_of_zeus")
+            .position(|i| &*i.slug == "staff_of_zeus")
             .unwrap();
         state.player.items[target_idx].cooldown_timer = Some(2.0);
         let dc_idx = state
             .player
             .items
             .iter()
-            .position(|i| i.slug == "dream_catcher")
+            .position(|i| &*i.slug == "dream_catcher")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         let staff = &state.player.items[target_idx];
@@ -981,7 +981,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "lost_fragment")
+            .position(|i| &*i.slug == "lost_fragment")
             .unwrap();
         let before_base = state.player.items[lf_idx].base_cooldown;
         let before_active = state.player.items[lf_idx].active_cooldown;
@@ -1016,7 +1016,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "elvish_orb")
+            .position(|i| &*i.slug == "elvish_orb")
             .unwrap();
         state.player.items[orb_idx].multicast_bonus = 2;
         apply_on_trigger_effect(&mut state, Side::Player, orb_idx, 1.0);
@@ -1071,7 +1071,7 @@ mod tests {
             .player
             .items
             .iter()
-            .find(|i| i.slug == "blazing_bull")
+            .find(|i| &*i.slug == "blazing_bull")
             .unwrap();
         assert_eq!(bull.shield_bonus, 18.0);
         assert_eq!(bull.base_shield, 10.0);
@@ -1109,33 +1109,33 @@ mod tests {
         .expect("engine builds")
         .state;
         for it in &mut state.opponent.items {
-            it.has_dagger_tag = it.slug == "brass_knife";
+            it.has_dagger_tag = &*it.slug == "brass_knife";
         }
 
         let cutlass_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "cutlass")
+            .position(|i| &*i.slug == "cutlass")
             .unwrap();
         let hook_id = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "hook")
+            .find(|i| &*i.slug == "hook")
             .unwrap()
             .instance_id;
         let bk_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "brass_knife")
+            .position(|i| &*i.slug == "brass_knife")
             .unwrap();
         let md_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "midas_diary")
+            .position(|i| &*i.slug == "midas_diary")
             .unwrap();
 
         // Hook (tier 1 / star 0) crit pays +2 gold -> Cutlass (tier 2 / star 1) gains 4 * 2 = +8.

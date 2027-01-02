@@ -30,8 +30,6 @@ pub struct TowerCombatState {
     pub slots: Vec<BoardSlot>,
     /// Equipped items sorted by ascending [`crate::mechanics::targeting::ItemOrderKey`].
     pub items: Vec<CombatItem>,
-    pub total_damage_dealt: f64,
-    pub total_defense: f64,
     pub starting_max_hp: f64,
     /// Permanent increase of the Shock damage this tower deals.
     pub shock_damage_gain: f64,
@@ -72,8 +70,6 @@ impl fmt::Debug for TowerCombatState {
             frozen,
             slots,
             items,
-            total_damage_dealt,
-            total_defense,
             starting_max_hp,
             shock_damage_gain,
             gold_gain,
@@ -104,8 +100,6 @@ impl fmt::Debug for TowerCombatState {
             .field("frozen", frozen)
             .field("slots", slots)
             .field("items", items)
-            .field("total_damage_dealt", total_damage_dealt)
-            .field("total_defense", total_defense)
             .field("starting_max_hp", starting_max_hp)
             .field("shock_damage_gain", shock_damage_gain)
             .field("gold_gain", gold_gain)
@@ -131,8 +125,6 @@ impl TowerCombatState {
             frozen: false,
             slots: Vec::new(),
             items: Vec::new(),
-            total_damage_dealt: 0.0,
-            total_defense: 0.0,
             starting_max_hp: max_hp,
             shock_damage_gain: 0.0,
             gold_gain: 0.0,
@@ -163,7 +155,7 @@ impl TowerCombatState {
         self.has_tempest = false;
         for it in &self.items {
             self.reaction_mask |= it.reaction_mask;
-            match it.slug.as_str() {
+            match &*it.slug {
                 "frozen_jaw" | "sapphire" => self.has_sapphire = true,
                 "staff_of_zeus" => self.has_zeus = true,
                 "blazing_bull" => self.has_blazing_bull = true,
@@ -197,7 +189,7 @@ impl TowerCombatState {
     pub fn active_sapphire_stars(&self) -> impl Iterator<Item = u8> {
         self.items
             .iter()
-            .filter(|it| it.active && (it.slug == "frozen_jaw" || it.slug == "sapphire"))
+            .filter(|it| it.active && matches!(&*it.slug, "frozen_jaw" | "sapphire"))
             .map(|it| it.tier)
     }
 
@@ -205,7 +197,7 @@ impl TowerCombatState {
     pub fn active_zeus_stars(&self) -> impl Iterator<Item = u8> {
         self.items
             .iter()
-            .filter(|it| it.active && it.slug == "staff_of_zeus")
+            .filter(|it| it.active && &*it.slug == "staff_of_zeus")
             .map(|it| it.tier)
     }
 }

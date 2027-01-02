@@ -17,6 +17,12 @@ use crate::visuals::{EffectDraws, NUMBER_WORDS, start_of_combat_draws};
 impl CombatEngine {
     /// Runs the Multicast beat of every item and the Shock timer of both towers in turn order.
     pub(super) fn on_beats_and_shock(&mut self) {
+        if !self.state.in_combat
+            && self.state.player.status_timers.shock_timer.is_none()
+            && self.state.opponent.status_timers.shock_timer.is_none()
+        {
+            return;
+        }
         for index in 0..self.beat_turns.len() {
             match self.beat_turns[index].actor {
                 TurnActor::Item(item_ref) => self.on_multicast_beat(item_ref),
@@ -80,7 +86,7 @@ impl CombatEngine {
                     if item.active && item.has_start_of_combat {
                         // The Night Slot does not double Nightquill's own passes.
                         let doubled =
-                            item.slot_kind == SlotKind::Night && item.slug != "nightquill";
+                            item.slot_kind == SlotKind::Night && &*item.slug != "nightquill";
                         soc_execution_count(doubled)
                     } else {
                         0
@@ -97,7 +103,7 @@ impl CombatEngine {
                         item_ref.side,
                         || EventKind::Trigger {
                             source_instance_id: Observed::Observed(it.instance_id),
-                            source_slug: Observed::Observed(it.slug.clone()),
+                            source_slug: Observed::Observed(it.slug.to_string()),
                             multicast_index: Observed::Observed(idx as u16),
                         },
                         vitals,
@@ -125,7 +131,7 @@ impl CombatEngine {
     ) {
         let it = &self.state.tower(owner).items[index];
         let (instance_id, star) = (it.instance_id, it.tier);
-        if it.active && it.slug == "nightquill" {
+        if it.active && &*it.slug == "nightquill" {
             let rounds = crate::effects::nightquill_rounds(star);
             self.repeat_start_of_combat(phase, owner, rounds, false);
             return;
@@ -136,7 +142,7 @@ impl CombatEngine {
             EffectDraws::default()
         };
         // The effect comes before the shuffles that pick the new item.
-        if self.state.tower(owner).items[index].slug == "wild_magic"
+        if &*self.state.tower(owner).items[index].slug == "wild_magic"
             && find_facing_item(&self.state, owner, index).is_some()
         {
             self.draw_visual(2);
@@ -175,7 +181,7 @@ impl CombatEngine {
             });
             for index in order {
                 let it = &self.state.tower(owner).items[index];
-                if it.slug == "nightquill" && !with_nightquill {
+                if &*it.slug == "nightquill" && !with_nightquill {
                     continue;
                 }
                 for _ in 0..soc_execution_count(it.slot_kind == SlotKind::Night) {
@@ -187,9 +193,14 @@ impl CombatEngine {
 
     /// Advances projectile launch timers.
     pub(super) fn on_projectile_launch(&mut self) {
+        if self.pending_launch_timers == 0 {
+            return;
+        }
         let clock = self.state.clock;
         for proj in &mut self.state.projectiles {
-            proj.active.advance_launch_timer(clock);
+            if proj.active.advance_launch_timer(clock) {
+                self.pending_launch_timers = self.pending_launch_timers.saturating_sub(1);
+            }
         }
     }
 

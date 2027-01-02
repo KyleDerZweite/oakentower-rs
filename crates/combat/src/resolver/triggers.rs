@@ -25,7 +25,7 @@ impl CombatEngine {
         let (owner, target_side) = (payload.owner, payload.target_side);
         if outcome.bleed > 0.0 {
             if self.config.exact_visuals
-                && self.state.tower(owner).items[source_idx].slug == "amethyst_bow"
+                && &*self.state.tower(owner).items[source_idx].slug == "amethyst_bow"
             {
                 self.draw_effect(owner, AMETHYST_BOW_DRAWS);
             }
@@ -246,7 +246,6 @@ impl CombatEngine {
         }
         let dmg_res =
             apply_direct_damage(&mut self.state.tower_mut(target_side).health, damage, true);
-        self.state.tower_mut(owner).total_damage_dealt += dmg_res.requested;
         if self.recorder.is_enabled() {
             let after = self.state.vital_snapshot();
             let cursor = self.prng_cursor();

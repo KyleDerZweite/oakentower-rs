@@ -38,7 +38,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
     let any: Filter = |_| true;
     let card: Filter = |it| it.has_tag("Card");
     let shield: Filter = |it| it.has_tag("Shield");
-    let dread: Filter = |it| it.slug == "dread";
+    let dread: Filter = |it| &*it.slug == "dread";
     let (targets, casts, gain) = match slug {
         "amber" => (
             Facing(|it| it.in_pack("Crystal")),
@@ -158,7 +158,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
             if star >= 3 {
                 Others(card)
             } else {
-                Adjacent(|it| it.has_tag("Card") && it.slug != "six_of_clubs")
+                Adjacent(|it| it.has_tag("Card") && &*it.slug != "six_of_clubs")
             },
             by_star(star, [1, 2, 3, 3]),
             StatGain {
@@ -261,7 +261,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         return;
     };
     let quirks = state.clock.quirks;
-    match source.slug.as_str() {
+    match &*source.slug {
         "dragons_call" => {
             let bows = |it: &&CombatItem| it.active && it.has_bow_tag;
             let total = state.tower(owner).items.iter().filter(bows).count();
@@ -306,7 +306,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         }
         Targets::Adjacent(filter) => {
             for i in find_adjacent_items(state, owner, slot) {
-                if filter(&items[i]) {
+                if filter(&items[i]) && raw_len < raw.len() {
                     raw[raw_len] = i;
                     raw_len += 1;
                 }
@@ -314,7 +314,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         }
         Targets::All(filter) => {
             for (i, it) in items.iter().enumerate() {
-                if it.active && filter(it) {
+                if it.active && filter(it) && raw_len < raw.len() {
                     raw[raw_len] = i;
                     raw_len += 1;
                 }
@@ -322,7 +322,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         }
         Targets::Others(filter) => {
             for (i, it) in items.iter().enumerate() {
-                if it.active && filter(it) && it.slug != source.slug {
+                if it.active && filter(it) && it.slug != source.slug && raw_len < raw.len() {
                     raw[raw_len] = i;
                     raw_len += 1;
                 }
@@ -335,12 +335,14 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
     let mut target_len = 0usize;
     for &i in &raw[..raw_len] {
         let is_copy = items[i].slug == source.slug;
-        let entry = match source.slug.as_str() {
+        let entry = match &*source.slug {
             "lily_pad_charm" if is_copy => None,
             "amber" | "holy_sigil" if is_copy => Some((i, 0)),
             _ => Some((i, gift.casts)),
         };
-        if let Some(entry) = entry {
+        if let Some(entry) = entry
+            && target_len < targets.len()
+        {
             targets[target_len] = entry;
             target_len += 1;
         }

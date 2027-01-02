@@ -180,7 +180,9 @@ pub(super) fn transform_faced_item(state: &mut CombatState, owner: Side, source_
     }
 
     let tower = state.tower_mut(owner);
-    tower.damage_ledger.rename(item.instance_id, &item.slug);
+    tower
+        .damage_ledger
+        .rename(item.instance_id, Arc::clone(&item.slug));
     tower.items[target_idx] = item;
     share_types_with_turnbound_rings(&mut tower.items);
     tower.refresh_item_caches();

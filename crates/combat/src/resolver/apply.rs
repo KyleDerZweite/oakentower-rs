@@ -76,7 +76,6 @@ impl CombatEngine {
         let before = self.snapshot_vitals();
         apply_shield(&mut self.state.tower_mut(owner).health, shield);
         let tower = self.state.tower_mut(owner);
-        tower.total_defense += shield;
         if let Some(totals) = tower.totals_mut(source_instance_id) {
             totals.shield += shield;
         }
@@ -140,7 +139,7 @@ impl CombatEngine {
                 [0.2, 0.3, 0.4, 0.8]
             };
             let mut roses = self.state.tower(owner).items.iter().rev();
-            let rose = roses.find(|it| it.active && it.slug == "red_rose");
+            let rose = roses.find(|it| it.active && &*it.slug == "red_rose");
             let share = rose.map_or(0.0, |it| shares[usize::from(it.tier)]);
             (ls * share).round_ties_even()
         } else {
@@ -260,7 +259,7 @@ impl CombatEngine {
                 .tower(owner)
                 .items
                 .iter()
-                .filter(|it| it.active && it.slug == "blazing_bull" && it.tier == 2)
+                .filter(|it| it.active && &*it.slug == "blazing_bull" && it.tier == 2)
                 .count() as f64
                 * 5.0
         } else {
@@ -283,8 +282,10 @@ impl CombatEngine {
             let staff_tower = self.state.tower(staff_side);
             if staff_tower.has_zeus {
                 for star in staff_tower.active_zeus_stars() {
-                    zeus_stars[zeus_len] = star;
-                    zeus_len += 1;
+                    if zeus_len < zeus_stars.len() {
+                        zeus_stars[zeus_len] = star;
+                        zeus_len += 1;
+                    }
                 }
             }
         }
@@ -303,7 +304,7 @@ impl CombatEngine {
         }
         if has_bull {
             for it in &mut self.state.tower_mut(owner).items {
-                if it.active && it.slug == "blazing_bull" {
+                if it.active && &*it.slug == "blazing_bull" {
                     let mult = if it.tier == 0 { 1.0 } else { 2.0 };
                     let gain = total_burn * mult;
                     if it.tier >= 3 {

@@ -2,7 +2,6 @@
 
 use oakentower_model::SlotKind;
 use oakentower_records::{EventKind, EventPhase, Observed, Side};
-use oakentower_rng::draws;
 
 use super::{CastPayload, CombatEngine, extra_shot_offset, kind_bit, projectile_team};
 use crate::effects::{CombatSignal, EFFECT_DARK_NECKLACE, EFFECT_DIAMOND_AXE, EFFECT_REPEATS_SOC};
@@ -133,7 +132,7 @@ impl CombatEngine {
                 side,
                 || EventKind::Trigger {
                     source_instance_id: Observed::Observed(item.instance_id),
-                    source_slug: Observed::Observed(item.slug.clone()),
+                    source_slug: Observed::Observed(item.slug.to_string()),
                     multicast_index: Observed::Observed(item.multicast_cast_index),
                 },
                 vitals,
@@ -224,10 +223,6 @@ impl CombatEngine {
         // Early target Y-coordinate draw during ranged item activation
         let _yy = draw_projectile_y_target(self.state.rng.cosmetic());
 
-        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
-            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
-        }
-
         if self.config.exact_visuals {
             let words = cast_sound_words(&self.state.tower(payload.owner).items[index].slug);
             self.draw_visual(words);
@@ -285,6 +280,9 @@ impl CombatEngine {
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
 
         self.flying_kinds |= kind_bit(active.kind);
+        if active.launch_timer.is_some() {
+            self.pending_launch_timers += 1;
+        }
         self.state.projectiles.push(CombatProjectile {
             id: projectile_id,
             source_instance_id: payload.instance_id,
@@ -373,9 +371,6 @@ impl CombatEngine {
             let words = cast_sound_words(&self.state.tower(payload.owner).items[index].slug);
             self.draw_visual(TARGET_HEIGHT_WORDS + words);
         }
-        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
-            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
-        }
 
         let crit = crit_roll(self.state.rng.crit(payload.crit), payload.crit);
         if crit.is_crit {
@@ -422,7 +417,6 @@ impl CombatEngine {
                 total_damage,
                 true,
             );
-            self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
             self.credit_hit(
                 payload.owner,
                 payload.instance_id,

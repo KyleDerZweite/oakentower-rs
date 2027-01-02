@@ -160,6 +160,8 @@ pub struct CombatEngine {
     beat_turns: Arc<[Turn]>,
     /// Bit set of the projectile kinds that may be in the air.
     flying_kinds: u64,
+    /// Number of in-flight projectiles with a pending launch timer.
+    pending_launch_timers: u32,
     /// Rank of the running turn. `None` while timers run.
     current_rank: Option<u32>,
     /// HP of the player and the opponent when the result check ended the fight.
@@ -203,6 +205,7 @@ impl CombatEngine {
             kinds_ahead: kinds_ahead.into(),
             turns: turns.into(),
             flying_kinds: 0,
+            pending_launch_timers: 0,
             current_rank: None,
             final_hp: None,
             is_oak: initial.is_oak(),
@@ -651,6 +654,8 @@ impl CombatEngine {
             return false;
         };
         self.stop_all_items();
+        self.pending_launch_timers = 0;
+        self.flying_kinds = 0;
         // Every projectile still in the air hits now, wherever it is.
         for proj in std::mem::take(&mut self.state.projectiles) {
             // Homing orbs never deal damage on impact.

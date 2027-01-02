@@ -28,7 +28,7 @@ pub struct CombatState {
     pub player: TowerCombatState,
     pub opponent: TowerCombatState,
     /// Packs of the run. Empty if unknown, then random Types prefer no pack.
-    pub run_packs: Vec<String>,
+    pub run_packs: Arc<[String]>,
     /// Items Wild Magic can create. Without them, it does nothing.
     pub transform_pools: Option<Arc<TransformPools>>,
     /// Day of the run, which sets the bonus of the slots.
