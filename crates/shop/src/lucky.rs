@@ -13,7 +13,7 @@ pub(crate) const HOARD_SHOP: u8 = 28;
 /// First day of the groups. Before it, one list has all allowed variants.
 const FIRST_GROUP_DAY: u32 = 8;
 /// Chances of the groups in percent, in the order their lists are shuffled.
-const GROUPS: [u8; 3] = [40, 35, 25];
+pub(crate) const GROUPS: [u8; 3] = [40, 35, 25];
 const CROWNFORGE_SHOP: u8 = 18;
 const CROWNFORGE_DAY: u32 = 12;
 const CROWNFORGE_PERCENT: u8 = 3;
@@ -32,25 +32,25 @@ const REPLACED_BLADE_SHOPS: [u8; 2] = [21, 34];
 /// day, the Log shop replaces the result with a chance of 1 in 1000.
 pub(crate) fn roll_variant(rng: &mut impl Random, ctx: &ShopContext) -> u8 {
     // All four lists are shuffled on every day.
-    let mut groups = GROUPS.map(|chance| variants(ctx.catalog, Some(chance)));
-    for list in &mut groups {
-        draws::shuffle(rng, list);
-    }
-    let mut early = variants(ctx.catalog, None);
-    draws::shuffle(rng, &mut early);
+    let group_lasts = ctx
+        .catalog
+        .group_variants
+        .each_ref()
+        .map(|list| shuffle_last_u8(rng, list));
+    let early_last = shuffle_last_u8(rng, &ctx.catalog.early_variants);
 
     let mut roll = draws::int_up_to(rng, 99);
-    let list = if ctx.day < FIRST_GROUP_DAY {
-        &early
+    let picked = if ctx.day < FIRST_GROUP_DAY {
+        early_last
     } else {
         // The lowest numbers belong to the last group.
         let hit = GROUPS.iter().rposition(|chance| {
             roll -= i64::from(*chance);
             roll < 0
         });
-        &groups[hit.unwrap_or(0)]
+        group_lasts[hit.unwrap_or(0)]
     };
-    let mut variant = list.last().copied().unwrap_or(LOG_SHOP);
+    let mut variant = picked.unwrap_or(LOG_SHOP);
     if ctx.day >= CROWNFORGE_DAY && draws::int_up_to(rng, 99) < CROWNFORGE_PERCENT.into() {
         variant = CROWNFORGE_SHOP;
     }
@@ -60,14 +60,21 @@ pub(crate) fn roll_variant(rng: &mut impl Random, ctx: &ShopContext) -> u8 {
     variant
 }
 
-/// Variants of a group, or without one those that are allowed before the groups start.
-fn variants(catalog: &ShopCatalog, group: Option<u8>) -> Vec<u8> {
-    let keep = |shop: &&LuckyShopDef| match group {
-        Some(_) => shop.group_chance == group,
-        None => shop.before_day_8,
-    };
-    let shops = catalog.lucky_shops.iter();
-    shops.filter(keep).map(|shop| shop.number).collect()
+fn shuffle_last_u8(rng: &mut impl Random, src: &[u8]) -> Option<u8> {
+    let len = src.len();
+    if len == 0 {
+        return None;
+    }
+    if len <= 64 {
+        let mut buf = [0u8; 64];
+        buf[..len].copy_from_slice(src);
+        draws::shuffle(rng, &mut buf[..len]);
+        Some(buf[len - 1])
+    } else {
+        let mut buf = src.to_vec();
+        draws::shuffle(rng, &mut buf);
+        buf.last().copied()
+    }
 }
 
 /// How likely the next reroll opens a Lucky Shop. Chances go from 0 to 1.
@@ -91,11 +98,14 @@ pub fn lucky_shop_chances<'a>(
         0 => f64::from(luck.min(100)) / 100.0,
         _ => 1.0,
     };
-    let lists: Vec<(f64, Vec<u8>)> = if day < FIRST_GROUP_DAY {
-        vec![(1.0, variants(catalog, None))]
+    let lists: Vec<(f64, &[u8])> = if day < FIRST_GROUP_DAY {
+        vec![(1.0, catalog.early_variants.as_slice())]
     } else {
-        let group = |chance: u8| (f64::from(chance) / 100.0, variants(catalog, Some(chance)));
-        GROUPS.map(group).into()
+        GROUPS
+            .iter()
+            .zip(&catalog.group_variants)
+            .map(|(chance, list)| (f64::from(*chance) / 100.0, list.as_slice()))
+            .collect()
     };
     // A later roll replaces the result with `shop`.
     let replaced = |chance: f64, number: u8, shop: u8, hits: f64, of: f64| {
@@ -274,7 +284,7 @@ pub(crate) fn random_potion(
         .ok_or(ShopError::EmptyPool("potions"))
 }
 
-/// Fills the free places of the shop, given by their index.
+/// Fills the free places of the shop, given by their index, appending directly into `out`.
 pub(crate) fn create_offers(
     rng: &mut impl Random,
     ctx: &ShopContext,
@@ -282,12 +292,14 @@ pub(crate) fn create_offers(
     mut stock: Stock,
     free: impl Iterator<Item = usize>,
     flash_sale: bool,
-) -> Result<Vec<Offer>, ShopError> {
-    free.map(|index| {
+    out: &mut Vec<Offer>,
+) -> Result<(), ShopError> {
+    for index in free {
         let product = stock.next_product(rng, ctx, reads)?;
-        create_offer(rng, ctx, index, product, flash_sale)
-    })
-    .collect()
+        let offer = create_offer(rng, ctx, index, product, flash_sale)?;
+        out.push(offer);
+    }
+    Ok(())
 }
 
 /// Applies the sale to all offers, and the copies and the stat bonus to those after the `kept` ones.
@@ -300,11 +312,24 @@ pub(crate) fn apply_effects(
     match shop.sale {
         Some(LuckySale::AllHalfPrice) => offers.iter_mut().for_each(put_on_sale),
         Some(LuckySale::ThreeFree) => {
-            let mut order: Vec<usize> = (0..offers.len()).collect();
-            draws::shuffle(rng, &mut order);
-            for index in order.into_iter().rev().take(3) {
-                offers[index].on_sale = true;
-                offers[index].price = 0.0;
+            let len = offers.len();
+            if len <= 8 {
+                let mut order = [0usize; 8];
+                for (i, slot) in order[..len].iter_mut().enumerate() {
+                    *slot = i;
+                }
+                draws::shuffle(rng, &mut order[..len]);
+                for &index in order[..len].iter().rev().take(3) {
+                    offers[index].on_sale = true;
+                    offers[index].price = 0.0;
+                }
+            } else {
+                let mut order: Vec<usize> = (0..len).collect();
+                draws::shuffle(rng, &mut order);
+                for index in order.into_iter().rev().take(3) {
+                    offers[index].on_sale = true;
+                    offers[index].price = 0.0;
+                }
             }
         }
         None => {}

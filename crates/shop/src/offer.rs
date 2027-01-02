@@ -2,8 +2,6 @@ use crate::{RunPools, ShopCatalog, ShopError, TypeReads, shop_odds};
 use oakentower_catalog::lucky_shops::LuckyBonus;
 use oakentower_model::{ProductKind, ProductRef};
 use oakentower_rng::{Random, draws};
-use std::collections::BTreeMap;
-use std::collections::btree_map::Entry;
 
 /// Presents of the Present encounter. A repeated one is more likely.
 pub const PRESENTS: [&str; 14] = [
@@ -106,13 +104,14 @@ impl ShopContext<'_> {
     }
 
     /// Owned items of a pack. An item with stars counts three times.
+    #[cfg(test)]
     pub(crate) fn owned_of_pack(&self, pack: &str) -> Result<u32, ShopError> {
+        let pack_id = self.catalog.pack_id(pack);
         let mut units = 0;
         for owned in self.owned {
-            if self
-                .catalog
-                .thematic_packs(&ProductRef::item(&owned.item))?
-                .contains(&pack)
+            let indices = self.catalog.item_pack_indices(&owned.item)?;
+            if let Some(id) = pack_id
+                && indices.contains(&id)
             {
                 units += if owned.star > 0 { 3 } else { 1 };
             }
@@ -133,9 +132,22 @@ pub(crate) fn shuffled_last<'a>(
     rng: &mut impl Random,
     products: &'a [ProductRef],
 ) -> Option<&'a ProductRef> {
-    let mut order = Vec::new();
-    shuffle_places(rng, &mut order, products.len());
-    order.last().map(|place| &products[usize::from(*place)])
+    let len = products.len();
+    if len == 0 {
+        return None;
+    }
+    if len <= 64 {
+        let mut order = [0u16; 64];
+        for (i, slot) in order[..len].iter_mut().enumerate() {
+            *slot = i as u16;
+        }
+        draws::shuffle(rng, &mut order[..len]);
+        Some(&products[usize::from(order[len - 1])])
+    } else {
+        let mut order = Vec::with_capacity(len);
+        shuffle_places(rng, &mut order, len);
+        order.last().map(|place| &products[usize::from(*place)])
+    }
 }
 
 pub(crate) fn roll_rarity(rng: &mut impl Random, level: i32) -> usize {
@@ -224,20 +236,46 @@ fn item_weights(ctx: &ShopContext, rarity: usize) -> Result<Vec<f64>, ShopError>
     let damping = (1.0 - 0.5 * (rarity_chance / 100.0 - 0.4)).clamp(0.7, 1.0);
     let full_boost = (1.7 - 1.0) * damping;
 
-    let mut owned_of_pack = BTreeMap::new();
-    let mut weight = |item| {
-        let mut owned = 0;
-        for pack in ctx.catalog.thematic_packs(item)? {
-            owned += match owned_of_pack.entry(pack) {
-                Entry::Occupied(known) => *known.get(),
-                Entry::Vacant(empty) => *empty.insert(ctx.owned_of_pack(pack)?),
-            };
+    let pack_count = ctx.catalog.pack_count();
+    let mut stack_counts = [0u32; 32];
+    let mut heap_counts = Vec::new();
+    let counts: &mut [u32] = if pack_count <= stack_counts.len() {
+        &mut stack_counts[..pack_count]
+    } else {
+        heap_counts.resize(pack_count, 0);
+        &mut heap_counts
+    };
+
+    for owned in ctx.owned {
+        let packs = ctx.catalog.item_pack_indices(&owned.item)?;
+        let units = if owned.star > 0 { 3 } else { 1 };
+        for (i, &pack_id) in packs.iter().enumerate() {
+            // Count each pack at most once per owned item.
+            if !packs[..i].contains(&pack_id) {
+                counts[usize::from(pack_id)] += units;
+            }
+        }
+    }
+
+    let mut weights = Vec::with_capacity(pool.len());
+    for item in pool {
+        let mut owned = 0u32;
+        if item.kind == ProductKind::Item {
+            for &pack_id in ctx.catalog.item_pack_indices(&item.id)? {
+                owned += counts[usize::from(pack_id)];
+            }
+        } else {
+            for pack in ctx.catalog.thematic_packs(item)? {
+                if let Some(pack_id) = ctx.catalog.pack_id(pack) {
+                    owned += counts[usize::from(pack_id)];
+                }
+            }
         }
         let share = 1.0 / n * (1.0 + full_boost * (f64::from(owned.min(4)) / 4.0));
         let share = share.min(0.999);
-        Ok(share * (n - 1.0) / (1.0 - share).max(1e-6))
-    };
-    pool.iter().map(&mut weight).collect()
+        weights.push(share * (n - 1.0) / (1.0 - share).max(1e-6));
+    }
+    Ok(weights)
 }
 
 /// Candy or present that an encounter puts in the place of the rolled item.

@@ -147,10 +147,17 @@ impl Shop {
             flash_effect(rng, ctx);
         }
 
-        let free = self.free_places(ctx);
-        let created = create_offers(rng, ctx, reads, stock, free.into_iter(), false)?;
+        let (free, free_len) = self.free_places(ctx);
         let kept = self.offers.len();
-        self.offers.extend(created);
+        create_offers(
+            rng,
+            ctx,
+            reads,
+            stock,
+            free[..free_len].iter().copied(),
+            false,
+            &mut self.offers,
+        )?;
         if let Some(shop) = shop {
             apply_effects(rng, shop, &mut self.offers, kept);
         }
