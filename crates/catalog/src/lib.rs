@@ -30,7 +30,7 @@ pub use presents::{
     ConditionalReward, PresentContents, PresentDef, PresentReward, TypedPresentCatalog,
 };
 pub use products::{ProductDef, TypedProductCatalog};
-pub use shop_pools::{RunPools, SHOP_RARITIES, TypedShopPools, UnknownPack};
+pub use shop_pools::{MIN_RUN_PACKS, RunPools, SHOP_RARITIES, TypedShopPools, UnknownPack};
 pub use slots::{SlotDef, TypedSlotCatalog};
 
 #[cfg(test)]

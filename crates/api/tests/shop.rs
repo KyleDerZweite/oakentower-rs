@@ -31,7 +31,7 @@ fn chances(setup: &Value) -> ShopChances {
 
 #[test]
 fn gold_limits_only_a_setup_with_gold() {
-    let mut setup = json!({"level": 3, "day": 4, "packs": []});
+    let mut setup = json!({"level": 3, "day": 4, "packs": ["dark"]});
     let free = act(&start(&setup, 0), ShopAction::Reroll {});
     assert_eq!(free.saved.state.setup.gold, None);
     assert_eq!(free.prices.reroll.affordable, None);
@@ -73,7 +73,7 @@ fn frozen_offers_return_and_a_flash_sale_ends_with_a_reroll() {
 
 #[test]
 fn a_changed_setup_changes_the_prices() {
-    let step = start(&json!({"level": 3, "day": 4, "packs": []}), 2);
+    let step = start(&json!({"level": 3, "day": 4, "packs": ["dark"]}), 2);
     let mut saved = step.saved;
     saved.state.setup.credits.half_price = 1;
     saved.state.setup.gold = Some(0.0);
@@ -295,9 +295,119 @@ fn sampled_lucky_shops_match_the_chances() {
         assert!(seen.is_empty(), "{seen:?}");
     }
 
-    let credit = json!({"level": 4, "day": 9, "packs": [], "credits": {"lucky": 1}});
+    let credit = json!({"level": 4, "day": 9, "packs": ["dark"], "credits": {"lucky": 1}});
     let total: f64 = chances(&credit).lucky_shops.iter().map(|s| s.chance).sum();
     assert!((total - 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn empty_packs_are_rejected_and_fill_packs_prevents_essence_empty_pool() {
+    // Every shop endpoint that takes a setup rejects an empty pack list up front.
+    let empty_setup = json!({"level": 1, "day": 1, "packs": [], "luck": 100});
+    assert_eq!(
+        common::start(&json!({
+            "setup": empty_setup,
+            "random": {"from": "seed", "seed": 7},
+        })),
+        Err(ErrorCode::OutOfRange)
+    );
+    assert_eq!(
+        common::run(&json!({"setup": empty_setup}), |r| SHOP.chances(r)),
+        Err(ErrorCode::OutOfRange)
+    );
+    assert_eq!(
+        search(|r| r["setup"]["packs"] = json!([])),
+        Err(ErrorCode::OutOfRange)
+    );
+    let mut tampered = common::start(&json!({
+        "setup": {"level": 1, "day": 1, "packs": ["dark"], "credits": {"lucky": 1}},
+        "random": {"from": "seed", "seed": 7},
+    }))
+    .unwrap()["saved"]
+        .clone();
+    tampered["state"]["setup"]["packs"] = json!([]);
+    assert_eq!(
+        common::apply(&tampered, json!({"type": "reroll"})),
+        Err(ErrorCode::OutOfRange)
+    );
+    assert_eq!(
+        common::run(&json!({"saved": tampered}), |r| SHOP.prices(r)),
+        Err(ErrorCode::OutOfRange)
+    );
+
+    // `shop.fill_packs` applies the in-game 8-random-pack fallback.
+    let filled = common::run(&json!({"random": {"from": "seed", "seed": 7}}), |r| {
+        SHOP.fill_packs(r)
+    })
+    .unwrap();
+    let packs = filled["packs"].as_array().unwrap().clone();
+    assert_eq!(packs.len(), 8);
+    assert_eq!(filled["added"], filled["packs"]);
+
+    let partial = common::run(
+        &json!({"packs": ["dark", "moon"], "random": {"from": "seed", "seed": 7}}),
+        |r| SHOP.fill_packs(r),
+    )
+    .unwrap();
+    let partial_packs = partial["packs"].as_array().unwrap();
+    assert_eq!(partial_packs.len(), 8);
+    assert_eq!(&partial_packs[..2], [json!("dark"), json!("moon")]);
+    assert_eq!(partial["added"].as_array().unwrap().len(), 6);
+
+    let full = common::run(
+        &json!({"packs": packs, "random": {"from": "seed", "seed": 7}}),
+        |r| SHOP.fill_packs(r),
+    )
+    .unwrap();
+    assert_eq!(full["packs"], Value::Array(packs.clone()));
+    assert_eq!(full["added"], json!([]));
+
+    // With the filled 8 packs, the issue #117 seeds and roll16 never hit empty_pool.
+    let mut hit_roll16 = false;
+    for (day, seed) in [(1, 7u32), (10, 2u32)] {
+        let setup = json!({
+            "level": 4, "day": day, "packs": packs, "luck": 100,
+            "credits": {"lucky": 1},
+        });
+        let opened = common::start(&json!({
+            "setup": setup, "random": {"from": "seed", "seed": seed},
+        }))
+        .unwrap();
+        let rerolled = common::apply(&opened["saved"], json!({"type": "reroll"})).unwrap();
+        assert_eq!(rerolled["event"]["type"], "rerolled");
+
+        let searched = search(|r| {
+            r["setup"] = json!({"level": 4, "day": day, "packs": packs, "luck": 100});
+            r["product"] = json!({"kind": "item", "id": "bone_club"});
+            r["copies"] = json!(1);
+            r["rerolls_per_day"] = json!(5);
+            r["limit"] = json!(30);
+            r["block"] = json!({"seed": seed, "count": 40});
+        })
+        .unwrap();
+        assert_eq!(searched["shops"].as_array().unwrap().len(), 40);
+    }
+
+    for seed in 0..300u32 {
+        let setup = json!({
+            "level": 4, "day": 9, "packs": packs, "credits": {"lucky": 1},
+        });
+        let opened = common::start(&json!({
+            "setup": setup, "random": {"from": "seed", "seed": seed},
+        }))
+        .unwrap();
+        let rerolled = common::apply(&opened["saved"], json!({"type": "reroll"})).unwrap();
+        if rerolled["event"]["lucky_shop"]["id"] == "roll16" {
+            let offers = rerolled["saved"]["state"]["shop"]["offers"]
+                .as_array()
+                .unwrap();
+            assert_eq!(offers.len(), 7);
+            assert!(offers.iter().all(|o| o["product"]["kind"] == "potion"));
+            hit_roll16 = true;
+            break;
+        }
+    }
+    assert!(hit_roll16, "expected to reach roll16 with 8 filled packs");
 }
 
 fn search(change: impl FnOnce(&mut Value)) -> Result<Value, ErrorCode> {

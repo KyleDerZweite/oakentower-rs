@@ -18,6 +18,24 @@ pub struct ItemCopies {
     pub pool: Option<String>,
 }
 
+pub(crate) fn check_packs(pools: &TypedShopPools, packs: &[String]) -> Result<(), ApiError> {
+    for (index, pack) in packs.iter().enumerate() {
+        if pools.packs.iter().all(|known| known.pack != *pack) {
+            return Err(ApiError::new(
+                ErrorCode::UnknownPack,
+                format!("unknown pack '{pack}'"),
+            ));
+        }
+        if packs[..index].contains(pack) {
+            return Err(ApiError::new(
+                ErrorCode::DuplicatePack,
+                format!("pack '{pack}' is listed twice"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn run_pools(
     products: &TypedProductCatalog,
     pools: &TypedShopPools,
@@ -25,12 +43,7 @@ pub(crate) fn run_pools(
     duos: bool,
     extra_copies: &[ItemCopies],
 ) -> Result<RunPools, ApiError> {
-    if let Some(repeated) = (1..packs.len()).find(|i| packs[..*i].contains(&packs[*i])) {
-        return Err(ApiError::new(
-            ErrorCode::DuplicatePack,
-            format!("pack '{}' is listed twice", packs[repeated]),
-        ));
-    }
+    check_packs(pools, packs)?;
     let mut run = RunPools::new(pools, packs, duos)
         .map_err(|err| ApiError::new(ErrorCode::UnknownPack, err.to_string()))?;
     in_range("number of extra_copies", extra_copies.len(), 0, 1000)?;

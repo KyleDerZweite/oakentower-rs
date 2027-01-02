@@ -8,4 +8,5 @@ which recordings confirm it. How the simulator implements a rule belongs in
 - [Lucky Shop with no owned items](lucky-shop.md)
 - [Max HP](max-hp.md)
 - [Number comparisons](number-comparisons.md)
+- [Pack selection](packs.md)
 - [Ranked rating](ranked-rating.md)

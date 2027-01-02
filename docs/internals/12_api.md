@@ -9,7 +9,7 @@ a whole run.
 
 | Module | Entry points |
 | --- | --- |
-| [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::search`, `Shop::plan`, `Shop::rules` |
+| [`shop`](#shop) | `Shop::start`, `Shop::apply`, `Shop::prices`, `Shop::chances`, `Shop::search`, `Shop::plan`, `Shop::fill_packs`, `Shop::rules` |
 | [`loot`](#loot) | `Loot::open`, `Loot::open_next`, `Loot::chances`, `Loot::batch`, `Loot::rules` |
 | [`health`](#health) | `health::table`, `health::rules` |
 | [`progression`](#progression) | `progression::start`, `progression::apply` |
@@ -133,6 +133,12 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
 - **`buy`** adds an item to `owned` without merging copies. Change `owned` after a merge or a sale.
 - **`next_day`** raises the day and opens its shop with the frozen offers. It adds no gold, XP or Luck.
 - **`flash_sale`** makes the first shop of a day cheaper until a reroll. Turn it on for days 3, 8 and 11.
+- **`packs`** must contain at least one pack (`out_of_range` if empty), because in the game an empty
+  or partial selection is filled up to 8 random packs; see [pack selection](../../data/mechanics/packs.md).
+  Passing 1 to 7 packs is allowed for hypothetical pools, but does not represent a real run.
+  Call `fill_packs` to apply the in-game 8-pack fallback and pass the returned `packs` to `start`,
+  `chances` and `search` (or write them into `saved.state.setup.packs` to recover an older saved
+  state that stored `packs: []`).
 - With no owned items, the Lucky Shop that sells owned items leaves all free slots empty (0 new offers,
   while Deep Freeze still keeps frozen offers). It keeps its Lucky Shop ID and uses the same reroll and
   credits as any other Lucky Shop.
@@ -170,6 +176,11 @@ assert_eq!(found["shops"].as_array().unwrap().len(), 20);
 let plan = json!({"shops": 36, "rerolls_per_day": 17});
 let plan: Value = serde_json::from_str(&call(&plan.to_string(), Shop::plan)?)?;
 assert_eq!(plan, json!({"days": 2, "rerolls": 34, "gold": 114.0}));
+
+let fill = json!({"packs": [], "random": {"from": "seed", "seed": 7}});
+let filled: Value = serde_json::from_str(&call(&fill.to_string(), |r| shop.fill_packs(r))?)?;
+assert_eq!(filled["packs"].as_array().unwrap().len(), 8);
+assert_eq!(filled["added"], filled["packs"]);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
@@ -207,8 +218,9 @@ assert_eq!(tally["openings"], 1000);
 ```
 
 The module only opens. What a taken reward changes, such as the Backpack Chest adding its item to the
-Epic pool, belongs to the caller. `extra_copies` in the setup covers it. The rules are in
-[Presents, chests and merges](09_rewards.md).
+Epic pool, belongs to the caller. `extra_copies` in the setup covers it. The Essence Chest needs at
+least as many active packs as it offers (`pool_too_small` otherwise); call `shop.fill_packs` to apply
+the in-game 8-pack minimum first. The rules are in [Presents, chests and merges](09_rewards.md).
 
 ## Health
 

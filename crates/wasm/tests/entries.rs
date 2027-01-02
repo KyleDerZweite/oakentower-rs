@@ -44,6 +44,7 @@ fn every_entry_point_is_known() {
         "shop.chances",
         "shop.search",
         "shop.plan",
+        "shop.fill_packs",
         "loot.open",
         "loot.open_next",
         "loot.chances",

@@ -40,7 +40,7 @@ fn with(mut request: Value, path: &str, value: Value) -> Value {
 #[test]
 fn shop_input_errors_have_stable_codes() {
     assert!(start(&shop_request()).is_ok());
-    let cases: [(&str, Value, ErrorCode); 19] = [
+    let cases: [(&str, Value, ErrorCode); 20] = [
         ("/colour", json!(1), InvalidInput),
         ("/setup/colour", json!(1), InvalidInput),
         ("/setup/modifiers", json!({"stock": true}), InvalidInput),
@@ -52,6 +52,7 @@ fn shop_input_errors_have_stable_codes() {
         ("/setup/day", json!(0), OutOfRange),
         ("/setup/luck", json!(101), OutOfRange),
         ("/setup/gold", json!(-1), OutOfRange),
+        ("/setup/packs", json!([]), OutOfRange),
         ("/setup/packs", json!(["fish"]), UnknownPack),
         ("/setup/packs", json!(["dark", "dark"]), DuplicatePack),
         ("/setup/owned", json!([{"item": "fish"}]), UnknownProduct),
@@ -172,6 +173,7 @@ fn saved_states_of_other_versions_are_rejected() {
         ("/random/cursor", json!(16), InvalidRandomState),
         ("/random/words", json!([1, 2]), InvalidInput),
         ("/state/shop/paid_rerolls", json!(1), OutOfRange),
+        ("/state/setup/packs", json!([]), OutOfRange),
         ("/state/shop/offers/0/index", json!(1), InvalidState),
         (
             "/state/shop/offers/0/product/id",
@@ -192,6 +194,27 @@ fn saved_states_of_other_versions_are_rejected() {
     // The version is the error even if the new layout has unknown fields.
     let newer = with(with(saved, "/schema", json!(2)), "/state/colour", json!(1));
     assert_eq!(apply(&newer, reroll), Err(UnsupportedSchema));
+}
+
+#[test]
+fn shop_fill_packs_errors_have_stable_codes() {
+    let fill = |request: Value| run(&request, |r| common::SHOP.fill_packs(r));
+    let valid = json!({"packs": [], "random": {"from": "seed", "seed": 7}});
+    assert!(fill(valid.clone()).is_ok());
+    let cases = [
+        ("/packs", json!(["fish"]), UnknownPack),
+        ("/packs", json!(["dark", "dark"]), DuplicatePack),
+        (
+            "/random",
+            json!({"from": "state", "words": vec![0; 16], "cursor": 0}),
+            InvalidRandomState,
+        ),
+        ("/extra", json!(1), InvalidInput),
+    ];
+    for (path, value, code) in cases {
+        let request = with(valid.clone(), path, value.clone());
+        assert_eq!(fill(request), Err(code), "{path} = {value}");
+    }
 }
 
 #[test]

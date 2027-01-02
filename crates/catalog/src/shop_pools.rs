@@ -8,6 +8,12 @@ use std::fmt;
 /// Item rarities a shop can roll, in the order the game keeps its pools.
 pub const SHOP_RARITIES: [&str; 4] = ["Common", "Rare", "Epic", "Legendary"];
 
+/// Minimum number of active packs in a run.
+///
+/// If a player selects fewer than this many packs (or none at all), the game fills
+/// the selection up to this count with random packs.
+pub const MIN_RUN_PACKS: usize = 8;
+
 /// Items per rarity in [`SHOP_RARITIES`] order, each list in pool order.
 pub type ItemPools = [Vec<ProductRef>; 4];
 
@@ -105,8 +111,8 @@ pub struct RunPools {
 impl RunPools {
     /// Builds the pools from the active pack slugs. Their order does not matter.
     ///
-    /// The game fills a run with fewer than eight chosen packs up to eight, so
-    /// pass the final packs.
+    /// The game fills a run with fewer than [`MIN_RUN_PACKS`] (8) chosen packs up
+    /// to eight, so pass the final packs.
     pub fn new(
         pools: &TypedShopPools,
         packs: &[impl AsRef<str>],
