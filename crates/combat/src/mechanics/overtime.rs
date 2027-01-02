@@ -88,11 +88,6 @@ impl SuddenDeathState {
         }
     }
 
-    /// Updates `countdown_rate` on speed toggles.
-    pub fn on_speed_toggle(&mut self, speed: Speed) {
-        self.countdown_rate = Self::countdown_rate_for(speed);
-    }
-
     /// Whether the next step only counts down and deals no damage.
     pub fn waits(&self) -> bool {
         self.disabled || self.timer > 0.0
@@ -172,7 +167,7 @@ impl SuddenDeathState {
                 continue;
             }
 
-            return limit;
+            return count;
         }
         count
     }
@@ -339,18 +334,6 @@ mod tests {
         assert_eq!(ticks_2x[3].0, 927); // +16
         assert_eq!(ticks_2x[4].0, 943); // +16
         assert_eq!(ticks_2x[4].1.damage, 4.0);
-    }
-
-    #[test]
-    fn speed_toggle_only_updates_countdown_rate() {
-        let c1 = clock(Speed::Normal);
-        let mut sd = SuddenDeathState::started(c1);
-        sd.timer = 40.0;
-        sd.intro_remaining = 500.0;
-        sd.on_speed_toggle(Speed::Double);
-        assert_eq!(sd.countdown_rate, 0.5);
-        assert_eq!(sd.timer, 40.0);
-        assert_eq!(sd.intro_remaining, 500.0);
     }
 
     #[test]

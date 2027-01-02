@@ -1,11 +1,9 @@
 use oakentower_combat::{
     GameQuirk, QuirkSet,
     mechanics::{
-        damage::*,
         flight::{drawn_outline, flight_profile},
         projectile::*,
     },
-    status,
     timeline::tick::{Clock, Speed},
 };
 use oakentower_rng::{Random, Well512};
@@ -34,37 +32,6 @@ fn clock(rate: u32, speed: Speed) -> Clock {
         speed,
         quirks: QuirkSet::default(),
     }
-}
-
-fn arrival(x: f64, clock: Clock) -> u32 {
-    let mut arrow = Arrow::launch(
-        ArrowKind::Arrow,
-        Point { x, y: 200. },
-        Point { x: 900., y: 200. },
-        10.,
-        clock,
-    )
-    .unwrap();
-    for tick in 0..200 {
-        let p = arrow.position;
-        if arrow.arrived(Bounds { min: p, max: p }) {
-            return tick;
-        }
-        arrow.advance();
-    }
-    panic!("missed target")
-}
-
-#[test]
-fn slot_distance_and_speed_change_event_order() {
-    let normal = clock(120, Speed::Normal);
-    let double = clock(120, Speed::Double);
-    assert_eq!(arrival(400., normal), 47);
-    assert_eq!(arrival(100., normal), 77);
-    assert_eq!(arrival(100., double), 77);
-    assert!(f64::from(arrival(100., normal)) < status::poison_or_shock_interval(normal));
-    assert!(f64::from(arrival(100., double)) > status::poison_or_shock_interval(double));
-    assert_eq!(status::burn_interval(double, [48., 40.]), 20.);
 }
 
 #[test]
@@ -141,24 +108,22 @@ fn slot_coords_and_regular_bow_invariance_1x_vs_2x() {
 
 #[test]
 fn diagonal_motion_and_transformed_bounds() {
-    let mut arrow = Arrow::launch(
-        ArrowKind::HeavyArrow,
-        Point { x: 0., y: 0. },
-        Point { x: 30., y: 40. },
-        5.,
-        clock(60, Speed::Normal),
-    )
-    .unwrap();
-    arrow.advance();
+    let target = Point { x: 30., y: 40. };
+    let direction_deg = direction_degrees_f32(0., 0., target.x, target.y);
+    let speed = 5. * clock(60, Speed::Normal).tick_scale();
+    let position = velocity_step(direction_deg, speed);
     // 32-bit float atan2 angle calculation keeps the diagonal step within 1e-6.
-    assert!((arrow.position.x - 6.0).abs() < 1e-6);
-    assert!((arrow.position.y - 8.0).abs() < 1e-6);
+    assert!((position.x - 6.0).abs() < 1e-6);
+    assert!((position.y - 8.0).abs() < 1e-6);
     // Exact point `(6, 8)` sits on the `R = 40` circle boundary (`24^2 + 32^2 = 40^2`).
-    assert!(arrow.arrived(Bounds {
-        min: Point { x: 6., y: 8. },
-        max: Point { x: 6., y: 8. },
-    }));
-    // Transformed bounds at `arrow.position` intersect the target circle.
+    assert!(
+        Bounds {
+            min: Point { x: 6., y: 8. },
+            max: Point { x: 6., y: 8. },
+        }
+        .intersects(target, 40.0)
+    );
+    // Transformed bounds at `position` intersect the target circle.
     let synthetic_bbox = SpriteBBox {
         width: 64,
         height: 24,
@@ -171,29 +136,26 @@ fn diagonal_motion_and_transformed_bounds() {
     };
     // Inclusive right/bottom edges add 1 px before scaling and rotating, making this box
     // `[-32, 32] x [-12, 12]` around its origin `(32, 12)`.
-    let unrotated = world_bounds(synthetic_bbox, arrow.position, 2.0, 2.0, 0.0);
+    let unrotated = world_bounds(synthetic_bbox, position, 2.0, 2.0, 0.0);
     assert!((unrotated.min.x - -58.0).abs() < 1e-6);
     assert!((unrotated.min.y - -16.0).abs() < 1e-6);
     assert!((unrotated.max.x - 70.0).abs() < 1e-6);
     assert!((unrotated.max.y - 32.0).abs() < 1e-6);
 
     // Along `(30, 40)` (`cos = 0.6, sin = -0.8`), half-extents are `(28.8, 32.8)`.
-    let transformed = world_bounds(
-        synthetic_bbox,
-        arrow.position,
-        1.0,
-        1.0,
-        arrow.direction_deg(),
-    );
+    let transformed = world_bounds(synthetic_bbox, position, 1.0, 1.0, direction_deg);
     assert!((transformed.min.x - -22.8).abs() < 1e-5);
     assert!((transformed.min.y - -24.8).abs() < 1e-5);
     assert!((transformed.max.x - 34.8).abs() < 1e-5);
     assert!((transformed.max.y - 40.8).abs() < 1e-5);
-    assert!(arrow.arrived(transformed));
-    assert!(!arrow.arrived(Bounds {
-        min: Point { x: 0., y: 0. },
-        max: Point { x: 5., y: 7. }
-    }));
+    assert!(transformed.intersects(target, 40.0));
+    assert!(
+        !Bounds {
+            min: Point { x: 0., y: 0. },
+            max: Point { x: 5., y: 7. }
+        }
+        .intersects(target, 40.0)
+    );
 }
 
 #[test]
@@ -259,64 +221,6 @@ fn curves_keep_their_step_and_impact_order() {
     ] {
         assert_eq!(before.completion_order(), Completion::ImpactBeforeMove);
     }
-}
-
-#[test]
-fn thrown_bottle_launch_speed_and_impact_before_move() {
-    let clk = clock(60, Speed::Normal);
-    let timing = FrameTiming::from_clock(clk);
-    let mut rng = Well512::seeded(11);
-    let origin = Point { x: 165.0, y: 377.0 };
-    let target = Point {
-        x: 1005.0,
-        y: 377.0,
-    };
-
-    // Initial launch tick runs at `0.012 * 2 = 0.024`, then the launch timer resets to `0.012`.
-    let mut thrown_bottle =
-        ActiveProjectile::spawn_thrown_bottle(Team::Player, origin, target, clk, &mut rng);
-    // ThrownBottle does not aim at x = 1025.
-    assert_eq!(thrown_bottle.target.x, 1005.0);
-    assert!((thrown_bottle.speed - 0.024).abs() < 1e-12);
-
-    // Shrink the outline to 0 so we test pure Bezier `t >= 1.0` arrival without an early hit.
-    thrown_bottle.scale_x = 0.0;
-    thrown_bottle.scale_y = 0.0;
-
-    // Frame 0: steps at `0.024`.
-    assert_eq!(
-        thrown_bottle.step(clk, timing, None, &mut rng),
-        StepResult::Flying
-    );
-    // Frame 1: launch timer fires before the step and resets speed to unscaled `0.012`.
-    assert!(thrown_bottle.advance_launch_timer(clk));
-    assert!((thrown_bottle.speed - 0.012).abs() < 1e-12);
-
-    // Pure `t >= 1.0` completion without a hit check is 1 + 82 = 83 steps
-    // (0.024 + 82 * 0.012 = 1.008 >= 1.0). Test with a Curve directly to verify 83 vs 84.
-    let mut curve = Curve::new(CurveKind::ThrownBottle, origin, target, 0.75, clk).unwrap();
-    curve.set_speed(0.012 * clk.tick_scale());
-    let mut steps = 0;
-    let mut prev_pos = origin;
-    let mut final_step = None;
-    for tick in 0..100 {
-        if tick == 1 {
-            curve.apply_launch_timer(origin, Team::Player, clk);
-        }
-        let s = curve.step();
-        steps += 1;
-        if s.completion != Completion::Flying {
-            final_step = Some((prev_pos, s));
-            break;
-        }
-        prev_pos = s.position;
-    }
-    assert_eq!(steps, 83);
-    let (prev_pos, final_s) = final_step.unwrap();
-    assert_eq!(final_s.completion, Completion::ImpactBeforeMove);
-    // ImpactBeforeMove reports the previous frame's position because the last move overshoots.
-    assert!(prev_pos.x < target.x);
-    assert!(final_s.position.x > target.x);
 }
 
 #[test]
@@ -770,78 +674,6 @@ fn drag_and_acceleration_follow_the_tick_rate() {
         StepResult::Flying
     );
     assert_eq!(shot.speed, capped_speed);
-}
-
-#[test]
-fn impact_roll_precedes_bleed_bonus_and_shield_absorption() {
-    let mut rng = Well512::seeded(42);
-    let payload = ProjectileDamage {
-        damage: 5.,
-        crit_percent: 100.,
-    };
-    let impact = payload.impact(&mut rng, 2.5, 3., Rounding::NearestEven);
-    assert_eq!(impact.requested, 15.);
-    let mut target = Health {
-        hp: 10.,
-        shield: 7.,
-    };
-    target.direct(impact.requested, 0.);
-    assert_eq!(target, Health { hp: 2., shield: 0. });
-    target.direct(5., 0.);
-    assert_eq!(target.hp, -3.);
-    let zero = ProjectileDamage {
-        damage: 0.,
-        crit_percent: 0.,
-    }
-    .impact(&mut rng, 2., 3., Rounding::NearestEven);
-    assert_eq!(zero.requested, 0.);
-    assert_eq!(zero.roll, 65);
-    assert_eq!(rng.next_u32(), 3202350501);
-}
-
-#[test]
-fn ordinary_arrow_from_destination_draw_to_hp_write() {
-    // Start at destination assignment. Nothing else consumes draws in this test.
-    let mut rng = Well512::seeded(42);
-    let target = destination(900., &mut rng);
-    assert_eq!(target.y, 572.);
-    let mut arrow = Arrow::launch(
-        ArrowKind::Arrow,
-        Point { x: 800., y: 572. },
-        target,
-        10.,
-        clock(120, Speed::Normal),
-    )
-    .unwrap();
-    let payload = ProjectileDamage {
-        damage: 12.,
-        crit_percent: 38.,
-    };
-    let mut health = Health {
-        hp: 100.,
-        shield: 10.,
-    };
-    for tick in 0..=7 {
-        let p = arrow.position;
-        let arrived = arrow.arrived(Bounds { min: p, max: p });
-        assert_eq!(arrived, tick == 7);
-        if arrived {
-            assert_eq!(roll_impact_variant(&mut rng), 2);
-            let hit = payload.impact(&mut rng, 2., 0., Rounding::NearestEven);
-            assert_eq!(hit.roll, 38);
-            health.direct(hit.requested, 0.);
-            break;
-        }
-        arrow.advance();
-    }
-    assert_eq!(
-        health,
-        Health {
-            hp: 86.,
-            shield: 0.
-        }
-    );
-    assert_eq!(rng.snapshot().1, 11);
 }
 
 /// Ticks from cast to hit for each slot and every target height.

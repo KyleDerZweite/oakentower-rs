@@ -52,6 +52,27 @@ impl ReplaySimulator for CombatReplaySimulator<'_> {
     }
 }
 
+/// Reads, decodes, and validates a binary `.otfr` fight record from `path`.
+pub fn load_otfr_file(path: &Path) -> Result<FightRecord, String> {
+    let record: FightRecord = read_from_path(path).map_err(|e| {
+        let mut message = format!("{}: decode failed: {e}", path.display());
+        if let Some(hint) = e.recovery_hint() {
+            message.push_str(". hint: ");
+            message.push_str(hint);
+        }
+        message
+    })?;
+    validate_fight(&record).map_err(|issues| {
+        let joined = issues
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("; ");
+        format!("{}: validation failed: {joined}", path.display())
+    })?;
+    Ok(record)
+}
+
 /// Loads, validates, and replays a binary `.otfr` fight record without an external catalog.
 pub fn verify_otfr_file(
     path: &Path,
@@ -77,22 +98,7 @@ fn verify_otfr_file_inner(
     config: SimConfig,
     float_tol: f64,
 ) -> Result<ReplaySummary, String> {
-    let mut record: FightRecord = read_from_path(path).map_err(|e| {
-        let mut message = format!("{}: decode failed: {e}", path.display());
-        if let Some(hint) = e.recovery_hint() {
-            message.push_str(". hint: ");
-            message.push_str(hint);
-        }
-        message
-    })?;
-    validate_fight(&record).map_err(|issues| {
-        let joined = issues
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join("; ");
-        format!("{}: validation failed: {joined}", path.display())
-    })?;
+    let mut record = load_otfr_file(path)?;
     if config.exact_visuals {
         record.initial.particle_carry = particle_carry(&record);
     }

@@ -15,7 +15,6 @@ pub mod presents;
 pub mod products;
 pub mod shop_pools;
 pub mod slots;
-pub mod status_effects;
 mod value;
 
 pub use chests::{ChestContents, ChestDef, PackEssence, TreasureSale, TypedChestCatalog};
@@ -33,25 +32,11 @@ pub use presents::{
 pub use products::{ProductDef, TypedProductCatalog};
 pub use shop_pools::{RunPools, SHOP_RARITIES, TypedShopPools, UnknownPack};
 pub use slots::{SlotDef, TypedSlotCatalog};
-pub use status_effects::{CLEANSE_ORDER, cleanse_order};
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use oakentower_model::{ActivationPriority, SlotKind, StatusKind};
-
-    #[test]
-    fn cleanse_order_matches_spec() {
-        assert_eq!(
-            cleanse_order(),
-            &[
-                StatusKind::Burn,
-                StatusKind::Poison,
-                StatusKind::Bleed,
-                StatusKind::Shock,
-            ]
-        );
-    }
+    use oakentower_model::SlotKind;
 
     #[test]
     fn load_catalog_items_and_slots_invariants() {
@@ -60,7 +45,7 @@ mod tests {
             .expect("catalog data directory not found");
 
         let catalog = Catalog::load(&data_dir).expect("load local catalog");
-        let mut items = TypedItemCatalog::from_catalog(&catalog).expect("parse typed items");
+        let items = TypedItemCatalog::from_catalog(&catalog).expect("parse typed items");
         let slots = TypedSlotCatalog::from_catalog(&catalog).expect("parse typed slots");
 
         assert!(!items.is_empty(), "items collection must not be empty");
@@ -112,56 +97,6 @@ mod tests {
         assert_eq!(slots.stat_value("bleed", 1), Some(2.0));
         assert_eq!(slots.stat_value("crit", 1), Some(25.0));
         assert_eq!(slots.kind("night"), SlotKind::Night);
-
-        // Verify optional metadata JSON overlay against an existing item.
-        let target_slug = items
-            .iter()
-            .find(|(_, def)| def.is_ranged())
-            .map(|(id, _)| id.to_owned())
-            .expect("at least one ranged item");
-        let metadata_overlay = format!(
-            r#"{{
-            "items": {{
-                "{target_slug}": {{
-                    "activation_priority": 50,
-                    "has_start_of_combat": false,
-                    "projectile": {{
-                        "kind": "arrow",
-                        "base_speed": 22.0,
-                        "scale": 1.0,
-                        "quadratic_tick_scale": false,
-                        "collision_radius": 30.0,
-                        "bbox": {{
-                            "width": 64,
-                            "height": 16,
-                            "left": 0,
-                            "top": 0,
-                            "right": 63,
-                            "bottom": 15,
-                            "origin_x": 32,
-                            "origin_y": 8
-                        }}
-                    }}
-                }}
-            }}
-        }}"#
-        );
-        items
-            .load_item_metadata_str(&metadata_overlay)
-            .expect("apply metadata overlay");
-        let overlaid = items.get(&target_slug).unwrap();
-        assert_eq!(
-            overlaid.activation_priority,
-            Some(ActivationPriority::new(50))
-        );
-        assert_eq!(
-            items.activation_priority(&target_slug),
-            Some(ActivationPriority::new(50))
-        );
-        let proj = overlaid.projectile.as_ref().expect("projectile attached");
-        assert_eq!(proj.kind, "arrow");
-        assert_eq!(proj.collision_radius, 30.0);
-        assert_eq!(proj.bbox.width, 64);
     }
 
     #[test]

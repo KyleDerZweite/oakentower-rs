@@ -21,6 +21,7 @@
 
 mod batch;
 pub mod build_code;
+pub mod dispatch;
 pub mod encounters;
 mod error;
 pub mod fight;

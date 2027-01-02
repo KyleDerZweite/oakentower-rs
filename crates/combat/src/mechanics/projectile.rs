@@ -21,6 +21,6 @@ pub use arena::{
     Point, curve_target_x, destination, direction_degrees_f32, heavy_arrow_impact_x,
     linear_target_x, roll_impact_variant, slot_position, velocity_step, world_bounds,
 };
-pub use curve::{Arrow, ArrowKind, Completion, Curve, CurveKind, CurveStep};
+pub use curve::{Completion, Curve, CurveKind, CurveStep};
 pub use kind::{ProjectileFamily, ProjectileKind};
 pub use oakentower_model::{SpriteBBox, Team};

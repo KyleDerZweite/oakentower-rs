@@ -1,7 +1,5 @@
 //! Internal frame phases for the per-tick cycle: scheduled timers, main step, and end-of-tick cleanup.
 
-use oakentower_records::EventPhase;
-
 /// Top-level per-frame execution phases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FramePhase {
@@ -38,16 +36,4 @@ impl ScheduledStep {
         Self::ResultFreeze,
         Self::ItemStartOfCombat,
     ];
-
-    /// Maps a scheduled step to its primary [`EventPhase`].
-    pub const fn event_phase(self) -> EventPhase {
-        match self {
-            Self::BeatsAndShock => EventPhase::Trigger,
-            Self::ItemStartOfCombat => EventPhase::StartOfCombat,
-            Self::ProjectileLaunch => EventPhase::ProjectileStep,
-            Self::Cooldown | Self::FreezeExpiry => EventPhase::Cooldown,
-            Self::BurnTick | Self::PoisonTick => EventPhase::StatusTick,
-            Self::ResultFreeze => EventPhase::CombatEnd,
-        }
-    }
 }

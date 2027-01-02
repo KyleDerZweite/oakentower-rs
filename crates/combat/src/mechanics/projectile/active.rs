@@ -20,8 +20,6 @@ pub struct WaveMotion {
     pub amplitude: f64,
     pub frequency: f64,
     pub oscillating: bool,
-    /// Random color (hue, saturation, value) of a `WaveOrb`.
-    pub tint_hsv: Option<(i64, i64, i64)>,
 }
 
 /// Time between two wing beats of a `FlutteringShot`, at both speeds.
@@ -179,12 +177,12 @@ impl ActiveProjectile {
             let strength = Curve::draw_strength(rng);
             (strength, Curve::draw_dir(ckind, rng))
         });
-        let tint_hsv = (kind == ProjectileKind::WaveOrb).then(|| {
-            let h = draws::int_up_to(rng, 255);
-            let sat = draws::int_range(rng, 100, 150);
-            let val = draws::int_range(rng, 235, 255);
-            (h, sat, val)
-        });
+        if kind == ProjectileKind::WaveOrb {
+            // Preserve the three HSV tint draws for PRNG stream parity.
+            let _ = draws::int_up_to(rng, 255);
+            let _ = draws::int_range(rng, 100, 150);
+            let _ = draws::int_range(rng, 235, 255);
+        }
         let card_variant = if kind == ProjectileKind::Card {
             draws::choose_index(rng, 5)
         } else {
@@ -276,7 +274,6 @@ impl ActiveProjectile {
                         amplitude,
                         frequency,
                         oscillating: false,
-                        tint_hsv,
                     }),
                 }
             }
@@ -410,19 +407,6 @@ impl ActiveProjectile {
         rng: &mut impl Random,
     ) -> Self {
         let kind = ProjectileKind::Razorleaf;
-        let (speed, scale) = kind.fixed_launch(clock).expect("fixed launch");
-        Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
-    }
-
-    /// Launches a `ThrownBottle`, which is faster on its first tick.
-    pub fn spawn_thrown_bottle(
-        team: Team,
-        origin: Point,
-        target: Point,
-        clock: Clock,
-        rng: &mut impl Random,
-    ) -> Self {
-        let kind = ProjectileKind::ThrownBottle;
         let (speed, scale) = kind.fixed_launch(clock).expect("fixed launch");
         Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
     }

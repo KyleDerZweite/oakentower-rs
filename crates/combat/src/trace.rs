@@ -38,10 +38,6 @@ impl EventRecorder {
         }
     }
 
-    pub fn current_tick(&self) -> u32 {
-        self.current_tick
-    }
-
     pub fn next_order(&self) -> u32 {
         self.next_order
     }

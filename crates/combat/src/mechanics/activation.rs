@@ -23,11 +23,6 @@ pub enum SlotBuffKind {
     Time,
 }
 
-/// Day-scaled slot stat bonus.
-pub fn day_scaled_slot_stat(day: u16) -> f64 {
-    1.0 + 2.0 * f64::from(day / 4)
-}
-
 /// Temporary per-combat item modifiers computed at combat setup.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ItemCombatSetup {
@@ -122,15 +117,6 @@ mod tests {
             speed,
             quirks: QuirkSet::default(),
         }
-    }
-
-    #[test]
-    fn day_scaled_burn_and_poison_slots() {
-        assert_eq!(day_scaled_slot_stat(1), 1.0);
-        assert_eq!(day_scaled_slot_stat(3), 1.0);
-        assert_eq!(day_scaled_slot_stat(4), 3.0);
-        assert_eq!(day_scaled_slot_stat(8), 5.0);
-        assert_eq!(day_scaled_slot_stat(12), 7.0);
     }
 
     #[test]

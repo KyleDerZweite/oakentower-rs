@@ -4,7 +4,7 @@
 
 <h1 align="center">oakentower-rs</h1>
 
-<p align="center">A Rust simulator for <a href="https://store.steampowered.com/app/3400960/Oaken_Tower/">Oaken Tower</a> combat and shop mechanics.</p>
+<p align="center">A Rust simulator for <a href="https://store.steampowered.com/app/3400960/Oaken_Tower/">Oaken Tower</a> combat, placement, shop, and run mechanics.</p>
 
 <p align="center">
   <a href="https://store.steampowered.com/app/3400960/Oaken_Tower/"><strong>Oaken Tower on Steam</strong></a> ·
@@ -17,9 +17,14 @@
 
 ## Current status
 
-**Active development.** You can run a repeatable damage benchmark, inspect shop
-rarity odds, load item stats from a local catalog, and replay recorded fights
-from binary `.otfr` captures or JSON fixtures using the `oaken-rs` CLI.
+**Active development.** The workspace covers frame-level combat simulation (`combat`),
+placement optimization (`search`), shop and economy (`shop`), chest and present
+rewards (`rewards`), daily encounters and blessings (`environment`), binary `.otfr`
+and `.otrr` records (`records`), game build codes (`build`), a stable JSON contract
+(`api`), and WebAssembly bindings (`wasm`).
+
+The `oaken-rs` CLI provides `optimize`, `build-code`, `fight`, `api`, `replay`,
+`check-run`, `shop`, `catalog`, `bundle`, and `rules`.
 
 Public PvP and Oak fixtures live under [`data/fixtures/`](data/fixtures/) with their
 JSON Schema at [`data/schema/fixture.schema.json`](data/schema/fixture.schema.json),
@@ -31,20 +36,29 @@ published in this repository.
 
 ## Try it
 
-With stable Rust installed, run these commands from the workspace root.
-The benchmark and shop examples work without game files or a catalog.
+With stable Rust installed, run these commands from the workspace root (or use a
+pre-built `oaken-rs` release binary, which embeds the catalog):
 
 ```sh
-cargo run -p oakentower-cli --bin oaken-rs -- combat 42
-# hits=20 damage=270 dps=27.00
+cargo run --release -p oakentower-cli --bin oaken-rs -- optimize '<build-code>'
+
+cargo run -p oakentower-cli --bin oaken-rs -- fight '<player-code>' --oak
+
+cargo run -p oakentower-cli --bin oaken-rs -- build-code decode '<build-code>'
+
+cargo run -p oakentower-cli --bin oaken-rs -- api --list
 
 cargo run -p oakentower-cli --bin oaken-rs -- shop 3
 # common=54% rare=35% epic=10% legendary=1%
 
 cargo run -p oakentower-cli --bin oaken-rs -- replay <fight.otfr|fight.json> [--data-dir <dir>] [--tol <f64>] [--strict] [--outcome-only] [--seeds <n>] [--start-seed <seed>] [--without-quirk <slug>]...
+
+cargo run -p oakentower-cli --bin oaken-rs -- check-run <run.otrr> [--fights-dir <dir>] [--report]
 ```
 
-See the [CLI guide](docs/user/00_cli.md) for what the numbers and flags mean.
+Use `catalog`, `bundle`, and `rules` to inspect or export static catalog data and
+simulator rules. See the [CLI guide](docs/user/00_cli.md) for all commands, flags,
+and output formats.
 
 ## Game data
 
