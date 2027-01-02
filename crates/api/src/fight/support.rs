@@ -242,7 +242,7 @@ impl Fight {
     /// confirms.
     pub fn support(&self, request: &SupportRequest) -> Result<FightSupport, ApiError> {
         let setup = &request.setup;
-        let quirks = self.check(setup)?;
+        let (quirks, _) = self.check(setup)?;
         let own = |tower: &Tower| tower.level.is_some();
         let packs = Some(!setup.packs.is_empty());
         let list = |tower, side, level| {

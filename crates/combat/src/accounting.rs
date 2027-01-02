@@ -1,5 +1,7 @@
 //! Per-source damage totals and permanent stat gains.
 
+use std::sync::Arc;
+
 use oakentower_model::ItemStats;
 use oakentower_records::Side;
 
@@ -8,10 +10,10 @@ use crate::state::{CombatItem, CombatState};
 /// Damage dealt by one item, split by how it landed. Sudden Death is never included.
 ///
 /// Totals use the damage dealt before Shield absorption and include overkill.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SourceDamage {
     pub instance_id: u64,
-    pub slug: String,
+    pub slug: Arc<str>,
     /// Melee, projectile and ability hits without the Bleed bonus.
     pub direct: f64,
     /// Bonus damage from Bleed stacks this item applied, on any friendly hit.
@@ -19,6 +21,20 @@ pub struct SourceDamage {
     pub burn: f64,
     pub poison: f64,
     pub shock: f64,
+}
+
+impl Default for SourceDamage {
+    fn default() -> Self {
+        Self {
+            instance_id: 0,
+            slug: Arc::from(""),
+            direct: 0.0,
+            bleed: 0.0,
+            burn: 0.0,
+            poison: 0.0,
+            shock: 0.0,
+        }
+    }
 }
 
 impl SourceDamage {
@@ -44,19 +60,19 @@ pub struct DamageLedger {
 }
 
 impl DamageLedger {
-    pub(crate) fn register(&mut self, instance_id: u64, slug: &str) {
+    pub(crate) fn register(&mut self, instance_id: u64, slug: Arc<str>) {
         self.entries.push(SourceDamage {
             instance_id,
-            slug: slug.to_owned(),
+            slug,
             ..SourceDamage::default()
         });
     }
 
     /// Names the item that now has this ID, after Wild Magic replaced the old one.
-    pub(crate) fn rename(&mut self, instance_id: u64, slug: &str) {
+    pub(crate) fn rename(&mut self, instance_id: u64, slug: Arc<str>) {
         let mut entries = self.entries.iter_mut();
         if let Some(entry) = entries.find(|e| e.instance_id == instance_id) {
-            slug.clone_into(&mut entry.slug);
+            entry.slug = slug;
         }
     }
 
@@ -179,7 +195,7 @@ impl PermanentStats {
         }
     }
 
-    fn minus(self, start: Self) -> Self {
+    pub fn minus(self, start: Self) -> Self {
         Self {
             cooldown: self.cooldown - start.cooldown,
             damage: self.damage - start.damage,
@@ -192,6 +208,24 @@ impl PermanentStats {
             shock: self.shock - start.shock,
             multicast: self.multicast - start.multicast,
         }
+    }
+
+    pub fn is_zero(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Applies this permanent stat delta to `stats` in place.
+    pub fn apply(&self, stats: &mut ItemStats) {
+        stats.cooldown = (stats.cooldown + self.cooldown).max(0.0);
+        stats.damage += self.damage;
+        stats.crit += self.crit;
+        stats.shield += self.shield;
+        stats.heal += self.heal;
+        stats.bleed += self.bleed;
+        stats.burn += self.burn;
+        stats.poison += self.poison;
+        stats.shock += self.shock;
+        stats.multicast = (stats.multicast + self.multicast).max(0.0);
     }
 }
 
@@ -206,22 +240,12 @@ pub struct PermanentGain {
 
 impl PermanentGain {
     pub fn is_zero(&self) -> bool {
-        self.delta == PermanentStats::default()
+        self.delta.is_zero()
     }
 
     /// Applies this permanent stat delta to `stats` in place.
     pub fn apply(&self, stats: &mut ItemStats) {
-        let d = &self.delta;
-        stats.cooldown = (stats.cooldown + d.cooldown).max(0.0);
-        stats.damage += d.damage;
-        stats.crit += d.crit;
-        stats.shield += d.shield;
-        stats.heal += d.heal;
-        stats.bleed += d.bleed;
-        stats.burn += d.burn;
-        stats.poison += d.poison;
-        stats.shock += d.shock;
-        stats.multicast = (stats.multicast + d.multicast).max(0.0);
+        self.delta.apply(stats);
     }
 }
 
@@ -304,11 +328,11 @@ impl CombatSummary {
                 permanent_gains: tower
                     .items
                     .iter()
-                    .filter(|item| item.created_tick.is_none())
+                    .filter(|item| item.profile.created_tick.is_none())
                     .map(|item| PermanentGain {
                         instance_id: item.instance_id,
-                        slug: item.slug.clone(),
-                        delta: PermanentStats::of(item).minus(item.starting_stats),
+                        slug: item.slug.to_string(),
+                        delta: PermanentStats::of(item).minus(item.profile.starting_stats),
                     })
                     .collect(),
                 shock_damage_gain: tower.shock_damage_gain,
@@ -318,10 +342,10 @@ impl CombatSummary {
                 transforms: tower
                     .items
                     .iter()
-                    .filter(|item| item.created_tick.is_some())
+                    .filter(|item| item.profile.created_tick.is_some())
                     .map(|item| ItemTransform {
                         instance_id: item.instance_id,
-                        slug: item.slug.clone(),
+                        slug: item.slug.to_string(),
                         star: item.tier,
                     })
                     .collect(),

@@ -5,56 +5,18 @@ use std::process::ExitCode;
 
 use clap::Args;
 use oakentower_api::build_code::BuildCode;
+use oakentower_api::dispatch::{
+    ALL_ENDPOINTS, ModuleProvider, needs_request, try_call_request, try_call_rules,
+};
 use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
 use oakentower_api::placement::Placer;
 use oakentower_api::shop::Shop;
-use oakentower_api::static_rules::static_rules;
-use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
+use oakentower_api::{ApiError, Catalog, ErrorCode};
 use serde::Serialize;
 
 use crate::{catalog, io};
-
-/// Every endpoint, in the order of `--list`. [`dispatch`] has an arm for each.
-const ENDPOINTS: &[&str] = &[
-    "shop.start",
-    "shop.apply",
-    "shop.prices",
-    "shop.chances",
-    "shop.search",
-    "shop.plan",
-    "shop.rules",
-    "loot.open",
-    "loot.open_next",
-    "loot.chances",
-    "loot.batch",
-    "loot.rules",
-    "health.table",
-    "health.rules",
-    "progression.start",
-    "progression.apply",
-    "encounters.options",
-    "encounters.draw",
-    "encounters.choose",
-    "encounters.choose_blessing",
-    "encounters.rules",
-    "fight.run",
-    "fight.batch",
-    "fight.support",
-    "fight.rules",
-    "placement.score",
-    "placement.compare",
-    "placement.finish",
-    "placement.oak_score",
-    "placement.oak_compare",
-    "placement.oak_finish",
-    "placement.rules",
-    "build_code.decode",
-    "build_code.encode",
-    "build_code.rules",
-    "static_rules",
-];
 
 #[derive(Debug, Args)]
 pub struct ApiArgs {
@@ -72,7 +34,7 @@ pub struct ApiArgs {
 /// Prints the result to stdout, or an [`ApiError`] as JSON to stderr.
 pub fn run_api(args: &ApiArgs, data_dir: Option<&Path>, print_help: impl FnOnce()) -> ExitCode {
     if args.list {
-        for endpoint in ENDPOINTS {
+        for endpoint in ALL_ENDPOINTS {
             println!("{endpoint}");
         }
         return ExitCode::SUCCESS;
@@ -95,7 +57,7 @@ pub fn run_api(args: &ApiArgs, data_dir: Option<&Path>, print_help: impl FnOnce(
 
 /// Checks the name first, so that a typo does not wait for stdin.
 fn respond(endpoint: &str, json: Option<&str>, data_dir: Option<&Path>) -> Result<String, String> {
-    if !ENDPOINTS.contains(&endpoint) {
+    if !ALL_ENDPOINTS.contains(&endpoint) {
         return Err(unknown_endpoint(endpoint));
     }
     let request = if needs_request(endpoint) {
@@ -107,66 +69,64 @@ fn respond(endpoint: &str, json: Option<&str>, data_dir: Option<&Path>) -> Resul
     dispatch(endpoint, &request, data_dir)
 }
 
-fn needs_request(endpoint: &str) -> bool {
-    endpoint != "static_rules" && !endpoint.ends_with(".rules")
+/// Builds only the module each endpoint needs, after the request was read.
+fn dispatch(endpoint: &str, request: &str, data_dir: Option<&Path>) -> Result<String, String> {
+    let modules = LazyModules(data_dir);
+    try_call_request(&modules, endpoint, request)
+        .or_else(|| try_call_rules(&modules, endpoint))
+        .unwrap_or_else(|| Err(unknown_endpoint(endpoint)))
 }
 
-/// Each arm builds only the module it needs, after the request was read.
-fn dispatch(endpoint: &str, request: &str, data_dir: Option<&Path>) -> Result<String, String> {
-    let dir = data_dir;
-    match endpoint {
-        "shop.start" => call(request, |r| load(dir, Shop::new)?.start(r)),
-        "shop.apply" => call(request, |r| load(dir, Shop::new)?.apply(r)),
-        "shop.prices" => call(request, |r| load(dir, Shop::new)?.prices(r)),
-        "shop.chances" => call(request, |r| load(dir, Shop::new)?.chances(r)),
-        "shop.search" => call(request, |r| load(dir, Shop::new)?.search(r)),
-        "shop.plan" => call(request, Shop::plan),
-        "shop.rules" => Ok(to_json(&Shop::rules())),
-        "loot.open" => call(request, |r| load(dir, Loot::new)?.open(r)),
-        "loot.open_next" => call(request, |r| load(dir, Loot::new)?.open_next(r)),
-        "loot.chances" => call(request, |r| load(dir, Loot::new)?.chances(r)),
-        "loot.batch" => call(request, |r| load(dir, Loot::new)?.batch(r)),
-        "loot.rules" => Ok(to_json(&Loot::rules())),
-        "health.table" => call(request, health::table),
-        "health.rules" => Ok(to_json(&health::rules())),
-        "progression.start" => call(request, progression::start),
-        "progression.apply" => call(request, progression::apply),
-        "encounters.options" => call(request, |r| load(dir, Encounters::new)?.options(r)),
-        "encounters.draw" => call(request, |r| load(dir, Encounters::new)?.draw(r)),
-        "encounters.choose" => call(request, |r| load(dir, Encounters::new)?.choose(r)),
-        "encounters.choose_blessing" => {
-            call(request, |r| load(dir, Encounters::new)?.choose_blessing(r))
-        }
-        "encounters.rules" => Ok(to_json(&Encounters::rules())),
-        "fight.run" => call(request, |r| load(dir, Fight::new)?.run(r)),
-        "fight.batch" => call(request, |r| load(dir, Fight::new)?.batch(r)),
-        "fight.support" => call(request, |r| load(dir, Fight::new)?.support(r)),
-        "fight.rules" => Ok(to_json(&Fight::rules())),
-        "placement.score" => call(request, |r| load(dir, Placer::new)?.score(r)),
-        "placement.compare" => call(request, |r| load(dir, Placer::new)?.compare(r)),
-        "placement.finish" => call(request, |r| load(dir, Placer::new)?.finish(r)),
-        "placement.oak_score" => call(request, |r| load(dir, Placer::new)?.oak_score(r)),
-        "placement.oak_compare" => call(request, |r| load(dir, Placer::new)?.oak_compare(r)),
-        "placement.oak_finish" => call(request, |r| load(dir, Placer::new)?.oak_finish(r)),
-        "placement.rules" => Ok(to_json(&Placer::rules())),
-        "build_code.decode" => call(request, |r| load(dir, BuildCode::new)?.decode(r)),
-        "build_code.encode" => call(request, |r| load(dir, BuildCode::new)?.encode(r)),
-        "build_code.rules" => Ok(to_json(&BuildCode::rules())),
-        "static_rules" => load(dir, static_rules)
-            .map(|rules| to_json(&rules))
-            .map_err(|err| to_json(&err)),
-        _ => Err(unknown_endpoint(endpoint)),
+struct LazyModules<'a>(Option<&'a Path>);
+
+impl LazyModules<'_> {
+    fn load<T>(&self, build: impl FnOnce(&Catalog) -> Result<T, ApiError>) -> Result<T, ApiError> {
+        let catalog = catalog::load_catalog(self.0)
+            .map_err(|message| api_error(ErrorCode::InvalidCatalog, message))?;
+        build(&catalog)
     }
 }
 
-/// Loads the catalog and builds a value from it.
-fn load<T>(
-    data_dir: Option<&Path>,
-    build: impl FnOnce(&Catalog) -> Result<T, ApiError>,
-) -> Result<T, ApiError> {
-    let catalog = catalog::load_catalog(data_dir)
-        .map_err(|message| api_error(ErrorCode::InvalidCatalog, message))?;
-    build(&catalog)
+impl ModuleProvider for LazyModules<'_> {
+    fn shop<R>(&self, f: impl FnOnce(&Shop) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        let module = self.load(Shop::new)?;
+        f(&module)
+    }
+
+    fn loot<R>(&self, f: impl FnOnce(&Loot) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        let module = self.load(Loot::new)?;
+        f(&module)
+    }
+
+    fn encounters<R>(
+        &self,
+        f: impl FnOnce(&Encounters) -> Result<R, ApiError>,
+    ) -> Result<R, ApiError> {
+        let module = self.load(Encounters::new)?;
+        f(&module)
+    }
+
+    fn fight<R>(&self, f: impl FnOnce(&Fight) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        let module = self.load(Fight::new)?;
+        f(&module)
+    }
+
+    fn placer<R>(&self, f: impl FnOnce(&Placer) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        let module = self.load(Placer::new)?;
+        f(&module)
+    }
+
+    fn build_code<R>(
+        &self,
+        f: impl FnOnce(&BuildCode) -> Result<R, ApiError>,
+    ) -> Result<R, ApiError> {
+        let module = self.load(BuildCode::new)?;
+        f(&module)
+    }
+
+    fn catalog<R>(&self, f: impl FnOnce(&Catalog) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        self.load(f)
+    }
 }
 
 fn unknown_endpoint(endpoint: &str) -> String {
@@ -184,6 +144,8 @@ fn to_json(value: &impl Serialize) -> String {
 
 #[cfg(test)]
 mod tests {
+    use oakentower_api::dispatch::REQUEST_ENDPOINTS;
+
     use super::*;
 
     fn error(result: Result<String, String>) -> ApiError {
@@ -192,7 +154,7 @@ mod tests {
 
     #[test]
     fn every_listed_endpoint_exists() {
-        for endpoint in ENDPOINTS {
+        for endpoint in ALL_ENDPOINTS {
             let result = dispatch(endpoint, "", None);
             if needs_request(endpoint) {
                 let message = error(result).message;
@@ -204,19 +166,13 @@ mod tests {
     }
 
     #[test]
-    fn the_endpoints_are_those_of_the_wasm_package() {
-        let source = include_str!("../../../crates/wasm/src/lib.rs");
-        let wasm: Vec<&str> = source
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix('"')?.split_once("\" => call("))
-            .map(|(endpoint, _)| endpoint)
-            .collect();
-        let ours: Vec<&str> = ENDPOINTS
+    fn the_endpoints_match_the_shared_request_endpoints() {
+        let ours: Vec<&str> = ALL_ENDPOINTS
             .iter()
             .copied()
             .filter(|endpoint| needs_request(endpoint))
             .collect();
-        assert_eq!(ours, wasm);
+        assert_eq!(ours, REQUEST_ENDPOINTS);
     }
 
     #[test]

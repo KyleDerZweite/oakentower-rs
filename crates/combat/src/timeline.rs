@@ -1,4 +1,4 @@
-//! `v0.6.5.6` frame timeline, item instance ordering, and phase scheduling.
+//! Frame timeline, item instance ordering, and phase scheduling.
 
 pub mod event;
 pub mod ordering;

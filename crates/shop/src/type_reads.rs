@@ -27,8 +27,9 @@ impl TypeReads {
 
     pub(crate) fn read(&mut self, rng: &mut impl Random, item: &str) {
         if let Some(known) = &mut self.known
-            && known.insert(item.to_owned())
+            && !known.contains(item)
         {
+            known.insert(item.to_owned());
             rng.next_u32();
             rng.next_u32();
         }

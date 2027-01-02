@@ -4,7 +4,7 @@ use oakentower_records::{EventKind, EventPhase, Observed, Side};
 
 use super::CombatEngine;
 use crate::effects::CombatSignal;
-use crate::mechanics::critical::{sapphire_crit_multiplier, scale_crit_value};
+use crate::mechanics::critical::scale_crit_value;
 use crate::mechanics::healing::{apply_heal, lifesteal_amount};
 use crate::mechanics::shield::apply_shield;
 use crate::quirks::GameQuirk;
@@ -43,25 +43,27 @@ impl CombatEngine {
         source_instance_id: u64,
         stacks: f64,
     ) {
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         let target = self.state.tower_mut(target_side);
         target.statuses.bleed += stacks;
         target.status_sources.bleed.add(source_instance_id, stacks);
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::StatusApply {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side,
-                status: "bleed".to_owned(),
-                stacks: Observed::Observed(stacks),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "bleed".to_owned(),
+                    stacks: Observed::Observed(stacks),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
     }
 
     pub(super) fn add_shield(
@@ -71,27 +73,28 @@ impl CombatEngine {
         source_instance_id: u64,
         shield: f64,
     ) {
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         apply_shield(&mut self.state.tower_mut(owner).health, shield);
         let tower = self.state.tower_mut(owner);
-        tower.total_defense += shield;
         if let Some(totals) = tower.totals_mut(source_instance_id) {
             totals.shield += shield;
         }
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::ShieldGain {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side: owner,
-                amount: Observed::Observed(shield),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::ShieldGain {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side: owner,
+                    amount: Observed::Observed(shield),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
     }
 
     /// Shield of a cast. It can only Crit with the Turtle perk.
@@ -109,8 +112,7 @@ impl CombatEngine {
     /// Multiplies `value` with the current Crit multiplier of `owner` if `crits`.
     pub(super) fn scale_if(&self, crits: bool, owner: Side, value: f64) -> f64 {
         if crits {
-            let jaws = self.state.tower(owner).active_sapphire_stars();
-            scale_crit_value(value, sapphire_crit_multiplier(jaws))
+            scale_crit_value(value, self.state.tower(owner).crit_multiplier())
         } else {
             value
         }
@@ -129,17 +131,21 @@ impl CombatEngine {
             return;
         }
         // Of several Red Roses only the last one in turn order counts, even if another is stronger.
-        let quirks = self.state.clock.quirks;
-        let shares = if quirks.has(GameQuirk::RedRoseSharesAreHigher) {
-            [0.2, 0.4, 0.6, 0.8]
+        let new_max_hp = if self.state.tower(owner).has_red_rose {
+            let quirks = self.state.clock.quirks;
+            let shares = if quirks.has(GameQuirk::RedRoseSharesAreHigher) {
+                [0.2, 0.4, 0.6, 0.8]
+            } else {
+                [0.2, 0.3, 0.4, 0.8]
+            };
+            let mut roses = self.state.tower(owner).items.iter().rev();
+            let rose = roses.find(|it| it.active && &*it.slug == "red_rose");
+            let share = rose.map_or(0.0, |it| shares[usize::from(it.tier)]);
+            (ls * share).round_ties_even()
         } else {
-            [0.2, 0.3, 0.4, 0.8]
+            0.0
         };
-        let mut roses = self.state.tower(owner).items.iter().rev();
-        let rose = roses.find(|it| it.active && it.slug == "red_rose");
-        let share = rose.map_or(0.0, |it| shares[usize::from(it.tier)]);
-        let new_max_hp = (ls * share).round_ties_even();
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         let tower = self.state.tower_mut(owner);
         // The heal comes first, so the higher maximum only helps later ones.
         apply_heal(&mut tower.health, ls);
@@ -147,20 +153,22 @@ impl CombatEngine {
         self.count_heal(owner, source, ls);
         self.draw_visual(NUMBER_WORDS);
         self.use_vitality_charge(owner, source, ls);
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::Heal {
-                source_instance_id: Observed::Observed(source),
-                target_side: owner,
-                amount: Observed::Observed(ls),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::Heal {
+                    source_instance_id: Observed::Observed(source),
+                    target_side: owner,
+                    amount: Observed::Observed(ls),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
         self.signal(phase, owner, CombatSignal::Lifestole { source });
     }
 
@@ -201,25 +209,27 @@ impl CombatEngine {
         if heal <= 0.0 {
             return;
         }
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         apply_heal(&mut self.state.tower_mut(owner).health, heal);
         self.count_heal(owner, source_instance_id, heal);
         self.draw_visual(NUMBER_WORDS);
         self.use_vitality_charge(owner, source_instance_id, heal);
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::Heal {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side: owner,
-                amount: Observed::Observed(heal),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::Heal {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side: owner,
+                    amount: Observed::Observed(heal),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
         self.signal(
             phase,
             owner,
@@ -242,66 +252,89 @@ impl CombatEngine {
         }
         let clock = self.state.clock;
         let target_side = CombatState::opposing_side(owner);
-        let before = self.state.vital_snapshot();
-        // Only used for the first interval. Later intervals follow the Staffs of `owner`.
-        let staff_side = if clock
-            .quirks
-            .has(GameQuirk::FirstBurnIntervalUsesOpponentStaff)
-        {
-            Side::Opponent
+        let before = self.snapshot_vitals();
+        let has_bull = self.state.tower(owner).has_blazing_bull;
+        let extra_burn: f64 = if has_bull {
+            self.state
+                .tower(owner)
+                .items
+                .iter()
+                .filter(|it| it.active && &*it.slug == "blazing_bull" && it.tier == 2)
+                .count() as f64
+                * 5.0
         } else {
-            owner
+            0.0
         };
-        // The target can be the tower with the Staffs.
-        let zeus_stars: Vec<u8> = self.state.tower(staff_side).active_zeus_stars().collect();
-        let extra_burn: f64 = self
-            .state
-            .tower(owner)
-            .items
-            .iter()
-            .filter(|it| it.active && it.slug == "blazing_bull" && it.tier == 2)
-            .count() as f64
-            * 5.0;
         let total_burn = burn + extra_burn;
+        let mut zeus_stars = [0u8; 6];
+        let mut zeus_len = 0usize;
+        let target_burn = self.state.tower(target_side).statuses.burn;
+        if target_burn < 1.0 && target_burn + total_burn >= 1.0 {
+            // Only used for the first interval. Later intervals follow the Staffs of `owner`.
+            let staff_side = if clock
+                .quirks
+                .has(GameQuirk::FirstBurnIntervalUsesOpponentStaff)
+            {
+                Side::Opponent
+            } else {
+                owner
+            };
+            let staff_tower = self.state.tower(staff_side);
+            if staff_tower.has_zeus {
+                for star in staff_tower.active_zeus_stars() {
+                    if zeus_len < zeus_stars.len() {
+                        zeus_stars[zeus_len] = star;
+                        zeus_len += 1;
+                    }
+                }
+            }
+        }
         {
             let target = self.state.tower_mut(target_side);
-            target
-                .status_timers
-                .apply_burn(&mut target.statuses, total_burn, clock, zeus_stars);
+            target.status_timers.apply_burn(
+                &mut target.statuses,
+                total_burn,
+                clock,
+                zeus_stars[..zeus_len].iter().copied(),
+            );
             target
                 .status_sources
                 .burn
                 .add(source_instance_id, total_burn);
         }
-        for it in &mut self.state.tower_mut(owner).items {
-            if it.active && it.slug == "blazing_bull" {
-                let mult = if it.tier == 0 { 1.0 } else { 2.0 };
-                let gain = total_burn * mult;
-                if it.tier >= 3 {
-                    it.base_shield += gain;
-                } else {
-                    it.shield_bonus += gain;
+        if has_bull {
+            for it in &mut self.state.tower_mut(owner).items {
+                if it.active && &*it.slug == "blazing_bull" {
+                    let mult = if it.tier == 0 { 1.0 } else { 2.0 };
+                    let gain = total_burn * mult;
+                    if it.tier >= 3 {
+                        it.base_shield += gain;
+                    } else {
+                        it.shield_bonus += gain;
+                    }
                 }
             }
         }
         if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::StatusApply {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side,
-                status: "burn".to_owned(),
-                stacks: Observed::Observed(total_burn),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "burn".to_owned(),
+                    stacks: Observed::Observed(total_burn),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
         self.signal(
             phase,
             owner,
@@ -326,7 +359,7 @@ impl CombatEngine {
         }
         let clock = self.state.clock;
         let target_side = CombatState::opposing_side(owner);
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         {
             let target = self.state.tower_mut(target_side);
             target
@@ -337,21 +370,23 @@ impl CombatEngine {
         if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::StatusApply {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side,
-                status: "poison".to_owned(),
-                stacks: Observed::Observed(poison),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "poison".to_owned(),
+                    stacks: Observed::Observed(poison),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
         self.signal(
             phase,
             owner,
@@ -376,7 +411,7 @@ impl CombatEngine {
         }
         let clock = self.state.clock;
         let target_side = CombatState::opposing_side(owner);
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         {
             let target = self.state.tower_mut(target_side);
             target
@@ -387,21 +422,23 @@ impl CombatEngine {
         if self.draws_estimated_visuals() {
             let _ = status_vfx_draw(self.state.rng.cosmetic());
         }
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            phase,
-            owner,
-            || EventKind::StatusApply {
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side,
-                status: "shock".to_owned(),
-                stacks: Observed::Observed(shock),
-            },
-            before,
-            after,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                phase,
+                owner,
+                || EventKind::StatusApply {
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    status: "shock".to_owned(),
+                    stacks: Observed::Observed(shock),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
         self.signal(
             phase,
             owner,

@@ -49,16 +49,16 @@ impl Shop {
         }
         let stock = Stock::prepare(rng, ctx, None, repeated)?;
         let rest = shop.offers.len()..ctx.shop_size();
-        let created = create_offers(rng, ctx, reads, stock, rest, flash_sale)?;
-        shop.offers.extend(created);
+        create_offers(rng, ctx, reads, stock, rest, flash_sale, &mut shop.offers)?;
         Ok(shop)
     }
 
     /// The shop of a new day before its first offer.
     pub(crate) fn empty(modifiers: &ShopModifiers) -> Self {
         let cheaper = f64::from(u8::from(modifiers.cheaper_rerolls));
+        let capacity = if modifiers.eight_offers { 8 } else { 7 };
         Self {
-            offers: Vec::new(),
+            offers: Vec::with_capacity(capacity),
             frozen: Vec::new(),
             reroll_price: BASE_REROLL_PRICE - cheaper,
             rerolls: 0,
@@ -129,13 +129,26 @@ impl Shop {
 
     /// Removes the offers a reroll replaces. Only Deep Freeze keeps frozen ones.
     pub(crate) fn clear_for_reroll(&mut self, deep_freeze: bool) {
-        self.offers.retain(|offer| deep_freeze && offer.frozen);
-        self.frozen = self.offers.iter().map(|o| o.product.clone()).collect();
+        if deep_freeze {
+            self.offers.retain(|offer| offer.frozen);
+            self.frozen.clear();
+            self.frozen
+                .extend(self.offers.iter().map(|o| o.product.clone()));
+        } else {
+            self.offers.clear();
+            self.frozen.clear();
+        }
     }
 
-    pub(crate) fn free_places(&self, ctx: &ShopContext) -> Vec<usize> {
-        (0..ctx.shop_size())
-            .filter(|index| self.offers.iter().all(|offer| offer.index != *index))
-            .collect()
+    pub(crate) fn free_places(&self, ctx: &ShopContext) -> ([usize; 8], usize) {
+        let mut places = [0; 8];
+        let mut len = 0;
+        for index in 0..ctx.shop_size() {
+            if self.offers.iter().all(|offer| offer.index != index) {
+                places[len] = index;
+                len += 1;
+            }
+        }
+        (places, len)
     }
 }

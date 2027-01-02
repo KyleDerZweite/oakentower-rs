@@ -38,7 +38,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
     let any: Filter = |_| true;
     let card: Filter = |it| it.has_tag("Card");
     let shield: Filter = |it| it.has_tag("Shield");
-    let dread: Filter = |it| it.slug == "dread";
+    let dread: Filter = |it| &*it.slug == "dread";
     let (targets, casts, gain) = match slug {
         "amber" => (
             Facing(|it| it.in_pack("Crystal")),
@@ -158,7 +158,7 @@ fn gift(slug: &str, star: u8) -> Option<Gift> {
             if star >= 3 {
                 Others(card)
             } else {
-                Adjacent(|it| it.has_tag("Card") && it.slug != "six_of_clubs")
+                Adjacent(|it| it.has_tag("Card") && &*it.slug != "six_of_clubs")
             },
             by_star(star, [1, 2, 3, 3]),
             StatGain {
@@ -261,7 +261,7 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
         return;
     };
     let quirks = state.clock.quirks;
-    match source.slug.as_str() {
+    match &*source.slug {
         "dragons_call" => {
             let bows = |it: &&CombatItem| it.active && it.has_bow_tag;
             let total = state.tower(owner).items.iter().filter(bows).count();
@@ -293,40 +293,61 @@ pub(super) fn apply_gift(state: &mut CombatState, owner: Side, source_idx: usize
     }
 
     let items = &state.tower(owner).items;
-    let pick = |filter: Filter| {
-        (0..items.len())
-            .filter(|&i| items[i].active && filter(&items[i]))
-            .collect::<Vec<_>>()
-    };
-    let targets: Vec<usize> = match gift.targets {
-        Targets::Facing(filter) => find_facing_item(state, owner, source_idx)
-            .filter(|&i| filter(&items[i]))
-            .into_iter()
-            .collect(),
-        Targets::Adjacent(filter) => find_adjacent_items(state, owner, slot)
-            .into_iter()
-            .filter(|&i| filter(&items[i]))
-            .collect(),
-        Targets::All(filter) => pick(filter),
-        Targets::Others(filter) => pick(filter)
-            .into_iter()
-            .filter(|&i| items[i].slug != source.slug)
-            .collect(),
-    };
+    let mut raw = [0usize; 6];
+    let mut raw_len = 0usize;
+    match gift.targets {
+        Targets::Facing(filter) => {
+            if let Some(i) = find_facing_item(state, owner, source_idx)
+                && filter(&items[i])
+            {
+                raw[0] = i;
+                raw_len = 1;
+            }
+        }
+        Targets::Adjacent(filter) => {
+            for i in find_adjacent_items(state, owner, slot) {
+                if filter(&items[i]) && raw_len < raw.len() {
+                    raw[raw_len] = i;
+                    raw_len += 1;
+                }
+            }
+        }
+        Targets::All(filter) => {
+            for (i, it) in items.iter().enumerate() {
+                if it.active && filter(it) && raw_len < raw.len() {
+                    raw[raw_len] = i;
+                    raw_len += 1;
+                }
+            }
+        }
+        Targets::Others(filter) => {
+            for (i, it) in items.iter().enumerate() {
+                if it.active && filter(it) && it.slug != source.slug && raw_len < raw.len() {
+                    raw[raw_len] = i;
+                    raw_len += 1;
+                }
+            }
+        }
+    }
     // Holy Sigil and Amber can strengthen a copy of themselves, but never trigger one. Lily Pad
     // Charm ignores its copies.
-    let targets: Vec<(usize, u32)> = targets
-        .into_iter()
-        .filter_map(|i| {
-            let is_copy = items[i].slug == source.slug;
-            match source.slug.as_str() {
-                "lily_pad_charm" if is_copy => None,
-                "amber" | "holy_sigil" if is_copy => Some((i, 0)),
-                _ => Some((i, gift.casts)),
-            }
-        })
-        .collect();
-    for (idx, casts) in targets {
+    let mut targets = [(0usize, 0u32); 6];
+    let mut target_len = 0usize;
+    for &i in &raw[..raw_len] {
+        let is_copy = items[i].slug == source.slug;
+        let entry = match &*source.slug {
+            "lily_pad_charm" if is_copy => None,
+            "amber" | "holy_sigil" if is_copy => Some((i, 0)),
+            _ => Some((i, gift.casts)),
+        };
+        if let Some(entry) = entry
+            && target_len < targets.len()
+        {
+            targets[target_len] = entry;
+            target_len += 1;
+        }
+    }
+    for &(idx, casts) in &targets[..target_len] {
         gift.gain.give(&mut state.tower_mut(owner).items[idx]);
         if casts > 0 {
             queue_item_trigger(state, owner, idx, casts);

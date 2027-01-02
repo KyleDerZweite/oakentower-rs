@@ -42,37 +42,3 @@ impl Clock {
         }
     }
 }
-
-/// Independent countdown timers.
-#[derive(Clone, Debug)]
-pub struct Timers<const N: usize>(pub [i32; N]);
-
-impl<const N: usize> Default for Timers<N> {
-    fn default() -> Self {
-        Self([-1; N])
-    }
-}
-
-impl<const N: usize> Timers<N> {
-    pub fn advance(&mut self, index: usize) -> bool {
-        let cell = &mut self.0[index];
-        if *cell < 0 {
-            return false;
-        }
-        *cell -= 1;
-        *cell == 0
-    }
-}
-
-#[test]
-fn timer_rearms_and_zero_expires_without_a_callback() {
-    let mut timers = Timers::<4>::default();
-    timers.0[3] = 1;
-    assert!(timers.advance(3));
-    assert_eq!(timers.0[3], 0);
-    timers.0[3] = 2;
-    assert!(!timers.advance(3));
-    assert!(timers.advance(3));
-    assert!(!timers.advance(3));
-    assert_eq!(timers.0[3], -1);
-}

@@ -20,8 +20,6 @@ pub struct WaveMotion {
     pub amplitude: f64,
     pub frequency: f64,
     pub oscillating: bool,
-    /// Random color (hue, saturation, value) of a `WaveOrb`.
-    pub tint_hsv: Option<(i64, i64, i64)>,
 }
 
 /// Time between two wing beats of a `FlutteringShot`, at both speeds.
@@ -179,12 +177,12 @@ impl ActiveProjectile {
             let strength = Curve::draw_strength(rng);
             (strength, Curve::draw_dir(ckind, rng))
         });
-        let tint_hsv = (kind == ProjectileKind::WaveOrb).then(|| {
-            let h = draws::int_up_to(rng, 255);
-            let sat = draws::int_range(rng, 100, 150);
-            let val = draws::int_range(rng, 235, 255);
-            (h, sat, val)
-        });
+        if kind == ProjectileKind::WaveOrb {
+            // Preserve the three HSV tint draws for PRNG stream parity.
+            let _ = draws::int_up_to(rng, 255);
+            let _ = draws::int_range(rng, 100, 150);
+            let _ = draws::int_range(rng, 235, 255);
+        }
         let card_variant = if kind == ProjectileKind::Card {
             draws::choose_index(rng, 5)
         } else {
@@ -276,7 +274,6 @@ impl ActiveProjectile {
                         amplitude,
                         frequency,
                         oscillating: false,
-                        tint_hsv,
                     }),
                 }
             }
@@ -414,19 +411,6 @@ impl ActiveProjectile {
         Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
     }
 
-    /// Launches a `ThrownBottle`, which is faster on its first tick.
-    pub fn spawn_thrown_bottle(
-        team: Team,
-        origin: Point,
-        target: Point,
-        clock: Clock,
-        rng: &mut impl Random,
-    ) -> Self {
-        let kind = ProjectileKind::ThrownBottle;
-        let (speed, scale) = kind.fixed_launch(clock).expect("fixed launch");
-        Self::spawn(kind, team, origin, target, speed, scale, clock, rng)
-    }
-
     /// Launches the bonus projectile of an Artillery Slot, which is faster on its first tick.
     pub fn spawn_artillery_slot(
         team: Team,
@@ -544,7 +528,59 @@ impl ActiveProjectile {
         }
     }
 
+    /// Conservative axis-aligned reach used for fast rejection in hit checks.
+    #[inline]
+    fn coarse_hit_limit(&self) -> f64 {
+        match self.bbox {
+            Some(bbox) => {
+                let max_x = (f64::from(bbox.left - bbox.origin_x) * self.scale_x)
+                    .abs()
+                    .max((f64::from(bbox.right + 1 - bbox.origin_x) * self.scale_x).abs());
+                let max_y = (f64::from(bbox.top - bbox.origin_y) * self.scale_y)
+                    .abs()
+                    .max((f64::from(bbox.bottom + 1 - bbox.origin_y) * self.scale_y).abs());
+                max_x + max_y + self.hit_distance.abs() + 1.0
+            }
+            None if self.half_size == 0.0 => self.hit_distance.abs() + 1.0,
+            // `|sin| + |cos| <= sqrt(2) < 1.5`.
+            None => self.half_size.abs() * 1.5 + self.hit_distance.abs() + 1.0,
+        }
+    }
+
+    /// Fast conservative rejection before computing rotated sprite bounds.
+    #[inline]
+    fn hits_target(&self) -> bool {
+        let dx = (self.target.x - self.position.x).abs();
+        let dy = (self.target.y - self.position.y).abs();
+        match self.bbox {
+            Some(bbox) => {
+                let max_x = (f64::from(bbox.left - bbox.origin_x) * self.scale_x)
+                    .abs()
+                    .max((f64::from(bbox.right + 1 - bbox.origin_x) * self.scale_x).abs());
+                let max_y = (f64::from(bbox.top - bbox.origin_y) * self.scale_y)
+                    .abs()
+                    .max((f64::from(bbox.bottom + 1 - bbox.origin_y) * self.scale_y).abs());
+                let limit = max_x + max_y + self.hit_distance.abs() + 1.0;
+                if dx > limit || dy > limit {
+                    return false;
+                }
+            }
+            None if self.half_size == 0.0 => {
+                return dx * dx + dy * dy <= self.hit_distance * self.hit_distance;
+            }
+            None => {
+                // `|sin| + |cos| <= sqrt(2) < 1.5`.
+                let limit = self.half_size.abs() * 1.5 + self.hit_distance.abs() + 1.0;
+                if dx > limit || dy > limit {
+                    return false;
+                }
+            }
+        }
+        self.bounds().intersects(self.target, self.hit_distance)
+    }
+
     /// Whether the next [`Self::step`] could end in anything but [`StepResult::Flying`].
+    #[inline]
     pub fn may_hit_next(&self) -> bool {
         // The target of a homing orb changes with every step.
         if self.kind == ProjectileKind::HomingOrb {
@@ -555,7 +591,57 @@ impl ActiveProjectile {
         {
             return true;
         }
-        self.bounds().intersects(self.target, self.hit_distance)
+        self.hits_target()
+    }
+
+    /// Whether the next `steps` calls to [`Self::step`] could end in anything but [`StepResult::Flying`].
+    #[inline]
+    pub(crate) fn may_hit_within(&self, steps: u32, clock: Clock, timing: FrameTiming) -> bool {
+        if steps <= 1 {
+            return self.may_hit_next();
+        }
+        self.may_hit_multi_step(steps, clock, timing)
+    }
+
+    #[inline(never)]
+    fn may_hit_multi_step(&self, steps: u32, clock: Clock, timing: FrameTiming) -> bool {
+        if self.may_hit_next() {
+            return true;
+        }
+        if steps == 2 {
+            let max_step = match &self.motion {
+                ProjectileMotion::Linear { .. } | ProjectileMotion::Wave(_) => {
+                    Some(self.speed.abs())
+                }
+                ProjectileMotion::Lerp(lerp_m) => Some(
+                    self.speed
+                        .abs()
+                        .max(lerp_m.target_speed.abs())
+                        .max(WING_BEAT_SPEED),
+                ),
+                ProjectileMotion::DragAccel(da) => Some(
+                    self.speed.abs().max(da.limit_speed.abs())
+                        * (1.0 + 0.02 * clock.tick_scale().abs()).max(1.0),
+                ),
+                ProjectileMotion::Curve(_) => None,
+            };
+            if let Some(max_step) = max_step {
+                let bound = self.coarse_hit_limit() + max_step;
+                if (self.position.x - self.target.x).abs() > bound
+                    || (self.position.y - self.target.y).abs() > bound
+                {
+                    return false;
+                }
+            }
+        }
+        let mut preview = self.clone();
+        for _ in 1..steps {
+            if preview.advance_motion(clock, timing) != StepResult::Flying || preview.may_hit_next()
+            {
+                return true;
+            }
+        }
+        false
     }
 
     /// Advances one tick: checks for a hit, then moves.
@@ -579,7 +665,7 @@ impl ActiveProjectile {
         }
 
         // A projectile hits when its outline touches the circle around the target.
-        if self.bounds().intersects(self.target, self.hit_distance) {
+        if self.hits_target() {
             let (impact_variant, impact_effect_x) = self.run_collision_impact_rng(rng);
             return StepResult::Impact {
                 impact_position: self.position,
@@ -590,14 +676,20 @@ impl ActiveProjectile {
             };
         }
 
+        self.advance_motion(clock, timing)
+    }
+
+    /// Moves a projectile after the caller has already verified it does not hit on this tick.
+    pub(crate) fn advance_motion(&mut self, clock: Clock, timing: FrameTiming) -> StepResult {
         let s = clock.tick_scale();
         match &mut self.motion {
             ProjectileMotion::Curve(curve) => {
                 let prev_pos = self.position;
-                let step = curve.step();
+                let spins = curve.kind.spins_in_flight();
+                let step = curve.step_inner(!spins);
                 self.speed = curve.speed();
                 self.position = step.position;
-                if curve.kind.spins_in_flight() {
+                if spins {
                     self.draw_angle += 4.0 * (timing.delta_time_us / 1_000_000.0) * 120.0;
                 } else {
                     self.draw_angle = step.draw_angle;

@@ -44,9 +44,9 @@ fn blocks_in_any_order_find_the_best_order_of_a_whole_search() {
     let whole = score(&setup, 0, 100).unwrap();
     assert_eq!(
         (&whole["layouts"], &whole["scored"]),
-        (&json!(30), &json!(30))
+        (&json!(14), &json!(14))
     );
-    let blocks = [(20, 10), (0, 7), (7, 13)].map(|(from, n)| score(&setup, from, n).unwrap());
+    let blocks = [(10, 4), (0, 5), (5, 5)].map(|(from, n)| score(&setup, from, n).unwrap());
     let joined = join(&blocks);
     let mut ranked = joined.as_array().unwrap().clone();
     let key = |c: &Value| (c["score"].as_f64().unwrap(), c["layout"].as_u64().unwrap());
@@ -73,17 +73,41 @@ fn blocks_in_any_order_find_the_best_order_of_a_whole_search() {
 fn a_stopped_search_compares_what_it_has() {
     let nothing = finish(&setup(), &json!([])).unwrap();
     assert_eq!(nothing["best"], nothing["current"]);
-    assert_eq!(score(&setup(), 30, 5).unwrap()["scored"], 0);
+    assert_eq!(score(&setup(), 14, 5).unwrap()["scored"], 0);
 }
 
 #[test]
 fn items_turn_only_with_the_encounter() {
-    let mut setup = setup();
-    setup["tower"]["encounters"] = json!([{"id": "backpack_girl2"}]);
-    let found = score(&setup, 0, 1000).unwrap();
-    assert!(found["layouts"].as_u64().unwrap() > 30);
+    let mut setup = json!({
+        "day": 5,
+        "tower": {
+            "max_hp": 1000,
+            "slots": [
+                {"item": {"id": 7, "item": "time_pendant"}},
+                {"item": {"id": 8, "item": "bone_club", "star": 2}},
+                {},
+                {},
+                {"kind": "multicast"},
+                {"kind": "multicast"},
+            ],
+        },
+    });
     setup["tower"]["encounters"] = json!([{"id": "backpack_girl1"}]);
-    assert_eq!(score(&setup, 0, 1).unwrap()["layouts"], 30);
+    let fixed_block = score(&setup, 0, 1000).unwrap();
+    let fixed = finish(&setup, &fixed_block["candidates"]).unwrap();
+    assert_eq!(fixed["best"]["items"][0]["rotation"], json!(null));
+
+    setup["tower"]["encounters"] = json!([{"id": "backpack_girl2"}]);
+    let rotated_block = score(&setup, 0, 1000).unwrap();
+    let rotated = finish(&setup, &rotated_block["candidates"]).unwrap();
+    assert!(matches!(
+        rotated["best"]["items"][0]["rotation"].as_str(),
+        Some("left" | "right")
+    ));
+    assert!(
+        rotated["best"]["score"]["total"].as_f64().unwrap()
+            > fixed["best"]["score"]["total"].as_f64().unwrap()
+    );
 }
 
 /// The score of the current order is the damage of the same tower in a fight without crits.
@@ -117,7 +141,7 @@ fn scores_use_all_values_of_the_tower() {
 fn placement_errors_have_stable_codes() {
     assert_eq!(score(&setup(), 0, 0), Err(OutOfRange));
     assert_eq!(
-        finish(&setup(), &json!([{"layout": 30, "score": 1}])),
+        finish(&setup(), &json!([{"layout": 14, "score": 1}])),
         Err(OutOfRange)
     );
     let mut wrong = setup();
@@ -188,7 +212,7 @@ fn compared_blocks_lead_to_the_result_of_finish() {
     };
     let first = compare(0, 10).unwrap();
     let finalists = first["finalists"].as_u64().unwrap() as u32;
-    assert!((23..=24).contains(&finalists));
+    assert_eq!(finalists, 13);
     let rest = compare(10, 100).unwrap();
     let blocks = [first, rest].map(|block| block["compared"].as_array().unwrap().clone());
     let compared = blocks.concat();

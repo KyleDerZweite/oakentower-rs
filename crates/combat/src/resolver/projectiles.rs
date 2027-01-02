@@ -4,9 +4,7 @@ use oakentower_records::{EventKind, EventPhase, Observed, Side};
 
 use super::{CombatEngine, frame_timing, kind_bit, projectile_team};
 use crate::effects::shock_events_on_hit;
-use crate::mechanics::critical::{
-    crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
-};
+use crate::mechanics::critical::{crit_roll, crit_vfx_rng_burn, scale_crit_value};
 use crate::mechanics::damage::apply_direct_damage;
 use crate::mechanics::flight::{HitOutline, drawn_outline};
 use crate::mechanics::projectile::{ActiveProjectile, Point, ProjectileKind, StepResult, Team};
@@ -89,6 +87,9 @@ impl CombatEngine {
         self.state.next_projectile_id = id.saturating_add(1);
         let target_side = CombatState::opposing_side(owner);
         self.flying_kinds |= kind_bit(active.kind);
+        if active.launch_timer.is_some() {
+            self.pending_launch_timers += 1;
+        }
         self.state.projectiles.push(CombatProjectile {
             id,
             source_instance_id,
@@ -108,40 +109,46 @@ impl CombatEngine {
             first_step,
             launch_tick: self.state.tick,
         });
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            EventPhase::Trigger,
-            owner,
-            || EventKind::ProjectileSpawn {
-                projectile_id: Observed::Observed(id),
-                source_instance_id: Observed::Observed(source_instance_id),
-                target_side,
-                damage: Observed::Observed(damage),
-                is_crit: Observed::Observed(false),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let vitals = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::Trigger,
+                owner,
+                || EventKind::ProjectileSpawn {
+                    projectile_id: Observed::Observed(id),
+                    source_instance_id: Observed::Observed(source_instance_id),
+                    target_side,
+                    damage: Observed::Observed(damage),
+                    is_crit: Observed::Observed(false),
+                },
+                vitals,
+                vitals,
+                cursor,
+            );
+        }
     }
 
     /// Moves all projectiles of one kind and resolves their hits.
     pub(super) fn step_projectiles(&mut self, kind: ProjectileKind) {
+        if self.flying_kinds & kind_bit(kind) == 0 {
+            return;
+        }
         let clock = self.state.clock;
-        let timing = frame_timing(
-            &self.frame_times,
-            self.state.tick,
-            self.config,
-            self.state.clock,
-        );
+        let timing = frame_timing(&self.frame_times, self.state.tick, self.default_timing);
         let steps = self.projectile_steps();
         let mut index = 0;
+        let mut still_flying_of_kind = false;
         // Projectiles launched by the hits go to the end of the list and wait for the next tick.
         let mut end = self.state.projectiles.len();
         while index < end {
             let proj = &mut self.state.projectiles[index];
-            if proj.active.kind != kind || proj.first_step > self.state.tick {
+            if proj.active.kind != kind {
+                index += 1;
+                continue;
+            }
+            if proj.first_step > self.state.tick {
+                still_flying_of_kind = true;
                 index += 1;
                 continue;
             }
@@ -155,13 +162,14 @@ impl CombatEngine {
                 }
             }
             if result == StepResult::Flying {
-                if self.config.emit_projectile_steps {
-                    self.record_projectile_step(index);
-                }
+                still_flying_of_kind = true;
                 index += 1;
                 continue;
             }
             let proj = self.state.projectiles.remove(index);
+            if proj.active.launch_timer.is_some() {
+                self.pending_launch_timers = self.pending_launch_timers.saturating_sub(1);
+            }
             end -= 1;
             if let StepResult::Impact {
                 deals_impact_damage: true,
@@ -172,24 +180,13 @@ impl CombatEngine {
                 self.resolve_projectile_impact(&proj);
             }
         }
-    }
-
-    fn record_projectile_step(&mut self, index: usize) {
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        let proj = &self.state.projectiles[index];
-        self.recorder.push(
-            EventPhase::ProjectileStep,
-            proj.owner,
-            || EventKind::Custom {
-                name: "projectile_step".to_owned(),
-                value: Observed::Observed(proj.active.position.x),
-                note: format!("id={} y={:.3}", proj.id, proj.active.position.y),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
+        if !still_flying_of_kind
+            && !self.state.projectiles[end..]
+                .iter()
+                .any(|p| p.active.kind == kind)
+        {
+            self.flying_kinds &= !kind_bit(kind);
+        }
     }
 
     /// Handles the launch tick and returns the first tick on which the projectile moves normally.
@@ -221,8 +218,7 @@ impl CombatEngine {
             if self.draws_estimated_visuals() {
                 let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
-            let stars = self.state.tower(proj.owner).active_sapphire_stars();
-            sapphire_crit_multiplier(stars)
+            self.state.tower(proj.owner).crit_multiplier()
         } else {
             1.0
         };
@@ -246,7 +242,7 @@ impl CombatEngine {
             0.0
         };
 
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         let dmg_res = if total_damage > 0.0 {
             self.draw_attack(proj.target_side, total_damage);
             let res = apply_direct_damage(
@@ -254,7 +250,6 @@ impl CombatEngine {
                 total_damage,
                 true,
             );
-            self.state.tower_mut(proj.owner).total_damage_dealt += res.requested;
             self.credit_hit(
                 proj.owner,
                 proj.source_instance_id,
@@ -270,24 +265,26 @@ impl CombatEngine {
                 counts_toward_totals: true,
             }
         };
-        let after = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
+        if self.recorder.is_enabled() {
+            let after = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
 
-        self.recorder.push(
-            EventPhase::ProjectileImpact,
-            proj.target_side,
-            || EventKind::ProjectileImpact {
-                projectile_id: Observed::Observed(proj.id),
-                source_instance_id: Observed::Observed(proj.source_instance_id),
-                target_side: proj.target_side,
-                damage: Observed::Observed(dmg_res.requested),
-                is_crit: Observed::Observed(is_crit),
-                shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
-            },
-            before,
-            after,
-            cursor,
-        );
+            self.recorder.push(
+                EventPhase::ProjectileImpact,
+                proj.target_side,
+                || EventKind::ProjectileImpact {
+                    projectile_id: Observed::Observed(proj.id),
+                    source_instance_id: Observed::Observed(proj.source_instance_id),
+                    target_side: proj.target_side,
+                    damage: Observed::Observed(dmg_res.requested),
+                    is_crit: Observed::Observed(is_crit),
+                    shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+                },
+                before,
+                after,
+                cursor,
+            );
+        }
 
         if proj.has_lifesteal {
             self.apply_lifesteal(phase, owner, source, dmg_res.requested);
@@ -297,7 +294,7 @@ impl CombatEngine {
         self.apply_burn(phase, owner, source, proj.burn);
         self.apply_poison(phase, owner, source, proj.poison);
         self.apply_shock(phase, owner, source, proj.shock);
-        if proj.active.kind != ProjectileKind::Artillery {
+        if proj.active.kind != ProjectileKind::Artillery && self.state.tower(owner).has_tempest {
             let events = {
                 let mut items = self.state.tower(owner).items.iter();
                 items

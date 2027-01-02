@@ -644,7 +644,7 @@ fn diamond_axe_skips_triggers() {
         let club = item(("bone_club", 2, 0, 0.0), &[]);
         let mut engine = Fight::new(vec![axe, club], 1).engine(quirk, on);
         for item in &mut engine.state.player.items {
-            if item.slug == "bone_club" {
+            if &*item.slug == "bone_club" {
                 item.casts = casts + 2;
             } else {
                 item.seen_casts = casts;
@@ -666,7 +666,7 @@ fn diamond_axe_checks_the_faced_item_after_its_own_cast() {
     let quirk = GameQuirk::DiamondAxeSkipsTriggers;
     let mut engine = Fight::new(vec![axe, club], 1).engine(quirk, true);
     for item in &mut engine.state.player.items {
-        if item.slug == "bone_club" {
+        if &*item.slug == "bone_club" {
             item.casts = 7;
         } else {
             item.cooldown_timer = Some(0.0);

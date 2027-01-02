@@ -218,7 +218,7 @@ pub(super) fn apply_self_gain(
     else {
         return;
     };
-    if source.slug == "queen_of_hearts"
+    if &*source.slug == "queen_of_hearts"
         && star >= 3
         && !state.clock.quirks.has(GameQuirk::QueenOfHeartsStar3Gains16)
     {
@@ -234,13 +234,13 @@ pub(super) fn apply_self_gain(
             .filter(|&i| filter(&items[i]))
             .count() as f64
     };
-    let factor = match source.slug.as_str() {
+    let factor = match &*source.slug {
         "dragon_orb" | "hoard" => crit_mult,
-        "jack_of_clubs" => adjacent(&|it| it.slug == "queen_of_hearts").min(1.0),
+        "jack_of_clubs" => adjacent(&|it| &*it.slug == "queen_of_hearts").min(1.0),
         "kingslayer" => count(&|it| it.in_pack("Dragon")) * crit_mult,
         "mythic_rod" if star < 3 => f64::from(u8::from(has_only_unique_types(state, owner))),
-        "pan" => adjacent(&|it| it.rarity == "Common"),
-        "queen_of_hearts" => adjacent(&|it| it.slug == "jack_of_clubs").min(1.0),
+        "pan" => adjacent(&|it| it.profile.rarity == "Common"),
+        "queen_of_hearts" => adjacent(&|it| &*it.slug == "jack_of_clubs").min(1.0),
         "two_of_diamonds" => count_unique(state, owner, |it| it.has_tag("Card")) as f64,
         "venom_ring" if star < 2 => count(&|it| it.effective_poison() > 0.0),
         _ => 1.0,

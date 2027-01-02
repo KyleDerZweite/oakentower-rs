@@ -17,6 +17,12 @@ use crate::visuals::{EffectDraws, NUMBER_WORDS, start_of_combat_draws};
 impl CombatEngine {
     /// Runs the Multicast beat of every item and the Shock timer of both towers in turn order.
     pub(super) fn on_beats_and_shock(&mut self) {
+        if !self.state.in_combat
+            && self.state.player.status_timers.shock_timer.is_none()
+            && self.state.opponent.status_timers.shock_timer.is_none()
+        {
+            return;
+        }
         for index in 0..self.beat_turns.len() {
             match self.beat_turns[index].actor {
                 TurnActor::Item(item_ref) => self.on_multicast_beat(item_ref),
@@ -51,16 +57,20 @@ impl CombatEngine {
 
     /// Start-of-combat triggers.
     pub(super) fn on_start_of_combat(&mut self) {
-        if !self.state.in_combat {
+        if !self.state.in_combat || !self.has_pending_soc {
             return;
         }
         let tick = self.state.tick;
+        let mut any_remaining = false;
         for order_index in 0..self.item_order.len() {
             let item_ref = self.item_order[order_index];
             let soc_runs = {
                 let item = &mut self.state.tower_mut(item_ref.side).items[item_ref.index];
                 // An item created in this pass starts its own timer on the next tick.
-                if item.created_tick == Some(tick) {
+                if item.profile.created_tick == Some(tick) {
+                    if item.soc_timer.is_some() {
+                        any_remaining = true;
+                    }
                     continue;
                 }
                 let Some(rem) = item.soc_timer else {
@@ -69,13 +79,14 @@ impl CombatEngine {
                 let next = rem - 1.0;
                 if next > 0.0 {
                     item.soc_timer = Some(next);
+                    any_remaining = true;
                     0
                 } else {
                     item.soc_timer = None;
                     if item.active && item.has_start_of_combat {
                         // The Night Slot does not double Nightquill's own passes.
                         let doubled =
-                            item.slot_kind == SlotKind::Night && item.slug != "nightquill";
+                            item.slot_kind == SlotKind::Night && &*item.slug != "nightquill";
                         soc_execution_count(doubled)
                     } else {
                         0
@@ -83,21 +94,23 @@ impl CombatEngine {
                 }
             };
             for idx in 0..soc_runs {
-                let vitals = self.state.vital_snapshot();
-                let it = &self.state.tower(item_ref.side).items[item_ref.index];
-                let cursor = self.prng_cursor();
-                self.recorder.push(
-                    EventPhase::StartOfCombat,
-                    item_ref.side,
-                    || EventKind::Trigger {
-                        source_instance_id: Observed::Observed(it.instance_id),
-                        source_slug: Observed::Observed(it.slug.clone()),
-                        multicast_index: Observed::Observed(idx as u16),
-                    },
-                    vitals,
-                    vitals,
-                    cursor,
-                );
+                if self.recorder.is_enabled() {
+                    let vitals = self.state.vital_snapshot();
+                    let it = &self.state.tower(item_ref.side).items[item_ref.index];
+                    let cursor = self.prng_cursor();
+                    self.recorder.push(
+                        EventPhase::StartOfCombat,
+                        item_ref.side,
+                        || EventKind::Trigger {
+                            source_instance_id: Observed::Observed(it.instance_id),
+                            source_slug: Observed::Observed(it.slug.to_string()),
+                            multicast_index: Observed::Observed(idx as u16),
+                        },
+                        vitals,
+                        vitals,
+                        cursor,
+                    );
+                }
                 self.run_start_of_combat_effect(
                     EventPhase::StartOfCombat,
                     item_ref.side,
@@ -105,6 +118,7 @@ impl CombatEngine {
                 );
             }
         }
+        self.has_pending_soc = any_remaining;
         self.sort_new_items();
     }
 
@@ -117,7 +131,7 @@ impl CombatEngine {
     ) {
         let it = &self.state.tower(owner).items[index];
         let (instance_id, star) = (it.instance_id, it.tier);
-        if it.active && it.slug == "nightquill" {
+        if it.active && &*it.slug == "nightquill" {
             let rounds = crate::effects::nightquill_rounds(star);
             self.repeat_start_of_combat(phase, owner, rounds, false);
             return;
@@ -128,7 +142,7 @@ impl CombatEngine {
             EffectDraws::default()
         };
         // The effect comes before the shuffles that pick the new item.
-        if self.state.tower(owner).items[index].slug == "wild_magic"
+        if &*self.state.tower(owner).items[index].slug == "wild_magic"
             && find_facing_item(&self.state, owner, index).is_some()
         {
             self.draw_visual(2);
@@ -167,7 +181,7 @@ impl CombatEngine {
             });
             for index in order {
                 let it = &self.state.tower(owner).items[index];
-                if it.slug == "nightquill" && !with_nightquill {
+                if &*it.slug == "nightquill" && !with_nightquill {
                     continue;
                 }
                 for _ in 0..soc_execution_count(it.slot_kind == SlotKind::Night) {
@@ -179,9 +193,14 @@ impl CombatEngine {
 
     /// Advances projectile launch timers.
     pub(super) fn on_projectile_launch(&mut self) {
+        if self.pending_launch_timers == 0 {
+            return;
+        }
         let clock = self.state.clock;
         for proj in &mut self.state.projectiles {
-            proj.active.advance_launch_timer(clock);
+            if proj.active.advance_launch_timer(clock) {
+                self.pending_launch_timers = self.pending_launch_timers.saturating_sub(1);
+            }
         }
     }
 
@@ -204,11 +223,18 @@ impl CombatEngine {
 
     /// Expires active Freeze countdowns on all items.
     pub(super) fn on_freeze_expiry(&mut self) {
-        for item in &mut self.state.player.items {
-            item.freeze.tick_timer();
-        }
-        for item in &mut self.state.opponent.items {
-            item.freeze.tick_timer();
+        for tower in [&mut self.state.player, &mut self.state.opponent] {
+            if !tower.has_frozen {
+                continue;
+            }
+            let mut any_frozen = false;
+            for item in &mut tower.items {
+                item.freeze.tick_timer();
+                if item.freeze.is_frozen() {
+                    any_frozen = true;
+                }
+            }
+            tower.has_frozen = any_frozen;
         }
     }
 
@@ -216,17 +242,34 @@ impl CombatEngine {
     pub(super) fn on_burn_tick(&mut self) {
         let clock = self.state.clock;
         for side in [Side::Opponent, Side::Player] {
+            if self.state.tower(side).status_timers.burn_timer.is_none() {
+                continue;
+            }
             let opposing = CombatState::opposing_side(side);
-            let before = self.state.vital_snapshot();
-            let shield = self.state.tower(side).health.shield;
+            let before = self.snapshot_vitals();
+            let shield = if self.config.exact_visuals {
+                self.state.tower(side).health.shield
+            } else {
+                0.0
+            };
             let (tower, enemy) = self.state.tower_and_enemy(side);
-            let tick_res = tower.status_timers.tick_burn(
-                &mut tower.statuses,
-                &mut tower.health,
-                tower.frozen,
-                clock,
-                enemy.active_zeus_stars(),
-            );
+            let tick_res = if enemy.has_zeus {
+                tower.status_timers.tick_burn(
+                    &mut tower.statuses,
+                    &mut tower.health,
+                    tower.frozen,
+                    clock,
+                    enemy.active_zeus_stars(),
+                )
+            } else {
+                tower.status_timers.tick_burn(
+                    &mut tower.statuses,
+                    &mut tower.health,
+                    tower.frozen,
+                    clock,
+                    std::iter::empty(),
+                )
+            };
             if let Some(res) = tick_res {
                 self.draw_hit(side, res.damage.requested, shield);
                 self.credit_status(opposing, DamageChannel::Burn, res.damage.requested);
@@ -235,21 +278,23 @@ impl CombatEngine {
                     .status_sources
                     .burn
                     .decay_to(res.remaining_burn);
-                let after = self.state.vital_snapshot();
-                let cursor = self.prng_cursor();
-                self.recorder.push(
-                    EventPhase::StatusTick,
-                    side,
-                    || EventKind::StatusTick {
-                        target_side: side,
-                        status: "burn".to_owned(),
-                        stacks: Observed::Observed(res.remaining_burn),
-                        amount: Observed::Observed(res.damage.requested),
-                    },
-                    before,
-                    after,
-                    cursor,
-                );
+                if self.recorder.is_enabled() {
+                    let after = self.state.vital_snapshot();
+                    let cursor = self.prng_cursor();
+                    self.recorder.push(
+                        EventPhase::StatusTick,
+                        side,
+                        || EventKind::StatusTick {
+                            target_side: side,
+                            status: "burn".to_owned(),
+                            stacks: Observed::Observed(res.remaining_burn),
+                            amount: Observed::Observed(res.damage.requested),
+                        },
+                        before,
+                        after,
+                        cursor,
+                    );
+                }
             }
         }
     }
@@ -258,7 +303,10 @@ impl CombatEngine {
     pub(super) fn on_poison_tick(&mut self) {
         let clock = self.state.clock;
         for side in [Side::Opponent, Side::Player] {
-            let before = self.state.vital_snapshot();
+            if self.state.tower(side).status_timers.poison_timer.is_none() {
+                continue;
+            }
+            let before = self.snapshot_vitals();
             let tick_res = {
                 let tower = self.state.tower_mut(side);
                 tower.status_timers.tick_poison(
@@ -276,21 +324,23 @@ impl CombatEngine {
                     DamageChannel::Poison,
                     res.damage.requested,
                 );
-                let after = self.state.vital_snapshot();
-                let cursor = self.prng_cursor();
-                self.recorder.push(
-                    EventPhase::StatusTick,
-                    side,
-                    || EventKind::StatusTick {
-                        target_side: side,
-                        status: "poison".to_owned(),
-                        stacks: Observed::Observed(res.remaining_poison),
-                        amount: Observed::Observed(res.damage.requested),
-                    },
-                    before,
-                    after,
-                    cursor,
-                );
+                if self.recorder.is_enabled() {
+                    let after = self.state.vital_snapshot();
+                    let cursor = self.prng_cursor();
+                    self.recorder.push(
+                        EventPhase::StatusTick,
+                        side,
+                        || EventKind::StatusTick {
+                            target_side: side,
+                            status: "poison".to_owned(),
+                            stacks: Observed::Observed(res.remaining_poison),
+                            amount: Observed::Observed(res.damage.requested),
+                        },
+                        before,
+                        after,
+                        cursor,
+                    );
+                }
                 self.signal(
                     EventPhase::StatusTick,
                     CombatState::opposing_side(side),
@@ -302,18 +352,36 @@ impl CombatEngine {
 
     /// Shock status timer of one tower, skipping when frozen.
     fn on_shock_tick(&mut self, side: Side) {
+        if self.state.tower(side).status_timers.shock_timer.is_none() {
+            return;
+        }
         let clock = self.state.clock;
-        let before = self.state.vital_snapshot();
+        let before = if self.recorder.is_enabled() || self.config.exact_visuals {
+            self.state.vital_snapshot()
+        } else {
+            VitalSnapshot::default()
+        };
         let (tower, enemy) = self.state.tower_and_enemy(side);
         let shock_dmg = tower.shock_damage;
-        let tick_res = tower.status_timers.tick_shock(
-            &mut tower.statuses,
-            &mut tower.health,
-            shock_dmg,
-            tower.frozen,
-            clock,
-            enemy.active_zeus_stars(),
-        );
+        let tick_res = if enemy.has_zeus {
+            tower.status_timers.tick_shock(
+                &mut tower.statuses,
+                &mut tower.health,
+                shock_dmg,
+                tower.frozen,
+                clock,
+                enemy.active_zeus_stars(),
+            )
+        } else {
+            tower.status_timers.tick_shock(
+                &mut tower.statuses,
+                &mut tower.health,
+                shock_dmg,
+                tower.frozen,
+                clock,
+                std::iter::empty(),
+            )
+        };
         if let Some(res) = tick_res {
             self.report_shock(EventPhase::StatusTick, side, res, before);
         }

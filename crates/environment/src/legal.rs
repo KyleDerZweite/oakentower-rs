@@ -29,7 +29,9 @@ impl RunState {
             Ok(Checked::Possible) => true,
             Ok(Checked::NeedsTrial) => {
                 let mut trial = self.clone();
-                trial.apply(action, rules, &mut Well512::seeded(0)).is_ok()
+                trial
+                    .apply_unchecked(action, rules, &mut Well512::seeded(0))
+                    .is_ok()
             }
         }
     }

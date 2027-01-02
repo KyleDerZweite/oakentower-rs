@@ -2,14 +2,11 @@
 
 use oakentower_model::SlotKind;
 use oakentower_records::{EventKind, EventPhase, Observed, Side};
-use oakentower_rng::draws;
 
 use super::{CastPayload, CombatEngine, extra_shot_offset, kind_bit, projectile_team};
-use crate::effects::CombatSignal;
+use crate::effects::{CombatSignal, EFFECT_DARK_NECKLACE, EFFECT_DIAMOND_AXE, EFFECT_REPEATS_SOC};
 use crate::mechanics::cooldown::{clamp_base_cooldown, restart_cooldown_timer};
-use crate::mechanics::critical::{
-    crit_roll, crit_vfx_rng_burn, sapphire_crit_multiplier, scale_crit_value,
-};
+use crate::mechanics::critical::{crit_roll, crit_vfx_rng_burn, scale_crit_value};
 use crate::mechanics::damage::{apply_direct_damage, melee_hit_damage};
 use crate::mechanics::flight::drawn_outline;
 use crate::mechanics::projectile::{ActiveProjectile, Point, ProjectileKind, linear_target_x};
@@ -26,7 +23,7 @@ impl CombatEngine {
         let item = &self.state.tower(item_ref.side).items[item_ref.index];
         let acts = item.acts_every_turn;
         // Diamond Axe checks the item it faces after its own cast, all others before.
-        let acts_after_cast = acts && item.slug == "diamond_axe";
+        let acts_after_cast = acts && item.effect_flags & EFFECT_DIAMOND_AXE != 0;
         if acts && !acts_after_cast {
             self.step_every_turn(item_ref);
         }
@@ -86,7 +83,9 @@ impl CombatEngine {
             (fire_now, mc_ev)
         };
 
-        if let Some((source_instance_id, count)) = multicast_event {
+        if let Some((source_instance_id, count)) = multicast_event
+            && self.recorder.is_enabled()
+        {
             let vitals = self.state.vital_snapshot();
             let cursor = self.prng_cursor();
             self.recorder.push(
@@ -124,50 +123,49 @@ impl CombatEngine {
         item.totals.triggers = item.totals.triggers.saturating_add(1);
         item.cast_queue.activating = true;
 
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        let item = &self.state.tower(side).items[index];
-        self.recorder.push(
-            EventPhase::Trigger,
-            side,
-            || EventKind::Trigger {
-                source_instance_id: Observed::Observed(item.instance_id),
-                source_slug: Observed::Observed(item.slug.clone()),
-                multicast_index: Observed::Observed(item.multicast_cast_index),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
-
-        let mut payload = {
+        if self.recorder.is_enabled() {
+            let vitals = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
             let item = &self.state.tower(side).items[index];
-            CastPayload {
-                instance_id: item.instance_id,
-                slug: item.slug.clone(),
-                owner: side,
-                target_side: CombatState::opposing_side(side),
-                slot_kind: item.slot_kind.clone(),
-                tier: item.tier,
-                position: item.position,
-                is_ranged: item.is_ranged,
-                intrinsic_lifesteal: item.intrinsic_lifesteal,
-                projectile_kind: item.projectile_kind,
-                projectile_base_speed: item.projectile_base_speed,
-                projectile_scale: item.projectile_scale,
-                projectile_hit_distance: item.projectile_hit_distance,
-                projectile_half_size: item.projectile_half_size,
-                projectile_bbox: item.projectile_bbox,
-                damage: item.effective_damage(),
-                crit: item.effective_crit(),
-                shield: item.effective_shield(),
-                heal: item.effective_heal(),
-                bleed: item.effective_bleed(),
-                burn: item.effective_burn(),
-                poison: item.effective_poison(),
-                shock: item.effective_shock(),
-                lifesteal: item.lifesteal,
-            }
+            self.recorder.push(
+                EventPhase::Trigger,
+                side,
+                || EventKind::Trigger {
+                    source_instance_id: Observed::Observed(item.instance_id),
+                    source_slug: Observed::Observed(item.slug.to_string()),
+                    multicast_index: Observed::Observed(item.multicast_cast_index),
+                },
+                vitals,
+                vitals,
+                cursor,
+            );
+        }
+
+        let (mut payload, effect_flags) = {
+            let item = &self.state.tower(side).items[index];
+            (
+                CastPayload {
+                    instance_id: item.instance_id,
+                    owner: side,
+                    target_side: CombatState::opposing_side(side),
+                    is_artillery_slot: item.slot_kind == SlotKind::Artillery,
+                    tier: item.tier,
+                    position: item.position,
+                    is_ranged: item.is_ranged,
+                    intrinsic_lifesteal: item.intrinsic_lifesteal,
+                    projectile: item.profile.projectile,
+                    damage: item.effective_damage(),
+                    crit: item.effective_crit(),
+                    shield: item.effective_shield(),
+                    heal: item.effective_heal(),
+                    bleed: item.effective_bleed(),
+                    burn: item.effective_burn(),
+                    poison: item.effective_poison(),
+                    shock: item.effective_shock(),
+                    lifesteal: item.lifesteal,
+                },
+                item.effect_flags,
+            )
         };
 
         // Abilities that respond to a cast run before its hit. An item that strengthens itself
@@ -189,15 +187,21 @@ impl CombatEngine {
             let effect = cast_draws(&self.state, side, index, crit_mult > 1.0);
             self.draw_effect(side, effect);
         }
-        let before = self.state.vital_snapshot();
+        let before = self.snapshot_vitals();
         let outcome =
             crate::effects::apply_on_trigger_effect(&mut self.state, side, index, crit_mult);
-        self.record_vital_change(EventPhase::Trigger, side, &payload.slug, before);
-        self.apply_trigger_outcome(&payload, outcome);
-        if crate::effects::repeats_on_trigger(&payload.slug, payload.tier) {
-            self.run_start_of_combat_effect(EventPhase::Trigger, side, index);
+        if self.recorder.is_enabled() {
+            let slug = self.state.tower(side).items[index].slug.clone();
+            self.record_vital_change(EventPhase::Trigger, side, &slug, before);
         }
-        if payload.slug == "dark_necklace" {
+        self.apply_trigger_outcome(&payload, index, outcome);
+        if effect_flags & EFFECT_REPEATS_SOC != 0 {
+            let slug = &self.state.tower(side).items[index].slug;
+            if crate::effects::repeats_on_trigger(slug, payload.tier) {
+                self.run_start_of_combat_effect(EventPhase::Trigger, side, index);
+            }
+        }
+        if effect_flags & EFFECT_DARK_NECKLACE != 0 {
             let rounds = crate::effects::dark_necklace_rounds(payload.tier);
             self.repeat_start_of_combat(EventPhase::Trigger, side, rounds, true);
         }
@@ -214,18 +218,15 @@ impl CombatEngine {
         // Early target Y-coordinate draw during ranged item activation
         let _yy = draw_projectile_y_target(self.state.rng.cosmetic());
 
-        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
-            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
-        }
-
         if self.config.exact_visuals {
-            self.draw_visual(cast_sound_words(&payload.slug));
+            let words = cast_sound_words(&self.state.tower(payload.owner).items[index].slug);
+            self.draw_visual(words);
         }
 
         // Cast-time crit roll (projectile impact rolls its own independent crit)
         let spawn_crit = crit_roll(self.state.rng.crit(payload.crit), payload.crit);
         if spawn_crit.is_crit {
-            self.respond_to_crit(payload.owner, payload.instance_id);
+            self.respond_to_crit(payload.owner, index, payload.instance_id);
             // The projectile already carries damage gained from this Crit.
             payload.damage = self.state.tower(payload.owner).items[index].effective_damage();
         }
@@ -239,10 +240,19 @@ impl CombatEngine {
         if clock.quirks.has(GameQuirk::SecondShotAimsFurther) {
             target_x += shots_before * extra_shot_offset(team);
         }
-        let kind = payload.projectile_kind.unwrap_or(ProjectileKind::Arrow);
-        let (speed, scale) = kind
-            .fixed_launch(clock)
-            .unwrap_or((payload.projectile_base_speed, payload.projectile_scale));
+        let (kind, base_speed, base_scale, hit_distance, half_size, bbox) = match payload.projectile
+        {
+            Some(p) => (
+                p.kind,
+                p.base_speed,
+                p.scale,
+                p.hit_distance,
+                p.half_size,
+                p.bbox,
+            ),
+            None => (ProjectileKind::Arrow, 0.0, 0.0, 0.0, 0.0, None),
+        };
+        let (speed, scale) = kind.fixed_launch(clock).unwrap_or((base_speed, base_scale));
 
         // The projectile is created before its target height is drawn.
         let mut active = ActiveProjectile::spawn_then_aim(
@@ -265,15 +275,18 @@ impl CombatEngine {
             y: active.target.y,
         };
 
-        active.hit_distance = payload.projectile_hit_distance;
-        active.half_size = payload.projectile_half_size;
-        active.bbox = payload.projectile_bbox;
+        active.hit_distance = hit_distance;
+        active.half_size = half_size;
+        active.bbox = bbox;
         let first_step = self.launch(&mut active);
 
         let projectile_id = self.state.next_projectile_id;
         self.state.next_projectile_id = self.state.next_projectile_id.saturating_add(1);
 
         self.flying_kinds |= kind_bit(active.kind);
+        if active.launch_timer.is_some() {
+            self.pending_launch_timers += 1;
+        }
         self.state.projectiles.push(CombatProjectile {
             id: projectile_id,
             source_instance_id: payload.instance_id,
@@ -294,22 +307,24 @@ impl CombatEngine {
             launch_tick: self.state.tick,
         });
 
-        let vitals = self.state.vital_snapshot();
-        let cursor = self.prng_cursor();
-        self.recorder.push(
-            EventPhase::Trigger,
-            payload.owner,
-            || EventKind::ProjectileSpawn {
-                projectile_id: Observed::Observed(projectile_id),
-                source_instance_id: Observed::Observed(payload.instance_id),
-                target_side: payload.target_side,
-                damage: Observed::Observed(payload.damage),
-                is_crit: Observed::Observed(spawn_crit.is_crit),
-            },
-            vitals,
-            vitals,
-            cursor,
-        );
+        if self.recorder.is_enabled() {
+            let vitals = self.state.vital_snapshot();
+            let cursor = self.prng_cursor();
+            self.recorder.push(
+                EventPhase::Trigger,
+                payload.owner,
+                || EventKind::ProjectileSpawn {
+                    projectile_id: Observed::Observed(projectile_id),
+                    source_instance_id: Observed::Observed(payload.instance_id),
+                    target_side: payload.target_side,
+                    damage: Observed::Observed(payload.damage),
+                    is_crit: Observed::Observed(spawn_crit.is_crit),
+                },
+                vitals,
+                vitals,
+                cursor,
+            );
+        }
 
         // The result screen uses the Crit of the cast, even if the projectile rolls again.
         let cast_damage = self.scale_if(spawn_crit.is_crit, payload.owner, payload.damage);
@@ -325,7 +340,7 @@ impl CombatEngine {
         );
 
         // Artillery slot spawns 2 bonus projectiles reusing `target_y`.
-        if payload.slot_kind == SlotKind::Artillery {
+        if payload.is_artillery_slot {
             for _ in 0..2 {
                 let mut art_active = ActiveProjectile::spawn_artillery_slot(
                     team,
@@ -348,7 +363,7 @@ impl CombatEngine {
         }
 
         if spawn_crit.is_crit {
-            sapphire_crit_multiplier(self.state.tower(payload.owner).active_sapphire_stars())
+            self.state.tower(payload.owner).crit_multiplier()
         } else {
             1.0
         }
@@ -357,23 +372,20 @@ impl CombatEngine {
     /// Resolves the hit of one cast and returns its Crit multiplier.
     fn execute_melee_cast(&mut self, payload: &CastPayload, index: usize) -> f64 {
         if self.config.exact_visuals {
-            self.draw_visual(TARGET_HEIGHT_WORDS + cast_sound_words(&payload.slug));
-        }
-        if self.config.model_extra_activation_rng && !self.config.exact_visuals {
-            let _ = draws::single_word_below(self.state.rng.cosmetic(), 3);
+            let words = cast_sound_words(&self.state.tower(payload.owner).items[index].slug);
+            self.draw_visual(TARGET_HEIGHT_WORDS + words);
         }
 
         let crit = crit_roll(self.state.rng.crit(payload.crit), payload.crit);
         if crit.is_crit {
-            self.respond_to_crit(payload.owner, payload.instance_id);
+            self.respond_to_crit(payload.owner, index, payload.instance_id);
         }
         self.draw_reactions(payload.owner, CombatSignal::Triggered { source_idx: index });
         let mult = if crit.is_crit {
             if self.draws_estimated_visuals() {
                 let _ = crit_vfx_rng_burn(self.state.rng.cosmetic());
             }
-            let stars = self.state.tower(payload.owner).active_sapphire_stars();
-            sapphire_crit_multiplier(stars)
+            self.state.tower(payload.owner).crit_multiplier()
         } else {
             1.0
         };
@@ -403,35 +415,36 @@ impl CombatEngine {
         if total_damage > 0.0 {
             self.count_damage(owner, source, eff_damage);
             self.draw_attack(payload.target_side, total_damage);
-            let before = self.state.vital_snapshot();
+            let before = self.snapshot_vitals();
             let dmg_res = apply_direct_damage(
                 &mut self.state.tower_mut(payload.target_side).health,
                 total_damage,
                 true,
             );
-            self.state.tower_mut(payload.owner).total_damage_dealt += dmg_res.requested;
             self.credit_hit(
                 payload.owner,
                 payload.instance_id,
                 eff_damage,
                 total_damage - eff_damage,
             );
-            let after = self.state.vital_snapshot();
-            let cursor = self.prng_cursor();
-            self.recorder.push(
-                EventPhase::Trigger,
-                payload.owner,
-                || EventKind::DirectDamage {
-                    source_instance_id: Observed::Observed(payload.instance_id),
-                    target_side: payload.target_side,
-                    amount: Observed::Observed(dmg_res.requested),
-                    is_crit: Observed::Observed(crit.is_crit),
-                    shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
-                },
-                before,
-                after,
-                cursor,
-            );
+            if self.recorder.is_enabled() {
+                let after = self.state.vital_snapshot();
+                let cursor = self.prng_cursor();
+                self.recorder.push(
+                    EventPhase::Trigger,
+                    payload.owner,
+                    || EventKind::DirectDamage {
+                        source_instance_id: Observed::Observed(payload.instance_id),
+                        target_side: payload.target_side,
+                        amount: Observed::Observed(dmg_res.requested),
+                        is_crit: Observed::Observed(crit.is_crit),
+                        shield_absorbed: Observed::Observed(dmg_res.shield_absorbed),
+                    },
+                    before,
+                    after,
+                    cursor,
+                );
+            }
         }
 
         self.gain_shield(phase, owner, source, eff_shield);

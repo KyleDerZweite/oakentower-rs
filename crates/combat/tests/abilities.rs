@@ -1947,6 +1947,10 @@ fn a_board_with_another_slot_numbering_is_rejected() {
     assert_eq!(build(seventh), Err(SetupError::InvalidSlot(7)));
     let sixth = |initial: &mut InitialState| initial.player.slots[0].index = 6;
     assert_eq!(build(sixth), Err(SetupError::InvalidSlot(6)));
+    let too_many = |initial: &mut InitialState| {
+        initial.player.items = (0..7).map(|i| item("dread", i % 6, 0, 1.0, &[])).collect();
+    };
+    assert_eq!(build(too_many), Err(SetupError::TooManyItems(7)));
 }
 
 #[test]

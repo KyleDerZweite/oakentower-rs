@@ -114,8 +114,8 @@ fn layouts_can_be_screened_in_any_order() {
     board.slots[2] = SlotKind::Night;
     let (catalog, config) = (catalog(), quick());
     let search = Search::new(&board, &catalog, &config).unwrap();
-    assert_eq!(search.layouts(), 120);
-    let mut screened: Vec<_> = (0..120)
+    assert_eq!(search.layouts(), 26);
+    let mut screened: Vec<_> = (0..26)
         .rev()
         .map(|layout| Candidate {
             layout,
@@ -128,8 +128,8 @@ fn layouts_can_be_screened_in_any_order() {
     // Repeated candidates do not push others out.
     screened.extend(screened.clone());
     assert_eq!(search.finish(&screened).unwrap(), report);
-    let missing = SearchError::UnknownLayout(120);
-    assert_eq!(search.screen(120), Err(missing));
+    let missing = SearchError::UnknownLayout(26);
+    assert_eq!(search.screen(26), Err(missing));
 }
 
 #[test]
@@ -446,6 +446,252 @@ fn the_final_pass_can_be_split_and_stopped() {
         let missing = SearchError::UnknownLayout(search.layouts());
         assert_eq!(search.evaluate(search.layouts()), Err(missing));
     }
+}
+
+#[test]
+fn rival_early_stopping_matches_full_evaluation() {
+    let mut attacker = item(1, "bone_club", 0, 3.0, 20.0);
+    attacker.stats.crit = 40.0;
+    let mut defender = item(2, "bone_club", 1, 3.0, 0.0);
+    defender.stats.shield = 30.0;
+    let mut board = board(vec![
+        attacker,
+        defender,
+        item(3, "time_pendant", 4, 2.5, 0.0),
+    ]);
+    board.slots[3] = SlotKind::Multicast;
+    board.max_hp = Some(220.0);
+    let catalog = catalog();
+    let config = SearchConfig {
+        rival: Some(rival(240.0, 2.5, 45.0)),
+        seeds: 16,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    assert_eq!(search.finish(&screened).unwrap(), full_report);
+    assert_eq!(optimize(&board, &catalog, &config).unwrap(), full_report);
+}
+
+#[test]
+fn passive_crn_racing_matches_full_evaluation() {
+    let mut club = item(1, "bone_club", 0, 3.0, 80.0);
+    club.stats.crit = 35.0;
+    let mut tome = item(2, "hunters_tome", 1, 4.0, 15.0);
+    tome.stats.crit = 25.0;
+    let mut board = board(vec![club, tome, item(3, "time_pendant", 4, 2.0, 0.0)]);
+    board.slots[2] = SlotKind::Multicast;
+    board.slots[5] = SlotKind::Crit;
+    let catalog = catalog();
+    let config = SearchConfig {
+        seeds: 32,
+        approximate_finish: true,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    let raced_report = search.finish(&screened).unwrap();
+    assert_eq!(raced_report.best, full_report.best);
+    assert_eq!(raced_report, full_report);
+}
+
+#[test]
+fn default_finish_matches_full_evaluation_on_rare_crit_counterexample() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut club = item(1, "bone_club", 0, 18.0, 25.0);
+    club.stats.crit = 1.0;
+    let mut board = board(vec![club]);
+    board.slots[0] = SlotKind::Damage;
+    board.slot_stats[0] = Some(1.0);
+    board.slots[1] = SlotKind::Crit;
+    board.slot_stats[1] = Some(8.0);
+    let config = SearchConfig {
+        seeds: 32,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    let screened: Vec<_> = (0..search.layouts())
+        .map(|layout| Candidate {
+            layout,
+            score: search.screen(layout).unwrap(),
+        })
+        .collect();
+    let current = search.evaluate(0).unwrap();
+    let full_others = search
+        .finalists(&screened)
+        .into_iter()
+        .map(|layout| search.evaluate(layout).unwrap());
+    let full_report = search.report(current, full_others);
+    let finish_report = search.finish(&screened).unwrap();
+    assert_eq!(finish_report, full_report);
+    assert_eq!(finish_report.best.items[0].slot, 1);
+    assert!(finish_report.best.score.total > finish_report.current.score.total);
+}
+
+#[test]
+fn successive_halving_on_large_noisy_board_finds_optimal_layout() {
+    let mut strong = item(1, "bone_club", 0, 3.0, 120.0);
+    strong.stats.crit = 35.0;
+    let mut medium = item(2, "bone_club", 1, 3.0, 30.0);
+    medium.stats.crit = 25.0;
+    let mut board = board(vec![
+        strong,
+        medium,
+        item(3, "bone_club", 2, 3.0, 5.0),
+        item(4, "time_pendant", 3, 2.0, 0.0),
+        item(5, "twilights_edge", 4, 3.0, 10.0),
+        item(6, "hunters_tome", 5, 4.0, 10.0),
+    ]);
+    board.slots = [
+        SlotKind::Damage,
+        SlotKind::Crit,
+        SlotKind::Multicast,
+        SlotKind::Shock,
+        SlotKind::Poison,
+        SlotKind::Night,
+    ];
+    let catalog = catalog();
+    let config = SearchConfig {
+        finalists: 8,
+        seeds: 16,
+        ..SearchConfig::default()
+    };
+    let search = Search::new(&board, &catalog, &config).unwrap();
+    assert!(search.layouts() > 256);
+
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+    // The strongest club belongs in the Multicast slot with Time Pendant directly above it.
+    assert_eq!(report.best.items[0].slot, 2);
+    assert_eq!(report.best.items[3].slot, 0);
+
+    // Full evaluation of the returned best layout matches its reported score exactly.
+    let mut best_board = board.clone();
+    for (placed, best_pos) in best_board.items.iter_mut().zip(&report.best.items) {
+        placed.slot = best_pos.slot;
+        placed.rotation = best_pos.rotation;
+    }
+    let verified = evaluate(&best_board, &catalog, &config).unwrap();
+    assert_eq!(verified.score, report.best.score);
+}
+
+#[test]
+fn toxic_day_7_finds_stronger_implicit_poison_slot() {
+    let catalog = catalog();
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 10.0)]);
+    board.day = 7;
+    board.perks = vec!["perk3".to_owned()];
+    board.slots[0] = SlotKind::Poison;
+    board.slot_stats[0] = Some(3.0);
+    board.slots[1] = SlotKind::Poison;
+    board.slot_stats[1] = None;
+    let config = SearchConfig {
+        seeds: 2,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert_eq!(report.best.items[0].slot, 1);
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn sword_techniques_buffs_item_with_granted_sword_class() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut club = PlacedItem::from_catalog(2, "bone_club", 3, 1, &catalog).unwrap();
+    club.granted_types.push("Sword".to_owned());
+    let mut techniques = PlacedItem::from_catalog(1, "sword_techniques", 2, 0, &catalog).unwrap();
+    techniques.rotation = Some(Rotation::Down);
+    let mut board = board(vec![techniques, club]);
+    board.perks = vec!["turner".to_owned()];
+    let config = SearchConfig {
+        rotation_perks: vec!["turner".to_owned()],
+        seeds: 4,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn rainbow_rod_is_not_pruned_as_invalid_target_for_amber() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let rod = PlacedItem::from_catalog(1, "rainbow_rod", 0, 0, &catalog).unwrap();
+    let mut amber = PlacedItem::from_catalog(2, "amber", 2, 1, &catalog).unwrap();
+    amber.rotation = Some(Rotation::Right);
+    let club = PlacedItem::from_catalog(3, "bone_club", 0, 2, &catalog).unwrap();
+    let mut board = board(vec![rod, amber, club]);
+    board.packs = vec!["crystal".to_owned()];
+    board.perks = vec!["turner".to_owned()];
+    let config = SearchConfig {
+        rotation_perks: vec!["turner".to_owned()],
+        seeds: 32,
+        ..SearchConfig::default()
+    };
+    let layouts =
+        oakentower_search::Layouts::new(&board, &catalog, &config.rotation_perks).unwrap();
+    // Some enumerated layout must have Amber facing Rainbow Rod.
+    let has_amber_facing_rod = (0..layouts.len()).any(|idx| {
+        let layout = layouts.placements(idx).unwrap();
+        let rod_slot = layout[0].slot;
+        let amber_slot = layout[1].slot;
+        let amber_rot = layout[1]
+            .rotation
+            .unwrap_or_else(|| oakentower_combat::effects::default_rotation("amber"));
+        oakentower_model::adjacent_slot(u16::from(amber_slot), amber_rot)
+            == Some(u16::from(rod_slot))
+    });
+    assert!(has_amber_facing_rod);
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn negative_weights_keep_corner_placements_for_pan() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut items = vec![
+        PlacedItem::from_catalog(1, "bone_club", 0, 0, &catalog).unwrap(),
+        PlacedItem::from_catalog(2, "bone_club", 0, 1, &catalog).unwrap(),
+        PlacedItem::from_catalog(3, "pan", 0, 2, &catalog).unwrap(),
+        PlacedItem::from_catalog(4, "bone_club", 0, 3, &catalog).unwrap(),
+        PlacedItem::from_catalog(5, "bone_club", 0, 4, &catalog).unwrap(),
+        PlacedItem::from_catalog(6, "bone_club", 0, 5, &catalog).unwrap(),
+    ];
+    for item in &mut items {
+        item.stats.crit = 0.0;
+    }
+    let board = board(items);
+    let config = SearchConfig {
+        burst_weight: -1.0,
+        sustained_weight: -1.0,
+        carry_weight: 0.0,
+        seeds: 1,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(matches!(report.best.items[2].slot, 0 | 1 | 4 | 5));
+    assert!(report.best.score.total > report.current.score.total);
 }
 
 #[test]

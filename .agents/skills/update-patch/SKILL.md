@@ -43,7 +43,7 @@ Run `python3 scripts/sync_collections.py`, `python3 scripts/gallery.py`,
 `python3 scripts/validate.py`, and `cargo test --workspace --locked`, and
 include the updated files in the patch. If snapshot assertions in
 `crates/catalog/src/lib.rs` fail because of an intended catalog change, update
-them in the same patch. `data/fixtures/*.json` is pinned to `GAME_VERSION`:
+them in the same patch. `data/fixtures/combat/*.json` and `data/fixtures/oak/*.json` are pinned to `GAME_VERSION`:
 remove outdated fixtures from the previous patch and replace them with newly
 recorded, verified fixtures for the new version before merging. Investigate
 any fixture or replay failures; never change verified records or recorded fight

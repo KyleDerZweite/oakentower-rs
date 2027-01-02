@@ -1,4 +1,4 @@
-//! Cooldown floors, Time Slot step, and Freeze pause mechanics.
+//! Cooldown floors and Freeze pause mechanics.
 
 use crate::quirks::GameQuirk;
 use crate::timeline::tick::{Clock, Speed};
@@ -8,9 +8,6 @@ pub const BASE_COOLDOWN_FLOOR: f64 = 1.0;
 
 /// Cooldown in seconds of an Astral Hammer that keeps its short cooldown.
 pub const SHORT_COOLDOWN: f64 = 0.5;
-
-/// Lower floor for Time Slot cooldown reduction.
-pub const SLOT_TIME_FLOOR: f64 = 0.1;
 
 /// The game treats cooldowns as equal if they differ by no more than this.
 const COOLDOWN_TOLERANCE: f64 = 0.000_01;
@@ -40,11 +37,6 @@ pub fn clamp_active_cooldown(cd: f64, speed: Speed, keeps_short_cooldown: bool) 
         (Speed::Double, true) => 0.25,
     };
     raise_to_floor(cd, floor)
-}
-
-/// Time Slot per-step cooldown reduction.
-pub fn slot_time_step(cd: f64) -> f64 {
-    (cd - (cd * 0.5).round_ties_even() / 10.0).max(SLOT_TIME_FLOOR)
 }
 
 /// Computes initial `(cooldown_timer, active_cooldown)`.
@@ -124,17 +116,6 @@ impl FreezeState {
             false
         }
     }
-
-    /// Scales remaining Freeze frames on speed toggles.
-    pub fn scale_for_speed_toggle(&mut self, from: Speed, to: Clock) {
-        if let Some(rem) = self.remaining_frames.as_mut() {
-            match (from, to.speed) {
-                (Speed::Normal, Speed::Double) => *rem = to.timer_frames(*rem / 2.0),
-                (Speed::Double, Speed::Normal) => *rem *= 2.0,
-                _ => {}
-            }
-        }
-    }
 }
 
 #[cfg(test)]
@@ -193,14 +174,6 @@ mod tests {
         let (timer, active) = initial_cooldown_setup(4.1, clock(Speed::Double));
         assert_eq!((timer, active), (122.0, 2.05));
         assert_eq!(restart_cooldown_timer(active, clock(Speed::Double)), 122.0);
-    }
-
-    #[test]
-    fn slot_time_step_reduces_and_floors_at_point_one() {
-        // 4.0 - round(2.0)/10 = 3.8
-        assert!((slot_time_step(4.0) - 3.8).abs() < 1e-12);
-        // Very small cooldown floors at 0.1
-        assert_eq!(slot_time_step(0.05), 0.1);
     }
 
     #[test]

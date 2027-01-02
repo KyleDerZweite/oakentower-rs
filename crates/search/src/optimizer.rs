@@ -1,4 +1,4 @@
-//! Two-stage exhaustive placement search.
+//! Exhaustive placement search with screening and final evaluation passes.
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_model::{Rotation, SlotKind};
@@ -6,8 +6,14 @@ use oakentower_records::BoardSnapshot;
 
 use crate::build::{Board, SearchError, Warning, validate, validate_rival, warnings};
 use crate::candidate::{Layout, layouts};
-use crate::evaluation::{Score, score};
+use crate::evaluation::{
+    CRN_MIN_SEEDS, Score, score, score_passive_racing, score_passive_recorded, score_rival_until,
+};
 
+/// Minimum layout count to trigger 3-stage successive halving on noisy boards.
+const HALVING_MIN_LAYOUTS: usize = 256;
+/// Seconds simulated per layout in the quick first pass of successive halving.
+const HALVING_SECONDS: u32 = 15;
 /// Seconds simulated per layout in the first pass.
 const SCREENING_SECONDS: u32 = 20;
 /// Seconds simulated per finalist.
@@ -42,6 +48,12 @@ pub struct SearchConfig {
     pub speed: u8,
     /// Frame rate setting of the game.
     pub fps: u32,
+    /// Allows statistical Common Random Numbers (CRN) early stopping in [`Search::finish`] for
+    /// passive targets with at least 16 seeds.
+    ///
+    /// Off by default so [`Search::finish`] stays exact and matches calling [`Search::evaluate`]
+    /// on every finalist followed by [`Search::report`].
+    pub approximate_finish: bool,
 }
 
 impl Default for SearchConfig {
@@ -56,6 +68,7 @@ impl Default for SearchConfig {
             rival: None,
             speed: 1,
             fps: 60,
+            approximate_finish: false,
         }
     }
 }
@@ -146,15 +159,46 @@ pub fn evaluate(
 
 /// Finds the layout with the highest score.
 ///
-/// Every distinct layout is screened for 20 seconds. The best `finalists` and the current
-/// layout are then simulated for 30 seconds with `seeds` shared seeds. Fights against a rival run
-/// to their end in both passes.
+/// Every distinct layout is screened for 20 seconds (large crit-heavy passive boards with more
+/// than 256 layouts first run a quick 1-seed, 15-second pass to narrow down to the top
+/// `max(4 * finalists, 96)` layouts). The best `finalists` and the current layout are then
+/// simulated for 30 seconds with `seeds` shared seeds. Fights against a rival run to their end in
+/// both passes.
 pub fn optimize(
     board: &Board,
     catalog: &TypedItemCatalog,
     config: &SearchConfig,
 ) -> Result<Report, SearchError> {
     let search = Search::new(board, catalog, config)?;
+    if config.rival.is_none()
+        && search.layouts() > HALVING_MIN_LAYOUTS
+        && search.screening_seeds > 1
+    {
+        let mut stage1 = (0..search.layouts())
+            .map(|layout| {
+                let score = search.screen_quick(layout)?;
+                Ok(Candidate { layout, score })
+            })
+            .collect::<Result<Vec<_>, SearchError>>()?;
+        stage1.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.layout.cmp(&b.layout)));
+        let mid_cut = config
+            .finalists
+            .saturating_mul(4)
+            .max(96)
+            .min(search.layouts());
+        stage1.truncate(mid_cut);
+        let stage2 = stage1
+            .into_iter()
+            .map(|candidate| {
+                let score = search.screen(candidate.layout)?;
+                Ok(Candidate {
+                    layout: candidate.layout,
+                    score,
+                })
+            })
+            .collect::<Result<Vec<_>, SearchError>>()?;
+        return search.finish(&stage2);
+    }
     let screened = (0..search.layouts())
         .map(|layout| {
             let score = search.screen(layout)?;
@@ -185,12 +229,42 @@ pub struct Layouts<'a> {
 impl<'a> Layouts<'a> {
     /// Items turn only if the board has one of the `rotation_perks`, as in
     /// [`SearchConfig::rotation_perks`].
-    pub fn new(board: &'a Board, rotation_perks: &[String]) -> Result<Self, SearchError> {
+    pub fn new(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+    ) -> Result<Self, SearchError> {
+        Self::with_wild_magic(board, catalog, rotation_perks, false)
+    }
+
+    /// Like [`Self::new`], keeping Wild Magic directional when transform pools are active.
+    pub fn with_wild_magic(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+        wild_magic_active: bool,
+    ) -> Result<Self, SearchError> {
+        Self::with_options(board, catalog, rotation_perks, wild_magic_active, true)
+    }
+
+    pub(crate) fn with_options(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+        wild_magic_active: bool,
+        prune_dominated: bool,
+    ) -> Result<Self, SearchError> {
         validate(board)?;
         let can_rotate = board.perks.iter().any(|p| is_listed(rotation_perks, p));
         Ok(Self {
             board,
-            list: layouts(board, can_rotate),
+            list: layouts(
+                board,
+                catalog,
+                can_rotate,
+                wild_magic_active,
+                prune_dominated,
+            ),
         })
     }
 
@@ -246,7 +320,17 @@ impl<'a> Search<'a> {
         config: &'a SearchConfig,
     ) -> Result<Self, SearchError> {
         check(board, config)?;
-        let layouts = Layouts::new(board, &config.rotation_perks)?;
+        let prune_dominated = config.rival.is_some()
+            || (config.burst_weight >= 0.0
+                && config.sustained_weight >= 0.0
+                && config.carry_weight >= 0.0);
+        let layouts = Layouts::with_options(
+            board,
+            catalog,
+            &config.rotation_perks,
+            false,
+            prune_dominated,
+        )?;
         Ok(Self {
             board,
             catalog,
@@ -281,14 +365,100 @@ impl<'a> Search<'a> {
         Ok(score.total)
     }
 
+    /// Scores a layout with a quick 1-seed simulation for successive halving.
+    fn screen_quick(&self, layout: usize) -> Result<f64, SearchError> {
+        let layout = self.layouts.get(layout)?;
+        let score = score(
+            self.board,
+            layout,
+            self.catalog,
+            self.config,
+            HALVING_SECONDS,
+            1,
+        )?;
+        Ok(score.total)
+    }
+
     /// Simulates the best candidates and the current layout in full. Only the best
     /// [`SearchConfig::finalists`] matter, and their order does not.
     ///
     /// This is [`Self::finalists`], [`Self::evaluate`] and [`Self::report`] in one piece.
     pub fn finish(&self, screened: &[Candidate]) -> Result<Report, SearchError> {
+        let finalists = self.finalists(screened);
+        if self.config.rival.is_some() {
+            let current = self.evaluate(0)?;
+            let mut best = current.clone();
+            let mut best_wins = best.score.rival.map_or(0, |r| {
+                (r.win_rate * f64::from(self.config.seeds)).round() as u32
+            });
+            for layout in finalists {
+                let layout_spec = self.layouts.get(layout)?;
+                if let Some(score) = score_rival_until(
+                    self.board,
+                    layout_spec,
+                    self.catalog,
+                    self.config,
+                    self.config.seeds,
+                    best_wins,
+                )? && score.total > best.score.total
+                {
+                    best_wins = score.rival.map_or(0, |r| {
+                        (r.win_rate * f64::from(self.config.seeds)).round() as u32
+                    });
+                    best = Evaluation {
+                        items: placements(self.board, layout_spec),
+                        score,
+                    };
+                }
+            }
+            return Ok(Report {
+                current,
+                best,
+                warnings: warnings(self.board, self.catalog, self.config),
+            });
+        }
+        if self.config.approximate_finish && self.config.seeds >= CRN_MIN_SEEDS {
+            let layout_0 = self.layouts.get(0)?;
+            let (current_score, mut best_per_seed) = score_passive_recorded(
+                self.board,
+                layout_0,
+                self.catalog,
+                self.config,
+                FINAL_SECONDS,
+                self.config.seeds,
+            )?;
+            let current = Evaluation {
+                items: placements(self.board, layout_0),
+                score: current_score,
+            };
+            let mut best = current.clone();
+            for layout in finalists {
+                let layout_spec = self.layouts.get(layout)?;
+                if let Some((score, per_seed)) = score_passive_racing(
+                    self.board,
+                    layout_spec,
+                    self.catalog,
+                    self.config,
+                    FINAL_SECONDS,
+                    self.config.seeds,
+                    &best_per_seed,
+                )? && score.total > best.score.total
+                {
+                    best = Evaluation {
+                        items: placements(self.board, layout_spec),
+                        score,
+                    };
+                    best_per_seed = per_seed;
+                }
+            }
+            return Ok(Report {
+                current,
+                best,
+                warnings: warnings(self.board, self.catalog, self.config),
+            });
+        }
         let current = self.evaluate(0)?;
-        let finalists = self.finalists(screened).into_iter();
-        let others = finalists.map(|layout| self.evaluate(layout));
+        let others = finalists.into_iter().map(|layout| self.evaluate(layout));
         Ok(self.report(current, others.collect::<Result<Vec<_>, _>>()?))
     }
 

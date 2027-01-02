@@ -88,14 +88,88 @@ impl SuddenDeathState {
         }
     }
 
-    /// Updates `countdown_rate` on speed toggles.
-    pub fn on_speed_toggle(&mut self, speed: Speed) {
-        self.countdown_rate = Self::countdown_rate_for(speed);
-    }
-
     /// Whether the next step only counts down and deals no damage.
     pub fn waits(&self) -> bool {
         self.disabled || self.timer > 0.0
+    }
+
+    /// Advances up to `limit` waiting ticks without dealing damage.
+    ///
+    /// Leaves the exact same state as stepping tick by tick while `self.waits()` holds.
+    pub(crate) fn skip_waiting(&mut self, clock: Clock, limit: u32) -> u32 {
+        if self.disabled {
+            return limit;
+        }
+        let mut count = 0;
+        let is_exact = |value: f64, scale: f64| {
+            let scaled = value * scale;
+            value.abs() < 1e9 && scaled.trunc() == scaled
+        };
+        while count < limit && self.waits() {
+            let remaining = limit - count;
+
+            // Phase 1: pre-bar delay.
+            if self.intro_remaining > 0.0 && self.intro_running {
+                let step = self.countdown_rate * 4.0;
+                if is_exact(self.intro_remaining, 2.0)
+                    && is_exact(step, 2.0)
+                    && self.intro_remaining > step
+                {
+                    let k = ((self.intro_remaining / step).ceil() as u32 - 1).min(remaining);
+                    if k > 0 {
+                        self.intro_remaining -= f64::from(k) * step;
+                        count += k;
+                        continue;
+                    }
+                }
+                self.intro_remaining -= step;
+                if self.intro_remaining <= 0.0 {
+                    self.start = true;
+                    self.intro_running = false;
+                } else {
+                    count += 1;
+                    continue;
+                }
+            }
+
+            // Phase 2: bar shrink.
+            if self.start && self.countdown_remaining > COMPARE_EPSILON {
+                let step = self.countdown_rate * clock.tick_scale();
+                let available = self.countdown_remaining - COMPARE_EPSILON;
+                if is_exact(self.countdown_remaining, 4.0)
+                    && is_exact(step, 4.0)
+                    && available > step
+                {
+                    let k = ((available / step).ceil() as u32 - 1).min(remaining);
+                    if k > 0 && self.countdown_remaining - f64::from(k) * step > COMPARE_EPSILON {
+                        self.countdown_remaining -= f64::from(k) * step;
+                        count += k;
+                        continue;
+                    }
+                }
+                self.countdown_remaining -= step;
+                if self.countdown_remaining > COMPARE_EPSILON {
+                    count += 1;
+                    continue;
+                }
+            }
+
+            // Phase 3: damage countdown (`self.timer > 0.0` is guaranteed by `self.waits()`).
+            if self.countdown_remaining <= COMPARE_EPSILON {
+                if is_exact(self.timer, 2.0) {
+                    let k = (self.timer.ceil() as u32).min(remaining);
+                    self.timer -= f64::from(k);
+                    count += k;
+                } else {
+                    self.timer -= 1.0;
+                    count += 1;
+                }
+                continue;
+            }
+
+            return count;
+        }
+        count
     }
 
     /// Advances Sudden Death by one frame.
@@ -263,14 +337,45 @@ mod tests {
     }
 
     #[test]
-    fn speed_toggle_only_updates_countdown_rate() {
-        let c1 = clock(Speed::Normal);
-        let mut sd = SuddenDeathState::started(c1);
-        sd.timer = 40.0;
-        sd.intro_remaining = 500.0;
-        sd.on_speed_toggle(Speed::Double);
-        assert_eq!(sd.countdown_rate, 0.5);
-        assert_eq!(sd.timer, 40.0);
-        assert_eq!(sd.intro_remaining, 500.0);
+    fn skip_waiting_matches_single_steps_across_rates_and_speeds() {
+        for fps in [60u32, 90, 120] {
+            for speed in [Speed::Normal, Speed::Double] {
+                for quirks in [QuirkSet::default(), QuirkSet::NONE] {
+                    let c = Clock {
+                        room_speed: NonZeroU32::new(fps).unwrap(),
+                        speed,
+                        quirks,
+                    };
+                    let mut fast = SuddenDeathState::started(c);
+                    let mut slow = SuddenDeathState::started(c);
+                    let mut e_fast = Health {
+                        hp: 10_000.0,
+                        shield: 0.0,
+                    };
+                    let mut p_fast = e_fast;
+                    let mut e_slow = e_fast;
+                    let mut p_slow = e_fast;
+
+                    for step_size in [1u32, 7, 23, 100, 500, 3000] {
+                        let mut left = step_size;
+                        while left > 0 {
+                            let skipped = fast.skip_waiting(c, left);
+                            for _ in 0..skipped {
+                                assert!(slow.step(c, &mut e_slow, &mut p_slow).is_none());
+                            }
+                            assert_eq!(fast, slow, "fps={fps} speed={speed:?} skipped={skipped}");
+                            left -= skipped;
+                            if left > 0 {
+                                let a = fast.step(c, &mut e_fast, &mut p_fast);
+                                let b = slow.step(c, &mut e_slow, &mut p_slow);
+                                assert_eq!(a, b);
+                                assert_eq!(fast, slow);
+                                left -= 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

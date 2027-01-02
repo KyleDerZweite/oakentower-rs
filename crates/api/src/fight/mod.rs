@@ -393,7 +393,7 @@ impl Fight {
         Ok(engine)
     }
 
-    fn check(&self, setup: &FightSetup) -> Result<QuirkSet, ApiError> {
+    fn check(&self, setup: &FightSetup) -> Result<(QuirkSet, RunPools), ApiError> {
         check_day(setup.day)?;
         in_range("speed", setup.speed, 1, 2)?;
         check_fps(setup.fps)?;
@@ -402,14 +402,14 @@ impl Fight {
             self.towers.check("opponent", tower)?;
         }
         check_packs(&self.packs, &setup.packs)?;
-        self.run_pools(setup)?;
+        let pools = self.run_pools(setup)?;
         let mut quirks = QuirkSet::default();
         for id in &setup.disabled_quirks {
             let quirk = GameQuirk::from_slug(id);
             let quirk = quirk.ok_or_else(|| unknown(ErrorCode::UnknownQuirk, "quirk", id))?;
             quirks = quirks.without(quirk);
         }
-        Ok(quirks)
+        Ok((quirks, pools))
     }
 
     fn run_pools(&self, setup: &FightSetup) -> Result<RunPools, ApiError> {
@@ -423,13 +423,17 @@ impl Fight {
     }
 
     /// `None` if no tower has Wild Magic or the packs are missing.
-    fn transform_pools(&self, setup: &FightSetup) -> Result<Option<Arc<TransformPools>>, ApiError> {
+    fn transform_pools(
+        &self,
+        setup: &FightSetup,
+        run_pools: &RunPools,
+    ) -> Result<Option<Arc<TransformPools>>, ApiError> {
         let towers = [Some(&setup.player), setup.opponent.tower()];
         let mut items = towers.into_iter().flatten().flat_map(Tower::items);
         if setup.packs.is_empty() || !items.any(|(_, item)| item.item == "wild_magic") {
             return Ok(None);
         }
-        let pools = TransformPools::new(&self.run_pools(setup)?, &self.towers.items)
+        let pools = TransformPools::new(run_pools, &self.towers.items)
             .map_err(|err| ApiError::new(ErrorCode::InvalidInput, err.to_string()))?;
         Ok(Some(Arc::new(pools)))
     }
@@ -444,7 +448,7 @@ impl Fight {
         setup: &FightSetup,
         record_events: bool,
     ) -> Result<Prepared, ApiError> {
-        let quirks = self.check(setup)?;
+        let (quirks, run_pools) = self.check(setup)?;
         let (kind, opponent) = match setup.opponent.tower() {
             Some(tower) => ("pvp", self.board(tower, FightSide::Opponent)?),
             // The Oak starts at 0 HP without items.
@@ -452,7 +456,7 @@ impl Fight {
         };
         let packs = (!setup.packs.is_empty()).then(|| setup.packs.clone());
         Ok(Prepared {
-            transform_pools: self.transform_pools(setup)?,
+            transform_pools: self.transform_pools(setup, &run_pools)?,
             initial: InitialState {
                 room_speed: setup.fps,
                 speedup: setup.speed,

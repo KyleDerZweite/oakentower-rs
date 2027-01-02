@@ -108,7 +108,7 @@ fn unique_bows(state: &CombatState, owner: Side) -> u32 {
         .items
         .iter()
         .filter(|it| it.active && it.has_bow_tag)
-        .map(|it| it.slug.as_str())
+        .map(|it| &*it.slug)
         .collect();
     slugs.sort_unstable();
     slugs.dedup();
@@ -134,7 +134,7 @@ pub fn apply_start_of_combat_effect(
     let clock = state.clock;
     let in_combat = state.in_combat;
 
-    match slug.as_str() {
+    match &*slug {
         "a_thousand_cuts" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             it.base_damage += 10.0;
@@ -165,7 +165,7 @@ pub fn apply_start_of_combat_effect(
         "astralis" | "moonveil" => {
             let casts = by_star(star, [1, 2, 4, 4]);
             let targets = |it: &CombatItem| {
-                if slug == "astralis" {
+                if &*slug == "astralis" {
                     it.has_tag("Sword")
                 } else {
                     it.in_pack("Moon")
@@ -249,7 +249,7 @@ pub fn apply_start_of_combat_effect(
                 .iter()
                 .enumerate()
                 .filter(|(_, it)| {
-                    it.active && it.in_pack("Dark") && (star >= 3 || it.slug != "dark_necklace")
+                    it.active && it.in_pack("Dark") && (star >= 3 || &*it.slug != "dark_necklace")
                 })
                 .map(|(i, _)| i)
                 .collect();
@@ -359,7 +359,10 @@ pub fn apply_start_of_combat_effect(
         "midas_goblet" => {
             let it = &mut state.tower_mut(owner).items[source_idx];
             // Nothing without a known price.
-            it.base_damage += it.buy_price.map_or(0.0, |price| (price / 2.0).ceil());
+            it.base_damage += it
+                .profile
+                .buy_price
+                .map_or(0.0, |price| (price / 2.0).ceil());
         }
         "molten_bow" => state.tower_mut(owner).items[source_idx].base_burn += 2.0,
         "molten_core" => {
@@ -407,7 +410,7 @@ pub fn apply_start_of_combat_effect(
         "rainbow_rod" => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
         "refined_bow" => {
             let others = count_items(state, owner, |it| {
-                it.in_pack("Elven") && it.slug != "refined_bow"
+                it.in_pack("Elven") && &*it.slug != "refined_bow"
             });
             let it = &mut state.tower_mut(owner).items[source_idx];
             if star >= 3 {

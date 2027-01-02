@@ -132,7 +132,7 @@ pub(crate) fn cast_sound_words(slug: &str) -> u32 {
 
 /// Texts with which an item answers a signal.
 fn reaction_texts(tower: &TowerCombatState, it: &CombatItem, signal: CombatSignal) -> u32 {
-    match (it.slug.as_str(), signal) {
+    match (&*it.slug, signal) {
         // At 4 stars every item of the tower shows the text.
         ("frostbound", CombatSignal::Crit) if it.tier >= 3 => count(tower, |_| true),
         ("frostbound", CombatSignal::Crit)
@@ -147,7 +147,7 @@ fn reaction_texts(tower: &TowerCombatState, it: &CombatItem, signal: CombatSigna
         }
         ("razorleaf", CombatSignal::Triggered { source_idx })
             if tower.items[source_idx].in_pack("Elven")
-                && tower.items[source_idx].slug != "razorleaf" =>
+                && &*tower.items[source_idx].slug != "razorleaf" =>
         {
             1
         }
@@ -176,15 +176,15 @@ pub(crate) fn reaction_draws(tower: &TowerCombatState, signal: CombatSignal) -> 
     let texts = active().map(|it| reaction_texts(tower, it, signal)).sum();
     let flashes = count(tower, |it| {
         matches!(
-            (it.slug.as_str(), signal),
+            (&*it.slug, signal),
             ("frostbound", CombatSignal::Crit) | ("hand_of_blood", CombatSignal::Lifestole { .. })
         )
     });
     let numbers = match signal {
         // Any number of Red Roses heals once more.
         CombatSignal::Lifestole { .. } => {
-            count(tower, |it| it.slug == "crimson_amulet" && it.tier >= 3)
-                + count(tower, |it| it.slug == "red_rose").min(1)
+            count(tower, |it| &*it.slug == "crimson_amulet" && it.tier >= 3)
+                + count(tower, |it| &*it.slug == "red_rose").min(1)
         }
         _ => 0,
     };
@@ -194,7 +194,7 @@ pub(crate) fn reaction_draws(tower: &TowerCombatState, signal: CombatSignal) -> 
 /// Draws with which the items of a tower answer a Crit of its enemy. Frostbound flashes, but
 /// gains nothing.
 pub(crate) fn enemy_crit_words(tower: &TowerCombatState) -> u32 {
-    count(tower, |it| it.slug == "frostbound") * FLASH_WORDS
+    count(tower, |it| &*it.slug == "frostbound") * FLASH_WORDS
 }
 
 /// What an effect shows.
@@ -331,7 +331,7 @@ fn picks_picture(slug: &str) -> bool {
 
 /// Texts for one gain of gold. Every Cutlass answers it.
 fn gold_texts(tower: &TowerCombatState) -> u32 {
-    1 + count(tower, |it| it.slug == "cutlass" && it.tier >= 2)
+    1 + count(tower, |it| &*it.slug == "cutlass" && it.tier >= 2)
 }
 
 /// What an item shows on each of its casts, after the hit. `crits` is `true` for a critical cast.
@@ -355,14 +355,14 @@ pub(crate) fn cast_draws(
     let others =
         |pack: &'static str| count(tower, |other| other.in_pack(pack) && other.slug != it.slug);
     let tagged = |tag: &'static str| count(tower, |it| it.has_tag(tag));
-    let dreads = || count(tower, |it| it.slug == "dread");
+    let dreads = || count(tower, |it| &*it.slug == "dread");
     let everyone = count(tower, |_| true);
     let faces = |accepts: fn(&CombatItem) -> bool| {
         let faced = find_facing_item(state, owner, index).map(|idx| &tower.items[idx]);
         u32::from(faced.is_some_and(accepts))
     };
     let adjacent = || find_adjacent_items(state, owner, it.slot_index).len() as u32;
-    let effect = match (it.slug.as_str(), star) {
+    let effect = match (&*it.slug, star) {
         // On other items.
         ("blood_pact", _) => flashing(in_pack("Vampire"), 1),
         ("chopper", 3..) => flashing(tagged("Axe"), 2),
@@ -480,7 +480,7 @@ pub(crate) fn start_of_combat_draws(tower: &TowerCombatState, index: usize) -> E
     let counted = |items: u32| EffectDraws::new(1, items, 0);
     let in_pack = |pack: &'static str| count(tower, |it| it.in_pack(pack));
     let tagged = |tag: &'static str| count(tower, |it| it.has_tag(tag));
-    match (it.slug.as_str(), it.tier) {
+    match (&*it.slug, it.tier) {
         ("black_rose", _) => each(tagged("Sword"), 2).and(1),
         ("chopper", 0..=1) => each(tagged("Axe"), 1),
         ("chopper", 2) => each(tagged("Axe"), 2),

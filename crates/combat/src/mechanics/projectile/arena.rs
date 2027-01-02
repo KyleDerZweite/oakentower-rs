@@ -155,10 +155,10 @@ pub fn direction_degrees_f32(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
 /// Movement per tick for a given `direction_deg` and `speed` (screen-space, Y down).
 #[inline]
 pub fn velocity_step(direction_deg: f64, speed: f64) -> Point {
-    let rad = direction_deg.to_radians();
+    let (sin, cos) = direction_deg.to_radians().sin_cos();
     Point {
-        x: rad.cos() * speed,
-        y: -rad.sin() * speed,
+        x: cos * speed,
+        y: -sin * speed,
     }
 }
 

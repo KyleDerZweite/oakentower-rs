@@ -5,13 +5,14 @@ use std::process::ExitCode;
 
 use clap::Args;
 use oakentower_catalog::TypedItemCatalog;
+use oakentower_combat::replay::load_otfr_file;
 use oakentower_combat::{
     CombatReplaySimulator, Estimate, GameQuirk, QuirkSet, SimConfig, observation_to_fight_record,
     particle_carry, simulate_seeds, verify_otfr_file_with_catalog,
 };
 use oakentower_records::{
     FightObservation, FightRecord, Observed, OutcomeWinner, ReplaySimulator, ReplaySummary,
-    diff_outcome, read_from_path, validate_fight, verify_replay,
+    diff_outcome, validate_fight, verify_replay,
 };
 
 use crate::catalog;
@@ -103,7 +104,7 @@ pub fn run_replay(args: &ReplayArgs, data_dir: Option<&Path>) -> ExitCode {
         let mut fixture = match load_fight(path, is_json, &catalog) {
             Ok(fixture) => fixture,
             Err(err) => {
-                eprintln!("error: {}: {err}", path.display());
+                eprintln!("error: {err}");
                 return ExitCode::FAILURE;
             }
         };
@@ -207,30 +208,27 @@ fn load_fight(
     is_json: bool,
     catalog: &TypedItemCatalog,
 ) -> Result<FightRecord, String> {
-    let record = if is_json {
-        let observation = FightObservation::from_path(path)?;
-        let mut fight = observation_to_fight_record(&observation, Some(catalog))?;
-        let room_speed = f64::from(fight.initial.room_speed);
-        let final_tick = observation
-            .duration_sec
-            .map(|s| (s * room_speed).round() as u32);
-        fight.outcome.final_tick = Observed::from_option(final_tick);
-        fight
-    } else {
-        read_from_path(path).map_err(|err| {
-            let mut message = format!("decode failed: {err}");
-            if let Some(hint) = err.recovery_hint() {
-                message.push_str(". hint: ");
-                message.push_str(hint);
-            }
-            message
-        })?
-    };
-    validate_fight(&record).map_err(|issues| {
+    if !is_json {
+        return load_otfr_file(path);
+    }
+    let observation =
+        FightObservation::from_path(path).map_err(|err| format!("{}: {err}", path.display()))?;
+    let mut fight = observation_to_fight_record(&observation, Some(catalog))
+        .map_err(|err| format!("{}: {err}", path.display()))?;
+    let room_speed = f64::from(fight.initial.room_speed);
+    let final_tick = observation
+        .duration_sec
+        .map(|s| (s * room_speed).round() as u32);
+    fight.outcome.final_tick = Observed::from_option(final_tick);
+    validate_fight(&fight).map_err(|issues| {
         let issues: Vec<String> = issues.iter().map(ToString::to_string).collect();
-        format!("validation failed: {}", issues.join("; "))
+        format!(
+            "{}: validation failed: {}",
+            path.display(),
+            issues.join("; ")
+        )
     })?;
-    Ok(record)
+    Ok(fight)
 }
 
 /// Fills in a missing `particle_carry` and says so. Fails if `fight` has no random state to repeat.

@@ -163,14 +163,14 @@ pub(super) fn transform_faced_item(state: &mut CombatState, owner: Side, source_
         owner,
         team,
         &snapshot,
-        old.slot_stat,
+        old.profile.slot_stat,
         &tower.slots,
         state.day,
         clock,
         Some(&def),
         creation_order,
     );
-    item.created_tick = Some(state.tick);
+    Arc::make_mut(&mut item.profile).created_tick = Some(state.tick);
     if clock.speed == Speed::Double && clock.quirks.has(GameQuirk::WildMagicHalvesCooldownTwice) {
         let timer = item.cooldown_timer.unwrap_or(0.0);
         let (timer, _) = halve_cooldown(timer, item.active_cooldown, clock);
@@ -180,9 +180,12 @@ pub(super) fn transform_faced_item(state: &mut CombatState, owner: Side, source_
     }
 
     let tower = state.tower_mut(owner);
-    tower.damage_ledger.rename(item.instance_id, &item.slug);
+    tower
+        .damage_ledger
+        .rename(item.instance_id, Arc::clone(&item.slug));
     tower.items[target_idx] = item;
     share_types_with_turnbound_rings(&mut tower.items);
+    tower.refresh_item_caches();
     state.order_changed = true;
 }
 

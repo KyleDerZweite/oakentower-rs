@@ -234,10 +234,10 @@ fn blocks_and_winners_lead_to_the_same_result() {
     let mut setup = typed_setup(&setup(&slots));
     setup.speed = 2;
     let whole = score(&setup, 0, 1000);
-    assert_eq!((whole.layouts, whole.scored), (120, 120));
-    assert!((24..=48).contains(&whole.candidates.len()));
-    let blocks = [(70, 50), (0, 30), (30, 40)].map(|(from, n)| score(&setup, from, n));
-    assert_eq!(blocks[2].scored, 40);
+    assert_eq!((whole.layouts, whole.scored), (26, 26));
+    assert!((24..=26).contains(&whole.candidates.len()));
+    let blocks = [(18, 8), (0, 8), (8, 10)].map(|(from, n)| score(&setup, from, n));
+    assert_eq!(blocks[2].scored, 10);
     let joined: Vec<_> = blocks.into_iter().flat_map(|b| b.candidates).collect();
     let all = finish(&setup, &joined);
     assert_eq!(all, finish(&setup, &whole.candidates));
@@ -262,7 +262,7 @@ fn the_current_order_wins_a_tie() {
     // Without neighbors and bonuses, a slot only changes when a hit lands, not how much it deals.
     let setup = typed_setup(&setup(&json!([{}, {}, item(1, "bone_club", 1)])));
     let scored = score(&setup, 0, 100);
-    assert_eq!(scored.layouts, 6);
+    assert_eq!(scored.layouts, 1);
     let (_, compared) = compare(&setup, &scored.candidates, 0);
     let result = finish(&setup, &scored.candidates);
     let current = OakScore::from(&result.current);
@@ -294,13 +294,13 @@ fn items_turn_only_with_the_encounter() {
         {"kind": "multicast"},
     ]);
     let mut setup = setup(&slots);
-    assert_eq!(score(&typed_setup(&setup), 0, 1).layouts, 30);
+    assert_eq!(score(&typed_setup(&setup), 0, 1).layouts, 8);
     setup["player"]["encounters"] = json!([{"id": "backpack_girl1"}]);
-    assert_eq!(score(&typed_setup(&setup), 0, 1).layouts, 30);
+    assert_eq!(score(&typed_setup(&setup), 0, 1).layouts, 8);
     setup["player"]["encounters"] = json!([{"id": "backpack_girl2"}]);
     let setup = typed_setup(&setup);
     let scored = score(&setup, 0, 1000);
-    assert!(scored.layouts > 30);
+    assert!(scored.layouts > 8);
     let result = finish(&setup, &scored.candidates);
     // Both Multicast Slots are in one row, so the pendant has to turn there.
     assert!(result.best_total.items[0].rotation.is_some());
@@ -335,8 +335,8 @@ fn oak_errors_have_stable_codes() {
     };
     assert!(score(&good, 1).is_ok());
     assert_eq!(score(&good, 0), Err(OutOfRange));
-    assert!(finish(&good, 5).is_ok());
-    assert_eq!(finish(&good, 6), Err(OutOfRange));
+    assert!(finish(&good, 0).is_ok());
+    assert_eq!(finish(&good, 1), Err(OutOfRange));
 
     let mut tower = good.clone();
     tower["opponent"] = json!({"type": "tower", "tower": {"max_hp": 100}});

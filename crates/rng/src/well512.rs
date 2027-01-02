@@ -78,8 +78,9 @@ impl Well512 {
 }
 
 impl Random for Well512 {
+    #[inline]
     fn next_u32(&mut self) -> u32 {
-        let i = self.cursor;
+        let i = self.cursor & 15;
         let x = self.words[i];
         let y = self.words[(i + 13) & 15];
         let z = self.words[(i + 9) & 15];

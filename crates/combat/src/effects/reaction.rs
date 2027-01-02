@@ -77,16 +77,51 @@ const NOTHING: Reaction = Reaction {
     bleed: 0.0,
 };
 
+const SIGNAL_TRIGGERED: u8 = 1 << 0;
+const SIGNAL_CRIT: u8 = 1 << 1;
+const SIGNAL_HEALED: u8 = 1 << 2;
+const SIGNAL_SHIELD_GAINED: u8 = 1 << 3;
+const SIGNAL_DEBUFF_APPLIED: u8 = 1 << 4;
+const SIGNAL_LIFESTOLEN: u8 = 1 << 5;
+const SIGNAL_SHOCK_TRIGGERED: u8 = 1 << 6;
+const SIGNAL_POISON_TRIGGERED: u8 = 1 << 7;
+
+#[inline]
+pub(crate) const fn signal_bit(signal: CombatSignal) -> u8 {
+    match signal {
+        CombatSignal::Triggered { .. } => SIGNAL_TRIGGERED,
+        CombatSignal::Crit => SIGNAL_CRIT,
+        CombatSignal::Healed { .. } => SIGNAL_HEALED,
+        CombatSignal::ShieldGained => SIGNAL_SHIELD_GAINED,
+        CombatSignal::DebuffApplied { .. } => SIGNAL_DEBUFF_APPLIED,
+        CombatSignal::Lifestole { .. } => SIGNAL_LIFESTOLEN,
+        CombatSignal::ShockTriggered => SIGNAL_SHOCK_TRIGGERED,
+        CombatSignal::PoisonTriggered => SIGNAL_POISON_TRIGGERED,
+    }
+}
+
+/// Signal mask for one item slug across all star levels.
+pub(crate) fn item_reaction_mask(slug: &str) -> u8 {
+    match slug {
+        "a_thousand_cuts" | "ace_of_spades" | "coldshot" | "fairytale" | "glacier"
+        | "razorleaf" | "wasps" => SIGNAL_TRIGGERED,
+        "frostbound" | "winters_embrace" => SIGNAL_CRIT,
+        "healers_oath" | "redemption" => SIGNAL_HEALED,
+        "warrior_shield" => SIGNAL_SHIELD_GAINED,
+        "fiery_war_axe" | "shardfang" | "void_stinger" | "voidspike" => SIGNAL_DEBUFF_APPLIED,
+        "crimson_amulet" | "hand_of_blood" => SIGNAL_LIFESTOLEN,
+        "skybolt" => SIGNAL_SHOCK_TRIGGERED,
+        "venomstrike" => SIGNAL_POISON_TRIGGERED,
+        _ => 0,
+    }
+}
+
 /// Slugs that respond to a [`CombatSignal`] at star level `star`.
 pub(super) fn has_reaction(slug: &str, star: u8) -> bool {
     match slug {
-        "ace_of_spades" | "coldshot" | "crimson_amulet" | "fairytale" | "fiery_war_axe"
-        | "frostbound" | "glacier" | "hand_of_blood" | "healers_oath" | "razorleaf"
-        | "redemption" | "shardfang" | "skybolt" | "void_stinger" | "voidspike"
-        | "warrior_shield" | "wasps" | "winters_embrace" => true,
         "a_thousand_cuts" => star < 3,
         "venomstrike" => star >= 2,
-        _ => false,
+        _ => item_reaction_mask(slug) != 0,
     }
 }
 
@@ -97,10 +132,13 @@ fn reaction(
     signal: CombatSignal,
 ) -> Option<Reaction> {
     let it = &state.tower(owner).items[idx];
-    if !it.active || !has_reaction(&it.slug, it.tier) {
+    if !it.active || it.reaction_mask & signal_bit(signal) == 0 {
         return None;
     }
     let star = it.tier;
+    if (&*it.slug == "a_thousand_cuts" && star >= 3) || (&*it.slug == "venomstrike" && star < 2) {
+        return None;
+    }
     let quirks = state.clock.quirks;
     let stars = |values: [f64; 4]| by_star(star, values);
     let casts = |values: [u32; 4]| Reaction {
@@ -115,7 +153,7 @@ fn reaction(
     };
     match signal {
         CombatSignal::Triggered { source_idx } => triggered(state, owner, idx, source_idx),
-        CombatSignal::Crit => Some(match it.slug.as_str() {
+        CombatSignal::Crit => Some(match &*it.slug {
             "frostbound" => Reaction {
                 to_all: star >= 3,
                 ..gains(StatGain {
@@ -131,7 +169,7 @@ fn reaction(
             }),
             _ => return None,
         }),
-        CombatSignal::Healed { source } => Some(match it.slug.as_str() {
+        CombatSignal::Healed { source } => Some(match &*it.slug {
             "healers_oath" if !from_copy(source) => Reaction {
                 gain: StatGain {
                     heal: stars([0.0, 0.0, 2.0, 3.0]),
@@ -150,7 +188,7 @@ fn reaction(
             },
             _ => return None,
         }),
-        CombatSignal::ShieldGained => (it.slug == "warrior_shield").then(|| Reaction {
+        CombatSignal::ShieldGained => (&*it.slug == "warrior_shield").then(|| Reaction {
             orb_damage: stars([50.0, 100.0, 200.0, 400.0]),
             shield: stars([0.0, 0.0, 50.0, 200.0]),
             ..NOTHING
@@ -159,7 +197,7 @@ fn reaction(
             kind,
             stacks,
             source,
-        } => Some(match it.slug.as_str() {
+        } => Some(match &*it.slug {
             "fiery_war_axe" if kind == StatusKind::Burn => gains(StatGain {
                 damage: stacks * stars([1.0, 2.0, 1.0, 2.0]),
                 bonus_damage: if star >= 3 && quirks.has(GameQuirk::FieryWarAxeGainsBonusDamage) {
@@ -187,7 +225,7 @@ fn reaction(
             }),
             _ => return None,
         }),
-        CombatSignal::Lifestole { source } => Some(match it.slug.as_str() {
+        CombatSignal::Lifestole { source } => Some(match &*it.slug {
             "crimson_amulet" if !from_copy(source) => Reaction {
                 gain: StatGain {
                     max_hp: stars([0.0, 0.0, 0.0, 100.0]),
@@ -202,8 +240,8 @@ fn reaction(
             }),
             _ => return None,
         }),
-        CombatSignal::ShockTriggered => (it.slug == "skybolt").then(|| casts([1, 2, 3, 6])),
-        CombatSignal::PoisonTriggered => (it.slug == "venomstrike").then(|| {
+        CombatSignal::ShockTriggered => (&*it.slug == "skybolt").then(|| casts([1, 2, 3, 6])),
+        CombatSignal::PoisonTriggered => (&*it.slug == "venomstrike").then(|| {
             gains(StatGain {
                 poison: stars([0.0, 0.0, 1.0, 3.0]),
                 ..PERMANENT
@@ -227,7 +265,7 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
         damage: by_star(star, values),
         ..gain
     };
-    Some(match it.slug.as_str() {
+    Some(match &*it.slug {
         "a_thousand_cuts" if other && source.has_tag("Sword") => casts([1, 2, 4, 0]),
         "ace_of_spades" if other && source.has_tag("Card") => Reaction {
             gain: damage([0.0, 0.0, 0.0, 1.0], PERMANENT),
@@ -265,14 +303,39 @@ fn triggered(state: &CombatState, owner: Side, idx: usize, source_idx: usize) ->
     })
 }
 
+/// Stack-allocated reaction outcomes for one tower (at most 6 items).
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct ReactionOutcomes {
+    items: [ReactionOutcome; 6],
+    len: usize,
+}
+
+impl ReactionOutcomes {
+    #[inline]
+    pub(crate) fn as_slice(&self) -> &[ReactionOutcome] {
+        &self.items[..self.len]
+    }
+}
+
 /// Lets every item of `owner` respond to `signal`. Reactions do not raise further signals here.
 pub fn apply_reactions(
     state: &mut CombatState,
     owner: Side,
     signal: CombatSignal,
 ) -> Vec<ReactionOutcome> {
-    let mut outcomes = Vec::new();
-    if !state.in_combat {
+    apply_reactions_inline(state, owner, signal)
+        .as_slice()
+        .to_vec()
+}
+
+/// Stack-allocated version of [`apply_reactions`] for the combat hot loop.
+pub(crate) fn apply_reactions_inline(
+    state: &mut CombatState,
+    owner: Side,
+    signal: CombatSignal,
+) -> ReactionOutcomes {
+    let mut outcomes = ReactionOutcomes::default();
+    if !state.in_combat || state.tower(owner).reaction_mask & signal_bit(signal) == 0 {
         return outcomes;
     }
     let clock: Clock = state.clock;
@@ -299,13 +362,16 @@ pub fn apply_reactions(
         if reaction.casts > 0 {
             queue_item_trigger(state, owner, idx, reaction.casts);
         }
-        if reaction.orb_damage > 0.0 || reaction.shield > 0.0 || reaction.bleed > 0.0 {
-            outcomes.push(ReactionOutcome {
+        if (reaction.orb_damage > 0.0 || reaction.shield > 0.0 || reaction.bleed > 0.0)
+            && outcomes.len < outcomes.items.len()
+        {
+            outcomes.items[outcomes.len] = ReactionOutcome {
                 source_instance_id,
                 orb_damage: reaction.orb_damage,
                 shield: reaction.shield,
                 bleed: reaction.bleed,
-            });
+            };
+            outcomes.len += 1;
         }
     }
     outcomes

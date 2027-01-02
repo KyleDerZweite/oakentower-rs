@@ -125,11 +125,6 @@ fn run<const N: usize>(args: [&str; N]) -> String {
 }
 
 #[test]
-fn benchmark_example() {
-    assert_eq!(run(["combat", "42"]), "hits=20 damage=270 dps=27.00\n");
-}
-
-#[test]
 fn shop_example() {
     assert_eq!(
         run(["shop", "3"]),

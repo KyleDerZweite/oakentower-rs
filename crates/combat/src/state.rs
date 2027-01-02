@@ -1,4 +1,4 @@
-//! Runtime combat state structures for the `v0.6.5.6` frame loop.
+//! Runtime combat state structures for the frame loop.
 
 pub mod fight;
 pub mod item;
@@ -7,6 +7,6 @@ pub mod random;
 pub mod tower;
 
 pub use fight::CombatState;
-pub use item::CombatItem;
+pub use item::{CombatItem, CombatItemProfile, ProjectileProfile};
 pub use projectile::CombatProjectile;
 pub use tower::TowerCombatState;

@@ -42,8 +42,6 @@ enum Command {
     Fight(Box<cmd_fight::FightArgs>),
     /// Call any JSON endpoint of oakentower-api
     Api(cmd_api::ApiArgs),
-    /// Run a ten-second synthetic fight
-    Combat(CombatArgs),
     /// Print the shop odds of a level
     Shop(ShopArgs),
     /// Simulate a recorded fight and compare the results
@@ -54,12 +52,6 @@ enum Command {
     Bundle(cmd_export::BundleArgs),
     /// Write the fixed numbers and rules as one JSON file
     Rules(cmd_export::RulesArgs),
-}
-
-#[derive(Debug, Args)]
-struct CombatArgs {
-    /// Seed of the random numbers
-    seed: u64,
 }
 
 #[derive(Debug, Args)]
@@ -82,21 +74,6 @@ fn print_subcommand_help(path: &[&str]) {
     println!();
 }
 
-/// A ten-second synthetic scenario for replay checks.
-fn benchmark(seed: u64) -> oakentower_combat::Report {
-    let attack = oakentower_combat::Attack {
-        damage: 10,
-        cooldown_ms: 500.try_into().unwrap(),
-        crit_percent: 25,
-    };
-    oakentower_combat::simulate(
-        attack,
-        10_000.try_into().unwrap(),
-        &mut oakentower_rng::Seeded(seed),
-    )
-    .unwrap()
-}
-
 fn main() -> ExitCode {
     let cli = Cli::parse();
     if cli.list_quirks {
@@ -117,11 +94,6 @@ fn main() -> ExitCode {
         Some(Command::Api(args)) => {
             cmd_api::run_api(args, data_dir, || print_subcommand_help(&["api"]))
         }
-        Some(Command::Combat(args)) => {
-            let r = benchmark(args.seed);
-            println!("hits={} damage={} dps={:.2}", r.hits, r.damage, r.dps);
-            ExitCode::SUCCESS
-        }
         Some(Command::Shop(args)) => {
             let [c, r, e, l] = oakentower_shop::shop_odds(args.level);
             println!("common={c}% rare={r}% epic={e}% legendary={l}%");
@@ -135,17 +107,5 @@ fn main() -> ExitCode {
             eprintln!("error: missing command, see --help");
             ExitCode::from(2)
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn repeatable_benchmark() {
-        assert_eq!(benchmark(42), benchmark(42));
-        assert_eq!(benchmark(42).damage, 270);
-        assert_eq!(benchmark(0).damage, 250);
     }
 }

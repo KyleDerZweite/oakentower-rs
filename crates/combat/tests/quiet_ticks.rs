@@ -264,3 +264,29 @@ fn skipped_ticks_match_full_ticks_for_spinning_outlines() {
         }
     }
 }
+
+#[test]
+fn skipped_ticks_match_full_ticks_at_2x_double_step_projectiles() {
+    let quirks =
+        QuirkSet::default().without(oakentower_combat::GameQuirk::ProjectileSpeedIgnores2x);
+    assert_same_states(2, quirks);
+
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut slugs: Vec<&str> = catalog.iter().map(|(slug, _)| slug).collect();
+    slugs.sort_unstable();
+    let config = SimConfig {
+        record_events: false,
+        quirks,
+        ..SimConfig::default()
+    };
+    for seed in 0..200 {
+        let mut dice = Dice(seed + 10_000);
+        let mut fight = random_fight(&catalog, &slugs, &mut dice);
+        fight.speedup = 2;
+        let stops = (0..60).scan(0, |last, _| {
+            *last += 1 + dice.below(60) as u32;
+            Some(*last)
+        });
+        assert_same_fight(&catalog, &fight, config, stops);
+    }
+}

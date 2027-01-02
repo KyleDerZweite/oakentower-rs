@@ -47,14 +47,18 @@ Sudden Death damage is excluded.
 | `sustained_dps` | Seconds 10 to 30 | 0.5 |
 | `carry_gain` | Extra DPS from permanent gains in a repeat of the same fight | 0.25 |
 
-The first pass simulates every distinct layout for 20 seconds. The second pass
-simulates the top 24 layouts for 30 seconds with 32 shared seeds. A tower with six
-different items has 720 layouts and takes about a second in a release build.
+The first pass simulates every distinct layout for 20 seconds (in `optimize`,
+large crit-heavy passive boards with more than 256 layouts first run a quick
+1-seed, 15-second pass to narrow down to the top `max(4 * finalists, 96)`
+layouts). The second pass simulates the top 24 layouts for 30 seconds with 32
+shared seeds. Set `SearchConfig::approximate_finish` to allow statistical
+Common Random Numbers early stopping in `Search::finish` for passive targets.
 
-`Search` runs the same steps one by one, for a progress bar, a stop button or several threads:
-`screen` scores one layout, `finish` compares the best ones. To split `finish` as well, call `evaluate`
-for layout 0 and for each of the `finalists`, then `report`. After a stop, `report` takes those you have. The [API](../internals/12_api.md#placement)
-offers them in blocks.
+`Search` runs the screening and final steps one by one, for a progress bar, a
+stop button or several threads: `screen` scores one layout, `finish` compares
+the best ones. To split `finish` as well, call `evaluate` for layout 0 and for
+each of the `finalists`, then `report`. After a stop, `report` takes those you
+have. The [API](../internals/12_api.md#placement) offers them in blocks.
 
 Shield and healing do not count toward the score without a rival.
 
@@ -124,6 +128,8 @@ the catalog turns items. Packing Lesson, an option of Backpack Girl, does. Add i
 ## Warnings
 
 Read `report.warnings` before you trust a result. It names every item, slot
-and perk whose effect is missing from the score. A few item abilities are still
-missing, such as Wild Magic. Midas' Goblet needs a `price`, and Moon Knife
-with 3 stars needs a level. Warnings about the rival start with `rival:`.
+and perk whose effect is missing from the score. Wild Magic is modelled in
+combat and in Oak search when packs are provided, but the standalone placement
+search has no shop pools for it and warns when it is present. Midas' Goblet
+needs a `price`, and Moon Knife with 3 stars needs a level. Warnings about the
+rival start with `rival:`.

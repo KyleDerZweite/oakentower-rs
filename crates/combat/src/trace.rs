@@ -24,6 +24,11 @@ impl EventRecorder {
         }
     }
 
+    #[inline]
+    pub fn is_enabled(&self) -> bool {
+        !self.disabled
+    }
+
     /// Advances the recorder to `tick`, resetting the per-tick `order` counter
     /// whenever `tick` advances.
     pub fn set_tick(&mut self, tick: u32) {
@@ -31,10 +36,6 @@ impl EventRecorder {
             self.current_tick = tick;
             self.next_order = 0;
         }
-    }
-
-    pub fn current_tick(&self) -> u32 {
-        self.current_tick
     }
 
     pub fn next_order(&self) -> u32 {

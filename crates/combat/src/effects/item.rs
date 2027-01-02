@@ -3,7 +3,7 @@
 use oakentower_records::Side;
 use oakentower_rng::draws;
 
-use crate::mechanics::critical::{sapphire_crit_multiplier, scale_crit_value};
+use crate::mechanics::critical::scale_crit_value;
 use crate::quirks::GameQuirk;
 use crate::state::CombatState;
 use crate::status::StatusKind;
@@ -43,6 +43,183 @@ pub fn shock_events_on_hit(slug: &str, star: u8) -> u32 {
     }
 }
 
+/// Pre-resolved custom on-trigger dispatch tag, derived strictly from item slug.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[repr(u8)]
+pub(crate) enum TriggerEffect {
+    #[default]
+    None,
+    Anvil,
+    BrassKnife,
+    BrewToday,
+    Cauldron,
+    Coffin,
+    ConjureSpear,
+    MimicRod,
+    SimpleCurses,
+    MidasDiary,
+    BombWagon,
+    Multitool,
+    Launcher,
+    Warhorn,
+    TimePendant,
+    DreamCatcher,
+    LostFragment,
+    NaturesCall,
+    ModernArchery,
+    FireOrb,
+    Wrench,
+    HowToGrow,
+    ElvishOrb,
+    BloodPact,
+    Chopper,
+    Dread,
+    AmethystBow,
+    ArcaneCleaver,
+    ArcaneMace,
+    ArcaneOrb,
+    FairyOrb,
+    Dragonbone,
+    DuskShield,
+    GlassKnife,
+    Icicle,
+    IcyAxe,
+    LightningToGo,
+    Log,
+    MoonKnife,
+    MugOfBock,
+    NoviceBlade,
+    OpalKnife,
+    PetalStaff,
+    PoisonDagger,
+    FrogIdol,
+    RainbowRod,
+    RechargeRod,
+    RunicShield,
+    SanguineBlade,
+    SilverLance,
+    Snowflakes,
+    Stake,
+    Toxins,
+    Trident,
+    VenomRing,
+    Whetstone,
+}
+
+impl TriggerEffect {
+    pub(crate) fn from_slug(slug: &str) -> Self {
+        match slug {
+            "anvil" => Self::Anvil,
+            "brass_knife" => Self::BrassKnife,
+            "brew_today" => Self::BrewToday,
+            "cauldron" => Self::Cauldron,
+            "coffin" => Self::Coffin,
+            "conjure_spear" => Self::ConjureSpear,
+            "mimic_rod" => Self::MimicRod,
+            "simple_curses" => Self::SimpleCurses,
+            "midas_diary" => Self::MidasDiary,
+            "bomb_wagon" => Self::BombWagon,
+            "multitool" => Self::Multitool,
+            "launcher" => Self::Launcher,
+            "warhorn" => Self::Warhorn,
+            "time_pendant" => Self::TimePendant,
+            "dream_catcher" => Self::DreamCatcher,
+            "lost_fragment" => Self::LostFragment,
+            "natures_call" => Self::NaturesCall,
+            "modern_archery" => Self::ModernArchery,
+            "fire_orb" => Self::FireOrb,
+            "wrench" => Self::Wrench,
+            "how_to_grow" => Self::HowToGrow,
+            "elvish_orb" => Self::ElvishOrb,
+            "blood_pact" => Self::BloodPact,
+            "chopper" => Self::Chopper,
+            "dread" => Self::Dread,
+            "amethyst_bow" => Self::AmethystBow,
+            "arcane_cleaver" => Self::ArcaneCleaver,
+            "arcane_mace" => Self::ArcaneMace,
+            "arcane_orb" => Self::ArcaneOrb,
+            "fairy_orb" => Self::FairyOrb,
+            "dragonbone" => Self::Dragonbone,
+            "dusk_shield" => Self::DuskShield,
+            "glass_knife" => Self::GlassKnife,
+            "icicle" => Self::Icicle,
+            "icy_axe" => Self::IcyAxe,
+            "lightning_to_go" => Self::LightningToGo,
+            "log" => Self::Log,
+            "moon_knife" => Self::MoonKnife,
+            "mug_of_bock" => Self::MugOfBock,
+            "novice_blade" => Self::NoviceBlade,
+            "opal_knife" => Self::OpalKnife,
+            "petal_staff" => Self::PetalStaff,
+            "poison_dagger" => Self::PoisonDagger,
+            "frog_idol" => Self::FrogIdol,
+            "rainbow_rod" => Self::RainbowRod,
+            "recharge_rod" => Self::RechargeRod,
+            "runic_shield" => Self::RunicShield,
+            "sanguine_blade" => Self::SanguineBlade,
+            "silver_lance" => Self::SilverLance,
+            "snowflakes" => Self::Snowflakes,
+            "stake" => Self::Stake,
+            "toxins" => Self::Toxins,
+            "trident" => Self::Trident,
+            "venom_ring" => Self::VenomRing,
+            "whetstone" => Self::Whetstone,
+            _ => Self::None,
+        }
+    }
+}
+
+/// Slug-only bitflags for hot-path dispatch without string comparisons.
+pub(crate) const EFFECT_SELF_GAIN: u16 = 1 << 0;
+pub(crate) const EFFECT_GIFT: u16 = 1 << 1;
+pub(crate) const EFFECT_CLEANSE: u16 = 1 << 2;
+pub(crate) const EFFECT_REPEATS_SOC: u16 = 1 << 3;
+pub(crate) const EFFECT_DARK_NECKLACE: u16 = 1 << 4;
+pub(crate) const EFFECT_ON_CRIT: u16 = 1 << 5;
+pub(crate) const EFFECT_SHARDFANG: u16 = 1 << 6;
+pub(crate) const EFFECT_SKYBOLT: u16 = 1 << 7;
+pub(crate) const EFFECT_ELVISH_ORB: u16 = 1 << 8;
+pub(crate) const EFFECT_DIAMOND_AXE: u16 = 1 << 9;
+
+/// Precomputes slug-only effect flags once when an item is constructed.
+pub(crate) fn item_effect_flags(slug: &str) -> u16 {
+    let mut flags = 0u16;
+    if (0..=3).any(|star| self_gain::has_self_gain(slug, star)) {
+        flags |= EFFECT_SELF_GAIN;
+    }
+    if (0..=3).any(|star| gift::has_gift(slug, star)) {
+        flags |= EFFECT_GIFT;
+    }
+    if (0..=3).any(|star| cleanse::has_cleanse(slug, star)) {
+        flags |= EFFECT_CLEANSE;
+    }
+    if (0..=3).any(|star| start_of_combat::repeats_on_trigger(slug, star)) {
+        flags |= EFFECT_REPEATS_SOC;
+    }
+    if slug == "dark_necklace" {
+        flags |= EFFECT_DARK_NECKLACE;
+    }
+    if matches!(slug, "hook" | "crook" | "sharpsteel" | "draconic_spear") {
+        flags |= EFFECT_ON_CRIT;
+    }
+    match slug {
+        "shardfang" => flags |= EFFECT_SHARDFANG,
+        "skybolt" => flags |= EFFECT_SKYBOLT,
+        "elvish_orb" => flags |= EFFECT_ELVISH_ORB,
+        "diamond_axe" => flags |= EFFECT_DIAMOND_AXE,
+        _ => {}
+    }
+    flags
+}
+
+#[derive(Clone, Copy)]
+enum OnCritKind {
+    Hook,
+    Crook,
+    Sharpsteel,
+    DraconicSpear,
+}
+
 /// Applies item-specific on-crit effects (e.g. Hook gold payout).
 pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instance_id: u64) {
     let found = state
@@ -51,16 +228,27 @@ pub fn apply_on_crit_effect(state: &mut CombatState, owner: Side, source_instanc
         .iter()
         .enumerate()
         .find(|(_, it)| it.active && it.instance_id == source_instance_id)
-        .map(|(idx, it)| (idx, it.slug.clone(), it.tier));
-    let Some((idx, slug, tier)) = found else {
+        .and_then(|(idx, it)| {
+            if it.effect_flags & EFFECT_ON_CRIT == 0 {
+                return None;
+            }
+            let kind = match &*it.slug {
+                "hook" => OnCritKind::Hook,
+                "crook" => OnCritKind::Crook,
+                "sharpsteel" => OnCritKind::Sharpsteel,
+                "draconic_spear" => OnCritKind::DraconicSpear,
+                _ => return None,
+            };
+            Some((idx, kind, it.tier))
+        });
+    let Some((idx, kind, tier)) = found else {
         return;
     };
-    match slug.as_str() {
-        "hook" => trigger::trigger_hook_crit(state, owner, tier),
-        "crook" => queue_crook_rewards(state, owner, tier),
-        "sharpsteel" => trigger::trigger_sharpsteel_crit(state, owner, idx, tier),
-        "draconic_spear" => trigger::trigger_draconic_spear_crit(state, owner, idx, tier),
-        _ => {}
+    match kind {
+        OnCritKind::Hook => trigger::trigger_hook_crit(state, owner, tier),
+        OnCritKind::Crook => queue_crook_rewards(state, owner, tier),
+        OnCritKind::Sharpsteel => trigger::trigger_sharpsteel_crit(state, owner, idx, tier),
+        OnCritKind::DraconicSpear => trigger::trigger_draconic_spear_crit(state, owner, idx, tier),
     }
 }
 
@@ -197,18 +385,23 @@ fn queue_coffin_rewards(state: &mut CombatState, owner: Side, tier: u8) {
 
 /// Runs the payout of friendly Midas Diaries when a Dagger is cast, before its hit.
 pub fn apply_cast_listeners(state: &mut CombatState, owner: Side, source_idx: usize) {
-    let source = &state.tower(owner).items[source_idx];
+    let tower = state.tower(owner);
+    if !tower.has_midas_diary {
+        return;
+    }
+    let source = &tower.items[source_idx];
     if !source.active || !source.has_dagger_tag {
         return;
     }
-    let diary_tiers: Vec<u8> = state
-        .tower(owner)
-        .items
-        .iter()
-        .filter(|it| it.active && it.slug == "midas_diary")
-        .map(|it| it.tier)
-        .collect();
-    for tier in diary_tiers {
+    let mut diary_tiers = [0u8; 6];
+    let mut count = 0usize;
+    for it in &tower.items {
+        if it.active && &*it.slug == "midas_diary" && count < diary_tiers.len() {
+            diary_tiers[count] = it.tier;
+            count += 1;
+        }
+    }
+    for &tier in &diary_tiers[..count] {
         trigger::trigger_midas_diary(state, owner, tier);
     }
 }
@@ -223,48 +416,66 @@ pub fn apply_on_trigger_effect(
     crit_mult: f64,
 ) -> TriggerOutcome {
     let mut outcome = TriggerOutcome::default();
-    let (slug, tier, slot_index) = {
+    let (effect, flags, tier, slot_index) = {
         let it = &state.tower(owner).items[source_idx];
         if !it.active {
             return outcome;
         }
-        (it.slug.clone(), it.tier, it.slot_index)
+        (it.trigger_effect, it.effect_flags, it.tier, it.slot_index)
     };
 
-    self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
-    gift::apply_gift(state, owner, source_idx, crit_mult);
-    cleanse::apply_cleanse(state, owner, source_idx);
+    if flags & EFFECT_SELF_GAIN != 0 {
+        self_gain::apply_self_gain(state, owner, source_idx, crit_mult);
+    }
+    if flags & EFFECT_GIFT != 0 {
+        gift::apply_gift(state, owner, source_idx, crit_mult);
+    }
+    if flags & EFFECT_CLEANSE != 0 {
+        cleanse::apply_cleanse(state, owner, source_idx);
+    }
+    if effect == TriggerEffect::None {
+        return outcome;
+    }
     let quirks = state.clock.quirks;
     let damage = |state: &CombatState| state.tower(owner).items[source_idx].effective_damage();
-    match slug.as_str() {
-        "anvil" => queue_anvil_rewards(state, owner, tier),
-        "brass_knife" => trigger::trigger_brass_knife(state, owner, source_idx, tier),
-        "brew_today" => queue_brew_today_rewards(state, owner, tier),
-        "cauldron" => queue_cauldron_rewards(state, owner, tier),
-        "coffin" => queue_coffin_rewards(state, owner, tier),
-        "conjure_spear" => queue_conjure_spear_rewards(state, owner, source_idx, tier),
-        "mimic_rod" => queue_mimic_rod_rewards(state, owner, source_idx, tier),
-        "simple_curses" => queue_simple_curses_rewards(state, owner, source_idx, tier),
-        "midas_diary" => trigger::trigger_midas_diary(state, owner, tier),
-        "bomb_wagon" => trigger::trigger_bomb_wagon(state, owner, tier),
-        "multitool" => trigger::trigger_multitool(state, owner, tier),
-        "launcher" => trigger::trigger_launcher(state, owner, tier),
-        "warhorn" => trigger::trigger_warhorn(state, owner, tier, slot_index),
-        "time_pendant" => trigger::trigger_time_pendant(state, owner, source_idx, tier),
-        "dream_catcher" => trigger::trigger_dream_catcher(state, owner, source_idx, tier),
-        "lost_fragment" => {
+    match effect {
+        TriggerEffect::None => {}
+        TriggerEffect::Anvil => queue_anvil_rewards(state, owner, tier),
+        TriggerEffect::BrassKnife => trigger::trigger_brass_knife(state, owner, source_idx, tier),
+        TriggerEffect::BrewToday => queue_brew_today_rewards(state, owner, tier),
+        TriggerEffect::Cauldron => queue_cauldron_rewards(state, owner, tier),
+        TriggerEffect::Coffin => queue_coffin_rewards(state, owner, tier),
+        TriggerEffect::ConjureSpear => {
+            queue_conjure_spear_rewards(state, owner, source_idx, tier);
+        }
+        TriggerEffect::MimicRod => queue_mimic_rod_rewards(state, owner, source_idx, tier),
+        TriggerEffect::SimpleCurses => {
+            queue_simple_curses_rewards(state, owner, source_idx, tier);
+        }
+        TriggerEffect::MidasDiary => trigger::trigger_midas_diary(state, owner, tier),
+        TriggerEffect::BombWagon => trigger::trigger_bomb_wagon(state, owner, tier),
+        TriggerEffect::Multitool => trigger::trigger_multitool(state, owner, tier),
+        TriggerEffect::Launcher => trigger::trigger_launcher(state, owner, tier),
+        TriggerEffect::Warhorn => trigger::trigger_warhorn(state, owner, tier, slot_index),
+        TriggerEffect::TimePendant => trigger::trigger_time_pendant(state, owner, source_idx, tier),
+        TriggerEffect::DreamCatcher => {
+            trigger::trigger_dream_catcher(state, owner, source_idx, tier);
+        }
+        TriggerEffect::LostFragment => {
             trigger::trigger_lost_fragment(state, owner, source_idx, tier);
         }
-        "natures_call" => trigger::trigger_natures_call(state, owner, source_idx, tier),
-        "modern_archery" => trigger::trigger_modern_archery(state, owner, source_idx, tier),
-        "fire_orb" => trigger::trigger_fire_orb(state, owner, source_idx, tier),
-        "wrench" => trigger::trigger_wrench(state, owner, source_idx, tier),
-        "how_to_grow" => trigger::trigger_how_to_grow(state, owner, source_idx, tier),
-        "elvish_orb" => trigger::trigger_elvish_orb(state, owner, source_idx, tier),
-        "blood_pact" => trigger::trigger_blood_pact(state, owner, tier),
-        "chopper" if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
-        "dread" => trigger::trigger_dread(state, owner, source_idx, tier),
-        "amethyst_bow" if tier >= 2 => {
+        TriggerEffect::NaturesCall => trigger::trigger_natures_call(state, owner, source_idx, tier),
+        TriggerEffect::ModernArchery => {
+            trigger::trigger_modern_archery(state, owner, source_idx, tier);
+        }
+        TriggerEffect::FireOrb => trigger::trigger_fire_orb(state, owner, source_idx, tier),
+        TriggerEffect::Wrench => trigger::trigger_wrench(state, owner, source_idx, tier),
+        TriggerEffect::HowToGrow => trigger::trigger_how_to_grow(state, owner, source_idx, tier),
+        TriggerEffect::ElvishOrb => trigger::trigger_elvish_orb(state, owner, source_idx, tier),
+        TriggerEffect::BloodPact => trigger::trigger_blood_pact(state, owner, tier),
+        TriggerEffect::Chopper if tier >= 3 => trigger::give_axes(state, owner, 16.0, 10.0),
+        TriggerEffect::Dread => trigger::trigger_dread(state, owner, source_idx, tier),
+        TriggerEffect::AmethystBow if tier >= 2 => {
             let roll = draws::int_range(
                 state.rng.decision(crate::state::random::Cause::Effect),
                 1,
@@ -272,13 +483,13 @@ pub fn apply_on_trigger_effect(
             );
             outcome.bleed = if roll == 10 { 12.0 } else { 0.0 };
         }
-        "arcane_cleaver" => {
+        TriggerEffect::ArcaneCleaver => {
             // Star 2 never gives Shock.
             let outcomes = &ANY_DEBUFF[..by_star(tier, [3, 3, 3, 4])];
             let count = by_star(tier, [0, 0, 2, 4]);
             give_debuffs_from(state, owner, source_idx, outcomes, count);
         }
-        "arcane_mace" => {
+        TriggerEffect::ArcaneMace => {
             // Star 2 rolls among four outcomes. The last one is Shock, or nothing.
             let last = if quirks.has(GameQuirk::ArcaneMaceCanGiveNothing) {
                 None
@@ -292,35 +503,35 @@ pub fn apply_on_trigger_effect(
                 _ => give_random_debuffs(state, owner, source_idx, 2),
             }
         }
-        "arcane_orb" => trigger::trigger_arcane_orb(state, owner, source_idx, tier),
-        "fairy_orb" => trigger::trigger_fairy_orb(state, owner, source_idx, tier),
-        "dragonbone" => {
+        TriggerEffect::ArcaneOrb => trigger::trigger_arcane_orb(state, owner, source_idx, tier),
+        TriggerEffect::FairyOrb => trigger::trigger_fairy_orb(state, owner, source_idx, tier),
+        TriggerEffect::Dragonbone => {
             let crit = state.tower(owner).items[source_idx].effective_crit();
             outcome.bonus_damage = crit * by_star(tier, [1.0, 2.0, 3.0, 5.0]);
         }
-        "dusk_shield" if tier >= 3 => {
+        TriggerEffect::DuskShield if tier >= 3 => {
             outcome.shield = start_of_combat::max_hp_share(state, owner);
         }
-        "glass_knife" if tier >= 3 => {
+        TriggerEffect::GlassKnife if tier >= 3 => {
             let player_only = quirks.has(GameQuirk::GlassKnifeIgnoresOpponent);
             if owner == Side::Player || !player_only {
                 trigger::trigger_pass_effects(state, owner);
             }
         }
-        "icicle" => trigger::trigger_icicle(state, owner, tier),
-        "icy_axe" => {
+        TriggerEffect::Icicle => trigger::trigger_icicle(state, owner, tier),
+        TriggerEffect::IcyAxe => {
             let casts = by_star(tier, [0, 0, 1, 2]);
             trigger::trigger_first_cast_again(state, owner, source_idx, casts);
         }
-        "lightning_to_go" => {
+        TriggerEffect::LightningToGo => {
             outcome.repeated_debuffs = match tier {
                 0 | 1 => &[],
                 2 => &[StatusKind::Shock; 1],
                 _ => &[StatusKind::Shock; 3],
             };
         }
-        "log" if tier >= 3 => outcome.bonus_damage = 1000.0,
-        "moon_knife" if tier >= 3 => {
+        TriggerEffect::Log if tier >= 3 => outcome.bonus_damage = 1000.0,
+        TriggerEffect::MoonKnife if tier >= 3 => {
             let level_of = if quirks.has(GameQuirk::MoonKnifeUsesPlayerLevel) {
                 Side::Player
             } else {
@@ -330,14 +541,16 @@ pub fn apply_on_trigger_effect(
             let level = state.tower(level_of).level.unwrap_or(0.0);
             state.tower_mut(owner).items[source_idx].base_damage += 2.0 * level;
         }
-        "mug_of_bock" => outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0]),
-        "novice_blade" => trigger::trigger_novice_blade(state, owner, tier),
-        "opal_knife" => {
+        TriggerEffect::MugOfBock => {
+            outcome.self_poison = by_star(tier, [150.0, 175.0, 200.0, 200.0])
+        }
+        TriggerEffect::NoviceBlade => trigger::trigger_novice_blade(state, owner, tier),
+        TriggerEffect::OpalKnife => {
             let casts = by_star(tier, [0, 0, 1, 4]);
             trigger::trigger_first_cast_again(state, owner, source_idx, casts);
         }
-        "petal_staff" if tier >= 3 => outcome.poison_triggers = 1,
-        "poison_dagger" if tier >= 3 => {
+        TriggerEffect::PetalStaff if tier >= 3 => outcome.poison_triggers = 1,
+        TriggerEffect::PoisonDagger if tier >= 3 => {
             outcome.repeated_debuffs = &[
                 StatusKind::Poison,
                 StatusKind::Bleed,
@@ -345,11 +558,13 @@ pub fn apply_on_trigger_effect(
                 StatusKind::Shock,
             ];
         }
-        "frog_idol" => type_buffs::trigger_frog_idol(state, owner, tier),
-        "rainbow_rod" if tier >= 3 => type_buffs::trigger_rainbow_rod(state, owner, source_idx),
-        "recharge_rod" => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
-        "runic_shield" => trigger::trigger_runic_shield(state, owner, source_idx, tier),
-        "sanguine_blade" if crit_mult > 1.0 => {
+        TriggerEffect::FrogIdol => type_buffs::trigger_frog_idol(state, owner, tier),
+        TriggerEffect::RainbowRod if tier >= 3 => {
+            type_buffs::trigger_rainbow_rod(state, owner, source_idx);
+        }
+        TriggerEffect::RechargeRod => trigger::trigger_recharge_rod(state, owner, source_idx, tier),
+        TriggerEffect::RunicShield => trigger::trigger_runic_shield(state, owner, source_idx, tier),
+        TriggerEffect::SanguineBlade if crit_mult > 1.0 => {
             let hit = scale_crit_value(damage(state), crit_mult);
             let bleed = if hit > 0.0 {
                 state
@@ -362,26 +577,26 @@ pub fn apply_on_trigger_effect(
             outcome.extra_lifesteals = by_star(tier, [1, 2, 3, 5]);
             outcome.lifesteal_damage = hit + bleed;
         }
-        "silver_lance" => {
+        TriggerEffect::SilverLance => {
             let deals_15 = quirks.has(GameQuirk::SilverLanceDeals15);
             let star_two = if deals_15 { 15.0 } else { 10.0 };
             outcome.bonus_damage = by_star(tier, [0.0, 0.0, star_two, 30.0]);
         }
-        "snowflakes" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Bleed],
-        "stake" => {
+        TriggerEffect::Snowflakes if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Bleed],
+        TriggerEffect::Stake => {
             let always = quirks.has(GameQuirk::StakeMultipliesWithoutCrit);
             let mult = if always {
-                sapphire_crit_multiplier(state.tower(owner).active_sapphire_stars())
+                state.tower(owner).crit_multiplier()
             } else {
                 crit_mult
             };
             outcome.extra_lifesteals = by_star(tier, [0, 0, 1, 4]);
             outcome.lifesteal_damage = scale_crit_value(damage(state), mult);
         }
-        "toxins" => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
-        "trident" => outcome.bleed_hits = by_star(tier, [0, 0, 1, 3]),
-        "venom_ring" if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Poison],
-        "whetstone" => {
+        TriggerEffect::Toxins => outcome.poison_triggers = by_star(tier, [1, 2, 3, 4]),
+        TriggerEffect::Trident => outcome.bleed_hits = by_star(tier, [0, 0, 1, 3]),
+        TriggerEffect::VenomRing if tier >= 3 => outcome.repeated_debuffs = &[StatusKind::Poison],
+        TriggerEffect::Whetstone => {
             let stones = by_star(tier, [1, 2, 3, 0]);
             state.tower_mut(owner).items[source_idx].trigger_count += stones;
         }
@@ -536,20 +751,20 @@ mod tests {
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "bomb_wagon")
+            .position(|i| &*i.slug == "bomb_wagon")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Opponent, wagon_idx, 1.0);
         let bomb = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "heavy_bomb")
+            .find(|i| &*i.slug == "heavy_bomb")
             .unwrap();
         let cannon = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "cannon")
+            .find(|i| &*i.slug == "cannon")
             .unwrap();
         assert_eq!(bomb.charges_left, Some(2.0));
         assert_eq!(cannon.charges_left, Some(0.0));
@@ -561,7 +776,7 @@ mod tests {
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "heavy_bomb")
+            .find(|i| &*i.slug == "heavy_bomb")
             .unwrap();
         assert_eq!(bomb.charges_left, Some(5.0));
         assert!(bomb.cast_queue.is_armed());
@@ -589,13 +804,13 @@ mod tests {
                 .player
                 .items
                 .iter()
-                .position(|it| it.slug == "launcher");
+                .position(|it| &*it.slug == "launcher");
             apply_on_trigger_effect(&mut state, Side::Player, launcher.unwrap(), 1.0);
             let hit: Vec<_> = (state.player.items.iter())
                 .filter(|it| it.cast_queue.is_armed())
                 .collect();
             assert_eq!(hit.len(), count, "tier {tier}");
-            assert!(hit.iter().all(|it| it.slug != "launcher"));
+            assert!(hit.iter().all(|it| &*it.slug != "launcher"));
             assert!(hit.iter().all(|it| it.base_damage == 5.0 + gain));
         }
     }
@@ -621,7 +836,7 @@ mod tests {
         );
         let mut state = make_state(p, board(1000.0, &[], vec![]));
         for it in &mut state.player.items {
-            if it.slug == "molten_bow" || it.slug == "launcher" {
+            if &*it.slug == "molten_bow" || &*it.slug == "launcher" {
                 it.has_bow_tag = true;
             }
         }
@@ -629,20 +844,20 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "launcher")
+            .position(|i| &*i.slug == "launcher")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, launcher_idx, 1.0);
         let bow = state
             .player
             .items
             .iter()
-            .find(|i| i.slug == "molten_bow")
+            .find(|i| &*i.slug == "molten_bow")
             .unwrap();
         let launcher = state
             .player
             .items
             .iter()
-            .find(|i| i.slug == "launcher")
+            .find(|i| &*i.slug == "launcher")
             .unwrap();
         assert!(bow.cast_queue.is_armed());
         assert_eq!(bow.cast_queue.queued_casts, 2);
@@ -664,7 +879,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "warhorn")
+            .position(|i| &*i.slug == "warhorn")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
         apply_on_trigger_effect(&mut state, Side::Player, horn_idx, 1.0);
@@ -672,7 +887,7 @@ mod tests {
             .player
             .items
             .iter()
-            .find(|i| i.slug == "regular_bow")
+            .find(|i| &*i.slug == "regular_bow")
             .unwrap();
         assert_eq!(bow.damage_bonus, 320.0);
     }
@@ -692,7 +907,7 @@ mod tests {
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "staff_of_zeus")
+            .find(|i| &*i.slug == "staff_of_zeus")
             .unwrap()
             .cooldown_timer
             .unwrap();
@@ -700,14 +915,14 @@ mod tests {
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "time_pendant")
+            .position(|i| &*i.slug == "time_pendant")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Opponent, pendant_idx, 1.0);
         let staff_after = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "staff_of_zeus")
+            .find(|i| &*i.slug == "staff_of_zeus")
             .unwrap()
             .cooldown_timer
             .unwrap();
@@ -729,14 +944,14 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "staff_of_zeus")
+            .position(|i| &*i.slug == "staff_of_zeus")
             .unwrap();
         state.player.items[target_idx].cooldown_timer = Some(2.0);
         let dc_idx = state
             .player
             .items
             .iter()
-            .position(|i| i.slug == "dream_catcher")
+            .position(|i| &*i.slug == "dream_catcher")
             .unwrap();
         apply_on_trigger_effect(&mut state, Side::Player, dc_idx, 1.0);
         let staff = &state.player.items[target_idx];
@@ -766,7 +981,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "lost_fragment")
+            .position(|i| &*i.slug == "lost_fragment")
             .unwrap();
         let before_base = state.player.items[lf_idx].base_cooldown;
         let before_active = state.player.items[lf_idx].active_cooldown;
@@ -801,7 +1016,7 @@ mod tests {
             .player
             .items
             .iter()
-            .position(|i| i.slug == "elvish_orb")
+            .position(|i| &*i.slug == "elvish_orb")
             .unwrap();
         state.player.items[orb_idx].multicast_bonus = 2;
         apply_on_trigger_effect(&mut state, Side::Player, orb_idx, 1.0);
@@ -856,7 +1071,7 @@ mod tests {
             .player
             .items
             .iter()
-            .find(|i| i.slug == "blazing_bull")
+            .find(|i| &*i.slug == "blazing_bull")
             .unwrap();
         assert_eq!(bull.shield_bonus, 18.0);
         assert_eq!(bull.base_shield, 10.0);
@@ -894,33 +1109,33 @@ mod tests {
         .expect("engine builds")
         .state;
         for it in &mut state.opponent.items {
-            it.has_dagger_tag = it.slug == "brass_knife";
+            it.has_dagger_tag = &*it.slug == "brass_knife";
         }
 
         let cutlass_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "cutlass")
+            .position(|i| &*i.slug == "cutlass")
             .unwrap();
         let hook_id = state
             .opponent
             .items
             .iter()
-            .find(|i| i.slug == "hook")
+            .find(|i| &*i.slug == "hook")
             .unwrap()
             .instance_id;
         let bk_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "brass_knife")
+            .position(|i| &*i.slug == "brass_knife")
             .unwrap();
         let md_idx = state
             .opponent
             .items
             .iter()
-            .position(|i| i.slug == "midas_diary")
+            .position(|i| &*i.slug == "midas_diary")
             .unwrap();
 
         // Hook (tier 1 / star 0) crit pays +2 gold -> Cutlass (tier 2 / star 1) gains 4 * 2 = +8.

@@ -150,7 +150,7 @@ fn assert_same(name: &str, mut initial: InitialState, seed: u32) -> CombatResult
             let mut gains = summary.permanent_gains.iter();
             let gain = gains.find(|g| g.instance_id == item.id);
             // Only an item that Wild Magic replaced has none.
-            assert!(gain.is_some() || source.slug != item.item, "{name}");
+            assert!(gain.is_some() || *source.slug != item.item, "{name}");
             let gain = gain.map_or_else(Default::default, |gain| gain.delta);
             assert_eq!(item.gains.damage, gain.damage, "{name}");
             assert_eq!(item.gains.cooldown, gain.cooldown, "{name}");

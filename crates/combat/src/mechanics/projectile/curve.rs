@@ -1,77 +1,10 @@
-//! Straight and curved flight on their own.
+//! Curved projectile flight.
 
 use oakentower_model::Team;
 use oakentower_rng::{Random, draws};
 
-use super::arena::{Bounds, Point, curve_target_x, direction_degrees_f32, velocity_step};
+use super::arena::{Point, curve_target_x, direction_degrees_f32};
 use crate::timeline::tick::Clock;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ArrowKind {
-    Arrow,
-    HeavyArrow,
-}
-
-#[derive(Clone, Debug)]
-pub struct Arrow {
-    pub position: Point,
-    target: Point,
-    direction_deg: f64,
-    speed: f64,
-    velocity: Point,
-    kind: ArrowKind,
-}
-
-impl Arrow {
-    pub fn launch(
-        kind: ArrowKind,
-        position: Point,
-        target: Point,
-        base_speed: f64,
-        clock: Clock,
-    ) -> Option<Self> {
-        let dx = target.x - position.x;
-        let dy = target.y - position.y;
-        let length = dx.hypot(dy);
-        let speed = base_speed * clock.tick_scale();
-        if !length.is_finite() || length == 0.0 || !speed.is_finite() || speed < 0.0 {
-            return None;
-        }
-        let direction_deg = direction_degrees_f32(position.x, position.y, target.x, target.y);
-        let velocity = velocity_step(direction_deg, speed);
-        Some(Self {
-            kind,
-            position,
-            target,
-            direction_deg,
-            speed,
-            velocity,
-        })
-    }
-
-    pub fn direction_deg(&self) -> f64 {
-        self.direction_deg
-    }
-
-    pub fn speed(&self) -> f64 {
-        self.speed
-    }
-
-    pub fn advance(&mut self) {
-        self.position.x += self.velocity.x;
-        self.position.y += self.velocity.y;
-    }
-
-    pub fn arrived(&self, bounds: Bounds) -> bool {
-        bounds.intersects(
-            self.target,
-            match self.kind {
-                ArrowKind::Arrow => 30.0,
-                ArrowKind::HeavyArrow => 40.0,
-            },
-        )
-    }
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CurveKind {
@@ -276,6 +209,10 @@ impl Curve {
     /// Advances `t` by one step and evaluates the quadratic Bezier curve.
     /// Check for a hit before calling this.
     pub fn step(&mut self) -> CurveStep {
+        self.step_inner(true)
+    }
+
+    pub(crate) fn step_inner(&mut self, compute_angle: bool) -> CurveStep {
         if let Some(final_speed) = self.final_speed
             && self.increment > final_speed
         {
@@ -297,9 +234,13 @@ impl Curve {
         let cy = (self.start.y + self.target.y) * 0.5 + 100.0 * self.strength * self.bend;
         let x = u * u * self.start.x + 2.0 * u * t * cx + t * t * self.target.x;
         let y = u * u * self.start.y + 2.0 * u * t * cy + t * t * self.target.y;
-        let dx = 2.0 * u * (cx - self.start.x) + 2.0 * t * (self.target.x - cx);
-        let dy = 2.0 * u * (cy - self.start.y) + 2.0 * t * (self.target.y - cy);
-        let draw_angle = direction_degrees_f32(0.0, 0.0, dx, dy);
+        let draw_angle = if compute_angle {
+            let dx = 2.0 * u * (cx - self.start.x) + 2.0 * t * (self.target.x - cx);
+            let dy = 2.0 * u * (cy - self.start.y) + 2.0 * t * (self.target.y - cy);
+            direction_degrees_f32(0.0, 0.0, dx, dy)
+        } else {
+            0.0
+        };
         CurveStep {
             position: Point { x, y },
             draw_angle,

@@ -249,6 +249,7 @@ stats when converting a parsed `FightObservation` into a `FightRecord`:
 - Item `debuffs` set the item `stats` of the same name (e.g. `poison`, `burn`).
   Other names are stored as `extra_tags`.
 - `perks` become `BoardSnapshot.encounters` without a day. The simulator applies
+  Toxic (`perk3`, earlier Poison Slot growth for the player from day 7 onward),
   Chosen (`perk4`), Turtle (`perk6`) and Electric (`perk12`, +5 Shock damage from
   day 3 onward).
 - `shock_damage`, `level` and `buy_price` fill the

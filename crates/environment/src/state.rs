@@ -10,6 +10,7 @@ use oakentower_rng::{Random, draws::shuffle};
 
 use crate::effects::{Context, Pending};
 use crate::items::OwnedItem;
+use crate::legal::Checked;
 use crate::side_events::WheelPrize;
 use crate::{Rules, Shared, economy};
 
@@ -324,28 +325,55 @@ impl RunState {
 
     /// Carries out one action as one transaction.
     ///
-    /// After the checks that need no change, the state and `rng` are cloned, and the
-    /// clones are committed only when the whole action succeeds. After an error, neither the state
-    /// (including `next_id` and `pending`) nor `rng` has changed, even when the
-    /// failure happens after a draw or an allocation.
+    /// Actions that cannot fail after the initial checks are applied in place.
+    /// Actions that can still fail run on clones of the state and `rng`, and the
+    /// clones are committed only when the whole action succeeds. After an error,
+    /// neither the state (including `next_id` and `pending`) nor `rng` has changed,
+    /// even when the failure happens after a draw or an allocation.
     pub fn apply(
         &mut self,
         action: Action,
         rules: &Rules,
         rng: &mut (impl Random + Clone),
     ) -> Result<(), RunError> {
-        self.check(action, rules)?;
-        let mut next = self.clone();
-        let mut stream = rng.clone();
+        match self.check(action, rules)? {
+            Checked::Possible => self.apply_unchecked(action, rules, rng),
+            Checked::NeedsTrial => {
+                let mut next = self.clone();
+                let mut stream = rng.clone();
+                next.apply_unchecked(action, rules, &mut stream)?;
+                *self = next;
+                *rng = stream;
+                Ok(())
+            }
+        }
+    }
+
+    /// Executes an action after [`Self::check`] has already validated it.
+    pub(crate) fn apply_unchecked(
+        &mut self,
+        action: Action,
+        rules: &Rules,
+        rng: &mut impl Random,
+    ) -> Result<(), RunError> {
         match action {
-            Action::SellProduct { product } => next.sell_product(product, rules)?,
-            Action::Place { item, slot } => next.place(item, slot)?,
-            Action::Store { item } => next.owned_mut(item)?.state.slot = None,
+            Action::SellProduct { product } => self.sell_product(product, rules),
+            Action::Place { item, slot } => self.place(item, slot),
+            Action::Store { item } => {
+                self.owned_mut(item)?.state.slot = None;
+                Ok(())
+            }
             Action::Turn {
                 item,
                 quarter_turns,
-            } => next.owned_mut(item)?.state.quarter_turns = quarter_turns % 4,
-            Action::LeaveShop => next.phase = Phase::Fight,
+            } => {
+                self.owned_mut(item)?.state.quarter_turns = quarter_turns % 4;
+                Ok(())
+            }
+            Action::LeaveShop => {
+                self.phase = Phase::Fight;
+                Ok(())
+            }
             Action::BuyXp
             | Action::BuyLevel
             | Action::Use { .. }
@@ -359,17 +387,14 @@ impl RunState {
             | Action::LeaveWheel
             | Action::FinishFight { .. } => {
                 let mut context = Context {
-                    state: &mut next,
+                    state: self,
                     rules,
-                    rng: &mut stream,
+                    rng,
                     merge_chests: true,
                 };
-                context.act(action)?;
+                context.act(action)
             }
         }
-        *self = next;
-        *rng = stream;
-        Ok(())
     }
 
     pub(crate) fn check_phase(&self, action: &Action) -> Result<(), RunError> {

@@ -8,7 +8,7 @@ use crate::fight::{
 use crate::random::sample_stream;
 use crate::{ApiError, ErrorCode, Request, Rotation, Tower, TowerSlot};
 use oakentower_catalog::RunRule;
-use oakentower_records::{Observed, OutcomeWinner};
+use oakentower_records::OutcomeWinner;
 use oakentower_search::{Layouts, Placement};
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
@@ -206,22 +206,37 @@ impl OakSearch<'_> {
 
         let cutoff = OPENING_SECONDS * self.setup.fps / u32::from(self.setup.speed);
         let (mut opening, mut total, mut unfinished) = (0.0, 0.0, 0);
+        let template = if fights > 0 {
+            Some(fight.engine(&mut self.prepared, &sample_stream(0, 0))?)
+        } else {
+            None
+        };
         for index in 0..fights {
-            let engine = fight.engine(&mut self.prepared, &sample_stream(0, index))?;
-            let mut hp_at_cutoff = None;
-            let (result, _) = engine.run_watched(|state| {
-                if state.tick == cutoff {
-                    hp_at_cutoff = Some(state.opponent.health.hp);
-                }
-            });
+            let template = template.as_ref().expect("fights > 0");
+            let mut engine = if index == 0 {
+                template.clone()
+            } else {
+                template.clone_with_rng(sample_stream(0, index))
+            };
+            engine.state.tick = 0;
+            let limit = cutoff.min(engine.config.max_ticks);
+            let ended = engine.step_to(limit);
+            let hp_at_cutoff = if !ended && engine.state.tick == cutoff {
+                Some(engine.state.opponent.health.hp)
+            } else {
+                None
+            };
+            if !ended {
+                engine.step_to(engine.config.max_ticks);
+            }
             // The Oak starts at 0 HP and only loses some.
-            let end = result.outcome.opponent_hp.unwrap_or(0.0);
-            let repeat = index == 0 && result.first_decision.is_none();
+            let end = engine.state.opponent.health.hp;
+            let is_draw = engine.state.winner.unwrap_or(OutcomeWinner::Draw) == OutcomeWinner::Draw;
+            let repeat = index == 0 && engine.first_decision().is_none();
             for _ in 0..if repeat { fights } else { 1 } {
                 opening += 0.0 - hp_at_cutoff.unwrap_or(end);
                 total += 0.0 - end;
-                let draw = Observed::Observed(OutcomeWinner::Draw);
-                unfinished += u32::from(result.outcome.winner == draw);
+                unfinished += u32::from(is_draw);
             }
             if repeat {
                 break;
@@ -343,7 +358,12 @@ impl Placer {
         run(&mut OakSearch {
             placer: self,
             setup,
-            layouts: Layouts::new(&board, &turns)?,
+            layouts: Layouts::with_wild_magic(
+                &board,
+                &self.fight.towers.items,
+                &turns,
+                !setup.packs.is_empty(),
+            )?,
             prepared,
         })
     }

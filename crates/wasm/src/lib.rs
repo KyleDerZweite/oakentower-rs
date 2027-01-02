@@ -4,13 +4,14 @@
 //! guide is `docs/internals/14_wasm.md`.
 
 use oakentower_api::build_code::BuildCode;
+use oakentower_api::dispatch::{ModuleProvider, try_call_request};
 use oakentower_api::encounters::Encounters;
 use oakentower_api::fight::Fight;
 use oakentower_api::loot::Loot;
 use oakentower_api::placement::Placer;
 use oakentower_api::shop::Shop;
 use oakentower_api::static_rules::static_rules;
-use oakentower_api::{ApiError, Catalog, ErrorCode, call, health, progression};
+use oakentower_api::{ApiError, Catalog, ErrorCode};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// All modules of the API with their catalog.
@@ -36,40 +37,12 @@ impl Simulator {
 
     /// Runs an entry point such as `shop.start` on the JSON of its request.
     pub fn call(&self, entry: &str, request: &str) -> Result<String, String> {
-        match entry {
-            "shop.start" => call(request, |r| self.shop.start(r)),
-            "shop.apply" => call(request, |r| self.shop.apply(r)),
-            "shop.prices" => call(request, |r| self.shop.prices(r)),
-            "shop.chances" => call(request, |r| self.shop.chances(r)),
-            "shop.search" => call(request, |r| self.shop.search(r)),
-            "shop.plan" => call(request, Shop::plan),
-            "loot.open" => call(request, |r| self.loot.open(r)),
-            "loot.open_next" => call(request, |r| self.loot.open_next(r)),
-            "loot.chances" => call(request, |r| self.loot.chances(r)),
-            "loot.batch" => call(request, |r| self.loot.batch(r)),
-            "health.table" => call(request, health::table),
-            "progression.start" => call(request, progression::start),
-            "progression.apply" => call(request, progression::apply),
-            "encounters.options" => call(request, |r| self.encounters.options(r)),
-            "encounters.draw" => call(request, |r| self.encounters.draw(r)),
-            "encounters.choose" => call(request, |r| self.encounters.choose(r)),
-            "encounters.choose_blessing" => call(request, |r| self.encounters.choose_blessing(r)),
-            "fight.run" => call(request, |r| self.fight.run(r)),
-            "fight.batch" => call(request, |r| self.fight.batch(r)),
-            "fight.support" => call(request, |r| self.fight.support(r)),
-            "placement.score" => call(request, |r| self.placement.score(r)),
-            "placement.compare" => call(request, |r| self.placement.compare(r)),
-            "placement.finish" => call(request, |r| self.placement.finish(r)),
-            "placement.oak_score" => call(request, |r| self.placement.oak_score(r)),
-            "placement.oak_compare" => call(request, |r| self.placement.oak_compare(r)),
-            "placement.oak_finish" => call(request, |r| self.placement.oak_finish(r)),
-            "build_code.decode" => call(request, |r| self.build_code.decode(r)),
-            "build_code.encode" => call(request, |r| self.build_code.encode(r)),
-            _ => Err(to_json(&ApiError {
+        try_call_request(self, entry, request).unwrap_or_else(|| {
+            Err(to_json(&ApiError {
                 code: ErrorCode::InvalidInput,
                 message: format!("unknown entry point '{entry}'"),
-            })),
-        }
+            }))
+        })
     }
 
     /// Everything that needs no input, including the rules of every module.
@@ -79,6 +52,42 @@ impl Simulator {
             Ok(rules) => Ok(to_json(&rules)),
             Err(err) => Err(to_json(&err)),
         }
+    }
+}
+
+impl ModuleProvider for Simulator {
+    fn shop<R>(&self, f: impl FnOnce(&Shop) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        f(&self.shop)
+    }
+
+    fn loot<R>(&self, f: impl FnOnce(&Loot) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        f(&self.loot)
+    }
+
+    fn encounters<R>(
+        &self,
+        f: impl FnOnce(&Encounters) -> Result<R, ApiError>,
+    ) -> Result<R, ApiError> {
+        f(&self.encounters)
+    }
+
+    fn fight<R>(&self, f: impl FnOnce(&Fight) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        f(&self.fight)
+    }
+
+    fn placer<R>(&self, f: impl FnOnce(&Placer) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        f(&self.placement)
+    }
+
+    fn build_code<R>(
+        &self,
+        f: impl FnOnce(&BuildCode) -> Result<R, ApiError>,
+    ) -> Result<R, ApiError> {
+        f(&self.build_code)
+    }
+
+    fn catalog<R>(&self, f: impl FnOnce(&Catalog) -> Result<R, ApiError>) -> Result<R, ApiError> {
+        f(&self.catalog)
     }
 }
 
