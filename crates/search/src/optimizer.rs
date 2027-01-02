@@ -232,11 +232,27 @@ impl<'a> Layouts<'a> {
         rotation_perks: &[String],
         wild_magic_active: bool,
     ) -> Result<Self, SearchError> {
+        Self::with_options(board, catalog, rotation_perks, wild_magic_active, true)
+    }
+
+    pub(crate) fn with_options(
+        board: &'a Board,
+        catalog: &'a TypedItemCatalog,
+        rotation_perks: &[String],
+        wild_magic_active: bool,
+        prune_dominated: bool,
+    ) -> Result<Self, SearchError> {
         validate(board)?;
         let can_rotate = board.perks.iter().any(|p| is_listed(rotation_perks, p));
         Ok(Self {
             board,
-            list: layouts(board, catalog, can_rotate, wild_magic_active),
+            list: layouts(
+                board,
+                catalog,
+                can_rotate,
+                wild_magic_active,
+                prune_dominated,
+            ),
         })
     }
 
@@ -292,7 +308,17 @@ impl<'a> Search<'a> {
         config: &'a SearchConfig,
     ) -> Result<Self, SearchError> {
         check(board, config)?;
-        let layouts = Layouts::new(board, catalog, &config.rotation_perks)?;
+        let prune_dominated = config.rival.is_some()
+            || (config.burst_weight >= 0.0
+                && config.sustained_weight >= 0.0
+                && config.carry_weight >= 0.0);
+        let layouts = Layouts::with_options(
+            board,
+            catalog,
+            &config.rotation_perks,
+            false,
+            prune_dominated,
+        )?;
         Ok(Self {
             board,
             catalog,

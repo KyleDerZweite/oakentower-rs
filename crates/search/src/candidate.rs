@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use oakentower_catalog::TypedItemCatalog;
 use oakentower_combat::effects::{default_rotation, is_directional, known_pack};
+use oakentower_combat::setup::effective_slot_day;
 use oakentower_model::{Rotation, SlotKind, adjacent_slot};
 
 use crate::build::{Board, PlacedItem, SLOTS};
@@ -25,6 +26,7 @@ struct SearchContext<'a> {
     catalog: &'a TypedItemCatalog,
     wild_magic_active: bool,
     has_active_wild_magic: bool,
+    prune_dominated: bool,
     slot_groups: [u8; SLOTS],
     kinds: Vec<usize>,
     directional: Vec<bool>,
@@ -42,6 +44,7 @@ impl<'a> SearchContext<'a> {
         catalog: &'a TypedItemCatalog,
         can_rotate: bool,
         wild_magic_active: bool,
+        prune_dominated: bool,
     ) -> Self {
         let slot_groups = slot_groups(board);
         let kinds: Vec<usize> = board
@@ -95,19 +98,24 @@ impl<'a> SearchContext<'a> {
                     facing(item, wild_magic_active)
                         .is_some_and(|r| matches!(r, Rotation::Left | Rotation::Right))
                 }));
-        let corner_pruned_item = corner_pruned_item(
-            board,
-            catalog,
-            &slot_groups,
-            &directional,
-            &adjacent,
-            &position_sensitive,
-        );
+        let corner_pruned_item = if prune_dominated {
+            corner_pruned_item(
+                board,
+                catalog,
+                &slot_groups,
+                &directional,
+                &adjacent,
+                &position_sensitive,
+            )
+        } else {
+            None
+        };
         Self {
             board,
             catalog,
             wild_magic_active,
             has_active_wild_magic,
+            prune_dominated,
             slot_groups,
             kinds,
             directional,
@@ -123,7 +131,8 @@ impl<'a> SearchContext<'a> {
     /// Returns true when an adjacency buff item sits in a corner slot that is strictly dominated by
     /// swapping it with its opposite middle slot.
     fn is_corner_dominated(&self, layout: &Layout) -> bool {
-        if self.has_active_wild_magic || self.corner_pruned_item.is_some() {
+        if !self.prune_dominated || self.has_active_wild_magic || self.corner_pruned_item.is_some()
+        {
             return false;
         }
         let mut occ = [None; SLOTS];
@@ -312,7 +321,7 @@ fn is_position_sensitive(item: &PlacedItem, catalog: &TypedItemCatalog) -> bool 
 }
 
 /// Normalizes non-combat slots to `Normal` and resolves default day-scaled slot stats.
-fn effective_slot(board: &Board, slot: usize) -> (SlotKind, Option<u64>) {
+fn effective_slot(board: &Board, slot: usize, has_toxic: bool) -> (SlotKind, Option<u64>) {
     let kind = &board.slots[slot];
     match kind {
         SlotKind::Normal
@@ -324,17 +333,25 @@ fn effective_slot(board: &Board, slot: usize) -> (SlotKind, Option<u64>) {
         | SlotKind::Time
         | SlotKind::Wild
         | SlotKind::Unknown(_) => (SlotKind::Normal, None),
-        _ => (
-            kind.clone(),
-            board.slot_stats[slot]
-                .or_else(|| kind.stat_value(board.day))
-                .map(f64::to_bits),
-        ),
+        _ => {
+            let day = effective_slot_day(kind, board.day, has_toxic);
+            (
+                kind.clone(),
+                board.slot_stats[slot]
+                    .or_else(|| kind.stat_value(day))
+                    .map(f64::to_bits),
+            )
+        }
     }
 }
 
 fn slot_groups(board: &Board) -> [u8; SLOTS] {
-    let slots: [(SlotKind, Option<u64>); SLOTS] = std::array::from_fn(|s| effective_slot(board, s));
+    let has_toxic = board
+        .perks
+        .iter()
+        .any(|perk| perk.trim().eq_ignore_ascii_case("perk3"));
+    let slots: [(SlotKind, Option<u64>); SLOTS] =
+        std::array::from_fn(|s| effective_slot(board, s, has_toxic));
     let mut groups = [0u8; SLOTS];
     for s in 0..SLOTS {
         let group = slots[..s]
@@ -378,6 +395,13 @@ fn item_has_pack_direct(item: &PlacedItem, catalog: &TypedItemCatalog, pack: &st
         || known_pack(&item.slug).is_some_and(|p| p.eq_ignore_ascii_case(pack))
 }
 
+fn item_has_tag(item: &PlacedItem, catalog: &TypedItemCatalog, tag: &str) -> bool {
+    item.granted_types
+        .iter()
+        .any(|t| t.eq_ignore_ascii_case(tag))
+        || catalog.get(&item.slug).is_some_and(|def| def.has_tag(tag))
+}
+
 fn item_has_pack(
     board: &Board,
     catalog: &TypedItemCatalog,
@@ -387,11 +411,15 @@ fn item_has_pack(
     if item_has_pack_direct(target, catalog, pack) {
         return true;
     }
+    // Rainbow Rod gains random thematic packs at start of combat and on trigger.
+    if target.slug == "rainbow_rod" {
+        return true;
+    }
     if target.slug == "turnbound_ring"
         && board
             .items
             .iter()
-            .any(|item| item_has_pack_direct(item, catalog, pack))
+            .any(|item| item.slug == "rainbow_rod" || item_has_pack_direct(item, catalog, pack))
     {
         return true;
     }
@@ -470,7 +498,8 @@ fn can_accelerate_self_harming_target(slug: &str, star: u8) -> bool {
                 | "lily_pad_charm"
                 | "time_pendant"
                 | "dream_catcher"
-                | "lost_fragment",
+                | "lost_fragment"
+                | "natures_call",
             _
         ) | ("fire_orb", 2..)
             | ("arcane_orb" | "elvish_orb", 3..)
@@ -508,15 +537,9 @@ fn can_affect(
         }
         "fairy_orb" => item_has_pack(board, catalog, target, "Fairy"),
         "arcane_orb" => item_has_pack(board, catalog, target, "Arcane"),
-        "mace_study" => catalog
-            .get(&target.slug)
-            .is_some_and(|def| def.has_tag("Mace")),
-        "sword_techniques" => catalog
-            .get(&target.slug)
-            .is_some_and(|def| def.has_tag("Sword")),
-        "modern_archery" => catalog
-            .get(&target.slug)
-            .is_some_and(|def| def.has_tag("Bow")),
+        "mace_study" => item_has_tag(target, catalog, "Mace"),
+        "sword_techniques" => item_has_tag(target, catalog, "Sword"),
+        "modern_archery" => item_has_tag(target, catalog, "Bow"),
         "draconic_spear" => target.slug != "draconic_spear",
         "recharge_rod" => {
             target.stats.charges.is_some()
@@ -605,15 +628,8 @@ fn benefits_from_adjacency(
         "pan" => catalog
             .get(&other.slug)
             .is_some_and(|def| def.rarity.eq_ignore_ascii_case("Common")),
-        "wardbinder" => catalog
-            .get(&other.slug)
-            .is_some_and(|def| def.has_tag("Shield")),
-        "six_of_clubs" => {
-            other.slug != "six_of_clubs"
-                && catalog
-                    .get(&other.slug)
-                    .is_some_and(|def| def.has_tag("Card"))
-        }
+        "wardbinder" => item_has_tag(other, catalog, "Shield"),
+        "six_of_clubs" => other.slug != "six_of_clubs" && item_has_tag(other, catalog, "Card"),
         _ => false,
     }
 }
@@ -663,8 +679,15 @@ pub(crate) fn layouts(
     catalog: &TypedItemCatalog,
     can_rotate: bool,
     wild_magic_active: bool,
+    prune_dominated: bool,
 ) -> Vec<Layout> {
-    let ctx = SearchContext::new(board, catalog, can_rotate, wild_magic_active);
+    let ctx = SearchContext::new(
+        board,
+        catalog,
+        can_rotate,
+        wild_magic_active,
+        prune_dominated,
+    );
     let current: Layout = board.items.iter().map(|i| (i.slot, i.rotation)).collect();
     let twins: Vec<Option<usize>> = board
         .items
@@ -791,7 +814,9 @@ fn facings(
             idle = Some(Some(rotation));
         }
     }
-    let keep_idle = out.is_empty()
+    let keep_idle = !ctx.prune_dominated
+        || out.is_empty()
+        || item.slug == "wild_magic"
         || (item.slug == "draconic_spear" && item.star < 3)
         || (item.slug == "fairy_orb"
             && ctx.board.items.iter().any(|other| {
@@ -826,7 +851,10 @@ mod tests {
             make_record("e", "Melee", "Mace", "Crystal", 3.0),
             make_record("time_pendant", "Melee", "Amulet", "Neutral", 2.0),
             make_record("mace_study", "Melee", "Artifact", "Neutral", 0.0),
+            make_record("sword_techniques", "Melee", "Artifact", "Neutral", 0.0),
             make_record("amber", "Melee", "Artifact", "Crystal", 3.0),
+            make_record("rainbow_rod", "Melee", "Artifact", "Neutral", 3.0),
+            make_record("natures_call", "Melee", "Artifact", "Elven", 3.0),
             make_record("spyglass", "Melee", "Artifact", "Neutral", 0.0),
             make_record("pan", "Melee", "Weapon", "Neutral", 3.0),
             make_record("ranged_bow", "Ranged", "Bow", "Neutral", 3.0),
@@ -865,8 +893,8 @@ mod tests {
         can_rotate: bool,
         wild_magic_active: bool,
     ) -> usize {
-        let ctx = SearchContext::new(board, catalog, can_rotate, wild_magic_active);
-        let found = layouts(board, catalog, can_rotate, wild_magic_active);
+        let ctx = SearchContext::new(board, catalog, can_rotate, wild_magic_active, true);
+        let found = layouts(board, catalog, can_rotate, wild_magic_active, true);
         let distinct: HashSet<_> = found.iter().map(|layout| ctx.canonical(layout)).collect();
         assert_eq!(distinct.len(), found.len(), "layouts repeat");
         assert!(
@@ -947,7 +975,7 @@ mod tests {
         // mace_study only affects Mace ("a"), never Sword ("b").
         // With smart idle drop, when mace_study is adjacent to "a", idle is dropped.
         let b = board(&["mace_study", "a", "b"]);
-        let found = layouts(&b, &catalog, true, false);
+        let found = layouts(&b, &catalog, true, false, true);
         // Either mace_study targets "a" (1 canonical layout up to symmetry/slot equivalence)
         // or mace_study is not adjacent to "a" (idle, 1 layout for corner + 1 for middle? Let's verify).
         assert!(found.len() < 10);
@@ -973,7 +1001,7 @@ mod tests {
     fn draconic_spear_below_star_3_keeps_idle_facing() {
         let catalog = test_catalog();
         let b = board(&["draconic_spear", "a"]);
-        let ctx = SearchContext::new(&b, &catalog, true, false);
+        let ctx = SearchContext::new(&b, &catalog, true, false, true);
         let dirs = facings(&ctx, 0, 0, &[0, 1]);
         // Slot 0 has valid neighbor "a" at slot 1 (Right) plus guarded idle facing.
         assert_eq!(dirs.len(), 2);
@@ -991,7 +1019,7 @@ mod tests {
 
         // When corner slot 0 is Multicast, corner dominance MUST NOT prune slot 0.
         b.slots[0] = SlotKind::Multicast;
-        let found = layouts(&b, &catalog, false, false);
+        let found = layouts(&b, &catalog, false, false, true);
         assert!(found.iter().any(|layout| layout[2].0 == 0));
     }
 
@@ -1001,7 +1029,7 @@ mod tests {
         // Start with spyglass in middle slot 2 and ranged_bow in slot 5.
         let mut b = board(&["a", "b", "spyglass", "c", "e", "ranged_bow"]);
         b.slots[1] = SlotKind::Multicast;
-        let found = layouts(&b, &catalog, false, false);
+        let found = layouts(&b, &catalog, false, false, true);
 
         // When spyglass is at corner 0 and ranged_bow is at extra slot 5, opposite middle 3
         // holds a free melee item on an identical Normal slot, so it must be pruned.
@@ -1022,7 +1050,7 @@ mod tests {
         let mut b = board(&["a", "b", "time_pendant", "spyglass", "c", "d"]);
         b.items[2].rotation = Some(Rotation::Up);
         b.slots[4] = SlotKind::Damage;
-        let ctx = SearchContext::new(&b, &catalog, false, false);
+        let ctx = SearchContext::new(&b, &catalog, false, false, true);
 
         // spyglass at corner 0, time_pendant at 2 facing Up toward 0, free item at 3, d at 5.
         let targeted_layout = vec![
@@ -1035,7 +1063,7 @@ mod tests {
         ];
         assert!(!ctx.is_corner_dominated(&targeted_layout));
 
-        let found = layouts(&b, &catalog, false, false);
+        let found = layouts(&b, &catalog, false, false, true);
         assert!(
             found
                 .iter()
@@ -1047,7 +1075,7 @@ mod tests {
     fn corner_dominance_preserves_corner_when_extra_slot_is_adjacency_item() {
         let catalog = test_catalog();
         let b = board(&["a", "b", "spyglass", "c", "d", "pan"]);
-        let ctx = SearchContext::new(&b, &catalog, false, false);
+        let ctx = SearchContext::new(&b, &catalog, false, false, true);
 
         // spyglass at corner 0, free item at 3, pan (adjacency item) at extra slot 5.
         let pan_extra_layout = vec![
@@ -1063,7 +1091,7 @@ mod tests {
         // Break symmetry so (0, 5) is not merged into another corner pair by reflections.
         let mut asym = b;
         asym.slots[1] = SlotKind::Damage;
-        let found = layouts(&asym, &catalog, false, false);
+        let found = layouts(&asym, &catalog, false, false, true);
         assert!(
             found
                 .iter()
@@ -1075,7 +1103,7 @@ mod tests {
     fn corner_dominance_disabled_when_wild_magic_is_active() {
         let catalog = test_catalog();
         let b = board(&["a", "b", "spyglass", "c", "d", "wild_magic"]);
-        let ctx = SearchContext::new(&b, &catalog, false, true);
+        let ctx = SearchContext::new(&b, &catalog, false, true, true);
 
         let corner_layout = vec![
             (1, None),
@@ -1087,7 +1115,74 @@ mod tests {
         ];
         assert!(!ctx.is_corner_dominated(&corner_layout));
 
-        let found = layouts(&b, &catalog, false, true);
+        let found = layouts(&b, &catalog, false, true, true);
         assert!(found.iter().any(|layout| layout[2].0 == 0));
+    }
+
+    #[test]
+    fn toxic_day_7_distinguishes_explicit_3_from_implicit_poison_slot() {
+        let catalog = test_catalog();
+        let mut b = board(&["a"]);
+        b.day = 7;
+        b.perks = vec!["perk3".to_owned()];
+        b.slots[0] = SlotKind::Poison;
+        b.slot_stats[0] = Some(3.0);
+        b.slots[1] = SlotKind::Poison;
+        b.slot_stats[1] = None;
+        // Slot 0 gives 3 Poison, slot 1 scales to day 8 (5 Poison), and slots 2..5 are Normal.
+        let found = layouts(&b, &catalog, false, false, true);
+        assert_eq!(found.len(), 3);
+        assert!(found.iter().any(|layout| layout[0].0 == 1));
+    }
+
+    #[test]
+    fn rainbow_rod_counts_as_valid_target_for_pack_filtered_directionals() {
+        let catalog = test_catalog();
+        let b = board(&["amber", "rainbow_rod"]);
+        let ctx = SearchContext::new(&b, &catalog, true, false, true);
+        let dirs = facings(&ctx, 0, 0, &[0, 1]);
+        // Amber at slot 0 facing Right toward Rainbow Rod at slot 1 must be retained.
+        assert!(dirs.contains(&Some(Rotation::Right)));
+    }
+
+    #[test]
+    fn granted_class_tags_are_honored_by_class_filtered_directionals() {
+        let catalog = test_catalog();
+        let mut b = board(&["sword_techniques", "a"]);
+        b.items[1].granted_types.push("Sword".to_owned());
+        let ctx = SearchContext::new(&b, &catalog, true, false, true);
+        let dirs = facings(&ctx, 0, 0, &[0, 1]);
+        assert!(dirs.contains(&Some(Rotation::Right)));
+    }
+
+    #[test]
+    fn active_wild_magic_and_natures_call_keep_idle_facing() {
+        let catalog = test_catalog();
+        let wm = board(&["wild_magic", "a"]);
+        let ctx_wm = SearchContext::new(&wm, &catalog, true, true, true);
+        // Right targets "a", plus an idle facing so Wild Magic can avoid a bad transform.
+        assert_eq!(facings(&ctx_wm, 0, 0, &[0, 1]).len(), 2);
+
+        let nc = board(&["natures_call", "mug_of_bock"]);
+        let ctx_nc = SearchContext::new(&nc, &catalog, true, false, true);
+        assert_eq!(facings(&ctx_nc, 0, 0, &[0, 1]).len(), 2);
+    }
+
+    #[test]
+    fn non_monotonic_scoring_disables_corner_and_idle_dominance() {
+        let catalog = test_catalog();
+        let b = board(&["a", "b", "spyglass", "c", "d", "e"]);
+        // With prune_dominated = false, corner placements of spyglass are preserved.
+        let found = layouts(&b, &catalog, false, false, false);
+        assert!(
+            found
+                .iter()
+                .any(|layout| matches!(layout[2].0, 0 | 1 | 4 | 5))
+        );
+
+        let ms = board(&["mace_study", "a"]);
+        let ctx = SearchContext::new(&ms, &catalog, true, false, false);
+        // Both targeting "a" and idle facing are preserved when dominance pruning is disabled.
+        assert_eq!(facings(&ctx, 0, 0, &[0, 1]).len(), 2);
     }
 }

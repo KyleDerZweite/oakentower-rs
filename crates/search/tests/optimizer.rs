@@ -564,6 +564,103 @@ fn successive_halving_on_large_noisy_board_finds_optimal_layout() {
 }
 
 #[test]
+fn toxic_day_7_finds_stronger_implicit_poison_slot() {
+    let catalog = catalog();
+    let mut board = board(vec![item(1, "bone_club", 0, 3.0, 10.0)]);
+    board.day = 7;
+    board.perks = vec!["perk3".to_owned()];
+    board.slots[0] = SlotKind::Poison;
+    board.slot_stats[0] = Some(3.0);
+    board.slots[1] = SlotKind::Poison;
+    board.slot_stats[1] = None;
+    let config = SearchConfig {
+        seeds: 2,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert_eq!(report.best.items[0].slot, 1);
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn sword_techniques_buffs_item_with_granted_sword_class() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut club = PlacedItem::from_catalog(2, "bone_club", 3, 1, &catalog).unwrap();
+    club.granted_types.push("Sword".to_owned());
+    let mut techniques = PlacedItem::from_catalog(1, "sword_techniques", 2, 0, &catalog).unwrap();
+    techniques.rotation = Some(Rotation::Down);
+    let mut board = board(vec![techniques, club]);
+    board.perks = vec!["turner".to_owned()];
+    let config = SearchConfig {
+        rotation_perks: vec!["turner".to_owned()],
+        seeds: 4,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn rainbow_rod_is_not_pruned_as_invalid_target_for_amber() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let rod = PlacedItem::from_catalog(1, "rainbow_rod", 0, 0, &catalog).unwrap();
+    let mut amber = PlacedItem::from_catalog(2, "amber", 2, 1, &catalog).unwrap();
+    amber.rotation = Some(Rotation::Right);
+    let club = PlacedItem::from_catalog(3, "bone_club", 0, 2, &catalog).unwrap();
+    let mut board = board(vec![rod, amber, club]);
+    board.packs = vec!["crystal".to_owned()];
+    board.perks = vec!["turner".to_owned()];
+    let config = SearchConfig {
+        rotation_perks: vec!["turner".to_owned()],
+        seeds: 32,
+        ..SearchConfig::default()
+    };
+    let layouts =
+        oakentower_search::Layouts::new(&board, &catalog, &config.rotation_perks).unwrap();
+    // Some enumerated layout must have Amber facing Rainbow Rod.
+    let has_amber_facing_rod = (0..layouts.len()).any(|idx| {
+        let layout = layouts.placements(idx).unwrap();
+        let rod_slot = layout[0].slot;
+        let amber_slot = layout[1].slot;
+        let amber_rot = layout[1]
+            .rotation
+            .unwrap_or_else(|| oakentower_combat::effects::default_rotation("amber"));
+        oakentower_model::adjacent_slot(u16::from(amber_slot), amber_rot)
+            == Some(u16::from(rod_slot))
+    });
+    assert!(has_amber_facing_rod);
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
+fn negative_weights_keep_corner_placements_for_pan() {
+    let catalog = TypedItemCatalog::load_default().unwrap();
+    let mut items = vec![
+        PlacedItem::from_catalog(1, "bone_club", 0, 0, &catalog).unwrap(),
+        PlacedItem::from_catalog(2, "bone_club", 0, 1, &catalog).unwrap(),
+        PlacedItem::from_catalog(3, "pan", 0, 2, &catalog).unwrap(),
+        PlacedItem::from_catalog(4, "bone_club", 0, 3, &catalog).unwrap(),
+        PlacedItem::from_catalog(5, "bone_club", 0, 4, &catalog).unwrap(),
+        PlacedItem::from_catalog(6, "bone_club", 0, 5, &catalog).unwrap(),
+    ];
+    for item in &mut items {
+        item.stats.crit = 0.0;
+    }
+    let board = board(items);
+    let config = SearchConfig {
+        burst_weight: -1.0,
+        sustained_weight: -1.0,
+        carry_weight: 0.0,
+        seeds: 1,
+        ..SearchConfig::default()
+    };
+    let report = optimize(&board, &catalog, &config).unwrap();
+    assert!(matches!(report.best.items[2].slot, 0 | 1 | 4 | 5));
+    assert!(report.best.score.total > report.current.score.total);
+}
+
+#[test]
 fn a_rival_needs_a_complete_and_valid_input() {
     let mut board = board(vec![item(1, "bone_club", 0, 3.0, 5.0)]);
     let check = |board: &Board, rival| evaluate(board, &catalog(), &against(rival)).unwrap_err();

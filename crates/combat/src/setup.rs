@@ -269,6 +269,18 @@ fn creation_orders(player: &BoardSnapshot, opponent: &BoardSnapshot) -> (Vec<u64
     (order, opponent_order)
 }
 
+/// Effective day used to scale a slot's default stat bonus.
+///
+/// The player's Toxic perk (`perk3`) shifts default Poison slot scaling ahead by one day from day
+/// 7 onward.
+pub fn effective_slot_day(kind: &SlotKind, day: u16, has_toxic: bool) -> u16 {
+    if *kind == SlotKind::Poison && has_toxic && day >= 7 {
+        day.saturating_add(1)
+    } else {
+        day
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_tower(
     side: Side,
@@ -321,12 +333,7 @@ fn build_tower(
             .find(|slot| slot.index == item.slot_index)
             .and_then(|slot| slot.stat.into_option());
         let slot_entry = tower.slots.iter().find(|s| s.index == item.slot_index);
-        let is_poison_slot = slot_entry.is_some_and(|s| s.kind == SlotKind::Poison);
-        let slot_day = if is_poison_slot && toxic_player && day >= 7 {
-            day.saturating_add(1)
-        } else {
-            day
-        };
+        let slot_day = slot_entry.map_or(day, |s| effective_slot_day(&s.kind, day, toxic_player));
         let combat_item = build_item(
             side,
             team,
