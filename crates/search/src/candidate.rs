@@ -24,10 +24,12 @@ struct SearchContext<'a> {
     board: &'a Board,
     catalog: &'a TypedItemCatalog,
     wild_magic_active: bool,
+    has_active_wild_magic: bool,
     slot_groups: [u8; SLOTS],
     kinds: Vec<usize>,
     directional: Vec<bool>,
     adjacent: Vec<bool>,
+    position_sensitive: Vec<bool>,
     anchored: Vec<bool>,
     can_v_flip: bool,
     can_h_flip: bool,
@@ -105,15 +107,72 @@ impl<'a> SearchContext<'a> {
             board,
             catalog,
             wild_magic_active,
+            has_active_wild_magic,
             slot_groups,
             kinds,
             directional,
             adjacent,
+            position_sensitive,
             anchored,
             can_v_flip,
             can_h_flip,
             corner_pruned_item,
         }
+    }
+
+    /// Returns true when an adjacency buff item sits in a corner slot that is strictly dominated by
+    /// swapping it with its opposite middle slot.
+    fn is_corner_dominated(&self, layout: &Layout) -> bool {
+        if self.has_active_wild_magic || self.corner_pruned_item.is_some() {
+            return false;
+        }
+        let mut occ = [None; SLOTS];
+        let mut targeted_slots = 0u8;
+        for (idx, &(slot, rot)) in layout.iter().enumerate() {
+            occ[usize::from(slot)] = Some(idx);
+            if self.directional[idx] {
+                let dir = rot.unwrap_or_else(|| default_rotation(&self.board.items[idx].slug));
+                if let Some(target_slot) = adjacent_slot(u16::from(slot), dir) {
+                    targeted_slots |= 1u8 << target_slot;
+                }
+            }
+        }
+        for (idx, &(slot, _)) in layout.iter().enumerate() {
+            let source = &self.board.items[idx];
+            if !is_corner_dominated_adjacency_item(&source.slug, source.star)
+                || self.directional[idx]
+                || self.position_sensitive[idx]
+            {
+                continue;
+            }
+            let Some((opp_middle, extra)) = opposite_middle(slot) else {
+                continue;
+            };
+            if self.slot_groups[usize::from(slot)] != self.slot_groups[usize::from(opp_middle)] {
+                continue;
+            }
+            if occ[usize::from(opp_middle)].is_some_and(|b| self.anchored[b]) {
+                continue;
+            }
+            if targeted_slots & ((1u8 << slot) | (1u8 << opp_middle)) != 0 {
+                continue;
+            }
+            let Some(extra_idx) = occ[usize::from(extra)] else {
+                continue;
+            };
+            if !self.adjacent[extra_idx]
+                && benefits_from_adjacency(
+                    self.board,
+                    self.catalog,
+                    source,
+                    &self.board.items[extra_idx],
+                    usize::from(extra),
+                )
+            {
+                return true;
+            }
+        }
+        false
     }
 
     fn canonical(&self, layout: &Layout) -> CanonicalKey {
@@ -500,11 +559,23 @@ fn is_corner_dominated_adjacency_item(slug: &str, star: u8) -> bool {
     }
 }
 
+/// Returns `(opposite_middle, extra_neighbor)` for corner slots on the 3x2 grid.
+fn opposite_middle(slot: u8) -> Option<(u8, u8)> {
+    match slot {
+        0 => Some((3, 5)),
+        1 => Some((2, 4)),
+        4 => Some((3, 1)),
+        5 => Some((2, 0)),
+        _ => None,
+    }
+}
+
 fn benefits_from_adjacency(
     board: &Board,
     catalog: &TypedItemCatalog,
     source: &PlacedItem,
     other: &PlacedItem,
+    other_slot: usize,
 ) -> bool {
     match source.slug.as_str() {
         "spyglass" => {
@@ -525,7 +596,7 @@ fn benefits_from_adjacency(
         }
         "warhorn" => {
             other.stats.crit > 0.0
-                || board.slots[0] == SlotKind::Crit
+                || board.slots[other_slot] == SlotKind::Crit
                 || catalog
                     .get(&other.slug)
                     .and_then(|def| def.stats_for_star(other.star))
@@ -581,7 +652,7 @@ fn corner_pruned_item(
         .items
         .iter()
         .enumerate()
-        .filter(|&(i, other)| i != idx && benefits_from_adjacency(board, catalog, source, other))
+        .filter(|&(i, other)| i != idx && benefits_from_adjacency(board, catalog, source, other, 0))
         .count();
     (eligible >= 3).then_some(idx)
 }
@@ -626,7 +697,7 @@ pub(crate) fn layouts(
                 .zip(&board.items)
                 .map(|(&slot, item)| (slot, item.rotation))
                 .collect();
-            if seen.insert(ctx.canonical(&layout)) {
+            if !ctx.is_corner_dominated(&layout) && seen.insert(ctx.canonical(&layout)) {
                 found.push(layout);
             }
         }
@@ -669,7 +740,7 @@ fn rotate(
 ) {
     let index = layout.len();
     if index == slots.len() {
-        if seen.insert(ctx.canonical(layout)) {
+        if !ctx.is_corner_dominated(layout) && seen.insert(ctx.canonical(layout)) {
             out.push(layout.clone());
         }
         return;
@@ -757,6 +828,8 @@ mod tests {
             make_record("mace_study", "Melee", "Artifact", "Neutral", 0.0),
             make_record("amber", "Melee", "Artifact", "Crystal", 3.0),
             make_record("spyglass", "Melee", "Artifact", "Neutral", 0.0),
+            make_record("pan", "Melee", "Weapon", "Neutral", 3.0),
+            make_record("ranged_bow", "Ranged", "Bow", "Neutral", 3.0),
             make_record("draconic_spear", "Melee", "Spear", "Dragon", 3.0),
             make_record("conjure_spear", "Melee", "Spear", "Arcane", 3.0),
             make_record("wild_magic", "Melee", "Artifact", "Arcane", 0.0),
@@ -919,6 +992,102 @@ mod tests {
         // When corner slot 0 is Multicast, corner dominance MUST NOT prune slot 0.
         b.slots[0] = SlotKind::Multicast;
         let found = layouts(&b, &catalog, false, false);
+        assert!(found.iter().any(|layout| layout[2].0 == 0));
+    }
+
+    #[test]
+    fn mixed_board_prunes_dominated_corner_while_preserving_multicast_corner() {
+        let catalog = test_catalog();
+        // Start with spyglass in middle slot 2 and ranged_bow in slot 5.
+        let mut b = board(&["a", "b", "spyglass", "c", "e", "ranged_bow"]);
+        b.slots[1] = SlotKind::Multicast;
+        let found = layouts(&b, &catalog, false, false);
+
+        // When spyglass is at corner 0 and ranged_bow is at extra slot 5, opposite middle 3
+        // holds a free melee item on an identical Normal slot, so it must be pruned.
+        assert!(
+            !found
+                .iter()
+                .any(|layout| layout[2].0 == 0 && layout[5].0 == 5)
+        );
+        // Corner 1 is Multicast (different slot group from Normal slot 2), so it is preserved.
+        assert!(found.iter().any(|layout| layout[2].0 == 1));
+    }
+
+    #[test]
+    fn corner_dominance_preserves_corner_targeted_by_directional_item() {
+        let catalog = test_catalog();
+        // Place spyglass at 3 initially so layout 0 does not place it at corner 0, and break
+        // reflection symmetry on slot 4 so (spyglass=0, time_pendant=2) stays distinct.
+        let mut b = board(&["a", "b", "time_pendant", "spyglass", "c", "d"]);
+        b.items[2].rotation = Some(Rotation::Up);
+        b.slots[4] = SlotKind::Damage;
+        let ctx = SearchContext::new(&b, &catalog, false, false);
+
+        // spyglass at corner 0, time_pendant at 2 facing Up toward 0, free item at 3, d at 5.
+        let targeted_layout = vec![
+            (1, None),
+            (3, None),
+            (2, Some(Rotation::Up)),
+            (0, None),
+            (4, None),
+            (5, None),
+        ];
+        assert!(!ctx.is_corner_dominated(&targeted_layout));
+
+        let found = layouts(&b, &catalog, false, false);
+        assert!(
+            found
+                .iter()
+                .any(|layout| layout[3].0 == 0 && layout[2].0 == 2)
+        );
+    }
+
+    #[test]
+    fn corner_dominance_preserves_corner_when_extra_slot_is_adjacency_item() {
+        let catalog = test_catalog();
+        let b = board(&["a", "b", "spyglass", "c", "d", "pan"]);
+        let ctx = SearchContext::new(&b, &catalog, false, false);
+
+        // spyglass at corner 0, free item at 3, pan (adjacency item) at extra slot 5.
+        let pan_extra_layout = vec![
+            (1, None),
+            (2, None),
+            (0, None),
+            (3, None),
+            (4, None),
+            (5, None),
+        ];
+        assert!(!ctx.is_corner_dominated(&pan_extra_layout));
+
+        // Break symmetry so (0, 5) is not merged into another corner pair by reflections.
+        let mut asym = b;
+        asym.slots[1] = SlotKind::Damage;
+        let found = layouts(&asym, &catalog, false, false);
+        assert!(
+            found
+                .iter()
+                .any(|layout| layout[2].0 == 0 && layout[5].0 == 5)
+        );
+    }
+
+    #[test]
+    fn corner_dominance_disabled_when_wild_magic_is_active() {
+        let catalog = test_catalog();
+        let b = board(&["a", "b", "spyglass", "c", "d", "wild_magic"]);
+        let ctx = SearchContext::new(&b, &catalog, false, true);
+
+        let corner_layout = vec![
+            (1, None),
+            (2, None),
+            (0, None),
+            (3, None),
+            (4, None),
+            (5, None),
+        ];
+        assert!(!ctx.is_corner_dominated(&corner_layout));
+
+        let found = layouts(&b, &catalog, false, true);
         assert!(found.iter().any(|layout| layout[2].0 == 0));
     }
 }
