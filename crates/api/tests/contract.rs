@@ -111,10 +111,10 @@ fn action_errors_have_stable_codes() {
 }
 
 #[test]
-fn lucky_rerolls_without_owned_items_still_fill_the_shop() {
+fn lucky_rerolls_without_owned_items_leave_roll2_empty() {
     let step = start(&shop_request()).unwrap();
     let mut lucky = step["saved"].clone();
-    lucky["state"]["setup"]["gold"] = Value::Null;
+    lucky["state"]["setup"]["gold"] = json!(10);
     lucky["state"]["setup"]["credits"]["lucky"] = json!(1);
     let reached = (0..500).any(|seed| {
         let mut saved = lucky.clone();
@@ -124,8 +124,35 @@ fn lucky_rerolls_without_owned_items_still_fill_the_shop() {
             return false;
         }
         let state = &next["saved"]["state"];
-        assert_eq!(state["shop"]["offers"].as_array().unwrap().len(), 7);
+        assert_eq!(next["event"]["paid"], 3.0);
+        assert!(state["shop"]["offers"].as_array().unwrap().is_empty());
+        assert!(next["prices"]["offers"].as_array().unwrap().is_empty());
         assert_eq!(state["setup"]["credits"]["lucky"], 0);
+        assert_eq!(state["setup"]["gold"], 7.0);
+
+        let after = apply(&next["saved"], json!({"type": "reroll"})).unwrap();
+        assert_eq!(
+            after["saved"]["state"]["shop"]["offers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            7
+        );
+
+        let mut frozen_saved = saved;
+        frozen_saved["state"]["setup"]["modifiers"]["deep_freeze"] = json!(true);
+        let frozen_step = apply(
+            &frozen_saved,
+            json!({"type": "set_frozen", "index": 0, "frozen": true}),
+        )
+        .unwrap();
+        let kept_product = frozen_step["saved"]["state"]["shop"]["offers"][0]["product"].clone();
+        let deep = apply(&frozen_step["saved"], json!({"type": "reroll"})).unwrap();
+        assert_eq!(deep["event"]["lucky_shop"]["id"], "roll2");
+        let offers = deep["saved"]["state"]["shop"]["offers"].as_array().unwrap();
+        assert_eq!(offers.len(), 1);
+        assert_eq!(offers[0]["product"], kept_product);
+        assert_eq!(offers[0]["frozen"], true);
         true
     });
     assert!(reached);

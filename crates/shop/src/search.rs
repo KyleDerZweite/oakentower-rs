@@ -278,6 +278,48 @@ mod tests {
     }
 
     #[test]
+    fn search_with_luck_and_no_owned_items_skips_empty_roll2_shops() {
+        let catalog = shop_catalog();
+        let pools = RunPools::new(&catalog.pools, &["dark", "moon"], false).expect("run pools");
+        let ctx = ShopContext {
+            day: 5,
+            ..context(&catalog, &pools, &[])
+        };
+        let goal = SearchGoal {
+            product: &pools.items[3][0],
+            copies: 2,
+            rerolls_per_day: 5,
+            luck: 100,
+            limit: 18,
+        };
+        let search = ShopSearch::new(ctx, goal).expect("search");
+        let mut saw_empty_roll2 = false;
+        for sample in 0..25 {
+            let mut rng = stream(sample);
+            let mut plain_rng = rng.clone();
+            let result = search.sample(&mut rng, &mut ItemRolls::default());
+            let expected = plain_sample(&ctx, &goal, &mut plain_rng);
+            assert_eq!(result, Ok(expected), "sample {sample}");
+            assert_eq!(rng, plain_rng, "sample {sample}");
+
+            let mut probe_rng = stream(sample);
+            let reads = &mut TypeReads::complete();
+            let mut shop = Shop::open_day(&mut probe_rng, &ctx, reads, Vec::new()).unwrap();
+            for _ in 0..goal.rerolls_per_day {
+                let credits = &mut RerollCredits::default();
+                let res = shop
+                    .reroll(&mut probe_rng, &ctx, reads, credits, goal.luck)
+                    .unwrap();
+                if res.lucky_shop == Some(2) {
+                    assert!(shop.offers().is_empty());
+                    saw_empty_roll2 = true;
+                }
+            }
+        }
+        assert!(saw_empty_roll2);
+    }
+
+    #[test]
     fn blocks_give_the_same_samples() {
         let catalog = shop_catalog();
         let pools = RunPools::new(&catalog.pools, &["dark"], false).expect("run pools");

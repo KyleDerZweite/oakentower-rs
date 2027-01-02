@@ -275,10 +275,29 @@ mod tests {
     }
 
     #[test]
-    fn without_owned_items_the_free_slots_use_ordinary_draws() {
+    fn without_owned_items_roll2_leaves_free_slots_empty() {
         let mut setup = Setup::new();
         setup.owned.clear();
-        let ctx = setup.ctx(
+
+        let plain = setup.ctx(1, 3, ShopModifiers::default());
+        let mut shop = open(&mut counting(1), &plain);
+        shop.clear_for_reroll(false);
+        let mut rng = counting(7);
+        let mut reads = TypeReads::new_session();
+        let before_reads = reads.clone();
+        shop.restock(
+            &mut rng,
+            &plain,
+            &mut reads,
+            Some(2),
+            Some(ProductRef::item("hook")),
+        )
+        .unwrap();
+        assert!(shop.offers().is_empty());
+        assert_eq!(rng.words, 0);
+        assert_eq!(reads, before_reads);
+
+        let deep = setup.ctx(
             1,
             3,
             ShopModifiers {
@@ -286,25 +305,39 @@ mod tests {
                 ..ShopModifiers::default()
             },
         );
-        let mut shop = open(&mut counting(1), &ctx);
+        let mut shop = open(&mut counting(1), &deep);
         assert!(shop.set_frozen(0, true));
         let frozen = shop.offers()[0].clone();
         shop.clear_for_reroll(true);
-        let mut ordinary = shop.clone();
-        let mut actual = counting(7);
-        let mut reference = counting(7);
-        let mut reads = TypeReads::complete();
-        let mut expected = reads.clone();
-        shop.restock(&mut actual, &ctx, &mut reads, Some(2), None)
+        let mut rng = counting(7);
+        let mut reads = TypeReads::new_session();
+        let before_reads = reads.clone();
+        shop.restock(&mut rng, &deep, &mut reads, Some(2), None)
             .unwrap();
-        ordinary
-            .restock(&mut reference, &ctx, &mut expected, None, None)
-            .unwrap();
-        assert_eq!(shop.offers().len(), ctx.shop_size());
-        assert_eq!(shop.offers()[0], frozen);
-        assert_eq!(shop, ordinary);
-        assert_eq!(reads, expected);
-        assert_eq!(actual.words, reference.words);
+        assert_eq!(shop.offers(), &[frozen]);
+        assert_eq!(rng.words, 0);
+        assert_eq!(reads, before_reads);
+
+        let reached = (0..500u64).any(|seed| {
+            let mut rng = Seeded(seed);
+            let mut shop = open(&mut rng, &plain);
+            let mut credits = RerollCredits {
+                lucky: 1,
+                ..RerollCredits::default()
+            };
+            let result = reroll(&mut shop, &mut rng, &plain, &mut credits, 0);
+            if result.lucky_shop != Some(2) {
+                return false;
+            }
+            assert_eq!(result.paid, 3.0);
+            assert_eq!(credits.lucky, 0);
+            assert!(shop.offers().is_empty());
+            // A follow-up ordinary reroll fills the shop again.
+            reroll(&mut shop, &mut rng, &plain, &mut credits, 0);
+            assert_eq!(shop.offers().len(), plain.shop_size());
+            true
+        });
+        assert!(reached);
     }
 
     #[test]

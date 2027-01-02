@@ -378,6 +378,49 @@ fn a_search_with_luck_allows_an_empty_inventory() {
     assert!(without_items(|r| r["rerolls_per_day"] = json!(0)).is_ok());
     assert!(without_items(|r| r["limit"] = json!(1)).is_ok());
 
+    // Reaching roll2 with an empty inventory yields 0 offers and lets the search continue.
+    let samples = search(|r| {
+        r["setup"]["day"] = json!(5);
+        r["setup"]["luck"] = json!(100);
+        r["setup"]["owned"] = json!([]);
+        r["rerolls_per_day"] = json!(9);
+        r["limit"] = json!(10);
+        r["block"] = json!({"seed": 5, "offset": 0, "count": 20});
+    })
+    .unwrap();
+    let mut saw_empty_roll2 = false;
+    for (index, expected) in samples["shops"].as_array().unwrap().iter().enumerate() {
+        let mut step = common::start(&json!({
+            "setup": {
+                "level": 4, "day": 5, "packs": ["dark", "moon"], "luck": 100,
+                "owned": [],
+            },
+            "random": {"from": "seed", "seed": 5, "index": index},
+        }))
+        .unwrap();
+        let mut found = 0;
+        let mut needed = Value::Null;
+        for shops in 1..=10 {
+            let offers = step["saved"]["state"]["shop"]["offers"].as_array().unwrap();
+            if step["event"]["lucky_shop"]["id"] == "roll2" {
+                assert!(offers.is_empty());
+                saw_empty_roll2 = true;
+            }
+            for offer in offers {
+                if offer["product"] == json!({"kind": "item", "id": "hook"}) {
+                    found += offer["copies"].as_u64().unwrap();
+                }
+            }
+            if found >= 2 {
+                needed = json!(shops);
+                break;
+            }
+            step = common::apply(&step["saved"], json!({"type": "reroll"})).unwrap();
+        }
+        assert_eq!(*expected, needed, "sample {index}");
+    }
+    assert!(saw_empty_roll2);
+
     let needs = |luck: u8, credits: Value, owned: Value| {
         let setup = json!({
             "level": 4, "day": 9, "packs": ["dark"], "luck": luck, "credits": credits,

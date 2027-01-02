@@ -132,8 +132,9 @@ assert_eq!(step["saved"]["state"]["shop"]["offers"].as_array().unwrap().len(), 7
 - **`buy`** adds an item to `owned` without merging copies. Change `owned` after a merge or a sale.
 - **`next_day`** raises the day and opens its shop with the frozen offers. It adds no gold, XP or Luck.
 - **`flash_sale`** makes the first shop of a day cheaper until a reroll. Turn it on for days 3, 8 and 11.
-- With no owned items, the Lucky Shop that sells owned items draws ordinary offers.
-  It keeps its Lucky Shop ID and uses the same credits as any other Lucky Shop.
+- With no owned items, the Lucky Shop that sells owned items leaves all free slots empty (0 new offers,
+  while Deep Freeze still keeps frozen offers). It keeps its Lucky Shop ID and uses the same reroll and
+  credits as any other Lucky Shop.
 
 `chances` returns, without a draw:
 
